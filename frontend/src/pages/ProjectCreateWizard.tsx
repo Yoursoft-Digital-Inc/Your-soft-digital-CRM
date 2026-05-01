@@ -1,9 +1,11 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { ProjectWizard } from "@/components/projects/ProjectWizard";
 
 const ProjectCreateWizardPage = () => {
   const { id: editId } = useParams<{ id: string }>();
+  const location = useLocation();
   const isEditMode = Boolean(editId);
+  const templateId = new URLSearchParams(location.search).get("templateId") || undefined;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
@@ -18,7 +20,7 @@ const ProjectCreateWizardPage = () => {
               : "Capture project scope, crew assignment, cost forecast, and schedule in one guided workflow."}
           </p>
         </div>
-        <ProjectWizard editId={editId} />
+        <ProjectWizard editId={editId} templateId={templateId} />
       </div>
     </div>
   );

@@ -707,6 +707,7 @@ export class ProjectsRepository {
 
     const normalized = status as any;
     const isCompleted = normalized === 'COMPLETED';
+    const isArchived = normalized === 'ARCHIVED';
 
     return prisma.project.update({
       where: { id },
@@ -714,6 +715,7 @@ export class ProjectsRepository {
         status: normalized,
         isCompleted,
         completedAt: isCompleted ? new Date() : null,
+        archivedAt: isArchived ? new Date() : null,
       },
       include: projectDetailInclude,
     });
@@ -735,8 +737,8 @@ export class ProjectsRepository {
     return prisma.project.update({
       where: { id },
       data: {
-        deletedAt: new Date(),
-        status: 'CANCELLED',
+        archivedAt: new Date(),
+        status: 'ARCHIVED',
       },
     });
   }

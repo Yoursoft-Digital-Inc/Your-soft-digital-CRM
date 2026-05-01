@@ -30,7 +30,7 @@ function extractEntityId(value: unknown): string {
   return "";
 }
 
-export function ProjectWizard({ editId }: { editId?: string }) {
+export function ProjectWizard({ editId, templateId }: { editId?: string; templateId?: string }) {
   const navigate = useNavigate();
   const isEditMode = Boolean(editId);
   const {
@@ -64,7 +64,7 @@ export function ProjectWizard({ editId }: { editId?: string }) {
     isSavingDraft,
     lastLocalSaveAt,
     lastRemoteSaveAt,
-  } = useProjectForm(editId);
+  } = useProjectForm(editId, templateId);
 
   const isLastStep = currentStepIndex >= visibleSteps.length - 1;
   const activeStep = useMemo(

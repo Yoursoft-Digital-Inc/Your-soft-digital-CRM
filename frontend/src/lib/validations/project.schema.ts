@@ -342,6 +342,14 @@ export const projectWizardSchema = z
     notifyClient: z.boolean().default(true),
     notifyTeam: z.boolean().default(true),
     createTasksFromTemplate: z.boolean().default(true),
+    templateTasks: z.array(z.object({
+      title: z.string(),
+      description: z.string().optional(),
+      taskType: z.string().optional(),
+      priority: z.string().optional(),
+      offsetDays: z.number().optional(),
+      estimatedMinutes: z.number().optional(),
+    })).optional(),
 
     internalNotes: optionalString,
     crewInstructions: optionalString,
@@ -518,6 +526,7 @@ export const projectWizardDefaultValues: ProjectWizardFormValues = {
   notifyClient: true,
   notifyTeam: true,
   createTasksFromTemplate: true,
+  templateTasks: undefined,
 
   internalNotes: "",
   crewInstructions: "",

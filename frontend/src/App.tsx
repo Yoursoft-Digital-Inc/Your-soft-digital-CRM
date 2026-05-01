@@ -769,6 +769,62 @@ const AppRoutes = () => {
           }
         />
         <Route
+          path="/projects/active"
+          element={
+            <AccessGuard featureId="projects" permissionModule="projects" action="view">
+              <ProjectsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
+          path="/projects/archived"
+          element={
+            <AccessGuard featureId="projects" permissionModule="projects" action="view">
+              <ProjectsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
+          path="/projects/templates"
+          element={
+            <AccessGuard featureId="projects" permissionModule="projects" action="view">
+              <ProjectsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
+          path="/jobs"
+          element={
+            <AccessGuard featureId="projects" permissionModule="projects" action="view">
+              <ProjectsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
+          path="/jobs/active"
+          element={
+            <AccessGuard featureId="projects" permissionModule="projects" action="view">
+              <ProjectsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
+          path="/jobs/archived"
+          element={
+            <AccessGuard featureId="projects" permissionModule="projects" action="view">
+              <ProjectsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
+          path="/jobs/templates"
+          element={
+            <AccessGuard featureId="projects" permissionModule="projects" action="view">
+              <ProjectsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
           path="/projects/add"
           element={
             <AccessGuard featureId="projects" permissionModule="projects" action="create">

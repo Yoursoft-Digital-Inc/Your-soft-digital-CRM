@@ -1,5 +1,5 @@
 import { type ElementType, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -43,6 +43,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Drawer,
   DrawerContent,
   DrawerDescription,
@@ -62,6 +70,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -75,9 +84,11 @@ import { useToast } from "@/components/ui/use-toast";
 import {
   ProjectStageOption,
   ProjectEntity,
+  createProject,
   deleteProjectById,
   getProjectStages,
   getProjects,
+  updateProject,
   updateProjectStage,
   updateProjectStatus,
 } from "@/features/projects";
@@ -853,8 +864,87 @@ const STAGE_ACTION_REQUIREMENTS: Partial<Record<RoofingStageKey, {
   },
 };
 
+const STAGE_PROGRESS_BY_KEY: Record<RoofingStageKey, number> = {
+  inspection: 10,
+  estimate: 25,
+  insurance: 35,
+  permit: 45,
+  production: 65,
+  "quality-check": 85,
+  completed: 100,
+  invoiced: 100,
+};
+
+type TemplateTask = {
+  title: string;
+  description?: string;
+  priority?: string;
+  offsetDays?: number;
+  estimatedMinutes?: number;
+};
+
+type TemplateFormState = {
+  name: string;
+  projectType: string;
+  defaultTimeline: string;
+  crewSize: string;
+  tasks: TemplateTask[];
+};
+
+const EMPTY_TEMPLATE_FORM: TemplateFormState = {
+  name: "",
+  projectType: "REPLACEMENT",
+  defaultTimeline: "4-5 Days",
+  crewSize: "4",
+  tasks: [
+    { title: "Site setup and safety check", priority: "HIGH", offsetDays: 0, estimatedMinutes: 120 },
+    { title: "Roof repair or replacement work", priority: "HIGH", offsetDays: 1, estimatedMinutes: 480 },
+    { title: "Cleanup and final walkthrough", priority: "NORMAL", offsetDays: 4, estimatedMinutes: 180 },
+  ],
+};
+
+function getProjectCustomFields(project: ProjectEntity): Record<string, unknown> {
+  const customFields = project.customFields;
+  return customFields && typeof customFields === "object" && !Array.isArray(customFields)
+    ? customFields as Record<string, unknown>
+    : {};
+}
+
+function isProjectTemplate(project: ProjectEntity): boolean {
+  return getProjectCustomFields(project).jobTemplate === true;
+}
+
+function isArchivedProject(project: ProjectEntity): boolean {
+  const status = String(project.status || "").toUpperCase();
+  return status === "COMPLETED" || status === "CANCELLED" || status === "ARCHIVED" || Boolean(project.archivedAt);
+}
+
+function isActiveProject(project: ProjectEntity): boolean {
+  const status = String(project.status || "").toUpperCase();
+  return !isProjectTemplate(project) && status !== "DRAFT" && !isArchivedProject(project);
+}
+
+function getTemplateTasks(project: ProjectEntity): TemplateTask[] {
+  const tasks = getProjectCustomFields(project).templateTasks;
+  return Array.isArray(tasks) ? tasks as TemplateTask[] : [];
+}
+
+function buildTemplateForm(project?: ProjectEntity | null): TemplateFormState {
+  if (!project) return { ...EMPTY_TEMPLATE_FORM, tasks: EMPTY_TEMPLATE_FORM.tasks.map((task) => ({ ...task })) };
+  const customFields = getProjectCustomFields(project);
+  const tasks = getTemplateTasks(project);
+  return {
+    name: String(customFields.templateName || project.name || ""),
+    projectType: String(project.projectType || "REPLACEMENT"),
+    defaultTimeline: String(customFields.defaultTimeline || "4-5 Days"),
+    crewSize: String(customFields.crewSize || "4"),
+    tasks: tasks.length > 0 ? tasks.map((task) => ({ ...task })) : EMPTY_TEMPLATE_FORM.tasks.map((task) => ({ ...task })),
+  };
+}
+
 export default function ProjectsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
@@ -873,6 +963,19 @@ export default function ProjectsPage() {
   const [pendingStageAction, setPendingStageAction] = useState<PendingStageAction | null>(null);
   const [draggingProjectId, setDraggingProjectId] = useState<string | number | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<ProjectEntity | null>(null);
+  const [templateForm, setTemplateForm] = useState<TemplateFormState>(() => buildTemplateForm());
+
+  useEffect(() => {
+    if (location.pathname.includes("/templates")) {
+      setJobsTab("templates");
+    } else if (location.pathname.includes("/archived")) {
+      setJobsTab("archived");
+    } else if (location.pathname.includes("/active")) {
+      setJobsTab("active");
+    }
+  }, [location.pathname]);
 
   const showPermissionDenied = (description: string) => {
     toast({
@@ -938,8 +1041,39 @@ export default function ProjectsPage() {
   });
 
   const stageMutation = useMutation({
-    mutationFn: ({ id, stageId, notes }: { id: string | number; stageId: string; notes?: string }) =>
+    mutationFn: ({ id, stageId, notes }: {
+      id: string | number;
+      stageId: string;
+      stageSlug: RoofingStageKey;
+      stageName: string;
+      stageColor?: string;
+      notes?: string;
+    }) =>
       updateProjectStage(id, stageId, notes),
+    onMutate: async (variables) => {
+      await queryClient.cancelQueries({ queryKey: ["projects", "roofing-operations-board"] });
+      const previousProjects = queryClient.getQueryData<ProjectEntity[]>(["projects", "roofing-operations-board"]);
+
+      queryClient.setQueryData<ProjectEntity[]>(["projects", "roofing-operations-board"], (current = []) =>
+        current.map((project) =>
+          project.id === variables.id
+            ? {
+              ...project,
+              stage: {
+                id: variables.stageId,
+                name: variables.stageName,
+                slug: variables.stageSlug,
+                color: variables.stageColor,
+              },
+              progress: STAGE_PROGRESS_BY_KEY[variables.stageSlug],
+              completionPercentage: STAGE_PROGRESS_BY_KEY[variables.stageSlug],
+            }
+            : project
+        )
+      );
+
+      return { previousProjects };
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast({
@@ -947,12 +1081,73 @@ export default function ProjectsPage() {
         description: "The project was moved on the pipeline.",
       });
     },
-    onError: () => {
+    onError: (_error, _variables, context) => {
+      if (context?.previousProjects) {
+        queryClient.setQueryData(["projects", "roofing-operations-board"], context.previousProjects);
+      }
       toast({
         title: "Stage update failed",
         description: "The project could not be moved right now.",
         variant: "destructive",
       });
+    },
+  });
+
+  const templateMutation = useMutation({
+    mutationFn: async ({ template, existingId }: { template: TemplateFormState; existingId?: string | number }) => {
+      const templateTasks = template.tasks
+        .map((task, index) => ({
+          title: task.title.trim(),
+          description: task.description?.trim() || "",
+          priority: task.priority || "NORMAL",
+          offsetDays: Number.isFinite(Number(task.offsetDays)) ? Number(task.offsetDays) : index,
+          estimatedMinutes: Number.isFinite(Number(task.estimatedMinutes)) ? Number(task.estimatedMinutes) : undefined,
+        }))
+        .filter((task) => task.title.length > 0);
+      const payload = {
+        name: template.name.trim(),
+        projectType: template.projectType as never,
+        propertyType: "RESIDENTIAL" as never,
+        status: "DRAFT" as never,
+        estimatedDuration: Number.parseInt(template.defaultTimeline, 10) || null,
+        customFields: {
+          jobTemplate: true,
+          templateName: template.name.trim(),
+          defaultTimeline: template.defaultTimeline.trim(),
+          crewSize: Number.parseInt(template.crewSize, 10) || null,
+          templateTasks,
+          templateDefaults: {
+            projectType: template.projectType,
+            estimatedDuration: template.defaultTimeline,
+            createTasksFromTemplate: true,
+            templateTasks,
+          },
+          notifications: { createTasksFromTemplate: false },
+        },
+      };
+
+      return existingId ? updateProject(existingId, payload) : createProject(payload);
+    },
+    onSuccess: () => {
+      setTemplateDialogOpen(false);
+      setEditingTemplate(null);
+      setTemplateForm(buildTemplateForm());
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      toast({ title: "Template saved", description: "The job template is ready to use." });
+    },
+    onError: () => {
+      toast({ title: "Template save failed", description: "Please review the template fields and try again.", variant: "destructive" });
+    },
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: (id: string | number) => updateProjectStatus(id, "ACTIVE" as never),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      toast({ title: "Job restored", description: "The job was returned to Active Jobs." });
+    },
+    onError: () => {
+      toast({ title: "Restore failed", description: "The job could not be restored.", variant: "destructive" });
     },
   });
 
@@ -966,11 +1161,10 @@ export default function ProjectsPage() {
   const tabCounts = useMemo(() => {
     return allProjects.reduce(
       (acc, project) => {
-        const rawStatus = String(project.status || "").toUpperCase();
-        if (rawStatus === "ARCHIVED") {
-          acc.archived += 1;
-        } else if (rawStatus === "DRAFT") {
+        if (isProjectTemplate(project)) {
           acc.templates += 1;
+        } else if (isArchivedProject(project)) {
+          acc.archived += 1;
         } else {
           acc.active += 1;
         }
@@ -984,12 +1178,11 @@ export default function ProjectsPage() {
     const needle = debouncedSearch.trim().toLowerCase();
 
     return allProjects.filter((project) => {
-      const rawStatus = String(project.status || "").toUpperCase();
-      const isArchivedJob = rawStatus === "ARCHIVED";
-      const isTemplateJob = rawStatus === "DRAFT";
+      const isArchivedJob = isArchivedProject(project);
+      const isTemplateJob = isProjectTemplate(project);
       const matchesTab =
         jobsTab === "active"
-          ? !isArchivedJob && !isTemplateJob
+          ? isActiveProject(project)
           : jobsTab === "archived"
           ? isArchivedJob
           : isTemplateJob;
@@ -1101,8 +1294,54 @@ export default function ProjectsPage() {
     stageMutation.mutate({
       id: project.id,
       stageId: targetStage.id,
+      stageSlug: targetStageKey,
+      stageName: targetStage.name || getRoofingStageMeta(targetStageKey).label,
+      stageColor: targetStage.color,
       notes: `Moved manually on the project pipeline from ${getRoofingStageMeta(currentStageKey).label} to ${getRoofingStageMeta(targetStageKey).label}.`,
     });
+  };
+
+  const openTemplateDialog = (template?: ProjectEntity) => {
+    setEditingTemplate(template || null);
+    setTemplateForm(buildTemplateForm(template));
+    setTemplateDialogOpen(true);
+  };
+
+  const updateTemplateTask = (index: number, patch: Partial<TemplateTask>) => {
+    setTemplateForm((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((task, taskIndex) => taskIndex === index ? { ...task, ...patch } : task),
+    }));
+  };
+
+  const removeTemplateTask = (index: number) => {
+    setTemplateForm((prev) => ({
+      ...prev,
+      tasks: prev.tasks.filter((_, taskIndex) => taskIndex !== index),
+    }));
+  };
+
+  const moveTemplateTask = (index: number, direction: -1 | 1) => {
+    setTemplateForm((prev) => {
+      const nextIndex = index + direction;
+      if (nextIndex < 0 || nextIndex >= prev.tasks.length) return prev;
+      const tasks = [...prev.tasks];
+      const [task] = tasks.splice(index, 1);
+      tasks.splice(nextIndex, 0, task);
+      return { ...prev, tasks: tasks.map((item, taskIndex) => ({ ...item, offsetDays: item.offsetDays ?? taskIndex })) };
+    });
+  };
+
+  const useTemplate = (template: ProjectEntity) => {
+    navigate(`/projects/add?templateId=${encodeURIComponent(String(template.id))}`);
+  };
+
+  const handleArchiveOrRestore = (project: ProjectEntity) => {
+    if (jobsTab === "archived") {
+      restoreMutation.mutate(project.id);
+      return;
+    }
+    setPendingDelete(project);
   };
 
   return (
@@ -1132,11 +1371,11 @@ export default function ProjectsPage() {
               </motion.button>
               {canCreateProjects ? (
                 <Button
-                  onClick={() => navigate("/projects/add")}
+                  onClick={() => jobsTab === "templates" ? openTemplateDialog() : navigate("/projects/add")}
                   className={cn("crm-toolbar-button crm-toolbar-button-primary", isMobile && "hidden")}
                 >
                   <Plus size={18} className="mr-2" />
-                  Create Roofing Job
+                  {jobsTab === "templates" ? "Create Template" : "Create Roofing Job"}
                 </Button>
               ) : null}
             </div>
@@ -1371,7 +1610,63 @@ export default function ProjectsPage() {
               </div>
             ) : orderedProjects.length === 0 ? (
               <div className="p-6">
-                <EmptyState onCreate={() => navigate("/projects/add")} canCreate={canCreateProjects} />
+                <EmptyState onCreate={() => jobsTab === "templates" ? openTemplateDialog() : navigate("/projects/add")} canCreate={canCreateProjects} />
+              </div>
+            ) : jobsTab === "templates" ? (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/60">
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Name</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Job Type</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Tasks Count</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Created By</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Last Updated</th>
+                      <th className="py-3 px-4"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orderedProjects.map((template) => {
+                      const customFields = getProjectCustomFields(template);
+                      return (
+                        <tr key={template.id} className="border-b border-[rgba(15,23,42,0.06)] last:border-0 hover:bg-[#F8FAFC]/80">
+                          <td className="px-4 py-4">
+                            <div className="font-semibold text-[#0F172A]">{String(customFields.templateName || template.name)}</div>
+                            <div className="text-xs text-[#64748B]">{String(customFields.defaultTimeline || "4-5 Days")} timeline</div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <Badge className="rounded-full bg-[#0891B2]/10 text-[#0891B2]">{getProjectJobType(template)}</Badge>
+                          </td>
+                          <td className="px-4 py-4 text-sm text-[#475569]">{getTemplateTasks(template).length}</td>
+                          <td className="px-4 py-4 text-sm text-[#475569]">{String(template.createdById || "Workspace")}</td>
+                          <td className="px-4 py-4 text-sm text-[#475569]">{formatTimelineDate(template.updatedAt)}</td>
+                          <td className="px-4 py-4 text-right">
+                            <div className="flex justify-end gap-2">
+                              <Button variant="outline" size="sm" className="rounded-md" onClick={() => navigate(`/projects/${template.id}`)}>
+                                View
+                              </Button>
+                              {canUpdateProjects ? (
+                                <Button variant="outline" size="sm" className="rounded-md" onClick={() => openTemplateDialog(template)}>
+                                  Edit
+                                </Button>
+                              ) : null}
+                              {canCreateProjects ? (
+                                <Button size="sm" className="rounded-md bg-[#0891B2] text-white hover:bg-[#0E7490]" onClick={() => useTemplate(template)}>
+                                  Use Template
+                                </Button>
+                              ) : null}
+                              {canDeleteProjects ? (
+                                <Button variant="outline" size="sm" className="rounded-md text-red-600 border-red-200 hover:bg-red-50" onClick={() => setPendingDelete(template)}>
+                                  Delete
+                                </Button>
+                              ) : null}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             ) : viewMode === "kanban" ? (
               <ProjectKanbanBoard
@@ -1381,7 +1676,7 @@ export default function ProjectsPage() {
                 onSelect={toggleSelect}
                 onView={(project) => navigate(`/projects/${project.id}`)}
                 onEdit={(project) => navigate(`/projects/${project.id}/edit`)}
-                onDelete={setPendingDelete}
+                onDelete={handleArchiveOrRestore}
                 onDragStart={(project) => setDraggingProjectId(project.id)}
                 onDragEnd={() => setDraggingProjectId(null)}
                 onStageDrop={handleStageDrop}
@@ -1395,7 +1690,7 @@ export default function ProjectsPage() {
                     key={project.id}
                     project={project}
                     onView={() => navigate(`/projects/${project.id}`)}
-                    onArchive={() => setPendingDelete(project)}
+                    onArchive={() => handleArchiveOrRestore(project)}
                     canArchive={canDeleteProjects}
                   />
                 ))}
@@ -1434,7 +1729,7 @@ export default function ProjectsPage() {
                           onSelect={() => toggleSelect(project.id)}
                           onView={() => navigate(`/projects/${project.id}`)}
                           onEdit={() => navigate(`/projects/${project.id}/edit`)}
-                          onDelete={() => setPendingDelete(project)}
+                          onDelete={() => handleArchiveOrRestore(project)}
                           canUpdate={canUpdateProjects}
                           canDelete={canDeleteProjects}
                         />
@@ -1456,7 +1751,7 @@ export default function ProjectsPage() {
                         onSelect={() => toggleSelect(project.id)}
                         onView={() => navigate(`/projects/${project.id}`)}
                         onEdit={() => navigate(`/projects/${project.id}/edit`)}
-                        onDelete={() => setPendingDelete(project)}
+                        onDelete={() => handleArchiveOrRestore(project)}
                         canUpdate={canUpdateProjects}
                         canDelete={canDeleteProjects}
                       />
@@ -1477,7 +1772,7 @@ export default function ProjectsPage() {
 
       {isMobile && canCreateProjects && (
         <MobileCreateFab
-          onClick={() => navigate("/projects/add")}
+          onClick={() => jobsTab === "templates" ? openTemplateDialog() : navigate("/projects/add")}
           ariaLabel="Add Job"
           className="bg-[#0891B2] shadow-[0_16px_36px_rgba(8,145,178,0.35)] hover:bg-[#0E7490]"
         >
@@ -1558,6 +1853,155 @@ export default function ProjectsPage() {
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
+
+      <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
+        <DialogContent className="max-h-[88vh] overflow-y-auto rounded-md sm:max-w-[720px]">
+          <DialogHeader>
+            <DialogTitle>{editingTemplate ? "Edit Template" : "Create Template"}</DialogTitle>
+            <DialogDescription>Build a reusable job template with default tasks, timeline, and crew size.</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-[#475569]">Template Name</label>
+                <Input
+                  value={templateForm.name}
+                  onChange={(event) => setTemplateForm((prev) => ({ ...prev, name: event.target.value }))}
+                  placeholder="Roof Replacement Standard"
+                  className="rounded-md"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-[#475569]">Job Type</label>
+                <Select value={templateForm.projectType} onValueChange={(value) => setTemplateForm((prev) => ({ ...prev, projectType: value }))}>
+                  <SelectTrigger className="rounded-md">
+                    <SelectValue placeholder="Job Type" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-md">
+                    <SelectItem value="REPLACEMENT">Replacement</SelectItem>
+                    <SelectItem value="REPAIR">Repair</SelectItem>
+                    <SelectItem value="INSPECTION">Inspection</SelectItem>
+                    <SelectItem value="MAINTENANCE">Maintenance</SelectItem>
+                    <SelectItem value="INSURANCE_CLAIM">Insurance Claim</SelectItem>
+                    <SelectItem value="OTHER">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-[#475569]">Default Timeline</label>
+                <Input
+                  value={templateForm.defaultTimeline}
+                  onChange={(event) => setTemplateForm((prev) => ({ ...prev, defaultTimeline: event.target.value }))}
+                  placeholder="4-5 Days"
+                  className="rounded-md"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-[#475569]">Crew Size</label>
+                <Input
+                  type="number"
+                  min={1}
+                  value={templateForm.crewSize}
+                  onChange={(event) => setTemplateForm((prev) => ({ ...prev, crewSize: event.target.value }))}
+                  className="rounded-md"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#0F172A]">Task List</h3>
+                  <p className="text-xs text-[#64748B]">These tasks copy into each job created from this template.</p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-md"
+                  onClick={() => setTemplateForm((prev) => ({
+                    ...prev,
+                    tasks: [...prev.tasks, { title: "", priority: "NORMAL", offsetDays: prev.tasks.length }],
+                  }))}
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Task
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                {templateForm.tasks.map((task, index) => (
+                  <div key={index} className="rounded-md border border-[rgba(15,23,42,0.08)] bg-white p-3">
+                    <div className="grid gap-3 md:grid-cols-[1fr_120px_120px_auto]">
+                      <div className="space-y-2">
+                        <label className="text-xs font-medium text-[#475569]">Task</label>
+                        <Input
+                          value={task.title}
+                          onChange={(event) => updateTemplateTask(index, { title: event.target.value })}
+                          placeholder="Task name"
+                          className="rounded-md"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-medium text-[#475569]">Day</label>
+                        <Input
+                          type="number"
+                          min={0}
+                          value={task.offsetDays ?? index}
+                          onChange={(event) => updateTemplateTask(index, { offsetDays: Number(event.target.value) })}
+                          className="rounded-md"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-medium text-[#475569]">Minutes</label>
+                        <Input
+                          type="number"
+                          min={0}
+                          value={task.estimatedMinutes ?? ""}
+                          onChange={(event) => updateTemplateTask(index, { estimatedMinutes: Number(event.target.value) || undefined })}
+                          className="rounded-md"
+                        />
+                      </div>
+                      <div className="flex items-end gap-1">
+                        <Button type="button" variant="outline" size="sm" className="rounded-md" onClick={() => moveTemplateTask(index, -1)} disabled={index === 0}>
+                          Up
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" className="rounded-md" onClick={() => moveTemplateTask(index, 1)} disabled={index === templateForm.tasks.length - 1}>
+                          Down
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" className="rounded-md text-red-600 border-red-200 hover:bg-red-50" onClick={() => removeTemplateTask(index)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <Textarea
+                      value={task.description || ""}
+                      onChange={(event) => updateTemplateTask(index, { description: event.target.value })}
+                      placeholder="Description optional"
+                      className="mt-3 min-h-[70px] rounded-md"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" className="rounded-md" onClick={() => setTemplateDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]"
+              disabled={templateMutation.isPending || !templateForm.name.trim()}
+              onClick={() => templateMutation.mutate({ template: templateForm, existingId: editingTemplate?.id })}
+            >
+              {templateMutation.isPending ? "Saving..." : "Save Template"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Archive Dialog */}
       <AlertDialog open={Boolean(pendingDelete)} onOpenChange={(open) => (!open ? setPendingDelete(null) : undefined)}>

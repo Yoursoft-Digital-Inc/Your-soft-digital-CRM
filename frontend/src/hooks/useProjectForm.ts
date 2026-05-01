@@ -221,6 +221,7 @@ function createProjectPayload(
       notifyTeam: values.notifyTeam,
       createTasksFromTemplate: values.createTasksFromTemplate,
     },
+    templateTasks: Array.isArray(values.templateTasks) ? values.templateTasks : undefined,
     crewInstructions: safeText(values.crewInstructions),
     postCreateActions: {
       openProject: values.postCreateOpenProject,
@@ -323,7 +324,7 @@ function createDraftPayload(values: ProjectWizardFormValues, stageOptions: Proje
   };
 }
 
-export function useProjectForm(editId?: string) {
+export function useProjectForm(editId?: string, templateId?: string) {
   const { toast } = useToast();
   const isEditMode = Boolean(editId);
   const [editLoaded, setEditLoaded] = useState(false);
@@ -450,6 +451,44 @@ export function useProjectForm(editId?: string) {
       }
     })();
   }, [editId, editLoaded, form, toast]);
+
+  useEffect(() => {
+    if (!templateId || editId) return;
+    (async () => {
+      try {
+        const template = await getProjectById(templateId);
+        const customFields = template.customFields && typeof template.customFields === "object"
+          ? (template.customFields as Record<string, unknown>)
+          : {};
+        const defaults = customFields.templateDefaults && typeof customFields.templateDefaults === "object"
+          ? (customFields.templateDefaults as Partial<ProjectWizardFormValues>)
+          : {};
+        const templateTasks = Array.isArray(customFields.templateTasks)
+          ? customFields.templateTasks
+          : [];
+
+        form.reset({
+          ...projectWizardDefaultValues,
+          ...defaults,
+          projectName: "",
+          projectType: (template.projectType as any) || defaults.projectType || projectWizardDefaultValues.projectType,
+          estimatedDuration: typeof customFields.defaultTimeline === "string" ? customFields.defaultTimeline : defaults.estimatedDuration || "",
+          createTasksFromTemplate: true,
+          templateTasks: templateTasks as ProjectWizardFormValues["templateTasks"],
+        });
+        toast({
+          title: "Template loaded",
+          description: `${template.name} is ready. Review the details and save the job.`,
+        });
+      } catch (error) {
+        toast({
+          title: "Template unavailable",
+          description: "Could not load that job template.",
+          variant: "destructive",
+        });
+      }
+    })();
+  }, [editId, form, templateId, toast]);
 
   const clientsQuery = useQuery({
     queryKey: ["project-wizard-clients", clientSearch],

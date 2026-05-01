@@ -39,6 +39,7 @@ export interface ProjectEntity {
   dueDate?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  archivedAt?: string | null;
   roofType?: string | null;
   shingleManufacturer?: string | null;
   shingleColor?: string | null;
@@ -60,6 +61,10 @@ export interface ProjectEntity {
   customerName?: string | null;
   referenceNumber?: string | null;
   quoteId?: string | null;
+  leadId?: string | null;
+  projectManagerId?: string | null;
+  salesRepId?: string | null;
+  createdById?: string | null;
   isCompleted?: boolean | null;
   jobSiteAddress?: string | null;
   jobSiteCity?: string | null;

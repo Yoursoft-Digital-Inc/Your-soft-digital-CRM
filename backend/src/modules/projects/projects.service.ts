@@ -132,17 +132,40 @@ export class ProjectsService {
     if (shouldCreateTasks) {
       const existingTasks = await projectsRepository.getTasks(project.id, tenantId);
       const existingTitles = new Set(existingTasks.map((task: any) => String(task.title || '').toLowerCase()));
-      for (const [index, task] of STANDARD_ROOFING_TASKS.entries()) {
+      const standardTasks = STANDARD_ROOFING_TASKS.map((task) => ({
+        title: task.title,
+        description: 'Auto-created roofing production task.',
+        taskType: task.taskType,
+        priority: task.priority,
+        offsetDays: task.offsetDays,
+        estimatedMinutes: undefined as number | undefined,
+      }));
+      const templateTasks = Array.isArray(customFields.templateTasks)
+        ? customFields.templateTasks
+          .filter((task: any) => task && typeof task === 'object' && String(task.title || '').trim().length > 0)
+          .map((task: any, index: number) => ({
+            title: String(task.title || '').trim(),
+            description: task.description || 'Auto-created from job template.',
+            taskType: task.taskType || 'GENERAL',
+            priority: task.priority || 'NORMAL',
+            offsetDays: Number.isFinite(Number(task.offsetDays)) ? Number(task.offsetDays) : index,
+            estimatedMinutes: Number.isFinite(Number(task.estimatedMinutes)) ? Number(task.estimatedMinutes) : undefined,
+          }))
+        : [];
+      const tasksToCreate = templateTasks.length > 0 ? templateTasks : standardTasks;
+
+      for (const [index, task] of tasksToCreate.entries()) {
         if (existingTitles.has(task.title.toLowerCase())) continue;
         await projectsRepository.createTask(project.id, tenantId, {
           title: task.title,
-          description: 'Auto-created roofing production task.',
+          description: task.description || 'Auto-created roofing production task.',
           taskType: task.taskType,
           priority: task.priority,
           status: 'PENDING',
           assignedToId: preferredAssignee,
           startDate: this.addDays(startDate, task.offsetDays).toISOString(),
           dueDate: this.addDays(startDate, task.offsetDays).toISOString(),
+          estimatedMinutes: task.estimatedMinutes,
           sortOrder: index,
         }, createdById);
       }

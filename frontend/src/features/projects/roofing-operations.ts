@@ -154,6 +154,17 @@ export const ROOFING_STAGE_ORDER: RoofingStageKey[] = [
   "invoiced",
 ];
 
+const STAGE_PROGRESS: Record<RoofingStageKey, number> = {
+  inspection: 10,
+  estimate: 25,
+  insurance: 35,
+  permit: 45,
+  production: 65,
+  "quality-check": 85,
+  completed: 100,
+  invoiced: 100,
+};
+
 export const ROOFING_TASK_SUGGESTIONS = [
   "Day 1 - Site setup, safety check, and material delivery",
   "Day 1 - Tear off damaged roofing and protect property",
@@ -261,7 +272,25 @@ export function getProjectPriorityLabel(project: ProjectEntity): "Low" | "Medium
 
 export function getProjectProgress(project: ProjectEntity): number {
   const raw = project.completionPercentage ?? project.progress ?? 0;
-  return Math.min(100, Math.max(0, toNumber(raw)));
+  const explicitProgress = Math.min(100, Math.max(0, toNumber(raw)));
+  if (explicitProgress > 0) return explicitProgress;
+
+  const explicitStageText = [
+    readText(project.stage?.name),
+    readText(project.stage?.id),
+    readText((project.stage as Record<string, unknown> | undefined)?.slug),
+    readText(project.status),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  for (const matcher of STAGE_MATCHERS) {
+    if (matcher.pattern.test(explicitStageText)) {
+      return STAGE_PROGRESS[matcher.key];
+    }
+  }
+
+  return explicitProgress;
 }
 
 export function getContractValue(project: ProjectEntity): number {

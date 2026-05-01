@@ -98,6 +98,23 @@ const projectDetailInclude = {
   },
 } satisfies Prisma.ProjectInclude;
 
+const STAGE_PROGRESS_BY_SLUG: Record<string, number> = {
+  inspection: 10,
+  estimate: 25,
+  insurance: 35,
+  permit: 45,
+  production: 65,
+  'quality-check': 85,
+  completed: 100,
+  invoiced: 100,
+  'contract-signed': 25,
+  'materials-ordered': 45,
+  'permit-pulled': 45,
+  'materials-delivered': 60,
+  'in-progress': 65,
+  'final-inspection': 85,
+};
+
 export class ProjectsRepository {
   private async ensureProject(id: string, tenantId: string) {
     const project = await prisma.project.findFirst({
@@ -641,6 +658,12 @@ export class ProjectsRepository {
     const now = new Date();
 
     return prisma.$transaction(async (tx) => {
+      const stage = await tx.projectStage.findFirst({
+        where: { id: stageId, tenantId },
+        select: { slug: true, isCompleted: true },
+      });
+      const nextProgress = stage ? STAGE_PROGRESS_BY_SLUG[stage.slug] : undefined;
+
       await tx.projectStageHistory.updateMany({
         where: { tenantId, projectId: id, exitedAt: null },
         data: { exitedAt: now },
@@ -659,7 +682,19 @@ export class ProjectsRepository {
 
       const updated = await tx.project.update({
         where: { id },
-        data: { stageId },
+        data: {
+          stageId,
+          ...(nextProgress !== undefined && {
+            progress: nextProgress,
+            completionPercentage: nextProgress,
+          }),
+          ...(stage?.isCompleted && {
+            status: 'COMPLETED',
+            isCompleted: true,
+            completedAt: now,
+            completedById: changedById ?? null,
+          }),
+        },
         include: projectDetailInclude,
       });
 

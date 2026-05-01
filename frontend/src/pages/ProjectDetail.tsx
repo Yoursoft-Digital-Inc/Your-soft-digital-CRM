@@ -16,6 +16,7 @@ import {
   ShieldEllipsis,
   Sparkles,
   TrendingUp,
+  Upload,
   Users,
 } from "lucide-react";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
@@ -782,7 +783,7 @@ export default function ProjectDetailPage() {
         </Card>
         </div>
 
-        <div ref={tasksRef}>
+        <div>
         <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg font-semibold text-[#0F172A]">Production</CardTitle>
@@ -882,7 +883,7 @@ export default function ProjectDetailPage() {
         </Card>
         </div>
 
-        <div ref={filesRef}>
+        <div ref={tasksRef}>
         <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
           <CardHeader className="pb-2">
             <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -978,13 +979,26 @@ export default function ProjectDetailPage() {
         </Card>
         </div>
 
-        <div ref={timelineRef}>
+        <div ref={filesRef}>
         <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-semibold text-[#0F172A]">Files</CardTitle>
-            <p className="text-sm text-[#64748B]">
-              Documents are grouped the way a roofing team expects: inspection, contract, permit, insurance, and operations.
-            </p>
+            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+              <div>
+                <CardTitle className="text-lg font-semibold text-[#0F172A]">Files</CardTitle>
+                <p className="mt-1 text-sm text-[#64748B]">
+                  Documents are grouped the way a roofing team expects: inspection, contract, permit, insurance, and operations.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-md"
+                onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
+              >
+                <Upload className="mr-2 h-4 w-4" />
+                Manage Files
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             {loadingFiles ? (
@@ -1048,7 +1062,9 @@ export default function ProjectDetailPage() {
             )}
           </CardContent>
         </Card>
+        </div>
 
+        <div ref={timelineRef}>
         <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg font-semibold text-[#0F172A]">Activity Timeline</CardTitle>

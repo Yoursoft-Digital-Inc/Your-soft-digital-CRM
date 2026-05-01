@@ -155,11 +155,12 @@ export const ROOFING_STAGE_ORDER: RoofingStageKey[] = [
 ];
 
 export const ROOFING_TASK_SUGGESTIONS = [
-  "Inspection",
-  "Material Ordering",
-  "Permit Submission",
-  "Roof Installation",
-  "Cleanup & Final Check",
+  "Day 1 - Site setup, safety check, and material delivery",
+  "Day 1 - Tear off damaged roofing and protect property",
+  "Day 2 - Decking repair, underlayment, and flashing prep",
+  "Day 3 - Install roofing system and ventilation",
+  "Day 4 - Ridge, flashing, gutters, and detail work",
+  "Day 5 - Cleanup, magnet sweep, final inspection, and warranty handoff",
 ] as const;
 
 function readText(value: unknown): string {

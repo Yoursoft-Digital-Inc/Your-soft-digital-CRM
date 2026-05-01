@@ -914,23 +914,27 @@ export default function ProjectsPage() {
             </div>
           </div>
 
-          {isMobile && (
-            <div className="mb-4 overflow-x-auto">
-              <Tabs value={jobsTab} onValueChange={(value) => setJobsTab(value as JobsTab)}>
-                <TabsList className="inline-flex w-max rounded-2xl bg-white p-1">
-                  <TabsTrigger value="active" className="rounded-xl px-4">
-                    Active ({tabCounts.active})
-                  </TabsTrigger>
-                  <TabsTrigger value="archived" className="rounded-xl px-4">
-                    Archived ({tabCounts.archived})
-                  </TabsTrigger>
-                  <TabsTrigger value="templates" className="rounded-xl px-4">
-                    Templates ({tabCounts.templates})
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
-          )}
+          <div className="mb-4 overflow-x-auto">
+            <Tabs value={jobsTab} onValueChange={(value) => {
+              setJobsTab(value as JobsTab);
+              setSelectedProjects(new Set());
+            }}>
+              <TabsList className={cn(
+                "inline-flex w-max bg-white p-1",
+                isMobile ? "rounded-2xl" : "rounded-md border border-[rgba(15,23,42,0.06)]"
+              )}>
+                <TabsTrigger value="active" className={cn(isMobile ? "rounded-xl px-4" : "rounded-md px-4")}>
+                  Active ({tabCounts.active})
+                </TabsTrigger>
+                <TabsTrigger value="archived" className={cn(isMobile ? "rounded-xl px-4" : "rounded-md px-4")}>
+                  Archived ({tabCounts.archived})
+                </TabsTrigger>
+                <TabsTrigger value="templates" className={cn(isMobile ? "rounded-xl px-4" : "rounded-md px-4")}>
+                  Templates ({tabCounts.templates})
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
 
           {/* ============================================ */}
           {/* STAT CARDS — matches Client List */}

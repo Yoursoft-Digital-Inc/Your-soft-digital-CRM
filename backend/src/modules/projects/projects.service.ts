@@ -32,6 +32,12 @@ const ROOFING_STAGE_SLUGS = [
   'invoiced',
 ] as const;
 
+type RoofingStageSlug = typeof ROOFING_STAGE_SLUGS[number];
+
+const PIPELINE_STAGE_INDEX = new Map<string, number>(
+  ROOFING_STAGE_SLUGS.map((stage, index) => [stage, index]),
+);
+
 const NOT_FOUND_MESSAGES = new Set([
   'PROJECT_NOT_FOUND',
   'PROJECT_TASK_NOT_FOUND',
@@ -219,6 +225,405 @@ export class ProjectsService {
       changedById,
       'Permit approved or not required; moved to Production automatically.',
     );
+  }
+
+  private normalizeProjectType(serviceType?: string | null): 'REPAIR' | 'REPLACEMENT' | 'INSPECTION' | 'MAINTENANCE' | 'INSURANCE_CLAIM' | 'OTHER' {
+    const value = String(serviceType || '').toLowerCase();
+    if (value.includes('repair')) return 'REPAIR';
+    if (value.includes('inspect')) return 'INSPECTION';
+    if (value.includes('maint')) return 'MAINTENANCE';
+    if (value.includes('insurance') || value.includes('claim') || value.includes('storm') || value.includes('hail')) return 'INSURANCE_CLAIM';
+    if (value.includes('replace') || value.includes('roof')) return 'REPLACEMENT';
+    return 'REPLACEMENT';
+  }
+
+  private normalizePropertyType(propertyType?: string | null): 'RESIDENTIAL' | 'COMMERCIAL' | 'MULTI_FAMILY' | 'HOA' | 'INDUSTRIAL' {
+    const value = String(propertyType || '').toLowerCase();
+    if (value.includes('commercial')) return 'COMMERCIAL';
+    if (value.includes('multi')) return 'MULTI_FAMILY';
+    if (value.includes('hoa')) return 'HOA';
+    if (value.includes('industrial')) return 'INDUSTRIAL';
+    return 'RESIDENTIAL';
+  }
+
+  private normalizePriority(urgency?: string | null): 'NORMAL' | 'HIGH' | 'URGENT' | 'EMERGENCY' {
+    const value = String(urgency || '').toLowerCase();
+    if (value.includes('emergency')) return 'EMERGENCY';
+    if (value.includes('asap') || value.includes('urgent')) return 'URGENT';
+    if (value.includes('soon') || value.includes('week')) return 'HIGH';
+    return 'NORMAL';
+  }
+
+  private async getStageIdBySlug(tenantId: string, slug: RoofingStageSlug): Promise<string | undefined> {
+    let stage = await prisma.projectStage.findFirst({
+      where: { tenantId, slug },
+      select: { id: true },
+    });
+
+    if (!stage) {
+      await seedProjectStages();
+      stage = await prisma.projectStage.findFirst({
+        where: { tenantId, slug },
+        select: { id: true },
+      });
+    }
+
+    return stage?.id;
+  }
+
+  private async findPipelineProject(tenantId: string, refs: { clientId?: string | null; leadId?: string | null; quoteId?: string | null }) {
+    const or: Prisma.ProjectWhereInput[] = [];
+    if (refs.clientId) or.push({ clientId: refs.clientId });
+    if (refs.leadId) or.push({ leadId: refs.leadId });
+    if (refs.quoteId) or.push({ quoteId: refs.quoteId });
+    if (or.length === 0) return null;
+
+    return prisma.project.findFirst({
+      where: {
+        tenantId,
+        deletedAt: null,
+        status: { not: 'ARCHIVED' },
+        OR: or,
+      },
+      include: {
+        stage: true,
+        projectInspections: { select: { id: true }, take: 1 },
+        projectDocuments: {
+          where: { category: 'INSPECTION_REPORT' },
+          select: { id: true },
+          take: 1,
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  private async addUniquePipelineNote(projectId: string, tenantId: string, content: string, createdById?: string) {
+    const existing = await prisma.projectNote.findFirst({
+      where: {
+        tenantId,
+        projectId,
+        content,
+      },
+      select: { id: true },
+    });
+
+    if (existing) return;
+
+    await projectsRepository.addNote(projectId, tenantId, {
+      content,
+      noteType: 'IMPORTANT',
+      isInternal: true,
+      visibleToClient: false,
+    }, createdById);
+  }
+
+  private async hasInspectionEvidence(project: Record<string, any>, tenantId: string): Promise<boolean> {
+    if (Array.isArray(project.projectInspections) && project.projectInspections.length > 0) return true;
+    if (Array.isArray(project.projectDocuments) && project.projectDocuments.length > 0) return true;
+
+    if (project.leadId || project.clientId) {
+      const inspection = await prisma.leadInspection.findFirst({
+        where: {
+          tenantId,
+          OR: [
+            ...(project.leadId ? [{ leadId: project.leadId }] : []),
+            ...(project.clientId ? [{ clientId: project.clientId }] : []),
+          ],
+        },
+        select: { id: true },
+      });
+      return Boolean(inspection);
+    }
+
+    return false;
+  }
+
+  private async moveProjectToStageSlug(
+    projectId: string,
+    tenantId: string,
+    slug: RoofingStageSlug,
+    changedById?: string,
+    notes?: string,
+  ) {
+    const project = await this.getProjectDetailOrThrow(projectId, tenantId) as Record<string, any>;
+    const currentSlug = String(project.stage?.slug || '').toLowerCase();
+    const currentIndex = PIPELINE_STAGE_INDEX.get(currentSlug);
+    const targetIndex = PIPELINE_STAGE_INDEX.get(slug) ?? 0;
+    const stageId = await this.getStageIdBySlug(tenantId, slug);
+
+    if (!stageId) return project;
+    if (currentSlug === slug) return project;
+    if (currentIndex !== undefined && currentIndex > targetIndex) return project;
+
+    return this.updateStage(projectId, tenantId, stageId, changedById, notes);
+  }
+
+  private async createPipelineProject(
+    tenantId: string,
+    refs: { clientId?: string | null; leadId?: string | null; quoteId?: string | null },
+    stageSlug: RoofingStageSlug,
+    createdById?: string,
+  ) {
+    const [lead, client, quote, stageId] = await Promise.all([
+      refs.leadId
+        ? prisma.lead.findFirst({
+          where: { id: refs.leadId, tenantId },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            propertyAddress: true,
+            city: true,
+            state: true,
+            zipCode: true,
+            serviceType: true,
+            propertyType: true,
+            urgencyLevel: true,
+            currentRoofMaterial: true,
+            potentialValue: true,
+            assignedToId: true,
+            isInsuranceClaim: true,
+            insuranceCompanyName: true,
+            claimNumber: true,
+            notes: true,
+          },
+        })
+        : Promise.resolve(null),
+      refs.clientId
+        ? prisma.client.findFirst({
+          where: { id: refs.clientId, tenantId },
+          select: {
+            id: true,
+            clientName: true,
+            streetAddress: true,
+            city: true,
+            province: true,
+            postalCode: true,
+            serviceType: true,
+            propertyType: true,
+            currentRoofMaterial: true,
+            assignedOwnerId: true,
+            internalNotes: true,
+          },
+        })
+        : Promise.resolve(null),
+      refs.quoteId
+        ? prisma.quote.findFirst({
+          where: { id: refs.quoteId, tenantId },
+          select: { id: true, quoteNumber: true, total: true, notes: true },
+        })
+        : Promise.resolve(null),
+      this.getStageIdBySlug(tenantId, stageSlug),
+    ]);
+
+    const clientName = client?.clientName || [lead?.firstName, lead?.lastName].filter(Boolean).join(' ') || 'New Client';
+    const serviceType = lead?.serviceType || client?.serviceType || 'Roof Replacement';
+    const address = lead?.propertyAddress || client?.streetAddress || null;
+    const value = quote?.total ? toNumber(quote.total) : toNumber(lead?.potentialValue);
+    const details = [
+      'Project auto-created from CRM pipeline.',
+      `Client: ${clientName}`,
+      address ? `Property: ${address}` : null,
+      serviceType ? `Service: ${serviceType}` : null,
+      value > 0 ? `Estimated value: $${value.toLocaleString()}` : null,
+    ].filter(Boolean).join(' ');
+
+    const project = await this.create(tenantId, {
+      name: `${serviceType} - ${clientName}`,
+      description: details,
+      clientId: refs.clientId || undefined,
+      leadId: refs.leadId || undefined,
+      quoteId: refs.quoteId || undefined,
+      status: 'ACTIVE',
+      priority: this.normalizePriority(lead?.urgencyLevel),
+      projectType: this.normalizeProjectType(serviceType),
+      propertyType: this.normalizePropertyType(lead?.propertyType || client?.propertyType),
+      stageId: stageId || undefined,
+      salesRepId: lead?.assignedToId || client?.assignedOwnerId || undefined,
+      contractValue: value > 0 ? value : undefined,
+      estimatedCost: value > 0 ? Math.round(value * 0.65) : undefined,
+      budget: value > 0 ? value : undefined,
+      roofType: lead?.currentRoofMaterial || client?.currentRoofMaterial || undefined,
+      jobSiteAddress: address || undefined,
+      jobSiteCity: lead?.city || client?.city || undefined,
+      jobSiteState: lead?.state || client?.province || undefined,
+      jobSiteZip: lead?.zipCode || client?.postalCode || undefined,
+      isInsuranceJob: String(lead?.isInsuranceClaim || '').toLowerCase() === 'yes',
+      insuranceCompany: lead?.insuranceCompanyName || undefined,
+      claimNumber: lead?.claimNumber || undefined,
+      internalNotes: lead?.notes || client?.internalNotes || quote?.notes || undefined,
+      customFields: {
+        pipelineSource: 'crm-automation',
+        pipelineCreatedFrom: refs.quoteId ? 'quote' : refs.leadId ? 'lead' : 'client',
+      },
+    }, createdById);
+
+    return project as Record<string, any>;
+  }
+
+  async ensureProjectForConvertedLead(
+    tenantId: string,
+    refs: { leadId: string; clientId: string },
+    createdById?: string,
+  ) {
+    return this.guarded(async () => {
+      const existing = await this.findPipelineProject(tenantId, refs);
+      if (existing) {
+        await projectsRepository.update(existing.id, tenantId, {
+          clientId: existing.clientId || refs.clientId,
+          leadId: existing.leadId || refs.leadId,
+        });
+        await this.addUniquePipelineNote(
+          existing.id,
+          tenantId,
+          'Lead converted into client; project linked to the client pipeline.',
+          createdById,
+        );
+        await this.moveProjectToStageSlug(existing.id, tenantId, 'inspection', createdById, 'Lead converted; project is ready for inspection.');
+        return this.getProjectDetailOrThrow(existing.id, tenantId);
+      }
+
+      const project = await this.createPipelineProject(tenantId, refs, 'inspection', createdById);
+      await this.addUniquePipelineNote(
+        project.id,
+        tenantId,
+        'Lead converted into client; project created automatically and moved to Inspection.',
+        createdById,
+      );
+      return this.getProjectDetailOrThrow(project.id, tenantId);
+    });
+  }
+
+  async syncLeadInspectionToProject(
+    tenantId: string,
+    inspection: Record<string, any>,
+    changedById?: string,
+  ) {
+    return this.guarded(async () => {
+      const refs = {
+        leadId: inspection.leadId || undefined,
+        clientId: inspection.clientId || undefined,
+      };
+      let project = await this.findPipelineProject(tenantId, refs);
+      if (!project) {
+        project = await this.createPipelineProject(tenantId, refs, 'inspection', changedById) as any;
+      }
+      if (!project) {
+        throw new BadRequestError('Project pipeline could not be created for this inspection', ErrorCodes.INVALID_INPUT);
+      }
+      const projectId = project.id;
+
+      await this.moveProjectToStageSlug(
+        projectId,
+        tenantId,
+        'inspection',
+        changedById,
+        'Inspection created against this client/lead.',
+      );
+
+      const existingProjectInspection = await prisma.projectInspection.findFirst({
+        where: {
+          tenantId,
+          projectId,
+          notes: { contains: inspection.id },
+        },
+        select: { id: true },
+      });
+
+      if (!existingProjectInspection) {
+        await projectsRepository.scheduleInspection(projectId, tenantId, {
+          type: 'INITIAL',
+          scheduledDate: inspection.inspectionDate || new Date().toISOString(),
+          actualDate: inspection.inspectionDate || new Date().toISOString(),
+          status: 'COMPLETED',
+          notes: `Linked CRM inspection ${inspection.id}${inspection.inspectorName ? ` by ${inspection.inspectorName}` : ''}.`,
+        }, changedById);
+      }
+
+      const fileIds = Array.isArray(inspection.photoFileIds) ? inspection.photoFileIds : [];
+      if (fileIds.length > 0) {
+        await prisma.file.updateMany({
+          where: { tenantId, id: { in: fileIds } },
+          data: { projectId },
+        });
+
+        const pdfFiles = await prisma.file.findMany({
+          where: { tenantId, id: { in: fileIds }, mimeType: 'application/pdf' },
+          select: { id: true, originalName: true },
+        });
+
+        for (const file of pdfFiles) {
+          const existingDocument = await prisma.projectDocument.findFirst({
+            where: { tenantId, projectId, documentId: file.id },
+            select: { id: true },
+          });
+          if (!existingDocument) {
+            await projectsRepository.attachDocument(projectId, tenantId, {
+              documentId: file.id,
+              category: 'INSPECTION_REPORT',
+              description: file.originalName || 'Inspection report PDF',
+              visibleToClient: true,
+            }, changedById);
+          }
+        }
+      }
+
+      await this.addUniquePipelineNote(
+        projectId,
+        tenantId,
+        'Inspection created/linked; project pipeline is now at Inspection.',
+        changedById,
+      );
+
+      return this.getProjectDetailOrThrow(projectId, tenantId);
+    });
+  }
+
+  async syncEstimateToProject(
+    tenantId: string,
+    quote: { quoteId: string; quoteNumber?: string | null; clientId?: string | null; leadId?: string | null; total?: number | null },
+    changedById?: string,
+  ) {
+    return this.guarded(async () => {
+      let project = await this.findPipelineProject(tenantId, quote);
+      if (!project) {
+        project = await this.createPipelineProject(tenantId, quote, 'estimate', changedById) as any;
+      }
+      if (!project) {
+        throw new BadRequestError('Project pipeline could not be created for this estimate', ErrorCodes.INVALID_INPUT);
+      }
+      const projectId = project.id;
+
+      if (!(project as any).quoteId && quote.quoteId) {
+        await projectsRepository.update(projectId, tenantId, {
+          quoteId: quote.quoteId,
+          contractValue: quote.total || undefined,
+          budget: quote.total || undefined,
+          estimatedCost: quote.total ? Math.round(Number(quote.total) * 0.65) : undefined,
+        });
+      }
+
+      const hasInspection = await this.hasInspectionEvidence(project as any, tenantId);
+      if (!hasInspection) {
+        await this.addUniquePipelineNote(
+          projectId,
+          tenantId,
+          'Inspection stage was skipped before estimate creation. Review whether a site inspection is still required.',
+          changedById,
+        );
+      }
+
+      await this.moveProjectToStageSlug(
+        projectId,
+        tenantId,
+        'estimate',
+        changedById,
+        quote.quoteNumber ? `Estimate ${quote.quoteNumber} created/updated.` : 'Estimate created/updated.',
+      );
+
+      return this.getProjectDetailOrThrow(projectId, tenantId);
+    });
   }
 
   async create(tenantId: string, data: Record<string, any>, createdById?: string) {

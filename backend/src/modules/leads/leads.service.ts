@@ -24,6 +24,7 @@ import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
 import { clientLifecycleService } from '../../common/services/client-lifecycle.service';
 import { activityLogger } from '../../common/services/activity-logger.service';
+import { projectsService } from '../projects/projects.service';
 import { DataAccessContext } from '../../common/access/data-access';
 import {
   detectLeadSource,
@@ -945,6 +946,19 @@ export class LeadsService {
 
     // Lifecycle: new client → ONBOARDING
     await clientLifecycleService.progressTo(result.client.id, tenantId, 'ONBOARDING');
+
+    await projectsService.ensureProjectForConvertedLead(
+      tenantId,
+      { leadId, clientId: result.client.id },
+      actorUserId,
+    ).catch((error) => {
+      logger.warn('[LeadsService] Lead converted but project pipeline sync failed', {
+        leadId,
+        clientId: result.client.id,
+        tenantId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    });
 
     logger.info('[LeadsService] Lead converted to client', {
       leadId,

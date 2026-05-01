@@ -10,6 +10,7 @@ import { prisma } from '../../config/database';
 import { createHash, randomUUID } from 'crypto';
 import { filesRepository } from '../files/files.repository';
 import { notificationsService } from '../notifications/notifications.service';
+import { projectsService } from '../projects/projects.service';
 import { generateQuoteContractPdfBuffer } from './quote-contract-pdf';
 import { quoteSignatureReminderService } from './quote-signature-reminder.service';
 import { buildQuoteSelect, stripUnsupportedQuoteSignatureFields } from './quote-schema-compat';
@@ -481,6 +482,22 @@ export class QuotesService {
             total: dto.total,
         });
 
+        await projectsService.syncEstimateToProject(tenantId, {
+            quoteId: dto.id,
+            quoteNumber: dto.quoteNumber,
+            clientId: dto.client?.id || data.clientId || undefined,
+            leadId: dto.leadId || data.leadId || undefined,
+            total: dto.total,
+        }, createdById).catch((error) => {
+            logger.warn('[Quotes] Quote created but project pipeline sync failed', {
+                tenantId,
+                quoteId: dto.id,
+                clientId: dto.client?.id || data.clientId,
+                leadId: dto.leadId || data.leadId,
+                error: error instanceof Error ? error.message : String(error),
+            });
+        });
+
         return dto;
     }
 
@@ -514,6 +531,22 @@ export class QuotesService {
             action: 'UPDATE', module: 'quotes',
             description: `Updated quote "${dto.quoteNumber}"`,
             metadata: { updatedFields: Object.keys(data) },
+        });
+
+        await projectsService.syncEstimateToProject(tenantId, {
+            quoteId: dto.id,
+            quoteNumber: dto.quoteNumber,
+            clientId: dto.client?.id || data.clientId || undefined,
+            leadId: dto.leadId || data.leadId || undefined,
+            total: dto.total,
+        }).catch((error) => {
+            logger.warn('[Quotes] Quote updated but project pipeline sync failed', {
+                tenantId,
+                quoteId: dto.id,
+                clientId: dto.client?.id || data.clientId,
+                leadId: dto.leadId || data.leadId,
+                error: error instanceof Error ? error.message : String(error),
+            });
         });
 
         return dto;

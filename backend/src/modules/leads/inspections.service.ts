@@ -3,7 +3,9 @@ import { inspectionsRepository } from './inspections.repository';
 import { CreateLeadInspectionDto, UpdateLeadInspectionDto, toLeadInspectionResponseDto } from './inspections.dto';
 import { BadRequestError, NotFoundError } from '../../common/errors/HttpErrors';
 import { clientsService } from '../clients/clients.service';
+import { projectsService } from '../projects/projects.service';
 import { prisma } from '../../config/database';
+import { logger } from '../../common/utils/logger';
 import type { DataAccessContext } from '../../common/access/data-access';
 import {
     buildClientAccessWhere,
@@ -32,7 +34,23 @@ export class InspectionsService {
         );
 
         const inspection = await inspectionsRepository.create(tenantId, normalizedData, createdByEmployeeId);
-        return toLeadInspectionResponseDto(inspection);
+        const dto = toLeadInspectionResponseDto(inspection);
+
+        await projectsService.syncLeadInspectionToProject(
+            tenantId,
+            dto as Record<string, any>,
+            createdByEmployeeId,
+        ).catch((error) => {
+            logger.warn('[InspectionsService] Inspection created but project pipeline sync failed', {
+                tenantId,
+                inspectionId: dto.id,
+                leadId: dto.leadId,
+                clientId: dto.clientId,
+                error: error instanceof Error ? error.message : String(error),
+            });
+        });
+
+        return dto;
     }
 
     async getAll(tenantId: string, dataAccess?: DataAccessContext, filters: InspectionListFilters = {}) {
@@ -55,7 +73,22 @@ export class InspectionsService {
 
     async update(inspectionId: string, tenantId: string, data: UpdateLeadInspectionDto, dataAccess?: DataAccessContext) {
         const updated = await inspectionsRepository.update(inspectionId, tenantId, data, dataAccess);
-        return toLeadInspectionResponseDto(updated);
+        const dto = toLeadInspectionResponseDto(updated);
+
+        await projectsService.syncLeadInspectionToProject(
+            tenantId,
+            dto as Record<string, any>,
+        ).catch((error) => {
+            logger.warn('[InspectionsService] Inspection updated but project pipeline sync failed', {
+                tenantId,
+                inspectionId: dto.id,
+                leadId: dto.leadId,
+                clientId: dto.clientId,
+                error: error instanceof Error ? error.message : String(error),
+            });
+        });
+
+        return dto;
     }
 
     async delete(inspectionId: string, tenantId: string, dataAccess?: DataAccessContext) {

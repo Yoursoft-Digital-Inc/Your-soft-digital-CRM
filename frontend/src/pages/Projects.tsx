@@ -14,6 +14,7 @@ import {
   Eye,
   Filter,
   HardHat,
+  FolderKanban,
   LayoutGrid,
   List,
   MoreHorizontal,
@@ -628,6 +629,87 @@ const MobileJobCard = ({
   );
 };
 
+const ProjectKanbanBoard = ({
+  projects,
+  selectedProjects,
+  onSelect,
+  onView,
+  onEdit,
+  onDelete,
+  canUpdate,
+  canDelete,
+}: {
+  projects: ProjectEntity[];
+  selectedProjects: Set<string | number>;
+  onSelect: (id: string | number) => void;
+  onView: (project: ProjectEntity) => void;
+  onEdit: (project: ProjectEntity) => void;
+  onDelete: (project: ProjectEntity) => void;
+  canUpdate: boolean;
+  canDelete: boolean;
+}) => {
+  const stageBreakdown = buildStageBreakdown(projects);
+
+  return (
+    <div className="overflow-x-auto p-4 md:p-6">
+      <div className="flex min-w-max gap-4">
+        {ROOFING_STAGE_ORDER.map((stageKey) => {
+          const stageMeta = getRoofingStageMeta(stageKey);
+          const stageProjects = projects.filter((project) => getRoofingStage(project) === stageKey);
+          const stageValue = stageProjects.reduce((sum, project) => sum + getContractValue(project), 0);
+          const stageStats = stageBreakdown.find((item) => item.key === stageKey);
+
+          return (
+            <section
+              key={stageKey}
+              className="flex h-[calc(100vh-360px)] min-h-[520px] w-[320px] flex-col rounded-md border border-[rgba(15,23,42,0.08)] bg-[#F8FAFC]"
+            >
+              <div className="border-b border-[rgba(15,23,42,0.06)] bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className={cn("h-2.5 w-2.5 rounded-full", stageMeta.accentText.replace("text-", "bg-"))} />
+                      <h3 className="truncate text-sm font-bold text-[#0F172A]">{stageMeta.label}</h3>
+                    </div>
+                    <p className="mt-1 text-xs text-[#64748B]">{formatCurrency(stageValue)} in this stage</p>
+                  </div>
+                  <Badge className={cn("rounded-full border px-2.5 py-1 text-[11px] font-semibold", stageMeta.border, stageMeta.softBg, stageMeta.accentText)}>
+                    {stageStats?.count ?? stageProjects.length}
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="flex-1 space-y-3 overflow-y-auto p-3">
+                {stageProjects.length > 0 ? (
+                  <AnimatePresence>
+                    {stageProjects.map((project) => (
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        isSelected={selectedProjects.has(project.id)}
+                        onSelect={() => onSelect(project.id)}
+                        onView={() => onView(project)}
+                        onEdit={() => onEdit(project)}
+                        onDelete={() => onDelete(project)}
+                        canUpdate={canUpdate}
+                        canDelete={canDelete}
+                      />
+                    ))}
+                  </AnimatePresence>
+                ) : (
+                  <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center text-xs text-[#94A3B8]">
+                    No jobs in {stageMeta.label}
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 // ============================================
 // LOADING SKELETONS
 // ============================================
@@ -673,7 +755,7 @@ function EmptyState({ onCreate, canCreate }: { onCreate: () => void; canCreate: 
 // MAIN PAGE COMPONENT
 // ============================================
 
-type ViewMode = "grid" | "table";
+type ViewMode = "kanban" | "grid" | "table";
 const PRIORITY_OPTIONS = ["ALL", "Low", "Medium", "High"] as const;
 type JobsTab = "active" | "archived" | "templates";
 
@@ -690,7 +772,7 @@ export default function ProjectsPage() {
   const [stageFilter, setStageFilter] = useState<string>("ALL");
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [jobTypeFilter, setJobTypeFilter] = useState<string>("ALL");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("kanban");
   const [jobsTab, setJobsTab] = useState<JobsTab>("active");
   const [selectedProjects, setSelectedProjects] = useState<Set<string | number>>(new Set());
   const [pendingDelete, setPendingDelete] = useState<ProjectEntity | null>(null);
@@ -1044,8 +1126,20 @@ export default function ProjectsPage() {
               </div>
 
               {/* Right side: View toggle */}
-              <div className={cn("flex items-center gap-2", isMobile && "hidden")}>
+              <div className="flex items-center gap-2">
                 <div className="flex items-center border border-[rgba(15,23,42,0.1)] rounded-md overflow-hidden">
+                  <button
+                    onClick={() => setViewMode("kanban")}
+                    className={cn(
+                      "p-2 transition-colors",
+                      viewMode === "kanban"
+                        ? "bg-[#0891B2] text-white"
+                        : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
+                    )}
+                    title="Kanban"
+                  >
+                    <FolderKanban size={16} />
+                  </button>
                   <button
                     onClick={() => setViewMode("grid")}
                     className={cn(
@@ -1054,6 +1148,7 @@ export default function ProjectsPage() {
                         ? "bg-[#0891B2] text-white"
                         : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
                     )}
+                    title="Grid"
                   >
                     <LayoutGrid size={16} />
                   </button>
@@ -1065,6 +1160,7 @@ export default function ProjectsPage() {
                         ? "bg-[#0891B2] text-white"
                         : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
                     )}
+                    title="List"
                   >
                     <List size={16} />
                   </button>
@@ -1112,6 +1208,17 @@ export default function ProjectsPage() {
               <div className="p-6">
                 <EmptyState onCreate={() => navigate("/projects/add")} canCreate={canCreateProjects} />
               </div>
+            ) : viewMode === "kanban" ? (
+              <ProjectKanbanBoard
+                projects={orderedProjects}
+                selectedProjects={selectedProjects}
+                onSelect={toggleSelect}
+                onView={(project) => navigate(`/projects/${project.id}`)}
+                onEdit={(project) => navigate(`/projects/${project.id}/edit`)}
+                onDelete={setPendingDelete}
+                canUpdate={canUpdateProjects}
+                canDelete={canDeleteProjects}
+              />
             ) : isMobile ? (
               <div className="p-4 space-y-3">
                 {orderedProjects.map((project) => (

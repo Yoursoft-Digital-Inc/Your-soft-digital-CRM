@@ -73,13 +73,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
 import {
+  ProjectStageOption,
   ProjectEntity,
   deleteProjectById,
+  getProjectStages,
   getProjects,
+  updateProjectStage,
   updateProjectStatus,
 } from "@/features/projects";
 import {
   ROOFING_STAGE_ORDER,
+  RoofingStageKey,
   buildStageBreakdown,
   formatCurrency,
   formatRelativeTimeline,
@@ -632,19 +636,27 @@ const MobileJobCard = ({
 const ProjectKanbanBoard = ({
   projects,
   selectedProjects,
+  draggingProjectId,
   onSelect,
   onView,
   onEdit,
   onDelete,
+  onDragStart,
+  onDragEnd,
+  onStageDrop,
   canUpdate,
   canDelete,
 }: {
   projects: ProjectEntity[];
   selectedProjects: Set<string | number>;
+  draggingProjectId: string | number | null;
   onSelect: (id: string | number) => void;
   onView: (project: ProjectEntity) => void;
   onEdit: (project: ProjectEntity) => void;
   onDelete: (project: ProjectEntity) => void;
+  onDragStart: (project: ProjectEntity) => void;
+  onDragEnd: () => void;
+  onStageDrop: (project: ProjectEntity, stageKey: RoofingStageKey) => void;
   canUpdate: boolean;
   canDelete: boolean;
 }) => {
@@ -663,6 +675,15 @@ const ProjectKanbanBoard = ({
             <section
               key={stageKey}
               className="flex h-[calc(100vh-360px)] min-h-[520px] w-[320px] flex-col rounded-md border border-[rgba(15,23,42,0.08)] bg-[#F8FAFC]"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                const projectId = event.dataTransfer.getData("text/plain");
+                const droppedProject = projects.find((project) => String(project.id) === projectId);
+                if (droppedProject) {
+                  onStageDrop(droppedProject, stageKey);
+                }
+              }}
             >
               <div className="border-b border-[rgba(15,23,42,0.06)] bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -683,17 +704,31 @@ const ProjectKanbanBoard = ({
                 {stageProjects.length > 0 ? (
                   <AnimatePresence>
                     {stageProjects.map((project) => (
-                      <ProjectCard
+                      <div
                         key={project.id}
-                        project={project}
-                        isSelected={selectedProjects.has(project.id)}
-                        onSelect={() => onSelect(project.id)}
-                        onView={() => onView(project)}
-                        onEdit={() => onEdit(project)}
-                        onDelete={() => onDelete(project)}
-                        canUpdate={canUpdate}
-                        canDelete={canDelete}
-                      />
+                        draggable={canUpdate}
+                        onDragStart={(event) => {
+                          event.dataTransfer.effectAllowed = "move";
+                          event.dataTransfer.setData("text/plain", String(project.id));
+                          onDragStart(project);
+                        }}
+                        onDragEnd={onDragEnd}
+                        className={cn(
+                          "transition-opacity",
+                          draggingProjectId === project.id && "opacity-40"
+                        )}
+                      >
+                        <ProjectCard
+                          project={project}
+                          isSelected={selectedProjects.has(project.id)}
+                          onSelect={() => onSelect(project.id)}
+                          onView={() => onView(project)}
+                          onEdit={() => onEdit(project)}
+                          onDelete={() => onDelete(project)}
+                          canUpdate={canUpdate}
+                          canDelete={canDelete}
+                        />
+                      </div>
                     ))}
                   </AnimatePresence>
                 ) : (
@@ -758,6 +793,65 @@ function EmptyState({ onCreate, canCreate }: { onCreate: () => void; canCreate: 
 type ViewMode = "kanban" | "grid" | "table";
 const PRIORITY_OPTIONS = ["ALL", "Low", "Medium", "High"] as const;
 type JobsTab = "active" | "archived" | "templates";
+type PendingStageAction = {
+  project: ProjectEntity;
+  stageKey: RoofingStageKey;
+  stageId: string;
+  title: string;
+  description: string;
+  actionLabel: string;
+  path: string;
+};
+
+const STAGE_ACTION_REQUIREMENTS: Partial<Record<RoofingStageKey, {
+  title: string;
+  description: string;
+  actionLabel: string;
+  buildPath: (project: ProjectEntity) => string;
+  isSatisfied: (project: ProjectEntity) => boolean;
+}>> = {
+  estimate: {
+    title: "Create estimate first?",
+    description: "Before moving this project to Estimate, create or link the estimate for this client. After the estimate is created, the project will move forward automatically.",
+    actionLabel: "Create Estimate",
+    buildPath: (project) => {
+      const params = new URLSearchParams();
+      const clientId = project.client?.id || "";
+      const leadId = typeof project.leadId === "string" ? project.leadId : "";
+      if (clientId) params.set("clientId", clientId);
+      if (leadId) params.set("leadId", leadId);
+      params.set("projectId", String(project.id));
+      return `/quotes${params.toString() ? `?action=create&${params.toString()}` : "?action=create"}`;
+    },
+    isSatisfied: (project) => Boolean(project.quoteId || project.quote?.id),
+  },
+  inspection: {
+    title: "Create inspection first?",
+    description: "Before moving this project to Inspection, create the inspection against this client so the report and PDF can be stored in the project.",
+    actionLabel: "Create Inspection",
+    buildPath: (project) => {
+      const params = new URLSearchParams();
+      const clientId = project.client?.id || "";
+      const leadId = typeof project.leadId === "string" ? project.leadId : "";
+      if (clientId) params.set("clientId", clientId);
+      if (leadId) params.set("leadId", leadId);
+      params.set("projectId", String(project.id));
+      return `/inspections/new${params.toString() ? `?${params.toString()}` : ""}`;
+    },
+    isSatisfied: (project) => {
+      const inspections = Array.isArray(project.projectInspections) ? project.projectInspections : [];
+      const docs = Array.isArray(project.projectDocuments) ? project.projectDocuments : [];
+      return inspections.length > 0 || docs.some((doc) => String((doc as Record<string, unknown>).category || "") === "INSPECTION_REPORT");
+    },
+  },
+  invoiced: {
+    title: "Create invoice first?",
+    description: "Before moving this project to Invoiced, create the invoice from this project so billing stays connected.",
+    actionLabel: "Create Invoice",
+    buildPath: (project) => `/invoice/create?projectId=${encodeURIComponent(String(project.id))}`,
+    isSatisfied: (project) => Number(project._count?.invoices || 0) > 0 || (Array.isArray(project.invoices) && project.invoices.length > 0),
+  },
+};
 
 export default function ProjectsPage() {
   const navigate = useNavigate();
@@ -776,6 +870,8 @@ export default function ProjectsPage() {
   const [jobsTab, setJobsTab] = useState<JobsTab>("active");
   const [selectedProjects, setSelectedProjects] = useState<Set<string | number>>(new Set());
   const [pendingDelete, setPendingDelete] = useState<ProjectEntity | null>(null);
+  const [pendingStageAction, setPendingStageAction] = useState<PendingStageAction | null>(null);
+  const [draggingProjectId, setDraggingProjectId] = useState<string | number | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const showPermissionDenied = (description: string) => {
@@ -797,6 +893,11 @@ export default function ProjectsPage() {
         sortBy: "createdAt",
         sortOrder: "desc",
       }),
+  });
+
+  const stagesQuery = useQuery({
+    queryKey: ["projects", "stages"],
+    queryFn: getProjectStages,
   });
 
   const archiveMutation = useMutation({
@@ -833,6 +934,25 @@ export default function ProjectsPage() {
     },
     onError: () => {
       toast({ title: "Update failed", description: "The job could not be updated.", variant: "destructive" });
+    },
+  });
+
+  const stageMutation = useMutation({
+    mutationFn: ({ id, stageId, notes }: { id: string | number; stageId: string; notes?: string }) =>
+      updateProjectStage(id, stageId, notes),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      toast({
+        title: "Project stage updated",
+        description: "The project was moved on the pipeline.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Stage update failed",
+        description: "The project could not be moved right now.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -939,6 +1059,51 @@ export default function ProjectsPage() {
   };
 
   const allSelected = orderedProjects.length > 0 && selectedProjects.size === orderedProjects.length;
+
+  const getStageOption = (stageKey: RoofingStageKey): ProjectStageOption | undefined => {
+    const stageOptions = stagesQuery.data ?? [];
+    return stageOptions.find((stage) => stage.slug === stageKey) || stageOptions.find((stage) => stage.id === stageKey);
+  };
+
+  const handleStageDrop = (project: ProjectEntity, targetStageKey: RoofingStageKey) => {
+    if (!canUpdateProjects) {
+      showPermissionDenied("You do not have permission to move project stages.");
+      return;
+    }
+
+    const currentStageKey = getRoofingStage(project);
+    if (currentStageKey === targetStageKey) return;
+
+    const targetStage = getStageOption(targetStageKey);
+    if (!targetStage) {
+      toast({
+        title: "Stage not ready",
+        description: "Project stages are still loading. Try again in a moment.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const requirement = STAGE_ACTION_REQUIREMENTS[targetStageKey];
+    if (requirement && !requirement.isSatisfied(project)) {
+      setPendingStageAction({
+        project,
+        stageKey: targetStageKey,
+        stageId: targetStage.id,
+        title: requirement.title,
+        description: requirement.description,
+        actionLabel: requirement.actionLabel,
+        path: requirement.buildPath(project),
+      });
+      return;
+    }
+
+    stageMutation.mutate({
+      id: project.id,
+      stageId: targetStage.id,
+      notes: `Moved manually on the project pipeline from ${getRoofingStageMeta(currentStageKey).label} to ${getRoofingStageMeta(targetStageKey).label}.`,
+    });
+  };
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-24 md:pb-0">
@@ -1212,10 +1377,14 @@ export default function ProjectsPage() {
               <ProjectKanbanBoard
                 projects={orderedProjects}
                 selectedProjects={selectedProjects}
+                draggingProjectId={draggingProjectId}
                 onSelect={toggleSelect}
                 onView={(project) => navigate(`/projects/${project.id}`)}
                 onEdit={(project) => navigate(`/projects/${project.id}/edit`)}
                 onDelete={setPendingDelete}
+                onDragStart={(project) => setDraggingProjectId(project.id)}
+                onDragEnd={() => setDraggingProjectId(null)}
+                onStageDrop={handleStageDrop}
                 canUpdate={canUpdateProjects}
                 canDelete={canDeleteProjects}
               />
@@ -1408,6 +1577,31 @@ export default function ProjectsPage() {
               onClick={() => pendingDelete && archiveMutation.mutate(pendingDelete.id)}
             >
               {archiveMutation.isPending ? "Archiving..." : "Archive Job"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={Boolean(pendingStageAction)} onOpenChange={(open) => (!open ? setPendingStageAction(null) : undefined)}>
+        <AlertDialogContent className="rounded-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{pendingStageAction?.title || "Complete required step first"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingStageAction?.description || "This stage needs a connected CRM record before the project can move forward."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]"
+              onClick={() => {
+                if (!pendingStageAction) return;
+                const nextPath = pendingStageAction.path;
+                setPendingStageAction(null);
+                navigate(nextPath);
+              }}
+            >
+              {pendingStageAction?.actionLabel || "Continue"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

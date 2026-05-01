@@ -256,9 +256,9 @@ const navigationItems: NavigationItem[] = [
     featureId: "projects",
     permissionModule: "projects",
     submenu: [
-      { title: "Active Jobs", path: "/projects", featureId: "projects" },
-      { title: "Archived", path: "javascript:void(0)", featureId: "projects" },
-      { title: "Templates", path: "javascript:void(0)", featureId: "projects" },
+      { title: "Active Jobs", path: "/projects/active", featureId: "projects" },
+      { title: "Archived", path: "/projects/archived", featureId: "projects" },
+      { title: "Templates", path: "/projects/templates", featureId: "projects" },
     ]
   },
   {

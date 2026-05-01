@@ -196,6 +196,17 @@ const DEFAULT_STAGE_FALLBACKS: Array<{ id: ProjectStatus; name: string; color: s
   color: STATUS_COLOR_MAP[status] || "#6B7280",
 }));
 
+const ROOFING_STAGE_SLUGS = new Set([
+  "inspection",
+  "estimate",
+  "insurance",
+  "permit",
+  "production",
+  "quality-check",
+  "completed",
+  "invoiced",
+]);
+
 export async function getProjects(params?: Record<string, unknown>): Promise<ProjectEntity[]> {
   const response = await api.get("/projects", { params: { limit: 100, ...params } });
   return extractApiArray<ProjectEntity>(response.data);
@@ -301,7 +312,27 @@ function mapEmployeesToCrewOptions(
 }
 
 export async function getProjectStages(): Promise<ProjectStageOption[]> {
-  // Use local defaults because some deployments do not expose /project-stages yet.
+  try {
+    const response = await api.get("/projects/stages");
+    const rows = extractApiArray<Record<string, unknown>>(response.data);
+    if (rows.length > 0) {
+      const mapped = rows
+        .map((row) => ({
+          id: safeString(row.id),
+          name: safeString(row.name) || "Project Stage",
+          slug: safeString(row.slug),
+          color: safeString(row.color) || "#0891B2",
+          isDefault: Boolean(row.isDefault),
+          isUuid: true,
+        }))
+        .filter((row) => row.id.length > 0);
+      const roofingStages = mapped.filter((stage) => ROOFING_STAGE_SLUGS.has(stage.slug || ""));
+      return roofingStages.length > 0 ? roofingStages : mapped;
+    }
+  } catch {
+    // Use local fallbacks when older deployments do not expose project stages yet.
+  }
+
   return DEFAULT_STAGE_FALLBACKS.map((stage) => ({
     id: stage.id,
     name: stage.name,
@@ -400,12 +431,24 @@ export async function getSalesReps(): Promise<ProjectUserOption[]> {
 
 export async function getCrews(params?: { startDate?: string; endDate?: string }): Promise<CrewOption[]> {
   try {
-    // Most environments expose /employees but not /crews yet.
-    const response = await api.get("/employees", { params: { page: 1, limit: 200 } });
-    return mapEmployeesToCrewOptions(extractApiArray<Record<string, unknown>>(response.data), params);
+    const response = await api.get("/projects/available-crews", { params });
+    const crews = extractApiArray<Record<string, unknown>>(response.data)
+      .map((crew) => ({
+        id: safeString(crew.id),
+        name: safeString(crew.name) || "Crew",
+        isAvailable: true,
+        availabilityNote: params?.startDate
+          ? `Available for ${params.startDate}${params.endDate ? ` - ${params.endDate}` : ""}`
+          : "Ready for assignment",
+        memberCount: Number(crew.maxMembers ?? (Array.isArray(crew.memberIds) ? crew.memberIds.length : 0)) || undefined,
+      }))
+      .filter((crew) => crew.id.length > 0);
+    if (crews.length > 0) return crews;
   } catch {
-    return [];
+    // Fallback below for environments that have not seeded crew records yet.
   }
+
+  return [];
 }
 
 export async function saveProjectDraft(data: Record<string, unknown>): Promise<ProjectEntity | null> {

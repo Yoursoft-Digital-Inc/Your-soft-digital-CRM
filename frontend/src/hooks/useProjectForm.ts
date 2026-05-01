@@ -214,6 +214,7 @@ function createProjectPayload(
     paymentTerms: safeText(values.paymentTerms),
     crewId: safeText(values.crewId),
     crewName: safeText(selectedCrewName || ""),
+    crewMemberCount: safeNumber((values as Record<string, unknown>).crewMemberCount),
     assignCrewLater: values.assignCrewLater,
     notifications: {
       notifyClient: values.notifyClient,
@@ -394,7 +395,7 @@ export function useProjectForm(editId?: string) {
           projectType: (p.projectType as any) || "RE_ROOF",
           propertyType: (p.propertyType as any) || "RESIDENTIAL",
           priority: (p.priority as any) || "NORMAL",
-          stageSelection: (p.status as string) || "PENDING",
+          stageSelection: (p.stage?.id as string) || (p.status as string) || "PENDING",
           clientSelection: p.client?.id ? "existing" : "new",
           clientId: p.client?.id || "",
           jobSiteAddress: p.jobSiteAddress || p.location || "",

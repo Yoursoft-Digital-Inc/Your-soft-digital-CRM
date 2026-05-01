@@ -4,18 +4,19 @@ import { logger } from '../../common/utils/logger';
 // ============================================================================
 // DEFAULT KANBAN STAGES — Stage 6
 //
-// Seeds 7 default project Kanban stages per tenant (idempotent).
+// Seeds the roofing job lifecycle stages per tenant (idempotent).
 // Called during automation bootstrap.
 // ============================================================================
 
 const DEFAULT_STAGES = [
-    { name: 'Contract Signed', slug: 'contract-signed', color: '#10B981', icon: '📝', order: 1 },
-    { name: 'Materials Ordered', slug: 'materials-ordered', color: '#3B82F6', icon: '📦', order: 2 },
-    { name: 'Permit Pulled', slug: 'permit-pulled', color: '#8B5CF6', icon: '📋', order: 3 },
-    { name: 'Materials Delivered', slug: 'materials-delivered', color: '#F59E0B', icon: '🚚', order: 4 },
-    { name: 'In Progress', slug: 'in-progress', color: '#EF4444', icon: '🔨', order: 5 },
-    { name: 'Final Inspection', slug: 'final-inspection', color: '#06B6D4', icon: '🔍', order: 6 },
-    { name: 'Completed', slug: 'completed', color: '#059669', icon: '✅', order: 7, isCompleted: true },
+    { name: 'Inspection', slug: 'inspection', color: '#0EA5E9', icon: 'search', order: 1 },
+    { name: 'Estimate', slug: 'estimate', color: '#3B82F6', icon: 'file-text', order: 2 },
+    { name: 'Insurance', slug: 'insurance', color: '#A855F7', icon: 'shield', order: 3 },
+    { name: 'Permit', slug: 'permit', color: '#F59E0B', icon: 'clipboard-check', order: 4 },
+    { name: 'Production', slug: 'production', color: '#22C55E', icon: 'hard-hat', order: 5 },
+    { name: 'Quality Check', slug: 'quality-check', color: '#EC4899', icon: 'badge-check', order: 6 },
+    { name: 'Completed', slug: 'completed', color: '#059669', icon: 'check-circle', order: 7, isCompleted: true },
+    { name: 'Invoiced', slug: 'invoiced', color: '#2563EB', icon: 'receipt', order: 8 },
 ];
 
 export async function seedProjectStages(): Promise<void> {
@@ -23,15 +24,6 @@ export async function seedProjectStages(): Promise<void> {
         const tenants = await prisma.tenant.findMany({ select: { id: true } });
 
         for (const tenant of tenants) {
-            // Check if stages already exist for this tenant
-            const existingCount = await prisma.projectStage.count({
-                where: { tenantId: tenant.id },
-            });
-
-            if (existingCount >= 7) {
-                continue; // Already seeded, skip
-            }
-
             for (const stage of DEFAULT_STAGES) {
                 await prisma.projectStage.upsert({
                     where: {
@@ -47,9 +39,17 @@ export async function seedProjectStages(): Promise<void> {
                         color: stage.color,
                         icon: stage.icon,
                         order: stage.order,
+                        isDefault: stage.slug === 'inspection',
                         isCompleted: stage.isCompleted || false,
                     },
-                    update: {}, // No-op if exists
+                    update: {
+                        name: stage.name,
+                        color: stage.color,
+                        icon: stage.icon,
+                        order: stage.order,
+                        isDefault: stage.slug === 'inspection',
+                        isCompleted: stage.isCompleted || false,
+                    },
                 });
             }
 

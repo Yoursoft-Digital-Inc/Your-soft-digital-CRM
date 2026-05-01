@@ -25,6 +25,19 @@ export class ProjectsController {
     }
   }
 
+  async saveDraft(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const project = await projectsService.saveDraft(
+        this.getTenantId(req),
+        sanitizeBody(req.body),
+        this.getUserId(req),
+      );
+      sendSuccess(res, project, 'Project draft saved');
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async createFromQuote(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const project = await projectsService.createFromQuote(
@@ -83,6 +96,24 @@ export class ProjectsController {
     }
   }
 
+  async getStages(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await projectsService.getStages(this.getTenantId(req));
+      sendSuccess(res, data);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getAvailableCrews(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await projectsService.getAvailableCrews(this.getTenantId(req));
+      sendSuccess(res, data);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const project = await projectsService.getById(req.params.id, this.getTenantId(req));
@@ -94,7 +125,7 @@ export class ProjectsController {
 
   async update(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const project = await projectsService.update(req.params.id, this.getTenantId(req), sanitizeBody(req.body));
+      const project = await projectsService.update(req.params.id, this.getTenantId(req), sanitizeBody(req.body), this.getUserId(req));
       sendSuccess(res, project, 'Project updated');
     } catch (error) {
       next(error);

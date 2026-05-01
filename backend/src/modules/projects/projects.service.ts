@@ -10,6 +10,27 @@ import {
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { DataAccessContext } from '../../common/access/data-access';
 import { liveInvoiceSyncService } from './live-invoice-sync.service';
+import { seedProjectStages } from './seed-project-stages';
+
+const STANDARD_ROOFING_TASKS = [
+  { title: 'Day 1 - Site setup, safety check, and material delivery', taskType: 'SCHEDULING', priority: 'HIGH', offsetDays: 0 },
+  { title: 'Day 1 - Tear off damaged roofing and protect property', taskType: 'GENERAL', priority: 'HIGH', offsetDays: 0 },
+  { title: 'Day 2 - Decking repair, underlayment, and flashing prep', taskType: 'GENERAL', priority: 'HIGH', offsetDays: 1 },
+  { title: 'Day 3 - Install roofing system and ventilation', taskType: 'GENERAL', priority: 'HIGH', offsetDays: 2 },
+  { title: 'Day 4 - Ridge, flashing, gutters, and detail work', taskType: 'GENERAL', priority: 'NORMAL', offsetDays: 3 },
+  { title: 'Day 5 - Cleanup, magnet sweep, final inspection, and warranty handoff', taskType: 'INSPECTION', priority: 'HIGH', offsetDays: 4 },
+] as const;
+
+const ROOFING_STAGE_SLUGS = [
+  'inspection',
+  'estimate',
+  'insurance',
+  'permit',
+  'production',
+  'quality-check',
+  'completed',
+  'invoiced',
+] as const;
 
 const NOT_FOUND_MESSAGES = new Set([
   'PROJECT_NOT_FOUND',
@@ -83,12 +104,138 @@ export class ProjectsService {
     return project;
   }
 
+  private asCustomFields(projectOrDto: Record<string, any>): Record<string, any> {
+    const customFields = projectOrDto.customFields;
+    return customFields && typeof customFields === 'object' && !Array.isArray(customFields) ? customFields : {};
+  }
+
+  private addDays(date: Date, days: number): Date {
+    const next = new Date(date);
+    next.setDate(next.getDate() + days);
+    return next;
+  }
+
+  private async runPostCreateActions(project: Record<string, any>, tenantId: string, createdById?: string) {
+    const customFields = this.asCustomFields(project);
+    const notifications = customFields.notifications && typeof customFields.notifications === 'object' ? customFields.notifications : {};
+    const actions = customFields.postCreateActions && typeof customFields.postCreateActions === 'object' ? customFields.postCreateActions : {};
+    const shouldCreateTasks = notifications.createTasksFromTemplate !== false;
+    const preferredAssignee = project.projectManagerId || project.salesRepId || createdById || undefined;
+    const startDate = project.estimatedStartDate ? new Date(project.estimatedStartDate) : new Date();
+
+    if (shouldCreateTasks) {
+      const existingTasks = await projectsRepository.getTasks(project.id, tenantId);
+      const existingTitles = new Set(existingTasks.map((task: any) => String(task.title || '').toLowerCase()));
+      for (const [index, task] of STANDARD_ROOFING_TASKS.entries()) {
+        if (existingTitles.has(task.title.toLowerCase())) continue;
+        await projectsRepository.createTask(project.id, tenantId, {
+          title: task.title,
+          description: 'Auto-created roofing production task.',
+          taskType: task.taskType,
+          priority: task.priority,
+          status: 'PENDING',
+          assignedToId: preferredAssignee,
+          startDate: this.addDays(startDate, task.offsetDays).toISOString(),
+          dueDate: this.addDays(startDate, task.offsetDays).toISOString(),
+          sortOrder: index,
+        }, createdById);
+      }
+    }
+
+    if (customFields.crewId && customFields.assignCrewLater !== true) {
+      const existingAssignments = Array.isArray(project.crewAssignments) ? project.crewAssignments : [];
+      const alreadyAssigned = existingAssignments.some((assignment: any) => assignment.crewId === customFields.crewId);
+      if (!alreadyAssigned) {
+        await projectsRepository.assignCrew(project.id, tenantId, {
+          crewId: customFields.crewId,
+          scheduledStartDate: startDate.toISOString(),
+          scheduledEndDate: (project.estimatedEndDate ? new Date(project.estimatedEndDate) : this.addDays(startDate, 4)).toISOString(),
+          status: 'SCHEDULED',
+          workerCount: Number(customFields.crewMemberCount || 0),
+          notes: customFields.crewInstructions || project.internalNotes || null,
+        });
+      }
+    }
+
+    if (actions.scheduleInspection) {
+      const inspections = Array.isArray(project.projectInspections) ? project.projectInspections : [];
+      const hasInitialInspection = inspections.some((inspection: any) => inspection.type === 'INITIAL');
+      if (!hasInitialInspection) {
+        await projectsRepository.scheduleInspection(project.id, tenantId, {
+          type: 'INITIAL',
+          scheduledDate: startDate.toISOString(),
+          status: 'SCHEDULED',
+          notes: 'Auto-scheduled from project creation workflow.',
+        }, createdById);
+      }
+    }
+
+    if (actions.generateInvoice || project.clientId) {
+      await this.syncProjectRevenueState(project.id, tenantId);
+    }
+  }
+
+  private async emitCreatedStageEvent(project: Record<string, any>, tenantId: string, changedById?: string) {
+    if (!project.stageId || !project.stage) return;
+    const { eventBus } = await import('../../common/events/event-bus');
+    eventBus.emit('project.stageChanged', {
+      tenantId,
+      projectId: project.id,
+      projectName: project.name || '',
+      clientId: project.clientId || undefined,
+      clientName: project.client?.clientName || undefined,
+      previousStageSlug: undefined,
+      previousStageName: undefined,
+      newStageSlug: project.stage.slug,
+      newStageName: project.stage.name,
+      contractValue: project.contractValue ? Number(project.contractValue) : undefined,
+      changedById,
+      projectManagerId: project.projectManagerId || undefined,
+      salesRepId: project.salesRepId || undefined,
+    });
+  }
+
+  private async autoAdvanceApprovedPermit(projectId: string, tenantId: string, changedById?: string) {
+    const project = await this.getProjectDetailOrThrow(projectId, tenantId) as Record<string, any>;
+    const stageSlug = String(project.stage?.slug || '').toLowerCase();
+    const permitStatus = String(project.permitStatus || '').toUpperCase();
+    const permitCleared = project.permitRequired === false || permitStatus === 'APPROVED' || permitStatus === 'NOT_REQUIRED';
+    if (stageSlug !== 'permit' || !permitCleared) {
+      return;
+    }
+
+    const productionStage = await prisma.projectStage.findFirst({
+      where: { tenantId, slug: 'production' },
+      select: { id: true },
+    });
+    if (!productionStage || productionStage.id === project.stageId) {
+      return;
+    }
+
+    await this.updateStage(
+      projectId,
+      tenantId,
+      productionStage.id,
+      changedById,
+      'Permit approved or not required; moved to Production automatically.',
+    );
+  }
+
   async create(tenantId: string, data: Record<string, any>, createdById?: string) {
     const dto = normalizeProjectDto(data);
     return this.guarded(async () => {
       const project = await projectsRepository.create(tenantId, dto, createdById);
-      await this.syncProjectRevenueState(project.id, tenantId);
+      await this.runPostCreateActions(project as any, tenantId, createdById);
+      await this.emitCreatedStageEvent(project as any, tenantId, createdById);
       return this.getProjectDetailOrThrow(project.id, tenantId);
+    });
+  }
+
+  async saveDraft(tenantId: string, data: Record<string, any>, createdById?: string) {
+    const dto = normalizeProjectDto(data);
+    return this.guarded(async () => {
+      const draft = await projectsRepository.saveDraft(tenantId, dto, createdById);
+      return this.getProjectDetailOrThrow(draft.id, tenantId);
     });
   }
 
@@ -113,6 +260,23 @@ export class ProjectsService {
       }
       return this.getProjectDetailOrThrow(id, tenantId);
     });
+  }
+
+  async getStages(tenantId: string) {
+    return this.guarded(async () => {
+      let stages = await projectsRepository.getStages(tenantId);
+      const existingSlugs = new Set(stages.map((stage: any) => String(stage.slug || '')));
+      const missingRoofingStage = ROOFING_STAGE_SLUGS.some((slug) => !existingSlugs.has(slug));
+      if (missingRoofingStage) {
+        await seedProjectStages();
+        stages = await projectsRepository.getStages(tenantId);
+      }
+      return stages;
+    });
+  }
+
+  async getAvailableCrews(tenantId: string) {
+    return this.guarded(() => projectsRepository.getAvailableCrews(tenantId));
   }
 
   async getMany(tenantId: string, query: ProjectQueryDto, dataAccess?: DataAccessContext) {
@@ -152,11 +316,12 @@ export class ProjectsService {
     return this.guarded(() => projectsRepository.getSummaryStats(tenantId, dataAccess));
   }
 
-  async update(id: string, tenantId: string, data: Record<string, any>) {
+  async update(id: string, tenantId: string, data: Record<string, any>, changedById?: string) {
     const dto = normalizeProjectDto(data);
     return this.guarded(async () => {
       const project = await projectsRepository.update(id, tenantId, dto);
       await this.syncProjectRevenueState(project.id, tenantId);
+      await this.autoAdvanceApprovedPermit(project.id, tenantId, changedById);
       return this.getProjectDetailOrThrow(project.id, tenantId);
     });
   }

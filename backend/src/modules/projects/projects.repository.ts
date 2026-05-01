@@ -130,67 +130,138 @@ export class ProjectsRepository {
     return `${prefix}${String(next).padStart(4, '0')}`;
   }
 
+  async getStages(tenantId: string) {
+    return prisma.projectStage.findMany({
+      where: { tenantId },
+      orderBy: { order: 'asc' },
+    });
+  }
+
+  async getAvailableCrews(tenantId: string) {
+    return prisma.crew.findMany({
+      where: { tenantId, isActive: true },
+      orderBy: { name: 'asc' },
+      include: {
+        assignments: {
+          where: {
+            status: { in: ['SCHEDULED', 'IN_PROGRESS'] },
+          },
+          orderBy: { scheduledStartDate: 'asc' },
+          take: 5,
+        },
+      },
+    });
+  }
+
   async create(tenantId: string, data: CreateProjectDto, createdById?: string) {
     const projectNumber = data.projectNumber || await this.generateProjectNumber(tenantId);
 
-    return prisma.project.create({
-      data: {
-        tenantId,
-        projectNumber,
-        name: data.name,
-        description: data.description ?? null,
-        clientId: data.clientId ?? null,
-        quoteId: data.quoteId ?? null,
-        leadId: data.leadId ?? null,
-        projectType: data.projectType ?? 'REPLACEMENT',
-        propertyType: data.propertyType ?? 'RESIDENTIAL',
-        status: data.status ?? 'PENDING',
-        priority: data.priority ?? 'NORMAL',
-        stageId: data.stageId ?? null,
-        projectManagerId: data.projectManagerId ?? null,
-        salesRepId: data.salesRepId ?? null,
-        contractValue: this.asDecimalOrNull(data.contractValue),
-        estimatedCost: this.asDecimalOrNull(data.estimatedCost),
-        budget: this.asDecimalOrNull(data.budget),
-        estimatedStartDate: this.asDateOrNull(data.estimatedStartDate),
-        estimatedEndDate: this.asDateOrNull(data.estimatedEndDate),
-        estimatedDuration: data.estimatedDuration ?? null,
-        roofType: data.roofType ?? null,
-        roofSquares: this.asDecimalOrNull(data.roofSquares),
-        roofPitch: data.roofPitch ?? null,
-        roofLayers: data.roofLayers ?? undefined,
-        stories: data.stories ?? undefined,
-        shingleManufacturer: data.shingleManufacturer ?? null,
-        shingleProduct: data.shingleProduct ?? null,
-        shingleColor: data.shingleColor ?? null,
-        jobSiteAddress: data.jobSiteAddress ?? null,
-        jobSiteAddress2: data.jobSiteAddress2 ?? null,
-        jobSiteCity: data.jobSiteCity ?? null,
-        jobSiteState: data.jobSiteState ?? null,
-        jobSiteZip: data.jobSiteZip ?? null,
-        jobSiteCountry: data.jobSiteCountry ?? undefined,
-        latitude: this.asDecimalOrNull(data.latitude),
-        longitude: this.asDecimalOrNull(data.longitude),
-        isInsuranceJob: data.isInsuranceJob ?? false,
-        insuranceCompany: data.insuranceCompany ?? null,
-        claimNumber: data.claimNumber ?? null,
-        policyNumber: data.policyNumber ?? null,
-        deductible: this.asDecimalOrNull(data.deductible),
-        dateOfLoss: this.asDateOrNull(data.dateOfLoss),
-        permitRequired: data.permitRequired ?? true,
-        permitNumber: data.permitNumber ?? null,
-        permitStatus: data.permitStatus ?? null,
-        permitPulledDate: this.asDateOrNull(data.permitPulledDate),
-        permitApprovedDate: this.asDateOrNull(data.permitApprovedDate),
-        warrantyType: data.warrantyType ?? null,
-        warrantyYears: data.warrantyYears ?? null,
-        tags: data.tags ?? [],
-        customFields: (data.customFields ?? {}) as Prisma.InputJsonValue,
-        internalNotes: data.internalNotes ?? null,
-        createdById: createdById ?? null,
-      },
-      include: projectDetailInclude,
+    return prisma.$transaction(async (tx) => {
+      const project = await tx.project.create({
+        data: {
+          tenantId,
+          projectNumber,
+          name: data.name,
+          description: data.description ?? null,
+          clientId: data.clientId ?? null,
+          quoteId: data.quoteId ?? null,
+          leadId: data.leadId ?? null,
+          projectType: data.projectType ?? 'REPLACEMENT',
+          propertyType: data.propertyType ?? 'RESIDENTIAL',
+          status: data.status ?? 'PENDING',
+          priority: data.priority ?? 'NORMAL',
+          stageId: data.stageId ?? null,
+          projectManagerId: data.projectManagerId ?? null,
+          salesRepId: data.salesRepId ?? null,
+          contractValue: this.asDecimalOrNull(data.contractValue),
+          estimatedCost: this.asDecimalOrNull(data.estimatedCost),
+          budget: this.asDecimalOrNull(data.budget),
+          estimatedStartDate: this.asDateOrNull(data.estimatedStartDate),
+          estimatedEndDate: this.asDateOrNull(data.estimatedEndDate),
+          estimatedDuration: data.estimatedDuration ?? null,
+          roofType: data.roofType ?? null,
+          roofSquares: this.asDecimalOrNull(data.roofSquares),
+          roofPitch: data.roofPitch ?? null,
+          roofLayers: data.roofLayers ?? undefined,
+          stories: data.stories ?? undefined,
+          shingleManufacturer: data.shingleManufacturer ?? null,
+          shingleProduct: data.shingleProduct ?? null,
+          shingleColor: data.shingleColor ?? null,
+          jobSiteAddress: data.jobSiteAddress ?? null,
+          jobSiteAddress2: data.jobSiteAddress2 ?? null,
+          jobSiteCity: data.jobSiteCity ?? null,
+          jobSiteState: data.jobSiteState ?? null,
+          jobSiteZip: data.jobSiteZip ?? null,
+          jobSiteCountry: data.jobSiteCountry ?? undefined,
+          latitude: this.asDecimalOrNull(data.latitude),
+          longitude: this.asDecimalOrNull(data.longitude),
+          isInsuranceJob: data.isInsuranceJob ?? false,
+          insuranceCompany: data.insuranceCompany ?? null,
+          claimNumber: data.claimNumber ?? null,
+          policyNumber: data.policyNumber ?? null,
+          deductible: this.asDecimalOrNull(data.deductible),
+          dateOfLoss: this.asDateOrNull(data.dateOfLoss),
+          permitRequired: data.permitRequired ?? true,
+          permitNumber: data.permitNumber ?? null,
+          permitStatus: data.permitStatus ?? null,
+          permitPulledDate: this.asDateOrNull(data.permitPulledDate),
+          permitApprovedDate: this.asDateOrNull(data.permitApprovedDate),
+          warrantyType: data.warrantyType ?? null,
+          warrantyYears: data.warrantyYears ?? null,
+          tags: data.tags ?? [],
+          customFields: (data.customFields ?? {}) as Prisma.InputJsonValue,
+          internalNotes: data.internalNotes ?? null,
+          createdById: createdById ?? null,
+        },
+        include: projectDetailInclude,
+      });
+
+      if (project.stageId) {
+        await tx.projectStageHistory.create({
+          data: {
+            tenantId,
+            projectId: project.id,
+            stageId: project.stageId,
+            changedById: createdById ?? null,
+            notes: 'Project created in this stage',
+          },
+        });
+      }
+
+      return project;
     });
+  }
+
+  async saveDraft(tenantId: string, data: CreateProjectDto, createdById?: string) {
+    const latestDraft = await prisma.project.findFirst({
+      where: {
+        tenantId,
+        status: 'DRAFT',
+        createdById: createdById ?? null,
+        deletedAt: null,
+        customFields: {
+          path: ['wizardDraft'],
+          equals: true,
+        },
+      },
+      orderBy: { updatedAt: 'desc' },
+      select: { id: true },
+    });
+
+    const draftData = {
+      ...data,
+      status: 'DRAFT' as const,
+      customFields: {
+        ...(data.customFields ?? {}),
+        wizardDraft: true,
+      },
+    };
+
+    if (latestDraft) {
+      return this.update(latestDraft.id, tenantId, draftData);
+    }
+
+    return this.create(tenantId, draftData, createdById);
   }
 
   async createFromQuote(tenantId: string, quoteId: string, userId?: string) {

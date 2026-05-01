@@ -119,6 +119,11 @@ export function ProjectWizard({ editId }: { editId?: string }) {
     if (!created) return;
 
     const projectId = extractEntityId(created);
+    if (form.getValues("postCreateUploadDocuments") && projectId) {
+      navigate(`/filemanager?projectId=${encodeURIComponent(projectId)}`);
+      return;
+    }
+
     if (form.getValues("postCreateOpenProject") && projectId) {
       navigate(`/projects/${projectId}`);
       return;

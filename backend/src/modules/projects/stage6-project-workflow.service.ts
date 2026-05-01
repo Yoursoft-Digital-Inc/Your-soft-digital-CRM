@@ -72,6 +72,13 @@ export class Stage6ProjectWorkflowService {
 
         // Dispatch to stage-specific handler
         const handlers: Record<string, (e: ProjectStageChangedEvent) => Promise<void>> = {
+            'inspection': (e) => this.onInspectionStage(e),
+            'estimate': (e) => this.onEstimateStage(e),
+            'insurance': (e) => this.onInsuranceStage(e),
+            'permit': (e) => this.onPermitStage(e),
+            'production': (e) => this.onInProgress(e),
+            'quality-check': (e) => this.onFinalInspection(e),
+            'invoiced': (e) => this.onInvoicedStage(e),
             'contract-signed': (e) => this.onContractSigned(e),
             'materials-ordered': (e) => this.onMaterialsOrdered(e),
             'permit-pulled': (e) => this.onPermitPulled(e),
@@ -87,6 +94,48 @@ export class Stage6ProjectWorkflowService {
         } else {
             logger.info('[Stage6] No automation for stage', { stage: event.newStageSlug });
         }
+    }
+
+    private async createWorkflowTask(
+        event: ProjectStageChangedEvent,
+        title: string,
+        description: string,
+        priority: 'LOW' | 'NORMAL' | 'MEDIUM' | 'HIGH' | 'URGENT' = 'HIGH',
+        daysOffset = 1,
+    ): Promise<void> {
+        await tasksService.create(event.tenantId, {
+            title: `${title} – ${event.projectName}`,
+            description,
+            priority,
+            assignedToId: event.projectManagerId || event.salesRepId || undefined,
+            dueDate: new Date(Date.now() + daysOffset * 86400000).toISOString(),
+            projectId: event.projectId,
+        });
+    }
+
+    private async onInspectionStage(event: ProjectStageChangedEvent): Promise<void> {
+        logger.info('[Stage6:Inspection] Running inspection workflow', { projectId: event.projectId });
+        await this.createWorkflowTask(event, 'Complete roof inspection package', 'Capture roof condition, photos, measurements, and inspection notes.', 'HIGH', 1);
+    }
+
+    private async onEstimateStage(event: ProjectStageChangedEvent): Promise<void> {
+        logger.info('[Stage6:Estimate] Running estimate workflow', { projectId: event.projectId });
+        await this.createWorkflowTask(event, 'Prepare and send estimate', 'Confirm scope, pricing, material choices, and proposal terms with the client.', 'HIGH', 1);
+    }
+
+    private async onInsuranceStage(event: ProjectStageChangedEvent): Promise<void> {
+        logger.info('[Stage6:Insurance] Running insurance workflow', { projectId: event.projectId });
+        await this.createWorkflowTask(event, 'Coordinate insurance approval', 'Track claim details, adjuster communication, supplements, and approval status.', 'HIGH', 2);
+    }
+
+    private async onPermitStage(event: ProjectStageChangedEvent): Promise<void> {
+        logger.info('[Stage6:Permit] Running permit workflow', { projectId: event.projectId });
+        await this.createWorkflowTask(event, 'Submit and track permit', 'Submit permit paperwork, record permit number, and track municipality approval.', 'HIGH', 1);
+    }
+
+    private async onInvoicedStage(event: ProjectStageChangedEvent): Promise<void> {
+        logger.info('[Stage6:Invoiced] Running invoiced workflow', { projectId: event.projectId });
+        await this.createWorkflowTask(event, 'Confirm invoice sent and payment follow-up', 'Verify final invoice was sent and payment follow-up is scheduled.', 'NORMAL', 1);
     }
 
     // ── Stage 1: CONTRACT SIGNED ────────────────────────────────────────

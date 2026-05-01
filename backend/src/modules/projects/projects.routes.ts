@@ -38,8 +38,11 @@ router.get('/kanban', requirePermission(PERMISSIONS.PROJECTS_VIEW), projectsCont
 router.get('/calendar', requirePermission(PERMISSIONS.PROJECTS_VIEW), projectsController.getCalendar.bind(projectsController));
 router.get('/map', requirePermission(PERMISSIONS.PROJECTS_VIEW), projectsController.getMap.bind(projectsController));
 router.get('/stats/summary', requirePermission(PERMISSIONS.PROJECTS_VIEW), projectsController.getSummaryStats.bind(projectsController));
+router.get('/stages', requirePermission(PERMISSIONS.PROJECTS_VIEW), projectsController.getStages.bind(projectsController));
+router.get('/available-crews', requirePermission(PERMISSIONS.PROJECTS_VIEW), projectsController.getAvailableCrews.bind(projectsController));
 
 router.post('/', requirePermission(PERMISSIONS.PROJECTS_CREATE), validate(createProjectSchema), projectsController.create.bind(projectsController));
+router.post('/draft', requirePermission(PERMISSIONS.PROJECTS_CREATE), validate(genericBodySchema), projectsController.saveDraft.bind(projectsController));
 router.post('/from-quote/:quoteId', requirePermission(PERMISSIONS.PROJECTS_CREATE), validate(quoteIdSchema), projectsController.createFromQuote.bind(projectsController));
 
 router.use('/:id', requireAccessibleProject());

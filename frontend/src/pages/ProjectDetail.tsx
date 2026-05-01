@@ -34,7 +34,13 @@ import { useToast } from "@/components/ui/use-toast";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getFiles, type FileResponse } from "@/features/files/services/files-service";
 import { RoofingStageRail } from "@/features/projects/components/RoofingStageRail";
-import { getProjectById, type ProjectEntity } from "@/features/projects/services/projects-service";
+import {
+  getProjectById,
+  getProjectStages,
+  updateProjectStage,
+  type ProjectEntity,
+  type ProjectStageOption,
+} from "@/features/projects/services/projects-service";
 import {
   ROOFING_TASK_SUGGESTIONS,
   buildRoofingFileBuckets,
@@ -203,9 +209,11 @@ export default function ProjectDetailPage() {
   const [tasks, setTasks] = useState<TaskEntity[]>([]);
   const [files, setFiles] = useState<FileResponse[]>([]);
   const [employees, setEmployees] = useState<Record<string, unknown>[]>([]);
+  const [stageOptions, setStageOptions] = useState<ProjectStageOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadingTasks, setLoadingTasks] = useState(false);
   const [loadingFiles, setLoadingFiles] = useState(false);
+  const [updatingStage, setUpdatingStage] = useState(false);
   const [showAddTask, setShowAddTask] = useState(false);
   const [creatingTask, setCreatingTask] = useState(false);
   const [mobileSection, setMobileSection] = useState<"overview" | "tasks" | "files" | "timeline">("overview");
@@ -273,6 +281,36 @@ export default function ProjectDetailPage() {
       .catch(() => setEmployees([]));
   }, []);
 
+  useEffect(() => {
+    getProjectStages()
+      .then((data) => setStageOptions(data.filter((stage) => stage.isUuid)))
+      .catch(() => setStageOptions([]));
+  }, []);
+
+  const handleStageChange = async (stageId: string) => {
+    if (!id || !stageId || stageId === readText(project?.stage?.id)) return;
+
+    setUpdatingStage(true);
+    try {
+      const updated = await updateProjectStage(id, stageId, "Moved from project detail workflow");
+      setProject(updated);
+      await Promise.all([fetchProject(), fetchTasks()]);
+      toast({
+        title: "Job stage updated",
+        description: "Automations for this project stage are now running.",
+      });
+    } catch (error) {
+      console.error("Error updating project stage:", error);
+      toast({
+        title: "Stage update failed",
+        description: "The project stage could not be changed right now.",
+        variant: "destructive",
+      });
+    } finally {
+      setUpdatingStage(false);
+    }
+  };
+
   const handleCreateTask = async () => {
     if (!newTask.title.trim() || !id) return;
 
@@ -316,10 +354,16 @@ export default function ProjectDetailPage() {
 
   const projectTasks = useMemo(() => {
     if (!project) return [] as Array<Record<string, unknown>>;
-    if (Array.isArray(project.projectTasks) && project.projectTasks.length > 0) {
-      return project.projectTasks as Array<Record<string, unknown>>;
-    }
-    return tasks as Array<Record<string, unknown>>;
+    const projectTaskRows = Array.isArray(project.projectTasks) ? (project.projectTasks as Array<Record<string, unknown>>) : [];
+    const crmTaskRows = tasks as Array<Record<string, unknown>>;
+    const seen = new Set<string>();
+    return [...projectTaskRows, ...crmTaskRows].filter((task) => {
+      const taskId = readText(task.id);
+      if (!taskId) return true;
+      if (seen.has(taskId)) return false;
+      seen.add(taskId);
+      return true;
+    });
   }, [project, tasks]);
 
   const displayTasks = useMemo(
@@ -520,6 +564,27 @@ export default function ProjectDetailPage() {
                 <p className="mt-2 text-base text-[#475569]">
                   {getProjectClientName(project)}{project.description ? ` • ${project.description}` : ""}
                 </p>
+
+                {stageOptions.length > 0 ? (
+                  <div className="mt-5 max-w-sm">
+                    <Label className="text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">Automated Stage</Label>
+                    <Select value={readText(project.stage?.id)} onValueChange={handleStageChange} disabled={updatingStage}>
+                      <SelectTrigger className="mt-2 rounded-md border-[rgba(15,23,42,0.1)] bg-white">
+                        <SelectValue placeholder="Move job stage" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-md">
+                        {stageOptions.map((stage) => (
+                          <SelectItem key={stage.id} value={stage.id}>
+                            {stage.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="mt-2 text-xs text-[#64748B]">
+                      {updatingStage ? "Running stage workflow..." : "Changing this stage triggers project tasks, billing, and follow-up automation."}
+                    </p>
+                  </div>
+                ) : null}
 
                 <div className="mt-5">
                   <RoofingStageRail currentStage={stageKey} />

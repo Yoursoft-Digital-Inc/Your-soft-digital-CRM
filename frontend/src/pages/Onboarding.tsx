@@ -209,7 +209,7 @@ function sanitizePayload(plan: PlanKey, payload: OnboardingPayload): OnboardingP
       email: invite.email.trim().toLowerCase(),
       role: invite.role,
     }))
-    .filter((invite) => invite.email.length > 0);
+    .filter((invite) => invite.email.length > 0 && EMAIL_REGEX.test(invite.email));
 
   return {
     modules,
@@ -450,6 +450,7 @@ export default function OnboardingPage() {
     [plan]
   );
   const currentStepError = payload ? getStepError(currentStep?.id || "brand", payload) : null;
+  const nextDisabled = isSaving || (currentStep.id !== "team" && Boolean(currentStepError));
 
   useEffect(() => {
     if (!getAccessToken()) {
@@ -1839,7 +1840,7 @@ export default function OnboardingPage() {
                   <Button
                     type="button"
                     onClick={() => void goNext()}
-                    disabled={Boolean(currentStepError) || isSaving}
+                    disabled={nextDisabled}
                     className="h-10 rounded-xl px-5"
                   >
                     {isSaving ? (

@@ -53,6 +53,51 @@ const onboardingTeamInviteSchema = z.object({
     role: z.enum(ONBOARDING_TEAM_ROLES),
 });
 
+const companyProfileSchema = z.object({
+    companyName: z.string().trim().max(255).optional().or(z.literal('')),
+    domain: z.string().trim().max(255).optional().or(z.literal('')),
+    email: z.string().trim().email().optional().or(z.literal('')),
+    phone: z.string().trim().max(50).optional().or(z.literal('')),
+    address: z.string().trim().max(500).optional().or(z.literal('')),
+    taxId: z.string().trim().max(100).optional().or(z.literal('')),
+});
+
+const businessProfileSchema = z.object({
+    services: z.array(z.string().trim().min(1).max(80)).default([]),
+    serviceArea: z.string().trim().max(255).optional().or(z.literal('')),
+    primaryRoofMaterial: z.string().trim().max(120).optional().or(z.literal('')),
+    averageJobDays: z.coerce.number().int().min(1).max(30).default(5),
+    emergencyJobs: z.boolean().default(false),
+});
+
+const workflowSettingsSchema = z.object({
+    autoCreateClientFromWonLead: z.boolean().default(true),
+    autoCreateProjectFromClient: z.boolean().default(true),
+    requireInspectionBeforeEstimate: z.boolean().default(true),
+    defaultProjectPipeline: z.literal('roofing_repair_replacement').default('roofing_repair_replacement'),
+});
+
+const invoiceSettingsSchema = z.object({
+    invoicePrefix: z.string().trim().min(1).max(20).default('INV-'),
+    paymentTermsDays: z.coerce.number().int().min(0).max(120).default(14),
+    defaultDepositPercent: z.coerce.number().min(0).max(100).default(30),
+    gstRate: z.coerce.number().min(0).max(100).default(5),
+    pstRate: z.coerce.number().min(0).max(100).default(7),
+    enablePst: z.boolean().default(true),
+});
+
+const jobTemplateSchema = z.object({
+    name: z.string().trim().min(1).max(120),
+    jobType: z.string().trim().min(1).max(80),
+    defaultTimeline: z.coerce.number().int().min(1).max(30).default(5),
+    crewSize: z.coerce.number().int().min(1).max(20).default(4),
+    tasks: z.array(z.object({
+        title: z.string().trim().min(1).max(160),
+        offsetDays: z.coerce.number().int().min(0).max(30).default(0),
+        estimatedMinutes: z.coerce.number().int().min(0).max(1440).optional(),
+    })).default([]),
+});
+
 const projectSettingsSchema = z.object({
     defaultProjectStatus: z.enum(ONBOARDING_PROJECT_STATUSES),
     taskStatuses: z.array(z.enum(ONBOARDING_TASK_STATUSES)).default([]),
@@ -76,7 +121,12 @@ export const tenantOnboardingSchema = z.object({
             timezone: z.string().trim().min(1).max(100),
             dateFormat: z.enum(['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD']),
         }),
+        companyProfile: companyProfileSchema.optional(),
+        businessProfile: businessProfileSchema.optional(),
+        workflowSettings: workflowSettingsSchema.optional(),
+        invoiceSettings: invoiceSettingsSchema.optional(),
         teamInvites: z.array(onboardingTeamInviteSchema).default([]),
+        jobTemplates: z.array(jobTemplateSchema).max(8).default([]),
         projectSettings: projectSettingsSchema.optional(),
         aiSettings: aiSettingsSchema.optional(),
         analyticsSettings: analyticsSettingsSchema.optional(),

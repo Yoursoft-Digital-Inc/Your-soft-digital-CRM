@@ -52,9 +52,56 @@ export interface TenantOnboardingSettingsDto {
     dateFormat: string;
 }
 
+export interface TenantOnboardingCompanyProfileDto {
+    companyName?: string;
+    domain?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+    taxId?: string;
+}
+
+export interface TenantOnboardingBusinessProfileDto {
+    services: string[];
+    serviceArea?: string;
+    primaryRoofMaterial?: string;
+    averageJobDays?: number;
+    emergencyJobs?: boolean;
+}
+
+export interface TenantOnboardingWorkflowSettingsDto {
+    autoCreateClientFromWonLead: boolean;
+    autoCreateProjectFromClient: boolean;
+    requireInspectionBeforeEstimate: boolean;
+    defaultProjectPipeline: 'roofing_repair_replacement';
+}
+
+export interface TenantOnboardingInvoiceSettingsDto {
+    invoicePrefix?: string;
+    paymentTermsDays?: number;
+    defaultDepositPercent?: number;
+    gstRate?: number;
+    pstRate?: number;
+    enablePst?: boolean;
+}
+
 export interface TenantOnboardingTeamInviteDto {
     email: string;
     role: OnboardingTeamRole;
+}
+
+export interface TenantOnboardingTemplateTaskDto {
+    title: string;
+    offsetDays: number;
+    estimatedMinutes?: number;
+}
+
+export interface TenantOnboardingJobTemplateDto {
+    name: string;
+    jobType: string;
+    defaultTimeline: number;
+    crewSize: number;
+    tasks: TenantOnboardingTemplateTaskDto[];
 }
 
 export interface TenantOnboardingProjectSettingsDto {
@@ -75,7 +122,12 @@ export interface TenantOnboardingAnalyticsSettingsDto {
 export interface TenantOnboardingDto {
     modules: OnboardingModuleId[];
     settings: TenantOnboardingSettingsDto;
+    companyProfile?: TenantOnboardingCompanyProfileDto;
+    businessProfile?: TenantOnboardingBusinessProfileDto;
+    workflowSettings?: TenantOnboardingWorkflowSettingsDto;
+    invoiceSettings?: TenantOnboardingInvoiceSettingsDto;
     teamInvites: TenantOnboardingTeamInviteDto[];
+    jobTemplates?: TenantOnboardingJobTemplateDto[];
     projectSettings?: TenantOnboardingProjectSettingsDto;
     aiSettings?: TenantOnboardingAiSettingsDto;
     analyticsSettings?: TenantOnboardingAnalyticsSettingsDto;

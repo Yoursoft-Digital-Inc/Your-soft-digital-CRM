@@ -6,15 +6,22 @@ import {
   ArrowRight,
   BarChart3,
   Bot,
+  Building2,
   Check,
   CheckCircle2,
+  ClipboardList,
   FolderKanban,
   Layers3,
   Loader2,
+  Plus,
+  ReceiptText,
   Rocket,
   Settings2,
   Sparkles,
+  Trash2,
   Users2,
+  X,
+  Zap,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -49,11 +56,13 @@ import {
   DATE_FORMAT_OPTIONS,
   ONBOARDING_MODULES,
   PROJECT_STATUS_OPTIONS,
+  ROOFING_SERVICE_OPTIONS,
   TASK_STATUS_OPTIONS,
   TEAM_ROLE_OPTIONS,
   getAllowedOnboardingModules,
   getDefaultOnboardingPayload,
   resolveEnabledFeaturePreview,
+  type OnboardingJobTemplate,
   type OnboardingModuleId,
   type OnboardingPayload,
   type TenantAccessPayload,
@@ -66,8 +75,10 @@ import {
 } from "@/features/onboarding/services/onboarding-service";
 import { detectUserLocalization } from "@/lib/user-localization";
 import logo from "../Images/Logo/logo.png";
+import roofingHouse from "@/assets/onboarding/roofing-house.png";
 
-type StepId = "modules" | "settings" | "team" | "projects" | "ai" | "analytics" | "complete";
+type LegacyStepId = "modules" | "settings" | "projects" | "ai" | "analytics";
+type StepId = "brand" | "services" | "workflow" | "invoice" | "team" | "templates" | "complete" | LegacyStepId;
 
 interface WizardStep {
   id: StepId;
@@ -79,18 +90,30 @@ interface WizardStep {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const STEP_META: Record<Exclude<StepId, "complete">, WizardStep> = {
-  modules: {
-    id: "modules",
-    title: "Module Setup",
-    subtitle: "Turn on the tools this workspace should launch with.",
-    icon: Layers3,
+const STEP_META: Record<Exclude<StepId, "complete" | LegacyStepId>, WizardStep> = {
+  brand: {
+    id: "brand",
+    title: "Company Identity",
+    subtitle: "Set the name, contact details, and billing identity used across estimates, invoices, and emails.",
+    icon: Building2,
   },
-  settings: {
-    id: "settings",
-    title: "Basic Settings",
-    subtitle: "Set the defaults your team will see everywhere.",
+  services: {
+    id: "services",
+    title: "Roofing Profile",
+    subtitle: "Tell Zodo what kind of roofing work you sell and how fast jobs usually move.",
+    icon: ClipboardList,
+  },
+  workflow: {
+    id: "workflow",
+    title: "Workflow Builder",
+    subtitle: "Choose launch modules and automation defaults for lead-to-job delivery.",
     icon: Settings2,
+  },
+  invoice: {
+    id: "invoice",
+    title: "Estimate & Invoice Defaults",
+    subtitle: "Configure numbering, tax, payment terms, and deposit expectations.",
+    icon: ReceiptText,
   },
   team: {
     id: "team",
@@ -100,22 +123,11 @@ const STEP_META: Record<Exclude<StepId, "complete">, WizardStep> = {
     optional: true,
   },
   projects: {
-    id: "projects",
-    title: "Project Workflow",
-    subtitle: "Configure your default delivery cadence.",
+    id: "templates",
+    title: "Job Templates",
+    subtitle: "Preload repeatable repair and replacement task plans.",
     icon: FolderKanban,
-  },
-  ai: {
-    id: "ai",
-    title: "AI Setup",
-    subtitle: "Tune your AI estimator for the way you work.",
-    icon: Bot,
-  },
-  analytics: {
-    id: "analytics",
-    title: "Analytics Setup",
-    subtitle: "Choose the numbers that matter most to your team.",
-    icon: BarChart3,
+    optional: true,
   },
 };
 
@@ -136,6 +148,20 @@ const PLAN_ACCENTS: Record<PlanKey, { badge: string; tone: string; highlight: st
     highlight: "from-fuchsia-500/15 via-cyan-500/10 to-white",
   },
 };
+
+const MODULE_CARD_TONES = [
+  "from-emerald-400 to-emerald-600",
+  "from-violet-500 to-fuchsia-600",
+  "from-sky-400 to-blue-600",
+  "from-orange-400 to-orange-600",
+  "from-indigo-400 to-blue-600",
+  "from-lime-400 to-emerald-500",
+  "from-cyan-400 to-teal-600",
+  "from-purple-400 to-violet-600",
+  "from-teal-400 to-emerald-500",
+  "from-amber-400 to-orange-500",
+  "from-blue-400 to-indigo-600",
+] as const;
 
 function detectLocaleSettings(): OnboardingPayload["settings"] {
   const detected = detectUserLocalization();
@@ -192,7 +218,54 @@ function sanitizePayload(plan: PlanKey, payload: OnboardingPayload): OnboardingP
       timezone: payload.settings.timezone.trim(),
       dateFormat: payload.settings.dateFormat,
     },
+    companyProfile: {
+      companyName: payload.companyProfile?.companyName?.trim() || "",
+      domain: payload.companyProfile?.domain?.trim() || "",
+      email: payload.companyProfile?.email?.trim().toLowerCase() || "",
+      phone: payload.companyProfile?.phone?.trim() || "",
+      address: payload.companyProfile?.address?.trim() || "",
+      taxId: payload.companyProfile?.taxId?.trim() || "",
+    },
+    businessProfile: {
+      services: payload.businessProfile?.services?.length
+        ? payload.businessProfile.services
+        : ["replacement", "repair", "inspection"],
+      serviceArea: payload.businessProfile?.serviceArea?.trim() || "",
+      primaryRoofMaterial: payload.businessProfile?.primaryRoofMaterial?.trim() || "",
+      averageJobDays: Number(payload.businessProfile?.averageJobDays) || 5,
+      emergencyJobs: payload.businessProfile?.emergencyJobs === true,
+    },
+    workflowSettings: {
+      autoCreateClientFromWonLead: payload.workflowSettings?.autoCreateClientFromWonLead !== false,
+      autoCreateProjectFromClient: payload.workflowSettings?.autoCreateProjectFromClient !== false,
+      requireInspectionBeforeEstimate: payload.workflowSettings?.requireInspectionBeforeEstimate !== false,
+      defaultProjectPipeline: "roofing_repair_replacement",
+    },
+    invoiceSettings: {
+      invoicePrefix: payload.invoiceSettings?.invoicePrefix?.trim() || "INV-",
+      paymentTermsDays: Number(payload.invoiceSettings?.paymentTermsDays) || 14,
+      defaultDepositPercent: Number(payload.invoiceSettings?.defaultDepositPercent) || 30,
+      gstRate: Number(payload.invoiceSettings?.gstRate) || 0,
+      pstRate: Number(payload.invoiceSettings?.pstRate) || 0,
+      enablePst: payload.invoiceSettings?.enablePst !== false,
+    },
     teamInvites,
+    jobTemplates: (payload.jobTemplates || [])
+      .map((template) => ({
+        ...template,
+        name: template.name.trim(),
+        jobType: template.jobType,
+        defaultTimeline: Number(template.defaultTimeline) || 5,
+        crewSize: Number(template.crewSize) || 4,
+        tasks: template.tasks
+          .map((task, index) => ({
+            title: task.title.trim(),
+            offsetDays: Number.isFinite(Number(task.offsetDays)) ? Number(task.offsetDays) : index,
+            estimatedMinutes: Number.isFinite(Number(task.estimatedMinutes)) ? Number(task.estimatedMinutes) : undefined,
+          }))
+          .filter((task) => task.title.length > 0),
+      }))
+      .filter((template) => template.name.length > 0 && template.tasks.length > 0),
     ...(plan !== "basic"
       ? {
           projectSettings: {
@@ -224,11 +297,12 @@ function sanitizePayload(plan: PlanKey, payload: OnboardingPayload): OnboardingP
 
 function buildSteps(plan: PlanKey): WizardStep[] {
   return [
-    STEP_META.modules,
-    STEP_META.settings,
+    STEP_META.brand,
+    STEP_META.services,
+    STEP_META.workflow,
+    STEP_META.invoice,
     STEP_META.team,
-    ...(plan !== "basic" ? [STEP_META.projects] : []),
-    ...(plan === "premium" ? [STEP_META.ai, STEP_META.analytics] : []),
+    ...(plan !== "basic" ? [STEP_META.templates] : []),
     {
       id: "complete",
       title: "Workspace Ready",
@@ -251,10 +325,34 @@ function mergeIncomingPayload(plan: PlanKey, incoming?: OnboardingPayload): Onbo
       ...defaults.settings,
       ...(incoming?.settings || {}),
     },
+    companyProfile: {
+      ...defaults.companyProfile,
+      ...(incoming?.companyProfile || {}),
+    },
+    businessProfile: {
+      ...defaults.businessProfile,
+      ...(incoming?.businessProfile || {}),
+      services:
+        incoming?.businessProfile?.services?.length
+          ? incoming.businessProfile.services
+          : defaults.businessProfile?.services || [],
+    },
+    workflowSettings: {
+      ...defaults.workflowSettings,
+      ...(incoming?.workflowSettings || {}),
+    },
+    invoiceSettings: {
+      ...defaults.invoiceSettings,
+      ...(incoming?.invoiceSettings || {}),
+    },
     teamInvites:
       incoming?.teamInvites?.length
         ? incoming.teamInvites
         : defaults.teamInvites,
+    jobTemplates:
+      incoming?.jobTemplates?.length
+        ? incoming.jobTemplates
+        : defaults.jobTemplates,
     ...(plan !== "basic"
       ? {
           projectSettings: {
@@ -288,14 +386,26 @@ function mergeIncomingPayload(plan: PlanKey, incoming?: OnboardingPayload): Onbo
 
 function getStepError(stepId: StepId, payload: OnboardingPayload): string | null {
   switch (stepId) {
-    case "modules":
-      return payload.modules.length > 0
-        ? null
-        : "Select at least one module to continue.";
-    case "settings":
-      return payload.settings.currency && payload.settings.timezone && payload.settings.dateFormat
-        ? null
-        : "Currency, timezone, and date format are required.";
+    case "brand":
+      if (!payload.companyProfile?.companyName?.trim()) return "Company name is required.";
+      if (payload.companyProfile?.email && !EMAIL_REGEX.test(payload.companyProfile.email.trim())) {
+        return "Enter a valid company email.";
+      }
+      return null;
+    case "services":
+      if (!payload.businessProfile?.services?.length) return "Select at least one roofing service.";
+      if (!payload.businessProfile?.serviceArea?.trim()) return "Enter your primary service area.";
+      return null;
+    case "workflow":
+      if (payload.modules.length === 0) return "Select at least one module to continue.";
+      if (!payload.settings.currency || !payload.settings.timezone || !payload.settings.dateFormat) {
+        return "Currency, timezone, and date format are required.";
+      }
+      return null;
+    case "invoice":
+      if (!payload.invoiceSettings?.invoicePrefix?.trim()) return "Invoice prefix is required.";
+      if (Number(payload.invoiceSettings?.paymentTermsDays) < 0) return "Payment terms must be 0 days or more.";
+      return null;
     case "team": {
       const invalidInvite = payload.teamInvites.some((invite) => {
         const email = invite.email.trim();
@@ -303,18 +413,10 @@ function getStepError(stepId: StepId, payload: OnboardingPayload): string | null
       });
       return invalidInvite ? "Please fix invalid teammate email addresses." : null;
     }
-    case "projects":
-      return payload.projectSettings?.defaultProjectStatus
+    case "templates":
+      return (payload.jobTemplates || []).some((template) => template.name.trim() && template.tasks.length > 0)
         ? null
-        : "Choose a default project status.";
-    case "ai":
-      return payload.aiSettings?.businessType
-        ? null
-        : "Select the business type that best fits your estimator.";
-    case "analytics":
-      return payload.analyticsSettings?.metrics?.length
-        ? null
-        : "Select at least one metric to track.";
+        : "Keep at least one job template or add one task to continue.";
     default:
       return null;
   }
@@ -347,7 +449,7 @@ export default function OnboardingPage() {
     () => getAllowedOnboardingModules(plan),
     [plan]
   );
-  const currentStepError = payload ? getStepError(currentStep?.id || "modules", payload) : null;
+  const currentStepError = payload ? getStepError(currentStep?.id || "brand", payload) : null;
 
   useEffect(() => {
     if (!getAccessToken()) {
@@ -366,8 +468,23 @@ export default function OnboardingPage() {
           return;
         }
 
+        const incomingPayload = mergeIncomingPayload(data.tenant.plan, data.onboarding);
+        if (!incomingPayload.companyProfile?.companyName?.trim()) {
+          incomingPayload.companyProfile = {
+            ...(incomingPayload.companyProfile || {
+              companyName: "",
+              domain: "",
+              email: "",
+              phone: "",
+              address: "",
+              taxId: "",
+            }),
+            companyName: data.tenant.name,
+          };
+        }
+
         setTenant(data.tenant);
-        setPayload(mergeIncomingPayload(data.tenant.plan, data.onboarding));
+        setPayload(incomingPayload);
         setAvailableFeatures(normalizeEnabledFeatures(data.tenant.availableFeatures));
         setOnboardingCompleted(data.tenant.onboardingCompleted === true);
 
@@ -457,6 +574,43 @@ export default function OnboardingPage() {
     setStepIndex((current) => Math.max(current - 1, 0));
   };
 
+  const updateTemplate = (index: number, patch: Partial<OnboardingJobTemplate>) => {
+    setPayload((current) =>
+      current
+        ? {
+            ...current,
+            jobTemplates: (current.jobTemplates || []).map((template, rowIndex) =>
+              rowIndex === index ? { ...template, ...patch } : template
+            ),
+          }
+        : current
+    );
+  };
+
+  const updateTemplateTask = (
+    templateIndex: number,
+    taskIndex: number,
+    patch: Partial<OnboardingJobTemplate["tasks"][number]>
+  ) => {
+    setPayload((current) =>
+      current
+        ? {
+            ...current,
+            jobTemplates: (current.jobTemplates || []).map((template, rowIndex) =>
+              rowIndex === templateIndex
+                ? {
+                    ...template,
+                    tasks: template.tasks.map((task, itemIndex) =>
+                      itemIndex === taskIndex ? { ...task, ...patch } : task
+                    ),
+                  }
+                : template
+            ),
+          }
+        : current
+    );
+  };
+
   if (isLoading || !tenant || !payload) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_left,rgba(6,182,212,0.15),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(34,197,94,0.12),transparent_30%),#f8fafc]">
@@ -473,87 +627,35 @@ export default function OnboardingPage() {
     currentStep.id === "complete"
       ? "Complete"
       : `Step ${Math.min(stepIndex + 1, steps.length - 1)} of ${steps.length - 1}`;
+  const countryLabel = tenant.country || "Canada";
+  const countryFlag = /canada/i.test(countryLabel) ? "🇨🇦" : "🌐";
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(6,182,212,0.12),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(168,85,247,0.10),transparent_30%),linear-gradient(180deg,#f8fafc_0%,#eef6ff_100%)] px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-[28px] border border-white/70 bg-white/80 px-5 py-4 shadow-[0_30px_80px_rgba(15,23,42,0.08)] backdrop-blur">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 shadow-lg shadow-slate-950/15">
-              <img src={logo} alt="Zodo CRM" className="h-7 w-auto" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">
-                Zodo CRM
-              </p>
-              <h1 className="text-lg font-semibold text-slate-950">
-                Configure your workspace
-              </h1>
-            </div>
-          </div>
+    <div className="min-h-screen bg-[#EEF7F4] p-3 text-[#10172A] sm:p-4 lg:p-6">
+      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-[1536px] overflow-hidden rounded-[22px] border border-slate-200/70 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.08)] lg:grid-cols-[326px_minmax(0,1fr)]">
+        <aside className="relative hidden overflow-hidden border-r border-slate-100 bg-[linear-gradient(180deg,#ffffff_0%,#f8fffd_56%,#edf9f6_100%)] px-8 py-8 lg:flex lg:flex-col">
           <div className="flex items-center gap-2">
-            <Badge className={cn("border-0 bg-white", accent.tone)}>
-              {accent.badge}
-            </Badge>
-            <Badge variant="secondary" className="bg-slate-100 text-slate-600">
-              Upgrade anytime
-            </Badge>
+            <img src={logo} alt="Zodo CRM" className="h-8 w-auto" />
+            <span className="text-xl font-semibold tracking-tight text-slate-500">CRM</span>
           </div>
-        </div>
 
-        <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <aside className="space-y-5">
-            <Card className={cn("overflow-hidden border-white/80 bg-gradient-to-br", accent.highlight)}>
-              <CardContent className="space-y-5 p-6">
-                <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">
-                    {stepCountLabel}
-                  </p>
-                  <h2 className="text-2xl font-semibold text-slate-950">
-                    {currentStep.title}
-                  </h2>
-                  <p className="text-sm leading-6 text-slate-600">
-                    {currentStep.subtitle}
-                  </p>
-                </div>
+          <div className="mt-8">
+            <h1 className="text-[28px] font-semibold leading-[1.08] tracking-[-0.01em] text-[#111827]">
+              Configure your workspace
+            </h1>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Badge className={cn("border border-amber-200 bg-amber-50 px-2.5 py-1 text-[12px] font-medium", accent.tone)}>
+                {accent.badge}
+              </Badge>
+              <span className="text-xs text-slate-500">Upgrade anytime</span>
+            </div>
+          </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-sm text-slate-500">
-                    <span>Progress</span>
-                    <span>{Math.round(progress)}%</span>
-                  </div>
-                  <Progress value={progress} className="h-2 bg-slate-200/70" />
-                </div>
+          <p className="mt-8 text-base font-medium text-[#111827]">{stepCountLabel}</p>
 
-                <div className="rounded-2xl border border-white/70 bg-white/80 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
-                    Automation Ready
-                  </p>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">
-                    Default stages, statuses, invoice settings, and module access
-                    will be prepared as soon as you finish.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl border border-white/70 bg-white/75 p-4">
-                    <p className="text-2xl font-semibold text-slate-950">
-                      {payload.modules.length}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">Modules selected</p>
-                  </div>
-                  <div className="rounded-2xl border border-white/70 bg-white/75 p-4">
-                    <p className="text-2xl font-semibold text-slate-950">
-                      {selectedFeatures.length}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">Features enabled</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-white/80 bg-white/80">
-              <CardContent className="space-y-3 p-5">
+          <div className="relative mt-5 flex-1">
+            <div className="absolute left-[18px] top-6 bottom-6 w-px bg-slate-200" />
+            <div className="relative space-y-4">
                 {steps.map((step, index) => {
                   const Icon = step.icon;
                   const isActive = index === stepIndex;
@@ -563,22 +665,22 @@ export default function OnboardingPage() {
                     <div
                       key={step.id}
                       className={cn(
-                        "flex items-start gap-3 rounded-2xl border px-4 py-3 transition-all",
+                        "relative flex items-start gap-4 rounded-2xl px-4 py-3 transition-all",
                         isActive
-                          ? "border-cyan-200 bg-cyan-50/80"
+                          ? "bg-emerald-50 shadow-[0_14px_35px_rgba(16,185,129,0.10)] ring-1 ring-emerald-100"
                           : isPast
-                            ? "border-emerald-100 bg-emerald-50/80"
-                            : "border-slate-200/80 bg-white"
+                            ? "bg-white"
+                            : "bg-transparent"
                       )}
                     >
                       <div
                         className={cn(
-                          "flex h-10 w-10 items-center justify-center rounded-2xl",
+                          "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border",
                           isPast
-                            ? "bg-emerald-500 text-white"
+                            ? "border-emerald-200 bg-emerald-500 text-white"
                             : isActive
-                              ? "bg-slate-950 text-white"
-                              : "bg-slate-100 text-slate-500"
+                              ? "border-emerald-500 bg-emerald-500 text-white"
+                              : "border-slate-200 bg-white text-slate-400"
                         )}
                       >
                         {isPast ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
@@ -587,11 +689,11 @@ export default function OnboardingPage() {
                         <p className="text-sm font-semibold text-slate-900">
                           {step.title}
                         </p>
-                        <p className="text-sm leading-6 text-slate-500">
+                        <p className="mt-1 text-xs leading-5 text-slate-500">
                           {step.subtitle}
                         </p>
                         {step.optional ? (
-                          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-400">
+                          <p className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
                             Optional
                           </p>
                         ) : null}
@@ -599,25 +701,69 @@ export default function OnboardingPage() {
                     </div>
                   );
                 })}
-              </CardContent>
-            </Card>
-          </aside>
+            </div>
+          </div>
 
-          <section className="rounded-[32px] border border-white/70 bg-white/85 shadow-[0_40px_100px_rgba(15,23,42,0.08)] backdrop-blur">
-            <div className="border-b border-slate-100 px-6 py-5 sm:px-8">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">
-                    {tenant.name}
-                  </p>
-                  <h3 className="mt-1 text-2xl font-semibold text-slate-950">
-                    {currentStep.title}
-                  </h3>
+          <div className="pointer-events-none -mx-8 mt-6">
+            <div className="h-40 bg-[radial-gradient(circle_at_20%_100%,rgba(16,185,129,0.18),transparent_38%),radial-gradient(circle_at_90%_88%,rgba(59,130,246,0.12),transparent_34%)]">
+              <img src={roofingHouse} alt="" className="mx-auto h-full w-full object-contain object-bottom" />
+            </div>
+          </div>
+        </aside>
+
+        <section className="flex min-w-0 flex-col bg-white">
+          <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-5 sm:px-8">
+            <div className="flex flex-wrap items-center gap-4">
+              <button type="button" className="flex items-center gap-2 text-base font-medium text-slate-900">
+                <span>{tenant.name}</span>
+                <span className="text-slate-400">⌄</span>
+              </button>
+              <button type="button" className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                <span>{countryFlag}</span>
+                <span>{countryLabel}</span>
+                <span className="text-slate-400">⌄</span>
+              </button>
+            </div>
+            <Button type="button" variant="outline" size="icon" className="h-10 w-10 rounded-xl border-slate-200" onClick={() => navigate("/dashboard", { replace: true })}>
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+            <div className="rounded-2xl border border-slate-200/80 bg-white px-6 py-5 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
+              <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr_0.55fr_0.55fr] lg:items-center">
+                <div className="space-y-2 border-slate-100 lg:border-r lg:pr-10">
+                  <p className="text-sm font-medium text-slate-700">Progress</p>
+                  <div className="flex items-center gap-4">
+                    <span className="text-3xl font-semibold text-emerald-600">{Math.round(progress)}%</span>
+                    <Progress value={progress} className="h-2 flex-1 bg-slate-100" />
+                  </div>
                 </div>
-                <div className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-600">
-                  {tenant.country || "Global workspace"}
+                <div className="flex items-center gap-4 border-slate-100 lg:border-r lg:px-10">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                    <Zap className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-slate-900">Automation Ready</p>
+                    <p className="mt-1 text-sm leading-5 text-slate-500">
+                      Default stages, statuses, invoice settings, and module access will be prepared as soon as you finish.
+                    </p>
+                  </div>
+                </div>
+                <div className="text-center border-slate-100 lg:border-r">
+                  <p className="text-3xl font-semibold text-emerald-600">{payload.modules.length}</p>
+                  <p className="mt-1 text-sm text-slate-500">Modules selected</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-3xl font-semibold text-sky-500">{selectedFeatures.length}</p>
+                  <p className="mt-1 text-sm text-slate-500">Features enabled</p>
                 </div>
               </div>
+            </div>
+
+            <div className="mt-8">
+              <h2 className="text-2xl font-semibold tracking-[-0.01em] text-slate-950">{currentStep.title}</h2>
+              <p className="mt-3 text-sm text-slate-500">{currentStep.subtitle}</p>
             </div>
 
             <AnimatePresence mode="wait">
@@ -627,8 +773,354 @@ export default function OnboardingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.22, ease: "easeOut" }}
-                className="px-6 py-6 sm:px-8 sm:py-8"
+                className="py-6"
               >
+                {currentStep.id === "brand" ? (
+                  <div className="grid gap-5 md:grid-cols-2">
+                    {[
+                      ["companyName", "Company Name", "JJ Roofing Services Ltd."],
+                      ["domain", "Website / Domain", "jjroofing.ca"],
+                      ["email", "Company Email", "office@company.com"],
+                      ["phone", "Company Phone", "+1 (000) 000-0000"],
+                      ["taxId", "GST/HST Number", "123456789RT0001"],
+                    ].map(([field, label, placeholder]) => (
+                      <div key={field} className="space-y-2">
+                        <Label>{label}{field === "companyName" ? " *" : ""}</Label>
+                        <Input
+                          value={String(payload.companyProfile?.[field as keyof NonNullable<OnboardingPayload["companyProfile"]>] || "")}
+                          onChange={(event) =>
+                            setPayload((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    companyProfile: {
+                                      companyName: current.companyProfile?.companyName || "",
+                                      domain: current.companyProfile?.domain || "",
+                                      email: current.companyProfile?.email || "",
+                                      phone: current.companyProfile?.phone || "",
+                                      address: current.companyProfile?.address || "",
+                                      taxId: current.companyProfile?.taxId || "",
+                                      [field]: event.target.value,
+                                    },
+                                  }
+                                : current
+                            )
+                          }
+                          placeholder={placeholder}
+                          className="h-12 rounded-2xl"
+                        />
+                      </div>
+                    ))}
+                    <div className="space-y-2 md:col-span-2">
+                      <Label>Business Address</Label>
+                      <Input
+                        value={payload.companyProfile?.address || ""}
+                        onChange={(event) =>
+                          setPayload((current) =>
+                            current
+                              ? {
+                                  ...current,
+                                  companyProfile: {
+                                    companyName: current.companyProfile?.companyName || "",
+                                    domain: current.companyProfile?.domain || "",
+                                    email: current.companyProfile?.email || "",
+                                    phone: current.companyProfile?.phone || "",
+                                    address: event.target.value,
+                                    taxId: current.companyProfile?.taxId || "",
+                                  },
+                                }
+                              : current
+                          )
+                        }
+                        placeholder="Street, city, province/state, postal code"
+                        className="h-12 rounded-2xl"
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {currentStep.id === "services" ? (
+                  <div className="space-y-6">
+                    <div className="grid gap-3 md:grid-cols-3">
+                      {ROOFING_SERVICE_OPTIONS.map((option) => {
+                        const selected = payload.businessProfile?.services?.includes(option.value) ?? false;
+                        return (
+                          <label
+                            key={option.value}
+                            className={cn(
+                              "flex items-center gap-3 rounded-2xl border px-4 py-3",
+                              selected ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white text-slate-700"
+                            )}
+                          >
+                            <Checkbox
+                              checked={selected}
+                              onCheckedChange={(checked) =>
+                                setPayload((current) => {
+                                  if (!current) return current;
+                                  const services = current.businessProfile?.services || [];
+                                  return {
+                                    ...current,
+                                    businessProfile: {
+                                      services: checked
+                                        ? [...services, option.value]
+                                        : services.filter((service) => service !== option.value),
+                                      serviceArea: current.businessProfile?.serviceArea || "",
+                                      primaryRoofMaterial: current.businessProfile?.primaryRoofMaterial || "",
+                                      averageJobDays: current.businessProfile?.averageJobDays || 5,
+                                      emergencyJobs: current.businessProfile?.emergencyJobs === true,
+                                    },
+                                  };
+                                })
+                              }
+                            />
+                            <span className="text-sm font-medium">{option.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <div className="grid gap-5 md:grid-cols-3">
+                      <div className="space-y-2">
+                        <Label>Service Area *</Label>
+                        <Input
+                          value={payload.businessProfile?.serviceArea || ""}
+                          onChange={(event) =>
+                            setPayload((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    businessProfile: {
+                                      services: current.businessProfile?.services || [],
+                                      serviceArea: event.target.value,
+                                      primaryRoofMaterial: current.businessProfile?.primaryRoofMaterial || "",
+                                      averageJobDays: current.businessProfile?.averageJobDays || 5,
+                                      emergencyJobs: current.businessProfile?.emergencyJobs === true,
+                                    },
+                                  }
+                                : current
+                            )
+                          }
+                          placeholder="Surrey, BC + 50km"
+                          className="h-12 rounded-2xl"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Primary Roof Material</Label>
+                        <Input
+                          value={payload.businessProfile?.primaryRoofMaterial || ""}
+                          onChange={(event) =>
+                            setPayload((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    businessProfile: {
+                                      services: current.businessProfile?.services || [],
+                                      serviceArea: current.businessProfile?.serviceArea || "",
+                                      primaryRoofMaterial: event.target.value,
+                                      averageJobDays: current.businessProfile?.averageJobDays || 5,
+                                      emergencyJobs: current.businessProfile?.emergencyJobs === true,
+                                    },
+                                  }
+                                : current
+                            )
+                          }
+                          placeholder="Asphalt shingles"
+                          className="h-12 rounded-2xl"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Standard Job Time</Label>
+                        <Input
+                          type="number"
+                          min={1}
+                          max={30}
+                          value={payload.businessProfile?.averageJobDays || 5}
+                          onChange={(event) =>
+                            setPayload((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    businessProfile: {
+                                      services: current.businessProfile?.services || [],
+                                      serviceArea: current.businessProfile?.serviceArea || "",
+                                      primaryRoofMaterial: current.businessProfile?.primaryRoofMaterial || "",
+                                      averageJobDays: Number(event.target.value) || 5,
+                                      emergencyJobs: current.businessProfile?.emergencyJobs === true,
+                                    },
+                                  }
+                                : current
+                            )
+                          }
+                          className="h-12 rounded-2xl"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+
+                {currentStep.id === "workflow" ? (
+                  <div className="space-y-6">
+                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                      {allowedModules.map((moduleId, moduleIndex) => {
+                        const module = ONBOARDING_MODULES[moduleId];
+                        const enabled = payload.modules.includes(moduleId);
+                        const Icon = STEP_META.workflow.icon;
+                        return (
+                          <button
+                            key={moduleId}
+                            type="button"
+                            onClick={() =>
+                              setPayload((current) =>
+                                current
+                                  ? {
+                                      ...current,
+                                      modules: enabled
+                                        ? current.modules.filter((value) => value !== moduleId)
+                                        : [...current.modules, moduleId],
+                                    }
+                                  : current
+                              )
+                            }
+                            className={cn(
+                              "group relative min-h-[142px] rounded-2xl border bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]",
+                              enabled ? "border-emerald-200 shadow-[0_12px_34px_rgba(15,23,42,0.05)]" : "border-slate-200"
+                            )}
+                          >
+                            <div className="flex items-start gap-4">
+                              <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg", MODULE_CARD_TONES[moduleIndex % MODULE_CARD_TONES.length])}>
+                                <Icon className="h-5 w-5" />
+                              </div>
+                              <div className="min-w-0 pr-5">
+                                <p className="font-semibold text-slate-950">{module.label}</p>
+                                <p className="mt-2 text-sm leading-5 text-slate-500">{module.description}</p>
+                              </div>
+                            </div>
+                            {enabled ? (
+                              <span className="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-md bg-emerald-500 text-white">
+                                <Check className="h-3.5 w-3.5" />
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="grid gap-4 md:grid-cols-3">
+                      {[
+                        ["autoCreateClientFromWonLead", "Won lead creates client"],
+                        ["autoCreateProjectFromClient", "Converted client creates job"],
+                        ["requireInspectionBeforeEstimate", "Flag skipped inspections"],
+                      ].map(([field, label]) => (
+                        <label key={field} className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                          <span className="text-sm font-medium text-slate-700">{label}</span>
+                          <Switch
+                            checked={payload.workflowSettings?.[field as keyof NonNullable<OnboardingPayload["workflowSettings"]>] !== false}
+                            onCheckedChange={(checked) =>
+                              setPayload((current) =>
+                                current
+                                  ? {
+                                      ...current,
+                                      workflowSettings: {
+                                        autoCreateClientFromWonLead: current.workflowSettings?.autoCreateClientFromWonLead !== false,
+                                        autoCreateProjectFromClient: current.workflowSettings?.autoCreateProjectFromClient !== false,
+                                        requireInspectionBeforeEstimate: current.workflowSettings?.requireInspectionBeforeEstimate !== false,
+                                        defaultProjectPipeline: "roofing_repair_replacement",
+                                        [field]: checked,
+                                      },
+                                    }
+                                  : current
+                              )
+                            }
+                          />
+                        </label>
+                      ))}
+                    </div>
+
+                    <div className="grid gap-5 md:grid-cols-3">
+                      <div className="space-y-2">
+                        <Label>Currency</Label>
+                        <Select value={payload.settings.currency} onValueChange={(value) => setPayload((current) => current ? { ...current, settings: { ...current.settings, currency: value as OnboardingPayload["settings"]["currency"] } } : current)}>
+                          <SelectTrigger className="h-12 rounded-2xl"><SelectValue /></SelectTrigger>
+                          <SelectContent>{CURRENCY_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Timezone</Label>
+                        <Input value={payload.settings.timezone} onChange={(event) => setPayload((current) => current ? { ...current, settings: { ...current.settings, timezone: event.target.value } } : current)} className="h-12 rounded-2xl" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Date Format</Label>
+                        <Select value={payload.settings.dateFormat} onValueChange={(value) => setPayload((current) => current ? { ...current, settings: { ...current.settings, dateFormat: value as OnboardingPayload["settings"]["dateFormat"] } } : current)}>
+                          <SelectTrigger className="h-12 rounded-2xl"><SelectValue /></SelectTrigger>
+                          <SelectContent>{DATE_FORMAT_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+
+                {currentStep.id === "invoice" ? (
+                  <div className="grid gap-5 md:grid-cols-3">
+                    {[
+                      ["invoicePrefix", "Invoice Prefix", "INV-"],
+                      ["paymentTermsDays", "Payment Terms Days", "14"],
+                      ["defaultDepositPercent", "Default Deposit %", "30"],
+                      ["gstRate", "GST %", "5"],
+                      ["pstRate", "PST %", "7"],
+                    ].map(([field, label, placeholder]) => (
+                      <div key={field} className="space-y-2">
+                        <Label>{label}</Label>
+                        <Input
+                          type={field === "invoicePrefix" ? "text" : "number"}
+                          value={String(payload.invoiceSettings?.[field as keyof NonNullable<OnboardingPayload["invoiceSettings"]>] ?? "")}
+                          placeholder={placeholder}
+                          onChange={(event) =>
+                            setPayload((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    invoiceSettings: {
+                                      invoicePrefix: current.invoiceSettings?.invoicePrefix || "INV-",
+                                      paymentTermsDays: current.invoiceSettings?.paymentTermsDays || 14,
+                                      defaultDepositPercent: current.invoiceSettings?.defaultDepositPercent || 30,
+                                      gstRate: current.invoiceSettings?.gstRate || 0,
+                                      pstRate: current.invoiceSettings?.pstRate || 0,
+                                      enablePst: current.invoiceSettings?.enablePst !== false,
+                                      [field]: field === "invoicePrefix" ? event.target.value : Number(event.target.value),
+                                    },
+                                  }
+                                : current
+                            )
+                          }
+                          className="h-12 rounded-2xl"
+                        />
+                      </div>
+                    ))}
+                    <label className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 md:col-span-3">
+                      <span className="text-sm font-medium text-slate-700">Enable PST on new invoices by default</span>
+                      <Switch
+                        checked={payload.invoiceSettings?.enablePst !== false}
+                        onCheckedChange={(checked) =>
+                          setPayload((current) =>
+                            current
+                              ? {
+                                  ...current,
+                                  invoiceSettings: {
+                                    invoicePrefix: current.invoiceSettings?.invoicePrefix || "INV-",
+                                    paymentTermsDays: current.invoiceSettings?.paymentTermsDays || 14,
+                                    defaultDepositPercent: current.invoiceSettings?.defaultDepositPercent || 30,
+                                    gstRate: current.invoiceSettings?.gstRate || 0,
+                                    pstRate: current.invoiceSettings?.pstRate || 0,
+                                    enablePst: checked,
+                                  },
+                                }
+                              : current
+                          )
+                        }
+                      />
+                    </label>
+                  </div>
+                ) : null}
+
                 {currentStep.id === "modules" ? (
                   <div className="space-y-6">
                     <div className="rounded-3xl border border-slate-200/80 bg-slate-50/80 p-5">
@@ -1160,6 +1652,113 @@ export default function OnboardingPage() {
                   </div>
                 ) : null}
 
+                {currentStep.id === "templates" ? (
+                  <div className="space-y-5">
+                    {(payload.jobTemplates || []).map((template, templateIndex) => (
+                      <div key={`${template.name}-${templateIndex}`} className="space-y-4 rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
+                        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_180px_140px_120px_auto]">
+                          <div className="space-y-2">
+                            <Label>Template Name</Label>
+                            <Input value={template.name} onChange={(event) => updateTemplate(templateIndex, { name: event.target.value })} className="h-12 rounded-2xl bg-white" />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Job Type</Label>
+                            <Select value={template.jobType} onValueChange={(value) => updateTemplate(templateIndex, { jobType: value })}>
+                              <SelectTrigger className="h-12 rounded-2xl bg-white"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                {["REPLACEMENT", "REPAIR", "INSPECTION", "MAINTENANCE", "INSURANCE_CLAIM", "OTHER"].map((value) => (
+                                  <SelectItem key={value} value={value}>{value.replace(/_/g, " ")}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Days</Label>
+                            <Input type="number" min={1} value={template.defaultTimeline} onChange={(event) => updateTemplate(templateIndex, { defaultTimeline: Number(event.target.value) || 5 })} className="h-12 rounded-2xl bg-white" />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Crew</Label>
+                            <Input type="number" min={1} value={template.crewSize} onChange={(event) => updateTemplate(templateIndex, { crewSize: Number(event.target.value) || 4 })} className="h-12 rounded-2xl bg-white" />
+                          </div>
+                          <div className="flex items-end">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              className="h-12 rounded-2xl text-rose-600"
+                              onClick={() => setPayload((current) => current ? { ...current, jobTemplates: (current.jobTemplates || []).filter((_, index) => index !== templateIndex) } : current)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <Label>Task Plan</Label>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="rounded-2xl"
+                              onClick={() =>
+                                updateTemplate(templateIndex, {
+                                  tasks: [...template.tasks, { title: "", offsetDays: template.tasks.length, estimatedMinutes: 120 }],
+                                })
+                              }
+                            >
+                              <Plus className="mr-2 h-4 w-4" />
+                              Add task
+                            </Button>
+                          </div>
+                          {template.tasks.map((task, taskIndex) => (
+                            <div key={`${task.title}-${taskIndex}`} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_110px_140px_auto]">
+                              <Input value={task.title} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { title: event.target.value })} placeholder="Task title" className="h-11 rounded-2xl bg-white" />
+                              <Input type="number" min={0} value={task.offsetDays} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { offsetDays: Number(event.target.value) || 0 })} className="h-11 rounded-2xl bg-white" />
+                              <Input type="number" min={0} value={task.estimatedMinutes || ""} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { estimatedMinutes: Number(event.target.value) || undefined })} placeholder="Minutes" className="h-11 rounded-2xl bg-white" />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                className="h-11 rounded-2xl text-rose-600"
+                                onClick={() => updateTemplate(templateIndex, { tasks: template.tasks.filter((_, index) => index !== taskIndex) })}
+                              >
+                                Remove
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="rounded-2xl"
+                      onClick={() =>
+                        setPayload((current) =>
+                          current
+                            ? {
+                                ...current,
+                                jobTemplates: [
+                                  ...(current.jobTemplates || []),
+                                  {
+                                    name: "New Roofing Job Template",
+                                    jobType: "REPLACEMENT",
+                                    defaultTimeline: current.businessProfile?.averageJobDays || 5,
+                                    crewSize: 4,
+                                    tasks: [{ title: "Confirm job scope and schedule crew", offsetDays: 0, estimatedMinutes: 120 }],
+                                  },
+                                ],
+                              }
+                            : current
+                        )
+                      }
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add job template
+                    </Button>
+                  </div>
+                ) : null}
+
                 {currentStep.id === "complete" ? (
                   <div className="space-y-6">
                     <div className="rounded-[28px] border border-emerald-200 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.18),transparent_35%),linear-gradient(145deg,#f0fdf4,#ffffff)] p-6">
@@ -1221,7 +1820,7 @@ export default function OnboardingPage() {
             </AnimatePresence>
 
             {currentStep.id !== "complete" ? (
-              <div className="flex flex-col gap-3 border-t border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+              <div className="flex flex-col gap-3 border-t border-slate-100 py-5 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="ghost"
@@ -1263,8 +1862,8 @@ export default function OnboardingPage() {
                 </div>
               </div>
             ) : null}
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </div>
   );

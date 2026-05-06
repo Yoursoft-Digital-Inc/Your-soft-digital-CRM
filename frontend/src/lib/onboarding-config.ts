@@ -136,15 +136,39 @@ export const ANALYTICS_METRIC_OPTIONS = [
   { value: "performance", label: "Performance" },
 ] as const;
 
+export const ROOFING_SERVICE_OPTIONS = [
+  { value: "replacement", label: "Roof replacement" },
+  { value: "repair", label: "Roof repair" },
+  { value: "inspection", label: "Roof inspection" },
+  { value: "insurance", label: "Insurance claims" },
+  { value: "maintenance", label: "Maintenance" },
+  { value: "gutters", label: "Gutters" },
+] as const;
+
 export type TeamRoleValue = (typeof TEAM_ROLE_OPTIONS)[number]["value"];
 export type ProjectStatusValue = (typeof PROJECT_STATUS_OPTIONS)[number]["value"];
 export type TaskStatusValue = (typeof TASK_STATUS_OPTIONS)[number]["value"];
 export type AiBusinessTypeValue = (typeof AI_BUSINESS_TYPE_OPTIONS)[number]["value"];
 export type AnalyticsMetricValue = (typeof ANALYTICS_METRIC_OPTIONS)[number]["value"];
+export type RoofingServiceValue = (typeof ROOFING_SERVICE_OPTIONS)[number]["value"];
 
 export interface TeamInviteInput {
   email: string;
   role: TeamRoleValue;
+}
+
+export interface OnboardingTemplateTask {
+  title: string;
+  offsetDays: number;
+  estimatedMinutes?: number;
+}
+
+export interface OnboardingJobTemplate {
+  name: string;
+  jobType: string;
+  defaultTimeline: number;
+  crewSize: number;
+  tasks: OnboardingTemplateTask[];
 }
 
 export interface OnboardingPayload {
@@ -154,7 +178,37 @@ export interface OnboardingPayload {
     timezone: string;
     dateFormat: (typeof DATE_FORMAT_OPTIONS)[number]["value"];
   };
+  companyProfile?: {
+    companyName: string;
+    domain: string;
+    email: string;
+    phone: string;
+    address: string;
+    taxId: string;
+  };
+  businessProfile?: {
+    services: RoofingServiceValue[];
+    serviceArea: string;
+    primaryRoofMaterial: string;
+    averageJobDays: number;
+    emergencyJobs: boolean;
+  };
+  workflowSettings?: {
+    autoCreateClientFromWonLead: boolean;
+    autoCreateProjectFromClient: boolean;
+    requireInspectionBeforeEstimate: boolean;
+    defaultProjectPipeline: "roofing_repair_replacement";
+  };
+  invoiceSettings?: {
+    invoicePrefix: string;
+    paymentTermsDays: number;
+    defaultDepositPercent: number;
+    gstRate: number;
+    pstRate: number;
+    enablePst: boolean;
+  };
   teamInvites: TeamInviteInput[];
+  jobTemplates?: OnboardingJobTemplate[];
   projectSettings?: {
     defaultProjectStatus: ProjectStatusValue;
     taskStatuses: TaskStatusValue[];
@@ -200,7 +254,63 @@ export function getDefaultOnboardingPayload(plan: PlanKey): OnboardingPayload {
       timezone: "UTC",
       dateFormat: "MM/DD/YYYY",
     },
+    companyProfile: {
+      companyName: "",
+      domain: "",
+      email: "",
+      phone: "",
+      address: "",
+      taxId: "",
+    },
+    businessProfile: {
+      services: ["replacement", "repair", "inspection"],
+      serviceArea: "",
+      primaryRoofMaterial: "Asphalt shingles",
+      averageJobDays: 5,
+      emergencyJobs: false,
+    },
+    workflowSettings: {
+      autoCreateClientFromWonLead: true,
+      autoCreateProjectFromClient: true,
+      requireInspectionBeforeEstimate: true,
+      defaultProjectPipeline: "roofing_repair_replacement",
+    },
+    invoiceSettings: {
+      invoicePrefix: "INV-",
+      paymentTermsDays: 14,
+      defaultDepositPercent: 30,
+      gstRate: 5,
+      pstRate: 7,
+      enablePst: true,
+    },
     teamInvites: [{ email: "", role: "manager" }],
+    jobTemplates: [
+      {
+        name: "Standard Roof Replacement",
+        jobType: "REPLACEMENT",
+        defaultTimeline: 5,
+        crewSize: 4,
+        tasks: [
+          { title: "Site setup, safety check, and material delivery", offsetDays: 0, estimatedMinutes: 180 },
+          { title: "Tear off and property protection", offsetDays: 0, estimatedMinutes: 360 },
+          { title: "Decking repair, underlayment, and flashing prep", offsetDays: 1, estimatedMinutes: 420 },
+          { title: "Install roofing system and ventilation", offsetDays: 2, estimatedMinutes: 480 },
+          { title: "Ridge, flashing, gutters, and detail work", offsetDays: 3, estimatedMinutes: 360 },
+          { title: "Cleanup, final inspection, and warranty handoff", offsetDays: 4, estimatedMinutes: 240 },
+        ],
+      },
+      {
+        name: "Roof Repair",
+        jobType: "REPAIR",
+        defaultTimeline: 2,
+        crewSize: 2,
+        tasks: [
+          { title: "Confirm repair scope and protect work area", offsetDays: 0, estimatedMinutes: 120 },
+          { title: "Complete repair and leak test", offsetDays: 0, estimatedMinutes: 300 },
+          { title: "Cleanup, photos, and customer signoff", offsetDays: 1, estimatedMinutes: 120 },
+        ],
+      },
+    ],
     ...(plan !== "basic"
       ? {
           projectSettings: {

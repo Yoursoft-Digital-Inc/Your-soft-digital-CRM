@@ -154,6 +154,11 @@ export class TenantsService {
         const access = resolveTenantOnboardingAccess(plan, data.modules);
         const existingSettings = asRecord(tenant.settings);
         const teamInvites = this.normalizeTeamInvites(data.teamInvites);
+        const companyProfile = this.normalizeCompanyProfile(data.companyProfile, tenant.name);
+        const businessProfile = this.normalizeBusinessProfile(data.businessProfile);
+        const workflowSettings = this.normalizeWorkflowSettings(data.workflowSettings);
+        const invoiceSettings = this.normalizeInvoiceSettings(data.invoiceSettings);
+        const jobTemplates = this.normalizeJobTemplates(data.jobTemplates);
         const projectSettings = this.normalizeProjectSettings(data.projectSettings);
         const aiSettings = this.normalizeAiSettings(data.aiSettings);
         const analyticsSettings = this.normalizeAnalyticsSettings(data.analyticsSettings);
@@ -167,15 +172,24 @@ export class TenantsService {
             uiFeatures: access.enabledFeatures,
             availableModules: access.availableModules,
             availableFeatures: access.availableFeatures,
+            companyProfile,
+            businessProfile,
+            workflowSettings,
+            invoiceSettings,
+            jobTemplates,
             teamInvites,
             onboardingCompleted: true,
             pipelineSettings: {
                 leadStages: DEFAULT_LEAD_STAGES,
+                projectPipeline: workflowSettings.defaultProjectPipeline,
             },
             automationSetup: {
                 ready: true,
                 initializedAt: completedAt,
                 leadStages: DEFAULT_LEAD_STAGES,
+                autoCreateClientFromWonLead: workflowSettings.autoCreateClientFromWonLead,
+                autoCreateProjectFromClient: workflowSettings.autoCreateProjectFromClient,
+                requireInspectionBeforeEstimate: workflowSettings.requireInspectionBeforeEstimate,
                 taskStatuses: (projectSettings?.taskStatuses || DEFAULT_PROJECT_TASK_SELECTION).map((status) =>
                     DEFAULT_TASK_STATUS_CONFIG.find((option) => option.key === status) || { key: status, label: status }
                 ),
@@ -183,6 +197,11 @@ export class TenantsService {
             onboarding: {
                 modules: access.selectedModuleIds,
                 settings: data.settings,
+                companyProfile,
+                businessProfile,
+                workflowSettings,
+                invoiceSettings,
+                jobTemplates,
                 teamInvites,
                 ...(projectSettings ? { projectSettings } : {}),
                 ...(aiSettings ? { aiSettings } : {}),
@@ -216,11 +235,22 @@ export class TenantsService {
                     dateFormat: data.settings.dateFormat,
                     timeFormat: 'HH:mm',
                     language: 'en',
-                    invoicePrefix: 'INV-',
+                    invoicePrefix: invoiceSettings.invoicePrefix,
                     invoiceNextNumber: 1001,
+                    integrations: {
+                        companyName: companyProfile.companyName,
+                        companyDomain: companyProfile.domain,
+                        companyEmail: companyProfile.email,
+                        companyPhone: companyProfile.phone,
+                        companyAddress: companyProfile.address,
+                        taxId: companyProfile.taxId,
+                        organizationName: companyProfile.companyName,
+                        onboardingBusinessProfile: businessProfile,
+                        invoiceSettings,
+                    },
                     ...(access.enabledModules.includes('finance')
                         ? {
-                            invoiceTerms: 'Payment due within 14 days of issue.',
+                            invoiceTerms: `Payment due within ${invoiceSettings.paymentTermsDays} days of issue.`,
                             invoiceNotes: 'Thank you for choosing Zodo CRM.',
                         }
                         : {}),
@@ -229,12 +259,33 @@ export class TenantsService {
                     currency: data.settings.currency as any,
                     timezone: data.settings.timezone,
                     dateFormat: data.settings.dateFormat,
+                    invoicePrefix: invoiceSettings.invoicePrefix,
+                    integrations: {
+                        ...asRecord(tenant.tenantSettings?.integrations),
+                        companyName: companyProfile.companyName,
+                        companyDomain: companyProfile.domain,
+                        companyEmail: companyProfile.email,
+                        companyPhone: companyProfile.phone,
+                        companyAddress: companyProfile.address,
+                        taxId: companyProfile.taxId,
+                        organizationName: companyProfile.companyName,
+                        onboardingBusinessProfile: businessProfile,
+                        invoiceSettings,
+                    },
                     ...(access.enabledModules.includes('finance')
                         ? {
-                            invoiceTerms: 'Payment due within 14 days of issue.',
+                            invoiceTerms: `Payment due within ${invoiceSettings.paymentTermsDays} days of issue.`,
                             invoiceNotes: 'Thank you for choosing Zodo CRM.',
                         }
                         : {}),
+                },
+            });
+
+            await tx.tenant.update({
+                where: { id: tenantId },
+                data: {
+                    name: companyProfile.companyName,
+                    ...(companyProfile.domain ? { domain: companyProfile.domain } : {}),
                 },
             });
 
@@ -264,6 +315,56 @@ export class TenantsService {
                             isCompleted: "isCompleted" in column ? column.isCompleted : false,
                         },
                     });
+                }
+
+                for (const template of jobTemplates) {
+                    const existingTemplate = await tx.project.findFirst({
+                        where: {
+                            tenantId,
+                            name: template.name,
+                            status: 'DRAFT',
+                        },
+                        select: { id: true },
+                    });
+
+                    const customFields = {
+                        jobTemplate: true,
+                        templateName: template.name,
+                        defaultTimeline: String(template.defaultTimeline),
+                        crewSize: template.crewSize,
+                        templateTasks: template.tasks,
+                        templateDefaults: {
+                            projectType: template.jobType,
+                            estimatedDuration: String(template.defaultTimeline),
+                            createTasksFromTemplate: true,
+                            templateTasks: template.tasks,
+                        },
+                        notifications: { createTasksFromTemplate: false },
+                    };
+
+                    if (existingTemplate) {
+                        await tx.project.update({
+                            where: { id: existingTemplate.id },
+                            data: {
+                                projectType: this.normalizeProjectType(template.jobType) as any,
+                                estimatedDuration: template.defaultTimeline,
+                                customFields,
+                            },
+                        });
+                    } else {
+                        await tx.project.create({
+                            data: {
+                                tenantId,
+                                name: template.name,
+                                status: 'DRAFT',
+                                projectType: this.normalizeProjectType(template.jobType) as any,
+                                propertyType: 'RESIDENTIAL',
+                                estimatedDuration: template.defaultTimeline,
+                                customFields,
+                                internalNotes: 'Reusable job template created during onboarding.',
+                            },
+                        });
+                    }
                 }
             }
 
@@ -313,6 +414,96 @@ export class TenantsService {
         );
 
         return derived.length > 0 ? derived : DEFAULT_PLAN_MODULE_SELECTION[plan];
+    }
+
+    private normalizeCompanyProfile(input: TenantOnboardingDto['companyProfile'], fallbackName = '') {
+        const profile = asRecord(input);
+        return {
+            companyName: String(profile.companyName || fallbackName || 'Roofing Workspace').trim(),
+            domain: String(profile.domain || '').trim(),
+            email: String(profile.email || '').trim().toLowerCase(),
+            phone: String(profile.phone || '').trim(),
+            address: String(profile.address || '').trim(),
+            taxId: String(profile.taxId || '').trim(),
+        };
+    }
+
+    private normalizeBusinessProfile(input: TenantOnboardingDto['businessProfile']) {
+        const profile = asRecord(input);
+        const services = normalizeStringArray(profile.services).slice(0, 12);
+        return {
+            services: services.length > 0 ? services : ['replacement', 'repair', 'inspection'],
+            serviceArea: String(profile.serviceArea || '').trim(),
+            primaryRoofMaterial: String(profile.primaryRoofMaterial || 'Asphalt shingles').trim(),
+            averageJobDays: Math.min(30, Math.max(1, Number(profile.averageJobDays) || 5)),
+            emergencyJobs: Boolean(profile.emergencyJobs),
+        };
+    }
+
+    private normalizeWorkflowSettings(input: TenantOnboardingDto['workflowSettings']) {
+        const workflow = asRecord(input);
+        return {
+            autoCreateClientFromWonLead: workflow.autoCreateClientFromWonLead !== false,
+            autoCreateProjectFromClient: workflow.autoCreateProjectFromClient !== false,
+            requireInspectionBeforeEstimate: workflow.requireInspectionBeforeEstimate !== false,
+            defaultProjectPipeline: 'roofing_repair_replacement' as const,
+        };
+    }
+
+    private normalizeInvoiceSettings(input: TenantOnboardingDto['invoiceSettings']) {
+        const invoice = asRecord(input);
+        return {
+            invoicePrefix: String(invoice.invoicePrefix || 'INV-').trim().slice(0, 20) || 'INV-',
+            paymentTermsDays: Math.min(120, Math.max(0, Number(invoice.paymentTermsDays) || 14)),
+            defaultDepositPercent: Math.min(100, Math.max(0, Number(invoice.defaultDepositPercent) || 30)),
+            gstRate: Math.min(100, Math.max(0, Number(invoice.gstRate) || 0)),
+            pstRate: Math.min(100, Math.max(0, Number(invoice.pstRate) || 0)),
+            enablePst: invoice.enablePst !== false,
+        };
+    }
+
+    private normalizeProjectType(value: unknown): string {
+        const raw = String(value || '').trim().toUpperCase();
+        const allowed = new Set([
+            'REPAIR',
+            'REPLACEMENT',
+            'NEW_CONSTRUCTION',
+            'INSPECTION',
+            'MAINTENANCE',
+            'EMERGENCY',
+            'INSURANCE_CLAIM',
+            'COMMERCIAL',
+            'GUTTER',
+            'SIDING',
+            'OTHER',
+        ]);
+        return allowed.has(raw) ? raw : 'REPLACEMENT';
+    }
+
+    private normalizeJobTemplates(input: TenantOnboardingDto['jobTemplates']) {
+        const templates = Array.isArray(input) ? input : [];
+        return templates
+            .map((template) => {
+                const tasks = (Array.isArray(template.tasks) ? template.tasks : [])
+                    .map((task, index) => ({
+                        title: String(task.title || '').trim(),
+                        offsetDays: Math.min(30, Math.max(0, Number(task.offsetDays) || index)),
+                        ...(Number.isFinite(Number(task.estimatedMinutes)) && Number(task.estimatedMinutes) > 0
+                            ? { estimatedMinutes: Number(task.estimatedMinutes) }
+                            : {}),
+                    }))
+                    .filter((task) => task.title);
+
+                return {
+                    name: String(template.name || '').trim(),
+                    jobType: this.normalizeProjectType(template.jobType),
+                    defaultTimeline: Math.min(30, Math.max(1, Number(template.defaultTimeline) || 5)),
+                    crewSize: Math.min(20, Math.max(1, Number(template.crewSize) || 4)),
+                    tasks,
+                };
+            })
+            .filter((template) => template.name && template.tasks.length > 0)
+            .slice(0, 8);
     }
 
     private normalizeTeamInvites(input: TenantOnboardingDto['teamInvites']): TenantOnboardingDto['teamInvites'] {
@@ -388,6 +579,42 @@ export class TenantsService {
         const selectedModules = this.deriveSelectedModules(plan, settings);
         const access = resolveTenantOnboardingAccess(plan, selectedModules);
         const onboarding = asRecord(settings.onboarding);
+        const integrations = asRecord(tenant.tenantSettings?.integrations);
+        const companyProfile = this.normalizeCompanyProfile(
+            asRecord(onboarding.companyProfile).companyName
+                ? asRecord(onboarding.companyProfile) as TenantOnboardingDto['companyProfile']
+                : {
+                    companyName: integrations.companyName || tenant.name,
+                    domain: integrations.companyDomain || tenant.domain || '',
+                    email: integrations.companyEmail || '',
+                    phone: integrations.companyPhone || '',
+                    address: integrations.companyAddress || '',
+                    taxId: integrations.taxId || '',
+                },
+            tenant.name,
+        );
+        const businessProfile = this.normalizeBusinessProfile(
+            asRecord(onboarding.businessProfile).services
+                ? asRecord(onboarding.businessProfile) as TenantOnboardingDto['businessProfile']
+                : asRecord(settings.businessProfile) as TenantOnboardingDto['businessProfile']
+        );
+        const workflowSettings = this.normalizeWorkflowSettings(
+            asRecord(onboarding.workflowSettings).defaultProjectPipeline
+                ? asRecord(onboarding.workflowSettings) as TenantOnboardingDto['workflowSettings']
+                : asRecord(settings.workflowSettings) as TenantOnboardingDto['workflowSettings']
+        );
+        const invoiceSettings = this.normalizeInvoiceSettings(
+            asRecord(onboarding.invoiceSettings).invoicePrefix
+                ? asRecord(onboarding.invoiceSettings) as TenantOnboardingDto['invoiceSettings']
+                : asRecord(integrations.invoiceSettings) as TenantOnboardingDto['invoiceSettings']
+        );
+        const jobTemplates = this.normalizeJobTemplates(
+            Array.isArray(onboarding.jobTemplates)
+                ? onboarding.jobTemplates as TenantOnboardingDto['jobTemplates']
+                : Array.isArray(settings.jobTemplates)
+                    ? settings.jobTemplates as TenantOnboardingDto['jobTemplates']
+                    : []
+        );
         const projectSettings = this.normalizeProjectSettings(
             asRecord(onboarding.projectSettings).defaultProjectStatus
                 ? asRecord(onboarding.projectSettings) as TenantOnboardingDto['projectSettings']
@@ -432,6 +659,11 @@ export class TenantsService {
                     timezone: tenant.tenantSettings?.timezone || 'UTC',
                     dateFormat: tenant.tenantSettings?.dateFormat || 'MM/DD/YYYY',
                 },
+                companyProfile,
+                businessProfile,
+                workflowSettings,
+                invoiceSettings,
+                jobTemplates,
                 teamInvites,
                 ...(plan !== 'basic'
                     ? {

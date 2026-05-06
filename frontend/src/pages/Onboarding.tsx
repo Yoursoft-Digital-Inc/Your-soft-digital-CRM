@@ -122,7 +122,7 @@ const STEP_META: Record<Exclude<StepId, "complete" | LegacyStepId>, WizardStep> 
     icon: Users2,
     optional: true,
   },
-  projects: {
+  templates: {
     id: "templates",
     title: "Job Templates",
     subtitle: "Preload repeatable repair and replacement task plans.",

@@ -615,7 +615,7 @@ export default function OnboardingPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_left,rgba(6,182,212,0.15),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(34,197,94,0.12),transparent_30%),#f8fafc]">
         <div className="flex items-center gap-3 rounded-full border border-slate-200 bg-white/85 px-5 py-3 text-sm font-medium text-slate-700 shadow-lg backdrop-blur">
-          <Loader2 className="h-4 w-4 animate-spin text-cyan-600" />
+          <Loader2 className="h-3 w-3 animate-spin text-cyan-600" />
           Loading your workspace setup...
         </div>
       </div>
@@ -632,18 +632,18 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-white text-[#10172A]">
-      <div className="grid min-h-screen overflow-hidden bg-white lg:grid-cols-[326px_minmax(0,1fr)]">
-        <aside className="relative hidden min-h-screen overflow-hidden border-r border-slate-100 bg-[linear-gradient(180deg,#ffffff_0%,#f8fffd_56%,#edf9f6_100%)] px-8 py-8 lg:flex lg:flex-col">
+      <div className="grid min-h-screen overflow-hidden bg-white lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside className="relative hidden min-h-screen overflow-hidden border-r border-slate-100 bg-[linear-gradient(180deg,#ffffff_0%,#f8fffd_56%,#edf9f6_100%)] lg:px-6 lg:py-5 lg:flex lg:flex-col">
           <div className="flex items-center gap-2">
-            <img src={logo} alt="Zodo CRM" className="h-8 w-auto" />
-            <span className="text-xl font-semibold tracking-tight text-slate-500">CRM</span>
+            <img src={logo} alt="Zodo CRM" className="h-7 w-auto" />
+            <span className="text-lg font-semibold tracking-tight text-slate-500">CRM</span>
           </div>
 
-          <div className="mt-8">
-            <h1 className="text-[28px] font-semibold leading-[1.08] tracking-[-0.01em] text-[#111827]">
+          <div className="mt-5">
+            <h1 className="text-[23px] font-semibold leading-[1.08] tracking-[-0.01em] text-[#111827]">
               Configure your workspace
             </h1>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <Badge className={cn("border border-amber-200 bg-amber-50 px-2.5 py-1 text-[12px] font-medium", accent.tone)}>
                 {accent.badge}
               </Badge>
@@ -651,11 +651,11 @@ export default function OnboardingPage() {
             </div>
           </div>
 
-          <p className="mt-8 text-base font-medium text-[#111827]">{stepCountLabel}</p>
+          <p className="mt-5 text-sm font-medium text-[#111827]">{stepCountLabel}</p>
 
-          <div className="relative mt-5 flex-1">
-            <div className="absolute left-[18px] top-6 bottom-6 w-px bg-slate-200" />
-            <div className="relative space-y-4">
+          <div className="relative mt-3 flex-1">
+            <div className="absolute left-[15px] top-6 bottom-6 w-px bg-slate-200" />
+            <div className="relative space-y-2">
                 {steps.map((step, index) => {
                   const Icon = step.icon;
                   const isActive = index === stepIndex;
@@ -665,7 +665,7 @@ export default function OnboardingPage() {
                     <div
                       key={step.id}
                       className={cn(
-                        "relative flex items-start gap-4 rounded-2xl px-4 py-3 transition-all",
+                        "relative flex items-start gap-3 rounded-xl px-3 py-2 transition-all",
                         isActive
                           ? "bg-emerald-50 shadow-[0_14px_35px_rgba(16,185,129,0.10)] ring-1 ring-emerald-100"
                           : isPast
@@ -675,7 +675,7 @@ export default function OnboardingPage() {
                     >
                       <div
                         className={cn(
-                          "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border",
+                          "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border",
                           isPast
                             ? "border-emerald-200 bg-emerald-500 text-white"
                             : isActive
@@ -683,13 +683,13 @@ export default function OnboardingPage() {
                               : "border-slate-200 bg-white text-slate-400"
                         )}
                       >
-                        {isPast ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+                        {isPast ? <Check className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="text-[13px] font-semibold text-slate-900">
                           {step.title}
                         </p>
-                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                        <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
                           {step.subtitle}
                         </p>
                         {step.optional ? (
@@ -704,17 +704,17 @@ export default function OnboardingPage() {
             </div>
           </div>
 
-          <div className="pointer-events-none -mx-8 mt-6">
-            <div className="h-40 bg-[radial-gradient(circle_at_20%_100%,rgba(16,185,129,0.18),transparent_38%),radial-gradient(circle_at_90%_88%,rgba(59,130,246,0.12),transparent_34%)]">
+          <div className="pointer-events-none -mx-6 mt-4">
+            <div className="h-28 bg-[radial-gradient(circle_at_20%_100%,rgba(16,185,129,0.18),transparent_38%),radial-gradient(circle_at_90%_88%,rgba(59,130,246,0.12),transparent_34%)]">
               <img src={roofingHouse} alt="" className="mx-auto h-full w-full object-contain object-bottom" />
             </div>
           </div>
         </aside>
 
         <section className="flex min-w-0 flex-col bg-white">
-          <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-5 sm:px-8">
+          <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-3 sm:px-6">
             <div className="flex flex-wrap items-center gap-4">
-              <button type="button" className="flex items-center gap-2 text-base font-medium text-slate-900">
+              <button type="button" className="flex items-center gap-2 text-sm font-medium text-slate-900">
                 <span>{tenant.name}</span>
                 <span className="text-slate-400">⌄</span>
               </button>
@@ -724,46 +724,46 @@ export default function OnboardingPage() {
                 <span className="text-slate-400">⌄</span>
               </button>
             </div>
-            <Button type="button" variant="outline" size="icon" className="h-10 w-10 rounded-xl border-slate-200" onClick={() => navigate("/dashboard", { replace: true })}>
-              <X className="h-4 w-4" />
+            <Button type="button" variant="outline" size="icon" className="h-8 w-8 rounded-lg border-slate-200" onClick={() => navigate("/dashboard", { replace: true })}>
+              <X className="h-3 w-3" />
             </Button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
-            <div className="rounded-2xl border border-slate-200/80 bg-white px-6 py-5 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
-              <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr_0.55fr_0.55fr] lg:items-center">
+          <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+            <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
+              <div className="grid gap-3 lg:grid-cols-[1fr_1.35fr_0.55fr_0.55fr] lg:items-center">
                 <div className="space-y-2 border-slate-100 lg:border-r lg:pr-10">
                   <p className="text-sm font-medium text-slate-700">Progress</p>
                   <div className="flex items-center gap-4">
-                    <span className="text-3xl font-semibold text-emerald-600">{Math.round(progress)}%</span>
-                    <Progress value={progress} className="h-2 flex-1 bg-slate-100" />
+                    <span className="text-xl font-semibold text-emerald-600">{Math.round(progress)}%</span>
+                    <Progress value={progress} className="h-1.5 flex-1 bg-slate-100" />
                   </div>
                 </div>
                 <div className="flex items-center gap-4 border-slate-100 lg:border-r lg:px-10">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                    <Zap className="h-6 w-6" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                    <Zap className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="font-semibold text-slate-900">Automation Ready</p>
-                    <p className="mt-1 text-sm leading-5 text-slate-500">
+                    <p className="mt-1 text-xs leading-4 text-slate-500">
                       Default stages, statuses, invoice settings, and module access will be prepared as soon as you finish.
                     </p>
                   </div>
                 </div>
                 <div className="text-center border-slate-100 lg:border-r">
-                  <p className="text-3xl font-semibold text-emerald-600">{payload.modules.length}</p>
+                  <p className="text-xl font-semibold text-emerald-600">{payload.modules.length}</p>
                   <p className="mt-1 text-sm text-slate-500">Modules selected</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-3xl font-semibold text-sky-500">{selectedFeatures.length}</p>
+                  <p className="text-xl font-semibold text-sky-500">{selectedFeatures.length}</p>
                   <p className="mt-1 text-sm text-slate-500">Features enabled</p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-8">
-              <h2 className="text-2xl font-semibold tracking-[-0.01em] text-slate-950">{currentStep.title}</h2>
-              <p className="mt-3 text-sm text-slate-500">{currentStep.subtitle}</p>
+            <div className="mt-5">
+              <h2 className="text-xl font-semibold tracking-[-0.01em] text-slate-950">{currentStep.title}</h2>
+              <p className="mt-1.5 text-xs text-slate-500">{currentStep.subtitle}</p>
             </div>
 
             <AnimatePresence mode="wait">
@@ -773,10 +773,10 @@ export default function OnboardingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.22, ease: "easeOut" }}
-                className="py-6"
+                className="py-4"
               >
                 {currentStep.id === "brand" ? (
-                  <div className="grid gap-5 md:grid-cols-2">
+                  <div className="grid gap-3 md:grid-cols-2">
                     {[
                       ["companyName", "Company Name", "JJ Roofing Services Ltd."],
                       ["domain", "Website / Domain", "jjroofing.ca"],
@@ -807,7 +807,7 @@ export default function OnboardingPage() {
                             )
                           }
                           placeholder={placeholder}
-                          className="h-12 rounded-2xl"
+                          className="h-10 rounded-xl"
                         />
                       </div>
                     ))}
@@ -833,14 +833,14 @@ export default function OnboardingPage() {
                           )
                         }
                         placeholder="Street, city, province/state, postal code"
-                        className="h-12 rounded-2xl"
+                        className="h-10 rounded-xl"
                       />
                     </div>
                   </div>
                 ) : null}
 
                 {currentStep.id === "services" ? (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <div className="grid gap-3 md:grid-cols-3">
                       {ROOFING_SERVICE_OPTIONS.map((option) => {
                         const selected = payload.businessProfile?.services?.includes(option.value) ?? false;
@@ -848,7 +848,7 @@ export default function OnboardingPage() {
                           <label
                             key={option.value}
                             className={cn(
-                              "flex items-center gap-3 rounded-2xl border px-4 py-3",
+                              "flex items-center gap-3 rounded-xl border px-4 py-3",
                               selected ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white text-slate-700"
                             )}
                           >
@@ -878,7 +878,7 @@ export default function OnboardingPage() {
                         );
                       })}
                     </div>
-                    <div className="grid gap-5 md:grid-cols-3">
+                    <div className="grid gap-3 md:grid-cols-3">
                       <div className="space-y-2">
                         <Label>Service Area *</Label>
                         <Input
@@ -900,7 +900,7 @@ export default function OnboardingPage() {
                             )
                           }
                           placeholder="Surrey, BC + 50km"
-                          className="h-12 rounded-2xl"
+                          className="h-10 rounded-xl"
                         />
                       </div>
                       <div className="space-y-2">
@@ -924,7 +924,7 @@ export default function OnboardingPage() {
                             )
                           }
                           placeholder="Asphalt shingles"
-                          className="h-12 rounded-2xl"
+                          className="h-10 rounded-xl"
                         />
                       </div>
                       <div className="space-y-2">
@@ -950,7 +950,7 @@ export default function OnboardingPage() {
                                 : current
                             )
                           }
-                          className="h-12 rounded-2xl"
+                          className="h-10 rounded-xl"
                         />
                       </div>
                     </div>
@@ -958,7 +958,7 @@ export default function OnboardingPage() {
                 ) : null}
 
                 {currentStep.id === "workflow" ? (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                       {allowedModules.map((moduleId, moduleIndex) => {
                         const module = ONBOARDING_MODULES[moduleId];
@@ -981,22 +981,22 @@ export default function OnboardingPage() {
                               )
                             }
                             className={cn(
-                              "group relative min-h-[142px] rounded-2xl border bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]",
+                              "group relative min-h-[108px] rounded-xl border bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]",
                               enabled ? "border-emerald-200 shadow-[0_12px_34px_rgba(15,23,42,0.05)]" : "border-slate-200"
                             )}
                           >
                             <div className="flex items-start gap-4">
-                              <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg", MODULE_CARD_TONES[moduleIndex % MODULE_CARD_TONES.length])}>
-                                <Icon className="h-5 w-5" />
+                              <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg", MODULE_CARD_TONES[moduleIndex % MODULE_CARD_TONES.length])}>
+                                <Icon className="h-4 w-4" />
                               </div>
                               <div className="min-w-0 pr-5">
                                 <p className="font-semibold text-slate-950">{module.label}</p>
-                                <p className="mt-2 text-sm leading-5 text-slate-500">{module.description}</p>
+                                <p className="mt-1 text-xs leading-4 text-slate-500">{module.description}</p>
                               </div>
                             </div>
                             {enabled ? (
-                              <span className="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-md bg-emerald-500 text-white">
-                                <Check className="h-3.5 w-3.5" />
+                              <span className="absolute right-3 top-3 flex h-4 w-4 items-center justify-center rounded-md bg-emerald-500 text-white">
+                                <Check className="h-3 w-3" />
                               </span>
                             ) : null}
                           </button>
@@ -1010,7 +1010,7 @@ export default function OnboardingPage() {
                         ["autoCreateProjectFromClient", "Converted client creates job"],
                         ["requireInspectionBeforeEstimate", "Flag skipped inspections"],
                       ].map(([field, label]) => (
-                        <label key={field} className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                        <label key={field} className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                           <span className="text-sm font-medium text-slate-700">{label}</span>
                           <Switch
                             checked={payload.workflowSettings?.[field as keyof NonNullable<OnboardingPayload["workflowSettings"]>] !== false}
@@ -1035,22 +1035,22 @@ export default function OnboardingPage() {
                       ))}
                     </div>
 
-                    <div className="grid gap-5 md:grid-cols-3">
+                    <div className="grid gap-3 md:grid-cols-3">
                       <div className="space-y-2">
                         <Label>Currency</Label>
                         <Select value={payload.settings.currency} onValueChange={(value) => setPayload((current) => current ? { ...current, settings: { ...current.settings, currency: value as OnboardingPayload["settings"]["currency"] } } : current)}>
-                          <SelectTrigger className="h-12 rounded-2xl"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-10 rounded-xl"><SelectValue /></SelectTrigger>
                           <SelectContent>{CURRENCY_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
                         </Select>
                       </div>
                       <div className="space-y-2">
                         <Label>Timezone</Label>
-                        <Input value={payload.settings.timezone} onChange={(event) => setPayload((current) => current ? { ...current, settings: { ...current.settings, timezone: event.target.value } } : current)} className="h-12 rounded-2xl" />
+                        <Input value={payload.settings.timezone} onChange={(event) => setPayload((current) => current ? { ...current, settings: { ...current.settings, timezone: event.target.value } } : current)} className="h-10 rounded-xl" />
                       </div>
                       <div className="space-y-2">
                         <Label>Date Format</Label>
                         <Select value={payload.settings.dateFormat} onValueChange={(value) => setPayload((current) => current ? { ...current, settings: { ...current.settings, dateFormat: value as OnboardingPayload["settings"]["dateFormat"] } } : current)}>
-                          <SelectTrigger className="h-12 rounded-2xl"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-10 rounded-xl"><SelectValue /></SelectTrigger>
                           <SelectContent>{DATE_FORMAT_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
                         </Select>
                       </div>
@@ -1059,7 +1059,7 @@ export default function OnboardingPage() {
                 ) : null}
 
                 {currentStep.id === "invoice" ? (
-                  <div className="grid gap-5 md:grid-cols-3">
+                  <div className="grid gap-3 md:grid-cols-3">
                     {[
                       ["invoicePrefix", "Invoice Prefix", "INV-"],
                       ["paymentTermsDays", "Payment Terms Days", "14"],
@@ -1091,11 +1091,11 @@ export default function OnboardingPage() {
                                 : current
                             )
                           }
-                          className="h-12 rounded-2xl"
+                          className="h-10 rounded-xl"
                         />
                       </div>
                     ))}
-                    <label className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 md:col-span-3">
+                    <label className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 md:col-span-3">
                       <span className="text-sm font-medium text-slate-700">Enable PST on new invoices by default</span>
                       <Switch
                         checked={payload.invoiceSettings?.enablePst !== false}
@@ -1122,8 +1122,8 @@ export default function OnboardingPage() {
                 ) : null}
 
                 {currentStep.id === "modules" ? (
-                  <div className="space-y-6">
-                    <div className="rounded-3xl border border-slate-200/80 bg-slate-50/80 p-5">
+                  <div className="space-y-4">
+                    <div className="rounded-3xl border border-slate-200/80 bg-slate-50/80 p-4">
                       <p className="text-sm text-slate-600">
                         Dashboard, calendar, and tasks are already ready for every workspace.
                         Choose the rest of the modules you want live on day one.
@@ -1148,7 +1148,7 @@ export default function OnboardingPage() {
                                 : ""
                             )}
                           >
-                            <CardContent className="p-5">
+                            <CardContent className="p-4">
                               <div className="flex items-start justify-between gap-3">
                                 <div>
                                   <div className="flex items-center gap-2">
@@ -1196,7 +1196,7 @@ export default function OnboardingPage() {
 
                               <div
                                 className={cn(
-                                  "mt-4 flex flex-wrap gap-2",
+                                  "mt-3 flex flex-wrap gap-2",
                                   enabled ? "text-slate-100" : "text-slate-500"
                                 )}
                               >
@@ -1223,7 +1223,7 @@ export default function OnboardingPage() {
                 ) : null}
 
                 {currentStep.id === "settings" ? (
-                  <div className="grid gap-5 md:grid-cols-3">
+                  <div className="grid gap-3 md:grid-cols-3">
                     <div className="space-y-2">
                       <Label>Currency</Label>
                       <Select
@@ -1239,7 +1239,7 @@ export default function OnboardingPage() {
                           )
                         }
                       >
-                        <SelectTrigger className="h-12 rounded-2xl">
+                        <SelectTrigger className="h-10 rounded-xl">
                           <SelectValue placeholder="Select currency" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1267,7 +1267,7 @@ export default function OnboardingPage() {
                           )
                         }
                         placeholder="e.g. America/New_York"
-                        className="h-12 rounded-2xl"
+                        className="h-10 rounded-xl"
                       />
                     </div>
 
@@ -1286,7 +1286,7 @@ export default function OnboardingPage() {
                           )
                         }
                       >
-                        <SelectTrigger className="h-12 rounded-2xl">
+                        <SelectTrigger className="h-10 rounded-xl">
                           <SelectValue placeholder="Select format" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1302,7 +1302,7 @@ export default function OnboardingPage() {
                 ) : null}
 
                 {currentStep.id === "team" ? (
-                  <div className="space-y-4">
+                  <div className="space-y-2">
                     {payload.teamInvites.map((invite, index) => {
                       const showInviteError =
                         showValidation &&
@@ -1333,7 +1333,7 @@ export default function OnboardingPage() {
                                 )
                               }
                               placeholder="name@company.com"
-                              className={cn("h-12 rounded-2xl", showInviteError && "border-rose-300 focus-visible:ring-rose-200")}
+                              className={cn("h-10 rounded-xl", showInviteError && "border-rose-300 focus-visible:ring-rose-200")}
                             />
                             {showInviteError ? (
                               <p className="text-sm text-rose-600">
@@ -1361,7 +1361,7 @@ export default function OnboardingPage() {
                                 )
                               }
                             >
-                              <SelectTrigger className="h-12 rounded-2xl">
+                              <SelectTrigger className="h-10 rounded-xl">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -1378,7 +1378,7 @@ export default function OnboardingPage() {
                             <Button
                               type="button"
                               variant="ghost"
-                              className="h-12 rounded-2xl text-slate-500"
+                              className="h-10 rounded-xl text-slate-500"
                               onClick={() =>
                                 setPayload((current) =>
                                   current
@@ -1404,7 +1404,7 @@ export default function OnboardingPage() {
                       <Button
                         type="button"
                         variant="outline"
-                        className="rounded-2xl"
+                        className="rounded-xl"
                         onClick={() =>
                           setPayload((current) =>
                             current
@@ -1421,7 +1421,7 @@ export default function OnboardingPage() {
                       <Button
                         type="button"
                         variant="ghost"
-                        className="rounded-2xl text-slate-500"
+                        className="rounded-xl text-slate-500"
                         onClick={() => {
                           setPayload((current) =>
                             current
@@ -1439,7 +1439,7 @@ export default function OnboardingPage() {
                 ) : null}
 
                 {currentStep.id === "projects" ? (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <div className="space-y-3">
                       <Label>Default Project Status</Label>
                       <div className="grid gap-3 md:grid-cols-3">
@@ -1489,7 +1489,7 @@ export default function OnboardingPage() {
                           return (
                             <label
                               key={option.value}
-                              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3"
+                              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3"
                             >
                               <Checkbox
                                 checked={selected}
@@ -1524,7 +1524,7 @@ export default function OnboardingPage() {
                 ) : null}
 
                 {currentStep.id === "ai" ? (
-                  <div className="grid gap-5 md:grid-cols-2">
+                  <div className="grid gap-3 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label>Business Type</Label>
                       <Select
@@ -1544,7 +1544,7 @@ export default function OnboardingPage() {
                           )
                         }
                       >
-                        <SelectTrigger className="h-12 rounded-2xl">
+                        <SelectTrigger className="h-10 rounded-xl">
                           <SelectValue placeholder="Select business type" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1576,7 +1576,7 @@ export default function OnboardingPage() {
                           )
                         }
                         placeholder="e.g. Asphalt shingle"
-                        className="h-12 rounded-2xl"
+                        className="h-10 rounded-xl"
                       />
                     </div>
 
@@ -1599,7 +1599,7 @@ export default function OnboardingPage() {
                           )
                         }
                         placeholder="e.g. Per square + labor blend"
-                        className="h-12 rounded-2xl"
+                        className="h-10 rounded-xl"
                       />
                     </div>
                   </div>
@@ -1655,16 +1655,16 @@ export default function OnboardingPage() {
                 {currentStep.id === "templates" ? (
                   <div className="space-y-5">
                     {(payload.jobTemplates || []).map((template, templateIndex) => (
-                      <div key={`${template.name}-${templateIndex}`} className="space-y-4 rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
+                      <div key={`${template.name}-${templateIndex}`} className="space-y-2 rounded-3xl border border-slate-200 bg-slate-50/70 p-4">
                         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_180px_140px_120px_auto]">
                           <div className="space-y-2">
                             <Label>Template Name</Label>
-                            <Input value={template.name} onChange={(event) => updateTemplate(templateIndex, { name: event.target.value })} className="h-12 rounded-2xl bg-white" />
+                            <Input value={template.name} onChange={(event) => updateTemplate(templateIndex, { name: event.target.value })} className="h-10 rounded-xl bg-white" />
                           </div>
                           <div className="space-y-2">
                             <Label>Job Type</Label>
                             <Select value={template.jobType} onValueChange={(value) => updateTemplate(templateIndex, { jobType: value })}>
-                              <SelectTrigger className="h-12 rounded-2xl bg-white"><SelectValue /></SelectTrigger>
+                              <SelectTrigger className="h-10 rounded-xl bg-white"><SelectValue /></SelectTrigger>
                               <SelectContent>
                                 {["REPLACEMENT", "REPAIR", "INSPECTION", "MAINTENANCE", "INSURANCE_CLAIM", "OTHER"].map((value) => (
                                   <SelectItem key={value} value={value}>{value.replace(/_/g, " ")}</SelectItem>
@@ -1674,20 +1674,20 @@ export default function OnboardingPage() {
                           </div>
                           <div className="space-y-2">
                             <Label>Days</Label>
-                            <Input type="number" min={1} value={template.defaultTimeline} onChange={(event) => updateTemplate(templateIndex, { defaultTimeline: Number(event.target.value) || 5 })} className="h-12 rounded-2xl bg-white" />
+                            <Input type="number" min={1} value={template.defaultTimeline} onChange={(event) => updateTemplate(templateIndex, { defaultTimeline: Number(event.target.value) || 5 })} className="h-10 rounded-xl bg-white" />
                           </div>
                           <div className="space-y-2">
                             <Label>Crew</Label>
-                            <Input type="number" min={1} value={template.crewSize} onChange={(event) => updateTemplate(templateIndex, { crewSize: Number(event.target.value) || 4 })} className="h-12 rounded-2xl bg-white" />
+                            <Input type="number" min={1} value={template.crewSize} onChange={(event) => updateTemplate(templateIndex, { crewSize: Number(event.target.value) || 4 })} className="h-10 rounded-xl bg-white" />
                           </div>
                           <div className="flex items-end">
                             <Button
                               type="button"
                               variant="ghost"
-                              className="h-12 rounded-2xl text-rose-600"
+                              className="h-10 rounded-xl text-rose-600"
                               onClick={() => setPayload((current) => current ? { ...current, jobTemplates: (current.jobTemplates || []).filter((_, index) => index !== templateIndex) } : current)}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-3 w-3" />
                             </Button>
                           </div>
                         </div>
@@ -1699,26 +1699,26 @@ export default function OnboardingPage() {
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="rounded-2xl"
+                              className="rounded-xl"
                               onClick={() =>
                                 updateTemplate(templateIndex, {
                                   tasks: [...template.tasks, { title: "", offsetDays: template.tasks.length, estimatedMinutes: 120 }],
                                 })
                               }
                             >
-                              <Plus className="mr-2 h-4 w-4" />
+                              <Plus className="mr-2 h-3 w-3" />
                               Add task
                             </Button>
                           </div>
                           {template.tasks.map((task, taskIndex) => (
                             <div key={`${task.title}-${taskIndex}`} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_110px_140px_auto]">
-                              <Input value={task.title} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { title: event.target.value })} placeholder="Task title" className="h-11 rounded-2xl bg-white" />
-                              <Input type="number" min={0} value={task.offsetDays} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { offsetDays: Number(event.target.value) || 0 })} className="h-11 rounded-2xl bg-white" />
-                              <Input type="number" min={0} value={task.estimatedMinutes || ""} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { estimatedMinutes: Number(event.target.value) || undefined })} placeholder="Minutes" className="h-11 rounded-2xl bg-white" />
+                              <Input value={task.title} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { title: event.target.value })} placeholder="Task title" className="h-11 rounded-xl bg-white" />
+                              <Input type="number" min={0} value={task.offsetDays} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { offsetDays: Number(event.target.value) || 0 })} className="h-11 rounded-xl bg-white" />
+                              <Input type="number" min={0} value={task.estimatedMinutes || ""} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { estimatedMinutes: Number(event.target.value) || undefined })} placeholder="Minutes" className="h-11 rounded-xl bg-white" />
                               <Button
                                 type="button"
                                 variant="ghost"
-                                className="h-11 rounded-2xl text-rose-600"
+                                className="h-11 rounded-xl text-rose-600"
                                 onClick={() => updateTemplate(templateIndex, { tasks: template.tasks.filter((_, index) => index !== taskIndex) })}
                               >
                                 Remove
@@ -1732,7 +1732,7 @@ export default function OnboardingPage() {
                     <Button
                       type="button"
                       variant="outline"
-                      className="rounded-2xl"
+                      className="rounded-xl"
                       onClick={() =>
                         setPayload((current) =>
                           current
@@ -1753,24 +1753,24 @@ export default function OnboardingPage() {
                         )
                       }
                     >
-                      <Plus className="mr-2 h-4 w-4" />
+                      <Plus className="mr-2 h-3 w-3" />
                       Add job template
                     </Button>
                   </div>
                 ) : null}
 
                 {currentStep.id === "complete" ? (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <div className="rounded-[28px] border border-emerald-200 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.18),transparent_35%),linear-gradient(145deg,#f0fdf4,#ffffff)] p-6">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20">
                           <Rocket className="h-5 w-5" />
                         </div>
                         <div>
                           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-emerald-600">
                             Workspace Ready
                           </p>
-                          <h4 className="text-2xl font-semibold text-slate-950">
+                          <h4 className="text-xl font-semibold text-slate-950">
                             Your workspace is ready
                           </h4>
                         </div>
@@ -1794,7 +1794,7 @@ export default function OnboardingPage() {
                         },
                       ].map((item) => (
                         <div key={item.label} className="rounded-3xl border border-slate-200 bg-slate-50/70 p-4">
-                          <p className="text-2xl font-semibold text-slate-950">{item.value}</p>
+                          <p className="text-xl font-semibold text-slate-950">{item.value}</p>
                           <p className="mt-1 text-sm text-slate-500">{item.label}</p>
                         </div>
                       ))}
@@ -1803,9 +1803,9 @@ export default function OnboardingPage() {
                     <Button
                       type="button"
                       onClick={() => navigate("/dashboard", { replace: true })}
-                      className="h-12 rounded-2xl px-6"
+                      className="h-10 rounded-xl px-6"
                     >
-                      <Rocket className="mr-2 h-4 w-4" />
+                      <Rocket className="mr-2 h-3 w-3" />
                       Go to Dashboard
                     </Button>
                   </div>
@@ -1820,42 +1820,42 @@ export default function OnboardingPage() {
             </AnimatePresence>
 
             {currentStep.id !== "complete" ? (
-              <div className="flex flex-col gap-3 border-t border-slate-100 py-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 border-t border-slate-100 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="ghost"
-                  className="rounded-2xl"
+                  className="rounded-xl"
                   onClick={goBack}
                   disabled={stepIndex === 0 || isSaving}
                 >
-                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  <ArrowLeft className="mr-2 h-3 w-3" />
                   Back
                 </Button>
 
                 <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-                  <div className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-500">
+                  <div className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500">
                     {selectedFeatures.length} features will launch with this workspace
                   </div>
                   <Button
                     type="button"
                     onClick={() => void goNext()}
                     disabled={Boolean(currentStepError) || isSaving}
-                    className="h-12 rounded-2xl px-5"
+                    className="h-10 rounded-xl px-5"
                   >
                     {isSaving ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="mr-2 h-3 w-3 animate-spin" />
                         Finalizing
                       </>
                     ) : stepIndex === steps.length - 2 ? (
                       <>
                         Finish Setup
-                        <Sparkles className="ml-2 h-4 w-4" />
+                        <Sparkles className="ml-2 h-3 w-3" />
                       </>
                     ) : (
                       <>
                         Continue
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                        <ArrowRight className="ml-2 h-3 w-3" />
                       </>
                     )}
                   </Button>

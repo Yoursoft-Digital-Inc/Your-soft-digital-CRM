@@ -631,9 +631,9 @@ export default function OnboardingPage() {
   const countryFlag = /canada/i.test(countryLabel) ? "🇨🇦" : "🌐";
 
   return (
-    <div className="min-h-screen bg-[#EEF7F4] p-3 text-[#10172A] sm:p-4 lg:p-6">
-      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-[1536px] overflow-hidden rounded-[22px] border border-slate-200/70 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.08)] lg:grid-cols-[326px_minmax(0,1fr)]">
-        <aside className="relative hidden overflow-hidden border-r border-slate-100 bg-[linear-gradient(180deg,#ffffff_0%,#f8fffd_56%,#edf9f6_100%)] px-8 py-8 lg:flex lg:flex-col">
+    <div className="min-h-screen bg-white text-[#10172A]">
+      <div className="grid min-h-screen overflow-hidden bg-white lg:grid-cols-[326px_minmax(0,1fr)]">
+        <aside className="relative hidden min-h-screen overflow-hidden border-r border-slate-100 bg-[linear-gradient(180deg,#ffffff_0%,#f8fffd_56%,#edf9f6_100%)] px-8 py-8 lg:flex lg:flex-col">
           <div className="flex items-center gap-2">
             <img src={logo} alt="Zodo CRM" className="h-8 w-auto" />
             <span className="text-xl font-semibold tracking-tight text-slate-500">CRM</span>

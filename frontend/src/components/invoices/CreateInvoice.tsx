@@ -65,6 +65,7 @@ import {
   DollarSign,
   Save,
   Send,
+  Shield,
   Mail,
   Printer,
   CheckCircle2,

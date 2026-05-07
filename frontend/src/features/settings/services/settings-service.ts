@@ -26,6 +26,14 @@ export interface CompanyProfile {
   taxId: string;
   address: string;
   logoUrl: string | null;
+  invoiceSettings?: {
+    invoicePrefix?: string;
+    paymentTermsDays?: number;
+    defaultDepositPercent?: number;
+    gstRate?: number;
+    pstRate?: number;
+    enablePst?: boolean;
+  };
 }
 
 export interface NotificationSettings {

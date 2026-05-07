@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -19,6 +19,7 @@ import {
   Settings2,
   Sparkles,
   Trash2,
+  Upload,
   Users2,
   X,
   Zap,
@@ -73,6 +74,8 @@ import {
   completeTenantOnboarding,
   getTenantOnboarding,
 } from "@/features/onboarding/services/onboarding-service";
+import { uploadCompanyLogo } from "@/features/settings/services/settings-service";
+import { pushWorkspaceBranding } from "@/features/settings/context/workspace-branding";
 import { detectUserLocalization } from "@/lib/user-localization";
 import logo from "../Images/Logo/logo.png";
 import roofingHouse from "@/assets/onboarding/roofing-house.png";
@@ -89,6 +92,7 @@ interface WizardStep {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_COMPANY_LOGO_SIZE_BYTES = 2 * 1024 * 1024;
 
 const STEP_META: Record<Exclude<StepId, "complete" | LegacyStepId>, WizardStep> = {
   brand: {
@@ -435,7 +439,10 @@ export default function OnboardingPage() {
   const [stepIndex, setStepIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [showValidation, setShowValidation] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
 
   const plan = tenant?.plan || "standard";
   const steps = useMemo(() => buildSteps(plan), [plan]);
@@ -519,6 +526,14 @@ export default function OnboardingPage() {
     };
   }, [navigate, toast]);
 
+  useEffect(() => {
+    return () => {
+      if (logoPreviewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(logoPreviewUrl);
+      }
+    };
+  }, [logoPreviewUrl]);
+
   const goNext = async () => {
     if (!payload || !tenant) return;
 
@@ -573,6 +588,45 @@ export default function OnboardingPage() {
   const goBack = () => {
     setShowValidation(false);
     setStepIndex((current) => Math.max(current - 1, 0));
+  };
+
+  const handleLogoUpload = async (file: File) => {
+    if (file.size > MAX_COMPANY_LOGO_SIZE_BYTES) {
+      toast({
+        title: "Upload failed",
+        description: "Please upload a logo image smaller than 2MB.",
+        variant: "destructive",
+      });
+      if (logoInputRef.current) {
+        logoInputRef.current.value = "";
+      }
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setLogoPreviewUrl((current) => {
+      if (current?.startsWith("blob:")) URL.revokeObjectURL(current);
+      return previewUrl;
+    });
+    setIsUploadingLogo(true);
+    try {
+      const branding = await uploadCompanyLogo(file);
+      pushWorkspaceBranding(branding);
+      setLogoPreviewUrl(branding.logoUrl || previewUrl);
+      toast({ title: "Logo uploaded", description: "Your company logo is ready for invoices and estimates." });
+    } catch (error: any) {
+      setLogoPreviewUrl(null);
+      toast({
+        title: "Upload failed",
+        description: error?.response?.data?.message || error?.message || "Could not upload the company logo.",
+        variant: "destructive",
+      });
+    } finally {
+      if (logoInputRef.current) {
+        logoInputRef.current.value = "";
+      }
+      setIsUploadingLogo(false);
+    }
   };
 
   const updateTemplate = (index: number, patch: Partial<OnboardingJobTemplate>) => {
@@ -778,6 +832,43 @@ export default function OnboardingPage() {
               >
                 {currentStep.id === "brand" ? (
                   <div className="grid gap-3 md:grid-cols-2">
+                    <div className="md:col-span-2">
+                      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
+                            {logoPreviewUrl ? (
+                              <img src={logoPreviewUrl} alt="Company logo preview" className="h-full w-full object-contain p-2" />
+                            ) : (
+                              <Building2 className="h-6 w-6 text-slate-400" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-slate-900">Company logo</p>
+                            <p className="mt-0.5 text-xs text-slate-500">PNG, JPG, WEBP, or SVG. Maximum 2MB.</p>
+                          </div>
+                        </div>
+                        <input
+                          ref={logoInputRef}
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                          className="hidden"
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file) void handleLogoUpload(file);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-10 rounded-xl"
+                          onClick={() => logoInputRef.current?.click()}
+                          disabled={isUploadingLogo}
+                        >
+                          {isUploadingLogo ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                          {isUploadingLogo ? "Uploading..." : "Upload logo"}
+                        </Button>
+                      </div>
+                    </div>
                     {[
                       ["companyName", "Company Name", "JJ Roofing Services Ltd."],
                       ["domain", "Website / Domain", "jjroofing.ca"],

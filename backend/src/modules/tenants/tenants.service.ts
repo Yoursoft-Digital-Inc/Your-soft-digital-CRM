@@ -34,6 +34,7 @@ import {
     resolveTenantOnboardingAccess,
 } from './tenant-onboarding.config';
 import { normalizeSignupPlan, type SignupPlan } from '../auth/signup-access';
+import { usersService } from '../users/users.service';
 
 type TenantRecord = Prisma.TenantGetPayload<{
     include: {
@@ -380,6 +381,8 @@ export class TenantsService {
             return refreshedTenant;
         });
 
+        await this.processTeamInvites(tenantId, teamInvites);
+
         return this.buildOnboardingResponse(updatedTenant);
     }
 
@@ -523,6 +526,44 @@ export class TenantsService {
                 role: role as OnboardingTeamRole,
             }];
         });
+    }
+
+    private async processTeamInvites(tenantId: string, teamInvites: TenantOnboardingDto['teamInvites']): Promise<void> {
+        if (!teamInvites.length) {
+            return;
+        }
+
+        const roles = await prisma.role.findMany({
+            where: { tenantId },
+            select: { id: true, name: true },
+        });
+        const roleByName = new Map(roles.map((role) => [role.name.toLowerCase(), role.id]));
+        const roleMap: Record<OnboardingTeamRole, string | undefined> = {
+            admin: roleByName.get('admin') || roleByName.get('owner'),
+            manager: roleByName.get('manager') || roleByName.get('admin'),
+            employee: roleByName.get('staff') || roleByName.get('employee') || roleByName.get('manager'),
+        };
+
+        for (const invite of teamInvites) {
+            const roleId = roleMap[invite.role] || roleMap.employee;
+            if (!roleId) {
+                continue;
+            }
+
+            try {
+                await usersService.invite({
+                    email: invite.email,
+                    roleId,
+                    firstName: invite.email.split('@')[0],
+                    lastName: '',
+                }, tenantId);
+            } catch (error) {
+                if (error instanceof Error && /exists/i.test(error.message)) {
+                    continue;
+                }
+                continue;
+            }
+        }
     }
 
     private normalizeProjectSettings(input: TenantOnboardingDto['projectSettings']) {

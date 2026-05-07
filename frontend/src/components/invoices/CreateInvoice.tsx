@@ -1393,6 +1393,11 @@ const CreateInvoicePage = () => {
 
     const parsedAddress = parseCompanyAddress(companyProfile.address);
     const currentValues = getValues("billedBy");
+    const invoiceSettings = companyProfile.invoiceSettings;
+    const paymentTermDays = Number(invoiceSettings?.paymentTermsDays);
+    const gst = Number(invoiceSettings?.gstRate);
+    const pst = Number(invoiceSettings?.pstRate);
+    const usePst = invoiceSettings?.enablePst !== false && Number.isFinite(pst) && pst > 0;
 
     setValue("billedBy.businessName", companyProfile.companyName || currentValues.businessName || "");
     setValue("billedBy.email", companyProfile.email || currentValues.email || "");
@@ -1403,6 +1408,18 @@ const CreateInvoicePage = () => {
     setValue("billedBy.postalCode", parsedAddress.postalCode || currentValues.postalCode || "");
     setValue("billedBy.country", parsedAddress.country || currentValues.country || "Canada");
     setValue("billedBy.gstNumber", companyProfile.taxId || currentValues.gstNumber || "");
+    if (Number.isFinite(paymentTermDays) && paymentTermDays >= 0) {
+      setValue("paymentTerms", inferPaymentTerms(new Date().toISOString().split("T")[0], calculateDueDate(new Date().toISOString().split("T")[0], paymentTermDays)));
+      setValue("dueDate", calculateDueDate(getValues("invoiceDate"), paymentTermDays));
+    }
+    if (Number.isFinite(gst) || Number.isFinite(pst)) {
+      setValue("hstEnabled", false);
+      setValue("hstRate", 0);
+      setValue("gstEnabled", Number.isFinite(gst) && gst > 0);
+      setValue("gstRate", Number.isFinite(gst) ? gst : 0);
+      setValue("pstEnabled", usePst);
+      setValue("pstRate", usePst ? pst : 0);
+    }
   }, [companyProfile, getValues, isEditMode, setValue]);
 
   useEffect(() => {

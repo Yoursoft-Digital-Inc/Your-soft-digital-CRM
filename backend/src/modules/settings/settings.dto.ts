@@ -33,6 +33,14 @@ export interface CompanyProfileDto {
   taxId: string;
   address: string;
   logoUrl: string | null;
+  invoiceSettings?: {
+    invoicePrefix?: string;
+    paymentTermsDays?: number;
+    defaultDepositPercent?: number;
+    gstRate?: number;
+    pstRate?: number;
+    enablePst?: boolean;
+  };
 }
 
 export interface NotificationSettingsDto {
@@ -291,6 +299,7 @@ export function toCompanyProfileDto(record: WorkspaceSettingsRecord): CompanyPro
     taxId: String(integrations.taxId ?? ''),
     address: String(integrations.companyAddress ?? ''),
     logoUrl: record.tenant?.logo || null,
+    invoiceSettings: asObject(integrations.invoiceSettings) as CompanyProfileDto['invoiceSettings'],
   };
 }
 

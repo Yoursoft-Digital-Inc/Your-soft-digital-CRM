@@ -82,6 +82,7 @@ import {
   Percent,
   Calculator,
   Globe,
+  Home,
   MapPin,
   Phone,
   AtSign,

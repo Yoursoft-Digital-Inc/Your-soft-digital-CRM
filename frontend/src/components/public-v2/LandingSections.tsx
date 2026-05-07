@@ -700,13 +700,9 @@ export function HeroSection() {
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-green text-[10px] font-bold text-card">#1</span>
               <span className="text-sm font-medium text-foreground">CRM for Roofers</span>
             </Badge>
-            <Badge className="gap-2 rounded-full border border-border bg-card px-4 py-1.5 shadow-sm" variant="secondary">
-              <div className="flex items-center gap-0.5">
-                {[...Array(5)].map((_, index) => (
-                  <Star key={index} className="h-3 w-3 fill-brand-yellow text-brand-yellow" />
-                ))}
-              </div>
-              <span className="text-sm font-medium text-foreground">Trusted by 2,000+ contractors</span>
+            <Badge className="gap-2 rounded-full border border-red-600 bg-red-600 px-4 py-1.5 text-white shadow-sm" variant="secondary">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[13px] leading-none text-red-600">🇨🇦</span>
+              <span className="text-sm font-semibold text-white">Proudly Canadian</span>
             </Badge>
           </div>
 
@@ -816,7 +812,7 @@ export function TrustedBySection() {
         transition={{ duration: 0.6 }}
         className="mb-8 text-center"
       >
-        <p className="text-sm font-medium text-muted-foreground">Trusted by 2,000+ roofing contractors across the country</p>
+        <p className="text-sm font-semibold text-red-600">🇨🇦 Proudly Canadian</p>
       </motion.div>
       <Marquee speed={35}>
         {trustedCompanies.map((company, index) => (

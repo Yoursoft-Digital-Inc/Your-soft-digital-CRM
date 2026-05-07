@@ -101,11 +101,12 @@ import {
 import { cn } from "@/lib/utils";
 import { createInvoice, downloadInvoicePdf, getInvoiceById, sendInvoice, updateInvoice } from "@/services/invoiceService";
 import { printInvoiceDocument } from "@/features/invoices/utils/invoice-print";
-import { getClients } from "@/features/clients/services/clients-service";
+import { createClient, getClients } from "@/features/clients/services/clients-service";
 import { getProjectById, type ProjectEntity } from "@/features/projects/services/projects-service";
 import { getCompanyProfile, type CompanyProfile } from "@/features/settings/services/settings-service";
 import { useWorkspaceBranding } from "@/features/settings/context/workspace-branding";
 import AddressAutocompleteInput from "@/components/address/AddressAutocompleteInput";
+import { getEmployees } from "@/features/users";
 
 // ============================================
 // TYPES
@@ -123,6 +124,54 @@ interface Client {
   country: string;
   gstNumber?: string;
 }
+
+interface NewClientForm {
+  profileImage: string;
+  clientName: string;
+  clientType: "Business" | "Individual";
+  primaryEmail: string;
+  phone: string;
+  status: "Active" | "Inactive" | "Pending";
+  assignedOwner: string;
+  billingAddressLine1: string;
+  billingAddressLine2: string;
+  city: string;
+  state: string;
+  country: string;
+  pincode: string;
+  gstNumber: string;
+  pstNumber: string;
+  companyRegistrationNo: string;
+  businessType: string;
+  taxCategory: string;
+  primaryContactName: string;
+  primaryContactDesignation: string;
+  primaryContactPhone: string;
+  creditLimit: number;
+  paymentTermsDays: number;
+  currency: string;
+  priceTier: string;
+  leadSource: string;
+  clientCategory: string;
+  tags: string;
+  notes: string;
+  propertyType: string;
+  numberOfStories: string;
+  serviceType: string;
+  preferredContactMethod: string;
+  bestTimeToContact: string;
+  currentRoofMaterial: string;
+  roofAge: string;
+  insuranceCompanyName: string;
+  isInsuranceClaim: string;
+  isHomeowner: string;
+  isHOA: string;
+  hoaRestrictions: string;
+  secondaryPhone: string;
+  spouseCoOwnerName: string;
+}
+
+type NewClientErrors = Partial<Record<keyof NewClientForm, string>>;
 
 interface Product {
   id: number;
@@ -202,6 +251,60 @@ const currencyOptions = [
   { value: "CAD", label: "CAD - Canadian Dollar", symbol: "$" },
   { value: "USD", label: "USD - US Dollar", symbol: "$" },
 ];
+
+const provinceOptions = canadianProvinces.map((province) => ({
+  value: province.code,
+  label: province.name,
+}));
+
+const leadSourceOptions = ["Website", "Referral", "Cold Call", "Advertisement", "Partner", "Social Media", "Trade Show", "Other"];
+const businessTypeOptions = ["Corporation", "Sole Proprietorship", "Partnership", "Co-operative", "Non-Profit"];
+
+const initialNewClientForm: NewClientForm = {
+  profileImage: "",
+  clientName: "",
+  clientType: "Business",
+  primaryEmail: "",
+  phone: "",
+  status: "Active",
+  assignedOwner: "",
+  billingAddressLine1: "",
+  billingAddressLine2: "",
+  city: "",
+  state: "ON",
+  country: "Canada",
+  pincode: "",
+  gstNumber: "",
+  pstNumber: "",
+  companyRegistrationNo: "",
+  businessType: "",
+  taxCategory: "Standard",
+  primaryContactName: "",
+  primaryContactDesignation: "",
+  primaryContactPhone: "",
+  creditLimit: 0,
+  paymentTermsDays: 30,
+  currency: "CAD",
+  priceTier: "Standard",
+  leadSource: "",
+  clientCategory: "Regular",
+  tags: "",
+  notes: "",
+  propertyType: "",
+  numberOfStories: "",
+  serviceType: "",
+  preferredContactMethod: "",
+  bestTimeToContact: "",
+  currentRoofMaterial: "",
+  roofAge: "",
+  insuranceCompanyName: "",
+  isInsuranceClaim: "",
+  isHomeowner: "",
+  isHOA: "",
+  hoaRestrictions: "",
+  secondaryPhone: "",
+  spouseCoOwnerName: "",
+};
 
 // Clients are fetched from the API in the component below
 
@@ -407,6 +510,80 @@ const findMatchingClient = (clients: Client[], billedTo: InvoiceFormData["billed
   }) || null;
 };
 
+const splitTags = (tags: string): string[] =>
+  tags
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+
+const mapApiClientToInvoiceClient = (client: any): Client => ({
+  id: client.id || client.Id || client.clientId || 0,
+  businessName: client.clientName || client.ClientName || client.companyName || client.name || "",
+  email: client.primaryEmail || client.contactEmail || client.email || "",
+  phone: client.primaryPhone || client.contactNo || client.phone || client.mobile || "",
+  address: client.streetAddress || client.address || client.billingAddressLine1 || "",
+  city: client.city || "",
+  province: getProvinceCode(client.province || client.state || "ON"),
+  postalCode: client.postalCode || client.pincode || "",
+  country: client.country || "Canada",
+  gstNumber: client.gstHstNumber || client.gstNumber || "",
+});
+
+const validateNewClientForm = (data: NewClientForm): NewClientErrors => {
+  const errors: NewClientErrors = {};
+  if (!data.clientName.trim()) errors.clientName = "Client / company name is required.";
+  if (!data.primaryEmail.trim()) {
+    errors.primaryEmail = "Primary email is required.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.primaryEmail.trim())) {
+    errors.primaryEmail = "Enter a valid email address.";
+  }
+  if (!data.phone.trim()) errors.phone = "Primary phone is required.";
+  return errors;
+};
+
+const mapNewClientFormToApiPayload = (data: NewClientForm) => ({
+  clientName: data.clientName.trim(),
+  clientType: data.clientType === "Individual" ? "INDIVIDUAL" : "BUSINESS",
+  primaryEmail: data.primaryEmail.trim().toLowerCase(),
+  primaryPhone: data.phone.trim(),
+  status: data.status === "Inactive" ? "INACTIVE" : "ACTIVE",
+  assignedOwner: data.assignedOwner || null,
+  gstHstNumber: data.gstNumber.trim() || null,
+  pstQstNumber: data.pstNumber.trim() || null,
+  businessStructure: data.businessType || null,
+  corpRegistrationNumber: data.companyRegistrationNo.trim() || null,
+  streetAddress: data.billingAddressLine1.trim() || null,
+  suite: data.billingAddressLine2.trim() || null,
+  city: data.city.trim() || null,
+  province: getProvinceCode(data.state),
+  postalCode: data.pincode.trim() || null,
+  country: data.country || "Canada",
+  internalNotes: data.notes.trim() || null,
+  contactName: data.primaryContactName.trim() || null,
+  position: data.primaryContactDesignation.trim() || null,
+  directPhone: data.primaryContactPhone.trim() || null,
+  creditLimit: Number.isFinite(data.creditLimit) ? data.creditLimit : 0,
+  paymentTerms: data.paymentTermsDays > 0 ? `${data.paymentTermsDays} days` : null,
+  currency: data.currency || "CAD",
+  leadSource: data.leadSource || null,
+  clientCategory: data.clientCategory || null,
+  tags: splitTags(data.tags),
+  propertyType: data.propertyType || null,
+  numberOfStories: data.numberOfStories || null,
+  serviceType: data.serviceType || null,
+  preferredContactMethod: data.preferredContactMethod || null,
+  bestTimeToContact: data.bestTimeToContact || null,
+  currentRoofMaterial: data.currentRoofMaterial || null,
+  roofAge: data.roofAge || null,
+  insuranceCompanyName: data.insuranceCompanyName || null,
+  isInsuranceClaim: data.isInsuranceClaim || null,
+  isHomeowner: data.isHomeowner || null,
+  isHOA: data.isHOA || null,
+  hoaRestrictions: data.hoaRestrictions.trim() || null,
+  secondaryPhone: data.secondaryPhone.trim() || null,
+  spouseCoOwnerName: data.spouseCoOwnerName.trim() || null,
+});
+
 const mapInvoiceItemsToFormItems = (
   items: Array<Record<string, unknown>>,
   taxRates: { gst: number; pst: number; hst: number },
@@ -530,6 +707,7 @@ const AddressBlock = ({
   register,
   errors,
   onSelectClient,
+  onCreateClient,
   showClientSelector = false,
   clients = [],
   disabled = false,
@@ -541,6 +719,7 @@ const AddressBlock = ({
   register: any;
   errors: any;
   onSelectClient?: (client: Client) => void;
+  onCreateClient?: () => void;
   showClientSelector?: boolean;
   clients?: Client[];
   disabled?: boolean;
@@ -606,7 +785,13 @@ const AddressBlock = ({
                 )}
               </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="rounded-md text-[#0891B2]">
+              <DropdownMenuItem
+                className="rounded-md text-[#0891B2]"
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  onCreateClient?.();
+                }}
+              >
                 <PlusCircle size={14} className="mr-2" />
                 Add New Client
               </DropdownMenuItem>
@@ -1237,8 +1422,13 @@ const CreateInvoicePage = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
   const [clients, setClients] = useState<Client[]>([]);
+  const [employeeOptions, setEmployeeOptions] = useState<Array<{ value: string; label: string }>>([]);
   const [linkedProjectName, setLinkedProjectName] = useState("");
   const [linkedInvoiceId, setLinkedInvoiceId] = useState<string | null>(requestedInvoiceId);
+  const [isNewClientOpen, setIsNewClientOpen] = useState(false);
+  const [isCreatingClient, setIsCreatingClient] = useState(false);
+  const [newClientForm, setNewClientForm] = useState<NewClientForm>(initialNewClientForm);
+  const [newClientErrors, setNewClientErrors] = useState<NewClientErrors>({});
   const selectedClientIdRef = React.useRef<string | null>(null);
 
   // Form
@@ -1620,24 +1810,37 @@ const CreateInvoicePage = () => {
     const fetchClients = async () => {
       try {
         const data = await getClients();
-        const mapped: Client[] = (data || []).map((c: any) => ({
-          id: c.id || c.Id || 0,
-          businessName: c.clientName || c.ClientName || c.companyName || c.name || "",
-          email: c.primaryEmail || c.contactEmail || c.email || "",
-          phone: c.primaryPhone || c.contactNo || c.phone || "",
-          address: c.streetAddress || c.address || "",
-          city: c.city || "",
-          province: c.province || "ON",
-          postalCode: c.postalCode || "",
-          country: c.country || "Canada",
-          gstNumber: c.gstHstNumber || "",
-        }));
+        const mapped: Client[] = (data || []).map(mapApiClientToInvoiceClient);
         setClients(mapped);
       } catch (err) {
         console.error("Failed to load clients:", err);
       }
     };
     fetchClients();
+  }, []);
+
+  useEffect(() => {
+    const fetchEmployeeOptions = async () => {
+      try {
+        const data = ((await getEmployees()) as any[]) || [];
+        setEmployeeOptions(
+          data
+            .map((employee: any) => ({
+              value: String(employee.id || ""),
+              label:
+                `${employee.user?.firstName || ""} ${employee.user?.lastName || ""}`.trim() ||
+                employee.name ||
+                employee.email ||
+                employee.id,
+            }))
+            .filter((employee) => employee.value && employee.label),
+        );
+      } catch (error) {
+        console.error("Failed to load employees for client owner dropdown:", error);
+      }
+    };
+
+    fetchEmployeeOptions();
   }, []);
 
   // Update due date when payment terms change
@@ -1662,17 +1865,135 @@ const CreateInvoicePage = () => {
 
   // Handlers
   const handleSelectClient = (client: Client) => {
+    const provinceCode = getProvinceCode(client.province);
     selectedClientIdRef.current = String(client.id);
     setValue("billedTo.businessName", client.businessName);
     setValue("billedTo.email", client.email);
     setValue("billedTo.phone", client.phone);
     setValue("billedTo.address", client.address);
     setValue("billedTo.city", client.city);
-    setValue("billedTo.province", client.province);
+    setValue("billedTo.province", provinceCode);
     setValue("billedTo.postalCode", client.postalCode);
+    setValue("billedTo.country", client.country || "Canada");
     setValue("billedTo.gstNumber", client.gstNumber || "");
-    setValue("clientProvince", client.province);
+    setValue("clientProvince", provinceCode);
   };
+
+  const updateNewClientField = <K extends keyof NewClientForm>(field: K, value: NewClientForm[K]) => {
+    setNewClientForm((prev) => ({ ...prev, [field]: value }));
+    setNewClientErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const handleOpenNewClientDialog = () => {
+    const billedTo = getValues("billedTo");
+    setNewClientForm((prev) => ({
+      ...initialNewClientForm,
+      ...prev,
+      clientName: billedTo.businessName || prev.clientName,
+      primaryEmail: billedTo.email || prev.primaryEmail,
+      phone: billedTo.phone || prev.phone,
+      billingAddressLine1: billedTo.address || prev.billingAddressLine1,
+      city: billedTo.city || prev.city,
+      state: getProvinceCode(billedTo.province || prev.state),
+      pincode: billedTo.postalCode || prev.pincode,
+      country: billedTo.country || prev.country || "Canada",
+      gstNumber: billedTo.gstNumber || prev.gstNumber,
+    }));
+    setNewClientErrors({});
+    setIsNewClientOpen(true);
+  };
+
+  const handleCreateClientFromInvoice = async () => {
+    const validationErrors = validateNewClientForm(newClientForm);
+    setNewClientErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      toast({
+        title: "Client details required",
+        description: "Please fix the highlighted fields before saving the client.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsCreatingClient(true);
+    try {
+      const createdClient = await createClient(mapNewClientFormToApiPayload(newClientForm));
+      const invoiceClient = mapApiClientToInvoiceClient({ ...newClientForm, ...createdClient });
+      setClients((prev) => [invoiceClient, ...prev.filter((client) => String(client.id) !== String(invoiceClient.id))]);
+      handleSelectClient(invoiceClient);
+      setNewClientForm(initialNewClientForm);
+      setNewClientErrors({});
+      setIsNewClientOpen(false);
+      toast({
+        title: "Client created",
+        description: `${invoiceClient.businessName || "New client"} was added and selected for this invoice.`,
+      });
+    } catch (error: any) {
+      console.error("Failed to create client from invoice:", error);
+      toast({
+        title: "Client not saved",
+        description: error?.response?.data?.message || "Could not create the client right now.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCreatingClient(false);
+    }
+  };
+
+  const renderClientInput = (
+    field: keyof NewClientForm,
+    label: string,
+    options?: { required?: boolean; type?: string; placeholder?: string; className?: string },
+  ) => (
+    <div className={cn("space-y-1.5", options?.className)}>
+      <Label className="text-xs font-medium text-[#64748B]">
+        {label}
+        {options?.required ? <span className="ml-1 text-red-500">*</span> : null}
+      </Label>
+      <Input
+        type={options?.type || "text"}
+        value={String(newClientForm[field] ?? "")}
+        onChange={(event) => {
+          const value = options?.type === "number" ? Number(event.target.value) : event.target.value;
+          updateNewClientField(field, value as never);
+        }}
+        placeholder={options?.placeholder}
+        className={cn(
+          "h-10 rounded-md border-[rgba(15,23,42,0.06)] text-sm",
+          newClientErrors[field] && "border-red-500",
+        )}
+      />
+      {newClientErrors[field] ? <p className="text-xs text-red-500">{newClientErrors[field]}</p> : null}
+    </div>
+  );
+
+  const renderClientSelect = (
+    field: keyof NewClientForm,
+    label: string,
+    options: Array<{ value: string; label: string }>,
+    placeholder = "Select",
+  ) => (
+    <div className="space-y-1.5">
+      <Label className="text-xs font-medium text-[#64748B]">{label}</Label>
+      <Select value={String(newClientForm[field] ?? "")} onValueChange={(value) => updateNewClientField(field, value as never)}>
+        <SelectTrigger className="h-10 rounded-md border-[rgba(15,23,42,0.06)] text-sm">
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent className="rounded-md">
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
 
   const buildInvoicePayload = (data: InvoiceFormData, clientId: string) => {
     const effectiveTaxRate = taxRates.hst > 0 ? taxRates.hst : taxRates.gst + taxRates.pst;
@@ -2255,7 +2576,7 @@ const CreateInvoicePage = () => {
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={() => navigate("/clients/add")}
+                          onClick={handleOpenNewClientDialog}
                           className="text-[#0891B2] hover:text-[#0891B2]/80 hover:bg-[#0891B2]/5"
                         >
                           <PlusCircle size={14} className="mr-1" />
@@ -2273,6 +2594,7 @@ const CreateInvoicePage = () => {
                         showClientSelector={!isProjectReviewMode}
                         clients={clients}
                         onSelectClient={handleSelectClient}
+                        onCreateClient={handleOpenNewClientDialog}
                         disabled={isProjectReviewMode}
                       />
                     </SectionCard>
@@ -2582,6 +2904,223 @@ const CreateInvoicePage = () => {
           </FormProvider>
         </div>
       </main>
+      <Dialog open={isNewClientOpen} onOpenChange={(open) => !isCreatingClient && setIsNewClientOpen(open)}>
+        <DialogContent className="max-h-[92vh] max-w-6xl overflow-hidden rounded-md p-0">
+          <DialogHeader className="border-b border-[rgba(15,23,42,0.06)] px-6 py-5">
+            <DialogTitle className="flex items-center gap-2 text-xl text-[#0F172A]">
+              <Users size={20} className="text-[#0891B2]" />
+              New Client
+            </DialogTitle>
+            <DialogDescription>
+              Add the client without leaving this invoice. The saved client will be selected automatically.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="max-h-[calc(92vh-150px)] overflow-y-auto px-6 py-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+              <div className="space-y-5 lg:col-span-2">
+                <SectionCard title="Basic Information" icon={Users}>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {renderClientInput("clientName", "Client / Company Name", { required: true, placeholder: "e.g. Maple Leaf Roofing" })}
+                    {renderClientSelect("clientType", "Client Type", [
+                      { value: "Business", label: "Business" },
+                      { value: "Individual", label: "Individual" },
+                    ])}
+                    {renderClientInput("primaryEmail", "Primary Email", { required: true, type: "email", placeholder: "contact@domain.ca" })}
+                    {renderClientInput("phone", "Primary Phone", { required: true, placeholder: "+1 (416) 555-0199" })}
+                    {renderClientSelect("status", "Status", [
+                      { value: "Active", label: "Active" },
+                      { value: "Inactive", label: "Inactive" },
+                      { value: "Pending", label: "Pending" },
+                    ])}
+                    {employeeOptions.length > 0
+                      ? renderClientSelect("assignedOwner", "Assigned Owner", employeeOptions, "Select an employee")
+                      : renderClientInput("assignedOwner", "Assigned Owner", { placeholder: "Employee ID" })}
+                    {renderClientInput("profileImage", "Client Logo / Photo URL", { placeholder: "https://..." })}
+                  </div>
+                </SectionCard>
+
+                <SectionCard title="Billing Address" icon={MapPin}>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="space-y-1.5 md:col-span-2">
+                      <Label className="text-xs font-medium text-[#64748B]">Street Address</Label>
+                      <AddressAutocompleteInput
+                        value={newClientForm.billingAddressLine1}
+                        onValueChange={(value) => updateNewClientField("billingAddressLine1", value)}
+                        onSelectAddress={(details) => {
+                          setNewClientForm((prev) => ({
+                            ...prev,
+                            billingAddressLine1: details.addressLine1 || details.formattedAddress || prev.billingAddressLine1,
+                            city: details.city || prev.city,
+                            state: getProvinceCode(details.state || prev.state),
+                            pincode: details.postalCode || prev.pincode,
+                            country: details.country || prev.country || "Canada",
+                          }));
+                        }}
+                        placeholder="123 King St W"
+                        className="h-10 rounded-md border-[rgba(15,23,42,0.06)] text-sm"
+                      />
+                    </div>
+                    {renderClientInput("billingAddressLine2", "Suite / Unit", { placeholder: "Suite 100" })}
+                    {renderClientInput("city", "City", { placeholder: "Toronto" })}
+                    {renderClientSelect("state", "Province / Territory", provinceOptions)}
+                    {renderClientInput("pincode", "Postal Code", { placeholder: "M5V 2T6" })}
+                    {renderClientInput("country", "Country", { placeholder: "Canada" })}
+                  </div>
+                </SectionCard>
+
+                <SectionCard title="Business & Tax Details" icon={FileText}>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {renderClientInput("gstNumber", "GST/HST Number", { placeholder: "12345 6789 RT0001" })}
+                    {renderClientInput("pstNumber", "PST/QST Number", { placeholder: "If applicable" })}
+                    {renderClientSelect("businessType", "Business Structure", businessTypeOptions.map((value) => ({ value, label: value })), "Select Type")}
+                    {renderClientInput("companyRegistrationNo", "Corp Registration No.", { placeholder: "123456-7" })}
+                    {renderClientInput("taxCategory", "Tax Category", { placeholder: "Standard" })}
+                  </div>
+                </SectionCard>
+
+                <SectionCard title="Internal Notes" icon={FileText}>
+                  <Textarea
+                    value={newClientForm.notes}
+                    onChange={(event) => updateNewClientField("notes", event.target.value)}
+                    placeholder="Internal notes about this client..."
+                    className="min-h-[110px] rounded-md border-[rgba(15,23,42,0.06)] text-sm"
+                  />
+                </SectionCard>
+              </div>
+
+              <div className="space-y-5">
+                <SectionCard title="Primary Contact" icon={User}>
+                  <div className="space-y-4">
+                    {renderClientInput("primaryContactName", "Contact Name", { placeholder: "Jane Doe" })}
+                    {renderClientInput("primaryContactDesignation", "Position", { placeholder: "Owner" })}
+                    {renderClientInput("primaryContactPhone", "Direct Phone", { placeholder: "+1 (555) 123-4567" })}
+                    {renderClientInput("secondaryPhone", "Secondary Phone", { placeholder: "+1 (555) 123-4567" })}
+                    {renderClientInput("spouseCoOwnerName", "Spouse / Co-owner Name", { placeholder: "John Smith" })}
+                  </div>
+                </SectionCard>
+
+                <SectionCard title="Financial Settings" icon={CreditCard}>
+                  <div className="space-y-4">
+                    {renderClientInput("creditLimit", "Credit Limit ($)", { type: "number", placeholder: "0.00" })}
+                    {renderClientSelect("paymentTermsDays", "Payment Terms", [
+                      { value: "0", label: "Due on Receipt" },
+                      { value: "15", label: "Net 15" },
+                      { value: "30", label: "Net 30" },
+                      { value: "45", label: "Net 45" },
+                      { value: "60", label: "Net 60" },
+                    ])}
+                    {renderClientSelect("currency", "Currency", currencyOptions.map((option) => ({ value: option.value, label: option.label })))}
+                    {renderClientInput("priceTier", "Price Tier", { placeholder: "Standard" })}
+                  </div>
+                </SectionCard>
+
+                <SectionCard title="Property & Service" icon={Home}>
+                  <div className="space-y-4">
+                    {renderClientSelect("propertyType", "Property Type", [
+                      { value: "Residential", label: "Residential" },
+                      { value: "Commercial", label: "Commercial" },
+                      { value: "Multi-Family", label: "Multi-Family" },
+                    ], "Select Type")}
+                    {renderClientSelect("numberOfStories", "Number of Stories", [
+                      { value: "1", label: "1 Story" },
+                      { value: "2", label: "2 Stories" },
+                      { value: "3+", label: "3+ Stories" },
+                    ], "Select")}
+                    {renderClientSelect("serviceType", "Service Type", [
+                      { value: "Roof Replacement", label: "Roof Replacement" },
+                      { value: "Roof Repair", label: "Roof Repair" },
+                      { value: "Storm/Hail Damage", label: "Storm/Hail Damage" },
+                      { value: "Inspection", label: "Inspection" },
+                      { value: "Maintenance", label: "Maintenance" },
+                      { value: "Gutter Work", label: "Gutter Work" },
+                      { value: "Siding", label: "Siding" },
+                      { value: "Other", label: "Other" },
+                    ], "Select Service")}
+                    {renderClientSelect("preferredContactMethod", "Preferred Contact Method", [
+                      { value: "Phone Call", label: "Phone Call" },
+                      { value: "Text", label: "Text" },
+                      { value: "Email", label: "Email" },
+                    ], "Select")}
+                    {renderClientSelect("bestTimeToContact", "Best Time to Contact", [
+                      { value: "Morning", label: "Morning" },
+                      { value: "Afternoon", label: "Afternoon" },
+                      { value: "Evening", label: "Evening" },
+                      { value: "Anytime", label: "Anytime" },
+                    ], "Select")}
+                  </div>
+                </SectionCard>
+
+                <SectionCard title="Roof & Insurance" icon={Shield}>
+                  <div className="space-y-4">
+                    {renderClientSelect("currentRoofMaterial", "Current Roof Material", [
+                      { value: "Asphalt Shingles", label: "Asphalt Shingles" },
+                      { value: "Metal", label: "Metal" },
+                      { value: "Tile", label: "Tile" },
+                      { value: "Flat/TPO", label: "Flat/TPO" },
+                      { value: "Wood Shake", label: "Wood Shake" },
+                      { value: "Slate", label: "Slate" },
+                      { value: "Unknown", label: "Unknown" },
+                    ], "Select Material")}
+                    {renderClientSelect("roofAge", "Roof Age", [
+                      { value: "0-5 years", label: "0-5 years" },
+                      { value: "5-10 years", label: "5-10 years" },
+                      { value: "10-15 years", label: "10-15 years" },
+                      { value: "15-20 years", label: "15-20 years" },
+                      { value: "20+ years", label: "20+ years" },
+                      { value: "Unknown", label: "Unknown" },
+                    ], "Select Age")}
+                    {renderClientInput("insuranceCompanyName", "Insurance Company Name", { placeholder: "Insurance provider" })}
+                    {renderClientSelect("isInsuranceClaim", "Insurance Claim?", [
+                      { value: "Yes", label: "Yes" },
+                      { value: "No", label: "No" },
+                      { value: "Not Sure", label: "Not Sure" },
+                    ], "Select")}
+                    {renderClientSelect("isHomeowner", "Homeowner?", [
+                      { value: "Yes", label: "Yes" },
+                      { value: "No", label: "No" },
+                      { value: "Tenant", label: "Tenant" },
+                    ], "Select")}
+                    {renderClientSelect("isHOA", "HOA?", [
+                      { value: "Yes", label: "Yes" },
+                      { value: "No", label: "No" },
+                      { value: "Not Sure", label: "Not Sure" },
+                    ], "Select")}
+                    <Textarea
+                      value={newClientForm.hoaRestrictions}
+                      onChange={(event) => updateNewClientField("hoaRestrictions", event.target.value)}
+                      placeholder="Any HOA restrictions or requirements..."
+                      className="min-h-[72px] rounded-md border-[rgba(15,23,42,0.06)] text-sm"
+                    />
+                  </div>
+                </SectionCard>
+
+                <SectionCard title="Categorization" icon={Tag}>
+                  <div className="space-y-4">
+                    {renderClientSelect("leadSource", "Lead Source", leadSourceOptions.map((value) => ({ value, label: value })), "Select Source")}
+                    {renderClientSelect("clientCategory", "Client Category", [
+                      { value: "VIP", label: "VIP" },
+                      { value: "Regular", label: "Regular" },
+                      { value: "New", label: "New" },
+                    ])}
+                    {renderClientInput("tags", "Tags", { placeholder: "e.g. Roofing, VIP" })}
+                  </div>
+                </SectionCard>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="border-t border-[rgba(15,23,42,0.06)] px-6 py-4">
+            <Button type="button" variant="outline" className="rounded-md" onClick={() => setIsNewClientOpen(false)} disabled={isCreatingClient}>
+              Cancel
+            </Button>
+            <Button type="button" className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90" onClick={handleCreateClientFromInvoice} disabled={isCreatingClient}>
+              {isCreatingClient ? <Loader2 size={16} className="mr-2 animate-spin" /> : <Save size={16} className="mr-2" />}
+              Save Client
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

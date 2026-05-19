@@ -38,17 +38,6 @@ import aiRoofEstimateHero from "@/assets/ai-roof-estimate-hero.png";
 import { BrandLogo } from "./BrandLogo";
 import { Marquee } from "./Marquee";
 
-const categories = [
-  { label: "AI Estimator", color: "brand-green" },
-  { label: "Job Tracking", color: "brand-cyan" },
-  { label: "Customer CRM", color: "brand-yellow" },
-  { label: "Proposals", color: "brand-orange" },
-  { label: "Invoicing", color: "brand-green" },
-];
-
-const bgWords = ["Estimates", "Roofing", "AI Power", "Projects"];
-const bgColors = ["--brand-green", "--brand-cyan", "--brand-yellow", "--brand-orange"];
-
 const trustedCompanies = [
   { name: "ABC Roofing", style: "font-bold tracking-wider" },
   { name: "Peak Contractors", style: "font-semibold tracking-wide" },
@@ -661,9 +650,10 @@ function MockUi({ variant }: { variant: TabItem["variant"] }) {
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-[#F2F8FE]">
+    <section className="relative overflow-hidden bg-[var(--zodo-bg)]">
       <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-brand-cyan/10 blur-3xl" />
       <div className="pointer-events-none absolute right-0 top-8 h-96 w-96 rounded-full bg-brand-green/10 blur-3xl" />
+      <div className="pointer-events-none absolute right-[18%] top-1/2 h-52 w-52 rounded-full bg-brand-orange/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full bg-white/70 blur-3xl" />
 
       <SectionShell className="relative z-10 py-14 sm:py-16 lg:py-20">
@@ -674,7 +664,7 @@ export function HeroSection() {
             transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
           >
             <div className="mb-6 flex flex-wrap items-center gap-3">
-              <Badge className="gap-2 rounded-full border border-brand-cyan/20 bg-white px-4 py-1.5 text-brand-cyan shadow-sm" variant="secondary">
+              <Badge className="gap-2 rounded-full border border-brand-green/20 bg-[linear-gradient(135deg,#ECFDF5_0%,#ECFEFF_60%,#FFF7ED_100%)] px-4 py-1.5 text-[#3F3F46] shadow-sm" variant="secondary">
                 <Zap className="h-3.5 w-3.5" />
                 <span className="text-sm font-semibold">AI Roof Estimator</span>
               </Badge>
@@ -684,22 +674,26 @@ export function HeroSection() {
               </Badge>
             </div>
 
-            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.04] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[4rem]">
-              Create <span className="text-brand-cyan">Roofing Estimates</span> in Seconds with AI
+            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.04] tracking-tight text-[#18181B] sm:text-5xl lg:text-[4rem]">
+              Create{" "}
+              <span className="bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#F97316] bg-clip-text text-transparent">
+                Roofing Estimates
+              </span>{" "}
+              in Seconds with AI
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-8 text-[#475569] sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-8 text-[#52525B] sm:text-lg">
               Upload a roof photo or enter a property address. ZODO measures roof planes, applies waste, builds material quantities, and turns the result into a clear customer-ready estimate.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Button asChild size="xl" className="rounded-full bg-brand-cyan text-white shadow-[0_16px_34px_-18px_hsl(var(--brand-cyan)/0.75)] hover:bg-brand-cyan/90">
+              <Button asChild size="xl" className="rounded-full bg-[linear-gradient(90deg,#10B981_0%,#06B6D4_52%,#FB923C_100%)] text-white shadow-[0_18px_38px_-20px_rgba(6,182,212,0.38)] hover:brightness-105">
                 <Link to="/signup">
                   Create Free Estimate
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild size="xl" variant="heroOutline" className="rounded-full bg-white/80">
+              <Button asChild size="xl" variant="heroOutline" className="rounded-full border-[#E4E4E7] bg-white/90 text-[#18181B]">
                 <Link to="/contact">Watch Demo</Link>
               </Button>
             </div>
@@ -710,9 +704,9 @@ export function HeroSection() {
                 ["10%", "Waste factor"],
                 ["PDF", "Estimate report"],
               ].map(([value, label]) => (
-                <div key={label} className="rounded-lg border border-white/70 bg-white/75 px-4 py-3 shadow-sm backdrop-blur">
-                  <p className="text-lg font-bold text-[#0F172A]">{value}</p>
-                  <p className="mt-1 text-xs font-medium text-[#64748B]">{label}</p>
+                <div key={label} className="rounded-lg border border-[rgba(0,0,0,0.05)] bg-white/90 px-4 py-3 shadow-sm backdrop-blur">
+                  <p className="text-lg font-bold text-[#18181B]">{value}</p>
+                  <p className="mt-1 text-xs font-medium text-[#71717A]">{label}</p>
                 </div>
               ))}
             </div>
@@ -727,7 +721,7 @@ export function HeroSection() {
             <div className="absolute -right-8 top-6 h-40 w-40 rounded-full bg-brand-cyan/15 blur-3xl" />
             <div className="absolute -bottom-8 left-8 h-40 w-40 rounded-full bg-brand-green/15 blur-3xl" />
 
-            <div className="relative ml-auto overflow-hidden rounded-[1.5rem] border border-white/80 bg-white p-2 shadow-[0_24px_70px_-28px_rgba(15,23,42,0.45)]">
+            <div className="relative ml-auto overflow-hidden rounded-[1.5rem] border border-[rgba(0,0,0,0.05)] bg-white p-2 shadow-[0_24px_70px_-28px_rgba(24,24,27,0.28)]">
               <img
                 src={aiRoofEstimateHero}
                 alt="AI roof estimate generated from CRM with roof planes, measurements, and material quantities"
@@ -735,14 +729,14 @@ export function HeroSection() {
               />
             </div>
 
-            <div className="absolute -left-2 top-8 hidden w-48 rounded-2xl border border-white/80 bg-white p-3 shadow-[0_18px_45px_-25px_rgba(15,23,42,0.55)] sm:block">
+            <div className="absolute -left-2 top-8 hidden w-48 rounded-2xl border border-[rgba(0,0,0,0.05)] bg-white p-3 shadow-[0_18px_45px_-25px_rgba(24,24,27,0.34)] sm:block">
               <div className="overflow-hidden rounded-xl">
                 <img src={aiRoofEstimateHero} alt="" className="h-24 w-full object-cover object-left-top" />
               </div>
               <div className="mt-3 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-[#0F172A]">Roof photo</p>
-                  <p className="text-[11px] text-[#64748B]">Uploaded to AI</p>
+                  <p className="text-xs font-semibold text-[#18181B]">Roof photo</p>
+                  <p className="text-[11px] text-[#71717A]">Uploaded to AI</p>
                 </div>
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-green/10 text-brand-green">
                   <Check className="h-4 w-4" />
@@ -750,11 +744,11 @@ export function HeroSection() {
               </div>
             </div>
 
-            <div className="absolute -bottom-6 right-4 w-[min(92%,360px)] rounded-2xl border border-white/80 bg-white p-4 shadow-[0_22px_55px_-28px_rgba(15,23,42,0.55)] sm:right-8">
+            <div className="absolute -bottom-6 right-4 w-[min(92%,360px)] rounded-2xl border border-[rgba(0,0,0,0.05)] bg-white p-4 shadow-[0_22px_55px_-28px_rgba(24,24,27,0.34)] sm:right-8">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-bold text-[#0F172A]">Estimate Summary</p>
-                  <p className="mt-1 text-xs text-[#64748B]">Generated from roof planes</p>
+                  <p className="text-sm font-bold text-[#18181B]">Estimate Summary</p>
+                  <p className="mt-1 text-xs text-[#71717A]">Generated from roof planes</p>
                 </div>
                 <span className="rounded-full bg-brand-green/10 px-3 py-1 text-xs font-semibold text-brand-green">Ready</span>
               </div>
@@ -765,8 +759,8 @@ export function HeroSection() {
                   ["4,601", "with waste"],
                 ].map(([value, label]) => (
                   <div key={label} className="rounded-lg bg-[#F8FAFC] px-2 py-3">
-                    <p className="text-sm font-bold text-[#0F172A]">{value}</p>
-                    <p className="mt-1 text-[10px] font-medium text-[#64748B]">{label}</p>
+                    <p className="text-sm font-bold text-[#18181B]">{value}</p>
+                    <p className="mt-1 text-[10px] font-medium text-[#71717A]">{label}</p>
                   </div>
                 ))}
               </div>

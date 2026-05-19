@@ -684,11 +684,7 @@ export function HeroSection() {
             </div>
 
             <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-[4rem]">
-              Create{" "}
-              <span className="bg-gradient-to-r from-[#A7F3D0] via-[#67E8F9] to-[#FDBA74] bg-clip-text text-transparent">
-                Roofing Estimates
-              </span>{" "}
-              in Seconds with AI
+              Create Roofing Estimates in Seconds with AI
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-8 text-white/78 sm:text-lg">

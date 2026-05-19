@@ -660,47 +660,23 @@ function MockUi({ variant }: { variant: TabItem["variant"] }) {
 }
 
 export function HeroSection() {
-  const [activeCategory, setActiveCategory] = useState(0);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setActiveCategory((current) => (current + 1) % categories.length);
-    }, 3000);
-    return () => window.clearInterval(interval);
-  }, []);
-
   return (
-    <section className="relative overflow-hidden bg-hero-bg">
-      <div className="pointer-events-none absolute left-[10%] top-20 h-64 w-64 rounded-full bg-brand-green/[0.03] blur-3xl" />
-      <div className="pointer-events-none absolute right-[5%] top-60 h-72 w-72 rounded-full bg-brand-cyan/[0.03] blur-3xl" />
+    <section className="relative overflow-hidden bg-[#F2F8FE]">
+      <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-brand-cyan/10 blur-3xl" />
+      <div className="pointer-events-none absolute right-0 top-8 h-96 w-96 rounded-full bg-brand-green/10 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full bg-white/70 blur-3xl" />
 
-      <div className="pointer-events-none absolute right-0 top-0 z-0 hidden h-full select-none overflow-hidden md:right-[2%] md:block">
-        <div className="vertical-scroll-track">
-          {[...bgWords, ...bgWords, ...bgWords, ...bgWords].map((word, index) => (
-            <div
-              key={`${word}-${index}`}
-              className="text-7xl font-bold leading-snug lg:text-[9rem]"
-              style={{
-                color: `hsl(var(${bgColors[index % 4]}) / ${index % 4 === activeCategory % 4 ? 0.08 : 0.03})`,
-              }}
-            >
-              {word}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <SectionShell className="relative z-10 pt-12 sm:pt-16 lg:pt-20">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+      <SectionShell className="relative z-10 py-14 sm:py-16 lg:py-20">
+        <div className="grid min-h-[500px] items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
           >
-            <div className="mb-8 flex flex-wrap items-center gap-3">
-              <Badge className="gap-2 rounded-full border border-border bg-card px-4 py-1.5 shadow-sm" variant="secondary">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-green text-[10px] font-bold text-card">#1</span>
-                <span className="text-sm font-medium text-foreground">CRM for Roofers</span>
+            <div className="mb-6 flex flex-wrap items-center gap-3">
+              <Badge className="gap-2 rounded-full border border-brand-cyan/20 bg-white px-4 py-1.5 text-brand-cyan shadow-sm" variant="secondary">
+                <Zap className="h-3.5 w-3.5" />
+                <span className="text-sm font-semibold">AI Roof Estimator</span>
               </Badge>
               <Badge className="gap-2 rounded-full border border-red-600 bg-red-600 px-4 py-1.5 text-white shadow-sm" variant="secondary">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[13px] leading-none text-red-600">🇨🇦</span>
@@ -708,26 +684,37 @@ export function HeroSection() {
               </Badge>
             </div>
 
-            <h1 className="max-w-4xl text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
-              AI-Powered Roof Estimates
-              <br />
-              <span className="text-accent">in Seconds</span>
+            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.04] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[4rem]">
+              Create <span className="text-brand-cyan">Roofing Estimates</span> in Seconds with AI
             </h1>
 
-            <p className="mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-              The only CRM built for roofers. Enter any address, get instant AI estimates, send proposals, and manage your entire roofing business.
+            <p className="mt-6 max-w-xl text-base leading-8 text-[#475569] sm:text-lg">
+              Upload a roof photo or enter a property address. ZODO measures roof planes, applies waste, builds material quantities, and turns the result into a clear customer-ready estimate.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Button asChild size="xl" variant="accent">
+              <Button asChild size="xl" className="rounded-full bg-brand-cyan text-white shadow-[0_16px_34px_-18px_hsl(var(--brand-cyan)/0.75)] hover:bg-brand-cyan/90">
                 <Link to="/signup">
-                  Try AI Estimator Free
+                  Create Free Estimate
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild size="xl" variant="heroOutline">
-                <Link to="/contact">Book a demo</Link>
+              <Button asChild size="xl" variant="heroOutline" className="rounded-full bg-white/80">
+                <Link to="/contact">Watch Demo</Link>
               </Button>
+            </div>
+
+            <div className="mt-10 grid max-w-xl grid-cols-3 gap-3">
+              {[
+                ["AI", "Roof detection"],
+                ["10%", "Waste factor"],
+                ["PDF", "Estimate report"],
+              ].map(([value, label]) => (
+                <div key={label} className="rounded-lg border border-white/70 bg-white/75 px-4 py-3 shadow-sm backdrop-blur">
+                  <p className="text-lg font-bold text-[#0F172A]">{value}</p>
+                  <p className="mt-1 text-xs font-medium text-[#64748B]">{label}</p>
+                </div>
+              ))}
             </div>
           </motion.div>
 
@@ -735,76 +722,58 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 34, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.4, 0, 0.2, 1] }}
-            className="relative"
+            className="relative min-h-[360px] sm:min-h-[460px]"
           >
-            <div className="relative overflow-hidden rounded-xl border border-border/60 bg-card shadow-[0_24px_70px_-24px_hsl(215_28%_17%/0.35)]">
+            <div className="absolute -right-8 top-6 h-40 w-40 rounded-full bg-brand-cyan/15 blur-3xl" />
+            <div className="absolute -bottom-8 left-8 h-40 w-40 rounded-full bg-brand-green/15 blur-3xl" />
+
+            <div className="relative ml-auto overflow-hidden rounded-[1.5rem] border border-white/80 bg-white p-2 shadow-[0_24px_70px_-28px_rgba(15,23,42,0.45)]">
               <img
                 src={aiRoofEstimateHero}
                 alt="AI roof estimate generated from CRM with roof planes, measurements, and material quantities"
-                className="block h-auto w-full"
+                className="block h-auto w-full rounded-[1.1rem]"
               />
             </div>
-            <div className="absolute -bottom-4 left-6 hidden rounded-full border border-brand-green/20 bg-card px-4 py-2 text-sm font-semibold text-brand-green shadow-lg sm:block">
-              AI estimate generated from CRM
+
+            <div className="absolute -left-2 top-8 hidden w-48 rounded-2xl border border-white/80 bg-white p-3 shadow-[0_18px_45px_-25px_rgba(15,23,42,0.55)] sm:block">
+              <div className="overflow-hidden rounded-xl">
+                <img src={aiRoofEstimateHero} alt="" className="h-24 w-full object-cover object-left-top" />
+              </div>
+              <div className="mt-3 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-[#0F172A]">Roof photo</p>
+                  <p className="text-[11px] text-[#64748B]">Uploaded to AI</p>
+                </div>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-green/10 text-brand-green">
+                  <Check className="h-4 w-4" />
+                </span>
+              </div>
+            </div>
+
+            <div className="absolute -bottom-6 right-4 w-[min(92%,360px)] rounded-2xl border border-white/80 bg-white p-4 shadow-[0_22px_55px_-28px_rgba(15,23,42,0.55)] sm:right-8">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-bold text-[#0F172A]">Estimate Summary</p>
+                  <p className="mt-1 text-xs text-[#64748B]">Generated from roof planes</p>
+                </div>
+                <span className="rounded-full bg-brand-green/10 px-3 py-1 text-xs font-semibold text-brand-green">Ready</span>
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                {[
+                  ["4,183", "sq ft"],
+                  ["41.8", "squares"],
+                  ["4,601", "with waste"],
+                ].map(([value, label]) => (
+                  <div key={label} className="rounded-lg bg-[#F8FAFC] px-2 py-3">
+                    <p className="text-sm font-bold text-[#0F172A]">{value}</p>
+                    <p className="mt-1 text-[10px] font-medium text-[#64748B]">{label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </motion.div>
         </div>
       </SectionShell>
-
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }} className="py-4">
-        <Marquee speed={20}>
-          {[...categories, ...categories].map((item, index) => {
-            const isActive = index % categories.length === activeCategory;
-            return (
-              <span
-                key={`${item.label}-${index}`}
-                className={cn(
-                  "mx-2 whitespace-nowrap rounded-full border px-5 py-2.5 text-sm font-medium transition-colors",
-                  isActive ? "bg-card text-foreground shadow-sm" : "border-border/50 bg-transparent text-muted-foreground",
-                )}
-                style={
-                  isActive
-                    ? {
-                        borderColor: `hsl(var(--${item.color}))`,
-                        boxShadow: `0 0 0 1px hsl(var(--${item.color}) / 0.2)`,
-                      }
-                    : undefined
-                }
-              >
-                {item.label}
-              </span>
-            );
-          })}
-        </Marquee>
-        <div className="mt-2">
-          <Marquee reverse speed={25}>
-            {[...categories, ...categories].map((item, index) => {
-              const isActive = (index + 2) % categories.length === activeCategory;
-              return (
-                <span
-                  key={`${item.label}-reverse-${index}`}
-                  className={cn(
-                    "mx-2 whitespace-nowrap rounded-full border px-5 py-2.5 text-sm font-medium transition-colors",
-                    isActive ? "bg-card text-foreground shadow-sm" : "border-border/50 bg-transparent text-muted-foreground",
-                  )}
-                  style={
-                    isActive
-                      ? {
-                          borderColor: `hsl(var(--${item.color}))`,
-                          boxShadow: `0 0 0 1px hsl(var(--${item.color}) / 0.2)`,
-                        }
-                      : undefined
-                  }
-                >
-                  {item.label}
-                </span>
-              );
-            })}
-          </Marquee>
-        </div>
-      </motion.div>
-
-      <div className="pb-10 sm:pb-14" />
     </section>
   );
 }

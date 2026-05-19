@@ -650,11 +650,20 @@ function MockUi({ variant }: { variant: TabItem["variant"] }) {
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-[var(--zodo-bg)]">
-      <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-brand-cyan/10 blur-3xl" />
-      <div className="pointer-events-none absolute right-0 top-8 h-96 w-96 rounded-full bg-brand-green/10 blur-3xl" />
-      <div className="pointer-events-none absolute right-[18%] top-1/2 h-52 w-52 rounded-full bg-brand-orange/10 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full bg-white/70 blur-3xl" />
+    <section className="relative isolate overflow-hidden bg-[#05111A]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(102deg,#0F9F76_0%,#06B6D4_34%,#05111A_70%,#F59E0B_100%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.06)_0%,rgba(255,255,255,0)_32%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.1),transparent_38%),radial-gradient(circle_at_bottom,rgba(255,255,255,0.05),transparent_42%)]"
+      />
+      <div className="pointer-events-none absolute left-1/2 top-[67%] hidden h-[78rem] w-[78rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.15)_0%,rgba(255,255,255,0)_30%)] xl:block" />
 
       <SectionShell className="relative z-10 py-14 sm:py-16 lg:py-20">
         <div className="grid min-h-[500px] items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
@@ -664,7 +673,7 @@ export function HeroSection() {
             transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
           >
             <div className="mb-6 flex flex-wrap items-center gap-3">
-              <Badge className="gap-2 rounded-full border border-brand-green/20 bg-[linear-gradient(135deg,#ECFDF5_0%,#ECFEFF_60%,#FFF7ED_100%)] px-4 py-1.5 text-[#3F3F46] shadow-sm" variant="secondary">
+              <Badge className="gap-2 rounded-full border border-white/20 bg-white/12 px-4 py-1.5 text-white shadow-sm backdrop-blur" variant="secondary">
                 <Zap className="h-3.5 w-3.5" />
                 <span className="text-sm font-semibold">AI Roof Estimator</span>
               </Badge>
@@ -674,15 +683,15 @@ export function HeroSection() {
               </Badge>
             </div>
 
-            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.04] tracking-tight text-[#18181B] sm:text-5xl lg:text-[4rem]">
+            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-[4rem]">
               Create{" "}
-              <span className="bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#F97316] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#A7F3D0] via-[#67E8F9] to-[#FDBA74] bg-clip-text text-transparent">
                 Roofing Estimates
               </span>{" "}
               in Seconds with AI
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-8 text-[#52525B] sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-8 text-white/78 sm:text-lg">
               Upload a roof photo or enter a property address. ZODO measures roof planes, applies waste, builds material quantities, and turns the result into a clear customer-ready estimate.
             </p>
 
@@ -693,7 +702,7 @@ export function HeroSection() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild size="xl" variant="heroOutline" className="rounded-full border-[#E4E4E7] bg-white/90 text-[#18181B]">
+              <Button asChild size="xl" variant="heroOutline" className="rounded-full border-white/25 bg-white/12 text-white backdrop-blur hover:bg-white/18">
                 <Link to="/contact">Watch Demo</Link>
               </Button>
             </div>
@@ -704,9 +713,9 @@ export function HeroSection() {
                 ["10%", "Waste factor"],
                 ["PDF", "Estimate report"],
               ].map(([value, label]) => (
-                <div key={label} className="rounded-lg border border-[rgba(0,0,0,0.05)] bg-white/90 px-4 py-3 shadow-sm backdrop-blur">
-                  <p className="text-lg font-bold text-[#18181B]">{value}</p>
-                  <p className="mt-1 text-xs font-medium text-[#71717A]">{label}</p>
+                <div key={label} className="rounded-lg border border-white/14 bg-white/12 px-4 py-3 shadow-sm backdrop-blur">
+                  <p className="text-lg font-bold text-white">{value}</p>
+                  <p className="mt-1 text-xs font-medium text-white/70">{label}</p>
                 </div>
               ))}
             </div>

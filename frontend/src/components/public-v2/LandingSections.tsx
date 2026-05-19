@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import aiRoofEstimateHero from "@/assets/ai-roof-estimate-hero.png";
 
 import { BrandLogo } from "./BrandLogo";
 import { Marquee } from "./Marquee";
@@ -689,45 +690,65 @@ export function HeroSection() {
         </div>
       </div>
 
-      <SectionShell className="relative z-10 pt-12 sm:pt-20">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
-        >
-          <div className="mb-8 flex flex-wrap items-center gap-3">
-            <Badge className="gap-2 rounded-full border border-border bg-card px-4 py-1.5 shadow-sm" variant="secondary">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-green text-[10px] font-bold text-card">#1</span>
-              <span className="text-sm font-medium text-foreground">CRM for Roofers</span>
-            </Badge>
-            <Badge className="gap-2 rounded-full border border-red-600 bg-red-600 px-4 py-1.5 text-white shadow-sm" variant="secondary">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[13px] leading-none text-red-600">🇨🇦</span>
-              <span className="text-sm font-semibold text-white">Proudly Canadian</span>
-            </Badge>
-          </div>
+      <SectionShell className="relative z-10 pt-12 sm:pt-16 lg:pt-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
+          >
+            <div className="mb-8 flex flex-wrap items-center gap-3">
+              <Badge className="gap-2 rounded-full border border-border bg-card px-4 py-1.5 shadow-sm" variant="secondary">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-green text-[10px] font-bold text-card">#1</span>
+                <span className="text-sm font-medium text-foreground">CRM for Roofers</span>
+              </Badge>
+              <Badge className="gap-2 rounded-full border border-red-600 bg-red-600 px-4 py-1.5 text-white shadow-sm" variant="secondary">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[13px] leading-none text-red-600">🇨🇦</span>
+                <span className="text-sm font-semibold text-white">Proudly Canadian</span>
+              </Badge>
+            </div>
 
-          <h1 className="max-w-4xl text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
-            AI-Powered Roof Estimates
-            <br />
-            <span className="text-accent">in Seconds</span>
-          </h1>
+            <h1 className="max-w-4xl text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+              AI-Powered Roof Estimates
+              <br />
+              <span className="text-accent">in Seconds</span>
+            </h1>
 
-          <p className="mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            The only CRM built for roofers. Enter any address, get instant AI estimates, send proposals, and manage your entire roofing business.
-          </p>
+            <p className="mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
+              The only CRM built for roofers. Enter any address, get instant AI estimates, send proposals, and manage your entire roofing business.
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Button asChild size="xl" variant="accent">
-              <Link to="/signup">
-                Try AI Estimator Free
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button asChild size="xl" variant="heroOutline">
-              <Link to="/contact">Book a demo</Link>
-            </Button>
-          </div>
-        </motion.div>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Button asChild size="xl" variant="accent">
+                <Link to="/signup">
+                  Try AI Estimator Free
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild size="xl" variant="heroOutline">
+                <Link to="/contact">Book a demo</Link>
+              </Button>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 34, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.15, ease: [0.4, 0, 0.2, 1] }}
+            className="relative"
+          >
+            <div className="relative overflow-hidden rounded-xl border border-border/60 bg-card shadow-[0_24px_70px_-24px_hsl(215_28%_17%/0.35)]">
+              <img
+                src={aiRoofEstimateHero}
+                alt="AI roof estimate generated from CRM with roof planes, measurements, and material quantities"
+                className="block h-auto w-full"
+              />
+            </div>
+            <div className="absolute -bottom-4 left-6 hidden rounded-full border border-brand-green/20 bg-card px-4 py-2 text-sm font-semibold text-brand-green shadow-lg sm:block">
+              AI estimate generated from CRM
+            </div>
+          </motion.div>
+        </div>
       </SectionShell>
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }} className="py-4">
@@ -783,21 +804,7 @@ export function HeroSection() {
         </div>
       </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.5, ease: [0.4, 0, 0.2, 1] }}
-        className="relative mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8"
-      >
-        <div className="relative">
-          <div className="animate-float relative z-10 mx-auto w-full md:ml-auto md:mr-0 md:w-[85%]">
-            <MockScreenshot />
-          </div>
-          <div className="animate-float-delay absolute left-0 top-8 z-0 hidden w-[40%] md:block">
-            <MockSidePanel />
-          </div>
-        </div>
-      </motion.div>
+      <div className="pb-10 sm:pb-14" />
     </section>
   );
 }

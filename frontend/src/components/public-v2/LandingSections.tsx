@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
-  Award,
   Calculator,
   Check,
   ClipboardCheck,
@@ -21,7 +20,6 @@ import {
   Shield,
   ShieldCheck,
   Star,
-  Trophy,
   TrendingUp,
   Users,
   Zap,
@@ -38,17 +36,6 @@ import aiRoofEstimatorPreview from "@/assets/ai-roof-estimator-preview.png";
 
 import { BrandLogo } from "./BrandLogo";
 import { Marquee } from "./Marquee";
-
-const awardCards = [
-  { name: "Best Roofing CRM", source: "Capterra", icon: Trophy, color: "text-brand-orange" },
-  { name: "Contractors Choice", source: "BuiltWith", icon: Star, color: "text-brand-yellow" },
-  { name: "Top Construction App", source: "G2", icon: Award, color: "text-brand-green" },
-  { name: "Easiest Setup", source: "G2", icon: Award, color: "text-brand-cyan" },
-  { name: "Best Estimating Tool", source: "SourceForge", icon: Shield, color: "text-brand-orange" },
-  { name: "Top Performer 2025", source: "GetApp", icon: Trophy, color: "text-brand-green" },
-  { name: "High Performer", source: "G2", icon: Award, color: "text-brand-yellow" },
-  { name: "Best Value", source: "Capterra", icon: Star, color: "text-brand-cyan" },
-];
 
 const featureCards = [
   {
@@ -990,20 +977,20 @@ export function RoofEstimatorSection() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.4 }}
-                  className="flex min-h-[460px] flex-col rounded-xl bg-card p-6 shadow-lg lg:min-h-[500px]"
+                  className="flex min-h-[460px] flex-col rounded-xl bg-card p-4 shadow-lg sm:p-5 lg:min-h-[500px]"
                 >
-                  <div className="mb-4 flex items-center justify-between">
+                  <div className="mb-3 flex items-center justify-between">
                     <div className="text-sm font-semibold text-foreground">Roof Estimate</div>
                     <Badge className="rounded-full border-badge-green/20 bg-badge-green/10 px-3 py-1 text-xs font-semibold text-badge-green" variant="secondary">
                       {estimate.confidence}% Confidence
                     </Badge>
                   </div>
-                  <div className="mb-5 overflow-hidden rounded-xl border border-border bg-slate-950">
-                    <div className="relative h-36 overflow-hidden">
+                  <div className="mb-4 overflow-hidden rounded-xl border border-border bg-slate-950">
+                    <div className="relative h-[260px] overflow-hidden sm:h-[300px] lg:h-[320px]">
                       <img
                         src={aiRoofEstimatorPreview}
                         alt="AI roof estimator satellite roof preview with detected roof planes"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover object-center"
                       />
                       <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/35" />
                       <div className="absolute right-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-semibold text-[#0f172a] shadow-sm">
@@ -1015,37 +1002,37 @@ export function RoofEstimatorSection() {
                       </div>
                     </div>
                   </div>
-                  <div className="mb-5 grid grid-cols-3 gap-4">
+                  <div className="mb-3 grid grid-cols-3 gap-2">
                     {[
                       { label: "Roof Area", value: estimate.roofArea },
                       { label: "Pitch", value: estimate.pitch },
                       { label: "Type", value: estimate.type },
                     ].map((item) => (
-                      <div key={item.label}>
+                      <div key={item.label} className="rounded-lg bg-muted/50 px-2.5 py-2">
                         <div className="text-[11px] text-muted-foreground">{item.label}</div>
-                        <div className="text-base font-bold text-foreground">{item.value}</div>
+                        <div className="text-sm font-bold text-foreground">{item.value}</div>
                       </div>
                     ))}
                   </div>
-                  <div className="space-y-3 border-t border-border pt-4">
-                    <div className="flex justify-between text-sm">
+                  <div className="space-y-2 border-t border-border pt-3">
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Materials (Asphalt Shingles)</span>
                       <span className="font-medium text-foreground">{estimate.materials}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Underlayment & Flashing</span>
                       <span className="font-medium text-foreground">{estimate.underlayment}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Labor</span>
                       <span className="font-medium text-foreground">{estimate.labor}</span>
                     </div>
-                    <div className="flex justify-between border-t border-border pt-3 text-base font-bold">
+                    <div className="flex justify-between border-t border-border pt-2 text-sm font-bold">
                       <span className="text-foreground">Estimated Total (CAD)</span>
-                      <span className="text-xl text-accent">{estimate.total}</span>
+                      <span className="text-lg text-accent">{estimate.total}</span>
                     </div>
                   </div>
-                  <Button asChild className="mt-6 w-full" size="lg" variant="accent">
+                  <Button asChild className="mt-4 w-full" size="lg" variant="accent">
                     <Link to="/signup">
                       Generate Proposal
                       <ArrowRight className="h-4 w-4" />
@@ -1268,51 +1255,6 @@ export function FeaturesSection() {
           </Button>
         </motion.div>
       </SectionShell>
-    </section>
-  );
-}
-
-export function AwardsMarqueeSection() {
-  return (
-    <section className="overflow-hidden bg-background py-12 md:py-16">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.6 }}
-        className="mb-8 text-center"
-      >
-        <p className="text-sm font-medium text-muted-foreground">Recognized by the industry</p>
-      </motion.div>
-      <Marquee speed={40}>
-        {awardCards.map((award, index) => (
-          <div
-            key={`${award.name}-${index}`}
-            className="mx-2 flex min-w-[130px] flex-col items-center gap-2 rounded-xl border border-border/50 bg-card px-6 py-4 transition-shadow hover:shadow-sm"
-          >
-            <award.icon className={cn("h-6 w-6", award.color)} />
-            <span className="whitespace-nowrap text-xs font-semibold text-foreground">{award.name}</span>
-            <span className="text-[10px] text-muted-foreground">{award.source}</span>
-          </div>
-        ))}
-      </Marquee>
-      <div className="mt-3">
-        <Marquee reverse speed={45}>
-          {awardCards
-            .slice()
-            .reverse()
-            .map((award, index) => (
-              <div
-                key={`${award.name}-reverse-${index}`}
-                className="mx-2 flex min-w-[130px] flex-col items-center gap-2 rounded-xl border border-border/50 bg-card px-6 py-4 transition-shadow hover:shadow-sm"
-              >
-                <award.icon className={cn("h-6 w-6", award.color)} />
-                <span className="whitespace-nowrap text-xs font-semibold text-foreground">{award.name}</span>
-                <span className="text-[10px] text-muted-foreground">{award.source}</span>
-              </div>
-            ))}
-        </Marquee>
-      </div>
     </section>
   );
 }

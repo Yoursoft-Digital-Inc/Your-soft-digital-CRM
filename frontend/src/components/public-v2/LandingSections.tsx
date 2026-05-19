@@ -34,20 +34,10 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import aiRoofEstimateHero from "@/assets/ai-roof-estimate-hero.png";
+import aiRoofEstimatorPreview from "@/assets/ai-roof-estimator-preview.png";
 
 import { BrandLogo } from "./BrandLogo";
 import { Marquee } from "./Marquee";
-
-const trustedCompanies = [
-  { name: "ABC Roofing", style: "font-bold tracking-wider" },
-  { name: "Peak Contractors", style: "font-semibold tracking-wide" },
-  { name: "Titan Roofing Co", style: "text-lg font-bold tracking-tight" },
-  { name: "Summit Exteriors", style: "font-medium tracking-wide" },
-  { name: "StormGuard Roofing", style: "font-bold tracking-widest" },
-  { name: "RedHawk Roofing", style: "text-lg font-extrabold" },
-  { name: "ProShingle Inc", style: "text-sm font-semibold tracking-wider" },
-  { name: "AllWeather Roof", style: "font-medium tracking-wide" },
-];
 
 const awardCards = [
   { name: "Best Roofing CRM", source: "Capterra", icon: Trophy, color: "text-brand-orange" },
@@ -777,36 +767,6 @@ export function HeroSection() {
   );
 }
 
-export function TrustedBySection() {
-  return (
-    <section className="bg-background py-12 md:py-16">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.6 }}
-        className="mb-8 text-center"
-      >
-        <p className="text-sm font-semibold text-red-600">🇨🇦 Proudly Canadian</p>
-      </motion.div>
-      <Marquee speed={35}>
-        {trustedCompanies.map((company, index) => (
-          <span
-            key={company.name}
-            className={cn(
-              "mx-8 select-none whitespace-nowrap text-foreground/40 transition-colors md:mx-12",
-              ["hover:text-brand-green/60", "hover:text-brand-cyan/60", "hover:text-brand-yellow/70", "hover:text-brand-orange/60"][index % 4],
-              company.style,
-            )}
-          >
-            {company.name}
-          </span>
-        ))}
-      </Marquee>
-    </section>
-  );
-}
-
 export function RoofEstimatorSection() {
   const [address, setAddress] = useState("");
   const [isEstimating, setIsEstimating] = useState(false);
@@ -1038,18 +998,18 @@ export function RoofEstimatorSection() {
                       {estimate.confidence}% Confidence
                     </Badge>
                   </div>
-                  <div className="mb-5 overflow-hidden rounded-xl border border-border bg-slate-50">
-                    <div className="relative h-36 overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.18),_transparent_55%),linear-gradient(180deg,_#eff6ff_0%,_#dbeafe_100%)]">
-                      <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#bfdbfe] to-transparent" />
+                  <div className="mb-5 overflow-hidden rounded-xl border border-border bg-slate-950">
+                    <div className="relative h-36 overflow-hidden">
+                      <img
+                        src={aiRoofEstimatorPreview}
+                        alt="AI roof estimator satellite roof preview with detected roof planes"
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/35" />
                       <div className="absolute right-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-semibold text-[#0f172a] shadow-sm">
                         Satellite roof preview
                       </div>
-                      <div className="absolute left-1/2 top-[54%] h-16 w-24 -translate-x-1/2 -translate-y-1/2 rounded-b-md bg-white shadow-[0_10px_30px_rgba(15,23,42,0.12)]">
-                        <div className="absolute -top-5 left-1/2 h-10 w-10 -translate-x-1/2 rotate-45 rounded-[6px] bg-slate-700 shadow-[0_8px_16px_rgba(15,23,42,0.18)]" />
-                        <div className="absolute -top-3 left-3 h-5 w-8 rounded-t-full border-t-[3px] border-[#22c55e]" />
-                        <div className="absolute bottom-2 left-1/2 h-6 w-5 -translate-x-1/2 rounded-t-md bg-slate-200" />
-                      </div>
-                      <div className="absolute bottom-3 left-3 rounded-xl bg-white/85 px-3 py-2 shadow-sm backdrop-blur">
+                      <div className="absolute bottom-3 left-3 rounded-xl bg-white/90 px-3 py-2 shadow-sm backdrop-blur">
                         <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Property</div>
                         <div className="mt-1 text-xs font-semibold text-slate-900">{estimate.city}</div>
                       </div>

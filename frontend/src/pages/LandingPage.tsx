@@ -10,7 +10,6 @@ import {
   SecuritySection,
   StatsSection,
   TabShowcase,
-  TrustedBySection,
   type TabItem,
 } from "@/components/public-v2/LandingSections";
 
@@ -31,7 +30,6 @@ export default function LandingPage() {
     <PublicV2Shell>
       <MarketingNavbar />
       <HeroSection />
-      <TrustedBySection />
       <RoofEstimatorSection />
       <TabShowcase badge="Sales & Close Faster" badgeIcon="dollar" heading="From estimate to signed proposal in one clean flow" tabs={salesTabs} />
       <TabShowcase badge="Run Every Job Smoothly" badgeIcon="settings" heading="Manage production, crews, and collections without duct-taped tools" tabs={operationsTabs} />

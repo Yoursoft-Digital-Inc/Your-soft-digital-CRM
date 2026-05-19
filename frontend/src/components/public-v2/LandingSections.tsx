@@ -711,21 +711,6 @@ export function HeroSection() {
               />
             </div>
 
-            <div className="absolute -left-2 top-8 hidden w-48 rounded-2xl border border-[rgba(0,0,0,0.05)] bg-white p-3 shadow-[0_18px_45px_-25px_rgba(24,24,27,0.34)] sm:block">
-              <div className="overflow-hidden rounded-xl">
-                <img src={aiRoofEstimateHero} alt="" className="h-24 w-full object-cover object-left-top" />
-              </div>
-              <div className="mt-3 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold text-[#18181B]">Roof photo</p>
-                  <p className="text-[11px] text-[#71717A]">Uploaded to AI</p>
-                </div>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-green/10 text-brand-green">
-                  <Check className="h-4 w-4" />
-                </span>
-              </div>
-            </div>
-
             <div className="absolute -bottom-6 right-4 w-[min(92%,360px)] rounded-2xl border border-[rgba(0,0,0,0.05)] bg-white p-4 shadow-[0_22px_55px_-28px_rgba(24,24,27,0.34)] sm:right-8">
               <div className="flex items-start justify-between gap-4">
                 <div>

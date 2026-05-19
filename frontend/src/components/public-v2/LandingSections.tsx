@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Calculator,
   Check,
+  ChevronDown,
   ClipboardCheck,
   ClipboardList,
   Clock,
@@ -153,12 +154,12 @@ const securityCards = [
 ];
 
 const footerSections = [
-  { title: "PRODUCT", links: [{ label: "AI Roof Estimator", to: "/product/ai-roof-estimator" }, { label: "Job Management", to: "/product/job-management" }, { label: "Customer CRM", to: "/product/customer-crm" }, { label: "Proposals", to: "/product/proposals" }, { label: "Invoicing", to: "/product/invoicing" }, { label: "Mobile App", to: "/product/mobile-app" }] },
-  { title: "SOLUTIONS", links: [{ label: "Residential Roofers", to: "/solutions/residential-roofers" }, { label: "Commercial Roofing", to: "/solutions/commercial-roofing" }, { label: "Storm Restoration", to: "/solutions/storm-restoration" }, { label: "Multi-location", to: "/solutions/multi-location" }] },
-  { title: "RESOURCES", links: [{ label: "Roofing Blog", to: "/contact" }, { label: "Estimating Guides", to: "/contact" }, { label: "Webinars", to: "/contact" }, { label: "Case Studies", to: "/contact" }, { label: "ROI Calculator", to: "/pricing" }] },
-  { title: "COMPANY", links: [{ label: "About Us", to: "/contact" }, { label: "Careers", to: "/contact" }, { label: "Contact", to: "/contact" }, { label: "Press", to: "/contact" }, { label: "Affiliates", to: "/contact" }] },
-  { title: "COMPARE", links: [{ label: "vs JobNimbus", to: "/compare/jobnimbus" }, { label: "vs AccuLynx", to: "/compare/acculynx" }, { label: "vs Roofr", to: "/compare/roofr" }, { label: "vs JobProgress", to: "/compare/jobprogress" }, { label: "vs Leap", to: "/compare/leap" }] },
+  { title: "Product", links: [{ label: "Solution", to: "/solution" }, { label: "Features", to: "/features" }, { label: "Automation & AI", to: "/automation" }, { label: "Industries", to: "/industries" }, { label: "Book a demo", to: "/contact" }] },
+  { title: "Company", links: [{ label: "About", to: "/contact" }, { label: "Careers", to: "/contact" }, { label: "Contact", to: "/contact" }, { label: "Blog", to: "/contact" }] },
+  { title: "Legal", links: [{ label: "Privacy", to: "/privacy-policy" }, { label: "Terms", to: "/terms-of-service" }, { label: "Security", to: "/security" }, { label: "Cookies", to: "/privacy-policy" }] },
 ];
+
+const footerIndustries = ["Roofers", "Contractors", "Clinics", "Salons", "Real Estate", "Agencies", "Field Services", "Local Businesses"];
 
 const canadaDemoAddresses = [
   { address: "2488 Yonge Street, Toronto, ON", city: "Toronto, ON" },
@@ -1391,46 +1392,94 @@ export function CtaSection() {
 }
 
 export function LandingFooter() {
+  const featuredIndustries = footerIndustries.slice(0, 4);
+
   return (
-    <footer id="resources" className="bg-section-dark text-section-dark-foreground">
-      <SectionShell className="py-16">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-5 lg:gap-6">
-          {footerSections.map((section) => (
-            <div key={section.title}>
-              <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-wider text-section-dark-foreground/50">{section.title}</h4>
-              <ul className="space-y-2.5">
-                {section.links.map((link) => (
-                  <li key={link.label}>
-                    <Link className="text-sm text-section-dark-foreground/80 transition-colors hover:text-section-dark-foreground" to={link.to}>
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+    <footer id="resources" className="relative overflow-hidden border-t border-black/5 bg-gradient-to-b from-[#FFFDF7] to-[#F4FBF8] text-zinc-900">
+      <div className="flex h-1">
+        <div className="flex-1 bg-emerald-500" />
+        <div className="flex-1 bg-cyan-500" />
+        <div className="flex-1 bg-amber-500" />
+        <div className="flex-1 bg-orange-500" />
+      </div>
+
+      <SectionShell className="py-10 md:py-16">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.2fr_2fr] lg:gap-12">
+          <div>
+            <Link to="/" className="inline-flex items-center">
+              <BrandLogo />
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 md:mt-5">
+              AI-powered business operating system for small and mid-sized businesses. Run leads, projects, invoices, and bookings from one bright place.
+            </p>
+
+            <div className="mt-5 flex flex-wrap gap-2 md:hidden">
+              {featuredIndustries.map((industry) => (
+                <span key={industry} className="rounded-full border border-emerald-100 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-600">
+                  {industry}
+                </span>
+              ))}
+              <span className="rounded-full border border-emerald-100 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-600">
+                +{Math.max(footerIndustries.length - featuredIndustries.length, 0)} more
+              </span>
             </div>
-          ))}
+
+            <div className="mt-6 hidden md:block">
+              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">Industries</div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {footerIndustries.map((industry) => (
+                  <span key={industry} className="rounded-full border border-emerald-100 bg-white px-2.5 py-1 text-[11px] text-zinc-600">
+                    {industry}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden grid-cols-2 gap-8 md:grid md:grid-cols-3">
+            {footerSections.map((section) => (
+              <div key={section.title}>
+                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">{section.title}</div>
+                <ul className="mt-4 space-y-2.5">
+                  {section.links.map((link) => (
+                    <li key={link.label}>
+                      <Link className="text-sm text-zinc-600 transition-colors hover:text-zinc-900" to={link.to}>
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-3 md:hidden">
+            {footerSections.map((section) => (
+              <details key={section.title} className="group overflow-hidden rounded-[22px] border border-black/5 bg-white shadow-sm">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-sm font-semibold text-zinc-900">
+                  {section.title}
+                  <ChevronDown className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="border-t border-black/5 px-4 py-3">
+                  <ul className="space-y-3">
+                    {section.links.map((link) => (
+                      <li key={link.label}>
+                        <Link className="text-sm text-zinc-600" to={link.to}>
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-16 border-t border-section-dark-foreground/10 pt-8">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-            <div className="flex items-center gap-3">
-              <BrandLogo />
-              <span className="ml-2 text-xs text-section-dark-foreground/40">The #1 CRM for Roofers</span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4">
-              {[
-                { label: "Privacy Policy", to: "/privacy-policy" },
-                { label: "Terms of Service", to: "/terms-of-service" },
-                { label: "Security", to: "/security" },
-              ].map((item) => (
-                <Link key={item.label} className="text-xs text-section-dark-foreground/50 transition-colors hover:text-section-dark-foreground/80" to={item.to}>
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-
-            <div className="text-xs text-section-dark-foreground/40">© 2026 Zodo Inc. All rights reserved.</div>
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-black/5 pt-5 text-sm text-zinc-500 md:mt-10 md:flex-row md:items-center md:gap-4 md:pt-6">
+          <div>© {new Date().getFullYear()} Zodo. Built for small businesses that refuse to stay small.</div>
+          <div className="text-[11px] tracking-[0.18em] text-zinc-400 md:text-xs md:font-mono md:tracking-wider">
+            roofing.zodo.ca · booking.zodo.ca · clinic.zodo.ca
           </div>
         </div>
       </SectionShell>

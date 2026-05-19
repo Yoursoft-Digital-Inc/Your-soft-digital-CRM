@@ -137,8 +137,7 @@ const securityCards = [
   },
   {
     title: "Seamless Integrations",
-    description:
-      "Connect with QuickBooks, CompanyCam, EagleView, Google Calendar, and your favourite roofing tools.",
+    description: "Connect your estimating, accounting, scheduling, and field documentation workflows in one place.",
     icon: Link2,
     iconColor: "text-brand-cyan",
     iconBg: "bg-brand-cyan/10",
@@ -1350,25 +1349,6 @@ export function SecuritySection() {
             </motion.div>
           ))}
         </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-12 flex flex-wrap items-center justify-center gap-6"
-        >
-          {[
-            { name: "EagleView", color: "border-brand-cyan/20" },
-            { name: "QuickBooks", color: "border-brand-green/20" },
-            { name: "CompanyCam", color: "border-brand-orange/20" },
-            { name: "Google", color: "border-brand-yellow/20" },
-          ].map((brand) => (
-            <div key={brand.name} className={cn("rounded-xl border bg-card px-5 py-3", brand.color)}>
-              <span className="text-sm font-semibold text-muted-foreground">{brand.name}</span>
-            </div>
-          ))}
-        </motion.div>
       </SectionShell>
     </section>
   );

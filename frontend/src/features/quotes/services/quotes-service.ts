@@ -99,7 +99,23 @@ export async function updateQuoteStatus(id: string, status: string): Promise<Quo
     return response.data?.data || response.data;
 }
 
-export async function sendQuoteEmail(id: string): Promise<{ success: boolean; message: string }> {
-    const response = await api.post(`/quotes/${id}/send`);
+export interface SendQuoteEmailOptions {
+    recipient?: {
+        name?: string;
+        email?: string;
+        phone?: string;
+        company?: string;
+        address?: string;
+    };
+    attachment?: {
+        filename: string;
+        contentBase64: string;
+        contentType?: string;
+    };
+    skipEstimateReportAttachment?: boolean;
+}
+
+export async function sendQuoteEmail(id: string, options?: SendQuoteEmailOptions): Promise<{ success: boolean; message: string }> {
+    const response = await api.post(`/quotes/${id}/send`, options || {});
     return response.data;
 }

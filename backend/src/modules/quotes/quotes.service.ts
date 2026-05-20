@@ -37,6 +37,26 @@ interface RecipientProfile {
     address?: string;
 }
 
+interface QuoteEmailAttachmentInput {
+    filename?: string;
+    contentBase64?: string;
+    contentType?: string;
+}
+
+interface QuoteEmailRecipientInput {
+    name?: string;
+    email?: string;
+    phone?: string;
+    company?: string;
+    address?: string;
+}
+
+interface SendQuoteOptions {
+    recipient?: QuoteEmailRecipientInput;
+    attachment?: QuoteEmailAttachmentInput;
+    skipEstimateReportAttachment?: boolean;
+}
+
 export class QuotesService {
     private buildPublicLink(token: string) {
         const frontendUrl = config.frontend.url.replace(/\/$/, '');
@@ -58,6 +78,34 @@ export class QuotesService {
         }
         const parsed = Number(value);
         return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    private buildEmailAttachment(input?: QuoteEmailAttachmentInput) {
+        const contentBase64 = String(input?.contentBase64 || '').trim();
+        if (!contentBase64) return null;
+
+        const contentType = String(input?.contentType || 'application/pdf').trim();
+        if (contentType !== 'application/pdf') {
+            throw new BadRequestError('Only PDF quote attachments are supported');
+        }
+
+        const normalizedBase64 = contentBase64.includes(',')
+            ? contentBase64.split(',').pop() || ''
+            : contentBase64;
+        const content = Buffer.from(normalizedBase64, 'base64');
+        if (!content.length) {
+            throw new BadRequestError('Quote attachment is empty');
+        }
+        if (content.length > 10 * 1024 * 1024) {
+            throw new BadRequestError('Quote attachment is too large. Please keep PDF attachments under 10MB.');
+        }
+
+        const fallbackName = 'Quote.pdf';
+        const filename = String(input?.filename || fallbackName)
+            .replace(/[^\w.\- ()]/g, '')
+            .trim() || fallbackName;
+
+        return { filename, content, contentType };
     }
 
     private hasDigitalSignature(quote: QuoteContractRecord) {
@@ -166,18 +214,28 @@ export class QuotesService {
         };
     }
 
-    private resolveRecipientProfile(quote: QuoteContractRecord): RecipientProfile {
+    private resolveRecipientProfile(quote: QuoteContractRecord, override?: QuoteEmailRecipientInput): RecipientProfile {
         const client = quote.client;
         const lead = quote.lead;
+        const snapshotClient = quote.contractSnapshot && typeof quote.contractSnapshot === 'object'
+            ? (quote.contractSnapshot as Record<string, any>).client
+            : null;
         const leadName = [lead?.firstName, lead?.lastName].filter(Boolean).join(' ').trim();
+        const overrideName = String(override?.name || '').trim();
+        const overrideEmail = String(override?.email || '').trim();
+        const overridePhone = String(override?.phone || '').trim();
+        const overrideCompany = String(override?.company || '').trim();
+        const overrideAddress = String(override?.address || '').trim();
 
         return {
-            name: client?.clientName || leadName || lead?.companyName || 'Client',
-            email: client?.primaryEmail || lead?.email || undefined,
-            phone: client?.primaryPhone || lead?.phone || undefined,
-            company: client?.companyName || lead?.companyName || undefined,
+            name: client?.clientName || leadName || lead?.companyName || overrideName || snapshotClient?.name || 'Client',
+            email: client?.primaryEmail || lead?.email || overrideEmail || snapshotClient?.email || undefined,
+            phone: client?.primaryPhone || lead?.phone || overridePhone || snapshotClient?.phone || undefined,
+            company: client?.companyName || lead?.companyName || overrideCompany || snapshotClient?.company || undefined,
             address: quote.roofEstimate?.address
                 || lead?.propertyAddress
+                || overrideAddress
+                || snapshotClient?.address
                 || this.joinAddress([
                     client?.streetAddress,
                     client?.city,
@@ -613,7 +671,7 @@ export class QuotesService {
     }
 
     // ── Send quote via email / signature link ───────────────────────────────
-    async sendQuote(id: string, tenantId: string, actorEmployeeId?: string) {
+    async sendQuote(id: string, tenantId: string, actorEmployeeId?: string, options: SendQuoteOptions = {}) {
         const quote = await this.loadQuoteContractRecord({ id, tenantId });
         if (!quote) throw new NotFoundError('Quote not found', ErrorCodes.RESOURCE_NOT_FOUND);
         const actorUserId = await this.resolveUserId(actorEmployeeId);
@@ -623,7 +681,7 @@ export class QuotesService {
             throw new BadRequestError('This estimate has already been signed');
         }
 
-        const recipient = this.resolveRecipientProfile(q);
+        const recipient = this.resolveRecipientProfile(q, options.recipient);
         if (!recipient.email) {
             throw new BadRequestError('No email address found for the recipient');
         }
@@ -674,10 +732,17 @@ export class QuotesService {
             </tr>`
         ).join('');
 
-        // ── Generate roof estimate PDF attachment (if linked) ────────────
         const emailAttachments: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+        let attachmentLabel = '';
+        const providedAttachment = this.buildEmailAttachment(options.attachment);
 
-        if (q.roofEstimateId) {
+        if (providedAttachment) {
+            emailAttachments.push(providedAttachment);
+            attachmentLabel = 'Quote PDF';
+        }
+
+        // ── Generate roof estimate PDF attachment (if linked) ────────────
+        if (!providedAttachment && !options.skipEstimateReportAttachment && q.roofEstimateId) {
             try {
                 const estimate = await prisma.roofEstimate.findFirst({
                     where: { id: q.roofEstimateId, tenantId },
@@ -719,6 +784,7 @@ export class QuotesService {
                         content: buffer,
                         contentType: 'application/pdf',
                     });
+                    attachmentLabel = 'Roof Estimate Report';
                 }
             } catch (pdfErr: any) {
                 // Log but don't fail the send — quote email is more important
@@ -727,11 +793,15 @@ export class QuotesService {
         }
 
         // Send email
-        const attachmentNote = emailAttachments.length > 0
+        const attachmentNote = attachmentLabel === 'Quote PDF'
             ? `<p style="margin:16px 0 0;font-size:13px;color:#475569;line-height:1.6;">
-                📎 <strong>Attached:</strong> Roof Estimate Report (PDF) — AI-powered satellite measurement of the property.
+                📎 <strong>Attached:</strong> Quote PDF — customer-ready estimate summary.
               </p>`
-            : '';
+            : attachmentLabel === 'Roof Estimate Report'
+                ? `<p style="margin:16px 0 0;font-size:13px;color:#475569;line-height:1.6;">
+                    📎 <strong>Attached:</strong> Roof Estimate Report (PDF) — AI-powered satellite measurement of the property.
+                  </p>`
+                : '';
 
         const html = `
 <!DOCTYPE html>
@@ -823,9 +893,18 @@ export class QuotesService {
         activityLogger.log({
             tenantId, entityType: 'Quote', entityId: dto.id,
             action: 'STATUS_CHANGE', module: 'quotes',
-            description: `Estimate "${dto.quoteNumber}" sent for signature to ${recipient.email}${emailAttachments.length > 0 ? ' (with roof estimate PDF)' : ''}`,
+            description: `Estimate "${dto.quoteNumber}" sent for signature to ${recipient.email}${attachmentLabel ? ` (with ${attachmentLabel})` : ''}`,
             userId: actorUserId,
-            metadata: { recipientEmail: recipient.email, publicToken, publicLink, hasRoofEstimatePdf: emailAttachments.length > 0, contractVersion },
+            metadata: {
+                recipientEmail: recipient.email,
+                publicToken,
+                publicLink,
+                hasAttachment: emailAttachments.length > 0,
+                attachmentLabel,
+                hasRoofEstimatePdf: attachmentLabel === 'Roof Estimate Report',
+                hasQuotePdf: attachmentLabel === 'Quote PDF',
+                contractVersion,
+            },
         });
 
         eventBus.emit('quote.statusChanged', {

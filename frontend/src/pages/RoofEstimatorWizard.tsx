@@ -28,6 +28,7 @@ import { getCompanyProfile, type CompanyProfile } from "@/features/settings/serv
 import {
   createQuote,
   getQuotes,
+  sendQuoteEmail,
   updateQuote as updateLinkedQuote,
   type QuoteEntity,
 } from "@/features/quotes/services/quotes-service";
@@ -52,6 +53,17 @@ const STEPS = [
 
 const fmt = (n: number | null | undefined) =>
   n != null ? `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "$0.00";
+
+const blobToBase64 = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = String(reader.result || "");
+      resolve(result.includes(",") ? result.split(",")[1] : result);
+    };
+    reader.onerror = () => reject(reader.error || new Error("Could not read PDF attachment"));
+    reader.readAsDataURL(blob);
+  });
 
 const parseMeasurementNumber = (value?: string | number | null): number | null => {
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -1299,6 +1311,36 @@ export default function RoofEstimatorWizard() {
         // The user still receives both downloads even if the upload step fails.
       }
 
+      try {
+        const quotePdfBase64 = await blobToBase64(summaryPdfResult.blob);
+        await sendQuoteEmail(linkedQuote.id, {
+          recipient: {
+            name: data.clientName || "Client",
+            email: data.clientEmail || undefined,
+            phone: data.clientPhone || undefined,
+            company: data.clientCompany || undefined,
+            address: data.address || undefined,
+          },
+          attachment: {
+            filename: quotePdfFileName,
+            contentBase64: quotePdfBase64,
+            contentType: "application/pdf",
+          },
+          skipEstimateReportAttachment: true,
+        });
+
+        toast({
+          title: "📧 Quote Sent",
+          description: `Quote PDF emailed to ${data.clientEmail || data.clientName || "the client"}.`,
+        });
+      } catch (emailError: any) {
+        toast({
+          title: "Quote Email Not Sent",
+          description: emailError?.response?.data?.message || emailError?.message || "The estimate was generated, but the quote email could not be sent.",
+          variant: "destructive",
+        });
+      }
+
       // Charge wallet $20 for the estimate
       try {
         await chargeEstimate(savedId || "NEW");
@@ -1417,6 +1459,7 @@ export default function RoofEstimatorWizard() {
             roofSquares={roofSquares}
             pricePerSquare={pricePerSquare}
             walletBalance={walletBalance}
+            onNotesChange={(value) => up("notes", value)}
             isCompact={isCompact}
             hideHeader
           />
@@ -2704,12 +2747,13 @@ function Step6Profit({ data, up, subtotal, overheadAmount, profitAmount, taxAmou
 /* ─── Step 6: Final Summary ──────────────────────────────── */
 
 function Step7Final({ data, totalMaterialCost, totalLaborCost, totalEquipmentCost,
-  overheadAmount, profitAmount, taxAmount, finalPrice, roofSquares, pricePerSquare, walletBalance, isCompact = false, hideHeader = false }: {
+  overheadAmount, profitAmount, taxAmount, finalPrice, roofSquares, pricePerSquare, walletBalance, onNotesChange, isCompact = false, hideHeader = false }: {
   data: WizardData;
   totalMaterialCost: number; totalLaborCost: number; totalEquipmentCost: number;
   overheadAmount: number; profitAmount: number; taxAmount: number;
   finalPrice: number; roofSquares: number; pricePerSquare: number;
   walletBalance: number | null;
+  onNotesChange: (value: string) => void;
   isCompact?: boolean;
   hideHeader?: boolean;
 }) {
@@ -2844,9 +2888,9 @@ function Step7Final({ data, totalMaterialCost, totalLaborCost, totalEquipmentCos
         <Field label="Notes">
           <textarea
             value={data.notes}
-            readOnly
+            onChange={(e) => onNotesChange(e.target.value)}
             style={{ ...(isCompact ? inputStyleCompact : inputStyle), minHeight: 60, resize: "vertical" }}
-            placeholder="No notes"
+            placeholder="Add internal notes or customer-facing estimate notes"
           />
         </Field>
       </div>

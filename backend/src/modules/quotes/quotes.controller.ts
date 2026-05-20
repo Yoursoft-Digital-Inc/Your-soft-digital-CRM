@@ -57,7 +57,7 @@ export class QuotesController {
         try {
             const tenantId = req.context.tenantId;
             const employeeId = req.user!.employeeId!;
-            const dto = await quotesService.sendQuote(req.params.id, tenantId, employeeId);
+            const dto = await quotesService.sendQuote(req.params.id, tenantId, employeeId, req.body);
             res.json({ success: true, message: 'Quote sent successfully', data: dto });
         } catch (e) { next(e); }
     }

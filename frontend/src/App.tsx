@@ -43,6 +43,7 @@ import { AccessGuard } from "@/components/AccessGuard";
 
 // Page Imports
 import LandingPage from "./pages/LandingPage";
+import FeaturesPage from "./pages/FeaturesPage";
 import ProductPage from "./pages/ProductPage";
 import ProductAiRoofEstimatorPage from "./pages/ProductAiRoofEstimatorPage";
 import ProductJobManagementPage from "./pages/ProductJobManagementPage";
@@ -584,6 +585,7 @@ const AppRoutes = () => {
       <Routes>
         {/* ========== PUBLIC ROUTES ========== */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/features" element={<FeaturesPage />} />
         <Route path="/product" element={<ProductPage />} />
         <Route path="/product/ai-roof-estimator" element={<ProductAiRoofEstimatorPage />} />
         <Route path="/product/job-management" element={<ProductJobManagementPage />} />

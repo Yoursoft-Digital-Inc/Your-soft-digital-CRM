@@ -409,10 +409,10 @@ function MockUi({ variant }: { variant: TabItem["variant"] }) {
             <div className="flex h-5 items-center rounded bg-badge-green/10 px-2 text-[8px] font-medium text-badge-green">Send</div>
           </div>
         </div>
-        <div className="overflow-hidden rounded-lg border border-border/50">
-          <div className="bg-section-dark p-4">
-            <div className="text-[11px] font-bold text-section-dark-foreground">YOUR COMPANY NAME</div>
-            <div className="mt-1 text-[9px] text-section-dark-foreground/60">Professional Roofing Proposal</div>
+        <div className="overflow-hidden rounded-lg border border-brand-cyan/15 bg-white shadow-[0_14px_34px_rgba(15,23,42,0.06)]">
+          <div className="border-b border-brand-cyan/10 bg-[linear-gradient(90deg,rgba(16,185,129,0.12)_0%,rgba(6,182,212,0.10)_55%,rgba(251,146,60,0.14)_100%)] p-4">
+            <div className="text-[11px] font-bold text-foreground">YOUR COMPANY NAME</div>
+            <div className="mt-1 text-[9px] text-muted-foreground">Professional Roofing Proposal</div>
           </div>
           <div className="space-y-3 p-4">
             <div>
@@ -870,12 +870,12 @@ export function RoofEstimatorSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.7, delay: 0.1 }}
-          className="mt-8 rounded-3xl bg-section-dark p-6 md:p-10"
+          className="mt-8 rounded-3xl border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-6 shadow-[0_24px_70px_rgba(6,182,212,0.12)] md:p-10"
         >
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="space-y-6">
               <div>
-                <label className="mb-2 block text-sm font-medium text-section-dark-foreground/70">Property Address</label>
+                <label className="mb-2 block text-sm font-medium text-foreground">Property Address</label>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <div className="relative flex-1">
                     <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -926,7 +926,7 @@ export function RoofEstimatorSection() {
                   <span className="rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-2.5 py-1 text-[11px] font-semibold text-brand-cyan">
                     Live Canada Demo
                   </span>
-                  <span className="text-[11px] text-section-dark-foreground/45">
+                  <span className="text-[11px] text-muted-foreground">
                     Auto-types a Canadian property and previews a CAD estimate.
                   </span>
                 </div>
@@ -943,12 +943,12 @@ export function RoofEstimatorSection() {
                     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-accent/15">
                       <item.icon className="h-3.5 w-3.5 text-accent" />
                     </div>
-                    <span className="text-xs text-section-dark-foreground/70">{item.label}</span>
+                    <span className="text-xs text-muted-foreground">{item.label}</span>
                   </div>
                 ))}
               </div>
 
-              <p className="text-[11px] leading-relaxed text-section-dark-foreground/40">
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
                 Estimates powered by AI satellite imagery analysis, local material costs, and regional labor rates. Results are approximate and may vary based on actual roof conditions.
               </p>
             </div>
@@ -970,7 +970,7 @@ export function RoofEstimatorSection() {
                       {estimate.confidence}% Confidence
                     </Badge>
                   </div>
-                  <div className="mb-4 overflow-hidden rounded-xl border border-border bg-slate-950">
+                  <div className="mb-4 overflow-hidden rounded-xl border border-brand-cyan/15 bg-white shadow-[0_12px_30px_rgba(15,23,42,0.06)]">
                     <div className="relative h-[260px] overflow-hidden sm:h-[300px] lg:h-[320px]">
                       <img
                         src={aiRoofEstimatorPreview}
@@ -1029,22 +1029,22 @@ export function RoofEstimatorSection() {
                   key="placeholder"
                   initial={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="flex min-h-[460px] flex-col items-center justify-center rounded-xl border border-dashed border-[hsl(var(--section-dark-foreground)/0.15)] bg-[hsl(var(--section-dark-foreground)/0.04)] p-6 text-center lg:min-h-[500px]"
+                  className="flex min-h-[460px] flex-col items-center justify-center rounded-xl border border-dashed border-brand-cyan/25 bg-white/55 p-6 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] lg:min-h-[500px]"
                 >
                   {isEstimating ? (
                     <>
                       <Loader2 className="mb-4 h-12 w-12 animate-spin text-accent" />
-                      <p className="text-sm font-medium text-section-dark-foreground/70">Analyzing satellite imagery...</p>
-                      <p className="mt-1 text-xs text-section-dark-foreground/40">Calculating roof area and local pricing</p>
+                      <p className="text-sm font-medium text-foreground">Analyzing satellite imagery...</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Calculating roof area and local pricing</p>
                     </>
                   ) : (
                     <>
-                      <Home className="mb-4 h-14 w-14 text-section-dark-foreground/15" />
-                      <p className="text-sm font-medium text-section-dark-foreground/50">Enter a property address to get</p>
-                      <p className="text-sm text-section-dark-foreground/50">an instant AI roof estimate</p>
+                      <Home className="mb-4 h-14 w-14 text-brand-cyan/25" />
+                      <p className="text-sm font-medium text-foreground">Enter a property address to get</p>
+                      <p className="text-sm text-muted-foreground">an instant AI roof estimate</p>
                       <div className="mt-4 flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full bg-badge-green" />
-                        <span className="text-xs text-section-dark-foreground/40">Avg. estimate in under 10 seconds</span>
+                        <span className="text-xs text-muted-foreground">Avg. estimate in under 10 seconds</span>
                       </div>
                     </>
                   )}
@@ -1111,10 +1111,10 @@ export function TabShowcase({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.7, delay: 0.1 }}
-          className="mt-8 rounded-3xl bg-section-dark p-4 md:p-8"
+          className="mt-8 rounded-3xl border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_44%,#ECFEFF_74%,#FFF7ED_100%)] p-4 shadow-[0_24px_70px_rgba(15,23,42,0.08)] md:p-8"
         >
           <div className="mb-6 flex justify-center">
-            <div className="flex gap-0.5 rounded-full bg-[hsl(var(--section-dark-foreground)/0.06)] p-1">
+            <div className="flex gap-0.5 rounded-full border border-border/60 bg-white/75 p-1 shadow-[0_12px_28px_rgba(15,23,42,0.06)] backdrop-blur">
               {tabs.map((tab, index) => (
                 <button
                   key={tab.label}
@@ -1123,7 +1123,7 @@ export function TabShowcase({
                     "whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium transition-colors md:px-6",
                     activeTab === index
                       ? "bg-card text-foreground shadow-sm"
-                      : "text-section-dark-foreground/70 hover:text-section-dark-foreground",
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {tab.label}

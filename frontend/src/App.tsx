@@ -44,6 +44,8 @@ import { AccessGuard } from "@/components/AccessGuard";
 // Page Imports
 import LandingPage from "./pages/LandingPage";
 import FeaturesPage from "./pages/FeaturesPage";
+import ResourcesPage from "./pages/ResourcesPage";
+import PublicIntegrationsPage from "./pages/PublicIntegrationsPage";
 import ProductPage from "./pages/ProductPage";
 import ProductAiRoofEstimatorPage from "./pages/ProductAiRoofEstimatorPage";
 import ProductJobManagementPage from "./pages/ProductJobManagementPage";
@@ -133,7 +135,7 @@ import InspectionForm from "./pages/Inspections/InspectionForm";
 import HelpCenterPage from "./pages/HelpCenter";
 
 // Integrations
-import IntegrationsPage from "./pages/integrations/IntegrationsPage";
+import WorkspaceIntegrationsPage from "./pages/integrations/IntegrationsPage";
 import WhatsAppIntegrationPage from "./pages/integrations/WhatsAppIntegrationPage";
 
 // Settings
@@ -586,6 +588,8 @@ const AppRoutes = () => {
         {/* ========== PUBLIC ROUTES ========== */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/integrations" element={<PublicIntegrationsPage />} />
         <Route path="/product" element={<ProductPage />} />
         <Route path="/product/ai-roof-estimator" element={<ProductAiRoofEstimatorPage />} />
         <Route path="/product/job-management" element={<ProductJobManagementPage />} />
@@ -1172,7 +1176,7 @@ const AppRoutes = () => {
         <Route path="/help" element={<HelpCenterPage />} />
 
         {/* ========== INTEGRATIONS ========== */}
-        <Route path="/integrations" element={<IntegrationsPage />} />
+        <Route path="/workspace/integrations" element={<WorkspaceIntegrationsPage />} />
 
         {/* ========== ANALYTICS ========== */}
         <Route

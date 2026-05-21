@@ -15,8 +15,8 @@ const navItems: NavItem[] = [
   { label: "Features", to: "/features", hasDropdown: true },
   { label: "AI Estimator", to: "/ai-estimator" },
   { label: "Pricing", to: "/pricing" },
-  { label: "Integrations", href: "#security", hasDropdown: true },
-  { label: "Resources", href: "#resources", hasDropdown: true },
+  { label: "Integrations", to: "/integrations", hasDropdown: true },
+  { label: "Resources", to: "/resources", hasDropdown: true },
 ];
 
 function NavLinkItem({

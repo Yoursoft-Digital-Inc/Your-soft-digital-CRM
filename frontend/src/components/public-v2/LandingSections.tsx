@@ -154,7 +154,7 @@ const securityCards = [
 ];
 
 const footerSections = [
-  { title: "Product", links: [{ label: "Solution", to: "/solution" }, { label: "Features", to: "/features" }, { label: "Automation & AI", to: "/automation" }, { label: "Industries", to: "/industries" }, { label: "Book a demo", to: "/contact" }] },
+  { title: "Product", links: [{ label: "Solution", to: "/solution" }, { label: "Features", to: "/features" }, { label: "Integrations", to: "/integrations" }, { label: "Resources", to: "/resources" }, { label: "Book a demo", to: "/contact" }] },
   { title: "Company", links: [{ label: "About", to: "/contact" }, { label: "Careers", to: "/contact" }, { label: "Contact", to: "/contact" }, { label: "Blog", to: "/contact" }] },
   { title: "Legal", links: [{ label: "Privacy", to: "/privacy-policy" }, { label: "Terms", to: "/terms-of-service" }, { label: "Security", to: "/security" }, { label: "Cookies", to: "/privacy-policy" }] },
 ];

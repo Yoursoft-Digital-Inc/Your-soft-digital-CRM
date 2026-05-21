@@ -1,5 +1,4 @@
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 
 interface EstimateSummaryBranding {
   companyName: string;
@@ -88,236 +87,270 @@ function getImageFormat(dataUrl: string): "JPEG" | "PNG" | "WEBP" {
 }
 
 function safeFileName(value: string): string {
-  const normalized = value.trim() || "estimate-summary";
+  const normalized = value.trim() || "quote";
   return normalized.replace(/[^a-zA-Z0-9._-]+/g, "_");
 }
 
 export async function buildEstimateSummaryPdf(input: EstimateSummaryPdfInput): Promise<EstimateSummaryPdfResult> {
   const doc = new jsPDF("p", "mm", "letter");
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 18;
-  const contentWidth = pageWidth - margin * 2;
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 9;
+  const contentW = pageW - margin * 2;
 
-  const slate = [15, 23, 42] as [number, number, number];
-  const muted = [100, 116, 139] as [number, number, number];
-  const border = [226, 232, 240] as [number, number, number];
-  const blue = [30, 64, 175] as [number, number, number];
-  const aqua = [8, 145, 178] as [number, number, number];
-  const light = [248, 250, 252] as [number, number, number];
+  const navy = [0, 45, 105] as [number, number, number];
+  const navy2 = [0, 62, 138] as [number, number, number];
+  const text = [7, 20, 48] as [number, number, number];
+  const muted = [38, 63, 108] as [number, number, number];
+  const border = [209, 224, 247] as [number, number, number];
+  const panel = [248, 251, 255] as [number, number, number];
+  const panel2 = [242, 247, 255] as [number, number, number];
+  const white = [255, 255, 255] as [number, number, number];
 
-  let y = 16;
+  const companyName = input.branding.companyName?.trim() || "ZODO CRM";
+  const quoteNumber = input.estimateNumber || "Quote";
+  const issuedDate = input.createdAt
+    ? new Date(input.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+    : new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const logoData = await loadImageAsBase64(input.branding.companyLogoUrl || null);
+  const obliqueImages = Array.isArray(input.imagery?.obliqueImages) ? input.imagery.obliqueImages.slice(0, 4) : [];
+  const displayLabor = input.pricing.labor + input.pricing.profitAmount;
+  const displaySubtotal = input.pricing.materials + displayLabor + input.pricing.equipment;
+  const acceptanceTotal = input.pricing.total;
 
-  const drawContainedImage = (imageData: string, x: number, yPos: number, maxWidth: number, maxHeight: number) => {
+  const drawContainedImage = (imageData: string, x: number, y: number, maxWidth: number, maxHeight: number) => {
     const props = doc.getImageProperties(imageData);
     const scale = Math.min(maxWidth / props.width, maxHeight / props.height);
     const renderWidth = props.width * scale;
     const renderHeight = props.height * scale;
     const offsetX = x + ((maxWidth - renderWidth) / 2);
-    const offsetY = yPos + ((maxHeight - renderHeight) / 2);
+    const offsetY = y + ((maxHeight - renderHeight) / 2);
     doc.addImage(imageData, getImageFormat(imageData), offsetX, offsetY, renderWidth, renderHeight);
   };
 
-  const ensureSpace = (needed: number) => {
-    if (y + needed > pageHeight - 18) {
-      doc.addPage();
-      y = 16;
+  const card = (x: number, y: number, width: number, height: number, fill = panel) => {
+    doc.setFillColor(...fill);
+    doc.setDrawColor(...border);
+    doc.setLineWidth(0.25);
+    doc.roundedRect(x, y, width, height, 2, 2, "FD");
+  };
+
+  const heading = (label: string, x: number, y: number, size = 9) => {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(size);
+    doc.setTextColor(...navy);
+    doc.text(label.toUpperCase(), x, y);
+  };
+
+  const drawLogo = (x: number, y: number) => {
+    if (logoData) {
+      drawContainedImage(logoData, x, y - 8, 18, 14);
     }
   };
 
-  const logoData = await loadImageAsBase64(input.branding.companyLogoUrl || null);
-
-  doc.setFillColor(...light);
-  doc.roundedRect(margin, y, contentWidth, 28, 4, 4, "F");
-  doc.setDrawColor(...border);
-  doc.roundedRect(margin, y, contentWidth, 28, 4, 4, "S");
-
-  if (logoData) {
-    drawContainedImage(logoData, margin + 4, y + 4, 30, 20);
-  }
-
-  doc.setTextColor(...slate);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text(input.branding.companyName || "ZODO CRM", logoData ? margin + 38 : margin + 6, y + 10);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  const contactLines = [
-    input.branding.companyPhone || "",
-    input.branding.companyEmail || "",
-    input.branding.companyAddress || "",
-  ].filter(Boolean);
-  if (contactLines.length > 0) {
-    doc.setTextColor(...muted);
-    doc.text(contactLines, pageWidth - margin - 2, y + 6, { align: "right" });
-  }
-  y += 36;
-
-  doc.setFillColor(...blue);
-  doc.roundedRect(margin, y, contentWidth, 24, 4, 4, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text("ESTIMATE SUMMARY", margin + 6, y + 9);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text(`Estimate #${input.estimateNumber}`, margin + 6, y + 16);
-  doc.text(
-    new Date(input.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
-    pageWidth - margin - 6,
-    y + 16,
-    { align: "right" },
-  );
-  y += 30;
-
-  doc.setFillColor(...aqua);
-  doc.roundedRect(margin, y, contentWidth, 22, 4, 4, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.text("Exact Estimated Amount", margin + 6, y + 8);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  doc.text(money(input.pricing.total), pageWidth - margin - 6, y + 14, { align: "right" });
-  y += 28;
-
-  autoTable(doc, {
-    startY: y,
-    theme: "grid",
-    styles: {
-      fontSize: 8.5,
-      textColor: slate,
-      cellPadding: 4,
-      lineColor: border,
-      lineWidth: 0.4,
-    },
-    columnStyles: {
-      0: { cellWidth: 30, fontStyle: "bold" },
-      1: { cellWidth: 60 },
-      2: { cellWidth: 30, fontStyle: "bold" },
-      3: { cellWidth: 60 },
-    },
-    body: [
-      ["Client", input.client.name || "—", "Company", input.client.company || "—"],
-      ["Email", input.client.email || "—", "Phone", input.client.phone || "—"],
-      ["Property", input.property.address, "Shingle", input.property.shingleType || "—"],
-      ["Roof Area", `${input.property.roofAreaSqft.toLocaleString()} sq ft`, "Squares", input.property.roofSquares.toFixed(1)],
-      ["Pitch", input.property.pitch || "—", "Roof Type", input.property.roofType || "—"],
-      ["Stories", String(input.property.stories || 1), "Layers", String(input.property.layers || 1)],
-    ],
-  });
-
-  y = (doc as any).lastAutoTable.finalY + 8;
-
-  doc.setFillColor(...light);
-  doc.setDrawColor(...border);
-  doc.roundedRect(margin, y, contentWidth, 18, 4, 4, "FD");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9);
-  doc.setTextColor(...slate);
-  doc.text("Quoted Amount", margin + 6, y + 7);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(...muted);
-  doc.text(
-    "This summary shows the final quoted amount only. See the detailed estimate report for full pricing breakdown.",
-    margin + 6,
-    y + 13,
-  );
-
-  y += 24;
-
-  const orthoUrl = input.imagery?.orthoUrl;
-  const obliqueImages = Array.isArray(input.imagery?.obliqueImages) ? input.imagery?.obliqueImages.slice(0, 4) : [];
-  if (orthoUrl || obliqueImages.length > 0) {
-    ensureSpace(110);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(...slate);
-    doc.text("Property Imagery", margin, y);
-    y += 5;
-
-    if (orthoUrl) {
-      const orthoData = await loadImageAsBase64(orthoUrl);
-      if (orthoData) {
-        doc.setFillColor(...light);
-        doc.setDrawColor(...border);
-        doc.roundedRect(margin, y, contentWidth, 56, 4, 4, "FD");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(8);
-        doc.setTextColor(...muted);
-        doc.text("Ortho View", margin + 4, y + 6);
-        drawContainedImage(orthoData, margin + 3, y + 9, contentWidth - 6, 44);
-        y += 62;
-      }
-    }
-
-    if (obliqueImages.length > 0) {
-      const cardGap = 4;
-      const cardWidth = (contentWidth - cardGap) / 2;
-      const cardHeight = 38;
-      const imageEntries = await Promise.all(obliqueImages.map(async (image) => ({
-        label: image.label,
-        imageData: await loadImageAsBase64(image.url),
-      })));
-
-      imageEntries.forEach((entry, index) => {
-        const row = Math.floor(index / 2);
-        const col = index % 2;
-        const x = margin + (col * (cardWidth + cardGap));
-        const yOffset = y + (row * (cardHeight + cardGap));
-        doc.setFillColor(...light);
-        doc.setDrawColor(...border);
-        doc.roundedRect(x, yOffset, cardWidth, cardHeight, 3, 3, "FD");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(7.5);
-        doc.setTextColor(...muted);
-        doc.text(entry.label, x + 3, yOffset + 5);
-        if (entry.imageData) {
-          drawContainedImage(entry.imageData, x + 2, yOffset + 7, cardWidth - 4, cardHeight - 9);
-        }
-      });
-
-      y += Math.ceil(obliqueImages.length / 2) * (cardHeight + cardGap);
-    }
-  }
-
-  if (input.notes?.trim()) {
-    ensureSpace(26);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(...slate);
-    doc.text("Notes", margin, y + 3);
-    y += 9;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.setTextColor(...muted);
-    const noteLines = doc.splitTextToSize(input.notes.trim(), contentWidth);
-    doc.text(noteLines, margin, y);
-    y += noteLines.length * 4.2 + 2;
-  }
-
-  const totalPages = doc.getNumberOfPages();
-  for (let page = 1; page <= totalPages; page += 1) {
-    doc.setPage(page);
+  const footer = (page: number, total: number) => {
+    const y = pageH - 11;
+    doc.setDrawColor(...navy);
+    doc.setLineWidth(0.35);
+    doc.line(margin, y - 5, pageW - margin, y - 5);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
+    doc.setTextColor(...navy);
+    doc.text(`${companyName}  -  ${issuedDate}  -  Quote ID: ${quoteNumber}`, margin, y);
+    doc.setFont("helvetica", "bold");
+    doc.text("Powered by Zodo", pageW / 2, y, { align: "center" });
+    doc.setFillColor(...navy);
+    doc.roundedRect(pageW - margin - 24, y - 4.5, 24, 7, 1.2, 1.2, "F");
+    doc.setTextColor(...white);
+    doc.text(`Page ${page} of ${total}`, pageW - margin - 12, y, { align: "center" });
+  };
+
+  const header = () => {
+    drawLogo(margin, 18);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(...text);
+    doc.text(companyName, margin + (logoData ? 21 : 0), 17);
+    doc.setFontSize(18);
+    doc.setTextColor(...navy);
+    doc.text("ROOFING QUOTE", margin, 31);
+    doc.setFontSize(8);
+    doc.text(`Quote ID: ${quoteNumber}    |    Date: ${issuedDate}`, margin, 39);
+
+    const contactX = 132;
+    heading("Prepared For", contactX, 17, 9);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...text);
+    doc.text("Name:", contactX, 28);
+    doc.text("Email:", contactX, 35);
+    doc.text("Property Address:", contactX, 42);
+    doc.setFont("helvetica", "normal");
+    doc.text(input.client.name || "Client", contactX + 16, 28);
+    doc.text(input.client.email || "-", contactX + 16, 35);
+    const addressLines = doc.splitTextToSize(input.property.address || "-", 55);
+    doc.text(addressLines.slice(0, 3), contactX, 49);
+  };
+
+  const headerPageTwo = () => {
+    drawLogo(margin, 17);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.setTextColor(...text);
+    doc.text(companyName, margin + (logoData ? 21 : 0), 16);
+    doc.setTextColor(...navy);
+    doc.text("ROOFING QUOTE", pageW - margin, 16, { align: "right" });
+    doc.setFontSize(7.5);
+    doc.text(`Quote ID: ${quoteNumber}   |   Date: ${issuedDate}`, pageW - margin, 25, { align: "right" });
+  };
+
+  const imageBox = async (label: string, url: string | undefined, x: number, y: number, width: number, height: number) => {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7);
+    doc.setTextColor(...navy2);
+    doc.text(label, x + width / 2, y - 3, { align: "center" });
+    card(x, y, width, height, panel2);
+    const imageData = await loadImageAsBase64(url || null);
+    if (imageData) {
+      doc.setFillColor(...white);
+      doc.rect(x + 1, y + 1, width - 2, height - 2, "F");
+      drawContainedImage(imageData, x + 1.5, y + 1.5, width - 3, height - 3);
+    } else {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.setTextColor(...muted);
+      doc.text("Image unavailable", x + width / 2, y + height / 2, { align: "center" });
+    }
+  };
+
+  const statCard = (x: number, y: number, width: number, height: number, label: string, value: string, subValue?: string) => {
+    card(x, y, width, height, [250, 252, 255]);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(...navy);
+    doc.text(label, x + 6, y + 7);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(...text);
+    doc.text(value, x + 6, y + 14);
+    if (subValue) {
+      doc.setFontSize(7);
+      doc.text(subValue, x + 6, y + 18);
+    }
+  };
+
+  header();
+
+  card(margin, 55, contentW, 24, [245, 249, 255]);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...text);
+  doc.text("This quote is valid for 30 days from the date of issue.", margin + 7, 64);
+  doc.text("Final scope may change after site conditions, permits, and material availability are confirmed.", margin + 7, 71);
+
+  card(margin, 86, contentW, 74, white);
+  heading("Project Snapshot", margin + 5, 95, 9);
+  const statGap = 5;
+  const statW = (contentW - 10 - statGap * 2) / 3;
+  const statY = 101;
+  [
+    ["Roof Area", input.property.roofAreaSqft.toLocaleString(undefined, { maximumFractionDigits: 2 }), "sq ft"],
+    ["Roof Squares", input.property.roofSquares.toFixed(1)],
+    ["Pitch", input.property.pitch || "-"],
+    ["Roof Type", input.property.roofType || "-"],
+    ["Stories", String(input.property.stories || "-")],
+    ["Layers", String(input.property.layers || "-")],
+    ["Material", input.property.shingleType || "-"],
+  ].forEach((item, index) => {
+    const row = Math.floor(index / 3);
+    const col = index % 3;
+    const width = index > 5 ? contentW - 10 : statW;
+    const x = index > 5 ? margin + 5 : margin + 5 + col * (statW + statGap);
+    statCard(x, statY + row * 22, width, 18, item[0], item[1], item[2]);
+  });
+
+  card(margin, 168, contentW, 84, white);
+  heading("Quote Summary", margin + 5, 178, 9);
+  const leftX = margin + 7;
+  const rightX = pageW - margin - 7;
+  const rows = [
+    ["Materials", money(input.pricing.materials)],
+    ["Labor & Installation", money(displayLabor)],
+    ["Equipment / Permits / Extras", money(input.pricing.equipment)],
+    ["Overhead", money(input.pricing.overheadAmount)],
+    [input.pricing.taxLabel || "Tax", money(input.pricing.taxAmount)],
+  ];
+  rows.forEach((row, index) => {
+    const y = 190 + index * 9;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
     doc.setTextColor(...muted);
-    doc.text(
-      `${input.branding.companyName || "ZODO CRM"} • Estimate #${input.estimateNumber}`,
-      margin,
-      pageHeight - 10,
-    );
-    doc.text(
-      `Page ${page} of ${totalPages}`,
-      pageWidth - margin,
-      pageHeight - 10,
-      { align: "right" },
-    );
+    doc.text(row[0], leftX, y);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...text);
+    doc.text(row[1], rightX, y, { align: "right" });
+  });
+  doc.setDrawColor(...border);
+  doc.line(leftX, 235, rightX, 235);
+  doc.setFillColor(...navy);
+  doc.roundedRect(margin + 7, 239, contentW - 14, 24, 2, 2, "F");
+  doc.setTextColor(...white);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("TOTAL QUOTE", pageW / 2, 249, { align: "center" });
+  doc.setFontSize(18);
+  doc.text(money(acceptanceTotal), pageW / 2, 260, { align: "center" });
+
+  doc.addPage();
+  headerPageTwo();
+
+  card(margin, 38, contentW, 90, white);
+  heading("Property Imagery", margin + 5, 48, 9);
+  await imageBox("Ortho View", input.imagery?.orthoUrl, margin + 5, 64, 84, 52);
+  const smallW = 42;
+  const smallH = 22;
+  const startX = margin + 96;
+  const startY = 64;
+  for (let index = 0; index < 4; index += 1) {
+    const image = obliqueImages[index];
+    const x = startX + (index % 2) * (smallW + 6);
+    const y = startY + Math.floor(index / 2) * (smallH + 14);
+    await imageBox(image?.label || `View ${index + 1}`, image?.url, x, y, smallW, smallH);
   }
 
-  const fileName = `${safeFileName(input.estimateNumber || "estimate-summary")}.pdf`;
+  card(margin, 136, contentW, 42, white);
+  heading("Notes", margin + 5, 147, 9);
+  card(margin + 5, 153, contentW - 10, 19, [250, 252, 255]);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...text);
+  doc.text(doc.splitTextToSize(input.notes?.trim() || "No additional notes.", contentW - 20).slice(0, 4), margin + 10, 161);
+
+  card(margin, 185, contentW, 55, white);
+  heading("Acceptance & Signature", margin + 5, 196, 9);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...text);
+  doc.text(
+    doc.splitTextToSize(`I approve this roofing quote for ${money(acceptanceTotal)} and authorize ${companyName} to proceed according to the agreed scope and schedule.`, contentW - 12),
+    margin + 6,
+    205,
+  );
+  doc.setDrawColor(...navy);
+  doc.setLineWidth(0.4);
+  doc.line(margin + 8, 229, margin + 88, 229);
+  doc.line(margin + 110, 229, pageW - margin - 8, 229);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...muted);
+  doc.text("Customer Signature", margin + 8, 235);
+  doc.text("Date", margin + 110, 235);
+
+  footer(1, 2);
+  doc.setPage(2);
+  footer(2, 2);
+
+  const fileName = `${safeFileName(quoteNumber)}.pdf`;
   return {
     fileName,
     blob: doc.output("blob") as Blob,

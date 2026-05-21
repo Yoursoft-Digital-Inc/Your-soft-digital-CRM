@@ -379,12 +379,12 @@ export default function FeaturesPage() {
 
       <section className="bg-hero-bg py-20 md:py-24">
         <SectionShell className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-          <div className="rounded-[2rem] bg-section-dark p-8 text-section-dark-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16)] md:p-10">
+          <div className="rounded-[2rem] border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-8 shadow-[0_24px_70px_rgba(6,182,212,0.10)] md:p-10">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-green">Why it works</p>
-            <h2 className="mt-4 text-4xl font-bold tracking-tight text-white">
+            <h2 className="mt-4 text-4xl font-bold tracking-tight text-foreground">
               ZODO keeps the whole roofing business in one place.
             </h2>
-            <p className="mt-5 text-base leading-8 text-section-dark-foreground/72">
+            <p className="mt-5 text-base leading-8 text-muted-foreground">
               Leads, estimates, proposals, projects, employees, invoices, email, files, and AI answers all share the same
               workspace context.
             </p>

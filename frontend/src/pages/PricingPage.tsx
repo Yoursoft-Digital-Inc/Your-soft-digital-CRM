@@ -47,7 +47,7 @@ export default function PricingPage() {
 
       <section className="bg-background py-10 md:py-16">
         <SectionShell>
-          <div className="rounded-[2.2rem] bg-section-dark p-5 shadow-[0_24px_60px_rgba(15,23,42,0.16)] md:p-7">
+          <div className="rounded-[2.2rem] border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-5 shadow-[0_24px_70px_rgba(6,182,212,0.10)] md:p-7">
             <div className="grid gap-6 lg:grid-cols-3">
               {pricingTiers.map((tier, index) => (
                 <motion.div
@@ -139,17 +139,17 @@ export default function PricingPage() {
 
       <section className="bg-background py-20 md:py-24">
         <SectionShell className="max-w-5xl">
-          <div className="rounded-[2rem] bg-section-dark p-8 text-section-dark-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16)] md:p-10">
+          <div className="rounded-[2rem] border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-8 shadow-[0_24px_70px_rgba(6,182,212,0.10)] md:p-10">
             <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-section-dark-foreground/80">
+                <div className="inline-flex items-center gap-2 rounded-full border border-brand-green/20 bg-brand-green/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-green">
                   <ShieldCheck className="h-4 w-4 text-brand-green" />
                   Commercial clarity
                 </div>
-                <h2 className="mt-5 text-4xl font-bold tracking-tight text-white">
+                <h2 className="mt-5 text-4xl font-bold tracking-tight text-foreground">
                   Need the right plan mapped to your roofing workflow?
                 </h2>
-                <p className="mt-4 text-base leading-8 text-section-dark-foreground/72">
+                <p className="mt-4 text-base leading-8 text-muted-foreground">
                   We can help position the estimator, CRM, invoicing, and operations modules against the way your team actually sells and delivers jobs.
                 </p>
               </div>

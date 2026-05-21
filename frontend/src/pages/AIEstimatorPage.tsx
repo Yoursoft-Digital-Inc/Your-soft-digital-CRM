@@ -152,24 +152,24 @@ export default function AIEstimatorPage() {
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.08 }}
-            className="rounded-[2rem] bg-section-dark p-5 shadow-[0_24px_60px_rgba(15,23,42,0.18)] md:p-7"
+            className="rounded-[2rem] border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-5 shadow-[0_24px_70px_rgba(6,182,212,0.10)] md:p-7"
           >
             <div className="grid gap-5 lg:grid-cols-[1.08fr_0.92fr]">
-              <div className="overflow-hidden rounded-[1.6rem] border border-white/10">
+              <div className="overflow-hidden rounded-[1.6rem] border border-border/60">
                 <img
                   src={media.estimatorRoof}
                   alt="Aerial roof view"
                   className="h-[320px] w-full object-cover md:h-[420px]"
                 />
               </div>
-              <div className="flex flex-col justify-between rounded-[1.6rem] bg-white/6 p-5 backdrop-blur">
+              <div className="flex flex-col justify-between rounded-[1.6rem] border border-border/60 bg-white/88 p-5 backdrop-blur">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-section-dark-foreground/80">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-cyan">
                     <Calculator className="h-3.5 w-3.5" />
                     Preview workflow
                   </div>
-                  <h2 className="mt-4 text-2xl font-semibold tracking-tight text-white">{addressSummary}</h2>
-                  <p className="mt-2 text-sm leading-7 text-section-dark-foreground/70">
+                  <h2 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">{addressSummary}</h2>
+                  <p className="mt-2 text-sm leading-7 text-muted-foreground">
                     ZODO turns this property into a live estimate draft with scope, pricing direction, and next-step sales movement.
                   </p>
                 </div>
@@ -262,19 +262,19 @@ export default function AIEstimatorPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.45, delay: 0.12 }}
-            className="rounded-[2rem] bg-section-dark p-8 shadow-[0_24px_60px_rgba(15,23,42,0.16)]"
+            className="rounded-[2rem] border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-8 shadow-[0_24px_70px_rgba(6,182,212,0.10)]"
           >
             <div className="flex items-center gap-3 text-brand-cyan">
               <Clock3 className="h-5 w-5" />
               <p className="text-xs font-bold uppercase tracking-[0.24em]">Time-saved story</p>
             </div>
-            <h2 className="mt-5 text-3xl font-semibold tracking-tight text-white">
+            <h2 className="mt-5 text-3xl font-semibold tracking-tight text-foreground">
               See how much estimating time your team could get back.
             </h2>
             <div className="mt-8">
-              <label className="text-sm text-section-dark-foreground/72" htmlFor="monthly-leads">
+              <label className="text-sm text-muted-foreground" htmlFor="monthly-leads">
                 Monthly estimate opportunities:{" "}
-                <span className="font-semibold text-white">{monthlyLeads}</span>
+                <span className="font-semibold text-foreground">{monthlyLeads}</span>
               </label>
               <input
                 id="monthly-leads"
@@ -299,7 +299,7 @@ export default function AIEstimatorPage() {
                 "Less admin between lead and quote",
                 "Faster handoff into sales follow-up",
               ].map((item) => (
-                <div key={item} className="flex items-center gap-3 text-sm text-section-dark-foreground/78">
+                <div key={item} className="flex items-center gap-3 text-sm text-foreground/78">
                   <Check className="h-4 w-4 text-brand-green" />
                   <span>{item}</span>
                 </div>

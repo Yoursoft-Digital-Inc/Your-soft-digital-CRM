@@ -223,12 +223,12 @@ export default function PublicIntegrationsPage() {
 
       <section className="bg-background py-20 md:py-24">
         <SectionShell className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-          <div className="rounded-[2rem] bg-section-dark p-8 text-section-dark-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16)] md:p-10">
+          <div className="rounded-[2rem] border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-8 shadow-[0_24px_70px_rgba(6,182,212,0.10)] md:p-10">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-green">Why it matters</p>
-            <h2 className="mt-4 text-4xl font-bold tracking-tight text-white">
+            <h2 className="mt-4 text-4xl font-bold tracking-tight text-foreground">
               Roofing teams should not copy the same data five times.
             </h2>
-            <p className="mt-5 text-base leading-8 text-section-dark-foreground/72">
+            <p className="mt-5 text-base leading-8 text-muted-foreground">
               The right integrations help sales, estimating, office, production, and finance work from the same customer truth.
             </p>
           </div>

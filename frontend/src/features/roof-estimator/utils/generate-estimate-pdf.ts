@@ -190,16 +190,6 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
     doc.addImage(imageData, getImageFormat(imageData), offsetX, offsetY, renderWidth, renderHeight);
   };
 
-  const drawCoverImage = (imageData: string, x: number, yPos: number, width: number, height: number) => {
-    const imageProps = doc.getImageProperties(imageData);
-    const scale = Math.max(width / imageProps.width, height / imageProps.height);
-    const renderWidth = imageProps.width * scale;
-    const renderHeight = imageProps.height * scale;
-    const offsetX = x + ((width - renderWidth) / 2);
-    const offsetY = yPos + ((height - renderHeight) / 2);
-    doc.addImage(imageData, getImageFormat(imageData), offsetX, offsetY, renderWidth, renderHeight);
-  };
-
   const card = (x: number, yPos: number, width: number, height: number, fill = panel) => {
     doc.setFillColor(...fill);
     doc.setDrawColor(...border);
@@ -216,18 +206,8 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
 
   const drawLogoMark = (x: number, yPos: number) => {
     if (logoData) {
-      drawContainedImage(logoData, x, yPos - 7, 18, 12);
-      return;
+      drawContainedImage(logoData, x, yPos - 8, 18, 14);
     }
-    doc.setDrawColor(...navy);
-    doc.setLineWidth(1.4);
-    doc.line(x, yPos, x + 8, yPos - 8);
-    doc.line(x + 8, yPos - 8, x + 17, yPos);
-    doc.line(x + 3, yPos, x + 3, yPos - 5);
-    doc.line(x + 14, yPos, x + 14, yPos - 5);
-    doc.setLineWidth(0.9);
-    doc.line(x + 7, yPos, x + 7, yPos - 3.5);
-    doc.line(x + 10, yPos, x + 10, yPos - 3.5);
   };
 
   const drawPageFooter = (page: number, total: number) => {
@@ -238,7 +218,9 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
     doc.setTextColor(...navy);
-    doc.text(`${companyName}  -  ${dateStr}`, margin, footerY);
+    doc.text(`${companyName}  -  ${dateStr}  -  Estimate ID: ${estimateNumber}`, margin, footerY);
+    doc.setFont("helvetica", "bold");
+    doc.text("Powered by Zodo", pageW / 2, footerY, { align: "center" });
     doc.setFillColor(...navy);
     doc.roundedRect(pageW - margin - 24, footerY - 4.5, 24, 7, 1.2, 1.2, "F");
     doc.setTextColor(...white);
@@ -278,7 +260,9 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
     }
     const imageData = await loadImageAsBase64(imageUrl);
     if (imageData) {
-      drawCoverImage(imageData, x, yPos, width, height);
+      doc.setFillColor(...white);
+      doc.rect(x + 1, yPos + 1, width - 2, height - 2, "F");
+      drawContainedImage(imageData, x + 1.5, yPos + 1.5, width - 3, height - 3);
     } else {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7);
@@ -310,7 +294,7 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(14);
     doc.setTextColor(...text);
-    doc.text(companyName, margin + 21, 17);
+    doc.text(companyName, margin + (logoData ? 21 : 0), 17);
     doc.setFontSize(18);
     doc.setTextColor(...navy);
     doc.text("ROOF ESTIMATE REPORT", margin, 31);
@@ -339,7 +323,7 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
     doc.setTextColor(...text);
-    doc.text(companyName, margin + 21, 16);
+    doc.text(companyName, margin + (logoData ? 21 : 0), 16);
     doc.setFontSize(12);
     doc.setTextColor(...navy);
     doc.text("ROOF ESTIMATE REPORT", pageW - margin, 16, { align: "right" });

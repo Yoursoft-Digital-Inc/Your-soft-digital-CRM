@@ -12,11 +12,11 @@ type NavItem =
   | { label: string; to: string; hasDropdown?: boolean };
 
 const navItems: NavItem[] = [
-  { label: "Features", to: "/features", hasDropdown: true },
+  { label: "Features", to: "/features" },
   { label: "AI Estimator", to: "/ai-estimator" },
   { label: "Pricing", to: "/pricing" },
-  { label: "Integrations", to: "/integrations", hasDropdown: true },
-  { label: "Resources", to: "/resources", hasDropdown: true },
+  { label: "Integrations", to: "/integrations" },
+  { label: "Resources", to: "/resources" },
 ];
 
 function NavLinkItem({

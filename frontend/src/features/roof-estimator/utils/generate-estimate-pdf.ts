@@ -333,24 +333,26 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
 
   // Page 1
   drawPageOneHeader();
-  drawInfoBox(49);
+  drawInfoBox(55);
 
-  card(margin, 70, contentW, 116, white);
-  headerText("EagleView Imagery", margin + 5, 78, 9);
+  card(margin, 76, contentW, 104, white);
+  headerText("EagleView Imagery", margin + 5, 84, 9);
   const sourceLabel = data.measurementSource === "eagleview" ? "EagleView" :
     data.measurementSource === "ai_satellite" ? "AI Satellite" :
     data.measurementSource === "ai_segmented" ? "AI Segmented" : "Satellite";
   if (data.satelliteImageUrl) {
-    await drawImageBox("Ortho View", data.satelliteImageUrl, margin + 5, 94, 88, 88);
+    await drawImageBox("Ortho View", data.satelliteImageUrl, margin + 5, 99, 84, 69);
   }
-  const smallW = 45;
-  const smallH = 39;
-  const startX = margin + 98;
-  const startY = 94;
+  const smallW = 42;
+  const smallH = 30;
+  const startX = margin + 96;
+  const startY = 99;
+  const smallColGap = 6;
+  const smallRowGap = 16;
   for (let i = 0; i < 4; i += 1) {
     const image = obliqueImages[i];
-    const x = startX + (i % 2) * (smallW + 5);
-    const yPos = startY + Math.floor(i / 2) * (smallH + 15);
+    const x = startX + (i % 2) * (smallW + smallColGap);
+    const yPos = startY + Math.floor(i / 2) * (smallH + smallRowGap);
     if (image) {
       await drawImageBox(image.label, image.url, x, yPos, smallW, smallH);
     } else {
@@ -360,14 +362,14 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
   doc.setTextColor(...navy);
-  doc.text(`Source: ${sourceLabel}   |   Confidence: ${data.confidence ? `${data.confidence.toFixed(0)}%` : "N/A"}`, margin + 5, 181);
+  doc.text(`Source: ${sourceLabel}   |   Confidence: ${data.confidence ? `${data.confidence.toFixed(0)}%` : "N/A"}`, margin + 5, 174);
 
-  card(margin, 192, contentW, 69, white);
-  headerText("Property Details", margin + 12, 201, 8.5);
+  card(margin, 186, contentW, 76, white);
+  headerText("Property Details", margin + 12, 195, 8.5);
   const cardGap = 5;
-  const statW = (contentW - 20 - cardGap * 2) / 3;
+  const statW = (contentW - 10 - cardGap * 2) / 3;
   const statX = margin + 5;
-  const statY = 205;
+  const statY = 200;
   const roofType = data.roofType ? data.roofType.charAt(0).toUpperCase() + data.roofType.slice(1) : "-";
   const stats = [
     ["Roof Area", data.roofAreaSqft.toLocaleString(undefined, { maximumFractionDigits: 2 }), "sq ft"],
@@ -382,9 +384,9 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
   stats.forEach((item, index) => {
     const row = Math.floor(index / 3);
     const col = index % 3;
-    const width = index > 5 ? (contentW - 15 - cardGap) / 2 : statW;
+    const width = index > 5 ? (contentW - 10 - cardGap) / 2 : statW;
     const x = index > 5 ? margin + 5 + (index - 6) * (width + cardGap) : statX + col * (statW + cardGap);
-    const yPos = statY + row * 22;
+    const yPos = index > 5 ? statY + 46 : statY + row * 22;
     drawStatCard(x, yPos, width, 18, item[0], item[1], item[2]);
   });
 
@@ -447,7 +449,8 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7);
     doc.setTextColor(...text);
-    const colWidths = [width * 0.48, width * 0.16, width * 0.18, width * 0.18];
+    const innerW = width - 10;
+    const colWidths = [innerW * 0.48, innerW * 0.14, innerW * 0.18, innerW * 0.20];
     let cx = x + 6;
     columns.forEach((col, index) => {
       doc.text(col, cx, yPos + 27);
@@ -460,8 +463,12 @@ export async function generateEstimatePDF(data: ReportData): Promise<Blob> {
       doc.setTextColor(...muted);
       row.forEach((cell, index) => {
         const align = index > 1 ? "right" : "left";
-        const tx = align === "right" ? cx + colWidths[index] - 4 : cx;
-        doc.text(cell, tx, ry, { align });
+        const maxWidth = Math.max(8, colWidths[index] - 2);
+        const displayCell = doc.getTextWidth(cell) > maxWidth
+          ? `${cell.slice(0, Math.max(1, Math.floor(maxWidth / 1.8)))}...`
+          : cell;
+        const tx = align === "right" ? cx + colWidths[index] - 1 : cx;
+        doc.text(displayCell, tx, ry, { align });
         cx += colWidths[index];
       });
     });

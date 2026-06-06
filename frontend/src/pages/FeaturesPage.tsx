@@ -145,7 +145,7 @@ function FeatureCommandCenter() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-brand-cyan">Live workflow</p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">Roof Replacement - Rakesh Dhawan</h2>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">Roof Replacement - John Doe</h2>
           </div>
           <span className="rounded-full border border-brand-green/20 bg-brand-green/10 px-3 py-1 text-xs font-semibold text-brand-green">
             Active
@@ -157,7 +157,7 @@ function FeatureCommandCenter() {
             <div key={stage} className="rounded-2xl border border-border/60 bg-white p-3">
               <div className="flex items-center gap-2">
                 <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                     index < 3 ? "bg-brand-cyan text-white" : "bg-secondary text-muted-foreground"
                   }`}
                 >

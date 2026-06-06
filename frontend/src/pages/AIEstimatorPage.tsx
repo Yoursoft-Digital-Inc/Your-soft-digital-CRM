@@ -154,36 +154,36 @@ export default function AIEstimatorPage() {
             transition={{ duration: 0.6, delay: 0.08 }}
             className="rounded-[2rem] border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-5 shadow-[0_24px_70px_rgba(6,182,212,0.10)] md:p-7"
           >
-            <div className="grid gap-5 lg:grid-cols-[1.08fr_0.92fr]">
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(380px,0.85fr)]">
               <div className="overflow-hidden rounded-[1.6rem] border border-border/60">
                 <img
                   src={media.estimatorRoof}
                   alt="Aerial roof view"
-                  className="h-[320px] w-full object-cover md:h-[420px]"
+                  className="h-[340px] w-full object-cover md:h-[460px] xl:h-full xl:min-h-[520px]"
                 />
               </div>
-              <div className="flex flex-col justify-between rounded-[1.6rem] border border-border/60 bg-white/88 p-5 backdrop-blur">
+              <div className="flex min-h-[360px] flex-col justify-between rounded-[1.6rem] border border-border/60 bg-white/88 p-5 backdrop-blur md:p-6">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-cyan">
                     <Calculator className="h-3.5 w-3.5" />
                     Preview workflow
                   </div>
-                  <h2 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">{addressSummary}</h2>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                  <h2 className="mt-5 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{addressSummary}</h2>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
                     ZODO turns this property into a live estimate draft with scope, pricing direction, and next-step sales movement.
                   </p>
                 </div>
 
                 <div className="mt-6 grid gap-4">
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-3">
                     {estimateCards.map((item) => (
-                      <div key={item.label} className="rounded-2xl bg-white px-4 py-4">
+                      <div key={item.label} className="rounded-2xl border border-border/50 bg-white px-4 py-4">
                         <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{item.label}</p>
-                        <p className="mt-2 text-sm font-semibold text-foreground">{item.value}</p>
+                        <p className="mt-2 text-base font-semibold text-foreground">{item.value}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="rounded-[1.5rem] bg-white px-5 py-5">
+                  <div className="rounded-[1.5rem] border border-border/50 bg-white px-5 py-5">
                     <div className="flex items-center justify-between border-b border-border pb-3 text-sm">
                       <span className="text-muted-foreground">Materials</span>
                       <span className="font-medium text-foreground">$8,900 CAD</span>

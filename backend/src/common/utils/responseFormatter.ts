@@ -15,6 +15,7 @@ export interface PaginationMeta {
   totalPages: number;
   hasNextPage: boolean;
   hasPrevPage: boolean;
+  totalAmount?: number;
 }
 
 export function sendSuccess<T>(

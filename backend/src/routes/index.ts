@@ -35,6 +35,7 @@ import pipelineRoutes from '../modules/pipeline/pipeline.routes';
 
 // Finance modules
 import invoicesRoutes from '../modules/invoices/invoices.routes';
+import paymentsRoutes from '../modules/payments/payments.routes';
 import quotesRoutes from '../modules/quotes/quotes.routes';
 import quotesPublicRoutes from '../modules/quotes/quotes.public-routes';
 // DRAFT — re-enable next year
@@ -172,6 +173,7 @@ export function registerRoutes(app: Application): void {
 
   // Finance
   protectedRouter.use('/invoices', invoicesRoutes);
+  protectedRouter.use('/payments', paymentsRoutes);
   protectedRouter.use('/quotes', quotesRoutes);
   // DRAFT — re-enable next year
   // protectedRouter.use('/expenses', expensesRoutes);

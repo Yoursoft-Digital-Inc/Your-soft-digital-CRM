@@ -103,6 +103,7 @@ import SignupPage from "./pages/Signup";
 import UsersPage from "@/pages/Users";
 import InvoicePage from "./pages/Invoice";
 import InvoiceDetailPage from "./pages/InvoiceDetail";
+import PaymentsPage from "./pages/Payments";
 // import ExpensesPage from "./pages/Expenses";
 
 // import EcommercePage from "./pages/Ecommerce";
@@ -890,6 +891,14 @@ const AppRoutes = () => {
           element={
             <AccessGuard featureId="finance" permissionModule="invoices" action="view">
               <InvoiceDetailPage />
+            </AccessGuard>
+          }
+        />
+        <Route
+          path="/payments"
+          element={
+            <AccessGuard featureId="finance" permissionModule="invoices" action="view">
+              <PaymentsPage />
             </AccessGuard>
           }
         />

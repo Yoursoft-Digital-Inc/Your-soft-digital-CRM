@@ -41,6 +41,7 @@ export const ROUTE_MODULE_MAP: Record<string, readonly string[]> = {
 
     // Finance
     'invoices': ['finance'],
+    'payments': ['finance'],
     'quotes': ['finance'],
     'contracts': ['finance'],
     'proposals': ['finance'],

@@ -300,13 +300,9 @@ const navigationItems: NavigationItem[] = [
   {
     title: "Payments",
     icon: CreditCard,
+    path: "/payments",
     featureId: "finance",
     permissionModule: "invoices",
-    submenu: [
-      { title: "All Payments", path: "javascript:void(0)", featureId: "finance" },
-      { title: "Payment Methods", path: "javascript:void(0)", featureId: "finance" },
-      { title: "Transactions", path: "javascript:void(0)", featureId: "finance" },
-    ]
   },
 
   // ===== BUSINESS =====

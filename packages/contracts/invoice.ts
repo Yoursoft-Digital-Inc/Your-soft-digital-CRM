@@ -111,6 +111,29 @@ export const RecordInvoicePaymentSchema = z.object({
   notes: z.string().optional().nullable(),
 });
 
+export const PaymentIdParamsSchema = z.object({
+  id: z.string().uuid(),
+});
+
+export const PaymentQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  search: z.string().max(255).optional(),
+  paymentMethod: InvoicePaymentMethodSchema.optional(),
+  invoiceId: z.string().uuid().optional(),
+  clientId: z.string().uuid().optional(),
+  startDate: dateTimeString.optional(),
+  endDate: dateTimeString.optional(),
+  sortBy: z.enum(["paymentDate", "amount", "createdAt"]).default("paymentDate"),
+  sortOrder: SortOrderSchema.default("desc"),
+});
+
+export const CreatePaymentSchema = RecordInvoicePaymentSchema.extend({
+  invoiceId: z.string().uuid(),
+});
+
+export const UpdatePaymentSchema = RecordInvoicePaymentSchema.partial();
+
 export type InvoiceItemDto = z.input<typeof InvoiceItemSchema>;
 export type CanonicalInvoiceItemDto = z.input<typeof CanonicalInvoiceItemSchema>;
 export type CreateInvoiceDto = z.input<typeof CreateInvoiceSchema> & {
@@ -128,3 +151,6 @@ export type UpdateInvoiceDto = z.input<typeof UpdateInvoiceSchema> & {
 export type InvoiceQueryDto = z.input<typeof InvoiceQuerySchema>;
 export type InvoicePaymentMethod = z.infer<typeof InvoicePaymentMethodSchema>;
 export type RecordInvoicePaymentDto = z.input<typeof RecordInvoicePaymentSchema>;
+export type PaymentQueryDto = z.input<typeof PaymentQuerySchema>;
+export type CreatePaymentDto = z.input<typeof CreatePaymentSchema>;
+export type UpdatePaymentDto = z.input<typeof UpdatePaymentSchema>;

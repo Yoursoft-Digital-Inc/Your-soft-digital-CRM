@@ -134,7 +134,7 @@ export default function AIEstimatorPage() {
               ].map((item, index) => (
                 <div
                   key={item}
-                  className={`rounded-2xl px-4 py-4 text-sm ${
+                  className={`flex h-full items-center rounded-2xl px-4 py-4 text-sm leading-snug ${
                     index === 0
                       ? "bg-brand-cyan/10 text-brand-cyan"
                       : index === 1

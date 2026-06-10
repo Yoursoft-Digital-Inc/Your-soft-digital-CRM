@@ -154,15 +154,15 @@ export default function AIEstimatorPage() {
             transition={{ duration: 0.6, delay: 0.08 }}
             className="rounded-[2rem] border border-brand-cyan/15 bg-[linear-gradient(135deg,#ECFDF5_0%,#FFFFFF_48%,#ECFEFF_76%,#FFF7ED_100%)] p-5 shadow-[0_24px_70px_rgba(6,182,212,0.10)] md:p-7"
           >
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(380px,0.85fr)]">
+            <div className="flex flex-col gap-5">
               <div className="overflow-hidden rounded-[1.6rem] border border-border/60">
                 <img
                   src={media.estimatorRoof}
                   alt="Aerial roof view"
-                  className="h-[340px] w-full object-cover md:h-[460px] xl:h-full xl:min-h-[520px]"
+                  className="h-[240px] w-full object-cover md:h-[320px]"
                 />
               </div>
-              <div className="flex min-h-[360px] flex-col justify-between rounded-[1.6rem] border border-border/60 bg-white/88 p-5 backdrop-blur md:p-6">
+              <div className="flex flex-col gap-6 rounded-[1.6rem] border border-border/60 bg-white/88 p-5 backdrop-blur md:p-6">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-cyan">
                     <Calculator className="h-3.5 w-3.5" />
@@ -174,10 +174,10 @@ export default function AIEstimatorPage() {
                   </p>
                 </div>
 
-                <div className="mt-6 grid gap-4">
-                  <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-3">
+                <div className="mt-2 grid gap-4">
+                  <div className="grid gap-3 grid-cols-3">
                     {estimateCards.map((item) => (
-                      <div key={item.label} className="rounded-2xl border border-border/50 bg-white px-4 py-4">
+                      <div key={item.label} className="rounded-2xl border border-border/50 bg-white px-4 py-4 text-center">
                         <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{item.label}</p>
                         <p className="mt-2 text-base font-semibold text-foreground">{item.value}</p>
                       </div>

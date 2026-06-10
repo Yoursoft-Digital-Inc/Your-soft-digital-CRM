@@ -1303,10 +1303,10 @@ const EmailListItem = ({
       {/* Meta */}
       <div className="flex flex-col items-end gap-1 flex-shrink-0">
         <span className={cn(
-          "text-xs",
+          "text-xs whitespace-nowrap",
           !email.read ? "text-[#0891B2] font-semibold" : "text-[#475569]"
         )}>
-          {email.time}
+          {email.date}, {email.time}
         </span>
         <div className="flex items-center gap-1">
           {email.hasAttachments && (

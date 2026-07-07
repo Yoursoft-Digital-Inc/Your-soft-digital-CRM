@@ -430,7 +430,7 @@ const navigationItems: NavigationItem[] = [
   {
     title: "Integrations",
     icon: Plug,
-    path: "/integrations",
+    path: "/workspace/integrations",
     permissionModule: "settings",
     isNew: true,
   },

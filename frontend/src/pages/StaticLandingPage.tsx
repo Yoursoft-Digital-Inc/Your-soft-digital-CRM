@@ -5,6 +5,11 @@ type StaticLandingPageProps = {
   fileName: "index.html" | "product.html" | "about-us.html" | "contact-us.html" | "whats-new.html";
 };
 
+type StaticScript = {
+  attributes: Array<[string, string]>;
+  content: string;
+};
+
 const LANDING_BASE_PATH = "/landing/";
 
 const routeByStaticHref: Record<string, string> = {
@@ -108,24 +113,24 @@ const collectHeadElements = (document: Document) => {
   );
 };
 
-const executeScripts = async (container: HTMLDivElement, scripts: HTMLScriptElement[]) => {
+const executeScripts = async (container: HTMLDivElement, scripts: StaticScript[]) => {
   for (const script of scripts) {
     await new Promise<void>((resolve) => {
       const executableScript = window.document.createElement("script");
 
-      Array.from(script.attributes).forEach((attribute) => {
-        executableScript.setAttribute(attribute.name, attribute.value);
+      script.attributes.forEach(([name, value]) => {
+        executableScript.setAttribute(name, value);
       });
 
-      if (!script.src) {
-        executableScript.textContent = script.textContent;
+      if (!executableScript.src) {
+        executableScript.textContent = script.content;
       }
 
       executableScript.onload = () => resolve();
       executableScript.onerror = () => resolve();
       container.appendChild(executableScript);
 
-      if (!script.src) {
+      if (!executableScript.src) {
         resolve();
       }
     });
@@ -136,11 +141,11 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [html, setHtml] = useState("");
+  const [scripts, setScripts] = useState<StaticScript[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     const injectedHeadElements: HTMLElement[] = [];
-    const container = containerRef.current;
 
     const loadPage = async () => {
       const response = await fetch(`${LANDING_BASE_PATH}${fileName}`);
@@ -166,19 +171,17 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       const scripts = [
         ...Array.from(parsedDocument.head.querySelectorAll("script")),
         ...Array.from(parsedDocument.body.querySelectorAll("script")),
-      ];
+      ].map((script) => ({
+        attributes: Array.from(script.attributes).map((attribute) => [attribute.name, attribute.value] as [string, string]),
+        content: script.textContent ?? "",
+      }));
       parsedDocument.body.querySelectorAll("script").forEach((script) => script.remove());
 
       if (!cancelled) {
         setHtml(parsedDocument.body.innerHTML);
+        setScripts(scripts);
+        window.scrollTo({ top: 0, left: 0 });
       }
-
-      window.requestAnimationFrame(() => {
-        if (!cancelled && container) {
-          void executeScripts(container, scripts);
-          window.scrollTo({ top: 0, left: 0 });
-        }
-      });
     };
 
     void loadPage();
@@ -189,6 +192,24 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       window.document.body.style.overflow = "";
     };
   }, [fileName]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !html || scripts.length === 0) return;
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (!cancelled) {
+        void executeScripts(container, scripts);
+      }
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      container.querySelectorAll("script").forEach((script) => script.remove());
+    };
+  }, [fileName, html, scripts]);
 
   useEffect(() => {
     const container = containerRef.current;

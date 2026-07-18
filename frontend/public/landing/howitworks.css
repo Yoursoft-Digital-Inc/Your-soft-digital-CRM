@@ -442,8 +442,8 @@
   /*  Hero  */
   .section-hero {
     overflow: hidden;
-    margin-left: 15px;
-    margin-right: 15px;
+    margin-left: auto;
+    margin-right: auto;
     min-height: var(--zodo-hero-min-h);
     border-radius: 30px;
     background-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.09) 1.6px, transparent 1.6px), radial-gradient(circle at 50% 50%, rgba(76, 76, 76, 0) 20%, rgba(255, 255, 255, 0.77) 100%);

@@ -200,6 +200,7 @@ button {
   align-items: center;
   justify-content: space-between;
   background: #fff;
+  min-height: 52px;
   padding: 11px 48px;
 }
 
@@ -207,6 +208,12 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.nav-logo img {
+  width: 150px;
+  height: 30px;
+  object-fit: contain;
 }
 
 .logo-dots {
@@ -5570,4 +5577,4 @@ img.clock {
     -webkit-line-clamp: 2;
   }
 }
-
+

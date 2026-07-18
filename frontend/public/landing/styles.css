@@ -251,6 +251,7 @@ button {
   color: #6B7280;
   font-size: 14px;
   font-weight: 500;
+  line-height: 30px;
   transition: color .2s;
 }
 
@@ -268,13 +269,15 @@ button {
   color: #6B7280;
   font-size: 14px;
   font-weight: 500;
+  line-height: 30px;
 }
 
 .btn-getdemo {
+  height: 30px;
   background: transparent;
   border: 1.5px solid #D1D5DB;
   border-radius: 8px;
-  padding: 8px 20px;
+  padding: 0 20px;
   font-size: 14px;
   font-weight: 600;
   color: #374151;

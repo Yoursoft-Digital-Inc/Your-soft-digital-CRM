@@ -42,11 +42,9 @@ import { FeatureGuard } from "@/components/FeatureGuard";
 import { AccessGuard } from "@/components/AccessGuard";
 
 // Page Imports
-import LandingPage from "./pages/LandingPage";
 import FeaturesPage from "./pages/FeaturesPage";
 import ResourcesPage from "./pages/ResourcesPage";
 import PublicIntegrationsPage from "./pages/PublicIntegrationsPage";
-import ProductPage from "./pages/ProductPage";
 import ProductAiRoofEstimatorPage from "./pages/ProductAiRoofEstimatorPage";
 import ProductJobManagementPage from "./pages/ProductJobManagementPage";
 import ProductCustomerCrmPage from "./pages/ProductCustomerCrmPage";
@@ -60,7 +58,6 @@ import SolutionStormRestorationPage from "./pages/SolutionStormRestorationPage";
 import SolutionMultiLocationPage from "./pages/SolutionMultiLocationPage";
 import AIEstimatorPage from "./pages/AIEstimatorPage";
 import PricingPage from "./pages/PricingPage";
-import ContactPage from "./pages/ContactPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsOfServicePage from "./pages/TermsOfServicePage";
 import SecurityInfoPage from "./pages/SecurityInfoPage";
@@ -70,6 +67,7 @@ import CompareRoofrPage from "./pages/CompareRoofrPage";
 import CompareJobProgressPage from "./pages/CompareJobProgressPage";
 import CompareLeapPage from "./pages/CompareLeapPage";
 import PublicQuoteView from "./pages/PublicQuoteView";
+import StaticLandingPage from "./pages/StaticLandingPage";
 import Onboarding from "./pages/Onboarding";
 import TasksPage from "./pages/Tasks";
 import AllLeads from "./pages/Leads/AllLeads";
@@ -259,6 +257,10 @@ const PUBLIC_SITE_PATHS = new Set([
   "/ai-estimator",
   "/pricing",
   "/contact",
+  "/contact-us",
+  "/about",
+  "/about-us",
+  "/whats-new",
   "/privacy-policy",
   "/terms-of-service",
   "/security",
@@ -590,11 +592,11 @@ const AppRoutes = () => {
     <SidebarSuppressionContext.Provider value={showPersistentSidebar}>
       <Routes>
         {/* ========== PUBLIC ROUTES ========== */}
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<StaticLandingPage fileName="index.html" />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
         <Route path="/integrations" element={<PublicIntegrationsPage />} />
-        <Route path="/product" element={<ProductPage />} />
+        <Route path="/product" element={<StaticLandingPage fileName="product.html" />} />
         <Route path="/product/ai-roof-estimator" element={<ProductAiRoofEstimatorPage />} />
         <Route path="/product/job-management" element={<ProductJobManagementPage />} />
         <Route path="/product/customer-crm" element={<ProductCustomerCrmPage />} />
@@ -608,7 +610,11 @@ const AppRoutes = () => {
         <Route path="/solutions/multi-location" element={<SolutionMultiLocationPage />} />
         <Route path="/ai-estimator" element={<AIEstimatorPage />} />
         <Route path="/pricing" element={<PricingPage />} />
-        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/contact" element={<StaticLandingPage fileName="contact-us.html" />} />
+        <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
+        <Route path="/about" element={<StaticLandingPage fileName="about-us.html" />} />
+        <Route path="/about-us" element={<Navigate to="/about" replace />} />
+        <Route path="/whats-new" element={<StaticLandingPage fileName="whats-new.html" />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-of-service" element={<TermsOfServicePage />} />
         <Route path="/security" element={<SecurityInfoPage />} />

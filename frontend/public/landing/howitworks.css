@@ -410,30 +410,33 @@
 
   .navbar {
     width: 100%;
-    padding: calc(11px * var(--zodo-scale)) calc(48px * var(--zodo-scale));
-    max-width: var(--zodo-section-max);
+    min-height: 52px;
+    padding: 11px 48px;
+    max-width: none;
     margin-left: auto;
     margin-right: auto;
   }
 
   .nav-logo img {
-    width: calc(150px * var(--zodo-scale));
-    height: auto;
+    width: 150px;
+    height: 30px;
   }
 
   .nav-links {
-    gap: calc(36px * var(--zodo-scale));
+    gap: 36px;
   }
 
   .nav-links a,
   .nav-signin {
-    font-size: clamp(14px, 1.75vw, 35px);
+    font-size: 14px;
+    line-height: 30px;
     text-decoration: none;
   }
 
   .btn-getdemo {
-    padding: calc(8px * var(--zodo-scale)) calc(20px * var(--zodo-scale));
-    font-size: clamp(14px, 1.75vw, 31px);
+    height: 30px;
+    padding: 0 20px;
+    font-size: 14px;
   }
 
   /*  Hero  */

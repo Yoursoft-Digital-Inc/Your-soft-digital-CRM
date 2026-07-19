@@ -1152,3 +1152,460 @@
 
 
 }
+
+/* ============================================================
+   DESKTOP / LARGE-SCREEN RESPONSIVE CORRECTION
+   Keep MacBook and smaller screens unchanged. For 24-inch+
+   screens, use container query units so each section scales
+   from its own canvas instead of the viewport.
+   ============================================================ */
+@media (min-width: 1600px) {
+  .section-hero,
+  .section-solutions,
+  .section-features,
+  .section-integrations,
+  .section-testimonials,
+  .section-pricing,
+  .section-footer {
+    container-type: inline-size;
+  }
+
+  .section-hero {
+    width: min(calc(100% - 30px), 1920px);
+    max-width: 1920px;
+    min-height: 0;
+    aspect-ratio: 2.15 / 1;
+    margin-inline: auto;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .hero-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero-center {
+    position: absolute;
+    top: 8.5cqw;
+    left: 50%;
+    width: 76cqw;
+    margin: 0;
+    padding: 0;
+    transform: translateX(-50%);
+  }
+
+  .hero-center-logo-card {
+    width: clamp(56px, 7cqw, 134px);
+    height: clamp(56px, 7cqw, 134px);
+    margin-bottom: 2.15cqw;
+    border-radius: clamp(12px, 1.05cqw, 20px);
+  }
+
+  .zodo-center-icon {
+    width: 95%;
+    height: 95%;
+  }
+
+  .hero-title {
+    margin-bottom: 2.45cqw;
+    line-height: .98;
+    letter-spacing: -.045em;
+  }
+
+  .hero-title-dark,
+  .hero-title-light {
+    font-size: clamp(34px, 5.75cqw, 110px);
+    line-height: .98;
+    letter-spacing: -.045em;
+    white-space: nowrap;
+  }
+
+  .hero-title-light {
+    margin-top: .35cqw;
+  }
+
+  .hero-sub {
+    margin-bottom: 2.35cqw;
+    font-size: clamp(12px, 1.18cqw, 23px);
+    line-height: 1.3;
+  }
+
+  .section-hero .btn-cta {
+    margin: 0;
+    padding: clamp(10px, .9cqw, 18px) clamp(17px, 1.45cqw, 28px);
+    border-radius: clamp(7px, .55cqw, 11px);
+    font-size: clamp(12px, 1.05cqw, 20px);
+  }
+
+  .hero-center-textai5 {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 1.35cqw;
+    padding: 0;
+    transform: none;
+  }
+
+  .centertext4 {
+    width: min(30cqw, 480px);
+    max-width: 480px;
+    min-height: 0;
+    margin: 0 auto;
+    padding: clamp(6px, 0.5cqw, 10px) clamp(8px, 0.7cqw, 14px);
+    gap: clamp(6px, 0.6cqw, 12px);
+    border-radius: clamp(8px, 0.8cqw, 14px);
+  }
+
+  .centertext3555 {
+    flex-basis: clamp(24px, 2cqw, 38px);
+    width: clamp(24px, 2cqw, 38px);
+    height: clamp(24px, 2cqw, 38px);
+    border-radius: clamp(6px, 0.6cqw, 10px);
+  }
+
+  img.ai-icon,
+  .ai-icon {
+    width: clamp(14px, 1.2cqw, 22px);
+    height: clamp(14px, 1.2cqw, 22px);
+  }
+
+  .hero-center-textai2 {
+    gap: clamp(3px, 0.3cqw, 5px);
+    margin-bottom: clamp(2px, 0.2cqw, 4px);
+    font-size: clamp(7px, 0.6cqw, 10px);
+  }
+
+  .hero-center-textai,
+  .hero-center-textai strong {
+    font-size: clamp(8px, 0.65cqw, 12px);
+    line-height: 1.4;
+  }
+
+  .sticky-group {
+    top: 3.15cqw;
+    left: 1.8cqw;
+    width: 16cqw;
+    height: auto;
+  }
+
+  .hero-notes-svg {
+    width: 100%;
+  }
+
+  .leftoverlaycard {
+    top: 7.3cqw;
+    left: -0.9cqw;
+    width: 14.7cqw;
+  }
+
+  img.leftoverlaycard-svg {
+    position: static;
+    width: 100%;
+  }
+
+  .bluetick {
+    top: 15cqw;
+    left: 1.25cqw;
+    width: 7cqw;
+  }
+
+  .reminders-group {
+    top: 2cqw;
+    right: 0.5cqw;
+    width: 14cqw;
+    height: auto;
+  }
+
+  .hero-reminder-svg {
+    width: 100%;
+  }
+
+  img.clock {
+    top: 4.6cqw;
+    left: -3.6cqw;
+    width: 46%;
+  }
+
+  .rightoverlaycard {
+    top: 6.35cqw;
+    left: 5.45cqw;
+  }
+
+  .rightoverlaycard-svg {
+    width: 8.1cqw;
+    min-width: 0;
+  }
+
+  img.rightoverlaycard-svg.blankcutbox {
+    width: 8.1cqw;
+    min-width: 0;
+  }
+
+  .tasks-group-svg {
+    top: 30.6cqw;
+    left: 2.8cqw;
+    width: 21.4cqw !important;
+  }
+
+  .integrations-svg-group {
+    right: 2.45cqw;
+    bottom: -1.8cqw;
+    width: 21.1cqw;
+  }
+
+  .hero-integrations-svg {
+    width: 100%;
+  }
+
+  .section-solutions,
+  .section-features,
+  .section-integrations,
+  .section-testimonials,
+  .section-pricing,
+  .section-footer {
+    width: min(calc(100% - 30px), 1920px);
+    max-width: 1920px;
+    margin-inline: auto;
+    padding-inline: clamp(24px, 2.5cqw, 48px);
+  }
+
+  .section-solutions,
+  .section-integrations,
+  .section-testimonials,
+  .section-pricing {
+    padding-block: clamp(72px, 4.2cqw, 96px);
+  }
+
+  .section-features {
+    padding-block: clamp(64px, 3.75cqw, 72px) clamp(56px, 3.15cqw, 60px);
+  }
+
+  .section-footer {
+    min-height: auto;
+    padding-block: clamp(56px, 3.2cqw, 72px) clamp(28px, 1.6cqw, 36px);
+  }
+
+  .section-heading {
+    font-size: clamp(40px, 3.15cqw, 60px);
+    padding-bottom: clamp(20px, 1.55cqw, 30px);
+  }
+
+  .section-heading-people {
+    font-size: clamp(34px, 2.45cqw, 47px);
+  }
+
+  .section-sub,
+  .section-how-it-works .section-sub {
+    max-width: min(42cqw, 800px);
+    margin-bottom: clamp(32px, 2.5cqw, 48px);
+    font-size: clamp(15px, 1cqw, 19px) !important;
+    line-height: 1.55;
+  }
+
+  .pill-btn {
+    font-size: clamp(14px, .95cqw, 18px);
+    padding: clamp(10px, .7cqw, 13px) clamp(14px, .95cqw, 18px);
+  }
+
+  .solutions-features {
+    max-width: min(73cqw, 1400px);
+    gap: clamp(24px, 1.7cqw, 32px);
+  }
+
+  .sol-feature {
+    max-width: min(18cqw, 340px);
+  }
+
+  .sol-feature p {
+    font-size: clamp(14px, .8cqw, 16px);
+  }
+
+  .dashboard-preview {
+    max-width: min(66.7cqw, 1280px);
+    border-radius: clamp(16px, 1.05cqw, 20px);
+  }
+
+  .features-row-1 {
+    max-width: min(72cqw, 1380px);
+    gap: clamp(20px, 1.25cqw, 24px);
+  }
+
+  .feat-card,
+  .feat-card2 {
+    width: 100%;
+    margin: 0;
+    right: auto;
+    padding: clamp(32px, 2.1cqw, 40px) clamp(24px, 1.7cqw, 32px) clamp(30px, 1.9cqw, 36px);
+    border-radius: clamp(18px, 1.05cqw, 20px);
+  }
+
+  .feat-card-images {
+    min-height: clamp(260px, 15.6cqw, 300px);
+  }
+
+  .feat-img-workspace {
+    width: clamp(220px, 13cqw, 250px);
+  }
+
+  .feat-img-marketing {
+    width: clamp(210px, 12.4cqw, 238px);
+    top: clamp(44px, 2.6cqw, 50px);
+    right: clamp(-15px, -0.8cqw, -8px);
+  }
+
+  .feat-img-weekly {
+    width: clamp(170px, 10.4cqw, 200px);
+    left: clamp(-46px, -2.4cqw, -30px);
+    top: clamp(42px, 2.6cqw, 50px);
+  }
+
+  .feat-img-meetings {
+    width: clamp(250px, 15.3cqw, 294px);
+  }
+
+  .feat-img-percent {
+    width: clamp(170px, 10.4cqw, 200px);
+    right: clamp(-45px, -2.35cqw, -30px);
+    top: clamp(34px, 2.1cqw, 40px);
+  }
+
+  .feat-card-title {
+    font-size: clamp(26px, 1.7cqw, 32px);
+  }
+
+  .feat-card-desc {
+    max-width: min(18.75cqw, 360px);
+    font-size: clamp(14px, .8cqw, 16px);
+  }
+
+  .features-row-2 {
+    max-width: min(68.25cqw, 1310px);
+    gap: clamp(10px, .8cqw, 16px);
+  }
+
+  .feat-row2-left {
+    min-width: 0;
+    padding: clamp(32px, 2.1cqw, 40px) clamp(24px, 1.7cqw, 32px) clamp(30px, 1.9cqw, 36px);
+  }
+
+  .feat-row2-left-inner {
+    grid-template-columns: clamp(160px, 10.4cqw, 200px) 1fr;
+    gap: clamp(16px, 1.05cqw, 20px) clamp(24px, 1.6cqw, 30px);
+  }
+
+  .feat-img-timeline {
+    max-width: min(25.9cqw, 497px);
+  }
+
+  .feat-img-tasks {
+    max-width: min(29.7cqw, 570px);
+  }
+
+  .feat-img-customize {
+    max-width: min(23.1cqw, 444px);
+  }
+
+  .features-more-text {
+    margin-top: clamp(14px, .85cqw, 16px);
+    font-size: clamp(16px, 1cqw, 20px);
+  }
+
+  .integrations-display {
+    max-width: min(66.7cqw, 1280px);
+  }
+
+  .int-row {
+    max-width: min(62.5cqw, 1200px);
+    padding-inline: clamp(56px, 4.15cqw, 80px);
+    gap: clamp(18px, 1.25cqw, 24px);
+  }
+
+  .int-item {
+    min-width: clamp(110px, 6.8cqw, 130px);
+    height: clamp(125px, 7.8cqw, 150px);
+  }
+
+  .hiw-main-grid,
+  .hiw-bottom-bar {
+    max-width: min(64.6cqw, 1240px);
+  }
+
+  .hiw-step-box,
+  .hiw-flow-summary,
+  .hiw-stage-copy h3,
+  .hiw-stage-copy p,
+  .hiw-bottom-copy h4,
+  .hiw-bottom-copy p {
+    font-size: revert;
+  }
+
+  .pricing-grid {
+    max-width: min(65.6cqw, 1260px);
+    gap: clamp(22px, 1.45cqw, 28px);
+  }
+
+  .pricing-card {
+    min-height: auto;
+    padding: clamp(32px, 1.9cqw, 36px) clamp(28px, 1.7cqw, 32px);
+  }
+
+  .pc-name {
+    font-size: clamp(20px, 1.05cqw, 22px);
+  }
+
+  .pc-tagline,
+  .price-sub,
+  .pricing-note,
+  .pc-features li,
+  .pc-learn {
+    font-size: revert;
+  }
+
+  .pricing-card .btn-getstarted {
+    font-size: clamp(15px, .95cqw, 18px);
+  }
+
+  img.zodo-nav-icon {
+    width: clamp(50px, 3.5cqw, 68px);
+  }
+
+  .logo-text {
+    font-size: clamp(40px, 3.2cqw, 62px);
+  }
+
+  .footer-heading {
+    width: min(47cqw, 900px);
+    font-size: clamp(44px, 3.2cqw, 62px);
+  }
+
+  .footer-col a {
+    font-size: clamp(15px, .85cqw, 16px);
+  }
+
+  .footer-icons-section {
+    max-width: min(67.7cqw, 1300px);
+    gap: clamp(72px, 5.5cqw, 105px) clamp(28px, 2.1cqw, 40px);
+    margin-block: clamp(70px, 5.2cqw, 100px);
+  }
+
+  .footer-icons-section img {
+    width: clamp(72px, 5.75cqw, 110px) !important;
+    height: clamp(72px, 5.75cqw, 110px) !important;
+  }
+
+  .footer-bottom {
+    max-width: min(52cqw, 1000px);
+  }
+
+  .footer-bottom span,
+  .footer-legal a {
+    font-size: clamp(14px, .85cqw, 16px);
+  }
+}

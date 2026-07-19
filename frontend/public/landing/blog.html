@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog - ZODO Resources & Insights</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="blog.css">
+</head>
+<body class="blog-index-page">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <div class="navbar-container">
+    <nav class="navbar">
+      <div class="nav-logo">
+        <a href="index.html" style="display:block;">
+          <img src="zodofavicon512by512.svg" alt="Zodo Logo" width="150" height="30"
+            style="display:block; object-fit:contain;">
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="product.html">Product</a>
+        <a href="whats-new.html">What's New</a>
+        <a href="contact-us.html">Contact Us</a>
+        <a href="about-us.html">About Us</a>
+        <a href="blog.html" class="active-nav">Blog</a>
+        <div class="nav-item nav-item--industries">
+          <a href="#" class="nav-link nav-link--dropdown" aria-haspopup="true" aria-expanded="false">
+            Industries
+            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="sign-in.html" class="nav-signin">Sign in</a>
+        <button class="btn-getdemo">Get demo</button>
+
+        <div class="hamburger">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mega Menu -->
+    <div class="industries-mega-menu" id="industriesMegaMenu" aria-hidden="true">
+      <div class="industries-mega-inner">
+        <div class="industries-mega-intro">
+          <h3>Find the right AI CRM for your trade</h3>
+          <p>Trade-specific AI roofing tools to help you quote faster and win more jobs.</p>
+          <a href="#" class="industries-view-all">
+            View all industries
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="industries-mega-list">
+          <button type="button" class="industry-list-item" data-industry="sales">
+            <span class="industry-icon industry-icon--sales">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3 14V8M7 14V5M11 14V9M15 14V3" stroke="#2563EB" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="industry-list-label">Sales CRM</span>
+            <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="industry-list-item active" data-industry="roofing">
+            <span class="industry-icon industry-icon--roofing">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M2 8L9 2L16 8V15H2V8Z" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M7 15V10H11V15" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="industry-list-label">Roofing CRM</span>
+            <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="industry-list-item" data-industry="realestate">
+            <span class="industry-icon industry-icon--realestate">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="12" height="11" rx="1" stroke="#16A34A" stroke-width="1.5" />
+              </svg>
+            </span>
+            <span class="industry-list-label">Real Estate CRM</span>
+            <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="industries-mega-preview">
+          <!-- Sales CRM Preview -->
+          <div class="industry-preview-panel" data-panel="sales">
+            <h4 class="preview-title">Sales CRM Overview</h4>
+            <p class="preview-desc">Supercharge your pipeline with automated tracking, lead scores, and calendar scheduling tools.</p>
+          </div>
+          <!-- Roofing CRM Preview -->
+          <div class="industry-preview-panel active" data-panel="roofing">
+            <h4 class="preview-title">Roofing CRM Overview</h4>
+            <p class="preview-desc">Scale your contracting business with smart aerial measurements, custom proposal estimators, and dispatch boards.</p>
+          </div>
+          <!-- Real Estate CRM Preview -->
+          <div class="industry-preview-panel" data-panel="realestate">
+            <h4 class="preview-title">Real Estate CRM Overview</h4>
+            <p class="preview-desc">Convert property inquiries, run email updates, and coordinate listings with client portals.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="blog-page">
+    
+    <!-- Hero Section -->
+    <section class="blog-hero">
+      <div class="blog-hero-inner">
+        <span class="blog-hero-label">Resources & Insights</span>
+        <h1 class="blog-hero-title">ZODO Blog</h1>
+        <p class="blog-hero-desc">Expert advice, industry trends, and business growth strategies for roofing contractors and tradespeople.</p>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="blog-categories-section">
+      <div class="blog-categories-inner">
+        <button class="blog-cat-pill active">All</button>
+        <button class="blog-cat-pill">Roofing CRM</button>
+        <button class="blog-cat-pill">Estimates</button>
+        <button class="blog-cat-pill">Team Management</button>
+        <button class="blog-cat-pill">Sales & Marketing</button>
+      </div>
+    </section>
+
+    <!-- Blog Grid Section -->
+    <section class="blog-grid-section">
+      <div class="blog-grid-inner">
+        <div class="blog-grid">
+          
+          <!-- Post 1 (Roofing CRM) -->
+          <a href="roofing-blog-details.html" class="blog-card">
+            <div class="blog-card-img-wrap">
+              <img src="roofinghousemeasurement.png" alt="Roofing House Measurements" class="blog-card-img">
+            </div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Roofing CRM</span>
+              <h3 class="blog-card-title">How Roofing Companies Close More Jobs with a Smart CRM</h3>
+              <p class="blog-card-desc">Discover the key features roofing businesses use to manage leads, estimate, follow-ups, and projects — all in one place.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer">
+                <div class="blog-card-author">
+                  <img src="zodofavicon512by512gg.svg" alt="ZODO" class="blog-card-author-img">
+                  <span>ZODO Team</span>
+                </div>
+                <span>6 min read</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Post 2 (Estimates) -->
+          <a href="#" class="blog-card">
+            <div class="blog-card-img-wrap">
+              <!-- Using zododashboard.png as background illustration or mock -->
+              <img src="zododashboard.png" alt="Estimating Dashboard" class="blog-card-img">
+            </div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Estimates</span>
+              <h3 class="blog-card-title">Roofing Estimates: Best Practices That Win More Jobs</h3>
+              <p class="blog-card-desc">Speed and accuracy are critical. Learn how to quote faster, present professional proposals, and win more contracts.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer">
+                <div class="blog-card-author">
+                  <img src="zodofavicon512by512gg.svg" alt="ZODO" class="blog-card-author-img">
+                  <span>ZODO Team</span>
+                </div>
+                <span>6 min read</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Post 3 (Sales & Marketing) -->
+          <a href="#" class="blog-card">
+            <div class="blog-card-img-wrap">
+              <img src="office_journey.jpg" alt="Lead Follow Up" class="blog-card-img">
+            </div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Sales & Marketing</span>
+              <h3 class="blog-card-title">7 Ways to Improve Lead Response Time in Roofing</h3>
+              <p class="blog-card-desc">In roofing sales, speed to lead is everything. Learn simple strategies to respond to new requests in under 5 minutes.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer">
+                <div class="blog-card-author">
+                  <img src="zodofavicon512by512gg.svg" alt="ZODO" class="blog-card-author-img">
+                  <span>ZODO Team</span>
+                </div>
+                <span>5 min read</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Post 4 (Team Management) -->
+          <a href="#" class="blog-card">
+            <div class="blog-card-img-wrap">
+              <img src="roofing_house.jpg" alt="Roofing Team" class="blog-card-img">
+            </div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Team Management</span>
+              <h3 class="blog-card-title">How to Build a High-Performing Roofing Team</h3>
+              <p class="blog-card-desc">Recruiting, training, and retaining top roofing talent. Set your field crew and sales representatives up for success.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer">
+                <div class="blog-card-author">
+                  <img src="zodofavicon512by512gg.svg" alt="ZODO" class="blog-card-author-img">
+                  <span>ZODO Team</span>
+                </div>
+                <span>7 min read</span>
+              </div>
+            </div>
+          </a>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="blog-pagination">
+          <a href="#" class="blog-page-btn"><i data-lucide="chevron-left"></i></a>
+          <a href="#" class="blog-page-btn active">1</a>
+          <a href="#" class="blog-page-btn">2</a>
+          <a href="#" class="blog-page-btn blog-page-dots">...</a>
+          <a href="#" class="blog-page-btn">8</a>
+          <a href="#" class="blog-page-btn"><i data-lucide="chevron-right"></i></a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <section class="section-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="zodofavicon512by512gg.svg" alt="Zodo Icon" class="zodo-nav-icon">
+          <span class="logo-text">Zodo</span>
+        </div>
+        <h3 class="footer-heading">Win more jobs and run smarter roofing ops</h3>
+      </div>
+      <div class="footer-nav">
+        <div class="footer-col">
+          <a href="about-us.html">→ About Us</a>
+          <a href="contact-us.html">→ Contact</a>
+          <a href="whats-new.html">→ What's New</a>
+          <a href="blog.html">→ Blog</a>
+        </div>
+        <div class="footer-col">
+          <a href="product.html">→ Product</a>
+          <a href="#solutions">→ Solutions</a>
+          <a href="#automation">→ Automation</a>
+          <a href="#pricing">→ Price</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Icons -->
+    <div class="footer-icons-section">
+      <img src="footer/message.svg" alt="Chat" class="message-icon">
+      <img src="footer/20.svg" alt="schedule" class="schedule-icon">
+      <img src="footer/flag.svg" alt="flagblue" class="flag-icon">
+      <img src="footer/calender.svg" alt="calender" class="calender-icon">
+      <img src="footer/bulb.svg" alt="idea" class="bulb-icon">
+      <img src="footer/bluetick.svg" alt="tick" class="bluetick-icon">
+      <img src="footer/blackclock.svg" alt="clock" class="blackclock-icon">
+      <img src="footer/glasshour.svg" alt="timer" class="glasshour-icon">
+      <img src="footer/realclock.svg" alt="whiteclock" class="realclock-icon">
+      <img src="footer/doublearrowblue.svg" alt="bluearrow" class="doublearrowblue-icon">
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026. All rights reserved.</span>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lucide Script -->
+  <script>
+    lucide.createIcons();
+  </script>
+
+  <!-- Main Navbar JS script -->
+  <script>
+    (function () {
+      const navbarContainer = document.querySelector('.navbar-container');
+      const navItem = document.querySelector('.nav-item--industries');
+      const industryItems = document.querySelectorAll('.industry-list-item');
+      const previewPanels = document.querySelectorAll('.industry-preview-panel');
+      const industriesLink = document.querySelector('.nav-link--dropdown');
+      const megaMenu = document.getElementById('industriesMegaMenu');
+      const isDesktop = () => window.matchMedia('(min-width: 769px)').matches;
+
+      let overTrigger = false;
+      let overMenu = false;
+      let closeTimer;
+
+      function setActiveIndustry(industryId) {
+        industryItems.forEach((item) => {
+          item.classList.toggle('active', item.dataset.industry === industryId);
+        });
+        previewPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.dataset.panel === industryId);
+        });
+      }
+
+      function setMenuOpen(isOpen) {
+        if (!navbarContainer || !megaMenu || !industriesLink) return;
+        navbarContainer.classList.toggle('industries-open', isOpen);
+        megaMenu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        industriesLink.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+
+      function syncMenuState() {
+        if (!isDesktop()) {
+          setMenuOpen(false);
+          return;
+        }
+        setMenuOpen(overTrigger || overMenu);
+      }
+
+      function openMenu() {
+        if (!isDesktop()) return;
+        clearTimeout(closeTimer);
+        syncMenuState();
+      }
+
+      function scheduleClose() {
+        if (!isDesktop()) return;
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(syncMenuState, 220);
+      }
+
+      industryItems.forEach((item) => {
+        item.addEventListener('mouseenter', () => {
+          if (isDesktop()) {
+            overMenu = true;
+            clearTimeout(closeTimer);
+            setActiveIndustry(item.dataset.industry);
+            syncMenuState();
+          }
+        });
+      });
+
+      if (industriesLink) {
+        industriesLink.addEventListener('click', (e) => e.preventDefault());
+      }
+
+      if (navItem && megaMenu && navbarContainer) {
+        navItem.addEventListener('mouseenter', () => {
+          overTrigger = true;
+          openMenu();
+        });
+
+        megaMenu.addEventListener('mouseenter', () => {
+          overMenu = true;
+          openMenu();
+        });
+
+        navItem.addEventListener('mouseleave', () => {
+          overTrigger = false;
+          scheduleClose();
+        });
+
+        megaMenu.addEventListener('mouseleave', () => {
+          overMenu = false;
+          scheduleClose();
+        });
+
+        navbarContainer.addEventListener('mouseleave', () => {
+          overTrigger = false;
+          overMenu = false;
+          clearTimeout(closeTimer);
+          setMenuOpen(false);
+        });
+      }
+    })();
+  </script>
+
+  <!-- Blog script -->
+  <script src="blog.js"></script>
+
+</body>
+</html>

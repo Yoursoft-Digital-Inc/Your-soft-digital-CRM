@@ -261,6 +261,7 @@ const PUBLIC_SITE_PATHS = new Set([
   "/about",
   "/about-us",
   "/whats-new",
+  "/blog",
   "/privacy-policy",
   "/terms-of-service",
   "/security",
@@ -278,6 +279,9 @@ const isPublicPath = (pathname: string): boolean => {
     return true;
   }
   if (pathname.startsWith("/compare/")) {
+    return true;
+  }
+  if (pathname.startsWith("/blog/")) {
     return true;
   }
   if (pathname.startsWith("/quote/")) {
@@ -615,6 +619,8 @@ const AppRoutes = () => {
         <Route path="/about" element={<StaticLandingPage fileName="about-us.html" />} />
         <Route path="/about-us" element={<Navigate to="/about" replace />} />
         <Route path="/whats-new" element={<StaticLandingPage fileName="whats-new.html" />} />
+        <Route path="/blog" element={<StaticLandingPage fileName="blog.html" />} />
+        <Route path="/blog/roofing-crm" element={<StaticLandingPage fileName="roofing-blog-details.html" />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-of-service" element={<TermsOfServicePage />} />
         <Route path="/security" element={<SecurityInfoPage />} />

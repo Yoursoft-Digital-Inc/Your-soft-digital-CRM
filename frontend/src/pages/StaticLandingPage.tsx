@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 type StaticLandingPageProps = {
-  fileName: "index.html" | "product.html" | "about-us.html" | "contact-us.html" | "whats-new.html";
+  fileName:
+    | "index.html"
+    | "product.html"
+    | "about-us.html"
+    | "contact-us.html"
+    | "whats-new.html"
+    | "blog.html"
+    | "roofing-blog-details.html";
 };
 
 type StaticScript = {
@@ -23,6 +30,10 @@ const routeByStaticHref: Record<string, string> = {
   "./contact-us.html": "/contact",
   "whats-new.html": "/whats-new",
   "./whats-new.html": "/whats-new",
+  "blog.html": "/blog",
+  "./blog.html": "/blog",
+  "roofing-blog-details.html": "/blog/roofing-crm",
+  "./roofing-blog-details.html": "/blog/roofing-crm",
   "sign-in.html": "/login",
   "./sign-in.html": "/login",
 };
@@ -72,6 +83,12 @@ const rewriteStaticDocument = (document: Document) => {
     const src = element.getAttribute("src");
     if (!src) return;
     element.setAttribute("src", toLandingAssetUrl(src));
+  });
+
+  document.querySelectorAll<HTMLScriptElement>("script[src]").forEach((script) => {
+    const src = script.getAttribute("src");
+    if (!src) return;
+    script.setAttribute("src", toLandingAssetUrl(src));
   });
 
   document.querySelectorAll<HTMLElement>("[srcset]").forEach((element) => {

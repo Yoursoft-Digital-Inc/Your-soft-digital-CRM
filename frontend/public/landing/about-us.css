@@ -20,15 +20,12 @@
 
 .about-badge {
   display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 800;
   color: #2563EB;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   margin-bottom: 16px;
-  background: rgba(37, 99, 235, 0.08);
-  padding: 6px 12px;
-  border-radius: 99px;
 }
 
 .about-title {
@@ -49,7 +46,7 @@
 
 /* 1. Hero Section */
 .about-hero {
-  background: linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 100%);
+  background: #ffffff;
   padding: 120px 0 80px;
 }
 
@@ -92,20 +89,21 @@
 .hero-buttons .btn-secondary {
   display: inline-flex;
   align-items: center;
-  background: #fff;
-  color: #374151;
-  border: 1px solid #E5E7EB;
-  font-weight: 600;
+  background: transparent;
+  color: #2563EB;
+  border: 1.5px solid #2563EB;
+  font-weight: 700;
   font-size: 15px;
   padding: 12px 28px;
   border-radius: 99px;
   text-decoration: none;
-  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  transition: all 0.2s ease;
 }
 
 .hero-buttons .btn-secondary:hover {
-  border-color: #D1D5DB;
-  background: #F9FAFB;
+  background: rgba(37, 99, 235, 0.04);
+  border-color: #1D4ED8;
+  color: #1D4ED8;
   transform: translateY(-1px);
 }
 
@@ -205,65 +203,92 @@
 .journey-content .btn-secondary {
   display: inline-flex;
   align-items: center;
-  background: #F3F4F6;
-  color: #374151;
-  font-weight: 600;
-  font-size: 14.5px;
-  padding: 12px 24px;
+  background: transparent;
+  color: #2563EB;
+  border: 1.5px solid #2563EB;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 12px 28px;
   border-radius: 99px;
   text-decoration: none;
   margin-top: 16px;
-  transition: background 0.2s;
+  transition: all 0.2s ease;
 }
 
 .journey-content .btn-secondary:hover {
-  background: #E5E7EB;
+  background: rgba(37, 99, 235, 0.04);
+  border-color: #1D4ED8;
+  color: #1D4ED8;
 }
 
 /* Statistics Banner */
 .stats-banner {
-  background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
-  border-radius: 24px;
-  padding: 40px 20px;
+  background: #ffffff;
+  border: 1px solid #E5E7EB;
+  border-radius: 20px;
+  padding: 30px 20px;
   display: flex;
   justify-content: space-around;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 30px;
-  box-shadow: 0 20px 40px rgba(29, 78, 216, 0.12);
-  color: #fff;
+  gap: 20px;
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.04);
+  margin-top: 60px;
 }
 
 .stat-item {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  min-width: 150px;
+  gap: 16px;
+  flex: 1;
+  min-width: 185px;
+  justify-content: center;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.stat-item:not(:last-child) {
+  border-right: 1px solid #E5E7EB;
 }
 
 .stat-icon {
-  margin-bottom: 12px;
-  opacity: 0.9;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #EFF6FF;
+  color: #2563EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .stat-icon svg {
-  width: 24px;
-  height: 24px;
-  stroke: #93C5FD;
+  width: 20px;
+  height: 20px;
+  stroke: #2563EB;
+  stroke-width: 2.2px;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .stat-number {
-  font-size: 40px;
+  font-size: 28px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  color: #111827;
   line-height: 1.1;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 
 .stat-label {
   font-size: 13px;
   font-weight: 500;
-  color: #BFDBFE;
+  color: #6B7280;
 }
 
 /* 4. Values */
@@ -294,38 +319,57 @@
   border: 1px solid #E5E7EB;
   border-radius: 20px;
   padding: 30px 20px;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  transition: all 0.3s ease;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
 }
 
 .value-card:hover {
-  border-color: #BFDBFE;
-  box-shadow: 0 15px 30px rgba(37, 99, 235, 0.03);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.04);
 }
+
+.value-card--customer:hover { border-color: #10B981; }
+.value-card--innovation:hover { border-color: #2563EB; }
+.value-card--integrity:hover { border-color: #7C3AED; }
+.value-card--excellence:hover { border-color: #D97706; }
+.value-card--together:hover { border-color: #E11D48; }
 
 .value-icon-box {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #EFF6FF;
-  color: #2563EB;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 20px;
+  margin-bottom: 20px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
 
-.value-card--innovation .value-icon-box { background: #EEF2F6; color: #4F46E5; }
-.value-card--integrity .value-icon-box { background: #ECFDF5; color: #059669; }
+.value-card:hover .value-icon-box {
+  transform: scale(1.05);
+}
+
+.value-card--customer .value-icon-box { background: #ECFDF5; color: #10B981; }
+.value-card--innovation .value-icon-box { background: #EFF6FF; color: #2563EB; }
+.value-card--integrity .value-icon-box { background: #F5F3FF; color: #7C3AED; }
 .value-card--excellence .value-icon-box { background: #FFFBEB; color: #D97706; }
 .value-card--together .value-icon-box { background: #FFF1F2; color: #E11D48; }
+
+.value-text-content {
+  text-align: center;
+}
 
 .value-title {
   font-size: 16px;
   font-weight: 700;
   color: #111827;
   margin-bottom: 12px;
+  margin-top: 0;
 }
 
 .value-desc {
@@ -333,6 +377,10 @@
   line-height: 1.5;
   color: #6B7280;
   margin: 0;
+}
+
+.value-chevron {
+  display: none;
 }
 
 /* 5. Product Showcase */
@@ -502,30 +550,30 @@
 
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20px;
 }
 
 .team-card {
-  background: #fff;
-  border: 1px solid #E5E7EB;
-  border-radius: 16px;
-  overflow: hidden;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-align: left;
+  transition: transform 0.2s ease;
 }
 
 .team-card:hover {
-  border-color: #BFDBFE;
-  box-shadow: 0 15px 30px rgba(37, 99, 235, 0.04);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
 }
 
 .team-image-box {
-  height: 260px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 12px;
   overflow: hidden;
   position: relative;
   background: #F3F4F6;
+  margin-bottom: 12px;
 }
 
 .team-img {
@@ -536,10 +584,10 @@
 }
 
 .team-info {
-  padding: 16px 20px;
+  padding: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   text-align: left;
 }
 
@@ -547,23 +595,24 @@
   font-size: 15px;
   font-weight: 700;
   color: #111827;
-  margin: 0 0 2px;
+  margin: 0 0 4px 0;
 }
 
 .team-role {
   font-size: 12px;
   color: #6B7280;
   font-weight: 500;
+  margin-bottom: 8px;
 }
 
 .team-social {
-  color: #9CA3AF;
-  font-size: 18px;
+  color: #2563EB;
+  font-size: 16px;
   transition: color 0.15s;
 }
 
 .team-social:hover {
-  color: #0077B5;
+  color: #1D4ED8;
 }
 
 .team-cta-wrapper {
@@ -707,11 +756,18 @@
   }
 
   .stats-banner {
+    display: grid;
     grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .stat-item {
+    border-right: none !important;
+    justify-content: flex-start;
   }
 
   .team-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 24px;
   }
 
@@ -733,6 +789,56 @@
   .cta-right .btn-primary {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .values-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .value-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 20px;
+    text-align: left;
+  }
+
+  .value-icon-box {
+    margin-bottom: 0;
+    margin-right: 16px;
+  }
+
+  .value-text-content {
+    text-align: left;
+  }
+
+  .value-title {
+    margin-bottom: 4px;
+    font-size: 15px;
+  }
+
+  .value-desc {
+    font-size: 12.5px;
+  }
+
+  .value-chevron {
+    display: flex;
+    margin-left: auto;
+    color: #9CA3AF;
+    font-size: 18px;
+  }
+
+  .value-card--customer .value-chevron { color: #10B981; }
+  .value-card--innovation .value-chevron { color: #2563EB; }
+  .value-card--integrity .value-chevron { color: #7C3AED; }
+  .value-card--excellence .value-chevron { color: #D97706; }
+  .value-card--together .value-chevron { color: #E11D48; }
+
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
   }
 }
 
@@ -759,19 +865,18 @@
 
   .stats-banner {
     grid-template-columns: repeat(2, 1fr);
-    padding: 30px 10px;
+    padding: 24px 16px;
+    gap: 16px;
   }
 
   .stat-item {
-    min-width: 120px;
+    min-width: unset;
+    justify-content: flex-start;
   }
 
-  .stat-number {
-    font-size: 32px;
-  }
-
-  .values-grid {
-    grid-template-columns: 1fr;
+  .stat-item:last-child {
+    grid-column: span 2;
+    justify-content: center;
   }
 
   .product-showcase-card {
@@ -788,7 +893,8 @@
   }
 
   .team-image-box {
-    height: 280px;
+    height: auto;
+    aspect-ratio: 1 / 1;
   }
 
   .about-cta {

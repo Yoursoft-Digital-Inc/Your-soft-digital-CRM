@@ -1159,28 +1159,27 @@
 }
 
 /* ============================================================
-   LARGE DESKTOP FIX
-   Keep desktop/ultra-wide screens aligned by capping global
-   scale variables and sizing hero widgets from their container.
+   COMPACT DESKTOP OVERRIDE
+   Keep the zip design but prevent desktop/MacBook/24"+ screens
+   from looking zoomed in or misaligned.
    ============================================================ */
-@media (min-width: 1600px) {
+@media (min-width: 1025px) {
   :root {
-    --zodo-scale: 1.0;
-    --zodo-content: 1200px;
-    --zodo-hero-min-h: 700px;
-    --zodo-section-max: 1920px;
-    --zodo-section-gap: 80px;
+    --zodo-scale: 1;
+    --zodo-content: 1120px;
+    --zodo-hero-min-h: 620px;
+    --zodo-section-max: 1500px;
+    --zodo-section-gap: 64px;
   }
 
-  .section-hero {
+  .section-hero,
+  .section-solutions,
+  .section-features,
+  .section-integrations,
+  .section-testimonials,
+  .section-pricing,
+  .section-footer {
     container-type: inline-size;
-    width: min(calc(100% - 30px), 1920px);
-    max-width: 1920px;
-    min-height: 0;
-    aspect-ratio: 2.15 / 1;
-    margin-inline: auto;
-    padding: 0;
-    overflow: hidden;
   }
 
   .navbar {
@@ -1197,20 +1196,31 @@
   }
 
   .nav-links {
-    gap: 36px;
+    gap: 32px;
   }
 
   .nav-links a,
   .nav-signin {
     font-size: 14px;
     line-height: 30px;
+    text-decoration: none;
   }
 
   .btn-getdemo {
     height: 30px;
-    padding: 0 20px;
+    padding: 0 18px;
     font-size: 14px;
     line-height: 28px;
+  }
+
+  .section-hero {
+    width: min(calc(100% - 30px), 1600px);
+    max-width: 1600px;
+    min-height: 0;
+    aspect-ratio: 2.15 / 1;
+    margin-inline: auto;
+    padding: 0;
+    overflow: hidden;
   }
 
   .hero-wrapper {
@@ -1225,35 +1235,247 @@
 
   .hero-center {
     position: absolute;
-    top: 8.5cqw;
+    top: 7.9cqw;
     left: 50%;
-    width: 76cqw;
+    width: 74cqw;
     margin: 0;
     padding: 0;
     transform: translateX(-50%);
   }
 
+  .hero-center-logo-card {
+    width: clamp(54px, 5.9cqw, 94px);
+    height: clamp(54px, 5.9cqw, 94px);
+    margin-bottom: 1.7cqw;
+    border-radius: clamp(12px, .9cqw, 16px);
+  }
+
+  .zodo-center-icon {
+    width: 95%;
+    height: 95%;
+  }
+
   .hero-title-dark,
   .hero-title-light {
-    font-size: clamp(34px, 5.75cqw, 110px);
+    font-size: clamp(38px, 5.15cqw, 82px);
     line-height: .98;
     letter-spacing: -.045em;
     white-space: nowrap;
   }
 
   .hero-sub {
-    margin-bottom: 2.35cqw;
-    font-size: clamp(12px, 1.18cqw, 23px);
-    line-height: 1.3;
+    margin-bottom: 1.9cqw;
+    font-size: clamp(13px, 1.03cqw, 17px);
+    line-height: 1.35;
   }
 
   .btn-cta {
-    padding: clamp(10px, .9cqw, 18px) clamp(17px, 1.45cqw, 28px);
-    border-radius: clamp(7px, .55cqw, 11px);
-    font-size: clamp(12px, 1.05cqw, 20px);
+    padding: clamp(10px, .78cqw, 13px) clamp(17px, 1.18cqw, 19px);
+    border-radius: clamp(7px, .55cqw, 9px);
+    font-size: clamp(13px, .95cqw, 15px);
+  }
+
+  .hero-center-textai5 {
+    left: 50%;
+    width: min(48cqw, 760px);
+    bottom: -7.4cqw;
+    transform: translateX(-50%);
+  }
+
+  .centertext4 {
+    width: min(27cqw, 430px);
+    padding: clamp(6px, .48cqw, 8px) clamp(8px, .65cqw, 11px);
+    gap: clamp(6px, .52cqw, 8px);
+    border-radius: clamp(8px, .7cqw, 12px);
+  }
+
+  .hero-center-textai,
+  .hero-center-textai2 {
+    font-size: clamp(12px, .9cqw, 15px);
+    line-height: 1.35;
+  }
+
+  img.ai-icon {
+    width: clamp(64px, 6cqw, 96px);
+  }
+
+  .sticky-group {
+    top: 1.4cqw;
+    left: -6.7cqw;
+    width: clamp(220px, 20.7cqw, 330px);
+    height: clamp(144px, 13.6cqw, 216px);
+  }
+
+  .hero-notes-svg {
+    width: clamp(150px, 14cqw, 224px);
+  }
+
+  img.leftoverlaycard-svg {
+    left: -8.4cqw;
+    top: 3.8cqw;
+    width: clamp(136px, 12.9cqw, 206px);
+  }
+
+  .bluetick {
+    top: 3.95cqw;
+    left: 3.5cqw;
+    width: clamp(66px, 6.3cqw, 100px);
+  }
+
+  .reminders-group {
+    top: 1.7cqw;
+    right: -7.2cqw;
+    width: clamp(150px, 13.9cqw, 222px);
+    height: clamp(100px, 9.4cqw, 150px);
+  }
+
+  .hero-reminder-svg {
+    width: clamp(136px, 12.5cqw, 200px);
+  }
+
+  img.clock {
+    top: 3.4cqw;
+  }
+
+  .rightoverlaycard {
+    top: 6.4cqw;
+    left: auto;
+    right: 1.5cqw;
   }
 
   .tasks-group-svg {
-    width: calc(330px * var(--zodo-scale)) !important;
+    left: -6.4cqw;
+    top: 25.3cqw;
+    width: clamp(210px, 17.2cqw, 275px) !important;
+  }
+
+  img.rightoverlaycard-svg.blankcutbox {
+    min-width: 178px;
+  }
+
+  .integrations-svg-group {
+    right: -7.3cqw;
+    bottom: -5.7cqw;
+    width: clamp(160px, 14.6cqw, 234px);
+  }
+
+  .hero-integrations-svg {
+    width: clamp(154px, 14.1cqw, 224px);
+  }
+
+  .section-heading {
+    font-size: clamp(34px, 3cqw, 48px);
+    padding-bottom: clamp(18px, 1.5cqw, 24px);
+  }
+
+  .section-heading-people {
+    font-size: clamp(34px, 3.2cqw, 52px);
+  }
+
+  .section-sub,
+  .section-how-it-works .section-sub {
+    max-width: min(58cqw, 700px);
+    margin-bottom: clamp(28px, 2.6cqw, 40px);
+    font-size: clamp(15px, 1.05cqw, 18px) !important;
+    line-height: 1.55;
+  }
+
+  .pill-btn {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  .section-solutions,
+  .section-features,
+  .section-integrations,
+  .section-testimonials,
+  .section-pricing,
+  .section-footer {
+    max-width: var(--zodo-section-max);
+    margin-inline: auto;
+    padding-left: clamp(24px, 2.8cqw, 42px);
+    padding-right: clamp(24px, 2.8cqw, 42px);
+  }
+
+  .solutions-features,
+  .features-row-1,
+  .features-row-2,
+  .integrations-display,
+  .hiw-main-grid,
+  .hiw-bottom-bar,
+  .pricing-grid {
+    max-width: min(78cqw, 1180px);
+  }
+
+  .sol-feature p,
+  .feat-card-desc,
+  .features-more-text,
+  .footer-col a,
+  .footer-bottom span,
+  .footer-legal a {
+    font-size: clamp(14px, .95cqw, 16px);
+    line-height: 1.5;
+  }
+
+  .feat-card-title {
+    font-size: clamp(24px, 2.15cqw, 32px);
+  }
+
+  .feat-img-customize {
+    width: clamp(260px, 23cqw, 360px) !important;
+    max-width: clamp(260px, 23cqw, 360px);
+    min-width: 0 !important;
+  }
+
+  .pricing-card {
+    min-height: auto;
+    padding: 30px 26px;
+  }
+
+  .price-amount,
+  .price-current,
+  .price-original {
+    font-size: clamp(32px, 2.7cqw, 42px);
+  }
+
+  .footer-heading {
+    width: min(48cqw, 720px);
+    font-size: clamp(36px, 3.2cqw, 52px);
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1599px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .sticky-group {
+    left: 1cqw;
+  }
+
+  img.leftoverlaycard-svg {
+    left: 3cqw;
+  }
+
+  .reminders-group,
+  .integrations-svg-group {
+    right: 1cqw;
+  }
+
+  .rightoverlaycard {
+    left: auto;
+    right: 3cqw;
+  }
+
+  .tasks-group-svg {
+    left: 1cqw;
+  }
+
+  .section-features,
+  .feat-card,
+  .feat-card2,
+  .feat-row2-left {
+    overflow: hidden;
   }
 }

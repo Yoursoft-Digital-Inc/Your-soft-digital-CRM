@@ -1166,10 +1166,10 @@
 @media (min-width: 1025px) {
   :root {
     --zodo-scale: 1;
-    --zodo-content: 1120px;
-    --zodo-hero-min-h: 620px;
-    --zodo-section-max: 1500px;
-    --zodo-section-gap: 64px;
+    --zodo-content: 1040px;
+    --zodo-hero-min-h: 560px;
+    --zodo-section-max: 1360px;
+    --zodo-section-gap: 56px;
   }
 
   .section-hero,
@@ -1214,8 +1214,8 @@
   }
 
   .section-hero {
-    width: min(calc(100% - 30px), 1600px);
-    max-width: 1600px;
+    width: min(calc(100% - 30px), 1440px);
+    max-width: 1440px;
     min-height: 0;
     aspect-ratio: 2.15 / 1;
     margin-inline: auto;
@@ -1235,18 +1235,18 @@
 
   .hero-center {
     position: absolute;
-    top: 7.9cqw;
+    top: 7.6cqw;
     left: 50%;
-    width: 74cqw;
+    width: 70cqw;
     margin: 0;
     padding: 0;
     transform: translateX(-50%);
   }
 
   .hero-center-logo-card {
-    width: clamp(54px, 5.9cqw, 94px);
-    height: clamp(54px, 5.9cqw, 94px);
-    margin-bottom: 1.7cqw;
+    width: clamp(48px, 5.2cqw, 76px);
+    height: clamp(48px, 5.2cqw, 76px);
+    margin-bottom: 1.45cqw;
     border-radius: clamp(12px, .9cqw, 16px);
   }
 
@@ -1257,33 +1257,33 @@
 
   .hero-title-dark,
   .hero-title-light {
-    font-size: clamp(38px, 5.15cqw, 82px);
+    font-size: clamp(32px, 4.05cqw, 58px);
     line-height: .98;
     letter-spacing: -.045em;
     white-space: nowrap;
   }
 
   .hero-sub {
-    margin-bottom: 1.9cqw;
-    font-size: clamp(13px, 1.03cqw, 17px);
+    margin-bottom: 1.65cqw;
+    font-size: clamp(12px, .95cqw, 15px);
     line-height: 1.35;
   }
 
   .btn-cta {
-    padding: clamp(10px, .78cqw, 13px) clamp(17px, 1.18cqw, 19px);
+    padding: clamp(9px, .7cqw, 11px) clamp(15px, 1.05cqw, 17px);
     border-radius: clamp(7px, .55cqw, 9px);
-    font-size: clamp(13px, .95cqw, 15px);
+    font-size: clamp(12px, .86cqw, 14px);
   }
 
   .hero-center-textai5 {
     left: 50%;
-    width: min(48cqw, 760px);
-    bottom: -7.4cqw;
+    width: min(44cqw, 630px);
+    bottom: -6.8cqw;
     transform: translateX(-50%);
   }
 
   .centertext4 {
-    width: min(27cqw, 430px);
+    width: min(24cqw, 345px);
     padding: clamp(6px, .48cqw, 8px) clamp(8px, .65cqw, 11px);
     gap: clamp(6px, .52cqw, 8px);
     border-radius: clamp(8px, .7cqw, 12px);
@@ -1291,46 +1291,46 @@
 
   .hero-center-textai,
   .hero-center-textai2 {
-    font-size: clamp(12px, .9cqw, 15px);
+    font-size: clamp(11px, .78cqw, 13px);
     line-height: 1.35;
   }
 
   img.ai-icon {
-    width: clamp(64px, 6cqw, 96px);
+    width: clamp(56px, 5.2cqw, 76px);
   }
 
   .sticky-group {
     top: 1.4cqw;
     left: -6.7cqw;
-    width: clamp(220px, 20.7cqw, 330px);
-    height: clamp(144px, 13.6cqw, 216px);
+    width: clamp(190px, 17.8cqw, 256px);
+    height: clamp(124px, 11.7cqw, 168px);
   }
 
   .hero-notes-svg {
-    width: clamp(150px, 14cqw, 224px);
+    width: clamp(130px, 12cqw, 173px);
   }
 
   img.leftoverlaycard-svg {
     left: -8.4cqw;
     top: 3.8cqw;
-    width: clamp(136px, 12.9cqw, 206px);
+    width: clamp(118px, 11cqw, 158px);
   }
 
   .bluetick {
     top: 3.95cqw;
     left: 3.5cqw;
-    width: clamp(66px, 6.3cqw, 100px);
+    width: clamp(56px, 5.4cqw, 78px);
   }
 
   .reminders-group {
     top: 1.7cqw;
     right: -7.2cqw;
-    width: clamp(150px, 13.9cqw, 222px);
-    height: clamp(100px, 9.4cqw, 150px);
+    width: clamp(130px, 12cqw, 173px);
+    height: clamp(88px, 8.1cqw, 117px);
   }
 
   .hero-reminder-svg {
-    width: clamp(136px, 12.5cqw, 200px);
+    width: clamp(118px, 10.8cqw, 156px);
   }
 
   img.clock {
@@ -1346,37 +1346,37 @@
   .tasks-group-svg {
     left: -6.4cqw;
     top: 25.3cqw;
-    width: clamp(210px, 17.2cqw, 275px) !important;
+    width: clamp(184px, 15.3cqw, 220px) !important;
   }
 
   img.rightoverlaycard-svg.blankcutbox {
-    min-width: 178px;
+    min-width: 148px;
   }
 
   .integrations-svg-group {
     right: -7.3cqw;
     bottom: -5.7cqw;
-    width: clamp(160px, 14.6cqw, 234px);
+    width: clamp(136px, 12.3cqw, 177px);
   }
 
   .hero-integrations-svg {
-    width: clamp(154px, 14.1cqw, 224px);
+    width: clamp(130px, 11.8cqw, 170px);
   }
 
   .section-heading {
-    font-size: clamp(34px, 3cqw, 48px);
+    font-size: clamp(28px, 2.55cqw, 38px);
     padding-bottom: clamp(18px, 1.5cqw, 24px);
   }
 
   .section-heading-people {
-    font-size: clamp(34px, 3.2cqw, 52px);
+    font-size: clamp(28px, 2.75cqw, 40px);
   }
 
   .section-sub,
   .section-how-it-works .section-sub {
     max-width: min(58cqw, 700px);
     margin-bottom: clamp(28px, 2.6cqw, 40px);
-    font-size: clamp(15px, 1.05cqw, 18px) !important;
+    font-size: clamp(14px, .95cqw, 16px) !important;
     line-height: 1.55;
   }
 
@@ -1418,12 +1418,12 @@
   }
 
   .feat-card-title {
-    font-size: clamp(24px, 2.15cqw, 32px);
+    font-size: clamp(22px, 1.8cqw, 28px);
   }
 
   .feat-img-customize {
-    width: clamp(260px, 23cqw, 360px) !important;
-    max-width: clamp(260px, 23cqw, 360px);
+    width: clamp(240px, 20cqw, 300px) !important;
+    max-width: clamp(240px, 20cqw, 300px);
     min-width: 0 !important;
   }
 
@@ -1435,12 +1435,12 @@
   .price-amount,
   .price-current,
   .price-original {
-    font-size: clamp(32px, 2.7cqw, 42px);
+    font-size: clamp(28px, 2.35cqw, 36px);
   }
 
   .footer-heading {
-    width: min(48cqw, 720px);
-    font-size: clamp(36px, 3.2cqw, 52px);
+    width: min(44cqw, 620px);
+    font-size: clamp(30px, 2.65cqw, 42px);
   }
 }
 

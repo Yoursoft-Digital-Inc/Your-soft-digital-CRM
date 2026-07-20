@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type DragEvent, type ElementType } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ElementType } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "next-themes";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/dashboard/StatCard";
 import {
@@ -50,6 +50,8 @@ import useIsMobile from "@/hooks/useIsMobile";
 import { canAccessFeature, canAccessModule } from "@/lib/access-control";
 import { useWorkspaceBranding } from "@/features/settings/context/workspace-branding";
 import { syncLegacyThemeStorage } from "@/lib/workspace-theme";
+import { isDemoPath } from "@/features/demo/DemoContext";
+import { DEMO_COMPANY } from "@/features/demo/demo-data";
 
 type ThemeColor = "teal" | "gold" | "navy" | "green" | "blue" | "purple";
 type RevenuePipelineStage = "lead" | "contacted" | "estimate-sent" | "negotiation" | "won" | "lost";
@@ -719,6 +721,63 @@ function mapClient(client: DashboardClient): ClientItem {
   };
 }
 
+function createDemoDashboardState(): {
+  leads: LeadItem[];
+  invoices: InvoiceItem[];
+  jobs: JobItem[];
+  quotes: EstimateItem[];
+  siteVisits: SiteVisitItem[];
+  clients: ClientItem[];
+  notifications: BellNotification[];
+  pendingTasksCount: number;
+} {
+  const now = new Date();
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+  return {
+    leads: [
+      { id: "lead-sarah-johnson", name: "Sarah Johnson", company: "Residential Prospect", value: 18750, temperature: "hot", stage: "lead", daysInStage: 1, source: "Website form", assignee: "Demo Admin", address: "Toronto, ON", jobType: "Storm damage roof inspection", nextAction: "Call homeowner", phone: "416-555-0141", email: "sarah.johnson@example.com", updatedAt: now.toISOString(), isStalled: false },
+      { id: "lead-michael-chen", name: "Michael Chen", company: "Residential Prospect", value: 14200, temperature: "warm", stage: "contacted", daysInStage: 2, source: "Google Ads", assignee: "Ava Thompson", address: "Mississauga, ON", jobType: "Roof replacement quote", nextAction: "Schedule inspection", phone: "905-555-0118", email: "michael.chen@example.com", updatedAt: now.toISOString(), isStalled: false },
+      { id: "lead-priya-patel", name: "Priya Patel", company: "Patel Family Homes", value: 2850, temperature: "hot", stage: "estimate-sent", daysInStage: 1, source: "Emergency call", assignee: "Demo Admin", address: "Brampton, ON", jobType: "Leak repair request", nextAction: "Follow up on estimate", phone: "905-555-0172", email: "priya.patel@example.com", updatedAt: now.toISOString(), isStalled: false },
+      { id: "lead-david-wilson", name: "David Wilson", company: "Wilson Property Group", value: 32400, temperature: "hot", stage: "negotiation", daysInStage: 6, source: "Referral", assignee: "Ava Thompson", address: "Oakville, ON", jobType: "Commercial flat roof estimate", nextAction: "Resolve objections", phone: "289-555-0133", email: "david@wilsonproperty.example", updatedAt: now.toISOString(), isStalled: true },
+      { id: "lead-northview", name: "Northview Plaza", company: "Northview Plaza Management", value: 16300, temperature: "warm", stage: "won", daysInStage: 0, source: "Property manager", assignee: "Demo Admin", address: "Mississauga, ON", jobType: "Flat roof repair", nextAction: "Open job file", phone: "905-555-0190", email: "ops@northview.example", updatedAt: now.toISOString(), isStalled: false },
+    ],
+    invoices: [
+      { id: "invoice-johnson", client: "Sarah Johnson", amount: 5625, outstandingAmount: 5625, dueDate: "Jul 15, 2026", status: "pending", invoiceNo: "INV-2048" },
+      { id: "invoice-patel", client: "Patel Family Homes", amount: 2850, outstandingAmount: 0, dueDate: "Jul 4, 2026", status: "paid", invoiceNo: "INV-2049" },
+      { id: "invoice-northview", client: "Northview Plaza Management", amount: 12960, outstandingAmount: 12960, dueDate: "Jul 2, 2026", status: "overdue", daysOverdue: 4, invoiceNo: "INV-2050" },
+    ],
+    jobs: [
+      { id: "job-johnson", name: "Johnson Residence Roof Replacement", client: "Sarah Johnson", address: "Toronto, ON", value: 18750, crew: "Crew A", deadline: "Jul 9, 2026", status: "at-risk", statusLabel: "At Risk", type: "Residential roofing" },
+      { id: "job-northview", name: "Northview Plaza Flat Roof Repair", client: "Northview Plaza Management", address: "Mississauga, ON", value: 32400, crew: "Commercial Crew", deadline: "Jul 12, 2026", status: "on-track", statusLabel: "On Track", type: "Commercial flat roof" },
+      { id: "job-patel", name: "Patel Home Emergency Leak Repair", client: "Patel Family Homes", address: "Brampton, ON", value: 2850, crew: "Emergency Crew", deadline: "Jul 6, 2026", status: "completed", statusLabel: "Completed", type: "Emergency repair" },
+      { id: "job-wilson", name: "Wilson Commercial Inspection", client: "Wilson Property Group", address: "Oakville, ON", value: 9800, crew: "Assign crew", deadline: "Jul 11, 2026", status: "on-track", statusLabel: "On Track", type: "Inspection" },
+    ],
+    quotes: [
+      { id: "quote-1001", quoteNumber: "EST-1001", status: "sent", total: 18750, recipientName: "Sarah Johnson", createdAt: now.toISOString(), validUntil: nextWeek.toISOString(), sentAt: now.toISOString() },
+      { id: "quote-1002", quoteNumber: "EST-1002", status: "sent", total: 32400, recipientName: "Northview Plaza Management", createdAt: now.toISOString(), validUntil: nextWeek.toISOString(), sentAt: now.toISOString() },
+      { id: "quote-1003", quoteNumber: "EST-1003", status: "approved", total: 2850, recipientName: "Patel Family Homes", createdAt: now.toISOString(), validUntil: nextWeek.toISOString(), sentAt: now.toISOString() },
+    ],
+    siteVisits: [
+      { id: "visit-johnson", leadId: "lead-sarah-johnson", clientName: "Sarah Johnson", address: "Toronto, ON", inspectionType: "Storm damage inspection", scheduledAt: tomorrow, estimateValue: 18750 },
+      { id: "visit-wilson", leadId: "lead-david-wilson", clientName: "Wilson Property Group", address: "Oakville, ON", inspectionType: "Commercial flat roof inspection", scheduledAt: nextWeek, estimateValue: 32400 },
+    ],
+    clients: [
+      { id: "client-sarah", name: "Sarah Johnson", phone: "416-555-0141", email: "sarah.johnson@example.com", lastContacted: now.toISOString() },
+      { id: "client-northview", name: "Northview Plaza Management", phone: "905-555-0190", email: "ops@northview.example", lastContacted: now.toISOString() },
+      { id: "client-patel", name: "Patel Family Homes", phone: "905-555-0172", email: "priya.patel@example.com", lastContacted: now.toISOString() },
+      { id: "client-wilson", name: "Wilson Property Group", phone: "289-555-0133", email: "david@wilsonproperty.example", lastContacted: now.toISOString() },
+    ],
+    notifications: [
+      { id: "notif-1", title: "Johnson inspection due", message: "Storm damage inspection is scheduled today.", time: "Just now", icon: Calendar, color: "teal", read: false },
+      { id: "notif-2", title: "Northview invoice overdue", message: "Progress invoice requires collection follow-up.", time: "18m ago", icon: Receipt, color: "gold", read: false },
+      { id: "notif-3", title: "AI estimate ready", message: "Johnson Residence sample roof estimate is ready.", time: "1h ago", icon: Sparkles, color: "purple", read: true },
+    ],
+    pendingTasksCount: 9,
+  };
+}
+
 function getTemperatureBadgeClasses(temperature: LeadItem["temperature"]): string {
   if (temperature === "hot") return "bg-[#FF2E2D]/10 text-[#FF2E2D]";
   if (temperature === "warm") return "bg-[#D97706]/10 text-[#D97706]";
@@ -734,24 +793,27 @@ function getJobStatusBadgeClasses(status: JobItem["status"]): string {
 
 const Index = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
   const { isMobile } = useIsMobile();
   const { toast } = useToast();
   const { branding } = useWorkspaceBranding();
   const { resolvedTheme, setTheme } = useTheme();
-  const companyName = branding?.companyName?.trim() || "ZODO CRM";
+  const companyName = demoMode ? DEMO_COMPANY : branding?.companyName?.trim() || "ZODO CRM";
   const companyLogoUrl = branding?.logoUrl || null;
   const isDarkMode = resolvedTheme === "dark";
+  const demoRoute = useCallback((path: string) => demoMode ? (path === "/dashboard" ? "/demo" : `/demo${path}`) : path, [demoMode]);
   const dashboardAccess = useMemo(() => ({
-    canViewLeads: canAccessFeature(dashboardWidgetConfig.leads.featureId) && canAccessModule(dashboardWidgetConfig.leads.permissionModule),
-    canViewInvoices: canAccessFeature(dashboardWidgetConfig.invoices.featureId) && canAccessModule(dashboardWidgetConfig.invoices.permissionModule),
-    canViewQuotes: canAccessFeature(dashboardWidgetConfig.quotes.featureId) && canAccessModule(dashboardWidgetConfig.quotes.permissionModule),
-    canViewClients: canAccessFeature(dashboardWidgetConfig.clients.featureId) && canAccessModule(dashboardWidgetConfig.clients.permissionModule),
-    canViewProjects: canAccessFeature(dashboardWidgetConfig.projects.featureId) && canAccessModule(dashboardWidgetConfig.projects.permissionModule),
-    canViewRoofEstimator: canAccessFeature(dashboardWidgetConfig.roofEstimator.featureId) && canAccessModule(dashboardWidgetConfig.roofEstimator.permissionModule),
-    canViewSiteVisits: canAccessFeature(dashboardWidgetConfig.inspections.featureId) && canAccessModule(dashboardWidgetConfig.inspections.permissionModule),
-    canViewTasks: canAccessFeature(dashboardWidgetConfig.tasks.featureId) && canAccessModule(dashboardWidgetConfig.tasks.permissionModule),
-    canViewAiAssistant: canAccessFeature(dashboardWidgetConfig.aiAssistant.featureId),
-  }), []);
+    canViewLeads: demoMode || (canAccessFeature(dashboardWidgetConfig.leads.featureId) && canAccessModule(dashboardWidgetConfig.leads.permissionModule)),
+    canViewInvoices: demoMode || (canAccessFeature(dashboardWidgetConfig.invoices.featureId) && canAccessModule(dashboardWidgetConfig.invoices.permissionModule)),
+    canViewQuotes: demoMode || (canAccessFeature(dashboardWidgetConfig.quotes.featureId) && canAccessModule(dashboardWidgetConfig.quotes.permissionModule)),
+    canViewClients: demoMode || (canAccessFeature(dashboardWidgetConfig.clients.featureId) && canAccessModule(dashboardWidgetConfig.clients.permissionModule)),
+    canViewProjects: demoMode || (canAccessFeature(dashboardWidgetConfig.projects.featureId) && canAccessModule(dashboardWidgetConfig.projects.permissionModule)),
+    canViewRoofEstimator: demoMode || (canAccessFeature(dashboardWidgetConfig.roofEstimator.featureId) && canAccessModule(dashboardWidgetConfig.roofEstimator.permissionModule)),
+    canViewSiteVisits: demoMode || (canAccessFeature(dashboardWidgetConfig.inspections.featureId) && canAccessModule(dashboardWidgetConfig.inspections.permissionModule)),
+    canViewTasks: demoMode || (canAccessFeature(dashboardWidgetConfig.tasks.featureId) && canAccessModule(dashboardWidgetConfig.tasks.permissionModule)),
+    canViewAiAssistant: demoMode || canAccessFeature(dashboardWidgetConfig.aiAssistant.featureId),
+  }), [demoMode]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
@@ -781,6 +843,11 @@ const Index = () => {
   }, []);
 
   useEffect(() => {
+    if (demoMode) {
+      setUser({ firstName: "Demo", lastName: "Admin", email: "demo@yoursoftdigital.ca", role: "Demo Admin" });
+      return;
+    }
+
     const storedUser = localStorage.getItem("user");
     if (!storedUser) return;
 
@@ -789,12 +856,24 @@ const Index = () => {
     } catch {
       console.error("Failed to parse user data");
     }
-  }, []);
+  }, [demoMode]);
 
   useEffect(() => {
     const loadDashboard = async () => {
       setIsLoading(true);
       try {
+        if (demoMode) {
+          const demo = createDemoDashboardState();
+          setLeads(demo.leads);
+          setInvoices(demo.invoices);
+          setJobs(demo.jobs);
+          setQuotes(demo.quotes);
+          setSiteVisits(demo.siteVisits);
+          setClients(demo.clients);
+          setPendingTasksCount(demo.pendingTasksCount);
+          return;
+        }
+
         const data = await fetchDashboardData({
           canViewLeads: dashboardAccess.canViewLeads,
           canViewInvoices: dashboardAccess.canViewInvoices,
@@ -829,6 +908,12 @@ const Index = () => {
     const loadNotifications = async () => {
       setIsNotificationsLoading(true);
       try {
+        if (demoMode) {
+          const demo = createDemoDashboardState();
+          setNotifications(demo.notifications);
+          return;
+        }
+
         const data = await getNotifications({ limit: 10 });
         setNotifications(data.map(mapApiNotification));
       } catch (error) {
@@ -841,6 +926,7 @@ const Index = () => {
     loadDashboard();
     loadNotifications();
   }, [
+    demoMode,
     dashboardAccess.canViewClients,
     dashboardAccess.canViewInvoices,
     dashboardAccess.canViewLeads,
@@ -898,6 +984,10 @@ const Index = () => {
 
   const handleMarkAllAsRead = async () => {
     setNotifications((previous) => previous.map((notification) => ({ ...notification, read: true })));
+    if (demoMode) {
+      return;
+    }
+
     try {
       await markAllNotificationsRead();
     } catch {
@@ -906,12 +996,25 @@ const Index = () => {
   };
 
   const handleLogout = () => {
+    if (demoMode) {
+      navigate("/demo");
+      return;
+    }
+
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     navigate("/login");
   };
 
   const handleClientCall = (client: ClientItem) => {
+    if (demoMode) {
+      toast({
+        title: "Demo call preview",
+        description: `A real call to ${client.name} is disabled in demo mode.`,
+      });
+      return;
+    }
+
     if (!client.phone) {
       toast({
         title: "Phone number missing",
@@ -925,16 +1028,16 @@ const Index = () => {
 
   const handleLeadSuggestion = (lead: LeadItem) => {
     if (lead.stage === "lead" || lead.stage === "contacted") {
-      navigate(dashboardAccess.canViewSiteVisits ? "/inspections/new" : "/leads/pipeline");
+      navigate(demoRoute(dashboardAccess.canViewSiteVisits ? "/inspections/new" : "/leads/pipeline"));
       return;
     }
 
     if (lead.stage === "won") {
-      navigate("/projects");
+      navigate(demoRoute("/projects"));
       return;
     }
 
-    navigate(dashboardAccess.canViewQuotes ? "/quotes" : "/leads/pipeline");
+    navigate(demoRoute(dashboardAccess.canViewQuotes ? "/quotes" : "/leads/pipeline"));
   };
 
   const handleLeadDragStart = (event: DragEvent<HTMLDivElement>, leadId: string) => {
@@ -957,6 +1060,15 @@ const Index = () => {
         ? { ...lead, stage, nextAction: getLeadNextAction(stage, lead.temperature), isStalled: false, daysInStage: 0 }
         : lead
     )));
+
+    if (demoMode) {
+      toast({
+        title: "Pipeline updated",
+        description: `${previousLead.name} moved locally in demo mode.`,
+      });
+      setDraggedLeadId(null);
+      return;
+    }
 
     try {
       await updateLeadStatus(draggedLeadId, stageToLeadStatus[stage]);
@@ -990,7 +1102,7 @@ const Index = () => {
         label: "Create Estimate",
         description: "Launch the ZODO AI Roof Estimator",
         icon: FileText,
-        path: "/roof-estimator/new",
+        path: demoRoute("/roof-estimator/new"),
         variant: "default",
       });
     }
@@ -1001,7 +1113,7 @@ const Index = () => {
         label: "Schedule Inspection",
         description: "Book the next inspection slot",
         icon: Calendar,
-        path: "/inspections/new",
+        path: demoRoute("/inspections/new"),
         variant: "outline",
       });
     }
@@ -1012,7 +1124,7 @@ const Index = () => {
         label: "View Pipeline",
         description: "Work the leads closest to revenue",
         icon: Target,
-        path: "/leads/pipeline",
+        path: demoRoute("/leads/pipeline"),
         variant: "outline",
       });
     }
@@ -1023,7 +1135,7 @@ const Index = () => {
         label: "View Jobs",
         description: "Track production and crew deadlines",
         icon: Briefcase,
-        path: "/projects",
+        path: demoRoute("/projects"),
         variant: "outline",
       });
     }
@@ -1034,7 +1146,7 @@ const Index = () => {
         label: "View Invoices",
         description: "Collect overdue and pending payments",
         icon: Receipt,
-        path: "/invoice",
+        path: demoRoute("/invoice"),
         variant: "outline",
       });
     }
@@ -1046,6 +1158,7 @@ const Index = () => {
     dashboardAccess.canViewProjects,
     dashboardAccess.canViewRoofEstimator,
     dashboardAccess.canViewSiteVisits,
+    demoRoute,
   ]);
 
   const filteredQuickActions = useMemo(() => {
@@ -1155,7 +1268,7 @@ const Index = () => {
           ? `${formatMoney(hotLeadsValue)} ready for a call back today`
           : "No hot leads waiting right now",
         actionLabel: "Open Pipeline",
-        path: "/leads/pipeline",
+        path: demoRoute("/leads/pipeline"),
       });
     }
 
@@ -1168,7 +1281,7 @@ const Index = () => {
           ? `${formatMoney(estimateNotSentValue)} still sitting in draft`
           : "Every estimate in the queue has been sent",
         actionLabel: "Open Estimates",
-        path: "/quotes",
+        path: demoRoute("/quotes"),
       });
     }
 
@@ -1183,7 +1296,7 @@ const Index = () => {
           ? `${nextSiteVisit.inspectionType} at ${nextSiteVisit.address}`
           : "Book the next inspection before the day fills up",
         actionLabel: nextSiteVisit ? "Open Inspection" : "Schedule Inspection",
-        path: nextSiteVisit ? "/inspections" : "/inspections/new",
+        path: demoRoute(nextSiteVisit ? "/inspections" : "/inspections/new"),
       });
     }
 
@@ -1196,7 +1309,7 @@ const Index = () => {
           ? `${overdueInvoices.length} invoice${overdueInvoices.length === 1 ? "" : "s"} need collection follow-up`
           : "No overdue invoices right now",
         actionLabel: "Open Invoices",
-        path: "/invoice",
+        path: demoRoute("/invoice"),
       });
     }
 
@@ -1212,6 +1325,7 @@ const Index = () => {
     hotLeadsValue,
     nextSiteVisit,
     overdueInvoices,
+    demoRoute,
   ]);
 
   const kanbanColumns = useMemo(() => ([
@@ -1236,14 +1350,14 @@ const Index = () => {
   const recentActivity = useMemo(() => notifications.slice(0, 4), [notifications]);
 
   const mobileActionCenterPath = dashboardAccess.canViewTasks
-    ? "/tasks"
+    ? demoRoute("/tasks")
     : dashboardAccess.canViewLeads
-      ? "/leads/pipeline"
+      ? demoRoute("/leads/pipeline")
       : dashboardAccess.canViewInvoices
-        ? "/invoice"
+        ? demoRoute("/invoice")
         : dashboardAccess.canViewQuotes
-          ? "/quotes"
-          : "/notifications";
+          ? demoRoute("/quotes")
+          : demoRoute("/notifications");
 
   const hasAnyDashboardModuleAccess =
     dashboardAccess.canViewLeads ||
@@ -1277,7 +1391,7 @@ const Index = () => {
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => navigate("/profile")}
+                  onClick={() => navigate(demoRoute("/profile"))}
                   className="p-1.5 rounded-full text-[#475569]"
                 >
                   <div className="h-7 w-7 rounded-full bg-[#0891B2] flex items-center justify-center text-white text-[10px] font-bold">
@@ -1344,7 +1458,7 @@ const Index = () => {
                         </div>
                         <div className="p-2.5 bg-white text-center border-t border-[rgba(15,23,42,0.06)]">
                           <button
-                            onClick={() => navigate("/notifications")}
+                            onClick={() => navigate(demoRoute("/notifications"))}
                             className="text-xs text-[#0891B2] font-medium hover:underline"
                           >
                             View All Notifications
@@ -1461,7 +1575,7 @@ const Index = () => {
                         </div>
                         <div className="p-3 bg-white text-center border-t border-[rgba(15,23,42,0.06)]">
                           <button
-                            onClick={() => navigate("/notifications")}
+                            onClick={() => navigate(demoRoute("/notifications"))}
                             className="text-sm text-[#0891B2] font-medium hover:underline"
                           >
                             View All Notifications
@@ -1507,19 +1621,19 @@ const Index = () => {
                         </div>
                         <div className="p-2">
                           <button
-                            onClick={() => navigate("/profile")}
+                            onClick={() => navigate(demoRoute("/profile"))}
                             className="w-full px-3 py-2 text-left text-sm text-[#475569] hover:bg-white hover:text-[#0F172A] rounded-md transition-colors"
                           >
                             Profile Settings
                           </button>
                           <button
-                            onClick={() => navigate("/settings")}
+                            onClick={() => navigate(demoRoute("/settings"))}
                             className="w-full px-3 py-2 text-left text-sm text-[#475569] hover:bg-white hover:text-[#0F172A] rounded-md transition-colors"
                           >
                             Account Settings
                           </button>
                           <button
-                            onClick={() => navigate("/help")}
+                            onClick={() => navigate(demoRoute("/help"))}
                             className="w-full px-3 py-2 text-left text-sm text-[#475569] hover:bg-white hover:text-[#0F172A] rounded-md transition-colors"
                           >
                             Help and Support
@@ -1773,7 +1887,7 @@ const Index = () => {
                         <p className="mt-1 text-[11px] text-[#94A3B8]">The latest alerts and updates from your workspace.</p>
                       </div>
                       <button
-                        onClick={() => navigate("/notifications")}
+                        onClick={() => navigate(demoRoute("/notifications"))}
                         className="text-xs font-medium text-[#0891B2] hover:underline"
                       >
                         View all
@@ -1785,7 +1899,7 @@ const Index = () => {
                         return (
                           <button
                             key={notification.id}
-                            onClick={() => navigate("/notifications")}
+                            onClick={() => navigate(demoRoute("/notifications"))}
                             className="flex w-full items-start gap-3 px-4 py-4 text-left transition-colors hover:bg-[#F7F7FB]"
                           >
                             <div className={cn("flex h-9 w-9 items-center justify-center rounded-md", colors.light)}>
@@ -1826,7 +1940,7 @@ const Index = () => {
                           <p className="mt-1 text-[11px] text-[#94A3B8]">Invoices waiting for payment or collection follow-up.</p>
                         </div>
                         <button
-                          onClick={() => navigate("/invoice")}
+                          onClick={() => navigate(demoRoute("/invoice"))}
                           className="text-xs font-medium text-[#0891B2] hover:underline"
                         >
                           Open
@@ -1836,7 +1950,7 @@ const Index = () => {
                         {pendingPayments.length > 0 ? pendingPayments.slice(0, 4).map((invoice) => (
                           <button
                             key={invoice.id}
-                            onClick={() => navigate("/invoice")}
+                            onClick={() => navigate(demoRoute("/invoice"))}
                             className="w-full px-4 py-4 text-left transition-colors hover:bg-[#F7F7FB]"
                           >
                             <div className="flex items-start justify-between gap-3">
@@ -1883,7 +1997,7 @@ const Index = () => {
                           </p>
                         </div>
                         <button
-                          onClick={() => navigate("/leads/pipeline")}
+                          onClick={() => navigate(demoRoute("/leads/pipeline"))}
                           className="text-xs font-medium text-[#0891B2] hover:underline"
                         >
                           View
@@ -1934,7 +2048,7 @@ const Index = () => {
                           <p className="mt-1 text-[11px] text-[#94A3B8]">Production work already sold and underway.</p>
                         </div>
                         <button
-                          onClick={() => navigate("/projects")}
+                          onClick={() => navigate(demoRoute("/projects"))}
                           className="text-xs font-medium text-[#0891B2] hover:underline"
                         >
                           View
@@ -1944,7 +2058,7 @@ const Index = () => {
                         {activeJobs.length > 0 ? activeJobs.map((job) => (
                           <button
                             key={job.id}
-                            onClick={() => navigate("/projects")}
+                            onClick={() => navigate(demoRoute("/projects"))}
                             className="w-full px-4 py-4 text-left transition-colors hover:bg-[#F7F7FB]"
                           >
                             <div className="flex items-start justify-between gap-3">
@@ -1983,7 +2097,7 @@ const Index = () => {
                           <p className="mt-1 text-[11px] text-[#94A3B8]">Recent homeowners and commercial accounts.</p>
                         </div>
                         <button
-                          onClick={() => navigate("/client-list")}
+                          onClick={() => navigate(demoRoute("/client-list"))}
                           className="text-xs font-medium text-[#0891B2] hover:underline"
                         >
                           View
@@ -2039,7 +2153,7 @@ const Index = () => {
                             {[...draftEstimates, ...sentEstimates].slice(0, 4).map((estimate) => (
                               <button
                                 key={estimate.id}
-                                onClick={() => navigate("/quotes")}
+                                onClick={() => navigate(demoRoute("/quotes"))}
                                 className="w-full px-4 py-4 text-left transition-colors hover:bg-[#F7F7FB]"
                               >
                                 <div className="flex items-start justify-between gap-3">
@@ -2086,7 +2200,7 @@ const Index = () => {
                               .map((visit) => (
                                 <button
                                   key={visit.id}
-                                  onClick={() => navigate("/inspections")}
+                                  onClick={() => navigate(demoRoute("/inspections"))}
                                   className="w-full px-4 py-4 text-left transition-colors hover:bg-[#F7F7FB]"
                                 >
                                   <div className="flex items-start justify-between gap-3">
@@ -2140,7 +2254,7 @@ const Index = () => {
                           </div>
                           {dashboardAccess.canViewLeads ? (
                             <button
-                              onClick={() => navigate("/leads/pipeline")}
+                              onClick={() => navigate(demoRoute("/leads/pipeline"))}
                               className="text-xs text-[#0891B2] font-medium hover:underline flex items-center gap-1"
                             >
                               Open Pipeline
@@ -2313,7 +2427,7 @@ const Index = () => {
                         </div>
                       </div>
                       <button
-                        onClick={() => navigate("/leads/pipeline")}
+                        onClick={() => navigate(demoRoute("/leads/pipeline"))}
                         className="text-xs text-[#0891B2] font-medium hover:underline flex items-center gap-1"
                       >
                         View Pipeline
@@ -2427,7 +2541,7 @@ const Index = () => {
                             </div>
                           </div>
                           <button
-                            onClick={() => navigate("/projects")}
+                            onClick={() => navigate(demoRoute("/projects"))}
                             className="text-xs text-[#0891B2] font-medium hover:underline flex items-center gap-1"
                           >
                             View Jobs
@@ -2473,7 +2587,7 @@ const Index = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => navigate("/projects")}
+                                onClick={() => navigate(demoRoute("/projects"))}
                               >
                                 View Job
                               </Button>
@@ -2511,7 +2625,7 @@ const Index = () => {
                             </div>
                           </div>
                           <button
-                            onClick={() => navigate("/client-list")}
+                            onClick={() => navigate(demoRoute("/client-list"))}
                             className="text-xs text-[#0891B2] font-medium hover:underline flex items-center gap-1"
                           >
                             View Clients
@@ -2534,7 +2648,7 @@ const Index = () => {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  onClick={() => navigate("/quotes")}
+                                  onClick={() => navigate(demoRoute("/quotes"))}
                                 >
                                   <Sparkles />
                                   <span>Send estimate?</span>
@@ -2554,7 +2668,7 @@ const Index = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => navigate("/quotes")}
+                                onClick={() => navigate(demoRoute("/quotes"))}
                               >
                                 <FileText />
                                 <span>Send Estimate</span>
@@ -2562,7 +2676,7 @@ const Index = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => navigate("/projects")}
+                                onClick={() => navigate(demoRoute("/projects"))}
                               >
                                 <Briefcase />
                                 <span>View Jobs</span>

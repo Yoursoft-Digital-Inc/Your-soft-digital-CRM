@@ -6,6 +6,7 @@ import {
   type CurrentSessionStatus,
 } from "@/features/settings/services/settings-service";
 import { clearAuthSession, getAccessToken } from "@/features/auth/lib/auth-storage";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 const SESSION_STATUS_POLL_MS = 5000;
 
@@ -20,8 +21,12 @@ export function SessionTakeoverGuard() {
   const [status, setStatus] = useState<CurrentSessionStatus | null>(null);
   const [secondsRemaining, setSecondsRemaining] = useState<number | null>(null);
   const hasAccessToken = Boolean(getAccessToken());
+  const demoMode = typeof window !== "undefined" && isDemoPath(window.location.pathname);
 
   const performForcedLogout = useCallback(() => {
+    if (isDemoPath(window.location.pathname)) {
+      return;
+    }
     clearAuthSession();
     if (window.location.pathname !== "/login") {
       window.location.href = "/login";
@@ -29,7 +34,7 @@ export function SessionTakeoverGuard() {
   }, []);
 
   const syncSessionStatus = useCallback(async () => {
-    if (!getAccessToken()) {
+    if (!getAccessToken() || isDemoPath(window.location.pathname)) {
       setStatus(null);
       setSecondsRemaining(null);
       return;
@@ -49,7 +54,7 @@ export function SessionTakeoverGuard() {
   }, [performForcedLogout]);
 
   useEffect(() => {
-    if (!hasAccessToken) {
+    if (!hasAccessToken || demoMode) {
       setStatus(null);
       setSecondsRemaining(null);
       return;
@@ -75,7 +80,7 @@ export function SessionTakeoverGuard() {
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [hasAccessToken, syncSessionStatus]);
+  }, [demoMode, hasAccessToken, syncSessionStatus]);
 
   useEffect(() => {
     if (!status?.warning || !status.logoutAt) {

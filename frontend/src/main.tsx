@@ -9,8 +9,15 @@ const CURRENT_ENTRY_PATH = new URL(import.meta.url).pathname;
 const BUILD_CHECK_INTERVAL_MS = 60_000;
 
 const extractLatestEntryPath = (html: string): string | null => {
-  const match = html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/i);
-  return match?.[1] || null;
+  const matches = html.matchAll(/<script[^>]+type="module"[^>]+src="([^"]+)"/gi);
+  for (const match of matches) {
+    const src = match[1] || "";
+    if (src.startsWith("/@vite/") || src.startsWith("/src/")) {
+      continue;
+    }
+    return src;
+  }
+  return null;
 };
 
 const startBuildVersionWatcher = () => {

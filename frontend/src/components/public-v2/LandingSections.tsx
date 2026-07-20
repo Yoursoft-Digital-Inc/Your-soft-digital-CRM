@@ -676,7 +676,7 @@ export function HeroSection() {
                 </Link>
               </Button>
               <Button asChild size="xl" variant="heroOutline" className="rounded-full border-white/25 bg-white/12 text-white backdrop-blur hover:bg-white/18">
-                <Link to="/contact">Watch Demo</Link>
+                <Link to="/demo" data-testid="landing-demo-cta">Explore Demo Workspace</Link>
               </Button>
             </div>
 
@@ -1158,7 +1158,7 @@ export function TabShowcase({
             <Link to="/signup">Start free trial</Link>
           </Button>
           <Button asChild size="xl" variant="heroOutline">
-            <Link to="/contact">Book a demo</Link>
+            <Link to="/demo">Try Demo</Link>
           </Button>
         </motion.div>
       </SectionShell>

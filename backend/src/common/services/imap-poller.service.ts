@@ -10,7 +10,7 @@ class ImapPollerService {
      */
     start(intervalMs: number = 2 * 60 * 1000) {
         if (this.interval) return;
-        console.log(`📬 IMAP poller started — checking every ${intervalMs / 1000}s`);
+        console.log(` IMAP poller started — checking every ${intervalMs / 1000}s`);
         // Run once immediately, then on interval
         this._pollAll();
         this.interval = setInterval(() => this._pollAll(), intervalMs);
@@ -48,7 +48,7 @@ class ImapPollerService {
                 }
             }
         } catch (err: any) {
-            console.error('❌ IMAP poll cycle error:', err.message);
+            console.error('IMAP poll cycle error:', err.message);
         } finally {
             this.polling = false;
         }

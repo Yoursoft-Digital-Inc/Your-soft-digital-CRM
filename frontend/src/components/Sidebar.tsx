@@ -72,6 +72,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/lib/auth-storage";
+import { DEMO_COMPANY, DEMO_ROLE } from "@/features/demo/demo-data";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 // ============================================
 // TYPES
@@ -327,7 +329,7 @@ const navigationItems: NavigationItem[] = [
   {
     title: "Insurance Claims",
     icon: Shield,
-    path: "javascript:void(0)",
+    path: "/insurance-claims",
     featureId: "leads",
     permissionModule: "leads",
     isNew: true,
@@ -400,14 +402,14 @@ const navigationItems: NavigationItem[] = [
   {
     title: "Reports",
     icon: BarChart3,
-    path: "javascript:void(0)",
+    path: "/reports",
     featureId: "reports",
     permissionModule: "analytics",
   },
   {
     title: "Analytics",
     icon: TrendingUp,
-    path: "javascript:void(0)",
+    path: "/analytics",
     featureId: "analytics",
     permissionModule: "analytics",
     isPro: true,
@@ -597,6 +599,13 @@ function getBrandInitials(name: string): string {
   return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
 }
 
+function toDemoPath(path: string | undefined): string {
+  if (!path || path.startsWith("javascript:")) return path || "#";
+  if (path === "/dashboard") return "/demo";
+  if (path === "/integrations") return "/demo/workspace/integrations";
+  return `/demo${path}`;
+}
+
 // ============================================
 // MAIN SIDEBAR COMPONENT
 // ============================================
@@ -609,8 +618,6 @@ export function Sidebar({
   setMobileOpen,
 }: SidebarProps) {
   const suppressSidebar = useContext(SidebarSuppressionContext);
-  if (suppressSidebar && !forceRender) return null;
-
   const { branding } = useWorkspaceBranding();
   const { isMobile, isTablet } = useIsMobile();
   const [internalCollapsed, setInternalCollapsed] = useState(false);
@@ -622,6 +629,7 @@ export function Sidebar({
   }, [setMobileOpen]);
 
   const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
   const [enabledFeatures, setEnabledFeaturesState] = useState<FeatureId[]>(() =>
     getEnabledFeatures()
   );
@@ -632,7 +640,7 @@ export function Sidebar({
   const [userPermissions, setUserPermissions] = useState<string[] | null>(() => readStoredPermissions());
   const [isOwnerOrAdmin, setIsOwnerOrAdmin] = useState(() => readStoredOwnerOrAdmin());
   const [runtimeNavigationMeta, setRuntimeNavigationMeta] = useState<SidebarRuntimeMeta>({});
-  const brandName = branding?.companyName?.trim() || "ZODO CRM";
+  const brandName = demoMode ? DEMO_COMPANY : branding?.companyName?.trim() || "ZODO CRM";
   const brandLogoUrl = branding?.logoUrl || null;
   const brandInitials = getBrandInitials(brandName);
 
@@ -672,11 +680,23 @@ export function Sidebar({
   );
 
   const visibleNavigationItems = useMemo(
-    () => filterNavigationItems(runtimeNavigationItems, enabledFeatureSet, userPermissions, isOwnerOrAdmin),
-    [enabledFeatureSet, runtimeNavigationItems, userPermissions, isOwnerOrAdmin]
+    () => demoMode
+      ? runtimeNavigationItems
+      : filterNavigationItems(runtimeNavigationItems, enabledFeatureSet, userPermissions, isOwnerOrAdmin),
+    [demoMode, enabledFeatureSet, runtimeNavigationItems, userPermissions, isOwnerOrAdmin]
   );
 
   useEffect(() => {
+    if (demoMode) {
+      setRuntimeNavigationMeta({
+        [SIDEBAR_META_KEYS.tasks]: { badge: 9, badgeColor: "red" },
+        [SIDEBAR_META_KEYS.letterbox]: { badge: 6, badgeColor: "teal" },
+        [SIDEBAR_META_KEYS.notifications]: { badge: 4, badgeColor: "red" },
+        [SIDEBAR_META_KEYS.chats]: { badge: 2, badgeColor: "teal" },
+      });
+      return;
+    }
+
     const canAccessItem = (featureId?: FeatureId, permissionModule?: string) =>
       hasFeatureAccess(featureId, enabledFeatureSet) &&
       (isOwnerOrAdmin || hasModulePermission(permissionModule, userPermissions));
@@ -817,7 +837,7 @@ export function Sidebar({
     return () => {
       window.clearInterval(intervalId);
     };
-  }, [enabledFeatureSet, isOwnerOrAdmin, location.pathname, userPermissions]);
+  }, [demoMode, enabledFeatureSet, isOwnerOrAdmin, location.pathname, userPermissions]);
 
   // Auto-open submenu if current path is inside it
   useEffect(() => {
@@ -861,26 +881,32 @@ export function Sidebar({
     setOpenSubmenus((prev) => ({ ...prev, [title]: !prev[title] }));
   };
 
-  const getInitials = () => (user ? (user.firstName[0] + user.lastName[0]).toUpperCase() : "GU");
-  const getFullName = () => (user ? `${user.firstName} ${user.lastName}` : "Guest User");
-  const getEmail = () => user?.email || "guest@yoursoft.ca";
+  const getInitials = () => demoMode ? "DA" : (user ? (user.firstName[0] + user.lastName[0]).toUpperCase() : "GU");
+  const getFullName = () => demoMode ? DEMO_ROLE : (user ? `${user.firstName} ${user.lastName}` : "Guest User");
+  const getEmail = () => demoMode ? "demo@yoursoftdigital.ca" : user?.email || "guest@yoursoft.ca";
   const getAvatar = () => (user?.avatar && typeof user.avatar === "string" ? user.avatar : "");
 
   // Check if path is active (exact match or starts with for nested routes)
   const isActive = (path: string) => {
+    const activePath = demoMode ? toDemoPath(path) : path;
     if (path === "/employees") {
-      return location.pathname === "/employees" || location.pathname === "/employees/all";
+      return demoMode
+        ? location.pathname === "/demo/employees" || location.pathname === "/demo/employees/all"
+        : location.pathname === "/employees" || location.pathname === "/employees/all";
     }
-    return location.pathname === path;
+    return location.pathname === activePath;
   };
 
   // Check if any submenu item is active
   const isSubmenuActive = (submenu: SubMenuItem[]) => {
     return submenu.some((item) => {
       if (item.path === "/employees") {
-        return location.pathname === "/employees" || location.pathname === "/employees/all";
+        return demoMode
+          ? location.pathname === "/demo/employees" || location.pathname === "/demo/employees/all"
+          : location.pathname === "/employees" || location.pathname === "/employees/all";
       }
-      return location.pathname === item.path || location.pathname.startsWith(item.path + '/');
+      const activePath = demoMode ? toDemoPath(item.path) : item.path;
+      return location.pathname === activePath || location.pathname.startsWith(activePath + '/');
     });
   };
 
@@ -899,6 +925,8 @@ export function Sidebar({
 
   // On mobile, sidebar is hidden unless mobileOpen is true
   const sidebarVisible = isMobile ? mobileOpen : true;
+
+  if (suppressSidebar && !forceRender) return null;
 
   return (
     <>
@@ -945,7 +973,7 @@ export function Sidebar({
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#0F172A]">{brandName}</p>
-                    <p className="truncate text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">Workspace CRM</p>
+                    <p className="truncate text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">{demoMode ? "Sample data only" : "Workspace CRM"}</p>
                   </div>
                 </div>
               </motion.div>
@@ -1093,7 +1121,8 @@ export function Sidebar({
                             >
                               {subItem.path.startsWith("javascript:") ? (
                                 <a
-                                  href="javascript:void(0)"
+                                  href="#"
+                                  onClick={(event) => event.preventDefault()}
                                   className={cn(
                                     "flex items-center justify-between gap-2 px-3 py-2 rounded-md text-sm transition-all group/sub cursor-not-allowed opacity-60",
                                     "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
@@ -1111,7 +1140,7 @@ export function Sidebar({
                                 </a>
                               ) : (
                                 <Link
-                                  to={subItem.path}
+                                  to={demoMode ? toDemoPath(subItem.path) : subItem.path}
                                   className={cn(
                                     "flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-all group/sub",
                                     isActive(subItem.path)
@@ -1155,7 +1184,8 @@ export function Sidebar({
               <motion.div key={index} whileHover={{ x: collapsed ? 0 : 4 }}>
                 {(item.path || "").startsWith("javascript:") ? (
                   <a
-                    href="javascript:void(0)"
+                    href="#"
+                    onClick={(event) => event.preventDefault()}
                     className={cn(
                       "flex items-center justify-between gap-3 px-3 py-2 rounded-md transition-all group relative cursor-not-allowed opacity-60",
                       "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
@@ -1189,7 +1219,7 @@ export function Sidebar({
                   </a>
                 ) : (
                   <Link
-                    to={item.path || "#"}
+                    to={demoMode ? toDemoPath(item.path) : item.path || "#"}
                     className={cn(
                       "flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all group relative",
                       isActive(item.path!)
@@ -1252,7 +1282,7 @@ export function Sidebar({
         </nav>
 
         {/* Upgrade Banner - Only when expanded + plan-aware + dismissible */}
-        {!collapsed && !upgradeDismissed && (() => {
+        {!demoMode && !collapsed && !upgradeDismissed && (() => {
           // Read plan from localStorage
           let plan = 'free';
           try {
@@ -1261,7 +1291,9 @@ export function Sidebar({
               const parsed = JSON.parse(storedUser);
               plan = (parsed.subscriptionTier || parsed.planType || 'free').toLowerCase();
             }
-          } catch {}
+          } catch {
+            plan = 'free';
+          }
           // Don't show for premium/pro users
           if (plan === 'premium' || plan === 'pro') return null;
           const upgradeTarget = plan === 'standard' ? 'Premium' : plan === 'basic' ? 'Standard or Premium' : 'Pro';
@@ -1358,21 +1390,21 @@ export function Sidebar({
                         </p>
                       </div>
                       <Link
-                        to="/profile"
+                        to={demoMode ? "/demo/settings" : "/profile"}
                         className="flex items-center gap-3 px-4 py-2.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
                       >
                         <UserCog size={18} />
                         <span className="text-sm font-medium">My Profile</span>
                       </Link>
                       <Link
-                        to="/settings"
+                        to={demoMode ? "/demo/settings" : "/settings"}
                         className="flex items-center gap-3 px-4 py-2.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
                       >
                         <Settings size={18} />
                         <span className="text-sm font-medium">Settings</span>
                       </Link>
                       <Link
-                        to="/help"
+                        to={demoMode ? "/demo/help" : "/help"}
                         className="flex items-center gap-3 px-4 py-2.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
                       >
                         <HelpCircle size={18} />

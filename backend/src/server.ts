@@ -20,7 +20,7 @@ async function startServer(): Promise<void> {
 
     // Start HTTP server
     const server = app.listen(config.app.port, () => {
-      logger.info(`🚀 Server started successfully`, {
+      logger.info(` Server started successfully`, {
         port: config.app.port,
         environment: config.app.env,
         apiVersion: config.app.apiVersion,
@@ -28,8 +28,8 @@ async function startServer(): Promise<void> {
       });
 
       if (!config.app.isProduction) {
-        logger.info(`📚 API Documentation: http://localhost:${config.app.port}/api-docs`);
-        logger.info(`❤️  Health Check: http://localhost:${config.app.port}/health`);
+        logger.info(` API Documentation: http://localhost:${config.app.port}/api-docs`);
+        logger.info(` Health Check: http://localhost:${config.app.port}/health`);
       }
 
       // Start IMAP poller (check for incoming emails every 2 minutes)

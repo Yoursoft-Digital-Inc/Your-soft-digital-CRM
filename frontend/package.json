@@ -8,7 +8,14 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test",
+    "test:e2e:modules": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test e2e/specs/module-sweep.spec.ts",
+    "test:e2e:headed": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test --headed",
+    "test:e2e:modules:headed": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test e2e/specs/module-sweep.spec.ts --headed",
+    "test:e2e:ui": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test --ui",
+    "test:e2e:report": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright show-report",
+    "test:e2e:install": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright install chromium"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -71,6 +78,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
+    "@playwright/test": "^1.61.1",
     "@tailwindcss/typography": "^0.5.16",
     "@types/google.maps": "^3.58.1",
     "@types/node": "^22.16.5",

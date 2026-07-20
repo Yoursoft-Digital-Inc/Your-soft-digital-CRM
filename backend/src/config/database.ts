@@ -4,7 +4,7 @@ import { logger } from '../common/utils/logger';
 
 const prismaClientSingleton = () => {
   return new PrismaClient({
-    log: config.app.isDevelopment 
+    log: config.app.isDevelopment
       ? ['query', 'info', 'warn', 'error']
       : ['error'],
     errorFormat: 'pretty',
@@ -29,11 +29,11 @@ export async function connectDatabase(): Promise<void> {
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       await prisma.$connect();
-      logger.info('✅ Database connected successfully');
+      logger.info(' Database connected successfully');
       return;
     } catch (error) {
       const isLastAttempt = attempt === maxAttempts;
-      logger.error(`❌ Database connection attempt ${attempt}/${maxAttempts} failed`, { error });
+      logger.error(` Database connection attempt ${attempt}/${maxAttempts} failed`, { error });
 
       if (isLastAttempt) {
         logger.error(

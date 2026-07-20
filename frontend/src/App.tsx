@@ -145,6 +145,8 @@ import AnalyticsPage from "./pages/analytics/AnalyticsPage";
 
 // Reports
 import ReportsPage from "./pages/reports/ReportsPage";
+import DemoWorkspace from "@/features/demo/DemoWorkspace";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 // Quotes
 import QuotesPage from "./pages/Quotes";
@@ -304,12 +306,14 @@ const AppRoutes = () => {
   const onboardingLocked =
     Boolean(getAccessToken()) &&
     isOnboardingRequired() &&
+    !isDemoPath(location.pathname) &&
     !isPublicPath(location.pathname);
   const showPersistentSidebar = useMemo(
     () => !isPublicPath(location.pathname),
     [location.pathname],
   );
-  const companyName = branding?.companyName?.trim() || "ZODO CRM";
+  const demoMode = isDemoPath(location.pathname);
+  const companyName = demoMode ? "Your Soft Digital Demo Co." : branding?.companyName?.trim() || "ZODO CRM";
   const companyLogoUrl = branding?.logoUrl || null;
 
   useEffect(() => {
@@ -382,7 +386,7 @@ const AppRoutes = () => {
   }, []);
 
   const syncAccessContext = useCallback(async () => {
-    if (!getAccessToken()) {
+    if (!getAccessToken() || demoMode) {
       return;
     }
 
@@ -395,7 +399,7 @@ const AppRoutes = () => {
     } catch {
       // Non-blocking: route/API guards still enforce access server-side.
     }
-  }, []);
+  }, [demoMode]);
 
   const toggleAppSidebar = useCallback(() => {
     if (isMobile) {
@@ -449,10 +453,10 @@ const AppRoutes = () => {
     }
 
     void syncAccessContext();
-  }, [location.pathname, syncAccessContext]);
+  }, [demoMode, location.pathname, syncAccessContext]);
 
   useEffect(() => {
-    if (!getAccessToken()) {
+    if (!getAccessToken() || demoMode) {
       return;
     }
 
@@ -476,7 +480,7 @@ const AppRoutes = () => {
       window.removeEventListener("focus", handleVisibilityOrFocus);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
-  }, [syncAccessContext]);
+  }, [demoMode, syncAccessContext]);
 
   const handleSaveShortcut = useCallback(async () => {
     const triggered = await triggerSaveUiAction();
@@ -635,6 +639,7 @@ const AppRoutes = () => {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/quote/:token" element={<PublicQuoteView />} />
         <Route path="/estimate/sign/:token" element={<PublicQuoteView />} />
+        <Route path="/demo/*" element={<DemoWorkspace />} />
 
         {/* ========== DASHBOARD ========== */}
         <Route

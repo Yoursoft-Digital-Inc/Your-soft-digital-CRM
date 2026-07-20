@@ -162,6 +162,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [html, setHtml] = useState("");
   const [scripts, setScripts] = useState<StaticScript[]>([]);
+  const [bodyClass, setBodyClass] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -200,6 +201,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       if (!cancelled) {
         setHtml(parsedDocument.body.innerHTML);
         setScripts(scripts);
+        setBodyClass(parsedDocument.body.className || "");
         window.scrollTo({ top: 0, left: 0 });
       }
     };
@@ -286,7 +288,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
   return (
     <div
       ref={containerRef}
-      className="static-landing-page"
+      className={`static-landing-page ${bodyClass}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

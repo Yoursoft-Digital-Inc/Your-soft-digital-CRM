@@ -613,7 +613,7 @@ const AppRoutes = () => {
         <Route path="/solutions/storm-restoration" element={<SolutionStormRestorationPage />} />
         <Route path="/solutions/multi-location" element={<SolutionMultiLocationPage />} />
         <Route path="/ai-estimator" element={<AIEstimatorPage />} />
-        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/pricing" element={<StaticLandingPage fileName="pricing.html" />} />
         <Route path="/contact" element={<StaticLandingPage fileName="contact-us.html" />} />
         <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
         <Route path="/about" element={<StaticLandingPage fileName="about-us.html" />} />

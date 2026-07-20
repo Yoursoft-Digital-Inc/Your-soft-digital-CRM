@@ -2,6 +2,14 @@
    HOW IT WORKS — REDESIGNED COMPONENT STYLES
    ============================================================ */
 
+:root {
+  --zodo-scale: 1.0;
+  --zodo-content: 1200px;
+  --zodo-hero-min-h: 700px;
+  --zodo-section-max: 1600px;
+  --zodo-section-gap: 80px;
+}
+
 /* ── Main two-column grid ── */
 .hiw-main-grid {
   display: grid;
@@ -406,7 +414,7 @@
   }
 }
 
-@media (min-width: 1600px) {
+@media (min-width: 2560px) {
 
   .navbar {
     width: 100%;
@@ -559,7 +567,7 @@
   .tasks-group-svg {
     left: calc(-124px * var(--zodo-scale));
     top: calc(486px * var(--zodo-scale));
-    width: 100% !important;
+    width: calc(330px * var(--zodo-scale)) !important;
   }
 
   img.rightoverlaycard-svg.blankcutbox {

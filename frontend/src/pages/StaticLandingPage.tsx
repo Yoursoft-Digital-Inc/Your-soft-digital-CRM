@@ -9,6 +9,7 @@ type StaticLandingPageProps = {
     | "contact-us.html"
     | "whats-new.html"
     | "blog.html"
+    | "pricing.html"
     | "roofing-blog-details.html";
 };
 
@@ -32,6 +33,8 @@ const routeByStaticHref: Record<string, string> = {
   "./whats-new.html": "/whats-new",
   "blog.html": "/blog",
   "./blog.html": "/blog",
+  "pricing.html": "/pricing",
+  "./pricing.html": "/pricing",
   "roofing-blog-details.html": "/blog/roofing-crm",
   "./roofing-blog-details.html": "/blog/roofing-crm",
   "sign-in.html": "/login",

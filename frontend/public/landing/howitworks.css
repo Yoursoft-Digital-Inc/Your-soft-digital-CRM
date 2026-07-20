@@ -1167,6 +1167,14 @@
    from their own section container with cqw + safe max caps.
    ============================================================ */
 @media (min-width: 1600px) {
+  :root {
+    --zodo-scale: 1.0;
+    --zodo-content: 1200px;
+    --zodo-hero-min-h: 700px;
+    --zodo-section-max: 1920px;
+    --zodo-section-gap: 80px;
+  }
+
   .section-hero,
   .section-solutions,
   .section-features,

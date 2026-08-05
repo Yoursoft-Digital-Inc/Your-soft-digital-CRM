@@ -37,8 +37,8 @@ const routeByStaticHref: Record<string, string> = {
   "./pricing.html": "/pricing",
   "roofing-blog-details.html": "/blog/roofing-crm",
   "./roofing-blog-details.html": "/blog/roofing-crm",
-  "sign-in.html": "/login",
-  "./sign-in.html": "/login",
+  "sign-in.html": "/sign-in.html",
+  "./sign-in.html": "/sign-in.html",
 };
 
 const routeByLabel = new Map([
@@ -64,7 +64,7 @@ const getRouteForHref = (href: string, label?: string) => {
     return routeByStaticHref[cleanHref];
   }
 
-  if (trimmedHref === "/contact" || trimmedHref === "/login") {
+  if (trimmedHref === "/contact" || trimmedHref === "/login" || trimmedHref === "/signin" || trimmedHref === "/sign-in.html") {
     return trimmedHref;
   }
 

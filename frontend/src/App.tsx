@@ -249,6 +249,7 @@ const PUBLIC_SITE_PATHS = new Set([
   "/",
   "/login",
   "/signin",
+  "/sign-in.html",
   "/signup",
   "/onboarding",
   "/features",
@@ -636,6 +637,7 @@ const AppRoutes = () => {
         <Route path="/compare/leap" element={<CompareLeapPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signin" element={<LoginPage />} />
+        <Route path="/sign-in.html" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/quote/:token" element={<PublicQuoteView />} />
         <Route path="/estimate/sign/:token" element={<PublicQuoteView />} />

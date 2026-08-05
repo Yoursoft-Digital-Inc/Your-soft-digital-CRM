@@ -362,6 +362,17 @@ export default function SignupPage() {
           </div>
         </section>
       </main>
+
+      <footer className="zodo-site-footer">
+        <p className="zodo-footer-copy">© 2024 ZODO CRM. All rights reserved.</p>
+        <nav className="zodo-footer-nav" aria-label="Legal links">
+          <Link to="/privacy-policy" className="zodo-footer-link">Privacy Policy</Link>
+          <span className="zodo-footer-dot">•</span>
+          <Link to="/terms-of-service" className="zodo-footer-link">Terms of Service</Link>
+          <span className="zodo-footer-dot">•</span>
+          <Link to="/contact" className="zodo-footer-link">Support</Link>
+        </nav>
+      </footer>
     </div>
   );
 }

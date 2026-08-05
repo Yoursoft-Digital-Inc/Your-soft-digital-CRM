@@ -1,22 +1,4 @@
 import { FormEvent, useState } from "react";
-import {
-  CheckCircle,
-  ChevronDown,
-  DollarSign,
-  Eye,
-  EyeOff,
-  FileText,
-  Globe2,
-  HelpCircle,
-  Home,
-  Lock,
-  Mail,
-  Monitor,
-  Shield,
-  Star,
-  Users,
-} from "lucide-react";
-import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useToast } from "@/components/ui/use-toast";
@@ -31,65 +13,804 @@ import {
   setOnboardingCompleted,
 } from "@/lib/enabled-features";
 
-const featureCards = [
-  {
-    label: (
-      <>
-        Capture & Manage
-        <br />
-        More Leads
-      </>
-    ),
-    icon: Users,
-    className: "from-[#3B82F6] to-[#1D4ED8]",
-  },
-  {
-    label: (
-      <>
-        Create Winning
-        <br />
-        Estimates
-      </>
-    ),
-    icon: FileText,
-    className: "from-[#34D399] to-[#059669]",
-  },
-  {
-    label: (
-      <>
-        Track Projects
-        <br />
-        With Ease
-      </>
-    ),
-    icon: Monitor,
-    className: "from-[#818CF8] to-[#4F46E5]",
-  },
-  {
-    label: (
-      <>
-        Boost Sales &
-        <br />
-        Grow Revenue
-      </>
-    ),
-    icon: DollarSign,
-    className: "from-[#FB923C] to-[#EA580C]",
-  },
-];
+const loginPageCss = `
+  .zodo-signin-page,
+  .zodo-signin-page * {
+    box-sizing: border-box;
+  }
 
-const stats = [
-  { value: "5,000+", label: "Happy Users", icon: Users, className: "bg-[#1E40AF]" },
-  { value: "1,000+", label: "Roofing Companies", icon: Home, className: "bg-[#065F46]" },
-  { value: "99.9%", label: "Uptime", icon: Shield, className: "bg-[#4C1D95]" },
-];
+  .zodo-signin-page {
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    background: #F8FAFC;
+    color: #111827;
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px 12px;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
 
-const StarRating = () => (
-  <div className="flex gap-0.5 text-[#F59E0B]" aria-label="5 star rating">
-    {Array.from({ length: 5 }).map((_, index) => (
-      <Star key={index} className="h-[13px] w-[13px] fill-current" />
-    ))}
-  </div>
+  .zodo-signin-page a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .zodo-signin-page button {
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .zodo-util-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 24px;
+    height: 52px;
+    background: transparent;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .zodo-util-logo {
+    height: 28px;
+    width: auto;
+    display: block;
+  }
+
+  .zodo-util-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .zodo-util-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    transition: color 0.2s;
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .zodo-util-link:hover {
+    color: #1D4ED8;
+  }
+
+  .zodo-util-link svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  .zodo-signin-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 52% 48%;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    height: calc(100vh - 52px - 40px - 12px);
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  }
+
+  .zodo-promo-panel {
+    background-color: #EEF3FB;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-right: 1px solid #E2E8F0;
+  }
+
+  .zodo-promo-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 12px;
+    background-image: url("/landing/signinroofing.png");
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    z-index: 0;
+  }
+
+  .zodo-promo-body,
+  .zodo-illus-wrap,
+  .zodo-stats-strip {
+    position: relative;
+    z-index: 1;
+  }
+
+  .zodo-promo-body {
+    padding: 26px 48px 12px;
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .zodo-crm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    background: #DBEAFE;
+    border-radius: 20px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #1D4ED8;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .zodo-crm-badge svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .zodo-promo-title {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #0F172A;
+    margin: 0 0 10px;
+    letter-spacing: -0.02em;
+  }
+
+  .zodo-promo-title .blue {
+    color: #1D67E8;
+  }
+
+  .zodo-promo-sub {
+    font-size: 14px;
+    font-weight: 400;
+    color: #4B5563;
+    line-height: 1.55;
+    max-width: 440px;
+    margin: 0 0 14px;
+  }
+
+  .zodo-feat-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding-right: 104px;
+    align-items: start;
+  }
+
+  .zodo-feat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    border-right: 2px solid #c5c5c5;
+  }
+
+  .zodo-feat-card:last-child {
+    border-right: 0;
+  }
+
+  .zodo-feat-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+  }
+
+  .zodo-feat-icon-box svg {
+    width: 20px;
+    height: 20px;
+    color: #fff;
+  }
+
+  .zodo-icon-blue { background: #2563EB; }
+  .zodo-icon-green { background: #10B981; }
+  .zodo-icon-indigo { background: #6366F1; }
+  .zodo-icon-orange { background: #F97316; }
+
+  .zodo-feat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1F2937;
+    line-height: 1.3;
+  }
+
+  .zodo-illus-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 180px;
+  }
+
+  .zodo-testi-card {
+    position: absolute;
+    bottom: 16px;
+    left: 36px;
+    width: 255px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    z-index: 2;
+  }
+
+  .zodo-testi-quote-icon {
+    font-size: 50px;
+    line-height: 1;
+    color: #04a900;
+    font-family: Georgia, serif;
+    margin-bottom: -20px;
+  }
+
+  .zodo-testi-text {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #374151;
+    line-height: 1.45;
+    margin: 0 0 10px;
+  }
+
+  .zodo-testi-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .zodo-testi-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .zodo-testi-info {
+    flex: 1;
+  }
+
+  .zodo-testi-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+  }
+
+  .zodo-testi-role {
+    font-size: 9.5px;
+    color: #6B7280;
+  }
+
+  .zodo-testi-stars {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .zodo-testi-stars svg {
+    width: 11px;
+    height: 11px;
+    fill: #F59E0B;
+    color: #F59E0B;
+  }
+
+  .zodo-stats-strip {
+    background: #0B193C;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 14px 24px 14px 36px;
+    gap: 8px;
+    width: 100%;
+    flex-shrink: 0;
+    height: 130px;
+  }
+
+  .zodo-s-stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .zodo-s-icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .zodo-s-icon-box img {
+    width: 24px;
+    height: 24px;
+    display: block;
+    border-radius: 50%;
+  }
+
+  .zodo-si-blue { background: #1E40AF; }
+  .zodo-si-green { background: #047857; }
+  .zodo-si-purple { background: #5B21B6; }
+
+  .zodo-s-stat-num {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+
+  .zodo-s-stat-label {
+    font-size: 10.5px;
+    font-weight: 400;
+    color: #ffffff;
+  }
+
+  .zodo-s-divider {
+    width: 1px;
+    height: 28px;
+    background: rgba(255,255,255,0.12);
+  }
+
+  .zodo-login-panel {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 16px 40px 16px 48px;
+    background: #ffffff;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .zodo-login-card {
+    width: 100%;
+    max-width: 410px;
+  }
+
+  .zodo-login-heading {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .zodo-login-sub {
+    font-size: 13px;
+    color: #6B7280;
+    margin: 0 0 30px;
+  }
+
+  .zodo-field-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #212121;
+    margin-bottom: 4px;
+  }
+
+  .zodo-field-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .zodo-field-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #5f5f5f;
+    pointer-events: none;
+  }
+
+  .zodo-field-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .zodo-field-input {
+    width: 100%;
+    height: 42px;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 0 40px 0 38px;
+    font-size: 13.5px;
+    font-family: Inter, sans-serif;
+    color: #111827;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .zodo-field-input::placeholder {
+    color: #9CA3AF;
+  }
+
+  .zodo-field-input:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+
+  .zodo-eye-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 4px;
+    color: #9CA3AF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+  }
+
+  .zodo-eye-toggle:hover {
+    color: #374151;
+  }
+
+  .zodo-eye-toggle svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .zodo-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .zodo-remember-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .zodo-remember-checkbox {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1.5px solid #D1D5DB;
+    appearance: none;
+    -webkit-appearance: none;
+    background: #fff;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .zodo-remember-checkbox:checked {
+    background: #2563EB;
+    border-color: #2563EB;
+  }
+
+  .zodo-remember-checkbox:checked::after {
+    content: "";
+    position: absolute;
+    left: 4.5px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+  }
+
+  .zodo-forgot-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2563EB;
+    transition: color 0.2s;
+  }
+
+  .zodo-forgot-link:hover {
+    color: #1D4ED8;
+  }
+
+  .zodo-btn-login {
+    width: 100%;
+    height: 42px;
+    background: #2563EB;
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    letter-spacing: 0.01em;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 2px 10px rgba(37,99,235,0.3);
+    margin-bottom: 14px;
+  }
+
+  .zodo-btn-login:hover:not(:disabled) {
+    background: #1D4ED8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(37,99,235,0.4);
+  }
+
+  .zodo-btn-login:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+
+  .zodo-or-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .zodo-or-divider::before,
+  .zodo-or-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #E5E7EB;
+  }
+
+  .zodo-or-text {
+    font-size: 12px;
+    color: #5a5a5a;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .zodo-social-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .zodo-btn-social {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #fff;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1F2937;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  }
+
+  .zodo-btn-social:hover {
+    background: #F9FAFB;
+    border-color: #D1D5DB;
+    transform: translateY(-1px);
+  }
+
+  .zodo-google-icon,
+  .zodo-ms-icon,
+  .zodo-apple-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .zodo-secure-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+  }
+
+  .zodo-secure-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .zodo-secure-icon svg {
+    width: 18px;
+    height: 18px;
+    color: #2563EB;
+  }
+
+  .zodo-secure-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #2663EB;
+    margin-bottom: 1px;
+  }
+
+  .zodo-secure-desc {
+    font-size: 14px;
+    color: #6B7280;
+    line-height: 1.4;
+  }
+
+  .zodo-site-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 24px 0;
+    height: 40px;
+    background: transparent;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .zodo-footer-copy,
+  .zodo-footer-link {
+    font-size: 12px;
+    color: #4e4e4e;
+  }
+
+  .zodo-footer-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .zodo-footer-link {
+    transition: color 0.2s;
+  }
+
+  .zodo-footer-link:hover {
+    color: #1D4ED8;
+  }
+
+  .zodo-footer-dot {
+    font-size: 11px;
+    color: #4e4e4e;
+  }
+
+  @media (min-width: 861px) and (max-height: 720px) {
+    .zodo-signin-page { padding: 0 8px 8px; }
+    .zodo-signin-main { height: calc(100vh - 48px - 36px - 8px); border-radius: 12px; }
+    .zodo-promo-body { padding: 18px 24px 8px 36px; }
+    .zodo-promo-title { font-size: 24px; margin-bottom: 6px; }
+    .zodo-promo-sub { margin-bottom: 12px; }
+    .zodo-login-panel { padding: 12px 32px; }
+    .zodo-login-sub { margin-bottom: 10px; }
+    .zodo-field-wrap { margin-bottom: 8px; }
+    .zodo-field-input { height: 38px; }
+    .zodo-btn-login { height: 38px; margin-bottom: 10px; }
+    .zodo-social-col { gap: 6px; margin-bottom: 10px; }
+    .zodo-btn-social { height: 36px; }
+    .zodo-secure-card { padding: 8px 10px; }
+  }
+
+  @media (max-width: 860px) {
+    .zodo-signin-page {
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 0 12px 16px;
+    }
+
+    .zodo-util-bar {
+      padding: 10px 8px;
+      height: auto;
+      min-height: 48px;
+    }
+
+    .zodo-signin-main {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      min-height: auto;
+      border-radius: 16px;
+      margin: 0 auto;
+      overflow: visible;
+    }
+
+    .zodo-promo-panel {
+      display: none;
+    }
+
+    .zodo-login-panel {
+      padding: 28px 20px;
+      height: auto;
+      justify-content: center;
+      overflow-y: visible;
+    }
+
+    .zodo-login-card {
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .zodo-login-heading {
+      font-size: 22px;
+    }
+
+    .zodo-login-sub {
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .zodo-field-input {
+      height: 44px;
+      font-size: 14px;
+    }
+
+    .zodo-btn-login {
+      height: 44px;
+      font-size: 15px;
+    }
+
+    .zodo-btn-social {
+      height: 42px;
+      font-size: 13.5px;
+    }
+
+    .zodo-site-footer {
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 16px 20px;
+      height: auto;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .zodo-signin-page { padding: 0 8px 12px; }
+    .zodo-util-bar { padding: 8px 4px; }
+    .zodo-util-logo { height: 24px; }
+    .zodo-util-right { gap: 12px; }
+    .zodo-util-link { font-size: 12px; }
+    .zodo-signin-main { border-radius: 12px; }
+    .zodo-login-panel { padding: 6px 14px; }
+    .zodo-login-heading { font-size: 20px; }
+    .zodo-login-sub { margin-bottom: 14px; }
+    .zodo-field-label { font-size: 12px; }
+    .zodo-field-input { height: 42px; font-size: 13.5px; }
+    .zodo-options-row { margin-bottom: 12px; }
+    .zodo-remember-label,
+    .zodo-forgot-link { font-size: 12px; }
+    .zodo-btn-login { height: 42px; font-size: 14px; }
+    .zodo-btn-social { height: 40px; font-size: 13px; }
+    .zodo-secure-card { padding: 10px 12px; }
+    .zodo-secure-title { font-size: 12px; }
+    .zodo-secure-desc { font-size: 11px; }
+    .zodo-site-footer { padding: 12px 8px 16px; }
+    .zodo-footer-copy,
+    .zodo-footer-link { font-size: 11px; }
+    .zodo-footer-nav { gap: 8px; flex-wrap: wrap; justify-content: center; }
+  }
+`;
+
+const StarIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+  </svg>
 );
 
 export default function LoginPage() {
@@ -155,214 +876,268 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white font-['Inter'] text-[#111827] antialiased">
-      <header className="sticky top-0 z-50 flex h-[72px] items-center justify-between border-b border-[#F3F4F6] bg-white px-4 sm:px-10">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="ZODO home">
-          <img
-            src="/landing/zodofavicon512by512.svg"
-            alt="Zodo Logo"
-            width={150}
-            height={30}
-            className="h-[30px] w-[150px] object-contain"
-          />
-        </Link>
+    <div className="zodo-signin-page">
+      <style>{loginPageCss}</style>
 
-        <div className="hidden items-center gap-5 text-[13.5px] font-medium text-[#374151] sm:flex">
-          <Link to="/contact" className="flex items-center gap-1.5 transition-colors hover:text-[#1D4ED8]">
-            <HelpCircle className="h-[15px] w-[15px]" />
-            Help
-          </Link>
-          <button type="button" className="flex items-center gap-1.5 transition-colors hover:text-[#1D4ED8]">
-            <Globe2 className="h-[15px] w-[15px]" />
+      <header className="zodo-util-bar">
+        <Link to="/" aria-label="ZODO home">
+          <img src="/landing/zodofavicon512by512gg.svg" alt="ZODO" className="zodo-util-logo" />
+        </Link>
+        <div className="zodo-util-right">
+          <button type="button" className="zodo-util-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
             EN
-            <ChevronDown className="h-3 w-3" />
           </button>
+          <Link to="/contact" className="zodo-util-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 1 1 5.82 1c0 2-3 2-3 4" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            Need help?
+          </Link>
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1008px] flex-1 grid-cols-1 gap-0 px-4 pt-4 md:grid-cols-[minmax(0,480px)_1fr] lg:grid-cols-[555px_1fr] lg:px-0 lg:pt-5">
-        <motion.section
-          initial={{ opacity: 0, x: -18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
-          className="relative flex flex-col overflow-hidden rounded-2xl bg-[#EEF3FB]"
-        >
-          <div className="flex-1 px-4 pt-5 sm:px-7 sm:pt-7">
-            <div className="mb-3.5 inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#1D4ED8]">
-              <Star className="h-3.5 w-3.5" />
-              #1 CRM for Roofing Businesses
+      <main className="zodo-signin-main">
+        <section className="zodo-promo-panel">
+          <div className="zodo-promo-body">
+            <div className="zodo-crm-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              #1 CRM FOR ROOFING BUSINESSES
             </div>
 
-            <h1 className="mb-3 text-[22px] font-extrabold leading-[1.18] tracking-[-0.035em] text-[#0F172A] sm:text-[30px]">
+            <h1 className="zodo-promo-title">
               Manage your roofing
               <br />
-              business. <span className="text-[#1D67E8]">Close more deals.</span>
+              business. <span className="blue">Close more deals.</span>
             </h1>
 
-            <p className="mb-5 max-w-[420px] text-[13px] leading-[1.6] text-[#4B5563]">
+            <p className="zodo-promo-sub">
               ZODO CRM helps roofing companies manage leads, jobs, estimates, projects, and customers — all in one place.
             </p>
 
-            <div className="mb-5 grid grid-cols-4 gap-1.5 sm:gap-2.5">
-              {featureCards.map((feature, index) => {
-                const Icon = feature.icon;
-                return (
-                  <div
-                    key={index}
-                    className="flex flex-col items-center gap-2.5 rounded-[14px] border border-[#E5E7EB] bg-white px-1.5 py-3 text-center shadow-[0_4px_6px_-1px_rgba(0,0,0,0.02)] transition duration-200 hover:-translate-y-0.5 hover:border-[#3B82F6] hover:shadow-[0_10px_20px_rgba(37,99,235,0.06)] sm:px-2.5 sm:py-[18px]"
-                  >
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-[10px] bg-gradient-to-br sm:h-11 sm:w-11 ${feature.className}`}>
-                      <Icon className="h-5 w-5 text-white sm:h-[22px] sm:w-[22px]" />
-                    </div>
-                    <span className="text-[10px] font-bold leading-[1.45] text-[#374151] sm:text-[11px]">{feature.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="relative h-[200px] overflow-hidden sm:h-[220px]">
-              <img
-                src="/landing/roofing_house.jpg"
-                alt="Modern roofing house illustration"
-                className="h-full w-full object-cover object-[center_40%]"
-                loading="lazy"
-              />
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute bottom-4 left-4 w-[210px] rounded-[14px] bg-white px-3 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.18)] sm:w-[245px] sm:px-4"
-              >
-                <div className="mb-1.5 font-serif text-[28px] leading-none text-[#1D4ED8]">“”</div>
-                <p className="mb-2.5 text-xs leading-[1.55] text-[#374151]">
-                  Since switching to ZODO, our team is more organized and we close 30% more jobs compared to last year.
-                </p>
-                <div className="flex items-center justify-between gap-2">
-                  <img
-                    src="https://placehold.co/36x36/6B7280/ffffff?text=JM"
-                    alt="Jason Miller"
-                    className="h-9 w-9 rounded-full object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-[#111827]">Jason Miller</div>
-                    <div className="text-[10.5px] text-[#6B7280]">Owner, Miller Roofing</div>
-                  </div>
-                  <StarRating />
+            <div className="zodo-feat-row">
+              <div className="zodo-feat-card">
+                <div className="zodo-feat-icon-box zodo-icon-blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
                 </div>
-              </motion.div>
+                <span className="zodo-feat-label">
+                  Capture &amp; Manage
+                  <br />
+                  More Leads
+                </span>
+              </div>
+              <div className="zodo-feat-card">
+                <div className="zodo-feat-icon-box zodo-icon-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                  </svg>
+                </div>
+                <span className="zodo-feat-label">
+                  Create Winning
+                  <br />
+                  Estimates
+                </span>
+              </div>
+              <div className="zodo-feat-card">
+                <div className="zodo-feat-icon-box zodo-icon-indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                </div>
+                <span className="zodo-feat-label">
+                  Track Projects
+                  <br />
+                  With Ease
+                </span>
+              </div>
+              <div className="zodo-feat-card">
+                <div className="zodo-feat-icon-box zodo-icon-orange">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="12" y1="1" x2="12" y2="23" />
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                  </svg>
+                </div>
+                <span className="zodo-feat-label">
+                  Boost Sales &amp;
+                  <br />
+                  Grow Revenue
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-around gap-1 bg-[#0B1B4D] px-3 py-4 sm:gap-2 sm:px-6 sm:py-[18px]">
-            {stats.map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <div key={stat.label} className="contents">
-                  {index > 0 ? <div className="hidden h-9 w-px bg-white/10 min-[400px]:block" /> : null}
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] sm:h-[42px] sm:w-[42px] ${stat.className}`}>
-                      <Icon className="h-5 w-5 text-white sm:h-[22px] sm:w-[22px]" />
-                    </div>
-                    <div>
-                      <div className="text-[15px] font-extrabold leading-[1.1] text-white sm:text-lg">{stat.value}</div>
-                      <div className="text-[10px] leading-tight text-[#94A3B8] sm:text-[11px]">{stat.label}</div>
-                    </div>
-                  </div>
+          <div className="zodo-illus-wrap">
+            <div className="zodo-testi-card">
+              <div className="zodo-testi-quote-icon">“</div>
+              <p className="zodo-testi-text">
+                Since switching to ZODO, our team is more organized and we close 30% more jobs compared to last year.
+              </p>
+              <div className="zodo-testi-footer">
+                <img src="/landing/userprofilepic.avif" alt="Jason Miller" className="zodo-testi-avatar" />
+                <div className="zodo-testi-info">
+                  <div className="zodo-testi-name">Jason Miller</div>
+                  <div className="zodo-testi-role">Owner, Miller Roofing</div>
                 </div>
-              );
-            })}
+                <div className="zodo-testi-stars">
+                  <StarIcon />
+                  <StarIcon />
+                  <StarIcon />
+                  <StarIcon />
+                  <StarIcon />
+                </div>
+              </div>
+            </div>
           </div>
-        </motion.section>
 
-        <motion.section
-          initial={{ opacity: 0, x: 18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: [0.4, 0, 0.2, 1] }}
-          className="flex items-center justify-center px-0 py-6 sm:px-2 md:px-8 md:py-8 lg:px-12"
-        >
-          <div className="w-full max-w-[360px]">
-            <h2 className="mb-1 text-2xl font-extrabold tracking-[-0.03em] text-[#0F172A]">Welcome back</h2>
-            <p className="mb-7 text-sm text-[#6B7280]">Log in to your ZODO account</p>
+          <div className="zodo-stats-strip">
+            <div className="zodo-s-stat">
+              <div className="zodo-s-icon-box zodo-si-blue">
+                <img src="/landing/signin-graphics/usersblue.svg" alt="Happy Users" />
+              </div>
+              <div>
+                <div className="zodo-s-stat-num">5,000+</div>
+                <div className="zodo-s-stat-label">Happy Users</div>
+              </div>
+            </div>
+            <div className="zodo-s-divider" />
+            <div className="zodo-s-stat">
+              <div className="zodo-s-icon-box zodo-si-green">
+                <img src="/landing/signin-graphics/roofhousesignin.svg" alt="Roofing Companies" />
+              </div>
+              <div>
+                <div className="zodo-s-stat-num">1,000+</div>
+                <div className="zodo-s-stat-label">Roofing Companies</div>
+              </div>
+            </div>
+            <div className="zodo-s-divider" />
+            <div className="zodo-s-stat">
+              <div className="zodo-s-icon-box zodo-si-purple">
+                <img src="/landing/signin-graphics/secureshield.svg" alt="Uptime" />
+              </div>
+              <div>
+                <div className="zodo-s-stat-num">99.9%</div>
+                <div className="zodo-s-stat-label">Uptime</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="zodo-login-panel">
+          <div className="zodo-login-card">
+            <h2 className="zodo-login-heading">Welcome back!</h2>
+            <p className="zodo-login-sub">Log in to your ZODO account</p>
 
             <form onSubmit={(event) => void handleSignIn(event)} noValidate>
-              <label className="mb-1.5 block text-[13px] font-semibold text-[#374151]" htmlFor="signin-email">
-                Email address
-              </label>
-              <div className="relative mb-[18px]">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-[#9CA3AF]" />
+              <label className="zodo-field-label" htmlFor="signin-email">Email address</label>
+              <div className="zodo-field-wrap">
+                <span className="zodo-field-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
+                </span>
                 <input
+                  type="email"
                   id="signin-email"
                   name="email"
-                  type="email"
+                  className="zodo-field-input"
+                  placeholder="Enter your email address"
+                  autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="alex@company.com"
-                  autoComplete="email"
                   required
-                  className="h-12 w-full rounded-[10px] border-[1.5px] border-[#E5E7EB] bg-white px-11 text-sm text-[#111827] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#2563EB] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.12)]"
                 />
               </div>
 
-              <label className="mb-1.5 block text-[13px] font-semibold text-[#374151]" htmlFor="signin-password">
-                Password
-              </label>
-              <div className="relative mb-[18px]">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-[#9CA3AF]" />
+              <label className="zodo-field-label" htmlFor="signin-password">Password</label>
+              <div className="zodo-field-wrap">
+                <span className="zodo-field-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    <circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none" />
+                    <path d="M12 16v2" stroke="currentColor" strokeLinecap="round" />
+                  </svg>
+                </span>
                 <input
+                  type={showPassword ? "text" : "password"}
                   id="signin-password"
                   name="password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  className="zodo-field-input"
                   placeholder="Enter your password"
                   autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
                   required
-                  className="h-12 w-full rounded-[10px] border-[1.5px] border-[#E5E7EB] bg-white px-11 text-sm text-[#111827] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#2563EB] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.12)]"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((current) => !current)}
-                  className="absolute right-3.5 top-1/2 flex -translate-y-1/2 items-center p-1 text-[#9CA3AF] transition-colors hover:text-[#374151]"
+                  className="zodo-eye-toggle"
                   aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((current) => !current)}
                 >
-                  {showPassword ? <EyeOff className="h-[17px] w-[17px]" /> : <Eye className="h-[17px] w-[17px]" />}
+                  {showPassword ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
                 </button>
               </div>
 
-              <div className="mb-[22px] flex items-center justify-between">
-                <label className="flex select-none items-center gap-2 text-[13.5px] text-[#374151]" htmlFor="rememberMe">
+              <div className="zodo-options-row">
+                <label className="zodo-remember-label" htmlFor="rememberMe">
                   <input
-                    id="rememberMe"
-                    name="remember"
                     type="checkbox"
+                    id="rememberMe"
+                    className="zodo-remember-checkbox"
+                    name="remember"
                     checked={rememberMe}
                     onChange={(event) => setRememberMe(event.target.checked)}
-                    className="h-4 w-4 rounded border-[#D1D5DB] text-[#2563EB] accent-[#2563EB]"
                   />
                   Remember me
                 </label>
-                <Link to="/contact" className="text-[13.5px] font-semibold text-[#2563EB] transition-colors hover:text-[#1D4ED8]">
-                  Forgot password?
-                </Link>
+                <Link to="/contact" className="zodo-forgot-link">Forgot password?</Link>
               </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting || !email.trim() || !password}
-                className="mb-6 h-12 w-full rounded-[10px] bg-[#2563EB] text-[15px] font-bold tracking-[0.01em] text-white shadow-[0_2px_12px_rgba(37,99,235,0.35)] transition duration-200 hover:-translate-y-px hover:bg-[#1D4ED8] hover:shadow-[0_4px_18px_rgba(37,99,235,0.45)] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-              >
-                {isSubmitting ? "Signing in..." : "Sign in"}
+              <button type="submit" className="zodo-btn-login" disabled={isSubmitting || !email.trim() || !password}>
+                {isSubmitting ? "Logging in..." : "Log in"}
               </button>
             </form>
 
-            <div className="mb-4 flex items-center gap-3">
-              <div className="h-px flex-1 bg-[#E5E7EB]" />
-              <span className="whitespace-nowrap text-[12.5px] font-medium text-[#9CA3AF]">or continue with</span>
-              <div className="h-px flex-1 bg-[#E5E7EB]" />
+            <div className="zodo-or-divider">
+              <span className="zodo-or-text">or continue with</span>
             </div>
 
-            <div className="mb-5 flex flex-col gap-2.5">
-              <button type="button" className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-[#E5E7EB] bg-white text-sm font-semibold text-[#1F2937] transition hover:-translate-y-px hover:border-[#D1D5DB] hover:bg-[#F9FAFB]">
-                <svg className="h-[18px] w-[18px]" viewBox="0 0 48 48" aria-hidden="true">
+            <div className="zodo-social-col">
+              <button className="zodo-btn-social" type="button">
+                <svg className="zodo-google-icon" viewBox="0 0 48 48">
                   <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
                   <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
                   <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
@@ -370,8 +1145,9 @@ export default function LoginPage() {
                 </svg>
                 Continue with Google
               </button>
-              <button type="button" className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-[#E5E7EB] bg-white text-sm font-semibold text-[#1F2937] transition hover:-translate-y-px hover:border-[#D1D5DB] hover:bg-[#F9FAFB]">
-                <svg className="h-[18px] w-[18px]" viewBox="0 0 23 23" aria-hidden="true">
+
+              <button className="zodo-btn-social" type="button">
+                <svg className="zodo-ms-icon" viewBox="0 0 23 23">
                   <rect x="1" y="1" width="10" height="10" fill="#F25022" />
                   <rect x="12" y="1" width="10" height="10" fill="#7FBA00" />
                   <rect x="1" y="12" width="10" height="10" fill="#00A4EF" />
@@ -379,41 +1155,39 @@ export default function LoginPage() {
                 </svg>
                 Continue with Microsoft
               </button>
-              <button type="button" className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-[#E5E7EB] bg-white text-sm font-semibold text-[#1F2937] transition hover:-translate-y-px hover:border-[#D1D5DB] hover:bg-[#F9FAFB]">
-                <svg className="h-[18px] w-[18px]" viewBox="0 0 814 1000" fill="currentColor" aria-hidden="true">
+
+              <button className="zodo-btn-social" type="button">
+                <svg className="zodo-apple-icon" viewBox="0 0 814 1000" fill="currentColor">
                   <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-43.9-150.3-108.8c-52.4-73.5-96.9-187.8-96.9-296.4 0-196.9 128.4-301.5 254.1-301.5 66.9 0 122.6 44.2 164.4 44.2 40 0 103.2-46.6 175.1-46.6 28.1 0 128.5 2.5 193.8 101.8zm-234.2-186.3c28.1-33.1 48.2-79.1 48.2-125.1 0-5.8-.6-12.2-1.9-17.3-46.2 1.9-101 30.8-133.8 67.3-25.7 28.8-49.2 74.8-49.2 121.4 0 6.4 1.3 12.8 1.9 14.7 2.5.3 6.5 1 10.4 1 40.6 0 87.4-27.2 124.4-62z" />
                 </svg>
                 Continue with Apple
               </button>
             </div>
 
-            <div className="flex items-start gap-3 rounded-[10px] border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3.5">
-              <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#2563EB]" />
+            <div className="zodo-secure-card">
+              <div className="zodo-secure-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+              </div>
               <div>
-                <div className="mb-0.5 text-[13px] font-bold text-[#1E40AF]">Your data is secure</div>
-                <div className="text-xs leading-6 text-[#3B82F6]">
-                  We use industry-standard encryption to keep your data safe and private.
-                </div>
+                <div className="zodo-secure-title">Your data is secure</div>
+                <div className="zodo-secure-desc">We use industry-standard encryption to keep your data safe and private.</div>
               </div>
             </div>
           </div>
-        </motion.section>
+        </section>
       </main>
 
-      <footer className="mt-5 flex flex-col items-center justify-between gap-2.5 border-t border-[#F3F4F6] bg-white px-4 py-3.5 text-center sm:flex-row sm:px-8 sm:py-4 sm:text-left">
-        <p className="text-[12.5px] text-[#6B7280]">© 2024 ZODO CRM. All rights reserved.</p>
-        <nav className="flex items-center gap-1.5 text-[12.5px] text-[#6B7280]" aria-label="Legal links">
-          <Link to="/privacy-policy" className="transition-colors hover:text-[#1D4ED8]">
-            Privacy Policy
-          </Link>
-          <span className="text-[#D1D5DB]">•</span>
-          <Link to="/terms-of-service" className="transition-colors hover:text-[#1D4ED8]">
-            Terms of Service
-          </Link>
-          <span className="text-[#D1D5DB]">•</span>
-          <Link to="/contact" className="transition-colors hover:text-[#1D4ED8]">
-            Support
-          </Link>
+      <footer className="zodo-site-footer">
+        <p className="zodo-footer-copy">© 2024 ZODO CRM. All rights reserved.</p>
+        <nav className="zodo-footer-nav" aria-label="Legal links">
+          <Link to="/privacy-policy" className="zodo-footer-link">Privacy Policy</Link>
+          <span className="zodo-footer-dot">•</span>
+          <Link to="/terms-of-service" className="zodo-footer-link">Terms of Service</Link>
+          <span className="zodo-footer-dot">•</span>
+          <Link to="/contact" className="zodo-footer-link">Support</Link>
         </nav>
       </footer>
     </div>

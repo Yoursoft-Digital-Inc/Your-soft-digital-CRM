@@ -881,7 +881,7 @@ export default function LoginPage() {
 
       <header className="zodo-util-bar">
         <Link to="/" aria-label="ZODO home">
-          <img src="/landing/zodofavicon512by512gg.svg" alt="ZODO" className="zodo-util-logo" />
+          <img src="/landing/zodofavicon512by512.svg" alt="ZODO" className="zodo-util-logo" />
         </Link>
         <div className="zodo-util-right">
           <button type="button" className="zodo-util-link">

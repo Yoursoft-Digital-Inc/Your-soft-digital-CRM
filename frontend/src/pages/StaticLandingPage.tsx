@@ -25,6 +25,7 @@ const routeByStaticHref: Record<string, string> = {
   "./index.html": "/",
   "product.html": "/product",
   "./product.html": "/product",
+  "/product.html": "/product",
   "about-us.html": "/about",
   "./about-us.html": "/about",
   "contact-us.html": "/contact",
@@ -64,7 +65,18 @@ const getRouteForHref = (href: string, label?: string) => {
     return routeByStaticHref[cleanHref];
   }
 
-  if (trimmedHref === "/contact" || trimmedHref === "/login" || trimmedHref === "/signin" || trimmedHref === "/sign-in.html") {
+  if (
+    trimmedHref === "/contact" ||
+    trimmedHref === "/login" ||
+    trimmedHref === "/signin" ||
+    trimmedHref === "/sign-in.html" ||
+    trimmedHref === "/product" ||
+    trimmedHref === "/product.html" ||
+    trimmedHref === "/solutions" ||
+    trimmedHref === "/integrations" ||
+    trimmedHref === "/privacy-policy" ||
+    trimmedHref === "/terms-of-service"
+  ) {
     return trimmedHref;
   }
 

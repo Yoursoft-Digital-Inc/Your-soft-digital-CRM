@@ -256,6 +256,7 @@ const PUBLIC_SITE_PATHS = new Set([
   "/resources",
   "/integrations",
   "/product",
+  "/product.html",
   "/solutions",
   "/ai-estimator",
   "/pricing",
@@ -606,6 +607,7 @@ const AppRoutes = () => {
         <Route path="/resources" element={<ResourcesPage />} />
         <Route path="/integrations" element={<PublicIntegrationsPage />} />
         <Route path="/product" element={<StaticLandingPage fileName="product.html" />} />
+        <Route path="/product.html" element={<StaticLandingPage fileName="product.html" />} />
         <Route path="/product/ai-roof-estimator" element={<ProductAiRoofEstimatorPage />} />
         <Route path="/product/job-management" element={<ProductJobManagementPage />} />
         <Route path="/product/customer-crm" element={<ProductCustomerCrmPage />} />

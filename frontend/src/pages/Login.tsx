@@ -13,7 +13,7 @@ import {
   setOnboardingCompleted,
 } from "@/lib/enabled-features";
 
-const loginPageCss = `
+export const loginPageCss = `
   .zodo-signin-page,
   .zodo-signin-page * {
     box-sizing: border-box;
@@ -555,6 +555,18 @@ const loginPageCss = `
   .zodo-btn-login:disabled {
     cursor: not-allowed;
     opacity: 0.65;
+  }
+
+  .zodo-auth-switch {
+    margin: -4px 0 14px;
+    text-align: center;
+    color: #6B7280;
+    font-size: 13px;
+  }
+
+  .zodo-auth-switch a {
+    color: #2563EB;
+    font-weight: 700;
   }
 
   .zodo-or-divider {
@@ -1130,6 +1142,10 @@ export default function LoginPage() {
                 {isSubmitting ? "Logging in..." : "Log in"}
               </button>
             </form>
+
+            <p className="zodo-auth-switch">
+              Don&apos;t have an account? <Link to="/signup">Sign up</Link>
+            </p>
 
             <div className="zodo-or-divider">
               <span className="zodo-or-text">or continue with</span>

@@ -264,6 +264,7 @@ const PUBLIC_SITE_PATHS = new Set([
   "/contact-us",
   "/about",
   "/about-us",
+  "/about-us.html",
   "/whats-new",
   "/blog",
   "/privacy-policy",
@@ -625,6 +626,7 @@ const AppRoutes = () => {
         <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
         <Route path="/about" element={<StaticLandingPage fileName="about-us.html" />} />
         <Route path="/about-us" element={<Navigate to="/about" replace />} />
+        <Route path="/about-us.html" element={<StaticLandingPage fileName="about-us.html" />} />
         <Route path="/whats-new" element={<StaticLandingPage fileName="whats-new.html" />} />
         <Route path="/blog" element={<StaticLandingPage fileName="blog.html" />} />
         <Route path="/blog/roofing-crm" element={<StaticLandingPage fileName="roofing-blog-details.html" />} />

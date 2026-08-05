@@ -240,75 +240,73 @@ const loginPageCss = `
     min-height: 180px;
   }
 
-  .zodo-testi-card {
+  .zodo-start-card {
     position: absolute;
     bottom: 16px;
     left: 36px;
-    width: 255px;
+    width: 276px;
     background: #ffffff;
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 16px;
     box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
     z-index: 2;
   }
 
-  .zodo-testi-quote-icon {
-    font-size: 50px;
-    line-height: 1;
-    color: #04a900;
-    font-family: Georgia, serif;
-    margin-bottom: -20px;
+  .zodo-start-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    color: #2563EB;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .zodo-testi-text {
-    font-size: 11.5px;
-    font-weight: 400;
+  .zodo-start-kicker svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .zodo-start-title {
+    margin: 0 0 6px;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .zodo-start-text {
+    margin: 0 0 12px;
     color: #374151;
-    line-height: 1.45;
-    margin: 0 0 10px;
+    font-size: 11.5px;
+    line-height: 1.5;
   }
 
-  .zodo-testi-footer {
+  .zodo-start-list {
+    display: grid;
+    gap: 7px;
+  }
+
+  .zodo-start-item {
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .zodo-testi-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-  }
-
-  .zodo-testi-info {
-    flex: 1;
-  }
-
-  .zodo-testi-name {
+    color: #1F2937;
     font-size: 11px;
-    font-weight: 700;
-    color: #111827;
-    line-height: 1.2;
+    font-weight: 650;
   }
 
-  .zodo-testi-role {
-    font-size: 9.5px;
-    color: #6B7280;
-  }
-
-  .zodo-testi-stars {
-    display: flex;
-    gap: 2px;
-    margin-left: auto;
-  }
-
-  .zodo-testi-stars svg {
-    width: 11px;
-    height: 11px;
-    fill: #F59E0B;
-    color: #F59E0B;
+  .zodo-start-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #22C55E;
+    color: #ffffff;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
   }
 
   .zodo-stats-strip {
@@ -807,12 +805,6 @@ const loginPageCss = `
   }
 `;
 
-const StarIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-  </svg>
-);
-
 export default function LoginPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -986,23 +978,31 @@ export default function LoginPage() {
           </div>
 
           <div className="zodo-illus-wrap">
-            <div className="zodo-testi-card">
-              <div className="zodo-testi-quote-icon">“</div>
-              <p className="zodo-testi-text">
-                Since switching to ZODO, our team is more organized and we close 30% more jobs compared to last year.
+            <div className="zodo-start-card">
+              <div className="zodo-start-kicker">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 2v20" />
+                  <path d="m17 5-5-3-5 3" />
+                  <path d="m17 19-5 3-5-3" />
+                </svg>
+                Getting started
+              </div>
+              <p className="zodo-start-title">Your roofing workspace is ready</p>
+              <p className="zodo-start-text">
+                Organize leads, estimates, jobs, files, and follow-ups from one secure dashboard built for roofing operations.
               </p>
-              <div className="zodo-testi-footer">
-                <img src="/landing/userprofilepic.avif" alt="Jason Miller" className="zodo-testi-avatar" />
-                <div className="zodo-testi-info">
-                  <div className="zodo-testi-name">Jason Miller</div>
-                  <div className="zodo-testi-role">Owner, Miller Roofing</div>
+              <div className="zodo-start-list">
+                <div className="zodo-start-item">
+                  <span className="zodo-start-check">✓</span>
+                  Lead pipeline and reminders
                 </div>
-                <div className="zodo-testi-stars">
-                  <StarIcon />
-                  <StarIcon />
-                  <StarIcon />
-                  <StarIcon />
-                  <StarIcon />
+                <div className="zodo-start-item">
+                  <span className="zodo-start-check">✓</span>
+                  Estimate and job tracking
+                </div>
+                <div className="zodo-start-item">
+                  <span className="zodo-start-check">✓</span>
+                  Secure client records
                 </div>
               </div>
             </div>
@@ -1011,21 +1011,21 @@ export default function LoginPage() {
           <div className="zodo-stats-strip">
             <div className="zodo-s-stat">
               <div className="zodo-s-icon-box zodo-si-blue">
-                <img src="/landing/signin-graphics/usersblue.svg" alt="Happy Users" />
+                <img src="/landing/signin-graphics/usersblue.svg" alt="Lead CRM" />
               </div>
               <div>
-                <div className="zodo-s-stat-num">5,000+</div>
-                <div className="zodo-s-stat-label">Happy Users</div>
+                <div className="zodo-s-stat-num">Pipeline</div>
+                <div className="zodo-s-stat-label">Lead CRM</div>
               </div>
             </div>
             <div className="zodo-s-divider" />
             <div className="zodo-s-stat">
               <div className="zodo-s-icon-box zodo-si-green">
-                <img src="/landing/signin-graphics/roofhousesignin.svg" alt="Roofing Companies" />
+                <img src="/landing/signin-graphics/roofhousesignin.svg" alt="AI Estimates" />
               </div>
               <div>
-                <div className="zodo-s-stat-num">1,000+</div>
-                <div className="zodo-s-stat-label">Roofing Companies</div>
+                <div className="zodo-s-stat-num">Quotes</div>
+                <div className="zodo-s-stat-label">AI Estimates</div>
               </div>
             </div>
             <div className="zodo-s-divider" />
@@ -1034,8 +1034,8 @@ export default function LoginPage() {
                 <img src="/landing/signin-graphics/secureshield.svg" alt="Uptime" />
               </div>
               <div>
-                <div className="zodo-s-stat-num">99.9%</div>
-                <div className="zodo-s-stat-label">Uptime</div>
+                <div className="zodo-s-stat-num">Protected</div>
+                <div className="zodo-s-stat-label">Secure Data</div>
               </div>
             </div>
           </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us - ZODO</title>
+  <title>About Us - YourSoftDigital</title>
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,17 +16,14 @@
     <link rel="icon" href="zodofavicon512by512gg.svg" />
 
   <!-- Styles -->
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="about-us.css">
+  <link rel="stylesheet" href="zodo-ui-12.css">
 </head>
 <body>
  <div class="navbar-container">
     <nav class="navbar">
       <div class="nav-logo">
-        <a href="index.html">
         <img src="zodofavicon512by512.svg" alt="Zodo Logo" width="150" height="30"
           style="display:block; object-fit:contain;">
-        </a>
       </div>
       <div class="nav-links">
         <a href="product.html">Product</a>
@@ -34,6 +31,7 @@
         <a href="contact-us.html">Contact Us</a>
         <a href="about-us.html" class="active-nav">About Us</a>
         <a href="blog.html">Blog</a>
+        <a href="roofing-blog-details.html">Blog details</a>
         <div class="nav-item nav-item--industries">
           <a href="#" class="nav-link nav-link--dropdown" aria-haspopup="true" aria-expanded="false">
             Industries
@@ -46,7 +44,9 @@
       </div>
       <div class="nav-actions">
         <a href="sign-in.html" class="nav-signin">Sign in</a>
-        <a href="contact-us.html" class="btn-getdemo">Get demo</a>
+        <button class="btn-getdemo" onclick="window.location.href='contact-us.html'">
+    Get demo
+</button>
 
         <div class="hamburger">
           <span></span>
@@ -439,12 +439,12 @@
           <!-- Hero Text Content -->
           <div class="hero-content">
             <span class="pp-hero-label">About Us</span>
-            <h1 class="abb-hero-title">We are building practical CRM software for roofing teams that need more control,<span class="pp-hero-title-accent"> less chaos, </span>and better visibility.</h1>
-            <p class="abb-hero-desc">ZODO is designed to help roofing businesses organize leads, estimates, jobs, files, schedules and billing in one connected workspace.</p>
-            <p class="abb-hero-desc">Our mission is simple: give roofing teams modern tools that feel clear, reliable and built around the way real field operations work.</p>
+            <h1 class="abb-hero-title">We build software that helps mid-sized businesses run better,<span class="pp-hero-title-accent"> grow faster, </span>and scale with confidence.</h1>
+            <p class="abb-hero-desc">YourSoftDigital is a software development company focused on building modern, scalable and easy-to-use products that solve real business problems.</p>
+            <p class="abb-hero-desc">Our mission is to empower businesses with the right technology to streamline operations, improve productivity and drive growth.</p>
             
             <div class="hero-buttons">
-              <a href="#journey" class="btn-primary">Our Mission</a>
+              <a href="#journey" class="btn-primary">Our Story</a>
               <a href="contact-us.html" class="btn-secondary">Contact Us</a>
             </div>
           </div>
@@ -461,6 +461,57 @@
       </div>
     </section>
 
+    <!-- ==================== 2. PARTNER LOGOS ==================== -->
+    <section class="about-partners">
+      <div class="about-container">
+        <h2 class="pp-trusted-label">Trusted by businesses across industries</h2>
+        
+        <div class="partners-grid">
+          <!-- Roof X Solutions -->
+          <div class="partner-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3M19 10v10a1 1 0 01-1 1h-3M9 21V12h6v9" />
+            </svg>
+            <span>Roof X Solutions</span>
+          </div>
+          
+          <!-- Summit Contracting -->
+          <div class="partner-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M9 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span>Summit Contracting</span>
+          </div>
+          
+          <!-- Clearview Exteriors -->
+          <div class="partner-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span>Clearview Exteriors</span>
+          </div>
+          
+          <!-- Northstar Roofing -->
+          <div class="partner-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2v20M2 12h20M12 9l3 3-3 3-3-3z" />
+            </svg>
+            <span>Northstar Roofing</span>
+          </div>
+          
+          <!-- Peak Construction -->
+          <div class="partner-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+              <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+            </svg>
+            <span>Peak Construction</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 3. COMPANY JOURNEY & STATS ==================== -->
     <section class="about-section about-journey" id="journey">
       <div class="about-container">
@@ -468,22 +519,69 @@
           
           <!-- Office Image -->
           <div class="journey-image-wrapper animate-fade-up">
-            <img src="office_journey.jpg" alt="ZODO product planning workspace" class="journey-image">
+            <img src="office_journey.jpg" alt="YourSoft Digital Office" class="journey-image">
           </div>
           
           <!-- Journey Content -->
           <div class="journey-content animate-fade-up">
-            <span class="about-badge">Our Mission</span>
-            <h2 class="about-title">Built around the daily reality of roofing operations.</h2>
-            <p class="about-desc">Roofing teams manage fast-moving leads, site visits, estimates, production work, documents and payments. Too often, that work is spread across disconnected tools.</p>
-            <p class="about-desc">ZODO brings those workflows into one focused CRM so owners and teams can see what is happening, what needs action and what is ready to move forward.</p>
-            <p class="about-desc">We are early, intentional and product-led — building carefully with the goal of earning trust through useful software, not empty claims.</p>
+            <span class="about-badge">Our Journey</span>
+            <h2 class="about-title">Born from a simple idea. Built for real impact.</h2>
+            <p class="about-desc">Founded in 2021, YourSoftDigital started with a simple idea — technology should be powerful, accessible, and built around real business needs.</p>
+            <p class="about-desc">Today, we partner with mid-sized businesses across industries to build products that drive efficiency, automation and growth.</p>
+            <p class="about-desc">Our team combines deep technical expertise with a passion for solving problems and delivering exceptional user experiences.</p>
             
-            <a href="contact-us.html" class="btn-secondary">Talk to Us</a>
+            <a href="contact-us.html" class="btn-secondary">Learn More About Us</a>
           </div>
           
         </div>
         
+        <!-- ==================== 4. STATISTICS BANNER ==================== -->
+        <div class="stats-banner animate-fade-up">
+          <!-- Stat 1 -->
+          <div class="stat-item">
+            <div class="stat-icon"><i data-lucide="users"></i></div>
+            <div class="stat-content">
+              <div class="stat-number" data-target="50">50+</div>
+              <div class="stat-label">Happy Clients</div>
+            </div>
+          </div>
+          
+          <!-- Stat 2 -->
+          <div class="stat-item">
+            <div class="stat-icon"><i data-lucide="briefcase"></i></div>
+            <div class="stat-content">
+              <div class="stat-number" data-target="120">120+</div>
+              <div class="stat-label">Projects Delivered</div>
+            </div>
+          </div>
+          
+          <!-- Stat 3 -->
+          <div class="stat-item">
+            <div class="stat-icon"><i data-lucide="code"></i></div>
+            <div class="stat-content">
+              <div class="stat-number" data-target="15">15+</div>
+              <div class="stat-label">Industry Solutions</div>
+            </div>
+          </div>
+          
+          <!-- Stat 4 -->
+          <div class="stat-item">
+            <div class="stat-icon"><i data-lucide="globe"></i></div>
+            <div class="stat-content">
+              <div class="stat-number" data-target="10">10+</div>
+              <div class="stat-label">Countries Served</div>
+            </div>
+          </div>
+          
+          <!-- Stat 5 -->
+          <div class="stat-item">
+            <div class="stat-icon"><i data-lucide="star"></i></div>
+            <div class="stat-content">
+              <div class="stat-number" data-target="4.9" data-decimals="1">4.9</div>
+              <div class="stat-label">Client Rating</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -493,8 +591,8 @@
         
         <div class="values-header animate-fade-up">
           <span class="about-badge">Our Values</span>
-          <h2 class="about-title">The principles that guide how we build</h2>
-          <p class="values-subtitle">These values shape the product decisions, support standards and workflow details inside ZODO.</p>
+          <h2 class="about-title">The principles that guide everything we do</h2>
+          <p class="values-subtitle">These values shape our culture, our work and the way we build products for our customers.</p>
         </div>
         
         <div class="values-grid">
@@ -502,7 +600,7 @@
           <div class="value-card value-card--customer animate-fade-up">
             <div class="value-icon-box"><i data-lucide="user-check"></i></div>
             <h3 class="value-title">Customer First</h3>
-            <p class="value-desc">We build from real operational pain points and keep the product focused on daily usefulness.</p>
+            <p class="value-desc">We listen, we care, and we build solutions that put our customers first.</p>
           </div>
           
           <!-- Card 2 -->
@@ -516,7 +614,7 @@
           <div class="value-card value-card--integrity animate-fade-up">
             <div class="value-icon-box"><i data-lucide="shield-check"></i></div>
             <h3 class="value-title">Integrity</h3>
-            <p class="value-desc">We communicate clearly, avoid fake claims and earn confidence through steady execution.</p>
+            <p class="value-desc">We believe in transparency, honesty and doing the right thing.</p>
           </div>
           
           <!-- Card 4 -->
@@ -546,8 +644,8 @@
           <!-- Left side: Info -->
           <div class="product-info">
             <span class="about-badge">Our Product</span>
-            <h2 class="about-title">ZODO — CRM for roofing teams</h2>
-            <p class="about-desc">ZODO is designed to help roofing businesses manage leads, estimates, jobs, documents, finances and customer relationships in one organized platform.</p>
+            <h2 class="about-title">ZODO - CRM for Mid-Sized Businesses</h2>
+            <p class="about-desc">ZODO is our flagship product designed to help mid-sized businesses manage leads, jobs, finances and customer relationships in one powerful platform.</p>
             
             <div class="product-checklist">
               <div class="checklist-item">
@@ -560,13 +658,13 @@
                   <span class="pp-check-icon">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7.5" stroke="#2563EB" stroke-width="2"/><path d="M5 8L7 10L11 6" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-                <span>Built around roofing workflows</span>
+                <span>Customizable for your business</span>
               </div>
               <div class="checklist-item">
                   <span class="pp-check-icon">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7.5" stroke="#2563EB" stroke-width="2"/><path d="M5 8L7 10L11 6" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-                <span>Automation and workflow visibility</span>
+                <span>Automation & Workflows</span>
               </div>
               <div class="checklist-item">
                   <span class="pp-check-icon">
@@ -578,7 +676,7 @@
                   <span class="pp-check-icon">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7.5" stroke="#2563EB" stroke-width="2"/><path d="M5 8L7 10L11 6" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-                <span>AI-assisted estimating and operations</span>
+                <span>AI-Powered Insights</span>
               </div>
               <div class="checklist-item">
                   <span class="pp-check-icon">
@@ -595,7 +693,7 @@
           <div class="product-preview-box">
             <div class="product-logo-wrapper">
               <h3 class="product-logo-text">
-              <img src="zodofavicon512by512.svg" alt="Zodo Logo" width="200" height="70" style="display:inline-block; object-fit:contain; vertical-align:middle; margin-right:4px;">
+                <img src="zodofavicon512by512.svg" alt="Zodo Logo" width="200" height="70" style="display:inline-block; object-fit:contain; vertical-align:middle; margin-right:4px;">
               </h3>
             </div>
             <span class="product-logo-badge">CRM</span>
@@ -639,17 +737,120 @@
       </div>
     </section>
 
+    <!-- ==================== 7. TEAM SECTION ==================== -->
+    <section class="about-section about-team">
+      <div class="about-container">
+        
+        <div class="team-header animate-fade-up">
+          <span class="about-badge">Our Team</span>
+          <h2 class="about-title">Meet the people behind YourSoftDigital</h2>
+          <p class="values-subtitle">A passionate team of designers, developers and problem solvers.</p>
+        </div>
+        
+        <div class="team-grid">
+          <!-- Member 1: Saurabh Gupta -->
+          <div class="team-card animate-fade-up">
+            <div class="team-image-box">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400&h=400" alt="Saurabh Gupta" class="team-img" loading="lazy">
+            </div>
+            <div class="team-info">
+              <div>
+                <h3 class="team-name">Saurabh Gupta</h3>
+                <span class="team-role">CEO & Founder</span>
+              </div>
+              <a href="#" class="team-social" aria-label="Saurabh Gupta LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+          
+          <!-- Member 2: Neha Sharma -->
+          <div class="team-card animate-fade-up">
+            <div class="team-image-box">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=400&h=400" alt="Neha Sharma" class="team-img" loading="lazy">
+            </div>
+            <div class="team-info">
+              <div>
+                <h3 class="team-name">Neha Sharma</h3>
+                <span class="team-role">CTO</span>
+              </div>
+              <a href="#" class="team-social" aria-label="Neha Sharma LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+          
+          <!-- Member 3: Vivek Patel -->
+          <div class="team-card animate-fade-up">
+            <div class="team-image-box">
+              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=400&h=400" alt="Vivek Patel" class="team-img" loading="lazy">
+            </div>
+            <div class="team-info">
+              <div>
+                <h3 class="team-name">Vivek Patel</h3>
+                <span class="team-role">Head of Engineering</span>
+              </div>
+              <a href="#" class="team-social" aria-label="Vivek Patel LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+          
+          <!-- Member 4: Anjali Verma -->
+          <div class="team-card animate-fade-up">
+            <div class="team-image-box">
+              <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400&h=400" alt="Anjali Verma" class="team-img" loading="lazy">
+            </div>
+            <div class="team-info">
+              <div>
+                <h3 class="team-name">Anjali Verma</h3>
+                <span class="team-role">Head of Product</span>
+              </div>
+              <a href="#" class="team-social" aria-label="Anjali Verma LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+          
+          <!-- Member 5: Rohit Singh -->
+          <div class="team-card animate-fade-up">
+            <div class="team-image-box">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400&h=400" alt="Rohit Singh" class="team-img" loading="lazy">
+            </div>
+            <div class="team-info">
+              <div>
+                <h3 class="team-name">Rohit Singh</h3>
+                <span class="team-role">Head of Design</span>
+              </div>
+              <a href="#" class="team-social" aria-label="Rohit Singh LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+          
+          <!-- Member 6: Priya Nair -->
+          <div class="team-card animate-fade-up">
+            <div class="team-image-box">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400&h=400" alt="Priya Nair" class="team-img" loading="lazy">
+            </div>
+            <div class="team-info">
+              <div>
+                <h3 class="team-name">Priya Nair</h3>
+                <span class="team-role">Head of Marketing</span>
+              </div>
+              <a href="#" class="team-social" aria-label="Priya Nair LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="team-cta-wrapper">
+          <button class="btn-secondary">Join Our Team</button>
+        </div>
+        
+      </div>
+    </section>
+
     <!-- ==================== 8. CTA SECTION ==================== -->
  <section class="pp-cta" id="pp-cta">
       <div class="pp-cta-inner">
         <div class="pp-cta-icon">
-          <img src="bluerocket.svg" alt="" width="38" height="38" loading="lazy" aria-hidden="true" />
+          <img src="bluerocket.svg" alt="Rocket" width="60" height="60" loading="lazy" />
         </div>
         <div class="pp-cta-content">
-          <h2 class="pp-cta-title">Want to see how ZODO fits your roofing workflow?</h2>
-          <p class="pp-cta-desc">Talk with us about your lead, estimating, job and billing process.</p>
+          <h2 class="pp-cta-title">Ready to build the next big thing together?</h2>
+          <p class="pp-cta-desc">Let's turn your ideas into powerful digital products.</p>
         </div>
-        <a href="contact-us.html" class="pp-cta-btn">Get Demo
+        <a href="#" class="pp-cta-btn">Get Demo
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -676,16 +877,16 @@
       </div>
       <div class="footer-nav">
         <div class="footer-col">
-          <a href="about-us.html">→ About Us</a>
-          <a href="contact-us.html">→ Contact</a>
-          <a href="whats-new.html">→ What's New</a>
-          <a href="contact-us.html">→ Careers</a>
+          <a href="#">→ About Us</a>
+          <a href="#">→ Contact</a>
+          <a href="#">→ What's New</a>
+          <a href="#">→ Careers</a>
         </div>
         <div class="footer-col">
-          <a href="product.html">→ Product</a>
-          <a href="/solutions">→ Solutions</a>
-          <a href="/integrations">→ Integrations</a>
-          <a href="pricing.html">→ Price</a>
+          <a href="#">→ Product</a>
+          <a href="#">→ Solutions</a>
+          <a href="#">→ Integrations</a>
+          <a href="#">→ Price</a>
         </div>
       </div>
     </div>
@@ -707,8 +908,8 @@
     <div class="footer-bottom">
       <span>© 2026. All rights reserved.</span>
       <div class="footer-legal">
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/terms-of-service">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
       </div>
     </div>
   </section>

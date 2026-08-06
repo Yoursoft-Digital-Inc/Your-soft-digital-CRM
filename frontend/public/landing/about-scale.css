@@ -259,7 +259,10 @@
 }
 
 .static-landing-page .section-footer {
-  max-width: 1280px !important;
+  border: 1px solid #c9c8c8c4 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  max-width: none !important;
   min-height: 659px !important;
   padding: 60px 48px 30px !important;
   margin-left: 15px !important;
@@ -341,6 +344,61 @@
 .static-landing-page .footer-icons-section img {
   width: 110px !important;
   height: 110px !important;
+}
+
+.static-landing-page img.message-icon {
+  position: relative !important;
+  top: 100px !important;
+}
+
+.static-landing-page img.schedule-icon {
+  position: relative !important;
+  right: 90px !important;
+}
+
+.static-landing-page img.flag-icon {
+  position: relative !important;
+  right: 62px !important;
+  top: 44px !important;
+}
+
+.static-landing-page img.calender-icon {
+  position: relative !important;
+  right: 60px !important;
+}
+
+.static-landing-page img.bulb-icon {
+  position: relative !important;
+  right: 50px !important;
+  top: 40px !important;
+}
+
+.static-landing-page img.bluetick-icon {
+  position: relative !important;
+  left: 130px !important;
+  top: 10px !important;
+}
+
+.static-landing-page img.blackclock-icon {
+  position: relative !important;
+  bottom: 36px !important;
+  left: 63px !important;
+}
+
+.static-landing-page img.glasshour-icon {
+  position: relative !important;
+  left: 70px !important;
+}
+
+.static-landing-page img.realclock-icon {
+  position: relative !important;
+  left: 58px !important;
+  bottom: 39px !important;
+}
+
+.static-landing-page img.doublearrowblue-icon {
+  position: relative !important;
+  top: 16px !important;
 }
 
 .static-landing-page .footer-bottom {

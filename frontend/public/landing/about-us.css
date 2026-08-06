@@ -720,6 +720,85 @@
   transform: translateY(-1px);
 }
 
+/* Compact ZODO CTA used by the refreshed About page */
+.about-page-wrapper .pp-cta {
+  padding: 56px 24px;
+  background: #fff;
+  display: flex;
+  justify-content: center;
+}
+
+.about-page-wrapper .pp-cta-inner {
+  max-width: 920px;
+  width: 100%;
+  background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
+  border-radius: 18px;
+  padding: 28px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  box-shadow: 0 14px 34px rgba(29, 78, 216, 0.14);
+  color: #fff;
+  text-align: left;
+}
+
+.about-page-wrapper .pp-cta-icon {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 10px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.about-page-wrapper .pp-cta-icon img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+
+.about-page-wrapper .pp-cta-content {
+  flex-grow: 1;
+}
+
+.about-page-wrapper .pp-cta-title {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.about-page-wrapper .pp-cta-desc {
+  font-size: 14px;
+  color: #BFDBFE;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 520px;
+}
+
+.about-page-wrapper .pp-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: #1D4ED8;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 22px;
+  border-radius: 99px;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+  flex-shrink: 0;
+}
+
+.about-page-wrapper .pp-cta-btn:hover {
+  background: #EFF6FF;
+  transform: translateY(-1px);
+}
+
 .cta-right .btn-primary:active {
   transform: translateY(0);
 }

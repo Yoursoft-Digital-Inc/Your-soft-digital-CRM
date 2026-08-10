@@ -154,9 +154,24 @@ const securityCards = [
 ];
 
 const footerSections = [
-  { title: "Product", links: [{ label: "Solution", to: "/solution" }, { label: "Features", to: "/features" }, { label: "Integrations", to: "/integrations" }, { label: "Resources", to: "/resources" }, { label: "Book a demo", to: "/contact" }] },
-  { title: "Company", links: [{ label: "About", to: "/contact" }, { label: "Careers", to: "/contact" }, { label: "Contact", to: "/contact" }, { label: "Blog", to: "/contact" }] },
-  { title: "Legal", links: [{ label: "Privacy", to: "/privacy-policy" }, { label: "Terms", to: "/terms-of-service" }, { label: "Security", to: "/security" }, { label: "Cookies", to: "/privacy-policy" }] },
+  {
+    title: "Company",
+    links: [
+      { label: "About Us", to: "https://zodo.ca/about" },
+      { label: "Contact", to: "https://zodo.ca/contact" },
+      { label: "What's New", to: "https://zodo.ca/whats-new" },
+      { label: "Blog", to: "https://zodo.ca/blog" },
+    ],
+  },
+  {
+    title: "Product",
+    links: [
+      { label: "Product", to: "https://zodo.ca/product" },
+      { label: "Solutions", to: "https://zodo.ca/#solutions" },
+      { label: "Automation", to: "https://zodo.ca/#automation" },
+      { label: "Price", to: "https://zodo.ca/pricing" },
+    ],
+  },
 ];
 
 const footerIndustries = ["Roofers", "Contractors", "Clinics", "Salons", "Real Estate", "Agencies", "Field Services", "Local Businesses"];
@@ -1378,6 +1393,21 @@ export function CtaSection() {
 
 export function LandingFooter() {
   const featuredIndustries = footerIndustries.slice(0, 4);
+  const renderFooterLink = (link: { label: string; to: string }, className: string) => {
+    if (link.to.startsWith("http")) {
+      return (
+        <a className={className} href={link.to}>
+          {link.label}
+        </a>
+      );
+    }
+
+    return (
+      <Link className={className} to={link.to}>
+        {link.label}
+      </Link>
+    );
+  };
 
   return (
     <footer id="resources" className="relative overflow-hidden border-t border-black/5 bg-gradient-to-b from-[#FFFDF7] to-[#F4FBF8] text-zinc-900">
@@ -1428,9 +1458,7 @@ export function LandingFooter() {
                 <ul className="mt-4 space-y-2.5">
                   {section.links.map((link) => (
                     <li key={link.label}>
-                      <Link className="text-sm text-zinc-600 transition-colors hover:text-zinc-900" to={link.to}>
-                        {link.label}
-                      </Link>
+                      {renderFooterLink(link, "text-sm text-zinc-600 transition-colors hover:text-zinc-900")}
                     </li>
                   ))}
                 </ul>
@@ -1449,9 +1477,7 @@ export function LandingFooter() {
                   <ul className="space-y-3">
                     {section.links.map((link) => (
                       <li key={link.label}>
-                        <Link className="text-sm text-zinc-600" to={link.to}>
-                          {link.label}
-                        </Link>
+                        {renderFooterLink(link, "text-sm text-zinc-600")}
                       </li>
                     ))}
                   </ul>

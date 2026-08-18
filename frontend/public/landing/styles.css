@@ -4900,6 +4900,34 @@ img.clock {
     color: #111827;
   }
 
+  .industry-status-badge,
+  .mobile-coming-soon {
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    margin-left: 6px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: #FEF3C7;
+    color: #92400E;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .industry-list-item.is-coming-soon .industry-list-label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .industry-list-item.is-coming-soon .industry-list-arrow {
+    color: #F59E0B;
+  }
+
   .industry-list-arrow {
     color: #D1D5DB;
     flex-shrink: 0;
@@ -4937,6 +4965,11 @@ img.clock {
     font-weight: 600;
     border-radius: 6px;
     margin-bottom: 10px;
+  }
+
+  .industry-preview-badge--soon {
+    background: #FEF3C7;
+    color: #92400E;
   }
 
   .industry-preview-content h4 {
@@ -4998,6 +5031,14 @@ img.clock {
   .industry-preview-btn:hover {
     background: #1D4ED8;
     color: #fff;
+  }
+
+  .industry-preview-btn--soon,
+  .industry-preview-btn--soon:hover {
+    background: #F3F4F6;
+    color: #6B7280;
+    cursor: default;
+    pointer-events: none;
   }
 
   .industry-preview-visual {
@@ -5570,4 +5611,3 @@ img.clock {
     -webkit-line-clamp: 2;
   }
 }
-

@@ -4,14 +4,16 @@ import {
   ServiceUnavailableError,
 } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
+import { smsService } from '../../common/services/sms.service';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
 import { logger } from '../../common/utils/logger';
 import { config } from '../../config';
 
-export type SignupOtpChannel = 'email';
+export type SignupOtpChannel = 'email' | 'sms';
 
 interface SignupOtpRecord {
   email: string;
+  phone?: string;
   channel: SignupOtpChannel;
   otp: string;
   expiresAt: number;
@@ -33,11 +35,26 @@ function buildRecordKey(email: string): string {
   return normalizeEmail(email);
 }
 
+function normalizePhone(phone: string): string {
+  return phone.trim().replace(/[^\d+]/g, '');
+}
+
+function buildSmsRecordKey(email: string, phone?: string): string {
+  const normalizedPhone = phone ? normalizePhone(phone) : '';
+  return `${normalizeEmail(email)}:${normalizedPhone}`;
+}
+
 function maskEmail(email: string): string {
   const [localPart, domain = ''] = email.split('@');
   if (!localPart) return email;
   const visible = localPart.slice(0, 2);
   return `${visible}${'*'.repeat(Math.max(localPart.length - 2, 2))}@${domain}`;
+}
+
+function maskPhone(phone: string): string {
+  const normalized = normalizePhone(phone);
+  if (normalized.length <= 5) return normalized;
+  return `${normalized.slice(0, 3)}${'*'.repeat(Math.max(normalized.length - 6, 3))}${normalized.slice(-3)}`;
 }
 
 function generateOtp(): string {
@@ -59,6 +76,7 @@ class SignupOtpService {
 
   async sendOtp(params: {
     email: string;
+    phone?: string;
     channel?: SignupOtpChannel;
   }): Promise<{
     channel: SignupOtpChannel;
@@ -69,9 +87,15 @@ class SignupOtpService {
     this.cleanupExpiredRecords();
 
     const email = normalizeEmail(params.email);
-    const channel: SignupOtpChannel = 'email';
+    const channel: SignupOtpChannel = params.channel || 'sms';
+    const phone = params.phone ? normalizePhone(params.phone) : undefined;
+
+    if (channel === 'sms' && !phone) {
+      throw new BadRequestError('Phone number is required to send signup OTP by SMS.');
+    }
+
     const ttlMs = EMAIL_OTP_TTL_MS;
-    const key = buildRecordKey(email);
+    const key = channel === 'sms' ? buildSmsRecordKey(email, phone) : buildRecordKey(email);
     const now = Date.now();
     const existing = this.records.get(key);
 
@@ -89,6 +113,7 @@ class SignupOtpService {
     const otp = generateOtp();
     const record: SignupOtpRecord = {
       email,
+      phone,
       channel,
       otp,
       createdAt: now,
@@ -98,6 +123,36 @@ class SignupOtpService {
     };
 
     this.records.set(key, record);
+
+    if (channel === 'sms') {
+      const sent = await smsService.sendSms({
+        to: phone!,
+        message: `Your Zodo CRM verification code is ${otp}. It expires in 5 minutes.`,
+      });
+
+      if (!sent) {
+        this.records.delete(key);
+        logger.error('[Signup OTP] Failed to send SMS OTP', {
+          email,
+          phone: maskPhone(phone!),
+        });
+        throw new ServiceUnavailableError('OTP SMS could not be sent right now. Please check the phone number and try again.');
+      }
+
+      logger.info('[Signup OTP] SMS OTP delivered', {
+        email,
+        phone: maskPhone(phone!),
+        expiresInSeconds: Math.ceil(EMAIL_OTP_TTL_MS / 1000),
+      });
+
+      return {
+        channel,
+        expiresIn: Math.ceil(ttlMs / 1000),
+        destination: maskPhone(phone!),
+        ...(config.app.isDevelopment ? { debugCode: otp } : {}),
+      };
+    }
+
     const delivery = await tenantMailerService.sendSignupEmail({
       to: email,
       subject: getSignupOtpSubject(record.sendCount),
@@ -138,13 +193,16 @@ class SignupOtpService {
 
   async verifyOtp(params: {
     email: string;
+    phone?: string;
     channel?: SignupOtpChannel;
     otp: string;
   }): Promise<{ verified: true; expiresIn: number }> {
     this.cleanupExpiredRecords();
 
     const email = normalizeEmail(params.email);
-    const key = buildRecordKey(email);
+    const channel: SignupOtpChannel = params.channel || 'sms';
+    const phone = params.phone ? normalizePhone(params.phone) : undefined;
+    const key = channel === 'sms' ? buildSmsRecordKey(email, phone) : buildRecordKey(email);
     const record = this.records.get(key);
 
     if (!record) {
@@ -188,10 +246,11 @@ class SignupOtpService {
     };
   }
 
-  assertVerified(email: string): void {
+  assertVerified(email: string, phone?: string): void {
     this.cleanupExpiredRecords();
 
     const normalizedEmail = normalizeEmail(email);
+    const normalizedPhone = phone ? normalizePhone(phone) : undefined;
     const now = Date.now();
 
     const verifiedRecord = Array.from(this.records.values()).find((record) => {
@@ -200,6 +259,10 @@ class SignupOtpService {
       }
 
       if (record.email !== normalizedEmail) {
+        return false;
+      }
+
+      if (normalizedPhone && record.phone !== normalizedPhone) {
         return false;
       }
 
@@ -214,11 +277,16 @@ class SignupOtpService {
     }
   }
 
-  consumeVerification(email: string): void {
+  consumeVerification(email: string, phone?: string): void {
     const normalizedEmail = normalizeEmail(email);
+    const normalizedPhone = phone ? normalizePhone(phone) : undefined;
 
     for (const [key, record] of this.records.entries()) {
       if (record.email !== normalizedEmail) {
+        continue;
+      }
+
+      if (normalizedPhone && record.phone !== normalizedPhone) {
         continue;
       }
 

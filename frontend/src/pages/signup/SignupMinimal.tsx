@@ -770,12 +770,12 @@ export default function SignupMinimal() {
                       flexShrink: 0,
                     }}
                   >
-                    <Mail style={{ width: 18, height: 18, color: "#0891B2" }} />
+                    <Phone style={{ width: 18, height: 18, color: "#0891B2" }} />
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <p style={{ fontSize: 14, fontWeight: 600, color: "#0F172A" }}>Email verification</p>
+                    <p style={{ fontSize: 14, fontWeight: 600, color: "#0F172A" }}>Phone verification</p>
                     <p style={{ fontSize: 12, color: "#94A3B8", marginTop: 4 }}>
-                      We’ll verify this signup using {w.form.email || "your work email"} only.
+                      We’ll verify this signup using {w.normalizedPhone || "your phone number"} only.
                     </p>
                   </div>
                 </div>
@@ -798,7 +798,7 @@ export default function SignupMinimal() {
                       <p style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>
                         {w.hasSentOtp && w.otpSentTo
                           ? `Sent to ${w.otpSentTo}. Expires in ${formatTimer(w.otpExpiresIn)}.`
-                          : "We’ll send a 6-digit code to your email when requested."}
+                          : "We’ll send a 6-digit code to your phone when requested."}
                       </p>
                     </div>
                     <button

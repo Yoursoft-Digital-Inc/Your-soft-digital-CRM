@@ -300,7 +300,7 @@ export default function SignupFriendly() {
             {/* Feature cards */}
             <div className="friendly-feature-list" style={{ marginTop: 32, display: "flex", flexDirection: "column", gap: 12 }}>
               {[
-                { icon: ShieldCheck, title: "OTP-secured signup", desc: "Email verification only" },
+                { icon: ShieldCheck, title: "OTP-secured signup", desc: "Phone verification only" },
                 { icon: Building2, title: "Multi-tenant ready", desc: "Isolated workspace per signup" },
                 { icon: Sparkles, title: "AI-powered tools", desc: "Estimators, analytics, copilot" },
               ].map((f) => (
@@ -768,12 +768,12 @@ export default function SignupFriendly() {
                           justifyContent: "center",
                           flexShrink: 0,
                         }}>
-                          <Mail style={{ width: 20, height: 20, color: "#0891B2" }} />
+                          <Phone style={{ width: 20, height: 20, color: "#0891B2" }} />
                         </div>
                         <div style={{ minWidth: 0 }}>
-                          <p style={{ fontSize: 14, fontWeight: 700, color: "#0F172A" }}>Email verification</p>
+                          <p style={{ fontSize: 14, fontWeight: 700, color: "#0F172A" }}>Phone verification</p>
                           <p style={{ fontSize: 12, color: "#94A3B8", marginTop: 4, lineHeight: 1.5 }}>
-                            We send your signup code only to {w.form.email || "your work email"}.
+                            We send your signup code only to {w.normalizedPhone || "your phone number"}.
                           </p>
                         </div>
                       </div>
@@ -784,7 +784,7 @@ export default function SignupFriendly() {
                           <div>
                             <p style={{ fontSize: 14, fontWeight: 700, color: "#0F172A" }}>{w.hasSentOtp ? "Code sent ✓" : "Request code"}</p>
                             <p style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>
-                              {w.hasSentOtp && w.otpSentTo ? `Sent to ${w.otpSentTo}. Expires ${formatTimer(w.otpExpiresIn)}.` : "We’ll send a 6-digit code to your email when you request it."}
+                              {w.hasSentOtp && w.otpSentTo ? `Sent to ${w.otpSentTo}. Expires ${formatTimer(w.otpExpiresIn)}.` : "We’ll send a 6-digit code to your phone when you request it."}
                             </p>
                           </div>
                           <button

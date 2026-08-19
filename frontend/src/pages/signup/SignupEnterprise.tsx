@@ -579,12 +579,12 @@ export default function SignupEnterprise() {
                             justifyContent: "center",
                             flexShrink: 0,
                           }}>
-                            <Mail style={{ width: 16, height: 16, color: "#0891B2" }} />
+                            <Phone style={{ width: 16, height: 16, color: "#0891B2" }} />
                           </div>
                           <div style={{ minWidth: 0 }}>
-                            <p style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>Email verification</p>
+                            <p style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>Phone verification</p>
                             <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                              Codes are sent only to {w.form.email || "your work email"}.
+                              Codes are sent only to {w.normalizedPhone || "your phone number"}.
                             </p>
                           </div>
                         </div>
@@ -595,7 +595,7 @@ export default function SignupEnterprise() {
                             <div>
                               <p style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>{w.hasSentOtp ? "Code delivered" : "Request code"}</p>
                               <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 2 }}>
-                                {w.hasSentOtp && w.otpSentTo ? `Sent to ${w.otpSentTo}. Expires ${formatTimer(w.otpExpiresIn)}.` : "We’ll send a 6-digit code to your email when requested."}
+                                {w.hasSentOtp && w.otpSentTo ? `Sent to ${w.otpSentTo}. Expires ${formatTimer(w.otpExpiresIn)}.` : "We’ll send a 6-digit code to your phone when requested."}
                               </p>
                             </div>
                             <button type="button" onClick={() => void w.requestOtp()} disabled={w.isSendingOtp} style={{

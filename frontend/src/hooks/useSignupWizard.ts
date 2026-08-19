@@ -338,7 +338,8 @@ export function useSignupWizard() {
     try {
       const response = await sendSignupOtp({
         email: form.email.trim().toLowerCase(),
-        channel: "email",
+        phone: normalizedPhone,
+        channel: "sms",
       });
       const data = (response?.data as Record<string, unknown>) || {};
       const expiresIn = Number(data.expiresIn || 300);
@@ -352,7 +353,7 @@ export function useSignupWizard() {
       setOtpCode("");
 
       toast({
-        title: "Email OTP sent",
+        title: "Phone OTP sent",
         description:
           debugCode
             ? `Dev OTP: ${debugCode}`
@@ -382,7 +383,8 @@ export function useSignupWizard() {
     try {
       await verifySignupOtp({
         email: form.email.trim().toLowerCase(),
-        channel: "email",
+        phone: normalizedPhone,
+        channel: "sms",
         otp: otpCode.trim(),
       });
 

@@ -47,6 +47,7 @@ const envSchema = z.object({
   // Twilio Verify
   TWILIO_ACCOUNT_SID: z.string().optional(),
   TWILIO_AUTH_TOKEN: z.string().optional(),
+  TWILIO_PHONE_NUMBER: z.string().optional(),
   TWILIO_VERIFY_SERVICE_SID: z.string().optional(),
   TWILIO_VERIFY_CHANNEL: z.enum(['sms', 'call', 'whatsapp']).default('sms'),
 
@@ -146,6 +147,7 @@ export const config = {
   twilio: {
     accountSid: parsed.data.TWILIO_ACCOUNT_SID,
     authToken: parsed.data.TWILIO_AUTH_TOKEN,
+    phoneNumber: parsed.data.TWILIO_PHONE_NUMBER,
     verifyServiceSid: parsed.data.TWILIO_VERIFY_SERVICE_SID,
     verifyChannel: parsed.data.TWILIO_VERIFY_CHANNEL,
   },

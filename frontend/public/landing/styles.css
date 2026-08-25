@@ -201,12 +201,19 @@ button {
   justify-content: space-between;
   background: #fff;
   padding: 11px 48px;
+  line-height: normal;
 }
 
 .nav-logo {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.nav-logo img {
+  width: 150px;
+  height: 30px;
+  object-fit: contain;
 }
 
 .logo-dots {
@@ -244,6 +251,7 @@ button {
   color: #6B7280;
   font-size: 14px;
   font-weight: 500;
+  line-height: normal;
   transition: color .2s;
 }
 
@@ -261,6 +269,7 @@ button {
   color: #6B7280;
   font-size: 14px;
   font-weight: 500;
+  line-height: normal;
 }
 
 .btn-getdemo {
@@ -268,6 +277,7 @@ button {
   border: 1.5px solid #D1D5DB;
   border-radius: 8px;
   padding: 8px 20px;
+  line-height: normal;
   font-size: 14px;
   font-weight: 600;
   color: #374151;

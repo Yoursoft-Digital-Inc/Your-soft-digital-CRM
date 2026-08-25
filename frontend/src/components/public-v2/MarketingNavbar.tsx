@@ -5,8 +5,6 @@ import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 
-import { BrandLogo } from "./BrandLogo";
-
 type NavItem =
   | { label: string; href: string; hasDropdown?: boolean }
   | { label: string; to: string; hasDropdown?: boolean };
@@ -52,9 +50,13 @@ export function MarketingNavbar() {
 
   return (
     <nav className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-none items-center justify-between px-4 sm:px-6 lg:px-12">
         <Link className="shrink-0" to="/">
-          <BrandLogo />
+          <img
+            src="/landing/zodofavicon512by512.svg"
+            alt="Zodo Logo"
+            className="h-[30px] w-[150px] object-contain"
+          />
         </Link>
 
         <div className="hidden items-center gap-0.5 lg:flex">
@@ -64,14 +66,8 @@ export function MarketingNavbar() {
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link className="text-sm text-foreground/70 transition-colors hover:text-foreground" to="/signin">
-            Sign in
-          </Link>
           <Button asChild size="default" variant="heroOutline">
-            <Link to="/contact">Book a demo</Link>
-          </Button>
-          <Button asChild size="default" variant="accent">
-            <Link to="/signup">Start free trial</Link>
+            <Link to="/contact">Get demo</Link>
           </Button>
         </div>
 
@@ -102,12 +98,7 @@ export function MarketingNavbar() {
               <div className="mt-2 space-y-2 border-t border-border pt-4">
                 <Button asChild className="w-full" variant="heroOutline">
                   <Link to="/contact" onClick={closeMobile}>
-                    Book a demo
-                  </Link>
-                </Button>
-                <Button asChild className="w-full" variant="accent">
-                  <Link to="/signup" onClick={closeMobile}>
-                    Start free trial
+                    Get demo
                   </Link>
                 </Button>
               </div>

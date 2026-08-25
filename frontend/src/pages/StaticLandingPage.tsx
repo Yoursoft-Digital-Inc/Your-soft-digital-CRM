@@ -251,6 +251,14 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
     const handleClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
+      const publicDemoButton = target?.closest(".getfreedmobile, [data-testid='landing-demo-cta']");
+
+      if (publicDemoButton) {
+        event.preventDefault();
+        navigate("/demo");
+        return;
+      }
+
       const demoButton = target?.closest(".btn-getdemo");
 
       if (demoButton) {

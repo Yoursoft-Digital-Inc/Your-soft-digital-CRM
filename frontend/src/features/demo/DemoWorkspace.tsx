@@ -150,7 +150,7 @@ function DemoTour() {
 
 function DemoModePill() {
   return (
-    <div className="fixed right-4 top-16 z-40 rounded-full border border-[#6637F4]/20 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#6637F4] shadow-sm backdrop-blur md:top-4" data-testid="demo-mode-badge">
+    <div className="fixed bottom-[calc(8.75rem+var(--mobile-browser-bottom-offset,0px))] right-4 z-40 rounded-full border border-[#6637F4]/20 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#6637F4] shadow-sm backdrop-blur md:bottom-auto md:left-[270px] md:right-auto md:top-[70px]" data-testid="demo-mode-badge">
       {DEMO_BADGE}
     </div>
   );

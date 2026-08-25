@@ -2,6 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Reference dashboard shell: scoped so the rest of the CRM keeps its current theme. */
+.zodo-reference-sidebar {
+  background: #202140 !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.zodo-reference-sidebar > div:first-of-type {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.zodo-reference-sidebar nav p {
+  color: #777998 !important;
+}
+
+.zodo-reference-sidebar nav a,
+.zodo-reference-sidebar nav button {
+  color: #b8bad0 !important;
+}
+
+.zodo-reference-sidebar nav a:hover,
+.zodo-reference-sidebar nav button:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+
+.zodo-reference-sidebar nav a[href="/dashboard"],
+.zodo-reference-sidebar nav a[href="/demo"] {
+  background: #373363 !important;
+  color: #ffffff !important;
+}
+
+.zodo-reference-sidebar nav a[href="/dashboard"] svg,
+.zodo-reference-sidebar nav a[href="/demo"] svg {
+  color: #ffffff !important;
+}
+
+.zodo-reference-sidebar > div:nth-last-of-type(-n + 2) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.zodo-reference-sidebar > div:nth-last-of-type(-n + 2) button,
+.zodo-reference-sidebar > div:last-of-type > div {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.zodo-reference-sidebar > div:nth-last-of-type(-n + 2) p,
+.zodo-reference-sidebar > div:nth-last-of-type(-n + 2) span {
+  color: #c6c7d8 !important;
+}
+
 /* =============================================
    ZODO CRM — Modern SaaS Dashboard Theme
    Urbanist · Purple Primary · Light & Rounded

@@ -897,6 +897,8 @@ export function Sidebar({
     return location.pathname === activePath;
   };
 
+  const referenceDashboardShell = location.pathname === "/dashboard" || location.pathname === "/demo";
+
   // Check if any submenu item is active
   const isSubmenuActive = (submenu: SubMenuItem[]) => {
     return submenu.some((item) => {
@@ -943,7 +945,8 @@ export function Sidebar({
       <aside
         className={cn(
           "fixed top-0 left-0 h-screen z-[46] transition-all duration-300 flex flex-col bg-white border-r border-[rgba(15,23,42,0.06)]",
-          collapsed ? "w-20" : "w-72",
+          collapsed ? "w-20" : referenceDashboardShell ? "w-[242px]" : "w-72",
+          referenceDashboardShell && "zodo-reference-sidebar",
           isMobile && !mobileOpen && "-translate-x-full",
           isMobile && mobileOpen && "translate-x-0 shadow-2xl",
         )}
@@ -1483,7 +1486,7 @@ export function Sidebar({
         <div
           className={cn(
             "flex-shrink-0 transition-all duration-300 hide-mobile",
-            collapsed ? "w-20" : "w-72"
+            collapsed ? "w-20" : referenceDashboardShell ? "w-[242px]" : "w-72"
           )}
         />
       )}

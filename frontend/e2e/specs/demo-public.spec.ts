@@ -1,6 +1,31 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("public CRM demo", () => {
+  test("renders the backend-connected reference dashboard on desktop and mobile", async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId("landing-demo-cta").click();
+    await expect(page).toHaveURL(/\/demo$/);
+    await page.getByTestId("demo-experience-jobs").click();
+    await page.getByTestId("demo-tour-skip").click();
+    await page.goto("/demo");
+
+    await expect(page.getByTestId("roofing-dashboard")).toBeVisible();
+    await expect(page.locator(".zrd-kpi")).toHaveCount(5);
+    await expect(page.getByText("Active Jobs", { exact: true })).toBeVisible();
+    await expect(page.getByText("Recent Clients", { exact: true })).toBeVisible();
+    await page.getByLabel("Search dashboard").fill("Sarah");
+    await expect(page.getByText("Sarah Johnson", { exact: true }).first()).toBeVisible();
+    await page.getByLabel("Search dashboard").fill("");
+    await page.getByLabel("Filter jobs by priority").selectOption("at-risk");
+    await expect(page.locator(".zrd-job")).toHaveCount(1);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole("heading", { name: /Good (Morning|Afternoon|Evening), Demo/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Create Roofing Job" })).toBeVisible();
+    const overflow = await page.evaluate(() => document.body.scrollWidth - window.innerWidth);
+    expect(overflow).toBe(0);
+  });
+
   test("opens publicly, supports local interactions, and blocks production mutations", async ({ page }) => {
     const mutationRequests: Array<{ method: string; url: string }> = [];
     page.on("request", (request) => {
@@ -28,6 +53,13 @@ test.describe("public CRM demo", () => {
     await expect(page.locator("[data-testid^='demo-metric-']")).toHaveCount(10);
     await expect(page.getByTestId("demo-metric-active-leads")).toContainText("42");
     await expect(page.getByTestId("demo-metric-pipeline")).toContainText("$84,500");
+    await expect(page.getByTestId("roofing-dashboard")).toBeVisible();
+    await expect(page.locator(".zrd-kpi")).toHaveCount(5);
+    await page.getByLabel("Search dashboard").fill("Sarah");
+    await expect(page.getByText("Sarah Johnson", { exact: true }).first()).toBeVisible();
+    await page.getByLabel("Search dashboard").fill("");
+    await page.getByLabel("Filter jobs by priority").selectOption("at-risk");
+    await expect(page.locator(".zrd-job")).toHaveCount(1);
 
     await page.goto("/demo/leads");
     await expect(page.locator("[data-testid='demo-leads-table'] tbody tr")).toHaveCount(4);

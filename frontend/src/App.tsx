@@ -1310,7 +1310,7 @@ const AppRoutes = () => {
             mobileOpen={mobileOpen}
             setMobileOpen={setMobileOpen}
           />
-          <div className="min-w-0 flex-1 overflow-x-hidden main-content pt-14 md:pt-0">
+          <div className="min-w-0 flex-1 overflow-x-hidden main-content md:pt-0">
             {routesContent}
           </div>
           <MobileBottomNav />

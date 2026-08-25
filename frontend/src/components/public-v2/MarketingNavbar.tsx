@@ -66,6 +66,9 @@ export function MarketingNavbar() {
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <Button asChild size="default" variant="ghost">
+            <Link to="/login">Sign in</Link>
+          </Button>
           <Button asChild size="default" variant="heroOutline">
             <Link to="/contact">Get demo</Link>
           </Button>
@@ -96,6 +99,11 @@ export function MarketingNavbar() {
                 </div>
               ))}
               <div className="mt-2 space-y-2 border-t border-border pt-4">
+                <Button asChild className="w-full" variant="ghost">
+                  <Link to="/login" onClick={closeMobile}>
+                    Sign in
+                  </Link>
+                </Button>
                 <Button asChild className="w-full" variant="heroOutline">
                   <Link to="/contact" onClick={closeMobile}>
                     Get demo

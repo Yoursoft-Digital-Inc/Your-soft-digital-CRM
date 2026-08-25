@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useReducer, useState, type ReactNode } from "react";
 import { toast } from "@/hooks/use-toast";
 import {
   demoCalendarEvents,
@@ -13,42 +13,9 @@ import {
   type DemoExperienceId,
   type DemoStatus,
 } from "./demo-data";
-import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/lib/auth-storage";
 
 const BLOCKED_MESSAGE = "This action is disabled in demo mode. Start a free trial to use it with your real customers.";
 const DEMO_EXPERIENCE_STORAGE_KEY = "zodo-demo-experience";
-const DEMO_SESSION_PERMISSIONS = [
-  "dashboard.view", "calendar.view", "tasks.view", "leads.view", "clients.view", "contacts.view",
-  "projects.view", "files.view", "invoices.view", "quotes.view", "emails.view", "chat.view",
-  "notifications.view", "employees.view", "users.view", "roles.view", "analytics.view", "settings.view",
-  "support.view", "roof-estimator.view",
-];
-
-function writeDemoSession(): void {
-  localStorage.setItem(AUTH_STORAGE_KEYS.accessToken, "demo-token");
-  localStorage.setItem(AUTH_STORAGE_KEYS.legacyToken, "demo-token");
-  localStorage.setItem(AUTH_STORAGE_KEYS.user, JSON.stringify({
-    id: "demo-user",
-    firstName: "Demo",
-    lastName: "Admin",
-    email: "demo@yoursoftdigital.ca",
-    subscriptionTier: "premium",
-  }));
-  localStorage.setItem(AUTH_STORAGE_KEYS.employee, JSON.stringify({
-    id: "demo-employee",
-    firstName: "Demo",
-    lastName: "Admin",
-    email: "demo@yoursoftdigital.ca",
-    roleName: "Admin",
-    role: { id: "role-admin", name: "Admin" },
-  }));
-  localStorage.setItem(AUTH_STORAGE_KEYS.tenant, JSON.stringify({
-    id: "demo-tenant",
-    name: "Your Soft Digital Demo Co.",
-  }));
-  localStorage.setItem(AUTH_STORAGE_KEYS.permissions, JSON.stringify(DEMO_SESSION_PERMISSIONS));
-}
-
 export type DemoLead = (typeof initialDemoLeads)[number];
 export type DemoJob = (typeof initialDemoJobs)[number];
 export type DemoTask = (typeof demoTasks)[number];
@@ -155,13 +122,6 @@ type DemoContextValue = DemoState & {
 const DemoContext = createContext<DemoContextValue | null>(null);
 
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const previousAuthRef = useRef<Map<string, string | null> | null>(null);
-  if (previousAuthRef.current === null) {
-    const keys = Object.values(AUTH_STORAGE_KEYS);
-    previousAuthRef.current = new Map(keys.map((key) => [key, localStorage.getItem(key)]));
-    writeDemoSession();
-  }
-
   const [state, dispatch] = useReducer(reducer, undefined, createInitialState);
   const [leadSequence, setLeadSequence] = useState(1);
   const [taskSequence, setTaskSequence] = useState(1);
@@ -173,27 +133,6 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       variant: "destructive",
     });
     return false as const;
-  }, []);
-
-  useEffect(() => {
-    window.dispatchEvent(new Event(AUTH_ACCESS_UPDATED_EVENT));
-
-    const restore = () => {
-      previousAuthRef.current?.forEach((value, key) => {
-        if (value === null) {
-          localStorage.removeItem(key);
-        } else {
-          localStorage.setItem(key, value);
-        }
-      });
-      window.dispatchEvent(new Event(AUTH_ACCESS_UPDATED_EVENT));
-    };
-
-    window.addEventListener("beforeunload", restore, { once: true });
-    return () => {
-      window.removeEventListener("beforeunload", restore);
-      restore();
-    };
   }, []);
 
   const value = useMemo<DemoContextValue>(() => ({

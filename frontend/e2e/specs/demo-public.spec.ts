@@ -19,6 +19,11 @@ test.describe("public CRM demo", () => {
     await page.getByLabel("Filter jobs by priority").selectOption("at-risk");
     await expect(page.locator(".zrd-job")).toHaveCount(1);
 
+    const protectedPage = await page.context().newPage();
+    await protectedPage.goto("/dashboard");
+    await expect(protectedPage).toHaveURL(/\/login$/);
+    await protectedPage.close();
+
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole("heading", { name: /Good (Morning|Afternoon|Evening), Demo/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Create Roofing Job" })).toBeVisible();

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import "./all-leads-reference.css";
 import { getLeads, createLead, updateLead, deleteLead, updateLeadStatus, checkDuplicates, mergeLeads } from "@/features/leads";
 import { getLeadSources } from "@/features/leads/services/lead-sources-service";
 import { LeadStatus, LeadTemperature } from "@/types/lead-contracts";
@@ -176,6 +177,9 @@ import {
   MapPinOff,
   CalendarClock,
   FileX2,
+  Bell,
+  Grid2X2,
+  CircleDot,
   type LucideIcon,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -5048,6 +5052,15 @@ const AllLeads = () => {
   const wonCount = leads.filter((l) => l.status === "WON").length;
   const lostCount = leads.filter((l) => l.status === "LOST").length;
   const totalValue = leads.reduce((acc, l) => acc + l.potentialValue, 0);
+  const leadSourceSummary = Object.entries(
+    leads.reduce<Record<string, number>>((summary, lead) => {
+      const source = lead.leadSourceName || "other";
+      summary[source] = (summary[source] || 0) + 1;
+      return summary;
+    }, {})
+  )
+    .sort(([, left], [, right]) => right - left)
+    .slice(0, 4);
   const hasActiveFilters =
     Boolean(searchQuery) ||
     selectedSource !== "all" ||
@@ -5056,14 +5069,62 @@ const AllLeads = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#F7F7FB]"
+      className="all-leads-reference min-h-screen bg-[#F7F7FB]"
+      data-testid="all-leads-page"
       {...(isMobile ? handlers : {})}
     >
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
       <main className="flex-1 pb-24 md:pb-0">
+        <div className="all-leads-command-bar" data-testid="all-leads-command-bar">
+          <button type="button" className="all-leads-command-icon" aria-label="Open app launcher">
+            <Grid2X2 size={17} />
+          </button>
+          <label className="all-leads-command-search">
+            <Search size={16} aria-hidden />
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search leads, clients, companies..."
+              aria-label="Search leads, clients, companies"
+            />
+            <kbd>Ctrl + K</kbd>
+          </label>
+          <label className="all-leads-priority-filter">
+            <Zap size={15} aria-hidden />
+            <select
+              value={selectedTemperature}
+              onChange={(event) => setSelectedTemperature(event.target.value)}
+              aria-label="Lead priority"
+            >
+              <option value="all">All Priorities</option>
+              <option value="hot">Hot</option>
+              <option value="warm">Warm</option>
+              <option value="cold">Cold</option>
+            </select>
+          </label>
+          {canCreateLeads ? (
+            <Button
+              type="button"
+              className="all-leads-command-add"
+              onClick={() => {
+                setCurrentLead(null);
+                setIsFormOpen(true);
+              }}
+            >
+              <Plus size={16} />
+              Add Lead
+              <ChevronDown size={14} />
+            </Button>
+          ) : null}
+          <Link to="/notifications" className="all-leads-command-icon all-leads-notification" aria-label="Notifications">
+            <Bell size={18} />
+          </Link>
+          <Link to="/profile" className="all-leads-profile" aria-label="Open profile">DA</Link>
+        </div>
+
         {/* Header */}
-        <header className="crm-module-header sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]">
+        <header className="all-leads-page-header crm-module-header bg-transparent">
           <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
             <div className="crm-toolbar-row">
               <div className="crm-toolbar-meta">
@@ -5132,7 +5193,7 @@ const AllLeads = () => {
           </div>
         </header>
 
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="all-leads-content p-4 sm:p-6 lg:p-8">
           {isOffline && (
             <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
               You’re offline. Showing the latest cached leads until the connection comes back.
@@ -5142,7 +5203,7 @@ const AllLeads = () => {
           {/* Stats Cards */}
           <div
             className={cn(
-              "mb-4 lg:mb-8",
+              "all-leads-stats mb-4 lg:mb-8",
               isMobile
                 ? "flex gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none]"
                 : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 lg:gap-6"
@@ -5200,11 +5261,61 @@ const AllLeads = () => {
             ))}
           </div>
 
+          <div className="all-leads-workspace-grid">
+            <aside className="all-leads-filter-rail" aria-label="Lead filters and source summary">
+              <section className="all-leads-rail-card">
+                <h2><Filter size={15} /> Quick Filters</h2>
+                {[
+                  ["all", "All Leads", leads.length, Target],
+                  ["new", "New", newCount, CircleDot],
+                  ["qualified", "Qualified", qualifiedCount, Star],
+                  ["hot", "Hot", hotCount, Flame],
+                  ["won", "Won", wonCount, CheckCircle2],
+                  ["lost", "Lost", lostCount, X],
+                ].map(([id, label, count, Icon]) => (
+                  <button
+                    key={String(id)}
+                    type="button"
+                    className={cn("all-leads-quick-filter", activeTab === id && "is-active")}
+                    onClick={() => setActiveTab(String(id))}
+                  >
+                    {React.createElement(Icon as LucideIcon, { size: 14 })}
+                    <span>{String(label)}</span>
+                    <strong>{String(count)}</strong>
+                  </button>
+                ))}
+              </section>
+
+              <section className="all-leads-rail-card all-leads-source-card">
+                <div className="all-leads-source-heading">
+                  <h2><PieChart size={15} /> Leads by Source</h2>
+                  <span>{leads.length}<small>Total</small></span>
+                </div>
+                {leadSourceSummary.length > 0 ? leadSourceSummary.map(([source, count]) => {
+                  const sourceInfo = getSourceInfo(source);
+                  const SourceIcon = sourceInfo.icon;
+                  const percentage = leads.length ? Math.round((count / leads.length) * 100) : 0;
+                  return (
+                    <button
+                      type="button"
+                      key={source}
+                      className="all-leads-source-row"
+                      onClick={() => setSelectedSource(source)}
+                    >
+                      <span className="all-leads-source-icon" style={{ color: sourceInfo.color }}><SourceIcon size={14} /></span>
+                      <span>{sourceInfo.name}</span>
+                      <strong>{count} ({percentage}%)</strong>
+                    </button>
+                  );
+                }) : <p className="all-leads-source-empty">Sources appear as leads are added.</p>}
+              </section>
+            </aside>
+
           {/* Main Content */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+            className="all-leads-main-card bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
           >
             {/* Tabs & Filters */}
             <div className="p-3 sm:p-4 border-b border-[rgba(15,23,42,0.06)]">
@@ -5733,6 +5844,7 @@ const AllLeads = () => {
               </AnimatePresence>
             )}
           </motion.div>
+          </div>
         </div>
       </main>
 

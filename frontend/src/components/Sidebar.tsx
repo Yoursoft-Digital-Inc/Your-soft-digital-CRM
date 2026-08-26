@@ -897,7 +897,10 @@ export function Sidebar({
     return location.pathname === activePath;
   };
 
-  const referenceDashboardShell = location.pathname === "/dashboard" || location.pathname === "/demo";
+  const referenceDashboardShell =
+    location.pathname === "/dashboard" ||
+    location.pathname === "/demo" ||
+    location.pathname === "/leads";
 
   // Check if any submenu item is active
   const isSubmenuActive = (submenu: SubMenuItem[]) => {

@@ -1,6 +1,7 @@
 // src/pages/Leads/Pipeline.tsx
 
 import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import "./pipeline-reference.css";
 import { getLeads, getLeadById, createLead, updateLead, deleteLead, updateLeadStatus, convertLead } from "@/features/leads";
 import { createCalendarEvent } from "@/features/calendar";
 import { autocompleteAddress } from "@/features/roof-estimator/services/roof-estimator-service";
@@ -98,6 +99,10 @@ import {
   Video,
   CalendarDays,
   RefreshCw,
+  Bell,
+  Grid2X2,
+  ChevronDown,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -375,10 +380,11 @@ const PipelineLeadCard = ({
   const content = (
     <div
       draggable={enableNativeDrag}
+      data-lead-id={lead.id}
       onDragStart={enableNativeDrag ? handleDragStart : undefined}
       onDragEnd={enableNativeDrag ? handleDragEnd : undefined}
       className={cn(
-        "bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 hover:shadow-lg hover:border-slate-300 transition-all group",
+        "pipeline-reference-card bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 hover:shadow-lg hover:border-slate-300 transition-all group",
         enableNativeDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       )}
       onClick={onOpenRecord}
@@ -520,11 +526,15 @@ const PipelineColumn = ({
   };
 
   return (
-    <div className="flex-shrink-0 w-[320px]">
+    <div
+      className="pipeline-reference-column flex-shrink-0 w-[320px]"
+      data-stage-id={stage.id}
+      style={{ "--pipeline-stage-color": stage.color } as React.CSSProperties}
+    >
       {/* Column Header */}
       <div
-        className="rounded-t-xl p-4 border border-b-0"
-        style={{ backgroundColor: stage.bgColor, borderColor: `${stage.color} 30` }}
+        className="pipeline-reference-column-header rounded-t-xl p-4 border border-b-0"
+        style={{ backgroundColor: stage.bgColor, borderColor: `${stage.color}30` }}
       >
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
@@ -560,12 +570,12 @@ const PipelineColumn = ({
       {/* Column Body (Drop Zone) */}
       <div
         className={cn(
-          "min-h-[500px] max-h-[calc(100vh-350px)] overflow-y-auto p-3 space-y-3 rounded-b-xl border border-t-0 transition-all duration-200",
+          "pipeline-reference-column-body min-h-[500px] max-h-[calc(100vh-350px)] overflow-y-auto p-3 space-y-3 rounded-b-xl border border-t-0 transition-all duration-200",
           isDragOver
             ? "bg-blue-50/80 border-blue-300 ring-2 ring-blue-200 ring-inset"
             : "bg-[#F7F7FB]/50"
         )}
-        style={{ borderColor: isDragOver ? undefined : `${stage.color} 20` }}
+        style={{ borderColor: isDragOver ? undefined : `${stage.color}20` }}
         onDragOver={enableNativeDrag ? handleDragOver : undefined}
         onDragLeave={enableNativeDrag ? handleDragLeave : undefined}
         onDrop={enableNativeDrag ? handleDrop : undefined}
@@ -1498,11 +1508,48 @@ const Pipeline = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7FB] overflow-x-hidden">
+    <div className="sales-pipeline-reference min-h-screen bg-[#F7F7FB] overflow-x-hidden" data-testid="sales-pipeline-page">
 
       <main className="flex-1">
+        <div className="pipeline-command-bar" data-testid="pipeline-command-bar">
+          <button type="button" className="pipeline-command-icon" aria-label="Open app launcher">
+            <Grid2X2 size={17} />
+          </button>
+          <label className="pipeline-command-search">
+            <Search size={16} aria-hidden />
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search jobs, clients, codes..."
+              aria-label="Search pipeline"
+            />
+            <kbd>Ctrl + K</kbd>
+          </label>
+          <label className="pipeline-priority-filter">
+            <Zap size={15} aria-hidden />
+            <select
+              value={filterTemperature}
+              onChange={(event) => setFilterTemperature(event.target.value)}
+              aria-label="Pipeline priority"
+            >
+              <option value="all">All Priorities</option>
+              <option value="hot">Hot</option>
+              <option value="warm">Warm</option>
+              <option value="cold">Cold</option>
+            </select>
+          </label>
+          <Button type="button" className="pipeline-create-job" onClick={() => navigate("/projects/add")}>
+            <Plus size={16} />
+            Create Roofing Job
+          </Button>
+          <Link to="/notifications" className="pipeline-command-icon pipeline-notification" aria-label="Notifications">
+            <Bell size={18} />
+          </Link>
+          <Link to="/profile" className="pipeline-profile" aria-label="Open profile">DA</Link>
+        </div>
+
         {/* Header */}
-        <header className="crm-module-header sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]">
+        <header className="pipeline-reference-header crm-module-header bg-transparent">
           <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
             <div className="crm-toolbar-row">
               <div className="crm-toolbar-meta">
@@ -1639,19 +1686,21 @@ const Pipeline = () => {
         {/* Pipeline Board */}
         <div className="p-4 sm:p-6 lg:p-8">
           {/* Pipeline Flow Indicator */}
-          <div className={cn("mb-6 flex items-center justify-center", isMobile && "justify-start overflow-x-auto")}>
+          <div className={cn("pipeline-reference-flow mb-6 flex items-center justify-center", isMobile && "justify-start overflow-x-auto")} data-testid="pipeline-stage-flow">
             <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
               {displayedPipeline.map((stage, index) => (
                 <React.Fragment key={stage.id}>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: stage.color }} />
-                    <span className="text-xs font-medium text-[#475569]">{stage.name}</span>
-                    <span className="text-xs font-bold px-1.5 py-0.5 rounded" style={{ backgroundColor: `${stage.color}20`, color: stage.color }}>
-                      {stage.leads.length}
-                    </span>
+                  <div className="pipeline-flow-stage">
+                    <div className="pipeline-flow-icon" style={{ backgroundColor: stage.color }}>
+                      <stage.icon size={17} />
+                    </div>
+                    <div className="pipeline-flow-copy">
+                      <span>{stage.name}</span>
+                      <strong>{stage.leads.length}</strong>
+                    </div>
                   </div>
                   {index < pipeline.length - 1 && (
-                    <ArrowRight size={14} className="text-[#475569] mx-1" />
+                    <ArrowRight size={16} className="pipeline-flow-arrow" />
                   )}
                 </React.Fragment>
               ))}
@@ -1664,7 +1713,7 @@ const Pipeline = () => {
               <ListCardSkeleton rows={3} />
             </div>
           ) : (
-            <div className="flex gap-6 overflow-x-auto pb-6 custom-scrollbar">
+            <div className="pipeline-reference-board flex gap-6 overflow-x-auto pb-6 custom-scrollbar" data-testid="pipeline-board">
               {displayedPipeline.map((stage) => (
                 <PipelineColumn
                   key={stage.id}

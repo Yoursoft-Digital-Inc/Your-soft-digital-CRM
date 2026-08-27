@@ -1,0 +1,359 @@
+.sales-pipeline-reference {
+  color: #29293d;
+  background: #f3f4f9;
+  letter-spacing: 0;
+}
+
+.pipeline-command-bar {
+  min-height: 64px;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border-bottom: 1px solid #e7e8ef;
+}
+
+.pipeline-command-icon,
+.pipeline-profile {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5e6ed;
+  border-radius: 8px;
+  color: #626378;
+  background: #fff;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.pipeline-command-icon:hover {
+  color: #6d4ddb;
+  border-color: #d7cff9;
+  background: #f7f5ff;
+}
+
+.pipeline-command-search {
+  min-width: 220px;
+  max-width: 460px;
+  height: 40px;
+  flex: 1 1 460px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #e6e7ee;
+  border-radius: 8px;
+  color: #9b9cac;
+  background: #f7f7fa;
+}
+
+.pipeline-command-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #303044;
+  background: transparent;
+  font-size: 13px;
+}
+
+.pipeline-command-search input::placeholder { color: #a5a6b4; }
+
+.pipeline-command-search kbd {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid #dedfe7;
+  border-radius: 5px;
+  color: #999aaa;
+  background: #fff;
+  font: 10px inherit;
+}
+
+.pipeline-priority-filter {
+  height: 40px;
+  min-width: 148px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #e5e6ed;
+  border-radius: 8px;
+  color: #7054dc;
+  background: #fff;
+}
+
+.pipeline-priority-filter select {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #525367;
+  background: transparent;
+  font-size: 12px;
+}
+
+.pipeline-create-job {
+  height: 40px !important;
+  gap: 8px;
+  padding-inline: 16px !important;
+  border-radius: 8px !important;
+  background: #7153dc !important;
+  box-shadow: 0 5px 14px rgba(93, 69, 196, 0.2);
+  font-size: 12px !important;
+}
+
+.pipeline-notification { border-color: transparent; }
+
+.pipeline-profile {
+  border: 0;
+  border-radius: 50%;
+  color: #7052d9;
+  background: #eeebff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pipeline-reference-header {
+  border: 0 !important;
+  backdrop-filter: none !important;
+}
+
+.pipeline-reference-header > div {
+  padding-top: 22px;
+  padding-bottom: 14px;
+}
+
+.pipeline-reference-header .crm-toolbar-row {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.pipeline-reference-header .crm-toolbar-meta { flex: 1 1 280px; }
+
+.pipeline-reference-header h1 {
+  color: #242437;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.pipeline-reference-header .crm-toolbar-status-chip {
+  padding: 3px 8px;
+  color: #3ca971;
+  background: #e9f8ef;
+  border: 0;
+  font-size: 9px;
+}
+
+.pipeline-reference-header .crm-toolbar-status-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #65cf92;
+}
+
+.pipeline-reference-header .crm-toolbar-actions {
+  flex: 1 1 620px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pipeline-reference-header .crm-toolbar-actions > div:first-child {
+  min-width: 390px;
+  margin-right: 0 !important;
+  justify-content: flex-end;
+}
+
+.pipeline-reference-header .crm-toolbar-actions > div:first-child > div:not(.w-px) {
+  min-width: 112px;
+  text-align: left;
+}
+
+.pipeline-reference-header .crm-toolbar-actions > div:first-child p:first-child {
+  color: #9596a6;
+  font-size: 10px;
+}
+
+.pipeline-reference-header .crm-toolbar-actions > div:first-child p:last-child {
+  color: #242437;
+  font-size: 20px;
+}
+
+.pipeline-reference-header .crm-toolbar-search {
+  margin-left: auto;
+}
+
+.pipeline-reference-header .crm-toolbar-search-input,
+.pipeline-reference-header .crm-toolbar-button {
+  height: 36px;
+  border-radius: 7px !important;
+}
+
+.pipeline-reference-header .crm-toolbar-actions > button:last-child {
+  background: #7153dc !important;
+}
+
+.sales-pipeline-reference main > div.p-4 {
+  padding-top: 0 !important;
+}
+
+.pipeline-reference-flow {
+  justify-content: flex-start !important;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.pipeline-reference-flow > div {
+  width: max-content;
+  min-width: 100%;
+  min-height: 98px;
+  justify-content: space-between;
+  gap: 14px !important;
+  padding: 16px 18px !important;
+  border-color: #e6e7ee !important;
+  border-radius: 8px !important;
+  box-shadow: 0 5px 18px rgba(44, 45, 72, 0.035) !important;
+}
+
+.pipeline-flow-stage {
+  min-width: 105px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pipeline-flow-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.pipeline-flow-copy {
+  display: grid;
+  color: #4b4c61;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.pipeline-flow-copy strong {
+  color: #242437;
+  font-size: 16px;
+}
+
+.pipeline-flow-arrow { flex: none; color: #c2c3cd; }
+
+.pipeline-reference-board {
+  gap: 14px !important;
+  align-items: stretch;
+}
+
+.pipeline-reference-column {
+  width: 252px !important;
+  border-top: 3px solid var(--pipeline-stage-color, #7658df);
+  border-radius: 8px 8px 0 0;
+}
+
+.pipeline-reference-column-header {
+  padding: 12px 13px !important;
+  border-radius: 5px 5px 0 0 !important;
+  background: #f8f8fb !important;
+}
+
+.pipeline-reference-column-header > div:first-child {
+  margin-bottom: 4px;
+}
+
+.pipeline-reference-column-header > div:first-child > div > div:first-child {
+  width: 8px;
+  height: 8px;
+  background: var(--pipeline-stage-color) !important;
+}
+
+.pipeline-reference-column-header > div:first-child > div > div:first-child svg { display: none; }
+.pipeline-reference-column-header h3 { font-size: 12px; }
+.pipeline-reference-column-header p { display: none; }
+
+.pipeline-reference-column-header > div:first-child > span {
+  padding: 2px 7px;
+  background: #ececf2 !important;
+  color: #737486 !important;
+  font-size: 9px;
+}
+
+.pipeline-reference-column-header > div:last-child > span {
+  color: #7b7c8c;
+  font-size: 11px;
+}
+
+.pipeline-reference-column-body {
+  min-height: 500px !important;
+  padding: 10px !important;
+  gap: 10px;
+  border-radius: 0 !important;
+  background: #f6f7fa !important;
+}
+
+.pipeline-reference-card {
+  padding: 12px !important;
+  border-color: #e9e9ef !important;
+  border-radius: 8px !important;
+  box-shadow: 0 3px 10px rgba(44, 45, 72, 0.05);
+}
+
+.pipeline-reference-card:hover {
+  border-color: #d7d0f4 !important;
+  box-shadow: 0 7px 18px rgba(55, 48, 110, 0.09) !important;
+}
+
+.pipeline-reference-card > div:first-child { margin-bottom: 10px; }
+.pipeline-reference-card .h-10.w-10 { width: 36px; height: 36px; }
+.pipeline-reference-card h4 { font-size: 11px; }
+.pipeline-reference-card h4 + p { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pipeline-reference-card .text-lg { font-size: 15px; }
+
+@media (max-width: 1180px) {
+  .pipeline-reference-header .crm-toolbar-actions { flex-basis: 100%; justify-content: flex-start; }
+  .pipeline-reference-header .crm-toolbar-actions > div:first-child { margin-right: auto !important; }
+  .pipeline-reference-header .crm-toolbar-search { margin-left: 0; }
+}
+
+@media (max-width: 900px) {
+  .pipeline-command-bar { padding-inline: 16px; }
+  .pipeline-command-search kbd,
+  .pipeline-priority-filter,
+  .pipeline-notification { display: none; }
+  .pipeline-create-job { margin-left: auto; }
+  .pipeline-reference-header .crm-toolbar-actions > div:first-child { min-width: 100%; }
+}
+
+@media (max-width: 767px) {
+  .sales-pipeline-reference { min-height: calc(100dvh - 56px); }
+  .pipeline-command-bar { min-height: 58px; padding: 8px 12px; gap: 8px; }
+  .pipeline-command-icon:first-child,
+  .pipeline-profile { display: none; }
+  .pipeline-command-search { min-width: 0; height: 38px; }
+  .pipeline-create-job { width: 40px; padding: 0 !important; font-size: 0 !important; }
+  .pipeline-reference-header > div { padding: 16px 12px 12px; }
+  .pipeline-reference-header h1 { font-size: 23px; }
+  .pipeline-reference-header .crm-toolbar-actions > div:first-child { display: none !important; }
+  .pipeline-reference-header .crm-toolbar-actions { flex-basis: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+  .pipeline-reference-header .crm-toolbar-search { width: auto; }
+  .sales-pipeline-reference main > div.p-4 { padding: 0 12px 24px !important; }
+  .pipeline-reference-flow > div { min-height: 82px; padding: 12px !important; }
+  .pipeline-flow-stage { min-width: 94px; }
+  .pipeline-flow-icon { width: 36px; height: 36px; flex-basis: 36px; }
+  .pipeline-reference-column { width: min(82vw, 290px) !important; }
+  .pipeline-reference-column-body { min-height: 430px !important; max-height: none !important; }
+}

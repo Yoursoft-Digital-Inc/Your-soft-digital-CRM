@@ -1765,6 +1765,10 @@ const EventDetailsDialog = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px] p-0 rounded-md overflow-hidden">
+        <DialogHeader className="sr-only">
+          <DialogTitle>{event.title}</DialogTitle>
+          <DialogDescription>Calendar event details</DialogDescription>
+        </DialogHeader>
         {/* Header with Color */}
         <div
           className="p-6 text-[#0F172A]"

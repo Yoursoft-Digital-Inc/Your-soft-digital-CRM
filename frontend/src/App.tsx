@@ -191,7 +191,10 @@ const WorkspaceThemeSync = () => {
   }, [theme]);
 
   useEffect(() => {
-    if (!accessToken) {
+    // A choice made from the workspace header is authoritative on this device.
+    // The backend setting remains the fallback for a first visit with no saved
+    // browser preference.
+    if (!accessToken || readStoredWorkspaceTheme()) {
       return;
     }
 

@@ -262,6 +262,93 @@
   color: #555;
 }
 
+.workspace-theme-toggle {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e0e0ea;
+  border-radius: 9px;
+  background: #fff;
+  color: #5f5f74;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.workspace-theme-toggle:hover {
+  border-color: #6c5ce7;
+  background: #f6f4ff;
+  color: #6c5ce7;
+}
+
+.workspace-theme-toggle:focus-visible {
+  outline: 3px solid rgba(108, 92, 231, 0.22);
+  outline-offset: 2px;
+}
+
+html.dark .zodo-crm-reference-workspace {
+  --zcrm-canvas: #080b18;
+  --zcrm-surface: #11162a;
+  --zcrm-surface-muted: #151b31;
+  --zcrm-border: #282e46;
+  --zcrm-border-strong: #353b54;
+  --zcrm-text: #f1f2f8;
+  --zcrm-muted: #9da3bb;
+}
+
+html.dark .workspace-command-bar {
+  border-bottom-color: #282e46;
+  background: #11162a;
+  color: #e8eaf2;
+}
+
+html.dark .workspace-command-icon,
+html.dark .workspace-command-priority,
+html.dark .workspace-command-secondary,
+html.dark .workspace-command-bar[data-command-context] .workspace-command-create,
+html.dark .workspace-theme-toggle {
+  border-color: #30364f;
+  background: #171d33;
+  color: #d8dbea;
+}
+
+html.dark .workspace-command-search {
+  border-color: #2b3149;
+  background: #0c1122;
+  color: #a8aec4;
+}
+
+html.dark .workspace-command-search > span,
+html.dark .workspace-command-headline span,
+html.dark .workspace-command-breadcrumb {
+  color: #9da3bb;
+}
+
+html.dark .workspace-command-search kbd {
+  border-color: #343a53;
+  background: #171d33;
+  color: #b9bed0;
+}
+
+html.dark .workspace-command-headline strong,
+html.dark .workspace-command-breadcrumb strong,
+html.dark .workspace-command-user-copy strong {
+  color: #f1f2f8;
+}
+
+html.dark .workspace-command-priority select,
+html.dark .workspace-command-notification,
+html.dark .workspace-command-user-copy small {
+  color: #b9bed0;
+}
+
+html.dark .workspace-theme-toggle:hover {
+  border-color: #7869ee;
+  background: #26204a;
+  color: #fff;
+}
+
 .workspace-command-notification > span {
   position: absolute;
   top: 1px;

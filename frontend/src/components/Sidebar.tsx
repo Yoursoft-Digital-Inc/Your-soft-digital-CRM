@@ -75,6 +75,7 @@ import {
 import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/lib/auth-storage";
 import { DEMO_COMPANY, DEMO_ROLE } from "@/features/demo/demo-data";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import { useTheme } from "next-themes";
 
 // ============================================
 // TYPES
@@ -623,6 +624,7 @@ export function Sidebar({
   }, [setMobileOpen]);
 
   const location = useLocation();
+  const { resolvedTheme, theme } = useTheme();
   const demoMode = isDemoPath(location.pathname);
   const [enabledFeatures, setEnabledFeaturesState] = useState<FeatureId[]>(() =>
     getEnabledFeatures()
@@ -636,22 +638,7 @@ export function Sidebar({
   const [runtimeNavigationMeta, setRuntimeNavigationMeta] = useState<SidebarRuntimeMeta>({});
   const brandName = demoMode ? DEMO_COMPANY : branding?.companyName?.trim() || "ZODO CRM";
   const brandLogoUrl = branding?.logoUrl || null;
-  const referenceRoute = demoMode
-    ? location.pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard"
-    : location.pathname;
-  const darkReferenceSidebar = [
-    "/dashboard",
-    "/calendar",
-    "/contacts",
-    "/client-list",
-    "/clients/groups",
-    "/payments",
-    "/inspections",
-    "/leads/sources",
-    "/projects",
-    "/jobs",
-    "/leads/pipeline",
-  ].some((path) => referenceRoute === path || referenceRoute.startsWith(`${path}/`));
+  const darkReferenceSidebar = (resolvedTheme || theme) === "dark";
 
   useEffect(() => {
     return subscribeEnabledFeatures(() =>

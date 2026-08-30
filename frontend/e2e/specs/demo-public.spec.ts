@@ -33,6 +33,33 @@ test.describe("public CRM demo", () => {
     expect(overflow).toBe(0);
   });
 
+  test("keeps the selected light or dark sidebar theme on every route", async ({ page }) => {
+    await page.goto("/demo");
+    await page.getByTestId("demo-experience-jobs").click();
+    await page.getByTestId("demo-tour-skip").click();
+    await page.goto("/demo");
+
+    const dashboardToggle = page.getByTestId("workspace-theme-toggle");
+    await expect(dashboardToggle).toHaveAttribute("aria-label", "Switch to dark mode");
+    await dashboardToggle.click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveClass(/zodo-reference-sidebar-dark/);
+    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("background-color", "rgb(30, 30, 63)");
+
+    await page.goto("/demo/kanban");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveClass(/zodo-reference-sidebar-dark/);
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+
+    const kanbanToggle = page.getByTestId("workspace-theme-toggle");
+    await expect(kanbanToggle).toHaveAttribute("aria-label", "Switch to light mode");
+    await kanbanToggle.click();
+    await expect(page.locator("html")).toHaveClass(/light/);
+    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveClass(/zodo-reference-sidebar-light/);
+    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  });
+
   test("opens publicly, supports local interactions, and blocks production mutations", async ({ page }) => {
     test.setTimeout(90_000);
     const mutationRequests: Array<{ method: string; url: string }> = [];

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Bell, ChevronDown, ChevronRight, Download, Grid3X3, MailPlus, MessageCircle, Plus, RefreshCw, Search, SlidersHorizontal, Zap } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import { WorkspaceThemeToggle } from "@/components/WorkspaceThemeToggle";
 
 interface WorkspaceCommandBarProps {
   onOpenSearch: () => void;
@@ -279,6 +280,8 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
           {copy.intent === "refresh" ? null : <ChevronDown size={13} aria-hidden />}
         </button>
       ) : null}
+
+      <WorkspaceThemeToggle />
 
       <Link to={`${prefix}/notifications`} className="workspace-command-notification" aria-label={demoMode ? "Notifications, 4 unread" : "Notifications"}>
         <Bell size={18} />

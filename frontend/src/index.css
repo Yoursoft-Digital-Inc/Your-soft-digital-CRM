@@ -540,6 +540,11 @@ html.dark textarea::placeholder {
   color: #94a3b8;
 }
 
+/* The workspace theme owns the sidebar appearance on every CRM route. */
+html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
+  background: #1e1e3f !important;
+}
+
 /* =============================================
    AI PULSE (Hero card only — ultra-subtle breathe)
    ============================================= */

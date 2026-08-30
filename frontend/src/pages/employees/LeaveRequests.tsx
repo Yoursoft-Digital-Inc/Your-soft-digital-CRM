@@ -62,6 +62,16 @@ const DEFAULT_LEAVE_TOTALS: Record<LeaveType, number> = {
   bereavement: 3,
 };
 
+const LeaveReferenceArt = () => (
+  <svg viewBox="0 0 300 190" fill="none" className="leave-reference-art hidden md:block" aria-hidden="true">
+    <g fill="#fff" opacity=".55"><ellipse cx="40" cy="26" rx="30" ry="9" /><ellipse cx="262" cy="20" rx="26" ry="8" /></g><path d="m24 60 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff" opacity=".8" />
+    <path d="M96 96q-6-40 16-60 8 36-16 60Z" fill="#4ecb8d" /><path d="M104 96q14-30 34-32-4 30-34 32Z" fill="#2eb877" /><path d="M92 96Q74 74 58 76q6 24 34 20Z" fill="#63d6a4" />
+    <path d="M170 34h86l16 96H162Z" fill="#8a6cf6" /><path d="M176 40h74l13 82h-99Z" fill="#fff" /><g fill="#6c5ce7">{[182,198,214,230,246].map((x) => <circle key={x} cx={x} cy="30" r="4" />)}</g>
+    <g fill="#d9d2f6">{[[184,52],[202,52],[220,52],[238,52],[184,72],[202,72],[220,72],[238,72],[184,92],[202,92],[220,92]].map(([x,y], index) => <rect key={`${x}-${y}`} x={x} y={y} width="12" height="12" rx="3" fill={[2,4,7,9].includes(index) ? '#8a6cf6' : undefined} />)}</g><path d="m222 56 3 3 6-6" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+    <rect x="252" y="86" width="42" height="58" rx="9" fill="#6c5ce7" /><rect x="262" y="74" width="22" height="14" rx="6" stroke="#4a3f8f" strokeWidth="5" /><rect x="252" y="102" width="42" height="7" fill="#8a6cf6" /><circle cx="258" cy="146" r="4" fill="#3b2f66" /><circle cx="288" cy="146" r="4" fill="#3b2f66" /><ellipse cx="150" cy="176" rx="120" ry="10" fill="#fff" opacity=".4" />
+  </svg>
+);
+
 type LeaveRequestFormValues = {
   leaveType: 'annual' | 'sick' | 'personal' | 'unpaid';
   startDate: string;
@@ -380,8 +390,8 @@ const LeaveRequestsPage: React.FC = () => {
   ), [leaveRequests]);
 
   return (
-    <div className="min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="leave-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6">
+      <div className="leave-reference-page-head flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Leave Requests</h1>
           <p className="text-[#475569] mt-1">
@@ -403,12 +413,23 @@ const LeaveRequestsPage: React.FC = () => {
         </div>
       </div>
 
-      <LeaveStats
-        pendingRequests={stats.pendingRequests}
-        approvedThisMonth={stats.approvedThisMonth}
-        rejectedThisMonth={stats.rejectedThisMonth}
-        employeesOnLeave={stats.employeesOnLeave}
-      />
+      <section className="leave-reference-hero">
+        <div className="leave-reference-hero-left">
+          <div className="hidden md:block">
+            <h2>Manage Leave, Support Your Team</h2>
+            <p>Track, approve, and plan leaves seamlessly in one place.</p>
+          </div>
+          <div className="leave-reference-stats">
+            <LeaveStats
+              pendingRequests={stats.pendingRequests}
+              approvedThisMonth={stats.approvedThisMonth}
+              rejectedThisMonth={stats.rejectedThisMonth}
+              employeesOnLeave={stats.employeesOnLeave}
+            />
+          </div>
+        </div>
+        <LeaveReferenceArt />
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-3 space-y-6">

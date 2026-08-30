@@ -1548,6 +1548,12 @@ const InvoicePage = () => {
   }, [loadInvoices]);
 
   useEffect(() => {
+    const refreshWorkspace = () => void loadInvoices();
+    window.addEventListener("zodo:workspace-refresh", refreshWorkspace);
+    return () => window.removeEventListener("zodo:workspace-refresh", refreshWorkspace);
+  }, [loadInvoices]);
+
+  useEffect(() => {
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
     window.addEventListener("online", handleOnline);
@@ -1956,7 +1962,7 @@ const InvoicePage = () => {
   // ============================================
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="invoice-reference-page min-h-screen bg-[#F8FAFC]">
       <main
         className={cn(
           "flex-1 transition-all duration-300"

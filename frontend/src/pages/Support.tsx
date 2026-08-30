@@ -30,7 +30,7 @@ import {
   Sparkles, CheckCircle2, Clock, AlertTriangle, XCircle, MessageSquare,
   User, Users, Calendar, Mail, Send, ChevronRight, ChevronDown,
   BookOpen, HelpCircle, FileText, FolderOpen, Star, Zap,
-  TrendingUp, ArrowUp, ArrowDown, Filter, Tag,
+  TrendingUp, ArrowUp, ArrowDown, Filter, Tag, CreditCard, Rocket,
   ThumbsUp, ThumbsDown, ExternalLink, Copy, Lightbulb,
   Paperclip, Image, FileText as FileIcon, Film,
   type LucideIcon,
@@ -218,6 +218,32 @@ const timeAgo = (d: string) => {
   return `${Math.floor(diff / 86400)}d ago`;
 };
 
+function SupportFaqArt({ side }: { side: "left" | "right" }) {
+  if (side === "right") {
+    return (
+      <svg viewBox="0 0 200 150" role="img" aria-label="Support agent illustration">
+        <path d="M60 92c0-44 18-62 40-62s40 18 40 62" fill="none" stroke="#6c5ce7" strokeWidth="12" strokeLinecap="round" />
+        <rect x="50" y="74" width="17" height="36" rx="8.5" fill="#7c5cf9" />
+        <rect x="133" y="74" width="17" height="36" rx="8.5" fill="#7c5cf9" />
+        <circle cx="100" cy="88" r="30" fill="#fff" />
+        <circle cx="90" cy="86" r="3" fill="#2b2350" /><circle cx="110" cy="86" r="3" fill="#2b2350" />
+        <path d="M92 96q8 6 16 0M58 104c4 18 18 22 32 20" fill="none" stroke="#2b2350" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="93" cy="124" r="5" fill="#2b2350" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 240 170" role="img" aria-label="Frequently asked questions illustration">
+      <path d="M30 122q-6-34 12-52 14 24 6 52ZM20 124Q2 106 8 84q20 9 20 37ZM54 124q18-18 12-40-20 9-20 37Z" fill="#67ca80" />
+      <rect x="52" y="120" width="142" height="22" rx="7" fill="#6c5ce7" /><rect x="60" y="100" width="126" height="20" rx="7" fill="#8a6cf6" /><rect x="68" y="82" width="110" height="18" rx="7" fill="#5b4bd1" />
+      <path d="M120 16V6M96 26l-8-8m56 8 8-8" stroke="#ffd76a" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="120" cy="42" r="20" fill="#ffd76a" /><path d="M113 47q7-9 14 0" stroke="#f3b64a" strokeWidth="2.5" fill="none" strokeLinecap="round" /><rect x="113" y="61" width="14" height="9" rx="3" fill="#c9c0f2" />
+      <circle cx="182" cy="38" r="17" fill="#3f8cf3" /><path d="m172 52-4 12 14-10Z" fill="#3f8cf3" /><text x="182" y="45" textAnchor="middle" fontSize="20" fontWeight="800" fill="#fff">?</text>
+    </svg>
+  );
+}
+
 // ============================================
 // MAIN COMPONENT
 // ============================================
@@ -241,6 +267,7 @@ const SupportPage = () => {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
+  const [faqCategory, setFaqCategory] = useState("all");
   const [streamState, setStreamState] = useState<"connecting" | "live" | "reconnecting">("connecting");
   // Form state
   const currentRequester = useMemo(() => getCurrentRequester(), []);
@@ -297,6 +324,20 @@ const SupportPage = () => {
 
   useEffect(() => {
     loadTickets();
+  }, [loadTickets]);
+
+  useEffect(() => {
+    const refresh = () => void loadTickets();
+    const openNewTicket = () => {
+      setActiveTab("tickets");
+      setIsFormOpen(true);
+    };
+    window.addEventListener("zodo:support-refresh", refresh);
+    window.addEventListener("zodo:support-new-ticket", openNewTicket);
+    return () => {
+      window.removeEventListener("zodo:support-refresh", refresh);
+      window.removeEventListener("zodo:support-new-ticket", openNewTicket);
+    };
   }, [loadTickets]);
 
   useEffect(() => {
@@ -371,10 +412,14 @@ const SupportPage = () => {
   }, [articles, searchQuery]);
 
   const filteredFaqs = useMemo(() => {
-    if (!searchQuery) return faqs;
+    let result = faqCategory === "all"
+      ? faqs
+      : faqs.filter(faq => faq.category.toLowerCase() === faqCategory);
+    if (!searchQuery) return result;
     const q = searchQuery.toLowerCase();
-    return faqs.filter(f => f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q));
-  }, [faqs, searchQuery]);
+    result = result.filter(f => f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q));
+    return result;
+  }, [faqs, faqCategory, searchQuery]);
 
   const canReopenTicket = useCallback((ticket: Ticket | null) => {
     return Boolean(ticket && canUpdateTickets && ticket.status === "closed");
@@ -487,8 +532,34 @@ const SupportPage = () => {
     { id: "faq" as const, label: "FAQ", icon: HelpCircle, count: stats.totalFaqs },
   ];
 
+  const faqTopicStats = [
+    { label: "All Topics", value: 32, icon: BookOpen, color: "text-[#6C5CE7]", bg: "bg-[#EEEAFE]" },
+    { label: "Account", value: 6, icon: User, color: "text-blue-600", bg: "bg-blue-50" },
+    { label: "Billing", value: 5, icon: CreditCard, color: "text-green-600", bg: "bg-green-50" },
+    { label: "Features", value: 7, icon: Zap, color: "text-orange-500", bg: "bg-orange-50" },
+    { label: "Integrations", value: 6, icon: FolderOpen, color: "text-red-500", bg: "bg-red-50" },
+    { label: "Security", value: 4, icon: CheckCircle2, color: "text-teal-600", bg: "bg-teal-50" },
+    { label: "General", value: 4, icon: HelpCircle, color: "text-indigo-600", bg: "bg-indigo-50" },
+  ];
+
+  const faqCategories = [
+    { id: "all", label: "All Topics", icon: FolderOpen },
+    { id: "account", label: "Account", icon: User },
+    { id: "billing", label: "Billing", icon: CreditCard },
+    { id: "features", label: "Features", icon: Rocket },
+    { id: "integrations", label: "Integrations", icon: Zap },
+    { id: "general", label: "General", icon: HelpCircle },
+  ];
+
+  const popularTopics = [
+    { title: "Getting Started with ZODO CRM", views: "12K views", icon: Rocket, tone: "purple" },
+    { title: "Managing Invoices & Quotes", views: "8.7K views", icon: FileText, tone: "green" },
+    { title: "Integrations with Third-Party Apps", views: "7.5K views", icon: Zap, tone: "blue" },
+    { title: "AI Features Overview", views: "6.2K views", icon: Sparkles, tone: "orange" },
+  ];
+
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC]">
+    <div className="support-reference-page flex min-h-screen bg-[#F8FAFC]" data-active-tab={activeTab}>
       <div className="flex-1 overflow-auto">
         <div className={cn("max-w-[1400px] mx-auto", isMobile ? "p-3" : "p-6")}>
           {/* Header */}
@@ -524,8 +595,34 @@ const SupportPage = () => {
             </div>
           </motion.div>
 
+          {activeTab === "faq" && (
+            <section className="support-reference-faq-hero">
+              <div className="support-reference-faq-hero-art support-reference-faq-hero-art-left">
+                <SupportFaqArt side="left" />
+              </div>
+              <div className="support-reference-faq-hero-copy">
+                <h1>Frequently Asked Questi<span>ons</span></h1>
+                <p>Find quick answers to common questions about ZODO CRM.</p>
+                <div className="support-reference-faq-hero-search">
+                  <Search size={15} aria-hidden="true" />
+                  <input
+                    value={searchQuery}
+                    onChange={event => setSearchQuery(event.target.value)}
+                    placeholder="Search FAQs, articles, and guides..."
+                    aria-label="Search FAQs, articles, and guides"
+                  />
+                  <button type="button" aria-label="Search FAQs"><Search size={15} /></button>
+                </div>
+              </div>
+              <div className="support-reference-faq-hero-art support-reference-faq-hero-art-right">
+                <SupportFaqArt side="right" />
+                <div><strong>Need Help?</strong><span>We're here<br />for you!</span></div>
+              </div>
+            </section>
+          )}
+
           {/* AI Insights */}
-          {aiInsights.length > 0 && (
+          {activeTab !== "faq" && aiInsights.length > 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6">
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#0891B2]/10 to-purple-500/10 rounded-full">
@@ -552,9 +649,19 @@ const SupportPage = () => {
           )}
 
           {/* Stats */}
-          <div className={cn("mb-6", isMobile ? "-mx-1 overflow-x-auto pb-1" : "")}>
-            <div className={cn("grid gap-4", isMobile ? "grid-flow-col auto-cols-[180px] px-1" : "grid-cols-2 md:grid-cols-4")}>
-            {[
+          {activeTab === "faq" ? (
+            <div className="support-reference-faq-stats">
+              {faqTopicStats.map((stat) => (
+                <button type="button" key={stat.label} onClick={() => setFaqCategory(stat.label === "All Topics" ? "all" : stat.label.toLowerCase())}>
+                  <span className={cn("support-reference-faq-stat-icon", stat.bg)}><stat.icon size={17} className={stat.color} /></span>
+                  <span><small>{stat.label}</small><strong>{stat.value}</strong></span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className={cn("mb-6", isMobile ? "-mx-1 overflow-x-auto pb-1" : "")}>
+              <div className={cn("grid gap-4", isMobile ? "grid-flow-col auto-cols-[180px] px-1" : "grid-cols-2 md:grid-cols-4")}>
+              {[
               { label: "Open Tickets", value: stats.open, icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-100" },
               { label: "In Progress", value: stats.inProgress, icon: Clock, color: "text-blue-600", bg: "bg-blue-100" },
               { label: "Resolved", value: stats.resolved, icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
@@ -568,12 +675,13 @@ const SupportPage = () => {
                   <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", s.bg)}><s.icon size={18} className={s.color} /></div>
                 </div>
               </motion.div>
-            ))}
+              ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Tabs */}
-          <div className={cn("mb-6 bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-1", isMobile ? "overflow-x-auto" : "flex items-center gap-1")}>
+          <div className={cn("support-reference-module-tabs mb-6 bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-1", isMobile ? "overflow-x-auto" : "flex items-center gap-1")}>
             <div className={cn("flex items-center gap-1", isMobile && "min-w-max")}>
             {tabs.map(tab => (
               <button key={tab.id} onClick={() => { setActiveTab(tab.id); setSearchQuery(""); setStatusFilter("all"); }}
@@ -588,7 +696,7 @@ const SupportPage = () => {
           </div>
 
           {/* Search */}
-          <div className="mb-6">
+          <div className="support-reference-module-search mb-6">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
               <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
@@ -719,45 +827,82 @@ const SupportPage = () => {
 
           {/* FAQ TAB */}
           {activeTab === "faq" && (
-            <div className="space-y-3">
-              {filteredFaqs.map(faq => (
-                <motion.div key={faq.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                  className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#22D3EE]/30 transition-all">
-                  <button onClick={() => setExpandedFaq(expandedFaq === faq.id ? null : faq.id)}
-                    className="w-full flex items-center gap-3 p-4 text-left">
-                    <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center shrink-0">
-                      <HelpCircle size={16} className="text-[#0891B2]" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-[#0F172A]">{faq.question}</p>
-                      <div className="flex items-center gap-3 mt-1">
-                        <span className="text-[10px] px-2 py-0.5 bg-[#F1F5F9] rounded-full text-[#475569]">{faq.category}</span>
-                        <span className="text-xs text-[#94A3B8] flex items-center gap-1"><Eye size={10} />{faq.views} views</span>
+            <div className="support-reference-faq-columns">
+              <aside className="support-reference-faq-side">
+                <section className="support-reference-faq-card">
+                  <header><span className="support-reference-card-icon orange"><TrendingUp size={16} /></span><strong>Popular Topics</strong><button type="button" onClick={() => setFaqCategory("all")}>View All <ChevronRight size={12} /></button></header>
+                  <div className="support-reference-popular-list">
+                    {popularTopics.map((topic, index) => (
+                      <button type="button" className={cn(index === 0 && "active")} key={topic.title} onClick={() => toast({ title: topic.title, description: "Opening this sample help topic." })}>
+                        <span className={cn("support-reference-popular-icon", topic.tone)}><topic.icon size={15} /></span>
+                        <span><strong>{topic.title}</strong><small>{topic.views}</small></span>
+                        <ChevronRight size={13} />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section className="support-reference-contact-card">
+                  <span><Headphones size={20} /></span><strong>Still need help?</strong>
+                  <p>Our support team is ready to assist you.</p>
+                  <button type="button" onClick={() => { setActiveTab("tickets"); setIsFormOpen(true); }}>Contact Support <ChevronRight size={13} /></button>
+                </section>
+              </aside>
+
+              <main className="support-reference-faq-main">
+                <div className="support-reference-faq-chips">
+                  {faqCategories.map(category => (
+                    <button type="button" key={category.id} className={cn(faqCategory === category.id && "active")} onClick={() => setFaqCategory(category.id)}>
+                      <category.icon size={13} />{category.label}
+                    </button>
+                  ))}
+                </div>
+                <section className="support-reference-faq-card support-reference-accordion-card">
+                  <header>
+                    <span className="support-reference-card-icon purple"><FolderOpen size={16} /></span>
+                    <span><strong>Frequently Asked Questions</strong><small>Quick answers to help you get the most out of ZODO CRM.</small></span>
+                    <ChevronDown size={14} />
+                  </header>
+                  <div className="support-reference-accordion-list">
+                    {filteredFaqs.length === 0 && <p className="support-reference-empty">No FAQs match your search.</p>}
+                    {filteredFaqs.map(faq => (
+                      <div key={faq.id} className={cn("support-reference-accordion-item", expandedFaq === faq.id && "open")}>
+                        <button type="button" onClick={() => setExpandedFaq(expandedFaq === faq.id ? null : faq.id)} aria-expanded={expandedFaq === faq.id}>
+                          <span><HelpCircle size={15} /></span>
+                          <span><strong>{faq.question}</strong><small>{faq.answer}</small></span>
+                          <ChevronDown size={13} />
+                        </button>
+                        <AnimatePresence>
+                          {expandedFaq === faq.id && (
+                            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+                              <p>{faq.answer}</p>
+                              <div><span>Was this helpful?</span><button type="button" onClick={() => toast({ title: "Thanks for the feedback!" })}><ThumbsUp size={12} /> Yes ({faq.helpful})</button><button type="button" onClick={() => toast({ title: "Thanks, we'll improve this!" })}><ThumbsDown size={12} /> No</button></div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
-                    </div>
-                    <ChevronDown size={16} className={cn("text-[#94A3B8] transition-transform", expandedFaq === faq.id && "rotate-180")} />
-                  </button>
-                  <AnimatePresence>
-                    {expandedFaq === faq.id && (
-                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden">
-                        <div className="px-4 pb-4 pl-[60px]">
-                          <p className="text-sm text-[#475569] leading-relaxed">{faq.answer}</p>
-                          <div className="flex items-center gap-3 mt-3">
-                            <span className="text-xs text-[#94A3B8]">Was this helpful?</span>
-                            <Button size="sm" variant="outline" className="h-7 text-xs rounded-md" onClick={() => toast({ title: "Thanks for the feedback!" })}>
-                              <ThumbsUp size={12} className="mr-1" />Yes ({faq.helpful})
-                            </Button>
-                            <Button size="sm" variant="outline" className="h-7 text-xs rounded-md" onClick={() => toast({ title: "Thanks, we'll improve this!" })}>
-                              <ThumbsDown size={12} className="mr-1" />No
-                            </Button>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              ))}
+                    ))}
+                  </div>
+                </section>
+              </main>
+
+              <aside className="support-reference-faq-side">
+                <section className="support-reference-faq-card">
+                  <header><strong>Quick Help</strong></header>
+                  <div className="support-reference-quick-list">
+                    <button type="button" onClick={() => toast({ title: "Live Chat", description: "Available 9 AM - 6 PM (EST)." })}><span className="purple"><MessageSquare size={15} /></span><span><strong>Live Chat</strong><small>Available 9 AM - 6 PM (EST)</small></span><em>Online</em></button>
+                    <button type="button" onClick={() => toast({ title: "Email Support", description: "support@zodo.ca" })}><span className="blue"><Mail size={15} /></span><span><strong>Email Support</strong><small>support@zodo.ca</small></span></button>
+                    <button type="button" onClick={() => toast({ title: "Phone Support", description: "+1 (888) 123-4567" })}><span className="green"><Headphones size={15} /></span><span><strong>Phone Support</strong><small>+1 (888) 123-4567</small></span></button>
+                  </div>
+                </section>
+                <section className="support-reference-faq-card">
+                  <header><strong>Top Articles</strong><button type="button" onClick={() => setActiveTab("kb")}>View All <ChevronRight size={12} /></button></header>
+                  <div className="support-reference-popular-list compact">
+                    {popularTopics.slice(0, 3).map(topic => (
+                      <button type="button" key={topic.title} onClick={() => setActiveTab("kb")}><span className={cn("support-reference-popular-icon", topic.tone)}><topic.icon size={15} /></span><span><strong>{topic.title}</strong><small>{topic.views}</small></span></button>
+                    ))}
+                  </div>
+                </section>
+              </aside>
             </div>
           )}
         </div>

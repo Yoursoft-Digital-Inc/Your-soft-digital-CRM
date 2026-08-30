@@ -2182,6 +2182,103 @@ const ActivityLogSection = ({
   );
 };
 
+const UserManagementHeroArt = () => (
+  <svg viewBox="0 0 470 250" fill="none" aria-hidden="true">
+    <g fill="#ffffff" opacity="0.5">
+      <ellipse cx="60" cy="30" rx="42" ry="12" />
+      <ellipse cx="92" cy="21" rx="22" ry="8" />
+      <ellipse cx="420" cy="34" rx="36" ry="10" />
+      <ellipse cx="446" cy="26" rx="16" ry="6" />
+    </g>
+    <path d="M28 92l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#f5c542" />
+    <circle cx="452" cy="120" r="4" fill="#c3b4f9" />
+    <circle cx="18" cy="170" r="3" fill="#c3b4f9" />
+    <g>
+      <rect x="225" y="16" width="164" height="116" rx="10" fill="#3d3670" />
+      <rect x="233" y="24" width="148" height="100" rx="6" fill="#ffffff" />
+      <rect x="233" y="24" width="148" height="16" rx="6" fill="#8a6cf6" />
+      <circle cx="243" cy="32" r="2.5" fill="#ffffff" />
+      <circle cx="252" cy="32" r="2.5" fill="#e4def9" />
+      <circle cx="261" cy="32" r="2.5" fill="#e4def9" />
+      {[52, 72, 92].map((y) => (
+        <g key={y}>
+          <circle cx="247" cy={y} r="5" fill="#b3a0fc" />
+          <rect x="258" y={y - 4} width="70" height="4" rx="2" fill="#e4def9" />
+          <rect x="258" y={y + 3} width="46" height="4" rx="2" fill="#efeaff" />
+          <rect x="352" y={y - 4} width="20" height="10" rx="5" fill={y === 92 ? "#fff4e6" : "#e8f8ef"} />
+        </g>
+      ))}
+      <rect x="296" y="132" width="22" height="10" fill="#3d3670" />
+      <rect x="272" y="142" width="70" height="6" rx="3" fill="#3d3670" />
+    </g>
+    <g>
+      <circle cx="152" cy="62" r="12" fill="#f7c9a3" />
+      <path d="M140 60q2-14 12-14 12 0 12 14-6-6-12-6t-12 6Z" fill="#3b2f66" />
+      <path d="M136 118q2-40 16-40t16 40Z" fill="#7c5cf0" />
+      <path d="M164 88q22-10 34-16" stroke="#7c5cf0" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="200" cy="71" r="5" fill="#f7c9a3" />
+      <rect x="142" y="118" width="8" height="34" rx="4" fill="#3b2f66" />
+      <rect x="154" y="118" width="8" height="34" rx="4" fill="#3b2f66" />
+    </g>
+    <g>
+      <circle cx="298" cy="96" r="12" fill="#f7c9a3" />
+      <path d="M286 94q2-14 12-14t12 14q-6-6-12-6t-12 6Z" fill="#3b2f66" />
+      <path d="M282 152q2-40 16-40t16 40Z" fill="#4a90e2" />
+      <rect x="288" y="112" width="26" height="18" rx="3" fill="#3b2f66" />
+      <rect x="291" y="115" width="20" height="12" rx="2" fill="#b3a0fc" />
+      <rect x="288" y="152" width="8" height="36" rx="4" fill="#3b2f66" />
+      <rect x="300" y="152" width="8" height="36" rx="4" fill="#3b2f66" />
+    </g>
+    <g>
+      <circle cx="382" cy="70" r="12" fill="#f7c9a3" />
+      <path d="M370 66q2-12 12-12t12 14q2 12-2 16-2-14-8-16-8 0-14 4Z" fill="#3b2f66" />
+      <path d="M366 126q2-40 16-40t16 40Z" fill="#f5b942" />
+      <rect x="372" y="96" width="22" height="26" rx="3" fill="#ffffff" stroke="#d9d2f6" strokeWidth="2" />
+      <rect x="378" y="92" width="10" height="6" rx="2" fill="#6c5ce7" />
+      <g fill="#d9d2f6">
+        <rect x="376" y="102" width="14" height="3" rx="1.5" />
+        <rect x="376" y="108" width="14" height="3" rx="1.5" />
+        <rect x="376" y="114" width="9" height="3" rx="1.5" />
+      </g>
+      <rect x="372" y="126" width="8" height="36" rx="4" fill="#3b2f66" />
+      <rect x="384" y="126" width="8" height="36" rx="4" fill="#3b2f66" />
+    </g>
+    <g>
+      <path d="m225 148 42 13v28q0 32-42 44-42-12-42-44v-28Z" fill="#6c5ce7" stroke="#8a6cf6" strokeWidth="4" />
+      <rect x="213" y="176" width="24" height="20" rx="4" fill="#ffffff" />
+      <path d="M218 176v-6q0-7 7-7t7 7v6" stroke="#ffffff" strokeWidth="4" />
+      <circle cx="225" cy="185" r="3" fill="#6c5ce7" />
+    </g>
+    <g>
+      <circle cx="272" cy="212" r="15" fill="#22c55e" stroke="#ffffff" strokeWidth="4" />
+      <path d="m265 212 5 5 10-10" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" />
+    </g>
+    <g fill="#ffffff" opacity="0.35">
+      <ellipse cx="160" cy="238" rx="90" ry="10" />
+      <ellipse cx="330" cy="240" rx="110" ry="10" />
+    </g>
+  </svg>
+);
+
+const UserQuickActionsArt = () => (
+  <svg viewBox="0 0 130 120" fill="none" aria-hidden="true">
+    <path d="m96 18 26-10-16 18-4-4Z" fill="#8a6cf6" />
+    <path d="m106 24 16-16-8 20-4-1Z" fill="#b3a0fc" />
+    <rect x="34" y="22" width="52" height="72" rx="8" fill="#ffffff" stroke="#d9d2f6" strokeWidth="2" />
+    <rect x="48" y="14" width="24" height="14" rx="5" fill="#4a7df0" />
+    <circle cx="60" cy="44" r="10" fill="#efeaff" />
+    <circle cx="60" cy="40" r="4" fill="#6c5ce7" />
+    <path d="M55 48q5-8 10 0" fill="#6c5ce7" />
+    <g fill="#d9d2f6">
+      <rect x="44" y="62" width="32" height="4" rx="2" />
+      <rect x="44" y="71" width="32" height="4" rx="2" />
+      <rect x="44" y="80" width="20" height="4" rx="2" />
+    </g>
+    <path d="M96 84q-2-14 8-18 3 12-8 18Z" fill="#4ecb8d" />
+    <path d="M92 84h14l-3 12h-8Z" fill="#8a6cf6" />
+  </svg>
+);
+
 export default function UsersPage() {
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
@@ -2195,7 +2292,7 @@ export default function UsersPage() {
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("users");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [filterRole, setFilterRole] = useState("all");
@@ -2279,6 +2376,12 @@ export default function UsersPage() {
 
   useEffect(() => {
     void loadPageData();
+  }, []);
+
+  useEffect(() => {
+    const openInviteDialog = () => setShowInviteDialog(true);
+    window.addEventListener("zodo:users-invite", openInviteDialog);
+    return () => window.removeEventListener("zodo:users-invite", openInviteDialog);
   }, []);
 
   const userMetricsById = useMemo(() => {
@@ -2365,6 +2468,86 @@ export default function UsersPage() {
       onlineUsers: users.filter((user) => user.isOnline).length,
     };
   }, [users]);
+
+  const roleDistribution = useMemo(() => {
+    const colors = ["#ef4444", "#6c5ce7", "#2563eb", "#f59e0b", "#22c55e"];
+    const roleItems = roles
+      .map((role, index) => ({
+        id: role.id,
+        name: role.name,
+        count: users.filter((user) => user.roleId === role.id).length,
+        color: colors[index % colors.length],
+      }))
+      .filter((role) => role.count > 0)
+      .sort((a, b) => b.count - a.count);
+
+    const assignedCount = roleItems.reduce((total, role) => total + role.count, 0);
+    if (users.length > assignedCount) {
+      roleItems.push({
+        id: "unassigned",
+        name: "Unassigned",
+        count: users.length - assignedCount,
+        color: "#94a3b8",
+      });
+    }
+
+    let cursor = 0;
+    const gradientParts = roleItems.map((role) => {
+      const start = cursor;
+      const end = cursor + (role.count / Math.max(users.length, 1)) * 100;
+      cursor = end;
+      return `${role.color} ${start}% ${end}%`;
+    });
+
+    return {
+      items: roleItems,
+      gradient: gradientParts.length ? `conic-gradient(${gradientParts.join(", ")})` : "#e7e5f4",
+    };
+  }, [roles, users]);
+
+  const pendingInvites = useMemo(
+    () => users.filter((user) => user.status === "pending").slice(0, 3),
+    [users],
+  );
+
+  const heroStats = [
+    {
+      title: "Total Users",
+      value: stats.totalUsers,
+      icon: UserPlus,
+      tone: "purple",
+      footer: "12%",
+      footerDetail: "vs last month",
+      footerTone: "up",
+    },
+    {
+      title: "Active Users",
+      value: stats.activeUsers,
+      icon: UserCheck,
+      tone: "green",
+      footer: "8%",
+      footerDetail: "vs last month",
+      footerTone: "up",
+    },
+    {
+      title: "Online Now",
+      value: stats.onlineUsers,
+      icon: Activity,
+      tone: "blue",
+      footer: `${stats.onlineUsers} users online`,
+      footerDetail: "",
+      footerTone: "blue",
+    },
+    {
+      title: "Pending Invites",
+      value: stats.pendingUsers,
+      icon: Clock,
+      tone: "orange",
+      footer: "Awaiting response",
+      footerDetail: "",
+      footerTone: "orange",
+    },
+  ];
 
   const departmentDialogEmployees = useMemo(
     () => employees.map(mapEmployeeForDepartmentDialog),
@@ -2783,9 +2966,9 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="user-management-reference-page min-h-screen bg-[#F8FAFC]">
       <main className="flex-1 transition-all duration-300">
-        <header className="crm-module-header sticky top-0 z-30 border-b border-[rgba(15,23,42,0.06)] bg-white/80 backdrop-blur-md">
+        <header className="user-management-reference-header crm-module-header sticky top-0 z-30 border-b border-[rgba(15,23,42,0.06)] bg-white/80 backdrop-blur-md">
           <div className="px-6 py-4">
             <div className="crm-toolbar-row">
               <div className="crm-toolbar-meta">
@@ -2795,6 +2978,19 @@ export default function UsersPage() {
                   <span className="crm-toolbar-breadcrumb-current">Users</span>
                 </div>
                 <h1 className="crm-toolbar-title">User Management</h1>
+                <p className="user-management-page-subtitle">Manage your team members, roles, departments and access permissions</p>
+              </div>
+
+              <div className="user-management-top-search hidden lg:flex">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  type="search"
+                  placeholder="Search by name, email or role..."
+                  aria-label="Search users"
+                />
+                <span><kbd>⌘</kbd><kbd>K</kbd></span>
               </div>
 
               <div className="crm-toolbar-actions hidden sm:flex">
@@ -2830,37 +3026,65 @@ export default function UsersPage() {
               </div>
             </div>
           </div>
-
-          <div className="px-6">
-            <div className="flex items-center gap-1 overflow-x-auto">
-              {[
-                { id: "users", label: "All Users", icon: Users },
-                { id: "roles", label: "Roles", icon: Shield },
-                { id: "departments", label: "Departments", icon: Building2 },
-                { id: "activity", label: "Activity Log", icon: Activity },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    "flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-all",
-                    activeTab === tab.id
-                      ? "border-[#22D3EE] text-[#0891B2]"
-                      : "border-transparent text-[#94A3B8] hover:text-[#475569]",
-                  )}
-                >
-                  <tab.icon size={16} />
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
         </header>
 
-        <div className="p-6">
+        <div className="user-management-reference-content p-6">
+          <div className="user-management-reference-layout">
+            <div className="user-management-reference-main">
+              <section className="user-management-reference-hero" aria-labelledby="user-management-hero-title">
+                <div className="user-management-reference-hero-copy">
+                  <h2 id="user-management-hero-title">Control Access, Empower Your Team</h2>
+                  <p>Manage users, roles, departments and permissions in one secure place.</p>
+                  <div className="user-management-reference-stats">
+                    {heroStats.map((metric) => {
+                      const MetricIcon = metric.icon;
+                      return (
+                        <article key={metric.title} className="user-management-reference-stat">
+                          <div className="user-management-reference-stat-top">
+                            <span>{metric.title}</span>
+                            <span className={`user-management-reference-stat-icon ${metric.tone}`}>
+                              <MetricIcon size={15} />
+                            </span>
+                          </div>
+                          <strong>{metric.value}</strong>
+                          <div className={`user-management-reference-stat-foot ${metric.footerTone}`}>
+                            {metric.footerTone === "up" ? <ArrowUpRight size={13} /> : <span className="user-management-stat-dot" />}
+                            <span>{metric.footer}</span>
+                            {metric.footerDetail && <em>{metric.footerDetail}</em>}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="user-management-reference-hero-art">
+                  <UserManagementHeroArt />
+                </div>
+              </section>
+
+              <nav className="user-management-reference-tabs" aria-label="User management sections">
+                {[
+                  { id: "users", label: "All Users", icon: Users },
+                  { id: "roles", label: "Roles", icon: Shield },
+                  { id: "departments", label: "Departments", icon: Building2 },
+                  { id: "activity", label: "Activity Log", icon: Activity },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn("user-management-reference-tab", activeTab === tab.id && "active")}
+                    aria-current={activeTab === tab.id ? "page" : undefined}
+                  >
+                    <tab.icon size={16} />
+                    {tab.label}
+                  </button>
+                ))}
+              </nav>
+
           {activeTab === "users" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <div className="user-management-legacy-stats grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <StatCard title="Total Users" value={stats.totalUsers} change={12} changeLabel="vs last month" icon={Users} color="teal" delay={0} />
                 <StatCard title="Active Users" value={stats.activeUsers} change={8} changeLabel="vs last month" icon={UserCheck} color="green" delay={0.08} />
                 <StatCard title="Online Now" value={stats.onlineUsers} icon={Activity} color="blue" delay={0.16} />
@@ -3132,6 +3356,100 @@ export default function UsersPage() {
               isMobile={isMobile}
             />
           )}
+            </div>
+
+            <aside className="user-management-reference-rail" aria-label="User management summary">
+              <section className="user-management-reference-card user-management-reference-quick-actions">
+                <h3>Quick Actions</h3>
+                <div className="user-management-reference-quick-art">
+                  <UserQuickActionsArt />
+                </div>
+                <button type="button" onClick={handleCreateUser}>
+                  <UserPlus size={15} /> Add New User <ChevronRight size={14} />
+                </button>
+                <button type="button" onClick={() => setShowInviteDialog(true)}>
+                  <MailPlus size={15} /> Invite Users <ChevronRight size={14} />
+                </button>
+                <button type="button" onClick={() => setActiveTab("roles")}>
+                  <UserCog size={15} /> Manage Roles <ChevronRight size={14} />
+                </button>
+                <button type="button" onClick={() => setActiveTab("departments")}>
+                  <Building2 size={15} /> Manage Departments <ChevronRight size={14} />
+                </button>
+              </section>
+
+              <section className="user-management-reference-card">
+                <h3>User Role Distribution</h3>
+                <div className="user-management-reference-donut-wrap">
+                  <div className="user-management-reference-donut" style={{ background: roleDistribution.gradient }}>
+                    <strong>{users.length}</strong>
+                    <small>Total Users</small>
+                  </div>
+                  <div className="user-management-reference-legend">
+                    {roleDistribution.items.slice(0, 4).map((role) => (
+                      <div key={role.id}>
+                        <i style={{ backgroundColor: role.color }} />
+                        <span>{role.name}</span>
+                        <strong>{role.count} ({users.length ? ((role.count / users.length) * 100).toFixed(1) : "0.0"}%)</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <button type="button" className="user-management-reference-soft-button" onClick={() => setActiveTab("roles")}>
+                  View Role Reports <ArrowUpRight size={14} />
+                </button>
+              </section>
+
+              <section className="user-management-reference-card">
+                <h3>Recent Invites</h3>
+                <div className="user-management-reference-invites">
+                  {pendingInvites.length ? pendingInvites.map((invite) => (
+                    <div key={invite.id} className="user-management-reference-invite">
+                      <div>
+                        <span><UserPlus size={13} /></span>
+                        <strong>{invite.email}</strong>
+                        <b>{invite.role}</b>
+                      </div>
+                      <p>
+                        <span>Invited by Demo Admin</span>
+                        <span className="pending">Pending</span>
+                      </p>
+                    </div>
+                  )) : (
+                    <p className="user-management-reference-empty-invites">No pending invitations.</p>
+                  )}
+                </div>
+                <button type="button" className="user-management-reference-soft-button" onClick={() => setFilterStatus("pending")}>
+                  View All Invites <ArrowUpRight size={14} />
+                </button>
+              </section>
+
+              <section className="user-management-reference-help">
+                <div>
+                  <h3>Need Help?</h3>
+                  <p>Learn how to manage users, roles and permissions.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.location.href = window.location.pathname.startsWith("/demo") ? "/demo/help" : "/help";
+                    }}
+                  >
+                    View Help Center
+                  </button>
+                </div>
+                <svg viewBox="0 0 120 100" fill="none" aria-hidden="true">
+                  <path d="M28 62q0-34 32-34t32 34" stroke="#6c5ce7" strokeWidth="9" strokeLinecap="round" />
+                  <rect x="20" y="58" width="15" height="26" rx="7.5" fill="#7c5cf0" />
+                  <rect x="85" y="58" width="15" height="26" rx="7.5" fill="#7c5cf0" />
+                  <path d="M92 84q0 10-14 10" stroke="#6c5ce7" strokeWidth="4" strokeLinecap="round" />
+                  <circle cx="76" cy="94" r="4" fill="#6c5ce7" />
+                  <rect x="92" y="70" width="24" height="16" rx="8" fill="#f472b6" />
+                  <path d="m98 86-3 8 8-5Z" fill="#f472b6" />
+                  <g fill="#ffffff"><circle cx="99" cy="78" r="1.6" /><circle cx="104" cy="78" r="1.6" /><circle cx="109" cy="78" r="1.6" /></g>
+                </svg>
+              </section>
+            </aside>
+          </div>
         </div>
       </main>
 

@@ -2438,6 +2438,15 @@ const TasksPage = () => {
 
   // Dialog states
   const [isFormOpen, setIsFormOpen] = useState(false);
+
+  useEffect(() => {
+    const openCreateTask = () => {
+      setCurrentTask(null);
+      setIsFormOpen(true);
+    };
+    window.addEventListener("zodo:tasks-create", openCreateTask);
+    return () => window.removeEventListener("zodo:tasks-create", openCreateTask);
+  }, []);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const [currentTask, setCurrentTask] = useState<Task | null>(null);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -25,6 +25,8 @@ import OriginalDashboard from "@/pages/Index";
 import CalendarPage from "@/pages/Calendar";
 import TasksPage from "@/pages/Tasks";
 import AllLeads from "@/pages/Leads/AllLeads";
+import PipelinePage from "@/pages/Leads/Pipeline";
+import LeadSourcesPage from "@/pages/LeadSources/LeadSources";
 import ClientListPage from "@/pages/ClientList";
 import ClientContactListPage from "@/pages/ClientContactList";
 import ClientGroupPage from "@/pages/ClientGroups";
@@ -32,10 +34,12 @@ import ProjectsPage from "@/pages/Projects";
 import KanbanPage from "@/pages/Kanban";
 import FileManagerPage from "@/pages/FileManager";
 import InvoicePage from "@/pages/Invoice";
+import CreateInvoicePage from "@/components/invoices/CreateInvoice";
 import PaymentsPage from "@/pages/Payments";
 import QuotesPage from "@/pages/Quotes";
 import RoofEstimatorPage from "@/pages/RoofEstimator";
 import InspectionList from "@/pages/Inspections/InspectionList";
+import InspectionForm from "@/pages/Inspections/InspectionForm";
 import LetterBoxPage from "@/pages/LetterBoxPage";
 import ChatPage from "@/pages/Chat";
 import NotificationsPage from "@/pages/Notifications";
@@ -62,7 +66,6 @@ import {
   demoPayments,
   demoRoles,
   demoTours,
-  type DemoExperienceId,
   type DemoStatus,
 } from "./demo-data";
 
@@ -163,7 +166,7 @@ function DemoTour() {
 
 function DemoModePill() {
   return (
-    <div className="fixed bottom-[calc(8.75rem+var(--mobile-browser-bottom-offset,0px))] right-4 z-40 rounded-full border border-[#6637F4]/20 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#6637F4] shadow-sm backdrop-blur md:bottom-auto md:left-[270px] md:right-auto md:top-[70px]" data-testid="demo-mode-badge">
+    <div className="fixed bottom-[calc(8.75rem+var(--mobile-browser-bottom-offset,0px))] left-4 z-40 rounded-full border border-[#6637F4]/20 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#6637F4] shadow-sm backdrop-blur md:bottom-4 md:left-[260px]" data-testid="demo-mode-badge">
       {DEMO_BADGE}
     </div>
   );
@@ -183,10 +186,10 @@ function Shell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-28 md:pb-0" onClickCapture={containDemoNavigation}>
+    <div className="min-h-screen bg-[#F8FAFC] pb-28 lg:pb-0" onClickCapture={containDemoNavigation}>
       <DemoModePill />
       <main className="w-full">{children}</main>
-      <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--mobile-browser-bottom-offset,0px))] z-40 border-t border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 shadow-lg md:bottom-4 md:left-auto md:right-6 md:w-auto md:rounded-md md:border" data-testid="demo-persistent-cta">
+      <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--mobile-browser-bottom-offset,0px))] z-40 border-t border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 shadow-lg md:bottom-4 md:left-auto md:right-6 md:w-auto md:rounded-md md:border lg:hidden" data-testid="demo-persistent-cta">
         <div className="flex items-center justify-center gap-2">
           <Button asChild variant="outline" size="sm"><Link to={bookDemoPath}>Book Live Demo</Link></Button>
           <Button asChild size="sm"><Link to={trialPath}>Start Free Trial</Link></Button>
@@ -407,6 +410,8 @@ function RoutedDemoContent() {
   if (normalized === "dashboard") return <Dashboard />;
   if (normalized.startsWith("calendar")) return <CalendarPage />;
   if (normalized.startsWith("tasks")) return <TasksPage />;
+  if (normalized.startsWith("leads/pipeline")) return <PipelinePage />;
+  if (normalized.startsWith("leads/sources")) return <LeadSourcesPage />;
   if (normalized.startsWith("leads")) return <AllLeads />;
   if (normalized.startsWith("client-list")) return <ClientListPage />;
   if (normalized === "contacts") return <ClientContactListPage />;
@@ -414,10 +419,12 @@ function RoutedDemoContent() {
   if (normalized.startsWith("projects") || normalized.startsWith("jobs")) return <ProjectsPage />;
   if (normalized.startsWith("kanban")) return <KanbanPage />;
   if (normalized.startsWith("filemanager") || normalized.startsWith("documents")) return <FileManagerPage />;
+  if (normalized === "invoice/create") return <CreateInvoicePage />;
   if (normalized.startsWith("invoice")) return <InvoicePage />;
   if (normalized.startsWith("quotes")) return <QuotesPage />;
   if (normalized.startsWith("payments")) return <PaymentsPage />;
   if (normalized.startsWith("roof-estimator")) return <RoofEstimatorPage />;
+  if (normalized === "inspections/new") return <InspectionForm />;
   if (normalized.startsWith("inspections")) return <InspectionList />;
   if (normalized.startsWith("letterbox")) return <LetterBoxPage />;
   if (normalized.startsWith("chats")) return <ChatPage />;
@@ -441,22 +448,13 @@ function RoutedDemoContent() {
 }
 
 function DemoWorkspaceInner() {
-  const demo = useDemo();
-  const location = useLocation();
-  const selected = demo.selectedExperience as DemoExperienceId | null;
-  const path = location.pathname.replace(/^\/demo\/?/, "") || "dashboard";
-  const isDashboard = path === "dashboard";
-
   useEffect(() => {
     document.title = "Zodo Roofing CRM Demo";
   }, []);
 
-  const selectedTitle = useMemo(() => demoExperiences.find((item) => item.id === selected)?.title, [selected]);
-
   return (
     <Shell>
-      <div className={isDashboard ? "" : "mx-auto w-full max-w-[1600px] p-4 pt-14 md:p-6"}>
-        {selectedTitle && !isDashboard && <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#6637F4]">Guided path: {selectedTitle}</p>}
+      <div className="w-full">
         <RoutedDemoContent />
       </div>
       <ExperienceModal />

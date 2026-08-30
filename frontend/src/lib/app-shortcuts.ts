@@ -53,7 +53,11 @@ function getElementLabel(element: HTMLElement): string {
 function findInteractiveElements(root: ParentNode = document): HTMLElement[] {
   return Array.from(
     root.querySelectorAll<HTMLElement>("button, a, [role='button'], [role='menuitem'], label")
-  ).filter((element) => isVisible(element) && !isDisabled(element));
+  ).filter((element) => (
+    isVisible(element)
+    && !isDisabled(element)
+    && !element.closest("[data-shortcut-ignore='true']")
+  ));
 }
 
 function findClickableByPatterns(patterns: string[], root: ParentNode = document): HTMLElement | null {
@@ -112,6 +116,11 @@ export async function triggerCreateUiAction(): Promise<boolean> {
       "create department",
       "new estimate",
       "create estimate",
+      "record payment",
+      "upload file",
+      "connect app",
+      "connect integration",
+      "create ticket",
       "add",
       "new",
       "create",

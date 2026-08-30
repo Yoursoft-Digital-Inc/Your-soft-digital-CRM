@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Plus, MessageSquare } from "lucide-react";
+import { Plus, MessageSquare, Send, Sparkles } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -69,7 +69,11 @@ export function ChatWindow({
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const endMarker = messagesEndRef.current;
+    const viewport = endMarker?.closest<HTMLElement>("[data-radix-scroll-area-viewport]");
+    if (viewport) {
+      viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
+    }
   }, [messages]);
 
   // No conversation selected state
@@ -101,7 +105,7 @@ export function ChatWindow({
   const otherParticipant = getOtherParticipant(conversation, currentUser.id);
 
   return (
-    <div className="flex-1 flex flex-col bg-white/5">
+    <div className="chat-reference-window flex-1 flex flex-col bg-white/5">
       {/* Header */}
       <ChatHeader
         conversation={conversation}
@@ -117,6 +121,14 @@ export function ChatWindow({
         onDeleteConversation={onDeleteConversation}
         onBack={onBack}
       />
+
+      <div className="chat-reference-greeting">
+        <div>
+          <strong>Hi {currentUser.name}! <Sparkles size={15} /></strong>
+          <p>Here's your conversation with {conversation.name || otherParticipant.name}</p>
+        </div>
+        <div aria-hidden><MessageSquare size={23} /><Send size={20} /></div>
+      </div>
 
       {/* Messages Area */}
       <ScrollArea className={isMobile ? "flex-1 px-3 py-4" : "flex-1 p-6"}>

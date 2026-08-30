@@ -2,11 +2,12 @@
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useWhatsAppIntegration } from "@/features/whatsapp/use-whatsapp-integration";
+import { isDemoPath, showDemoBlockedToast } from "@/features/demo/demo-safety";
 import {
     Search, Plus, ChevronDown, ChevronRight, ExternalLink,
     CheckCircle2, AlertTriangle, XCircle, X, Copy, Eye, EyeOff,
@@ -58,6 +59,7 @@ const IntegrationReferenceHero = () => (
 
 export default function IntegrationsPage() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [searchQuery, setSearchQuery] = useState("");
     const [activeTab, setActiveTab] = useState<TabId>("marketplace");
     const [activeCategory, setActiveCategory] = useState<IntegrationCategory>("All");
@@ -72,6 +74,12 @@ export default function IntegrationsPage() {
     const [newKeyName, setNewKeyName] = useState("");
     const { toast } = useToast();
     const { access: whatsappAccess, connections: whatsappConnections, isConnected: isWhatsAppConnected, plan } = useWhatsAppIntegration();
+
+    const blockDemoMutation = (title: string) => {
+        if (!isDemoPath(location.pathname)) return false;
+        showDemoBlockedToast(title);
+        return true;
+    };
 
     // ============================================
     // COMPUTED
@@ -108,6 +116,7 @@ export default function IntegrationsPage() {
     // ============================================
 
     const handleConnect = (integration: Integration) => {
+        if (blockDemoMutation("Integration connection disabled")) return;
         setLocalIntegrations((prev) =>
             prev.map((i) => i.id === integration.id
                 ? { ...i, status: "connected" as const, connectedAt: "Just now", lastSync: "Just now", syncStatus: "synced" as const, eventsToday: 0 }
@@ -118,6 +127,7 @@ export default function IntegrationsPage() {
     };
 
     const handleDisconnect = (integration: Integration) => {
+        if (blockDemoMutation("Integration change disabled")) return;
         setLocalIntegrations((prev) =>
             prev.map((i) => i.id === integration.id
                 ? { ...i, status: "available" as const, connectedAt: undefined, lastSync: undefined, syncStatus: undefined, eventsToday: undefined }
@@ -128,6 +138,7 @@ export default function IntegrationsPage() {
     };
 
     const handleSync = (integration: Integration) => {
+        if (blockDemoMutation("Integration sync disabled")) return;
         setLocalIntegrations((prev) =>
             prev.map((i) => i.id === integration.id ? { ...i, syncStatus: "syncing" as const } : i)
         );
@@ -158,6 +169,7 @@ export default function IntegrationsPage() {
     };
 
     const handleToggleWebhook = (wh: WebhookItem) => {
+        if (blockDemoMutation("Webhook change disabled")) return;
         setLocalWebhooks((prev) =>
             prev.map((w) => w.id === wh.id ? { ...w, status: w.status === "active" ? "paused" as const : "active" as const } : w)
         );
@@ -165,16 +177,19 @@ export default function IntegrationsPage() {
     };
 
     const handleDeleteWebhook = (wh: WebhookItem) => {
+        if (blockDemoMutation("Webhook deletion disabled")) return;
         setLocalWebhooks((prev) => prev.filter((w) => w.id !== wh.id));
         toast({ title: "Webhook Deleted", description: "The webhook endpoint has been removed." });
     };
 
     const handleTestWebhook = (wh: WebhookItem) => {
+        if (blockDemoMutation("Webhook delivery disabled")) return;
         toast({ title: "Test Payload Sent", description: `A test event was sent to ${wh.url.slice(0, 40)}...` });
     };
 
     const handleAddWebhook = () => {
         if (!newWebhookUrl.trim()) return;
+        if (blockDemoMutation("Webhook creation disabled")) return;
         const newWh: WebhookItem = {
             id: `wh-${Date.now()}`, url: newWebhookUrl,
             events: ["lead.created"], status: "active", lastTriggered: "Never", successRate: "—",
@@ -191,6 +206,7 @@ export default function IntegrationsPage() {
     };
 
     const handleRevokeKey = (key: APIKeyItem) => {
+        if (blockDemoMutation("API key change disabled")) return;
         setLocalApiKeys((prev) =>
             prev.map((k) => k.id === key.id ? { ...k, status: "revoked" as const } : k)
         );
@@ -199,6 +215,7 @@ export default function IntegrationsPage() {
 
     const handleGenerateKey = () => {
         if (!newKeyName.trim()) return;
+        if (blockDemoMutation("API key creation disabled")) return;
         const newKey: APIKeyItem = {
             id: `key-${Date.now()}`, name: newKeyName,
             prefix: "zodo_live_", created: "Just now", lastUsed: "Never", status: "active",
@@ -441,6 +458,7 @@ export default function IntegrationsPage() {
                                             {integration.status === "available" && (
                                                 <button
                                                     onClick={(e) => { e.stopPropagation(); handleConnect(integration); }}
+                                                    data-testid="demo-block-integration"
                                                     className="w-full mt-1 px-3 py-2 bg-[#0891B2] text-white rounded-md text-xs font-medium hover:bg-[#0891B2]/90 transition-colors opacity-0 group-hover:opacity-100"
                                                 >
                                                     Connect
@@ -730,6 +748,7 @@ export default function IntegrationsPage() {
                                         <h4 className="text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Setup</h4>
                                         <p className="text-sm text-[#475569]">Click the button below to authorize ZODO CRM to connect with {selectedIntegration.name}. You'll be redirected to grant permissions.</p>
                                         <button onClick={() => handleConnect(selectedIntegration)}
+                                            data-testid="demo-block-integration"
                                             className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#0891B2] text-white rounded-md text-sm font-medium hover:bg-[#0891B2]/90 transition-colors">
                                             <Plug size={16} /> Connect {selectedIntegration.name}
                                         </button>
@@ -739,7 +758,7 @@ export default function IntegrationsPage() {
                                 {selectedIntegration.status === "coming_soon" && (
                                     <div className="bg-[#F8FAFC] rounded-md p-5 text-center">
                                         <p className="text-sm text-[#475569] mb-3">This integration is under development. Get notified when it launches.</p>
-                                        <button onClick={() => { toast({ title: "You're on the list!", description: `We'll notify you when ${selectedIntegration.name} is available.` }); setSelectedIntegration(null); }}
+                                        <button onClick={() => { if (blockDemoMutation("Integration notification disabled")) return; toast({ title: "You're on the list!", description: `We'll notify you when ${selectedIntegration.name} is available.` }); setSelectedIntegration(null); }}
                                             className="px-4 py-2 bg-[#0891B2] text-white rounded-md text-sm font-medium hover:bg-[#0891B2]/90 transition-colors">
                                             Notify Me
                                         </button>

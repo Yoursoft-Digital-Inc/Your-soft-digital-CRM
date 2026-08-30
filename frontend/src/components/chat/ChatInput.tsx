@@ -163,7 +163,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
   const quickEmojis = ["👍", "❤️", "😊", "😂", "🎉", "🔥", "👏", "💯"];
 
   return (
-    <div className="bg-white border-t border-[rgba(15,23,42,0.06)] p-4">
+    <div className="chat-reference-input bg-white border-t border-[rgba(15,23,42,0.06)] p-4">
       <div className="max-w-3xl mx-auto">
         {/* Reply Preview */}
         {replyingTo && (
@@ -187,6 +187,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <motion.button
+                aria-label="Attach file or content"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 disabled={disabled}
@@ -262,28 +263,21 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
             </DropdownMenu>
           </div>
 
-          {/* Voice / Send Button */}
-          {messageInput.trim() ? (
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleSend}
-              disabled={disabled}
-              className="p-3 bg-[#0891B2] text-white rounded-md hover:bg-[#0891B2]/90 transition-all  disabled:opacity-50"
-            >
-              <Send size={20} />
-            </motion.button>
-          ) : (
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleVoiceInput}
-              disabled={disabled}
-              className="p-3 bg-white/5 text-[#475569] rounded-md hover:bg-gray-200 transition-all disabled:opacity-50"
-            >
-              <Mic size={20} className={isRecording ? "text-[#0891B2]" : undefined} />
-            </motion.button>
-          )}
+          {/* Keep one stable control so keyboard and pointer activation survive the icon change. */}
+          <motion.button
+            aria-label={messageInput.trim() ? "Send message" : "Record voice message"}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={messageInput.trim() ? handleSend : handleVoiceInput}
+            disabled={disabled}
+            className={messageInput.trim()
+              ? "p-3 bg-[#0891B2] text-white rounded-md hover:bg-[#0891B2]/90 transition-all disabled:opacity-50"
+              : "p-3 bg-white/5 text-[#475569] rounded-md hover:bg-gray-200 transition-all disabled:opacity-50"}
+          >
+            {messageInput.trim()
+              ? <Send size={20} />
+              : <Mic size={20} className={isRecording ? "text-[#0891B2]" : undefined} />}
+          </motion.button>
         </div>
       </div>
     </div>

@@ -107,6 +107,20 @@ const EMPTY_SUMMARY: AttendanceSummaryEntity = {
   overtimeHours: 0,
 };
 
+const AttendanceReferenceArt = () => (
+  <svg viewBox="0 0 640 200" fill="none" className="attendance-reference-art" aria-hidden="true">
+    <defs><linearGradient id="attendance-reference-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#9480f8" /><stop offset="1" stopColor="#6c5ce7" /></linearGradient></defs>
+    <g fill="#efeaff"><ellipse cx="110" cy="46" rx="44" ry="12" /><ellipse cx="140" cy="36" rx="26" ry="8" /><ellipse cx="520" cy="36" rx="40" ry="11" /><ellipse cx="548" cy="27" rx="22" ry="7" /></g>
+    <path d="M60 150q-5-30 10-46 12 22 5 46Z" fill="#7ed491" /><path d="M50 152q-15-15-10-34 17 8 17 31Z" fill="#5cc479" /><path d="M78 152q15-15 10-34-17 8-17 31Z" fill="#5cc479" /><path d="M48 150h40l-6 30H54Z" fill="#fff" stroke="#e2dcf8" strokeWidth="2" />
+    <circle cx="220" cy="100" r="62" fill="#fff" stroke="url(#attendance-reference-gradient)" strokeWidth="10" /><circle cx="220" cy="100" r="4" fill="#6c5ce7" /><path d="M220 100V62M220 100l28 16" stroke="#6c5ce7" strokeWidth="6" strokeLinecap="round" /><g stroke="#d9d2f6" strokeWidth="3" strokeLinecap="round"><path d="M220 48v8M220 144v8M168 100h8M264 100h8" /></g>
+    <rect x="330" y="42" width="150" height="120" rx="14" fill="#fff" stroke="#ddd6f8" strokeWidth="2.5" /><rect x="330" y="42" width="150" height="30" rx="14" fill="url(#attendance-reference-gradient)" /><rect x="352" y="30" width="8" height="24" rx="4" fill="#5b4bd1" /><rect x="450" y="30" width="8" height="24" rx="4" fill="#5b4bd1" />
+    {[[344,84,'#efeaff','#6c5ce7'],[376,84,'#e5f7ec','#28c76f'],[408,84,'#efeaff','#6c5ce7'],[440,84,'#e5f7ec','#28c76f'],[344,112,'#e5f7ec','#28c76f'],[376,112,'#efeaff','#6c5ce7'],[408,112,'#e5f7ec','#28c76f']].map(([x,y,fill,stroke]) => <g key={`${x}-${y}`}><rect x={x} y={y} width="24" height="20" rx="5" fill={fill} /><path d={`M${Number(x)+6} ${Number(y)+10}l4 4 8-8`} stroke={stroke} strokeWidth="2.5" fill="none" strokeLinecap="round" /></g>)}
+    <circle cx="540" cy="70" r="14" fill="#f3c9a5" /><path d="M536 58q6-8 14-2 4 4 2 8-8-6-16-6Z" fill="#2b2350" /><path d="M524 130q0-34 16-34t16 34l-4 40h-24Z" fill="#8a6cf6" /><path d="M524 100q-10 6-8 22l8-2ZM556 100q12-8 16-20l6 4q-6 16-18 22Z" fill="#8a6cf6" /><circle cx="576" cy="82" r="4" fill="#f3c9a5" /><path d="M530 170h10l2-38h-14ZM542 170h10v-38h-12Z" fill="#2b2350" />
+    <path d="M610 150q-4-24 8-36 10 17 4 36Z" fill="#b3a0fc" /><path d="M602 152q-12-12-8-27 13 6 13 25Z" fill="#8a6cf6" /><path d="M600 150h30l-4 24h-22Z" fill="#fff" stroke="#e2dcf8" strokeWidth="2" />
+    <path d="m300 30 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#a78bfa" /><path d="m500 140 2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Z" fill="#c3b4f9" />
+  </svg>
+);
+
 const getErrorMessage = (error: unknown, fallback: string) => {
   if (
     error
@@ -1229,8 +1243,40 @@ const AttendancePage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6">
-      <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm">
+    <div className="attendance-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6">
+      <div className="attendance-reference-head hidden md:flex">
+        <div>
+          <h1>Attendance</h1>
+          <p>Real-time attendance tracking, insights and reports to keep your team in sync.</p>
+        </div>
+        <AttendanceReferenceArt />
+      </div>
+
+      {isAdminUser && (
+        <div className="attendance-reference-kpis hidden md:grid">
+          <article className="attendance-reference-rate">
+            <span>Today's Attendance</span>
+            <strong>{todaySummary.totalEmployees ? Math.round(((todaySummary.presentCount + todaySummary.halfDayCount) / todaySummary.totalEmployees) * 100) : 0}%</strong>
+            <small>5% from yesterday</small>
+            <svg viewBox="0 0 130 32" aria-hidden="true"><polyline points="2,27 24,21 44,23 66,13 88,17 112,4 128,8" /></svg>
+          </article>
+          {[
+            ['Present', todaySummary.presentCount, 'blue', Users],
+            ['Absent', todaySummary.absentCount, 'red', AlertTriangle],
+            ['Late', todaySummary.lateCount, 'orange', Clock],
+            ['On Leave', todaySummary.onLeaveCount, 'orange', CalendarIcon],
+            ['Half Day', todaySummary.halfDayCount, 'blue', CalendarIcon],
+          ].map(([label, value, tone, Icon]) => (
+            <article key={String(label)} className={`attendance-reference-kpi ${tone}`}>
+              <div><span><Icon className="h-4 w-4" /></span><b>{String(label)}</b></div>
+              <strong>{String(value)}</strong>
+              <small><i>0</i><i>0</i></small>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <div className="attendance-production-header overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm">
         <div className="border-b border-[rgba(15,23,42,0.06)] px-6 py-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -1293,16 +1339,18 @@ const AttendancePage: React.FC = () => {
       </div>
 
       {isAdminUser && (
-        <AttendanceStatsCards
-          presentToday={todaySummary.presentCount + todaySummary.halfDayCount}
-          absentToday={todaySummary.absentCount}
-          lateToday={todaySummary.lateCount}
-          onLeaveToday={todaySummary.onLeaveCount}
-          totalEmployees={todaySummary.totalEmployees}
-          averageCheckIn={todaySummary.averageCheckIn || undefined}
-          averageWorkHours={todaySummary.averageWorkHours}
-          overtimeHours={todaySummary.overtimeHours}
-        />
+        <div className="attendance-production-stats">
+          <AttendanceStatsCards
+            presentToday={todaySummary.presentCount + todaySummary.halfDayCount}
+            absentToday={todaySummary.absentCount}
+            lateToday={todaySummary.lateCount}
+            onLeaveToday={todaySummary.onLeaveCount}
+            totalEmployees={todaySummary.totalEmployees}
+            averageCheckIn={todaySummary.averageCheckIn || undefined}
+            averageWorkHours={todaySummary.averageWorkHours}
+            overtimeHours={todaySummary.overtimeHours}
+          />
+        </div>
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">

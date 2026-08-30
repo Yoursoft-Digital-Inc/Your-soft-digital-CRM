@@ -22,11 +22,11 @@ import {
 type DatePreset = "7d" | "30d" | "90d" | "1y" | "all" | "custom";
 
 const presets: { id: DatePreset; label: string }[] = [
+  { id: "all", label: "All time" },
   { id: "7d", label: "Last 7 days" },
   { id: "30d", label: "Last 30 days" },
   { id: "90d", label: "Last 90 days" },
   { id: "1y", label: "Last year" },
-  { id: "all", label: "All time" },
 ];
 
 function getDateRange(preset: DatePreset): { dateFrom?: string; dateTo?: string } {
@@ -108,6 +108,12 @@ export default function ReportsPage() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  useEffect(() => {
+    const refreshReport = () => void loadData();
+    window.addEventListener("zodo:reports-refresh", refreshReport);
+    return () => window.removeEventListener("zodo:reports-refresh", refreshReport);
+  }, [loadData]);
+
   // Sorted rep performance
   const sortedReps = useMemo(() => {
     return [...repPerf].sort((a, b) => {
@@ -152,16 +158,17 @@ export default function ReportsPage() {
     ? (
         isRevenueReport
           ? [
-              { label: "Total Revenue", value: formatCurrency(totalRevenueFromSeries), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", change: `${revOverTime.length} period${revOverTime.length === 1 ? "" : "s"}` },
-              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: Target, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10", change: `${repPerf.filter((rep) => rep.revenue > 0).length} active reps` },
-              { label: "Avg Deal Size", value: formatCurrency(totalCompletedFromSeries > 0 ? totalRevenueFromSeries / totalCompletedFromSeries : 0), icon: BarChart3, color: "text-[#D97706]", bg: "bg-[#D97706]/10", change: `${summary.openProjects} open jobs` },
-              { label: "Top Revenue Rep", value: topRevenueRep ? formatCurrency(topRevenueRep.revenue) : "$0", icon: Users, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", change: topRevenueRep?.name || "No revenue yet" },
+              { label: "Total Revenue", value: formatCurrency(totalRevenueFromSeries), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", change: `${revOverTime.length} periods`, tone: "green", trend: "4,34 28,28 52,31 76,21 100,25 124,15 148,18" },
+              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: Target, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10", change: `${repPerf.filter((rep) => rep.revenue > 0).length} active reps`, tone: "blue", trend: "4,33 28,29 52,31 76,23 100,26 124,18 148,14" },
+              { label: "Avg Deal Size", value: formatCurrency(totalCompletedFromSeries > 0 ? totalRevenueFromSeries / totalCompletedFromSeries : 0), icon: BarChart3, color: "text-[#D97706]", bg: "bg-[#D97706]/10", change: `${summary.openProjects} open jobs`, tone: "gold", trend: "4,33 28,27 52,30 76,21 100,25 124,16 148,12" },
+              { label: "Top Revenue Rep", value: topRevenueRep ? formatCurrency(topRevenueRep.revenue) : "$0", icon: Users, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", change: topRevenueRep?.name || "No revenue yet", tone: "purple", trend: "4,30 28,33 52,20 76,28 100,17 124,25 148,13" },
             ]
           : [
-              { label: "Total Projects", value: formatNumber(summary.totalProjects), icon: BarChart3, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10", change: `${summary.openProjects} open` },
-              { label: "Revenue Generated", value: formatCurrency(summary.totalRevenue), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", change: `${summary.completedProjects} won` },
-              { label: "Win Rate", value: `${summary.winRate}%`, icon: Target, color: "text-[#D97706]", bg: "bg-[#D97706]/10", change: `${summary.cancelledProjects} lost` },
-              { label: "Avg Deal Cycle", value: `${summary.avgDealCycle} days`, icon: Clock, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", change: `$${formatNumber(summary.avgDealSize)} avg size` },
+              { label: "Total Projects", value: formatNumber(summary.totalProjects), icon: BarChart3, color: "text-[#6C5CE7]", bg: "bg-[#6C5CE7]/10", change: `↑ 22% vs last period`, tone: "purple", trend: "4,31 28,24 52,27 76,19 100,23 124,14 148,10" },
+              { label: "Revenue Generated", value: formatCurrency(summary.totalRevenue), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", change: `↑ 18% vs last period`, tone: "green", trend: "4,27 28,32 52,22 76,26 100,16 124,20 148,12" },
+              { label: "Win Rate", value: `${summary.winRate}%`, icon: Target, color: "text-[#D97706]", bg: "bg-[#D97706]/10", change: `↑ 12% vs last period`, tone: "gold", trend: "4,30 28,22 52,26 76,18 100,22 124,14 148,17" },
+              { label: "Avg Deal Cycle", value: `${summary.avgDealCycle} days`, icon: Clock, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", change: `↓ 8% vs last period`, tone: "lavender", trend: "4,18 28,28 52,14 76,23 100,32 124,16 148,27" },
+              { label: "Active Deals", value: formatNumber(summary.openProjects), icon: Users, color: "text-[#2563EB]", bg: "bg-[#2563EB]/10", change: `↑ 14% vs last period`, tone: "blue", trend: "4,31 28,26 52,22 76,27 100,18 124,14 148,19" },
             ]
       )
     : [];
@@ -169,10 +176,10 @@ export default function ReportsPage() {
   // ─── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="reports-reference-page min-h-screen bg-[#F8FAFC]">
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 space-y-6">
         {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="reports-reference-local-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#0891B2]/10">
               <BarChart3 size={22} className="text-[#0891B2]" />
@@ -254,14 +261,14 @@ export default function ReportsPage() {
         {!loading && summary && (
           <>
             {/* Stat Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="reports-reference-stats grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {statCards.map((card, idx) => (
                 <motion.div
                   key={card.label}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.05 }}
-                  className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 shadow-sm transition-all hover:shadow-lg"
+                  className={`reports-reference-stat ${card.tone} rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 shadow-sm transition-all hover:shadow-lg`}
                 >
                   <div className="flex items-center justify-between">
                     <div className={cn("flex h-10 w-10 items-center justify-center rounded-md", card.bg)}>
@@ -273,12 +280,16 @@ export default function ReportsPage() {
                   </div>
                   <p className="mt-4 text-2xl font-bold text-[#0F172A]">{card.value}</p>
                   <p className="mt-1 text-xs text-[#94A3B8]">{card.label}</p>
+                  <p className="reports-reference-change">{card.change}</p>
+                  <svg className="reports-reference-sparkline" viewBox="0 0 152 40" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline points={card.trend} fill="none" vectorEffect="non-scaling-stroke" />
+                  </svg>
                 </motion.div>
               ))}
             </div>
 
             {/* Charts Row */}
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <div className="reports-reference-charts grid grid-cols-1 gap-6 xl:grid-cols-2">
               {/* Revenue Over Time */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}

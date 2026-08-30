@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const BLOCKED_MESSAGE = "This action is disabled in demo mode. Start a free trial to use it with your real customers.";
+
 test.describe("public CRM demo", () => {
   test("renders the backend-connected reference dashboard on desktop and mobile", async ({ page }) => {
     await page.goto("/");
@@ -102,14 +104,112 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/payments");
     await page.getByTestId("demo-block-payment").first().click();
-    await expect(page.getByText("This action is disabled in demo mode. Start a free trial to use it with your real customers.").first()).toBeVisible();
+    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
 
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login$/);
     expect(mutationRequests).toEqual([]);
   });
 
+  test("configures a distinct guided tour for every experience", async ({ page }) => {
+    test.setTimeout(90_000);
+    const experiences = [
+      { id: "sales", firstRoute: /\/demo\/leads$/, firstTitle: "Capture a lead" },
+      { id: "jobs", firstRoute: /\/demo\/projects$/, firstTitle: "Review active jobs" },
+      { id: "finance", firstRoute: /\/demo\/quotes$/, firstTitle: "Review estimates" },
+      { id: "roofing-ai", firstRoute: /\/demo\/leads$/, firstTitle: "Start with a roofing lead" },
+      { id: "admin", firstRoute: /\/demo\/employees$/, firstTitle: "Review employees" },
+    ] as const;
+
+    await page.goto("/demo");
+
+    for (const experience of experiences) {
+      await page.evaluate(() => sessionStorage.removeItem("zodo-demo-experience"));
+      await page.reload();
+      const modal = page.getByTestId("demo-experience-modal");
+      await expect(modal).toBeVisible();
+      await expect(modal.locator("[data-testid^='demo-experience-']")).toHaveCount(5);
+      await expect(page.getByTestId("demo-experience-roofing-ai")).toContainText("Recommended");
+
+      await page.getByTestId(`demo-experience-${experience.id}`).click();
+      await expect(page).toHaveURL(experience.firstRoute);
+      const tour = page.getByTestId("demo-tour-card");
+      await expect(tour).toContainText(experience.firstTitle);
+      await expect(tour).toContainText("Step 1 of");
+      await page.getByTestId("demo-tour-next").click();
+      await page.getByTestId("demo-tour-prev").click();
+      await expect(tour).toContainText(experience.firstTitle);
+      await page.getByTestId("demo-tour-skip").click();
+      await expect(tour).toBeHidden();
+    }
+  });
+
+  test("previews customer records and blocks every audited dangerous action", async ({ page }) => {
+    test.setTimeout(120_000);
+    const mutationRequests: Array<{ method: string; url: string }> = [];
+    page.on("request", (request) => {
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method()) && request.url().includes("/api/")) {
+        mutationRequests.push({ method: request.method(), url: request.url() });
+      }
+    });
+
+    await page.goto("/demo");
+    await page.getByTestId("demo-experience-sales").click();
+    await page.getByTestId("demo-tour-skip").click();
+
+    await page.goto("/demo/quotes");
+    await page.getByRole("row", { name: /EST-1001/ }).click();
+    const estimateDialog = page.getByRole("dialog");
+    await expect(estimateDialog.getByRole("heading", { name: "EST-1001" })).toBeVisible();
+    await expect(estimateDialog).toContainText("$18,750");
+    await estimateDialog.getByRole("button", { name: "Close" }).click();
+
+    await page.goto("/demo/letterbox");
+    await page.getByText("Storm damage photos attached", { exact: true }).first().click();
+    await expect(page.getByRole("heading", { name: "Storm damage photos attached" })).toBeVisible();
+    await page.getByRole("button", { name: "Compose" }).click();
+    const composeDialog = page.getByRole("dialog", { name: "New Message" });
+    await composeDialog.getByPlaceholder("recipient@email.com").fill("sarah.johnson@example.com");
+    await composeDialog.getByPlaceholder("Email subject").fill("Demo inspection follow-up");
+    await composeDialog.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
+
+    await page.goto("/demo/chats?conversationId=chat-johnson");
+    const chatInput = page.getByPlaceholder("Type a message...");
+    await chatInput.fill("This message must stay inside the demo.");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
+
+    await page.goto("/demo/leads");
+    const sarahRow = page.getByRole("row", { name: /Sarah Johnson/ });
+    await sarahRow.getByRole("button").last().click();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+    const deleteDialog = page.getByRole("alertdialog");
+    await deleteDialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
+    await expect(sarahRow).toBeVisible();
+
+    await page.goto("/demo/users");
+    await page.getByRole("button", { name: "Invite Users" }).first().click();
+    const inviteDialog = page.getByRole("dialog", { name: "Invite Team Members" });
+    await inviteDialog.getByPlaceholder(/one@company\.com/).fill("crew.member@example.com");
+    await inviteDialog.getByRole("button", { name: "Send Invitations" }).click();
+    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
+
+    await page.goto("/demo/workspace/integrations");
+    await page.getByTestId("demo-block-integration").first().click();
+    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
+    await expect(page.getByText("10 connected", { exact: false }).first()).toBeVisible();
+
+    await page.goto("/demo/payments");
+    await page.getByTestId("demo-block-payment").click();
+    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
+
+    expect(mutationRequests).toEqual([]);
+  });
+
   test("keeps critical demo surfaces usable on mobile", async ({ page }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/demo");
     await expect(page.getByTestId("demo-experience-modal")).toBeVisible();
@@ -123,6 +223,20 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/kanban");
     await expect(page.getByTestId("demo-kanban")).toBeVisible();
+
+    for (const viewport of [
+      { width: 768, height: 1024 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const route of ["/demo/payments", "/demo/profile", "/demo/support/faq"]) {
+        await page.goto(route);
+        await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `${route} should fit ${viewport.width}px`).toBeLessThanOrEqual(2);
+        await expect(page.getByTestId("demo-mode-badge")).toBeVisible();
+      }
+    }
   });
 
   test("finishes a configured tour on the conversion screen", async ({ page }) => {

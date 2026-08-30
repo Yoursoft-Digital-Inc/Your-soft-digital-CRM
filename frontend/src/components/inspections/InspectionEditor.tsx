@@ -876,6 +876,17 @@ const InspectionEditor = ({
         }
     };
 
+    useEffect(() => {
+        const saveDraft = () => void handleSubmit(false);
+        const completeReport = () => void handleSubmit(true);
+        window.addEventListener("zodo:inspection-save-draft", saveDraft);
+        window.addEventListener("zodo:inspection-complete", completeReport);
+        return () => {
+            window.removeEventListener("zodo:inspection-save-draft", saveDraft);
+            window.removeEventListener("zodo:inspection-complete", completeReport);
+        };
+    });
+
     const handleManualAddressSelect = (details: PlaceDetailsResult) => {
         setForm((prev) => ({
             ...prev,
@@ -1102,11 +1113,109 @@ const InspectionEditor = ({
         );
     };
 
-    return (
-        <div className="space-y-5">
-            {renderSourceSection()}
+    const referenceSourceValue = form.sourceType === "client" && form.clientId
+        ? `client:${form.clientId}`
+        : form.sourceType === "manual"
+            ? "manual"
+            : form.leadId
+                ? `lead:${form.leadId}`
+                : "";
+    const referenceAddress = form.sourceType === "manual"
+        ? form.manualClientAddress || ""
+        : selectedLead?.address || selectedClient?.address || "";
+    const inspectionDateValue = String(form.inspectionDate || "");
+    const [referenceDate = "", referenceTime = ""] = inspectionDateValue.split("T");
+    const updateReferenceDateTime = (date: string, time: string) => {
+        setField("inspectionDate", date ? `${date}T${time || "09:00"}` : "");
+    };
 
-            <div className="flex flex-wrap gap-2 border-b border-[rgba(15,23,42,0.08)] pb-3">
+    const renderReferenceBasics = () => (
+        <section className="inspection-reference-basics hidden md:block">
+            <div className="inspection-reference-section-heading">
+                <span>1</span>
+                <div><h2>Inspection Information</h2><p>Basic details about this inspection</p></div>
+            </div>
+            <div className="inspection-reference-fields">
+                <label className="inspection-reference-field inspection-reference-field-wide">
+                    <span>Client / Lead <em>*</em></span>
+                    <select
+                        value={referenceSourceValue}
+                        onChange={(event) => {
+                            const value = event.target.value;
+                            if (value === "manual") {
+                                setField("sourceType", "manual");
+                                setField("leadId", "");
+                                setField("clientId", "");
+                                return;
+                            }
+                            const [type, id] = value.split(":");
+                            setField("sourceType", type);
+                            setField("leadId", type === "lead" ? id : "");
+                            setField("clientId", type === "client" ? id : "");
+                        }}
+                    >
+                        <option value="">Select a lead or client...</option>
+                        <optgroup label="Leads">
+                            {leadOptions.map((lead) => <option key={lead.id} value={`lead:${lead.id}`}>{lead.name}</option>)}
+                        </optgroup>
+                        <optgroup label="Clients">
+                            {clientOptions.map((client) => <option key={client.id} value={`client:${client.id}`}>{client.name}</option>)}
+                        </optgroup>
+                        <option value="manual">Create a new client</option>
+                    </select>
+                </label>
+
+                <label className="inspection-reference-field inspection-reference-field-full">
+                    <span>Property Address <em>*</em></span>
+                    <Input value={referenceAddress} readOnly placeholder="Select a lead or client to load the property address" />
+                </label>
+
+                {form.sourceType === "manual" ? (
+                    <div className="inspection-reference-manual inspection-reference-field-full">
+                        <BasicField label="Client Name" field="manualClientName" value={form.manualClientName} onChange={setField} required />
+                        <BasicField label="Email" field="manualClientEmail" value={form.manualClientEmail} onChange={setField} type="email" required />
+                        <BasicField label="Phone" field="manualClientPhone" value={form.manualClientPhone} onChange={setField} required />
+                        <BasicField label="Property Address" field="manualClientAddress" value={form.manualClientAddress} onChange={setField} required />
+                    </div>
+                ) : null}
+
+                <label className="inspection-reference-field">
+                    <span>Inspection Date <em>*</em></span>
+                    <Input type="date" value={referenceDate} onChange={(event) => updateReferenceDateTime(event.target.value, referenceTime)} />
+                </label>
+                <label className="inspection-reference-field">
+                    <span>Inspection Time</span>
+                    <Input type="time" value={referenceTime.slice(0, 5)} onChange={(event) => updateReferenceDateTime(referenceDate, event.target.value)} />
+                </label>
+                <label className="inspection-reference-field">
+                    <span>Inspector <em>*</em></span>
+                    <Input value={form.inspectorName || ""} onChange={(event) => setField("inspectorName", event.target.value)} placeholder="Demo Admin" />
+                </label>
+                <label className="inspection-reference-field">
+                    <span>Weather</span>
+                    <Input value={form.weatherConditions || ""} onChange={(event) => setField("weatherConditions", event.target.value)} placeholder="Clear" />
+                </label>
+                <label className="inspection-reference-field">
+                    <span>Inspection Type</span>
+                    <select value={form.inspectionType || ""} onChange={(event) => setField("inspectionType", event.target.value)}>
+                        <option value="">Select...</option>
+                        {SELECT_OPTIONS.inspectionType.filter((option) => option !== "Other").map((option) => <option key={option} value={option}>{option}</option>)}
+                    </select>
+                </label>
+                <label className="inspection-reference-field">
+                    <span>Reference / Record ID</span>
+                    <Input value={form.leadId || form.clientId || "Assigned after selection"} readOnly />
+                </label>
+            </div>
+        </section>
+    );
+
+    return (
+        <div className="inspection-editor space-y-5">
+            {renderReferenceBasics()}
+            <div className="inspection-editor-original-source">{renderSourceSection()}</div>
+
+            <div className="inspection-editor-tabs flex flex-wrap gap-2 border-b border-[rgba(15,23,42,0.08)] pb-3">
                 {INSP_TABS.map((tab) => (
                     <Button
                         key={tab.id}

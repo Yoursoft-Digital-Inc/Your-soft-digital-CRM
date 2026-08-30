@@ -78,7 +78,7 @@ export function UserInfoPanel({
   const visibleFiles = showAllFiles ? sharedFiles : sharedFiles.slice(0, 4);
 
   const panelContent = (
-      <div className={isMobile ? "h-full flex flex-col bg-white" : "w-80 h-full flex flex-col"}>
+      <div className={isMobile ? "chat-reference-info h-full flex flex-col bg-white" : "chat-reference-info w-80 h-full flex flex-col"}>
         {/* Header */}
         <div className="p-4 border-b border-[rgba(15,23,42,0.06)] flex items-center justify-between">
           <h3 className="font-semibold text-[#0F172A]">Contact Info</h3>
@@ -379,10 +379,10 @@ export function UserInfoPanel({
   return (
     <motion.div
       initial={{ width: 0, opacity: 0 }}
-      animate={{ width: 320, opacity: 1 }}
+      animate={{ width: 260, opacity: 1 }}
       exit={{ width: 0, opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="bg-white border-l border-[rgba(15,23,42,0.06)] overflow-hidden"
+      className="chat-reference-info-shell bg-white border-l border-[rgba(15,23,42,0.06)] overflow-hidden"
     >
       {panelContent}
     </motion.div>

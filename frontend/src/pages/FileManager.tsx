@@ -549,6 +549,60 @@ const getRelativeTime = (date: Date): string => {
   return date.toLocaleDateString();
 };
 
+const FileManagerReferenceHero = () => (
+  <div className="file-manager-reference-hero" aria-label="File Manager overview">
+    <div>
+      <h1>File Manager</h1>
+      <p>Manage, organize and share your important files seamlessly.</p>
+    </div>
+    <svg viewBox="0 0 560 210" aria-hidden="true">
+      <defs>
+        <linearGradient id="zodo-file-hero-purple" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#9480f8" />
+          <stop offset="100%" stopColor="#6c5ce7" />
+        </linearGradient>
+        <linearGradient id="zodo-file-hero-blue" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#82a6fb" />
+          <stop offset="100%" stopColor="#5f7cf9" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="150" cy="170" rx="120" ry="26" fill="#edeaff" opacity="0.7" />
+      <ellipse cx="400" cy="176" rx="150" ry="28" fill="#e7e3fd" opacity="0.8" />
+      <ellipse cx="285" cy="150" rx="70" ry="18" fill="#f3f0ff" opacity="0.9" />
+      <g transform="rotate(-10 130 105)">
+        <path d="M78 70q0-8 8-8h34l10 10h62q8 0 8 8v58q0 8-8 8H86q-8 0-8-8Z" fill="url(#zodo-file-hero-purple)" />
+        <rect x="96" y="58" width="52" height="34" rx="4" fill="#fff" opacity="0.85" />
+        <path d="M78 92h114q8 0 7 8l-4 38q-1 8-9 8H86q-8 0-9-8l-4-38q-1-8 5-8Z" fill="#8f7bf7" />
+      </g>
+      <path d="m150 128 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#f6c344" />
+      <g transform="translate(238 74)">
+        <path d="M18 44Q4 44 4 32q0-11 11-12Q18 8 31 8q12 0 16 10 12 0 12 12 0 14-14 14Z" fill="url(#zodo-file-hero-blue)" />
+        <path d="M26 26v14m0-14-5 5m5-5 5 5M40 40V26m0 14-5-5m5 5 5-5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <g transform="rotate(4 380 100)">
+        <path d="M330 62q0-8 8-8h36l10 10h66q8 0 8 8v60q0 8-8 8H338q-8 0-8-8Z" fill="url(#zodo-file-hero-blue)" />
+        <rect x="352" y="48" width="58" height="40" rx="4" fill="#fff" />
+        <rect x="360" y="58" width="42" height="4" rx="2" fill="#d9ddf6" />
+        <rect x="360" y="68" width="34" height="4" rx="2" fill="#e3e6fa" />
+        <path d="M330 88h120q8 0 7 8l-4 40q-1 8-9 8H332q-8 0-9-8l-4-40q-1-8 5-8Z" fill="#7288f7" />
+      </g>
+      <g transform="rotate(6 480 96)">
+        <rect x="452" y="52" width="58" height="80" rx="8" fill="#fff" stroke="#e6e3fb" />
+        <circle cx="466" cy="68" r="5" fill="#c9c2f9" />
+        <rect x="476" y="64" width="26" height="4" rx="2" fill="#e3e0fa" />
+        <rect x="460" y="82" width="42" height="4" rx="2" fill="#eceafb" />
+        <rect x="460" y="92" width="42" height="4" rx="2" fill="#eceafb" />
+        <rect x="460" y="102" width="30" height="4" rx="2" fill="#eceafb" />
+      </g>
+      <circle cx="472" cy="140" r="9" fill="#f39ed0" opacity="0.9" />
+      <path d="m92 40 3 7 7 3-7 3-3 7-3-7-7-3 7-3Zm428 20 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#f6c344" />
+      <circle cx="210" cy="52" r="4" fill="#b7a6fb" />
+      <circle cx="330" cy="38" r="3" fill="#f6c344" />
+      <circle cx="540" cy="120" r="4" fill="#c9c2f9" />
+    </svg>
+  </div>
+);
+
 // ============================================
 // STAT CARD COMPONENT
 // ============================================
@@ -612,7 +666,57 @@ const StatCard = ({
           <Icon size={18} className={colors.text} />
         </div>
       </div>
+      <svg className="file-manager-stat-sparkline" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 25 23 21 46 26 69 17 92 23 115 13 138 19 160 10" />
+        <circle cx="23" cy="21" r="2.4" />
+        <circle cx="69" cy="17" r="2.4" />
+        <circle cx="115" cy="13" r="2.4" />
+        <circle cx="160" cy="10" r="2.4" />
+      </svg>
     </motion.div>
+  );
+};
+
+const FolderArtwork = ({ name }: { name: string }) => {
+  const lowerName = name.toLowerCase();
+  const hasImage = lowerName.includes("marketing") || lowerName.includes("design");
+  const hasReport = lowerName.includes("inspection");
+
+  return (
+    <svg viewBox="0 0 150 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="zodo-folder-art" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#9db1ff" />
+          <stop offset="100%" stopColor="#7288f7" />
+        </linearGradient>
+      </defs>
+      <path d="M28 34q0-7 7-7h30l9 9h48q7 0 7 7v44q0 7-7 7H35q-7 0-7-7Z" fill="#7d90f5" />
+      <g transform="rotate(7 100 50)">
+        <rect x="78" y="20" width="40" height="50" rx="4" fill="#fff" stroke="#e4e7f7" />
+        {hasImage ? (
+          <>
+            <rect x="85" y="28" width="26" height="24" rx="3" fill="#f5efff" />
+            <circle cx="92" cy="35" r="3" fill="#f6c344" />
+            <path d="m86 49 7-8 5 5 5-6 8 9Z" fill="#64c7be" />
+          </>
+        ) : (
+          <>
+            <rect x="85" y="30" width="26" height="3.5" rx="1.75" fill="#dfe3f8" />
+            <rect x="85" y="39" width="20" height="3.5" rx="1.75" fill="#e8ebfa" />
+            <rect x="85" y="48" width="24" height="3.5" rx="1.75" fill="#e8ebfa" />
+            {hasReport ? <path d="m88 61 5 5 11-13" fill="none" stroke="#28c76f" strokeWidth="3" strokeLinecap="round" /> : null}
+          </>
+        )}
+      </g>
+      <path d="M28 48h96q7 0 6 7l-4 32q-1 7-8 7H36q-7 0-8-7l-4-32q-1-7 4-7Z" fill="url(#zodo-folder-art)" />
+      {lowerName.includes("project") ? (
+        <g transform="translate(38 66)">
+          <path d="M6 14h10l-1.5 8h-7Z" fill="#f2a65a" />
+          <path d="M11 12Q5 10 5 4q4 0 6 3 0-5 4-6 1 3-1 6 3-2 6 0-2 5-9 5Z" fill="#4caf7d" />
+          <rect x="22" y="10" width="14" height="11" rx="2" fill="#f6c344" />
+        </g>
+      ) : null}
+    </svg>
   );
 };
 
@@ -817,29 +921,9 @@ const FolderCard = ({
         </DropdownMenu>
       </div>
 
-      {/* Folder Icon */}
-      <div className="flex items-center justify-between mb-4">
-        <div
-          className="w-14 h-14 rounded-md flex items-center justify-center"
-          style={{ backgroundColor: `${folder.color}15` }}
-        >
-          <Folder size={28} style={{ color: folder.color }} />
-        </div>
-        {!inTrash ? (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onStar();
-            }}
-            className="p-2 rounded-md hover:bg-white/10 transition-colors"
-          >
-            {folder.starred ? (
-              <Star size={18} className="text-[#D97706] fill-[#FBBF24]" />
-            ) : (
-              <Star size={18} className="text-[#475569] group-hover:text-[#475569]" />
-            )}
-          </button>
-        ) : null}
+      {/* Folder artwork */}
+      <div className="file-manager-folder-artwork">
+        <FolderArtwork name={folder.name} />
       </div>
 
       {/* Folder Info */}
@@ -849,13 +933,25 @@ const FolderCard = ({
         </h3>
         <p className="text-sm text-[#94A3B8]">{folder.filesCount} files</p>
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-          <span className="text-xs text-[#475569]">{folder.sizeFormatted}</span>
+          <span className="text-xs text-[#475569]">{folder.modified}</span>
           <div className="flex items-center gap-1">
             {folder.shared && (
               <span className="p-1 rounded bg-blue-50">
                 <Users size={12} className="text-blue-500" />
               </span>
             )}
+            {!inTrash ? (
+              <button
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onStar();
+                }}
+                className="p-1 rounded-md hover:bg-white/10 transition-colors"
+                aria-label={`${folder.starred ? "Unstar" : "Star"} ${folder.name}`}
+              >
+                <Star size={15} className={folder.starred ? "text-[#D97706] fill-[#FBBF24]" : "text-[#94A3B8]"} />
+              </button>
+            ) : null}
           </div>
         </div>
       </div>
@@ -1887,6 +1983,16 @@ const FileManagerPage = () => {
     loadStorage();
   }, [loadStorage]);
 
+  useEffect(() => {
+    const refreshWorkspace = () => {
+      loadData();
+      loadStorage();
+    };
+
+    window.addEventListener("zodo:workspace-refresh", refreshWorkspace);
+    return () => window.removeEventListener("zodo:workspace-refresh", refreshWorkspace);
+  }, [loadData, loadStorage]);
+
   // Filtered and sorted items (client-side filtering on top of server-side)
   const filteredFolders = useMemo(() => {
     let result = [...folders];
@@ -2265,7 +2371,7 @@ const FileManagerPage = () => {
           : "Trash";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="file-manager-page min-h-screen bg-[#F8FAFC]">
 
       <main
         className={cn(
@@ -2381,9 +2487,11 @@ const FileManagerPage = () => {
           </div>
         </header>
 
-        <div className="flex h-[calc(100vh-65px)] sm:h-[calc(100vh-81px)]">
+        <FileManagerReferenceHero />
+
+        <div className="file-manager-body flex h-[calc(100vh-65px)] sm:h-[calc(100vh-81px)]">
           {/* Left Sidebar — hidden on mobile */}
-          <aside className="hidden md:flex w-72 border-r border-[rgba(15,23,42,0.06)] bg-white p-5 flex-col">
+          <aside className="file-manager-control-panel hidden md:flex w-72 border-r border-[rgba(15,23,42,0.06)] bg-white p-5 flex-col">
             {/* Upload Button */}
             <Button
               onClick={handleUploadClick}
@@ -2495,7 +2603,9 @@ const FileManagerPage = () => {
                   <div key={item.label} className="flex items-center gap-2 text-xs text-[#94A3B8]">
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
                     <span>{item.label}</span>
-                    <span className="ml-auto font-medium">{item.value}%</span>
+                    <span className="ml-auto font-medium">
+                      {storageUsed > 0 ? Math.round((item.value / storageUsed) * 100) : 0}%
+                    </span>
                   </div>
                 ))}
               </div>
@@ -2511,7 +2621,7 @@ const FileManagerPage = () => {
           </aside>
 
           {/* Main Content */}
-          <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="file-manager-main flex-1 flex flex-col overflow-hidden">
             {/* Mobile-only nav tabs + upload */}
             <div className="flex md:hidden items-center gap-2 px-3 py-2 bg-white border-b border-[rgba(15,23,42,0.06)] overflow-x-auto">
               <Button
@@ -2556,7 +2666,7 @@ const FileManagerPage = () => {
             </div>
 
             {/* Toolbar */}
-            <div className="px-3 py-2 sm:px-6 sm:py-4 bg-white border-b border-[rgba(15,23,42,0.06)]">
+            <div className="file-manager-toolbar px-3 py-2 sm:px-6 sm:py-4 bg-white border-b border-[rgba(15,23,42,0.06)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
                 {/* Search */}
                 <div className="relative flex-1 sm:max-w-md">
@@ -2718,9 +2828,9 @@ const FileManagerPage = () => {
             </div>
 
             {/* File Content Area */}
-            <div className="flex-1 overflow-y-auto p-3 sm:p-6">
+            <div className="file-manager-content flex-1 overflow-y-auto p-3 sm:p-6">
               {/* Stats Cards */}
-              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-8">
+              <div className="file-manager-stat-grid grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-8">
                 <StatCard
                   title="Total Files"
                   value={stats.totalFiles}

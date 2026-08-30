@@ -9,8 +9,8 @@ test.describe("public entry points", () => {
     await visit(page, "/login");
     await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 
-    const emailInput = page.getByPlaceholder("alex@company.com");
-    const passwordInput = page.getByPlaceholder("Enter your password");
+    const emailInput = page.getByRole("textbox", { name: "Email address" });
+    const passwordInput = page.getByRole("textbox", { name: "Password" });
 
     await emailInput.click();
     await emailInput.type("alex@company.com");
@@ -27,7 +27,7 @@ test.describe("public entry points", () => {
     await visit(page, "/signup");
 
     await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
-    await expect(page.getByText("Let's start with your personal details", { exact: false })).toBeVisible();
+    await expect(page.getByText("Start with your owner login details.", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
   });
 });

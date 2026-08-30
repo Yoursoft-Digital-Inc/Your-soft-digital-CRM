@@ -237,6 +237,18 @@ const getErrorMessage = (error: unknown, fallback: string) => {
   return fallback;
 };
 
+const EmployeeReferencePeopleArt = () => (
+  <svg viewBox="0 0 200 130" fill="none" aria-hidden="true">
+    <circle cx="52" cy="46" r="16" fill="#6c5ce7" /><path d="M28 96q4-26 24-26t24 26Z" fill="#6c5ce7" /><circle cx="128" cy="50" r="13" fill="#8a6cf6" /><path d="M108 92q4-22 20-22t20 22Z" fill="#8a6cf6" /><circle cx="96" cy="42" r="26" fill="#fff" opacity=".35" /><circle cx="96" cy="42" r="20" fill="#b7a8f7" /><circle cx="96" cy="42" r="20" stroke="#5b48d6" strokeWidth="6" /><path d="m112 58 22 24" stroke="#5b48d6" strokeWidth="9" strokeLinecap="round" /><circle cx="90" cy="36" r="5" fill="#fff" opacity=".7" />
+  </svg>
+);
+
+const EmployeeReferenceBriefcaseArt = () => (
+  <svg viewBox="0 0 200 140" fill="none" aria-hidden="true">
+    <path d="M20 40q14-18 34-8 16-12 28 4 14 2 10 16H16q-6-8 4-12ZM120 24q12-16 30-7 14-10 24 4 12 2 9 14h-66q-6-7 3-11Z" fill="#fff" opacity=".5" /><rect x="42" y="52" width="96" height="66" rx="10" fill="#6c5ce7" /><rect x="42" y="42" width="96" height="18" rx="9" fill="#8a6cf6" /><path d="M74 42q0-12 16-12t16 12" stroke="#5b48d6" strokeWidth="7" strokeLinecap="round" /><rect x="60" y="76" width="16" height="12" rx="3" fill="#b7a8f7" /><rect x="104" y="76" width="16" height="12" rx="3" fill="#b7a8f7" /><rect x="82" y="70" width="16" height="10" rx="3" fill="#dcd4f8" /><path d="M156 118V88q0-5 5-5h3q5 0 5 5v30Z" fill="#8a6cf6" /><path d="M163 84q-3-24 12-32 5 17-6 27Z" fill="#3aa85c" /><path d="M163 84q3-20-10-28-5 15 5 24Z" fill="#59c96f" /><path d="M163 86V66" stroke="#2f8f4e" strokeWidth="2.5" strokeLinecap="round" />
+  </svg>
+);
+
 const EmployeeReferenceOverview = ({
   employees,
   departments,
@@ -251,8 +263,8 @@ const EmployeeReferenceOverview = ({
   return (
     <div className="ae-reference-grid grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
       <section className="relative min-h-[198px] overflow-hidden rounded-md border border-[#e8e6fb] bg-[#eeecff] p-7">
-        <div className="absolute left-8 top-1/2 -translate-y-1/2 text-[#6c5ce7]/90"><Users size={94} strokeWidth={1.4}/></div>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2 text-[#6c5ce7]"><BriefcaseBusiness size={108} strokeWidth={1.25}/></div>
+        <div className="absolute left-6 top-1/2 w-[160px] -translate-y-1/2"><EmployeeReferencePeopleArt /></div>
+        <div className="absolute right-5 top-1/2 w-[170px] -translate-y-1/2"><EmployeeReferenceBriefcaseArt /></div>
         <div className="relative z-10 mx-auto flex h-full max-w-[270px] flex-col items-center justify-center text-center">
           <h1 className="text-4xl font-extrabold leading-none text-[#1a1a35]">All<br/>Employees</h1>
           <p className="mt-3 max-w-[220px] text-sm leading-tight text-[#66667f]">Manage your team members and their information</p>
@@ -702,7 +714,7 @@ const AllEmployeesPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" {...pullHandlers}>
+    <div className="all-employees-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" {...pullHandlers}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       <div className="crm-module-header sticky top-0 z-20 -mx-4 rounded-xl px-4 py-4 sm:-mx-6 sm:px-6">
         <div className="crm-toolbar-row">
@@ -734,13 +746,6 @@ const AllEmployeesPage: React.FC = () => {
 
       <EmployeeReferenceOverview employees={employees} departments={departments} />
 
-      <EmployeeStats
-        totalEmployees={stats.totalEmployees}
-        activeEmployees={stats.activeEmployees}
-        onLeave={stats.onLeave}
-        newHires={stats.newHires}
-      />
-
       <EmployeeFilters
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -752,6 +757,15 @@ const AllEmployeesPage: React.FC = () => {
         sortBy={sortBy}
         onSortChange={setSortBy}
       />
+
+      <div className="all-employees-reference-stats">
+        <EmployeeStats
+          totalEmployees={stats.totalEmployees}
+          activeEmployees={stats.activeEmployees}
+          onLeave={stats.onLeave}
+          departmentCount={departments.length}
+        />
+      </div>
 
       {selectedIds.length > 0 && (
         <motion.div

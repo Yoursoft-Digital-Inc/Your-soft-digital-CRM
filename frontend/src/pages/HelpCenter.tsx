@@ -1,6 +1,6 @@
 // src/pages/HelpCenter.tsx
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { cn } from "@/lib/utils";
@@ -240,6 +240,33 @@ const ChangelogBadge = ({ type }: { type: ChangelogEntry["type"] }) => {
     );
 };
 
+function HelpHeroArt() {
+    return (
+        <svg viewBox="0 0 360 190" role="img" aria-label="ZODO help and support illustration">
+            <path d="M58 155c4-30 18-52 39-64 18 18 22 42 14 67m7-2c2-25 15-44 35-52 8 24 1 43-20 59" fill="#65c58f" />
+            <path d="M54 154h92l-12 35H66Z" fill="#6f60e8" />
+            <rect x="134" y="39" width="139" height="105" rx="10" fill="#4d428f" />
+            <rect x="142" y="48" width="123" height="84" rx="5" fill="#fff" />
+            <rect x="142" y="48" width="123" height="14" rx="5" fill="#7766eb" />
+            <circle cx="151" cy="55" r="2" fill="#fff" /><circle cx="158" cy="55" r="2" fill="#fff" /><circle cx="165" cy="55" r="2" fill="#fff" />
+            <rect x="182" y="75" width="43" height="40" rx="8" fill="#f0edff" />
+            <text x="204" y="103" textAnchor="middle" fill="#6c5ce7" fontSize="25" fontWeight="800">Z</text>
+            <path d="M177 144h54l13 17h-80Z" fill="#8f83ef" />
+            <path d="M235 92c0-28 14-47 37-47 24 0 38 19 38 47" fill="none" stroke="#6c5ce7" strokeWidth="9" strokeLinecap="round" />
+            <rect x="229" y="86" width="16" height="33" rx="8" fill="#6c5ce7" />
+            <rect x="301" y="86" width="16" height="33" rx="8" fill="#6c5ce7" />
+            <path d="M310 115c0 15-8 23-23 23" fill="none" stroke="#6c5ce7" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="286" cy="138" r="5" fill="#6c5ce7" />
+            <path d="M280 66c17 0 29 12 29 28 0 12-6 20-15 26l-2 12-8-8h-4c-17 0-29-12-29-29 0-16 12-29 29-29Z" fill="#6c5ce7" />
+            <text x="280" y="103" textAnchor="middle" fill="#fff" fontSize="25" fontWeight="800">?</text>
+            <path d="M296 151h37l8 25h-50Z" fill="#a99ef5" />
+            <path d="M295 151h40" stroke="#6154d8" strokeWidth="4" />
+            <g fill="#efc34e"><path d="m79 48 4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/><path d="m321 43 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></g>
+            <path d="M24 50c27-10 48-6 64 13" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" opacity=".75" />
+        </svg>
+    );
+}
+
 // ============================================
 // MAIN COMPONENT
 // ============================================
@@ -333,8 +360,14 @@ export default function HelpCenterPage() {
     // Filtered KB articles
     const filteredKBArticles = kbArticles.filter((a) => a.category === activeKBCategory);
 
+    useEffect(() => {
+        const openContact = () => scrollToSection(contactRef);
+        window.addEventListener("zodo:help-contact", openContact);
+        return () => window.removeEventListener("zodo:help-contact", openContact);
+    }, []);
+
     return (
-        <div className="flex h-screen bg-[#F8FAFC]">
+        <div className="help-reference-page flex bg-[#F8FAFC]">
 
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Header */}
@@ -370,26 +403,22 @@ export default function HelpCenterPage() {
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="relative bg-gradient-to-br from-[#0891B2] via-[#0891B2] to-[#0E7490] rounded-xl p-8 overflow-hidden"
+                            className="help-reference-hero relative rounded-xl p-8 overflow-hidden"
                         >
-                            {/* Background decoration */}
-                            <div className="absolute inset-0 opacity-10">
-                                <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-white/20 -translate-y-1/2 translate-x-1/2" />
-                                <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-white/10 translate-y-1/2 -translate-x-1/2" />
-                            </div>
+                            <div className="help-reference-hero-art"><HelpHeroArt /></div>
 
                             <div className="relative">
-                                <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">How can we help you?</h2>
-                                <p className="text-white/70 text-sm mb-6">Search our knowledge base, FAQs, and tutorials</p>
+                                <h2 className="text-xl sm:text-2xl font-bold mb-2">How can we <span>help you?</span></h2>
+                                <p className="text-sm mb-6">Search our knowledge base, FAQs, and tutorials</p>
 
-                                <div className="relative max-w-2xl">
+                                <div className="help-reference-search relative max-w-2xl">
                                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#475569]" />
                                     <input
                                         type="text"
                                         placeholder="Search for articles, FAQs, tutorials..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full h-12 pl-12 pr-4 rounded-lg bg-white text-[#0F172A] text-sm placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-white/30 shadow-lg"
+                                        className="w-full h-12 pl-12 pr-28 rounded-lg bg-white text-[#0F172A] text-sm placeholder:text-[#94A3B8] focus:outline-none shadow-lg"
                                     />
                                     {searchQuery && (
                                         <button
@@ -399,6 +428,9 @@ export default function HelpCenterPage() {
                                             <X size={16} />
                                         </button>
                                     )}
+                                    <button type="button" className="help-reference-search-button" aria-label="Search help center">
+                                        <Search size={16} /> Search
+                                    </button>
                                 </div>
 
                                 {/* Live Search Results */}
@@ -491,7 +523,8 @@ export default function HelpCenterPage() {
                             </div>
 
                             {/* Quick links */}
-                            <div className="relative flex flex-wrap gap-2 mt-5">
+                            <div className="help-reference-popular relative flex flex-wrap gap-2 mt-5">
+                                <strong>Popular Searches:</strong>
                                 {["Getting Started", "Pipeline", "AI Assistant", "Invoicing", "Team Management"].map((tag) => (
                                     <button
                                         key={tag}

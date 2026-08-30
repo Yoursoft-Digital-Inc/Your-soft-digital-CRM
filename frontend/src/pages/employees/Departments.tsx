@@ -86,6 +86,21 @@ type DepartmentFormPayload = {
   color: string;
 };
 
+const DepartmentReferenceArt = () => (
+  <svg viewBox="0 0 640 190" fill="none" className="departments-reference-art hidden md:block" aria-hidden="true">
+    <g fill="#efeaff"><ellipse cx="90" cy="34" rx="42" ry="11" /><ellipse cx="120" cy="25" rx="24" ry="7" /><ellipse cx="560" cy="30" rx="38" ry="10" /><ellipse cx="588" cy="22" rx="20" ry="6" /></g>
+    <g fill="#c3b4f9"><circle cx="40" cy="70" r="3" /><circle cx="610" cy="80" r="3" /><circle cx="330" cy="14" r="2.5" /></g>
+    <g fill="#d9d2f6">{[20,32,44].flatMap((y) => [200,212,224,236].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2" />))}</g>
+    <path d="m300 44 52-20-30 34-8-8Z" fill="#b3a0fc" /><path d="m322 66 30-42-16 46-8-2Z" fill="#8a6cf6" /><path d="M250 60q30 14 52-2" stroke="#c3b4f9" strokeWidth="2" strokeDasharray="4 5" />
+    <g><rect x="356" y="52" width="66" height="118" rx="6" fill="#8a6cf6" /><g fill="#efeaff">{[62,82,102,122].flatMap((y) => [364,382,400].map((x) => <rect key={`a-${x}-${y}`} x={x} y={y} width="12" height="12" rx="2" />))}</g></g>
+    <g><rect x="430" y="22" width="74" height="148" rx="6" fill="#6c5ce7" /><rect x="430" y="22" width="74" height="10" rx="5" fill="#5b4bd1" /><g fill="#d9d2f6">{[42,66,90,114].flatMap((y) => [440,460,480].map((x) => <rect key={`b-${x}-${y}`} x={x} y={y} width="14" height="14" rx="2" />))}</g></g>
+    <g><rect x="512" y="62" width="60" height="108" rx="6" fill="#9480f8" /><g fill="#efeaff">{[72,92,112].flatMap((y) => [520,537,554].map((x) => <rect key={`c-${x}-${y}`} x={x} y={y} width="11" height="11" rx="2" />))}</g></g>
+    <g fill="#e4def9"><rect x="580" y="92" width="26" height="78" rx="4" /><rect x="330" y="102" width="22" height="68" rx="4" /></g>
+    <path d="M348 170q-4-22 7-32 9 14 4 32Z" fill="#7ed491" /><path d="M341 172q-10-10-7-24 11 6 11 22Z" fill="#5cc479" /><path d="M596 170q-4-20 6-29 8 12 4 29Z" fill="#7ed491" /><path d="M604 172q10-9 7-22-10 5-10 20Z" fill="#5cc479" /><path d="M508 170q-3-16 5-24 7 10 3 24Z" fill="#5cc479" />
+    <rect x="320" y="170" width="300" height="6" rx="3" fill="#e4def9" />
+  </svg>
+);
+
 const getErrorMessage = (error: unknown, fallback: string) => {
   if (
     error
@@ -326,16 +341,17 @@ const DepartmentsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" {...pullHandlers}>
+    <div className="departments-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" {...pullHandlers}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+      <div className="departments-reference-head flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="departments-reference-copy">
           <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Departments</h1>
           <p className="text-[#475569] mt-1">
             Manage organizational structure and departments
           </p>
         </div>
-        <div className="hidden items-center gap-3 sm:flex">
+        <DepartmentReferenceArt />
+        <div className="departments-reference-actions hidden items-center gap-3 sm:flex">
           <Button variant="outline" className="gap-2" onClick={handleExport}>
             <Download className="w-4 h-4" />
             Export
@@ -350,12 +366,25 @@ const DepartmentsPage: React.FC = () => {
         </div>
       </div>
 
-      <DepartmentStats
-        totalDepartments={stats.totalDepartments}
-        totalEmployees={stats.totalEmployees}
-        totalBudget={stats.totalBudget}
-        activeManagers={stats.activeManagers}
-      />
+      <div className="departments-reference-summary">
+        <div className="departments-reference-stats">
+          <DepartmentStats
+            totalDepartments={stats.totalDepartments}
+            totalEmployees={stats.totalEmployees}
+            totalBudget={stats.totalBudget}
+            activeManagers={stats.activeManagers}
+          />
+        </div>
+        <section className="departments-reference-overview hidden md:flex">
+          <div>
+            <strong>Department Overview</strong>
+            <span><i style={{ background: '#6c5ce7' }} />Active <b>{departments.filter((department) => department.isActive).length}</b></span>
+            <span><i style={{ background: '#ec4899' }} />On Leave <b>0</b></span>
+            <span><i style={{ background: '#f59e0b' }} />Inactive <b>{departments.filter((department) => !department.isActive).length}</b></span>
+          </div>
+          <div className="departments-reference-donut"><Building2 size={24} /></div>
+        </section>
+      </div>
 
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">

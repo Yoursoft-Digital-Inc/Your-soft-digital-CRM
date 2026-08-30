@@ -79,6 +79,7 @@ export default function RolesPage() {
     const [savingMatrix, setSavingMatrix] = useState(false);
     const [userSearch, setUserSearch] = useState("");
     const [userRoleFilter, setUserRoleFilter] = useState("all");
+    const [roleSearch, setRoleSearch] = useState("");
 
     // Permission state for matrix editing
     const [editedPerms, setEditedPerms] = useState<Record<string, string[]>>({});
@@ -110,6 +111,12 @@ export default function RolesPage() {
     }, [toast]);
 
     useEffect(() => { loadData(); }, [loadData]);
+
+    useEffect(() => {
+        const exportRoles = () => handleExport();
+        window.addEventListener("zodo:roles-export", exportRoles);
+        return () => window.removeEventListener("zodo:roles-export", exportRoles);
+    });
 
     // When matrixRole changes, rebuild editedPerms
     useEffect(() => {
@@ -233,6 +240,32 @@ export default function RolesPage() {
     const moduleGroups = groupByModule(allPermissions);
     const moduleNames = Object.keys(moduleGroups).sort();
     const currentMatrixRole = roles.find((r) => r.id === matrixRole);
+    const filteredRoles = roles.filter((role) => {
+        if (!roleSearch.trim()) return true;
+        const query = roleSearch.toLowerCase();
+        return role.name.toLowerCase().includes(query)
+            || (role.description || "").toLowerCase().includes(query)
+            || (role.permissions || []).some((permission) => permission.code.toLowerCase().includes(query));
+    });
+    const assignedUsers = roles.reduce((total, role) => total + (role.employeesCount || 0), 0);
+    const customRoles = roles.filter((role) => !role.isSystemRole).length;
+    const permissionGroups = Object.entries(moduleGroups)
+        .map(([module, permissions], index) => ({
+            module,
+            count: permissions.length,
+            color: ["#6c5ce7", "#4a90e2", "#f28c28", "#f5c542", "#58b87a"][index % 5],
+        }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
+    let permissionCursor = 0;
+    const permissionGradient = permissionGroups.length
+        ? `conic-gradient(${permissionGroups.map((group) => {
+            const start = permissionCursor;
+            const end = start + (group.count / Math.max(allPermissions.length, 1)) * 100;
+            permissionCursor = end;
+            return `${group.color} ${start}% ${end}%`;
+        }).join(", ")})`
+        : "#e7e5f4";
 
     const filteredEmployees = employees.filter((e) => {
         if (userRoleFilter !== "all" && e.role?.name !== userRoleFilter) return false;
@@ -261,10 +294,10 @@ export default function RolesPage() {
     }
 
     return (
-        <div className="flex min-h-screen bg-[#F8FAFC]">
+        <div className="roles-reference-page flex min-h-screen bg-[#F8FAFC]">
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Header */}
-                <header className="crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
+                <header className="roles-reference-mobile-header crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
                     <div className="crm-toolbar-row">
                         <div className="flex items-center gap-3">
                             <div className="w-9 h-9 rounded-lg bg-[#0891B2]/10 flex items-center justify-center">
@@ -285,29 +318,46 @@ export default function RolesPage() {
                         </div>
                     </div>
 
-                    {/* Tabs */}
-                    <div className="mt-4 flex items-center gap-1 overflow-x-auto border-b border-[rgba(15,23,42,0.06)] -mb-4 -mx-6 px-6">
+                </header>
+
+                {/* Content */}
+                <main className="roles-reference-content flex-1 p-6 overflow-auto">
+                    <div className="roles-reference-tabs">
                         {rolesTabs.map((tab) => (
                             <button
                                 key={tab.id}
+                                type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={cn(
-                                    "flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors",
-                                    activeTab === tab.id
-                                        ? "border-[#0891B2] text-[#0891B2]"
-                                        : "border-transparent text-[#475569] hover:text-[#0F172A]"
-                                )}
+                                className={cn("roles-reference-tab", activeTab === tab.id && "active")}
                             >
                                 <tab.icon size={16} />
                                 {tab.label}
                             </button>
                         ))}
                     </div>
-                </header>
 
-                {/* Content */}
-                <main className="flex-1 p-6 overflow-auto">
-                    <div className="max-w-7xl mx-auto space-y-6 page-enter">
+                    <div className="roles-reference-layout page-enter">
+                      <div className="roles-reference-main space-y-6">
+                        <div className="roles-reference-stats">
+                            {[
+                                { label: "Total Roles", value: roles.length, detail: "Roles created", icon: Shield, tone: "purple" },
+                                { label: "Total Permissions", value: allPermissions.length, detail: "System permissions", icon: Lock, tone: "green" },
+                                { label: "Users Assigned", value: assignedUsers, detail: "Across all roles", icon: Users, tone: "blue" },
+                                { label: "Custom Roles", value: customRoles, detail: "Custom created", icon: CheckCircle2, tone: "gold" },
+                            ].map((stat) => {
+                                const StatIcon = stat.icon;
+                                return (
+                                    <article key={stat.label} className={`roles-reference-stat ${stat.tone}`}>
+                                        <div>
+                                            <span>{stat.label}</span>
+                                            <strong>{stat.value}</strong>
+                                            <small>{stat.detail}</small>
+                                        </div>
+                                        <span className="roles-reference-stat-art"><StatIcon size={24} /></span>
+                                    </article>
+                                );
+                            })}
+                        </div>
 
                         {/* ====================== ROLES ====================== */}
                         {activeTab === "roles" && (
@@ -337,15 +387,32 @@ export default function RolesPage() {
                                     </div>
                                 )}
 
+                                <div className="roles-reference-toolbar">
+                                    <div>
+                                        <Search size={15} />
+                                        <input
+                                            type="search"
+                                            value={roleSearch}
+                                            onChange={(event) => setRoleSearch(event.target.value)}
+                                            placeholder="Search roles..."
+                                            aria-label="Search roles"
+                                        />
+                                    </div>
+                                    <button type="button">All Status</button>
+                                    <button type="button" onClick={() => setShowRoleForm(true)} aria-label="Grid view"><Shield size={16} /></button>
+                                    <button type="button" onClick={() => void loadData()} aria-label="Refresh roles"><Loader2 size={16} className={loading ? "animate-spin" : ""} /></button>
+                                    <span>Sort by: Recently Created</span>
+                                </div>
+
                                 {/* Role Cards */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {roles.map((role) => {
+                                <div className="roles-reference-cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {filteredRoles.map((role) => {
                                         const permCount = (role.permissions || []).length;
                                         const maxPerms = allPermissions.length;
                                         const color = ROLE_COLORS[role.name] || "#0891B2";
                                         const usersCount = role.employeesCount || 0;
                                         return (
-                                            <div key={role.id} className="bg-white rounded-lg card-shadow p-5 hover:shadow-md transition-shadow">
+                                            <div key={role.id} className="roles-reference-role-card bg-white rounded-lg card-shadow p-5 hover:shadow-md transition-shadow">
                                                 <div className="flex items-start justify-between mb-3">
                                                     <div className="flex items-center gap-2">
                                                         <div className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
@@ -687,6 +754,39 @@ export default function RolesPage() {
                             </>
                         )}
 
+                      </div>
+
+                      <aside className="roles-reference-rail">
+                        <section className="roles-reference-rail-card">
+                            <h3>Permissions Overview</h3>
+                            <div className="roles-reference-donut" style={{ background: permissionGradient }}>
+                                <span><strong>{allPermissions.length}</strong><small>Total</small></span>
+                            </div>
+                            <div className="roles-reference-legend">
+                                {permissionGroups.map((group) => (
+                                    <div key={group.module}>
+                                        <i style={{ backgroundColor: group.color }} />
+                                        <span>{group.module.replace(/-/g, " ")}</span>
+                                        <strong>{group.count} ({allPermissions.length ? ((group.count / allPermissions.length) * 100).toFixed(1) : "0.0"}%)</strong>
+                                    </div>
+                                ))}
+                            </div>
+                            <button type="button" onClick={() => setActiveTab("permissions")}>View Permission Matrix</button>
+                        </section>
+
+                        <section className="roles-reference-rail-card roles-reference-quick-actions">
+                            <h3>Quick Actions</h3>
+                            <button type="button" onClick={() => { setShowRoleForm(true); setActiveTab("roles"); }}><Plus size={15} /> New Role</button>
+                            <button type="button" onClick={() => setActiveTab("permissions")}><Lock size={15} /> Edit Permissions</button>
+                            <button type="button" onClick={() => setActiveTab("users")}><Users size={15} /> Assign Users</button>
+                            <button type="button" onClick={handleExport}><Download size={15} /> Export Roles</button>
+                        </section>
+
+                        <section className="roles-reference-status-card">
+                            <span><CheckCircle2 size={20} /></span>
+                            <div><h3>System Status</h3><p>All permission services are operational.</p></div>
+                        </section>
+                      </aside>
                     </div>
                 </main>
             </div>

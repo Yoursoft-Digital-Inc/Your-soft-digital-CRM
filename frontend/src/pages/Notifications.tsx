@@ -17,6 +17,7 @@ import {
   Archive, Mail, MailOpen, Users, Calendar,
   DollarSign, Settings, AlertTriangle, CheckCircle2, Info, MessageSquare,
   Star, StarOff, Sparkles, TrendingUp, RefreshCw, Loader2,
+  ArrowRight, FolderKanban, UserRound, Headphones, Wifi,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -103,6 +104,49 @@ const formatTimestamp = (ts: string) => {
 
 const getInitials = (name: string) => name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
 
+function NotificationHeroArt() {
+  return (
+    <svg viewBox="0 0 280 112" role="img" aria-label="Notification center illustration">
+      <defs>
+        <linearGradient id="notificationBellGradient" x1="0" x2="1">
+          <stop stopColor="#8d7cf5" />
+          <stop offset="1" stopColor="#6255dc" />
+        </linearGradient>
+      </defs>
+      <path d="M52 93c28-20 46-22 74-14 31 9 61 6 91-9" fill="none" stroke="#e5e1fb" strokeWidth="10" strokeLinecap="round" />
+      <path d="M151 73c-13 0-24-4-24-11 8-7 10-18 10-31 0-12 7-21 18-23v-3a4 4 0 0 1 8 0v3c11 2 18 11 18 23 0 13 2 24 10 31 0 7-11 11-24 11Z" fill="url(#notificationBellGradient)" />
+      <path d="M150 76h18c-1 8-5 12-9 12s-8-4-9-12Z" fill="#5144c4" />
+      <circle cx="193" cy="18" r="12" fill="#ef6a6a" />
+      <text x="193" y="22" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800">3</text>
+      <path d="m74 25 29-11 8 19-30 12Z" fill="#ffd985" />
+      <path d="m74 25 19 7 10-18" fill="none" stroke="#efb944" strokeWidth="2" />
+      <path d="M212 31h40a8 8 0 0 1 8 8v15a8 8 0 0 1-8 8h-14l-9 9 2-9h-19a8 8 0 0 1-8-8V39a8 8 0 0 1 8-8Z" fill="#7180ea" />
+      <circle cx="220" cy="47" r="2.5" fill="#fff" /><circle cx="231" cy="47" r="2.5" fill="#fff" /><circle cx="242" cy="47" r="2.5" fill="#fff" />
+      <path d="m112 7 18-6-8 18-3-7Z" fill="#5ca6ed" />
+      <path d="M211 79c0-14 5-24 12-29 7 8 8 18 4 30m3-1c1-11 7-19 16-23 3 10 0 19-9 27" fill="#76d0a0" />
+      <path d="M209 80h31l-4 25h-23Z" fill="#dff5e9" />
+      <g fill="#d3ccfb"><path d="m42 15 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="m193 92 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>
+    </svg>
+  );
+}
+
+function NotificationPreferenceArt() {
+  return (
+    <svg viewBox="0 0 260 116" aria-hidden>
+      <rect x="38" y="18" width="145" height="83" rx="12" fill="#fff" stroke="#ded8fb" strokeWidth="2" />
+      <rect x="52" y="31" width="18" height="18" rx="5" fill="#6c5ce7" />
+      <circle cx="61" cy="40" r="3" fill="#fff" />
+      <path d="M82 37h65M82 45h43M52 61h94M52 70h75M52 84h102" stroke="#cbc6ed" strokeWidth="5" strokeLinecap="round" />
+      <rect x="162" y="7" width="43" height="43" rx="10" fill="#7464ea" />
+      <path d="M175 34h17c-3-4-4-7-4-11 0-4-2-7-5-7s-5 3-5 7c0 4-1 7-3 11Z" fill="#fff" />
+      <path d="m204 65 36-17-13 39-8-12-12 12Z" fill="#7264eb" />
+      <path d="M209 91c0-10 4-17 10-21 4 6 5 13 2 22m4-1c1-8 5-14 12-17 2 7 0 14-6 20" fill="#7ed2a2" />
+      <path d="M205 91h34l-5 20h-25Z" fill="#fff" stroke="#ded8fb" />
+      <g fill="#cfc8fb"><path d="m17 49 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="m220 16 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></g>
+    </svg>
+  );
+}
+
 // ============================================
 // MAIN COMPONENT
 // ============================================
@@ -132,6 +176,20 @@ const NotificationsPage = () => {
   }, [toast]);
 
   useEffect(() => { fetchNotifications(); }, [fetchNotifications]);
+
+  useEffect(() => {
+    const refresh = () => void fetchNotifications();
+    const openTicket = () => {
+      const prefix = window.location.pathname.startsWith("/demo") ? "/demo" : "";
+      navigate(`${prefix}/support/tickets`);
+    };
+    window.addEventListener("zodo:notifications-refresh", refresh);
+    window.addEventListener("zodo:notifications-new-ticket", openTicket);
+    return () => {
+      window.removeEventListener("zodo:notifications-refresh", refresh);
+      window.removeEventListener("zodo:notifications-new-ticket", openTicket);
+    };
+  }, [fetchNotifications, navigate]);
 
   // Stats
   const stats = useMemo(() => ({
@@ -328,157 +386,137 @@ const NotificationsPage = () => {
     );
   };
 
+  const readCount = Math.max(0, stats.total - stats.unread);
+  const insightTotal = Math.max(1, stats.total + stats.archived);
+  const unreadPercent = Math.round((stats.unread / insightTotal) * 100);
+  const readPercent = Math.round((readCount / insightTotal) * 100);
+  const starredPercent = Math.max(0, 100 - unreadPercent - readPercent);
+  const openPreferences = () => {
+    const prefix = window.location.pathname.startsWith("/demo") ? "/demo" : "";
+    navigate(`${prefix}/settings/notifications`);
+  };
+  const quickFilters = [
+    { label: "Payments", icon: DollarSign, category: "finance", count: notifications.filter(n => n.category === "finance").length, tone: "green" },
+    { label: "Projects", icon: FolderKanban, category: "crm", count: notifications.filter(n => n.category === "crm").length, tone: "purple" },
+    { label: "Clients", icon: UserRound, category: "crm", count: notifications.filter(n => n.category === "crm").length, tone: "blue" },
+    { label: "Meetings", icon: Calendar, category: "general", count: notifications.filter(n => n.type === "calendar").length, tone: "red" },
+    { label: "System Updates", icon: Settings, category: "system", count: notifications.filter(n => n.category === "system").length, tone: "amber" },
+  ];
+
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC]">
-      <div className="flex-1 overflow-auto">
-        <div className={cn("max-w-[1200px] mx-auto", isMobile ? "p-3" : "p-6")}>
-          {/* Header */}
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className={cn("mb-6 flex", isMobile ? "flex-col gap-4" : "items-center justify-between")}>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-                <Bell size={20} className="text-[#0891B2]" />
-              </div>
+    <div className="notifications-reference-page min-h-screen bg-[#F5F6FC]">
+      <div className={cn("mx-auto max-w-[1320px]", isMobile ? "p-3" : "p-7")}>
+        <div className="notifications-reference-layout">
+          <main className="notifications-reference-main">
+            <motion.header initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="notifications-reference-hero">
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Notifications</h1>
-                <p className="text-sm text-[#94A3B8]">{stats.unread} unread · {stats.total} total</p>
+                <h1>Notifications</h1>
+                <p>Stay updated with important activities and alerts across<br className="hidden lg:block" /> your workspace.</p>
               </div>
-            </div>
-            <div className={cn("flex items-center gap-3", isMobile && "w-full flex-col")}>
-              <Button variant="outline" size="sm" className="rounded-md border-[rgba(15,23,42,0.06)]"
-                onClick={fetchNotifications} disabled={loading}>
-                {loading ? <Loader2 size={16} className="mr-2 animate-spin" /> : <RefreshCw size={16} className="mr-2" />}Refresh
-              </Button>
-              <Button variant="outline" size="sm" className="rounded-md border-[rgba(15,23,42,0.06)]" onClick={handleMarkAllRead}
-                disabled={stats.unread === 0}>
-                <CheckCheck size={16} className="mr-2" />Mark All Read
-              </Button>
-            </div>
-          </motion.div>
+              <div className="notifications-reference-hero-art"><NotificationHeroArt /></div>
+            </motion.header>
 
-          {/* AI Insights */}
-          {aiInsights.length > 0 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#0891B2]/10 to-purple-500/10 rounded-full">
-                  <Sparkles size={12} className="text-[#0891B2]" /><span className="text-xs font-semibold text-[#0891B2]">AI Insights</span>
-                </div>
-              </div>
-              <div className={cn(isMobile ? "-mx-1 overflow-x-auto pb-1" : "")}>
-                <div className={cn("grid gap-3", isMobile ? "grid-flow-col auto-cols-[280px] px-1" : "grid-cols-1 md:grid-cols-3")}>
-                {aiInsights.map((insight, i) => {
-                  const InsIcon = insight.icon;
-                  return (
-                    <div key={i} className={cn("p-3 rounded-md border flex items-center gap-3",
-                      insight.type === "warning" && "bg-amber-50 border-amber-200",
-                      insight.type === "danger" && "bg-red-50 border-red-200",
-                      insight.type === "success" && "bg-green-50 border-green-200")}>
-                      <InsIcon size={16} className={cn(
-                        insight.type === "warning" && "text-amber-600",
-                        insight.type === "danger" && "text-red-600",
-                        insight.type === "success" && "text-green-600")} />
-                      <p className="text-xs text-[#475569]">{insight.text}</p>
-                    </div>
-                  );
-                })}
-                </div>
-              </div>
-            </motion.div>
-          )}
+            <div className={cn("notifications-reference-stats", isMobile && "overflow-x-auto")}>
+              {[
+                { label: "Unread", detail: "New notifications", value: stats.unread, icon: BellRing, tone: "purple", onClick: () => setStatusFilter("unread") },
+                { label: "Starred", detail: "Important updates", value: stats.starred, icon: Star, tone: "amber", onClick: () => setStatusFilter("starred") },
+                { label: "Total", detail: "All notifications", value: stats.total, icon: Bell, tone: "blue", onClick: () => setStatusFilter("all") },
+                { label: "Archived", detail: "Stored notifications", value: stats.archived, icon: Archive, tone: "green", onClick: () => undefined },
+              ].map((stat, index) => (
+                <motion.button key={stat.label} type="button" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }} onClick={stat.onClick} className="notifications-reference-stat">
+                  <div><span>{stat.label}</span><strong>{stat.value}</strong><small>{stat.detail}</small></div>
+                  <i data-tone={stat.tone}><stat.icon size={20} /></i>
+                </motion.button>
+              ))}
+            </div>
 
-          {/* Stats Cards */}
-          <div className={cn("mb-6", isMobile ? "-mx-1 overflow-x-auto pb-1" : "")}>
-            <div className={cn("grid gap-3 sm:gap-4", isMobile ? "grid-flow-col auto-cols-[180px] px-1" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4")}>
-            {[
-              { label: "Unread", value: stats.unread, icon: BellRing, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10", onClick: () => setStatusFilter("unread") },
-              { label: "Starred", value: stats.starred, icon: Star, color: "text-amber-600", bg: "bg-amber-100", onClick: () => setStatusFilter("starred") },
-              { label: "Total", value: stats.total, icon: Bell, color: "text-[#475569]", bg: "bg-[#F1F5F9]", onClick: () => setStatusFilter("all") },
-              { label: "Archived", value: stats.archived, icon: Archive, color: "text-purple-600", bg: "bg-purple-100", onClick: () => { } },
-            ].map((stat, i) => (
-              <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                whileHover={{ y: -4 }} onClick={stat.onClick}
-                className="bg-white rounded-md p-4 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all cursor-pointer">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-[#94A3B8]">{stat.label}</p>
-                    <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{stat.value}</p>
-                  </div>
-                  <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", stat.bg)}>
-                    <stat.icon size={18} className={stat.color} />
-                  </div>
+            <section className="notifications-reference-preferences">
+              <div>
+                <h2>Stay Ahead, Stay Informed</h2>
+                <p>Never miss an important update. Enable real-time<br className="hidden lg:block" /> notifications and keep your team in the loop.</p>
+                <button type="button" onClick={openPreferences}>Manage Preferences <ArrowRight size={15} /></button>
+              </div>
+              <div><NotificationPreferenceArt /></div>
+            </section>
+
+            {aiInsights.length > 0 ? (
+              <div className="notifications-reference-ai">
+                <Sparkles size={15} />
+                <span>{aiInsights[0].text}</span>
+              </div>
+            ) : null}
+
+            <section className="notifications-reference-feed">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="notifications-reference-toolbar">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9695ad]" />
+                  <Input value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search notifications..." className="pl-10" />
+                  {searchQuery ? <button type="button" onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"><X size={14} /></button> : null}
                 </div>
+                <div className="notifications-reference-tabs">
+                  {(["all", "unread", "read", "starred"] as const).map(status => (
+                    <button key={status} type="button" onClick={() => setStatusFilter(status)} data-active={statusFilter === status}>{status}</button>
+                  ))}
+                </div>
+                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                  <SelectTrigger className="notifications-reference-category"><SelectValue /></SelectTrigger>
+                  <SelectContent>{categoryOptions.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+                </Select>
+                <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={stats.unread === 0} className="notifications-reference-read-all">
+                  <CheckCheck size={15} /> Mark All Read
+                </Button>
               </motion.div>
-            ))}
-            </div>
-          </div>
 
-          {/* Toolbar */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            className="bg-white rounded-t-md border border-[rgba(15,23,42,0.06)] border-b-0 p-4">
-            <div className={cn("flex items-center gap-3 flex-wrap", isMobile && "flex-col items-stretch")}>
-              <div className="relative flex-1 min-w-[200px]">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
-                <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search notifications..." className="pl-10 rounded-md border-[rgba(15,23,42,0.06)] h-10" />
-                {searchQuery && <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"><X size={14} /></button>}
-              </div>
-              <div className={cn("flex border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden", isMobile && "overflow-x-auto")}>
-                {(["all", "unread", "read", "starred"] as const).map(s => (
-                  <button key={s} onClick={() => setStatusFilter(s)}
-                    className={cn("px-3 py-2 text-xs font-medium transition-colors capitalize",
-                      statusFilter === s ? "bg-[#0891B2] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className={cn("rounded-md border-[rgba(15,23,42,0.06)] h-10", isMobile ? "w-full" : "w-[150px]")}><SelectValue /></SelectTrigger>
-                <SelectContent>{categoryOptions.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            {/* Bulk Actions */}
-            <AnimatePresence>
-              {selectedIds.size > 0 && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
-                  className={cn("mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)]", isMobile ? "flex flex-wrap items-center gap-2" : "flex items-center gap-3")}>
-                  <span className="text-sm text-[#475569]">{selectedIds.size} selected</span>
-                  <Button size="sm" variant="outline" className="h-7 text-xs rounded-md" onClick={bulkMarkRead}>
-                    <CheckCheck size={14} className="mr-1" />Mark Read
-                  </Button>
-                  <Button size="sm" variant="outline" className="h-7 text-xs rounded-md" onClick={bulkArchive}>
-                    <Archive size={14} className="mr-1" />Archive
-                  </Button>
-                  <Button size="sm" variant="outline" className="h-7 text-xs rounded-md text-red-600 border-red-200 hover:bg-red-50" onClick={bulkDelete}>
-                    <Trash2 size={14} className="mr-1" />Delete
-                  </Button>
-                  <Button size="sm" variant="ghost" className="h-7 text-xs rounded-md" onClick={() => setSelectedIds(new Set())}>Clear</Button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+              <AnimatePresence>
+                {selectedIds.size > 0 ? (
+                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="notifications-reference-bulk">
+                    <span>{selectedIds.size} selected</span>
+                    <Button size="sm" variant="outline" onClick={bulkMarkRead}><CheckCheck size={14} />Mark Read</Button>
+                    <Button size="sm" variant="outline" onClick={bulkArchive}><Archive size={14} />Archive</Button>
+                    <Button size="sm" variant="outline" className="text-red-600" onClick={bulkDelete}><Trash2 size={14} />Delete</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>Clear</Button>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
 
-          {/* Notification List */}
-          <div className="bg-white rounded-b-md border border-[rgba(15,23,42,0.06)] border-t-0 overflow-hidden">
-            {loading ? (
-              <div className="p-16 text-center">
-                <Loader2 size={32} className="text-[#0891B2] animate-spin mx-auto mb-4" />
-                <p className="text-[#94A3B8]">Loading notifications...</p>
+              <div className="notifications-reference-list">
+                {loading ? (
+                  <div className="p-16 text-center"><Loader2 size={32} className="mx-auto mb-4 animate-spin text-[#6c5ce7]" /><p className="text-[#94A3B8]">Loading notifications...</p></div>
+                ) : filtered.length === 0 ? (
+                  <div className="p-16 text-center"><div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#F1F5F9]"><BellOff size={32} className="text-[#94A3B8]" /></div><h3 className="mb-2 text-lg font-semibold text-[#0F172A]">No notifications</h3><p className="text-[#94A3B8]">You're all caught up!</p></div>
+                ) : <>{renderGroup("Today", grouped.today)}{renderGroup("Yesterday", grouped.yesterday)}{renderGroup("Earlier", grouped.older)}</>}
               </div>
-            ) : filtered.length === 0 ? (
-              <div className="p-16 text-center">
-                <div className="w-16 h-16 rounded-full bg-[#F1F5F9] flex items-center justify-center mx-auto mb-4">
-                  <BellOff size={32} className="text-[#94A3B8]" />
+            </section>
+          </main>
+
+          <aside className="notifications-reference-rail">
+            <section className="notifications-reference-insights">
+              <h2>Notification Insights</h2>
+              <div className="notifications-reference-insight-body">
+                <div className="notifications-reference-donut" style={{ background: `conic-gradient(#6c5ce7 0 ${unreadPercent}%, #4f9bea ${unreadPercent}% ${unreadPercent + readPercent}%, #efb44f ${unreadPercent + readPercent}% 100%)` }}><span /></div>
+                <div>
+                  <p><i data-tone="purple" />Unread <strong>{stats.unread} ({unreadPercent}%)</strong></p>
+                  <p><i data-tone="blue" />Read <strong>{readCount} ({readPercent}%)</strong></p>
+                  <p><i data-tone="amber" />Starred <strong>{stats.starred} ({starredPercent}%)</strong></p>
                 </div>
-                <h3 className="text-lg font-semibold text-[#0F172A] mb-2">No notifications</h3>
-                <p className="text-[#94A3B8]">You're all caught up!</p>
               </div>
-            ) : (
-              <>
-                {renderGroup("Today", grouped.today)}
-                {renderGroup("Yesterday", grouped.yesterday)}
-                {renderGroup("Earlier", grouped.older)}
-              </>
-            )}
-          </div>
+              <button type="button" onClick={() => setStatusFilter("all")}><TrendingUp size={14} />View Full Insights<ArrowRight size={14} /></button>
+            </section>
+
+            <section className="notifications-reference-quick-filters">
+              <h2>Quick Filters</h2>
+              {quickFilters.map(filter => (
+                <button key={filter.label} type="button" onClick={() => setCategoryFilter(filter.category)}>
+                  <i data-tone={filter.tone}><filter.icon size={17} /></i>
+                  <span>{filter.label}</span>
+                  <b>{filter.count}</b>
+                </button>
+              ))}
+              <button type="button" className="notifications-reference-all-categories" onClick={() => setCategoryFilter("all")}>View All Categories <ArrowRight size={14} /></button>
+            </section>
+
+            <section className="notifications-reference-sync"><Wifi size={17} /><div><strong>Live sync active</strong><span>Workspace notifications update automatically.</span></div><Headphones size={18} /></section>
+          </aside>
         </div>
       </div>
     </div>

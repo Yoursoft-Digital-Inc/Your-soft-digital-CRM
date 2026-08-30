@@ -662,12 +662,14 @@ const numberToWords = (num: number): string => {
 
 const SectionCard = ({
   title,
+  description,
   icon: Icon,
   children,
   className,
   headerAction,
 }: {
   title: string;
+  description?: string;
   icon: LucideIcon;
   children: React.ReactNode;
   className?: string;
@@ -683,12 +685,15 @@ const SectionCard = ({
         className
       )}
     >
-      <div className="flex items-center justify-between p-5 border-b border-[rgba(15,23,42,0.06)]">
+      <div className="create-invoice-section-head flex items-center justify-between p-5 border-b border-[rgba(15,23,42,0.06)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center">
             <Icon size={20} className="text-[#0891B2]" />
           </div>
-          <h3 className="font-semibold text-[#0F172A]">{title}</h3>
+          <div>
+            <h3 className="font-semibold text-[#0F172A]">{title}</h3>
+            {description ? <p className="mt-0.5 text-xs text-[#8a8aa8]">{description}</p> : null}
+          </div>
         </div>
         {headerAction}
       </div>
@@ -1405,6 +1410,46 @@ const InvoicePreview = ({
 // MAIN COMPONENT
 // ============================================
 
+const CreateInvoiceHeroGraphic = () => (
+  <svg viewBox="0 0 560 190" className="create-invoice-reference-graphic hidden md:block" aria-hidden="true">
+    <ellipse cx="280" cy="172" rx="230" ry="16" fill="#ece8fc" opacity=".7" />
+    <g fill="#eeeaff">
+      <ellipse cx="96" cy="34" rx="30" ry="10" />
+      <ellipse cx="120" cy="28" rx="20" ry="8" />
+      <ellipse cx="452" cy="26" rx="30" ry="10" />
+      <ellipse cx="478" cy="20" rx="18" ry="7" />
+    </g>
+    <circle cx="112" cy="96" r="26" fill="none" stroke="#d9d3fa" strokeWidth="2.4" strokeDasharray=".5 8" strokeLinecap="round" />
+    <path d="M150 78c40-30 90-34 118-20" fill="none" stroke="#d9d3fa" strokeWidth="2.4" strokeDasharray=".5 8" strokeLinecap="round" />
+    <path d="M352 44c34-20 62-18 84-4" fill="none" stroke="#cfc6f9" strokeWidth="2.4" strokeDasharray=".5 8" strokeLinecap="round" />
+    <g transform="rotate(3 305 92)">
+      <rect x="250" y="14" width="112" height="142" rx="10" fill="#fff" stroke="#e6e3fb" />
+      <text x="306" y="40" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="14" fontWeight="700" fill="#8a5cf6" letterSpacing="2">INVOICE</text>
+      <rect x="266" y="56" width="7" height="7" rx="2" fill="#8f7bf7" /><rect x="280" y="57" width="62" height="5.5" rx="2.75" fill="#e3e0fa" />
+      <rect x="266" y="72" width="7" height="7" rx="2" fill="#b7a6fb" /><rect x="280" y="73" width="52" height="5.5" rx="2.75" fill="#eceafb" />
+      <rect x="266" y="88" width="7" height="7" rx="2" fill="#8f7bf7" /><rect x="280" y="89" width="62" height="5.5" rx="2.75" fill="#eceafb" />
+      <rect x="266" y="104" width="7" height="7" rx="2" fill="#d9d2fb" /><rect x="280" y="105" width="44" height="5.5" rx="2.75" fill="#eceafb" />
+      <rect x="266" y="126" width="36" height="11" rx="3.5" fill="#d9d2fb" /><rect x="308" y="126" width="34" height="11" rx="3.5" fill="#8f7bf7" />
+    </g>
+    <g transform="rotate(-8 212 128)">
+      <rect x="180" y="82" width="64" height="92" rx="10" fill="#7458f0" />
+      <rect x="188" y="92" width="48" height="18" rx="4" fill="#cfe6fb" />
+      <g fill="#b7a6fb">
+        <rect x="188" y="118" width="11" height="11" rx="3" /><rect x="205" y="118" width="11" height="11" rx="3" /><rect x="222" y="118" width="11" height="11" rx="3" />
+        <rect x="188" y="135" width="11" height="11" rx="3" /><rect x="205" y="135" width="11" height="11" rx="3" /><rect x="222" y="135" width="11" height="11" rx="3" />
+        <rect x="188" y="152" width="11" height="11" rx="3" /><rect x="205" y="152" width="11" height="11" rx="3" /><rect x="222" y="152" width="11" height="11" rx="3" fill="#f6a044" />
+      </g>
+    </g>
+    <circle cx="372" cy="150" r="17" fill="#f6b93b" /><circle cx="372" cy="150" r="12" fill="none" stroke="#e09a1f" strokeWidth="1.8" />
+    <text x="372" y="156" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="15" fontWeight="700" fill="#fff">$</text>
+    <g transform="translate(398 116)"><path d="M14 34Q0 30 0 10q10 2 14 10 0-12 9-14 4 9-4 16 8-4 12 2-5 10-17 10Z" fill="#8f7bf7" /><path d="M30 40q10-2 12-16-9 0-12 6 0-8-6-9-3 6 2 10-6-2-8 3 4 7 12 6Z" fill="#6c5ce7" /></g>
+    <g transform="translate(238 148)"><path d="M10 22Q0 19 0 5q7 1 10 7 0-9 7-10 3 7-3 12 6-3 9 1-4 8-13 7Z" fill="#7458f0" /></g>
+    <g transform="translate(438 34) rotate(12)"><path d="m0 14 38-14-14 30-8-10Z" fill="#7a5cf6" /><path d="m16 20 2 8 6 2Z" fill="#5b4df0" /></g>
+    <path d="m176 26 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#7db6f7" /><path d="m486 92 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#8f7bf7" />
+    <circle cx="216" cy="52" r="4" fill="#b7a6fb" /><circle cx="416" cy="70" r="3" fill="#f39ed0" />
+  </svg>
+);
+
 const CreateInvoicePage = () => {
   const navigate = useNavigate();
   const { id: routeInvoiceId } = useParams<{ id: string }>();
@@ -1510,6 +1555,13 @@ const CreateInvoicePage = () => {
   const clientProvince = watch("clientProvince");
   const paymentTerms = watch("paymentTerms");
   const invoiceDate = watch("invoiceDate");
+  const dueDate = watch("dueDate");
+  const dueInDays = useMemo(() => {
+    const start = new Date(invoiceDate).getTime();
+    const end = new Date(dueDate).getTime();
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+    return Math.max(0, Math.round((end - start) / 86_400_000));
+  }, [dueDate, invoiceDate]);
   const items = useWatch({ control, name: "items" });
   const discount = useWatch({ control, name: "discount" }) || 0;
   const discountType = useWatch({ control, name: "discountType" });
@@ -2187,7 +2239,7 @@ const CreateInvoicePage = () => {
   // ============================================
 
   return (
-    <div className="min-h-screen r from-slate-50 via-white to-slate-50">
+    <div className="create-invoice-reference-page min-h-screen r from-slate-50 via-white to-slate-50">
 <main
         className={cn(
           "flex-1 transition-all duration-300"
@@ -2300,27 +2352,61 @@ const CreateInvoicePage = () => {
                   <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-4"
+                    className="create-invoice-reference-top flex items-center gap-4"
                   >
                     <div className="w-12 h-12 rounded-md bg-[#F1F5F9] flex items-center justify-center ">
                       <FilePlus size={24} className="text-[#0F172A]" />
                     </div>
                     <div>
                       <h1 className="text-lg sm:text-2xl font-bold text-[#0F172A]">
-                        {isProjectReviewMode ? "Review Job Invoice" : isEditMode ? "Edit Invoice" : "Create Invoice"}
+                        {isProjectReviewMode ? "Review Job Invoice" : isEditMode ? "Edit Invoice" : <>Create <span className="create-invoice-title-accent">Invoice</span></>}
                       </h1>
                       <p className="text-[#94A3B8]">
                         {isProjectReviewMode
                           ? "The job already built this invoice draft. Review it here and send when ready."
                           : isEditMode
                             ? "Update the existing invoice details and keep the same billing pattern."
-                            : "Fill in the details to generate a new roofing invoice"}
+                            : "Fill in the details below to generate a professional invoice"}
                       </p>
+                    </div>
+                    <CreateInvoiceHeroGraphic />
+                    <div className="create-invoice-reference-actions hidden md:flex">
+                      <Button type="button" variant="outline" onClick={() => setShowPreview(!showPreview)} disabled={isLoadingLinkedInvoice}>
+                        <Eye size={15} />Preview
+                      </Button>
+                      <Button type="button" variant="outline" onClick={handleDownloadPDF} disabled={isLoadingLinkedInvoice}>
+                        <Download size={15} />Download PDF
+                      </Button>
+                      <Button type="button" variant="outline" onClick={handleSubmit(onSave)} disabled={isSaving || isLoadingLinkedInvoice}>
+                        {isSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}Save Draft
+                      </Button>
+                      <Button type="button" onClick={handleSaveAndSend} disabled={isSaving || isLoadingLinkedInvoice}>
+                        <Send size={15} />Save &amp; Send
+                      </Button>
                     </div>
                   </motion.div>
 
                   {/* Invoice Details Card */}
-                  <SectionCard title="Invoice Details" icon={FileText}>
+                  <SectionCard
+                    title="Invoice Details"
+                    description="Set the invoice information and payment preferences"
+                    icon={FileText}
+                    headerAction={(
+                      <div className="create-invoice-due-card hidden md:flex" aria-label={`Payment due in ${dueInDays} days`}>
+                        <div>
+                          <span>Due in</span>
+                          <strong>{dueInDays} Days</strong>
+                        </div>
+                        <svg viewBox="0 0 90 80" aria-hidden="true">
+                          <rect x="14" y="10" width="54" height="48" rx="8" fill="#fff" stroke="#d9d0fa" />
+                          <path d="M14 18a8 8 0 0 1 8-8h38a8 8 0 0 1 8 8v6H14Z" fill="#8f7bf7" />
+                          <rect x="24" y="4" width="5" height="10" rx="2.5" fill="#6c5ce7" /><rect x="52" y="4" width="5" height="10" rx="2.5" fill="#6c5ce7" />
+                          <g fill="#e3defa"><rect x="22" y="32" width="7" height="6" rx="1.5" /><rect x="33" y="32" width="7" height="6" rx="1.5" /><rect x="44" y="32" width="7" height="6" rx="1.5" /><rect x="22" y="43" width="7" height="6" rx="1.5" /><rect x="33" y="43" width="7" height="6" rx="1.5" fill="#8f7bf7" /><rect x="44" y="43" width="7" height="6" rx="1.5" /></g>
+                          <circle cx="64" cy="56" r="15" fill="#6c5ce7" /><circle cx="64" cy="56" r="11.5" fill="#fff" /><path d="M64 49v7l5.5 4" stroke="#6c5ce7" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                    )}
+                  >
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       {/* Invoice Number */}
                       <div className="space-y-1">
@@ -2446,7 +2532,7 @@ const CreateInvoicePage = () => {
                       </div>
 
                       {/* Tax Controls */}
-                      <div className="col-span-2 rounded-md border border-[#22D3EE]/20 bg-[#0891B2]/5 p-3">
+                      <div className="create-invoice-tax-controls col-span-2 md:col-span-4 rounded-md border border-[#22D3EE]/20 bg-[#0891B2]/5 p-3">
                         <div className="mb-3 flex items-center gap-2">
                           <Percent size={14} className="text-[#0891B2]" />
                           <span className="text-xs font-medium text-[#0891B2]">Tax Controls</span>

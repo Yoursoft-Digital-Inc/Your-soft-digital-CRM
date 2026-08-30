@@ -8,6 +8,7 @@ import { GlobalAiFloatingButton } from "@/components/ai/GlobalAiFloatingButton";
 import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { SessionTakeoverGuard } from "@/components/SessionTakeoverGuard";
+import { WorkspaceCommandBar } from "@/components/WorkspaceCommandBar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { ThemeProvider, useTheme } from "next-themes";
@@ -323,7 +324,8 @@ const AppRoutes = () => {
   const usesDedicatedReferenceUi =
     crmRoutePath === "/dashboard" ||
     crmRoutePath === "/leads" ||
-    crmRoutePath === "/leads/pipeline";
+    crmRoutePath === "/leads/pipeline" ||
+    crmRoutePath === "/analytics";
   const companyName = demoMode ? "Your Soft Digital Demo Co." : branding?.companyName?.trim() || "ZODO CRM";
   const companyLogoUrl = branding?.logoUrl || null;
 
@@ -1323,8 +1325,16 @@ const AppRoutes = () => {
               !usesDedicatedReferenceUi ? "zodo-crm-reference-workspace" : ""
             }`}
             data-crm-route={crmRoutePath}
-            data-testid={!usesDedicatedReferenceUi ? "crm-reference-workspace" : undefined}
+            data-testid="crm-reference-workspace"
           >
+            {!usesDedicatedReferenceUi ? (
+              <WorkspaceCommandBar
+                onOpenSearch={() => setCommandPaletteOpen(true)}
+                onCreate={() => void handleCreateShortcut()}
+                onSave={() => void handleSaveShortcut()}
+                onExport={() => void handleExportShortcut()}
+              />
+            ) : null}
             {routesContent}
           </div>
           <MobileBottomNav />

@@ -261,6 +261,77 @@ function Toggle({
   );
 }
 
+function SettingsPromoArt() {
+  return (
+    <svg viewBox="0 0 160 130" fill="none" aria-hidden="true">
+      <rect x="25" y="15" width="115" height="78" rx="8" fill="#ffffff" />
+      <rect x="30" y="20" width="105" height="68" rx="5" fill="#f8fafc" />
+      <rect x="40" y="55" width="8" height="25" rx="3" fill="#cbd5e1" />
+      <rect x="52" y="42" width="8" height="38" rx="3" fill="#818cf8" />
+      <rect x="64" y="32" width="8" height="48" rx="3" fill="#6366f1" />
+      <circle cx="95" cy="52" r="16" fill="#818cf8" />
+      <path d="M95 52V36a16 16 0 0 1 16 16Z" fill="#4f46e5" />
+      <path d="M74 93h18l4 14H70Z" fill="#e2e8f0" />
+      <rect x="60" y="107" width="46" height="5" rx="2.5" fill="#cbd5e1" />
+      <circle cx="18" cy="75" r="9" fill="#a5b4fc" />
+      <circle cx="18" cy="75" r="4" fill="#4338ca" />
+      <rect x="135" y="78" width="14" height="15" rx="3" fill="#6366f1" />
+      <path d="M142 78q-2-16 6-23 2 15-6 23Z" fill="#34d399" />
+      <path d="M142 78q2-14-6-20-1 14 6 20Z" fill="#10b981" />
+    </svg>
+  );
+}
+
+function GeneralSettingsArt() {
+  return (
+    <svg viewBox="0 0 380 180" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="settingsGear" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#8b5cf6" />
+          <stop offset="100%" stopColor="#6d28d9" />
+        </linearGradient>
+      </defs>
+      <path d="m280 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffd700" />
+      <path d="m120 40 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="#a78bfa" />
+      <g transform="translate(180 15)">
+        <rect x="20" y="10" width="160" height="110" rx="12" fill="#fff" stroke="#ede9fe" strokeWidth="2" />
+        <rect x="28" y="18" width="144" height="94" rx="8" fill="#f8f7ff" />
+        <g transform="translate(68 32)" fill="url(#settingsGear)">
+          <circle cx="32" cy="32" r="24" />
+          <rect x="27" y="2" width="10" height="60" rx="2" />
+          <rect x="2" y="27" width="60" height="10" rx="2" />
+          <rect x="10" y="10" width="44" height="44" rx="6" transform="rotate(45 32 32)" />
+          <circle cx="32" cy="32" r="11" fill="#fff" />
+          <circle cx="32" cy="32" r="5" fill="#ede9fe" />
+        </g>
+        <rect x="126" y="26" width="36" height="14" rx="4" fill="#3b82f6" />
+        <rect x="126" y="46" width="36" height="14" rx="4" fill="#10b981" />
+        <path d="M92 120h16l4 20H88Z" fill="#cbd5e1" />
+        <rect x="74" y="140" width="52" height="6" rx="3" fill="#94a3b8" />
+      </g>
+      <g transform="translate(160 45)">
+        <path d="M12 40Q6 20 30 18q5 12-18 22Z" fill="#10b981" />
+        <path d="M14 42Q5 30 3 19q20 4 11 23Z" fill="#34d399" />
+        <rect x="4" y="40" width="22" height="24" rx="5" fill="#f59e0b" />
+      </g>
+      <g transform="translate(126 92)">
+        <circle cx="20" cy="18" r="11" fill="#1f2940" />
+        <path d="M6 67q2-36 14-36t14 36Z" fill="#6c5ce7" />
+      </g>
+      <g transform="translate(86 102)">
+        <circle cx="20" cy="17" r="10" fill="#f5c542" />
+        <path d="M6 62q2-32 14-32t14 32Z" fill="#4a90e2" />
+        <circle cx="16" cy="16" r="4" fill="none" stroke="#1f2940" strokeWidth="2" />
+        <circle cx="25" cy="16" r="4" fill="none" stroke="#1f2940" strokeWidth="2" />
+      </g>
+      <g transform="translate(330 98)">
+        <rect x="0" y="10" width="26" height="26" rx="5" fill="#6c5ce7" />
+        <path d="M26 16q13 0 9 10-2 6-9 5" stroke="#6c5ce7" strokeWidth="5" />
+      </g>
+    </svg>
+  );
+}
+
 function AccessDeniedCard({ label }: { label: string }) {
   return (
     <div className={cardClass}>
@@ -368,6 +439,15 @@ export default function SettingsPage() {
   }, []);
 
   const activeTabItem = settingsTabs.find((tab) => tab.id === activeTab);
+  const settingsPromo = {
+    general: { title: "Customize your workspace", description: "Tailor every detail to fit your team's workflow and achieve more together." },
+    company: { title: "Build a trusted brand", description: "Keep every customer touchpoint aligned with your roofing company." },
+    billing: { title: "Plan for your growth", description: "Review usage, billing, and workspace capacity in one place." },
+    email: { title: "Power every email action", description: "Connect your mailbox, sync messages, and manage reusable templates." },
+    security: { title: "Protect your workspace", description: "Control sessions, policies, and audit activity with confidence." },
+    notifications: { title: "Stay in the loop", description: "Choose the alerts that keep your team moving without the noise." },
+    team: { title: "Empower your team", description: "Invite members and give each person the right access." },
+  }[activeTab];
   const showMobileSettingsIndex = isMobile && settingsPath === "/settings";
   const mobileSettingsGroups = [
     {
@@ -837,7 +917,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className={`settings-reference-page settings-reference-${activeTab} min-h-screen bg-[#F8FAFC]`}>
       <header className="crm-module-header sticky top-0 z-20">
         <div className="mx-auto max-w-[1500px] px-4 sm:px-6">
           <div className="crm-toolbar-row">
@@ -909,21 +989,17 @@ export default function SettingsPage() {
         ) : null}
 
         {!isMobile && (
-        <aside className="xl:sticky xl:top-6 xl:h-[calc(100vh-3rem)] xl:w-[320px] xl:flex-shrink-0">
+        <aside className="settings-reference-sidebar xl:sticky xl:top-6 xl:h-[calc(100vh-3rem)] xl:w-[320px] xl:flex-shrink-0">
           <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white/90 p-5 shadow-sm backdrop-blur">
-            <div className="mb-6 rounded-md bg-[linear-gradient(135deg,#0891B2_0%,#0E7490_55%,#0F172A_100%)] p-5 text-white">
-              <div className="flex items-center gap-3">
-                <div className="rounded-md bg-white/15 p-3">
-                  <Settings size={22} />
-                </div>
-                <div>
-                  <h1 className="text-xl font-semibold">Workspace Settings</h1>
-                  <p className="mt-1 text-sm text-white/75">Production controls for billing, email, security, and team operations.</p>
-                </div>
+            <div className="settings-reference-promo mb-6 text-white">
+              <div className="settings-reference-promo-copy">
+                <h1>{settingsPromo.title}</h1>
+                <p>{settingsPromo.description}</p>
               </div>
+              <div className="settings-reference-promo-art"><SettingsPromoArt /></div>
             </div>
 
-            <div className="space-y-2">
+            <div className="settings-reference-nav space-y-2">
               {settingsTabs.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -979,8 +1055,13 @@ export default function SettingsPage() {
           {activeTab === "general" && (
             <div className="space-y-6">
               {general ? (
-                <div className={cardClass}>
+                <div className={`${cardClass} settings-reference-general-card`}>
                   <SectionHeader title="General Preferences" description="Define the workspace language, time behavior, and visual defaults." />
+                  <div className="settings-reference-general-art"><GeneralSettingsArt /></div>
+                  <div className="settings-reference-info-callout">
+                    <span>i</span>
+                    <p>These settings will apply to all users in this workspace.</p>
+                  </div>
                   <div className="mt-6 grid gap-5 lg:grid-cols-2">
                     <Field label="Organization name">
                       <input className={fieldClass} value={general.organizationName} onChange={(event) => setGeneral({ ...general, organizationName: event.target.value })} />

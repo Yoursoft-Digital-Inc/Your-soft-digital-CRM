@@ -44,6 +44,15 @@ import {
 } from "@/features/analytics";
 import { useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import {
+    Area,
+    AreaChart,
+    CartesianGrid,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from "recharts";
 
 export default function AnalyticsPage() {
     const location = useLocation();
@@ -289,7 +298,7 @@ export default function AnalyticsPage() {
     // ============================================
 
     return (
-        <div className="flex h-screen bg-[#F8FAFC]">
+        <div className="analytics-reference-page flex h-screen bg-[#F8FAFC]">
 
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Header */}
@@ -361,8 +370,8 @@ export default function AnalyticsPage() {
                             <>
                                 {/* KPI Cards */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                                    {kpiCards.map((kpi) => (
-                                        <div key={kpi.label} className="bg-white rounded-lg card-shadow p-5">
+                                    {kpiCards.map((kpi, index) => (
+                                        <div key={kpi.label} className="analytics-reference-kpi bg-white rounded-lg card-shadow p-5">
                                             <div className="flex items-center justify-between mb-3">
                                                 <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${kpi.color}15` }}>
                                                     <kpi.icon size={20} style={{ color: kpi.color }} />
@@ -376,6 +385,19 @@ export default function AnalyticsPage() {
                                             </div>
                                             <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{kpi.value}</p>
                                             <p className="text-xs text-[#94A3B8] mt-1">{kpi.label}</p>
+                                            <span className="analytics-reference-kpi-period">vs last 12 months</span>
+                                            <svg className="analytics-reference-kpi-spark" viewBox="0 0 112 40" preserveAspectRatio="none" aria-hidden="true">
+                                                <polyline
+                                                    points={[
+                                                        "2,33 18,24 34,28 50,17 66,22 82,11 98,16 110,8",
+                                                        "2,31 22,31 42,31 62,31 82,31 100,31 110,9",
+                                                        "2,31 18,22 34,27 50,14 66,24 82,10 98,18 110,12",
+                                                        "2,29 18,21 34,25 50,16 66,21 82,12 98,17 110,8",
+                                                    ][index % 4]}
+                                                    fill="none"
+                                                    vectorEffect="non-scaling-stroke"
+                                                />
+                                            </svg>
                                         </div>
                                     ))}
                                 </div>
@@ -389,21 +411,37 @@ export default function AnalyticsPage() {
                                         </div>
                                         <button onClick={() => handleExport("revenue")} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Export →</button>
                                     </div>
-                                    {/* Bar Chart */}
-                                    <div className="flex items-end gap-2 h-52">
-                                        {revenueData.map((d) => (
-                                            <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
-                                                <div className="w-full flex items-end justify-center gap-0.5" style={{ height: 180 }}>
-                                                    <div className="w-[40%] bg-[#0891B2] rounded-t-sm transition-all hover:opacity-80" style={{ height: barHeight(d.revenue, maxRevenue, 170) }} title={`Revenue: $${(d.revenue / 1000).toFixed(0)}K`} />
-                                                    <div className="w-[40%] bg-[#0891B2]/20 rounded-t-sm transition-all" style={{ height: barHeight(d.target, maxRevenue, 170) }} title={`Target: $${(d.target / 1000).toFixed(0)}K`} />
-                                                </div>
-                                                <span className="text-[10px] text-[#94A3B8]">{d.month}</span>
-                                            </div>
-                                        ))}
+                                    <div className="analytics-reference-chart-legend">
+                                        <span><i className="revenue" />Revenue</span>
+                                        <span><i className="target" />Target</span>
                                     </div>
-                                    <div className="flex items-center gap-4 mt-3 justify-center">
-                                        <span className="flex items-center gap-1.5 text-[11px] text-[#475569]"><span className="w-2.5 h-2.5 rounded-sm bg-[#0891B2]" /> Revenue</span>
-                                        <span className="flex items-center gap-1.5 text-[11px] text-[#475569]"><span className="w-2.5 h-2.5 rounded-sm bg-[#0891B2]/20" /> Target</span>
+                                    <div className="analytics-reference-revenue-chart">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <AreaChart data={revenueData} margin={{ top: 14, right: 10, left: 2, bottom: 0 }}>
+                                                <defs>
+                                                    <linearGradient id="analyticsRevenueFill" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stopColor="#6c5ce7" stopOpacity={0.28} />
+                                                        <stop offset="100%" stopColor="#6c5ce7" stopOpacity={0.02} />
+                                                    </linearGradient>
+                                                </defs>
+                                                <CartesianGrid vertical={false} stroke="#eceaf6" />
+                                                <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#8a90a8" }} tickLine={false} axisLine={false} />
+                                                <YAxis
+                                                    domain={[0, Math.ceil(maxRevenue / 5000) * 5000]}
+                                                    tickFormatter={(value: number) => `$${Math.round(value / 1000)}K`}
+                                                    tick={{ fontSize: 10, fill: "#8a90a8" }}
+                                                    tickLine={false}
+                                                    axisLine={false}
+                                                    width={44}
+                                                />
+                                                <Tooltip
+                                                    formatter={(value: number) => [`$${value.toLocaleString()}`, ""]}
+                                                    contentStyle={{ border: "1px solid #e7e5f4", borderRadius: 10, fontSize: 11 }}
+                                                />
+                                                <Area type="monotone" dataKey="target" stroke="#9b87e8" strokeWidth={2.5} strokeDasharray="8 7" fillOpacity={0} dot={false} />
+                                                <Area type="monotone" dataKey="revenue" stroke="#6c5ce7" strokeWidth={3} fill="url(#analyticsRevenueFill)" dot={{ r: 4, fill: "#fff", stroke: "#6c5ce7", strokeWidth: 2.5 }} activeDot={{ r: 6 }} />
+                                            </AreaChart>
+                                        </ResponsiveContainer>
                                     </div>
                                 </div>
 

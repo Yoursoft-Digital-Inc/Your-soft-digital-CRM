@@ -852,15 +852,16 @@ export function Sidebar({
   useEffect(() => {
     visibleNavigationItems.forEach((item) => {
       if (item.submenu) {
-        const isActive = item.submenu.some((sub) =>
-          location.pathname === sub.path || location.pathname.startsWith(sub.path + '/')
-        );
+        const isActive = item.submenu.some((sub) => {
+          const activePath = demoMode ? toDemoPath(sub.path) : sub.path;
+          return location.pathname === activePath || location.pathname.startsWith(`${activePath}/`);
+        });
         if (isActive) {
           setOpenSubmenus((prev) => ({ ...prev, [item.title]: true }));
         }
       }
     });
-  }, [location.pathname, visibleNavigationItems]);
+  }, [demoMode, location.pathname, visibleNavigationItems]);
 
   useEffect(() => {
     closeMobileDrawer();
@@ -957,7 +958,7 @@ export function Sidebar({
       <aside
         className={cn(
           "fixed top-0 left-0 h-screen z-[46] transition-all duration-300 flex flex-col bg-white border-r border-[rgba(15,23,42,0.06)]",
-          collapsed ? "w-20" : referenceWorkspaceShell ? "w-[242px]" : "w-72",
+          collapsed ? "w-20" : referenceWorkspaceShell ? "w-[240px]" : "w-72",
           referenceWorkspaceShell && "zodo-reference-sidebar",
           referenceWorkspaceShell && (darkReferenceSidebar ? "zodo-reference-sidebar-dark" : "zodo-reference-sidebar-light"),
           isMobile && !mobileOpen && "-translate-x-full",
@@ -1354,6 +1355,25 @@ export function Sidebar({
           );
         })()}
 
+        {demoMode && !collapsed ? (
+          <div className="zodo-sidebar-demo-cta flex-shrink-0 space-y-2 px-4 pb-3" data-testid="demo-sidebar-cta">
+            <Link
+              to="/signup"
+              className="flex min-h-9 items-center justify-center gap-2 rounded-md bg-[#6C5CE7] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#5B4BD5]"
+            >
+              <Sparkles size={14} aria-hidden />
+              Start Free Trial
+            </Link>
+            <Link
+              to="/contact"
+              className="flex min-h-9 items-center justify-center gap-2 rounded-md border border-current/15 px-3 py-2 text-[11px] font-semibold"
+            >
+              <Calendar size={14} aria-hidden />
+              Book Live Demo
+            </Link>
+          </div>
+        ) : null}
+
         {/* User Footer */}
         <div className="relative p-4 border-t border-[rgba(15,23,42,0.06)] flex-shrink-0">
           <AnimatePresence>
@@ -1510,7 +1530,7 @@ export function Sidebar({
         <div
           className={cn(
             "flex-shrink-0 transition-all duration-300 hide-mobile",
-            collapsed ? "w-20" : referenceWorkspaceShell ? "w-[242px]" : "w-72"
+            collapsed ? "w-20" : referenceWorkspaceShell ? "w-[240px]" : "w-72"
           )}
         />
       )}

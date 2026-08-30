@@ -13,8 +13,8 @@ import {
   type DemoExperienceId,
   type DemoStatus,
 } from "./demo-data";
+import { BLOCKED_MESSAGE, isDemoPath, showDemoBlockedToast } from "./demo-safety";
 
-const BLOCKED_MESSAGE = "This action is disabled in demo mode. Start a free trial to use it with your real customers.";
 const DEMO_EXPERIENCE_STORAGE_KEY = "zodo-demo-experience";
 export type DemoLead = (typeof initialDemoLeads)[number];
 export type DemoJob = (typeof initialDemoJobs)[number];
@@ -127,11 +127,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [taskSequence, setTaskSequence] = useState(1);
 
   const guardAction = useCallback((label?: string) => {
-    toast({
-      title: label || "Demo mode",
-      description: BLOCKED_MESSAGE,
-      variant: "destructive",
-    });
+    showDemoBlockedToast(label);
     return false as const;
   }, []);
 
@@ -210,8 +206,4 @@ export function useDemo() {
   return context;
 }
 
-export function isDemoPath(pathname: string): boolean {
-  return pathname === "/demo" || pathname.startsWith("/demo/");
-}
-
-export { BLOCKED_MESSAGE };
+export { BLOCKED_MESSAGE, isDemoPath };

@@ -14,6 +14,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  RefreshCw,
   Shield,
   UserCircle2,
   Wallet,
@@ -326,6 +327,35 @@ const formatMaybeDate = (value?: string | null): string => {
   return format(candidate, 'MMM d, yyyy');
 };
 
+function ProfileHeroArt() {
+  return (
+    <svg viewBox="0 0 320 210" fill="none" aria-hidden="true">
+      <rect x="18" y="18" width="252" height="168" rx="12" fill="#fff" />
+      <path d="M18 30c0-6.6 5.4-12 12-12h228c6.6 0 12 5.4 12 12v14H18V30Z" fill="#5b6bf0" />
+      <circle cx="34" cy="31" r="3.4" fill="#fff" opacity=".85" /><circle cx="46" cy="31" r="3.4" fill="#fff" opacity=".6" /><circle cx="58" cy="31" r="3.4" fill="#fff" opacity=".4" />
+      <rect x="228" y="26" width="30" height="10" rx="5" fill="#fff" opacity=".35" />
+      <rect x="34" y="58" width="104" height="58" rx="8" fill="#eef1ff" /><circle cx="56" cy="80" r="12" fill="#8a7cf0" />
+      <path d="M48 92h16M46 98h20" stroke="#b6c0f5" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M80 96V82m10 14V74m10 22V86m10 10V78m10 18V72" stroke="#7c8cf8" strokeWidth="5" strokeLinecap="round" />
+      <rect x="150" y="58" width="104" height="58" rx="8" fill="#f3efff" /><circle cx="180" cy="86" r="17" fill="none" stroke="#e4defc" strokeWidth="9" /><path d="M180 69a17 17 0 0 1 16 12l-16 5Z" fill="#8a5cf6" />
+      <path d="M212 74h30m-30 10h24m-24 10h28" stroke="#cdc3f8" strokeWidth="3" strokeLinecap="round" />
+      <rect x="34" y="126" width="220" height="46" rx="8" fill="#f6f8ff" /><path d="m46 160 22-14 20 8 26-18 22 10 26-20 24 12 26-16 22 8" stroke="#6c8cf8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><path d="M46 164h196" stroke="#e3e9fb" strokeWidth="2" />
+      <path d="M292 176q-5-26 9-40 11 19 5 40Zm-9 2q-14-12-10-30 16 7 16 28Zm20 0q14-12 10-30-16 7-16 28Z" fill="#68ca7e" /><path d="M280 176h30l-5 20h-20Z" fill="#fff" stroke="#d8d2f2" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function ProfileSummaryArt() {
+  return (
+    <svg viewBox="0 0 120 80" fill="none" aria-hidden="true">
+      <ellipse cx="60" cy="70" rx="46" ry="8" fill="#efeaff" />
+      <path d="m28 52 20-12 26 6 20-12 4 22-22 10-26-6-18 6Z" fill="#fff" stroke="#d8d2f2" strokeWidth="2" />
+      <path d="m48 40 4 20m22-14 2 20" stroke="#e6e0fa" strokeWidth="2" />
+      <path d="M62 18c8 0 13 6 13 12 0 9-13 20-13 20S49 39 49 30c0-6 5-12 13-12Z" fill="#8a7cf0" /><circle cx="62" cy="30" r="5" fill="#fff" />
+    </svg>
+  );
+}
+
 const ProfilePage: React.FC = () => {
   const [profile, setProfile] = useState<EmployeeProfileEntity | null>(null);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -460,105 +490,62 @@ const ProfilePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-6">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <Card className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-          <div className="h-40 bg-[linear-gradient(135deg,#22D3EE_0%,#0F172A_100%)]" />
-          <CardContent className="relative -mt-16 px-6 pb-6 pt-0">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                <Avatar className="h-28 w-28 border-4 border-white shadow-lg">
+    <div className="profile-reference-page min-h-screen bg-[#F8FAFC] p-6">
+      <div className="profile-reference-content mx-auto max-w-7xl space-y-4">
+        <section className="profile-reference-hero">
+          <svg className="profile-reference-hero-deco" viewBox="0 0 900 260" fill="none" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="#fff" opacity=".5"><circle cx="60" cy="46" r="2.4" /><circle cx="80" cy="46" r="2.4" /><circle cx="100" cy="46" r="2.4" /><circle cx="120" cy="46" r="2.4" /><circle cx="60" cy="66" r="2.4" /><circle cx="80" cy="66" r="2.4" /><circle cx="100" cy="66" r="2.4" /><circle cx="120" cy="66" r="2.4" /></g>
+            <path d="M140 210c180-90 340-20 500-120S860 60 900 40M120 230c200-80 400-20 580-120s180-30 200-40" stroke="#fff" strokeOpacity=".2" strokeWidth="1.5" />
+          </svg>
+          <div className="profile-reference-hero-actions">
+            <Button type="button" variant="outline" onClick={() => { void loadProfile(false); }}>
+              {isRefreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Refresh
+            </Button>
+            <Button type="button" onClick={() => setIsEditDialogOpen(true)}><Edit className="h-4 w-4" /> Edit Profile</Button>
+          </div>
+          <div className="profile-reference-identity">
+            <Avatar className="profile-reference-avatar h-28 w-28 border-4 border-white shadow-lg">
                   <AvatarImage src={editableEmployee.avatar} alt={`${editableEmployee.firstName} ${editableEmployee.lastName}`} />
-                  <AvatarFallback className="bg-[#0891B2] text-2xl text-white">
+                  <AvatarFallback className="bg-[#0f95b3] text-2xl text-white">
                     {getInitials(editableEmployee.firstName, editableEmployee.lastName)}
                   </AvatarFallback>
+                  <i className="profile-reference-avatar-dot" aria-hidden="true" />
                 </Avatar>
-                <div className="space-y-2">
-                  <div>
-                    <h1 className="text-3xl font-bold text-[#0F172A]">
-                      {editableEmployee.firstName} {editableEmployee.lastName}
-                    </h1>
-                    <p className="mt-1 text-sm text-[#475569]">
-                      {editableEmployee.position || 'Team Member'}{editableEmployee.departmentName ? ` • ${editableEmployee.departmentName}` : ''}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge className={`${statusConfig.color} border-0`}>
-                      <span className={`mr-1.5 h-1.5 w-1.5 rounded-full ${statusConfig.dot}`} />
-                      {statusConfig.label}
-                    </Badge>
-                    <Badge className={`${employmentConfig.color} border-0`}>
-                      {employmentConfig.label}
-                    </Badge>
-                    <Badge variant="outline" className="border-[rgba(15,23,42,0.08)] bg-white text-[#0F172A]">
-                      {roleLabel}
-                    </Badge>
-                    <Badge variant="outline" className="border-[rgba(15,23,42,0.08)] bg-white text-[#475569]">
-                      {editableEmployee.employeeId}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="gap-2"
-                  onClick={() => { void loadProfile(false); }}
-                >
-                  {isRefreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Clock3 className="h-4 w-4" />}
-                  Refresh
-                </Button>
-                <Button
-                  type="button"
-                  className="gap-2 bg-[#0891B2] text-white hover:bg-[#0E7490]"
-                  onClick={() => setIsEditDialogOpen(true)}
-                >
-                  <Edit className="h-4 w-4" />
-                  Edit Profile
-                </Button>
+            <div className="profile-reference-identity-copy">
+              <h1>{editableEmployee.firstName} {editableEmployee.lastName}</h1>
+              <p>{editableEmployee.position || 'Team Member'}{editableEmployee.departmentName ? ` · ${editableEmployee.departmentName}` : ''}</p>
+              <div className="profile-reference-pills">
+                <span className="active"><i aria-hidden="true" />{statusConfig.label}</span>
+                <span className="employment">{employmentConfig.label}</span>
+                <span className="role">{roleLabel}</span>
+                <span className="employee">{editableEmployee.employeeId}</span>
               </div>
             </div>
+          </div>
+          <div className="profile-reference-hero-art"><ProfileHeroArt /></div>
+        </section>
 
-            <div className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-4">
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                  <Mail className="h-4 w-4 text-[#0891B2]" />
-                  Email
-                </div>
-                <p className="mt-2 text-sm font-medium text-[#0F172A]">{editableEmployee.email || 'Not added yet'}</p>
-              </div>
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                  <Phone className="h-4 w-4 text-[#0891B2]" />
-                  Phone
-                </div>
-                <p className="mt-2 text-sm font-medium text-[#0F172A]">{editableEmployee.phone || 'Not added yet'}</p>
-              </div>
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                  <CalendarDays className="h-4 w-4 text-[#0891B2]" />
-                  Hire Date
-                </div>
-                <p className="mt-2 text-sm font-medium text-[#0F172A]">
-                  {formatMaybeDate(profile.hireDate)}
-                </p>
-              </div>
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                  <MapPin className="h-4 w-4 text-[#0891B2]" />
-                  Address
-                </div>
-                <p className="mt-2 text-sm font-medium text-[#0F172A]">
-                  {[editableEmployee.address.city, editableEmployee.address.state].filter(Boolean).join(', ') || 'Not added yet'}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <section className="profile-reference-summary">
+          <div>
+            <span><i className="indigo"><Mail /></i>Email</span>
+            <strong>{editableEmployee.email || 'Not added yet'}</strong>
+          </div>
+          <div>
+            <span><i className="blue"><Phone /></i>Phone</span>
+            <strong>{editableEmployee.phone || 'Not added yet'}</strong>
+          </div>
+          <div>
+            <span><i className="purple"><CalendarDays /></i>Hire Date</span>
+            <strong>{formatMaybeDate(profile.hireDate)}</strong>
+          </div>
+          <div>
+            <span><i className="violet"><MapPin /></i>Address</span>
+            <strong>{[editableEmployee.address.city, editableEmployee.address.state].filter(Boolean).join(', ') || 'Not added yet'}</strong>
+          </div>
+          <div className="profile-reference-summary-art"><ProfileSummaryArt /></div>
+        </section>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="profile-reference-stats grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
@@ -628,8 +615,8 @@ const ProfilePage: React.FC = () => {
           </Card>
         </div>
 
-        <div className="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
-          <div className="space-y-6">
+        <div className="profile-reference-body grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="profile-reference-main space-y-4">
             <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
               <CardHeader className="flex flex-row items-start justify-between gap-4">
                 <div>
@@ -759,7 +746,7 @@ const ProfilePage: React.FC = () => {
             </Card>
           </div>
 
-          <div className="space-y-6">
+          <div className="profile-reference-rail space-y-4">
             <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg text-[#0F172A]">Skills</CardTitle>

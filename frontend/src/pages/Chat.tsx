@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import {
@@ -34,6 +34,7 @@ import {
   type EmployeeProfileEntity,
 } from "@/features/users/services/users-service";
 import useIsMobile from "@/hooks/useIsMobile";
+import { isDemoPath, showDemoBlockedToast } from "@/features/demo/demo-safety";
 
 const CONVERSATION_POLL_INTERVAL_MS = 8000;
 const MESSAGE_POLL_INTERVAL_MS = 5000;
@@ -220,6 +221,8 @@ function removeConversationParam(
 
 export default function ChatPage() {
   const { isMobile } = useIsMobile();
+  const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
   const [searchParams, setSearchParams] = useSearchParams();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [directoryUsers, setDirectoryUsers] = useState<User[]>([]);
@@ -228,7 +231,7 @@ export default function ChatPage() {
     searchParams.get("conversationId"),
   );
   const [messages, setMessages] = useState<Message[]>([]);
-  const [showInfoPanel, setShowInfoPanel] = useState(false);
+  const [showInfoPanel, setShowInfoPanel] = useState(() => !isMobile);
   const [showNewChatDialog, setShowNewChatDialog] = useState(false);
   const [newChatTab, setNewChatTab] = useState<"direct" | "group">("direct");
   const [showArchived, setShowArchived] = useState(false);
@@ -236,6 +239,12 @@ export default function ChatPage() {
   const [chatSearchTerm, setChatSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [starredMessageIds, setStarredMessageIds] = useState<Record<string, string[]>>({});
+
+  const blockDemoMutation = useCallback((title: string) => {
+    if (!demoMode) return false;
+    showDemoBlockedToast(title);
+    return true;
+  }, [demoMode]);
 
   const selectedConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === selectedConversationId) || null,
@@ -402,6 +411,7 @@ export default function ChatPage() {
   }, [searchParams, setSearchParams]);
 
   const handleCreateDirectChat = useCallback(async (user: User) => {
+    if (blockDemoMutation("Chat creation disabled")) return;
     try {
       const conversation = await createConversationApi({
         participantIds: [user.id],
@@ -415,9 +425,10 @@ export default function ChatPage() {
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to start a direct chat."));
     }
-  }, [handleSelectConversation, starredMessageIds, upsertConversation]);
+  }, [blockDemoMutation, handleSelectConversation, starredMessageIds, upsertConversation]);
 
   const handleCreateGroupChat = useCallback(async (name: string, users: User[]) => {
+    if (blockDemoMutation("Chat creation disabled")) return;
     try {
       const conversation = await createConversationApi({
         name,
@@ -432,11 +443,12 @@ export default function ChatPage() {
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Failed to create the group chat."));
     }
-  }, [handleSelectConversation, starredMessageIds, upsertConversation]);
+  }, [blockDemoMutation, handleSelectConversation, starredMessageIds, upsertConversation]);
 
   const handleSendMessage = useCallback(async (content: string, attachments?: Attachment[]) => {
     if (!selectedConversationId || !currentUser) return;
     if (!content.trim() && !(attachments || []).length) return;
+    if (blockDemoMutation("Message sending disabled")) return;
 
     const optimisticMessage: Message = {
       id: `temp-${Date.now()}`,
@@ -488,10 +500,11 @@ export default function ChatPage() {
       setMessages((prev) => prev.filter((message) => message.id !== optimisticMessage.id));
       toast.error("Failed to send your message.");
     }
-  }, [currentUser, fetchConversationsList, selectedConversationId, starredMessageIds]);
+  }, [blockDemoMutation, currentUser, fetchConversationsList, selectedConversationId, starredMessageIds]);
 
   const handleDeleteMessage = useCallback(async (messageId: string) => {
     if (!selectedConversationId) return;
+    if (blockDemoMutation("Message deletion disabled")) return;
     const existingMessages = messages;
     setMessages((prev) => prev.filter((message) => message.id !== messageId));
     try {
@@ -501,10 +514,11 @@ export default function ChatPage() {
       setMessages(existingMessages);
       toast.error("Failed to delete that message.");
     }
-  }, [fetchConversationsList, messages, selectedConversationId]);
+  }, [blockDemoMutation, fetchConversationsList, messages, selectedConversationId]);
 
   const handleEditMessage = useCallback(async (messageId: string) => {
     if (!selectedConversationId) return;
+    if (blockDemoMutation("Message editing disabled")) return;
     const existing = messages.find((message) => message.id === messageId);
     if (!existing) return;
 
@@ -524,7 +538,7 @@ export default function ChatPage() {
     } catch {
       toast.error("Failed to update that message.");
     }
-  }, [messages, fetchConversationsList, selectedConversationId, starredMessageIds]);
+  }, [blockDemoMutation, messages, fetchConversationsList, selectedConversationId, starredMessageIds]);
 
   const handleStarMessage = useCallback((message: Message) => {
     if (!selectedConversationId) return;
@@ -552,6 +566,7 @@ export default function ChatPage() {
   }, []);
 
   const handleForwardMessage = useCallback(async (message: Message) => {
+    if (blockDemoMutation("Message forwarding disabled")) return;
     const target = window.prompt("Forward to which employee? Enter name or email.");
     if (!target?.trim()) return;
 
@@ -587,7 +602,7 @@ export default function ChatPage() {
     } catch {
       toast.error("Failed to forward that message.");
     }
-  }, [directoryUsers, fetchConversationsList]);
+  }, [blockDemoMutation, directoryUsers, fetchConversationsList]);
 
   const handleDownloadAttachment = useCallback((attachmentId: string) => {
     const attachment = messages
@@ -607,6 +622,7 @@ export default function ChatPage() {
     data: { isPinned?: boolean; isMuted?: boolean; isArchived?: boolean },
     successMessage?: string,
   ) => {
+    if (blockDemoMutation("Chat setting disabled")) return;
     try {
       const updated = await updateConversationSettingsApi(conversationId, data);
       const normalized = toConversation(updated, starredMessageIds);
@@ -629,7 +645,7 @@ export default function ChatPage() {
     } catch {
       toast.error("Could not update that chat.");
     }
-  }, [searchParams, selectedConversationId, setSearchParams, showArchived, starredMessageIds, upsertConversation]);
+  }, [blockDemoMutation, searchParams, selectedConversationId, setSearchParams, showArchived, starredMessageIds, upsertConversation]);
 
   const handlePinConversation = useCallback((conversationId: string) => {
     const conversation = conversations.find((entry) => entry.id === conversationId);
@@ -656,6 +672,7 @@ export default function ChatPage() {
   }, [handleToggleConversationSetting]);
 
   const handleDeleteConversation = useCallback(async (conversationId: string) => {
+    if (blockDemoMutation("Chat deletion disabled")) return;
     try {
       await deleteConversationApi(conversationId);
       setConversations((prev) => prev.filter((conversation) => conversation.id !== conversationId));
@@ -668,7 +685,7 @@ export default function ChatPage() {
     } catch {
       toast.error("Could not remove that chat.");
     }
-  }, [searchParams, selectedConversationId, setSearchParams]);
+  }, [blockDemoMutation, searchParams, selectedConversationId, setSearchParams]);
 
   const handleSearchInChat = useCallback(() => {
     const input = window.prompt("Search this chat", chatSearchTerm);
@@ -723,12 +740,21 @@ export default function ChatPage() {
     window.location.href = `mailto:${encodeURIComponent(user.email)}`;
   }, []);
 
+  useEffect(() => {
+    const openNewChat = () => {
+      setNewChatTab("direct");
+      setShowNewChatDialog(true);
+    };
+    window.addEventListener("zodo:chats-new", openNewChat);
+    return () => window.removeEventListener("zodo:chats-new", openNewChat);
+  }, []);
+
   if (loading || !currentUser) {
     return <div className="flex h-screen items-center justify-center bg-[#F8FAFC] text-[#475569]">Loading chat…</div>;
   }
 
   return (
-    <div className="flex h-screen bg-[#F8FAFC]">
+    <div className="chat-reference-page flex bg-[#F8FAFC]">
       <div className="flex-1 flex overflow-hidden">
         {(!isMobile || !selectedConversation) ? (
           <ChatSidebar

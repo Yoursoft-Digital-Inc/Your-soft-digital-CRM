@@ -1273,16 +1273,19 @@ const KanbanPage: React.FC = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="flex items-center gap-2 mb-3"
+                  className="kanban-reference-eyebrow flex items-center gap-2 mb-3"
                 >
                   <Sparkles size={20} className="text-[#D97706]" />
                   <span className="text-[#D97706] text-sm font-medium">
                     Project Management
                   </span>
                 </motion.div>
-                <h1 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-2">
-                  Kanban <span className="text-[#0891B2]">Board</span>
-                </h1>
+                <div className="kanban-reference-title-row">
+                  <Sparkles size={22} aria-hidden />
+                  <h1 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-2">
+                    <span className="text-[#0891B2]">Kanban</span> Board
+                  </h1>
+                </div>
                 <p className="text-[#475569] text-lg max-w-xl">
                   Drag and drop tasks to organize your workflow. You have{" "}
                   <span className="text-[#0891B2] font-semibold">

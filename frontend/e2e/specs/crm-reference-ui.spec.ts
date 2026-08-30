@@ -489,7 +489,7 @@ async function expectReferenceShell(page: Page, route: string) {
   await expect(page).toHaveURL(new RegExp(`${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[/?#]|$)`));
   await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
   await expect(page.locator("aside.zodo-reference-sidebar")).toBeVisible();
-  await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("width", "242px");
+  await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("width", "240px");
 
   await expect.poll(async () => page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

@@ -1,0 +1,300 @@
+import { useMemo, useState } from "react";
+import { Bell, ChevronDown, ChevronRight, Download, Grid3X3, MailPlus, MessageCircle, Plus, RefreshCw, Search, SlidersHorizontal, Zap } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { isDemoPath } from "@/features/demo/DemoContext";
+
+interface WorkspaceCommandBarProps {
+  onOpenSearch: () => void;
+  onCreate: () => void;
+  onSave: () => void;
+  onExport: () => void;
+}
+
+const routeCopy = (pathname: string) => {
+  const path = pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard";
+
+  if (path.startsWith("/leads/sources")) return { placeholder: "Search lead sources, channels...", action: "Add Lead Source", intent: "create" as const };
+  if (path.startsWith("/client-list") || path.startsWith("/contacts") || path.startsWith("/clients")) return { placeholder: "Search clients, contacts, companies...", action: "Add Client", intent: "create" as const };
+  if (path.startsWith("/tasks")) return {
+    placeholder: "Search tasks, projects, leads...",
+    action: "Add Task",
+    intent: "create" as const,
+    primaryEvent: "zodo:tasks-create",
+  };
+  if (path.startsWith("/kanban")) return { placeholder: "Search tasks, projects, leads...", action: "Add Task", intent: "create" as const };
+  if (path.startsWith("/calendar")) return { placeholder: "Search events, clients, jobs...", action: "Add Event", intent: "create" as const };
+  if (path === "/invoice/create") return {
+    placeholder: "",
+    action: "",
+    intent: "create" as const,
+    context: "Create Invoice",
+    parent: "Invoices",
+    showPriority: false,
+    hideSearch: true,
+    hideAction: true,
+  };
+  if (path === "/invoice" || path === "/invoice/list") return {
+    placeholder: "Search invoices, clients, or payments...",
+    action: "Sync",
+    intent: "refresh" as const,
+    context: "Invoices",
+    showPriority: false,
+  };
+  if (path.startsWith("/invoice")) return { placeholder: "Search invoices, clients, amounts...", action: "Create Invoice", intent: "create" as const };
+  if (path.startsWith("/quotes")) return { placeholder: "Search estimates, clients, jobs...", action: "Create Estimate", intent: "create" as const };
+  if (path.startsWith("/payments")) return {
+    placeholder: "",
+    action: "",
+    intent: "create" as const,
+    context: "Create Payment",
+    parent: "Payments",
+    hideSearch: true,
+    hideAction: true,
+    showPriority: false,
+  };
+  if (path.startsWith("/employees/departments")) return { placeholder: "Search departments by name, head, or location...", action: "Add Department", intent: "create" as const, showPriority: false };
+  if (path.startsWith("/employees/attendance")) return { placeholder: "Search attendance records...", action: "Refresh", intent: "refresh" as const, showPriority: false };
+  if (path.startsWith("/employees/leave-requests")) return {
+    placeholder: "Search by employee, reason...",
+    action: "Request Leave",
+    intent: "create" as const,
+    headline: "Leave Requests",
+    subheadline: "Manage and approve employee leave requests",
+    showPriority: false,
+  };
+  if (path.startsWith("/employees")) return { placeholder: "Search employees, teams, departments...", action: "Add Employee", intent: "create" as const, showPriority: false };
+  if (path.startsWith("/users")) return {
+    placeholder: "Search by name, email or role...",
+    action: "Add User",
+    intent: "create" as const,
+    headline: "User Management",
+    subheadline: "Manage your team members, roles, departments and access permissions",
+    secondaryAction: "Invite Users",
+    secondaryEvent: "zodo:users-invite",
+    showPriority: false,
+  };
+  if (path.startsWith("/roles")) return {
+    placeholder: "Search by role name or permission...",
+    action: "New Role",
+    intent: "create" as const,
+    headline: "Roles & Permissions",
+    subheadline: "Manage access control and team permissions efficiently",
+    secondaryAction: "Export",
+    secondaryEvent: "zodo:roles-export",
+    showPriority: false,
+  };
+  if (path.startsWith("/profile")) return { placeholder: "Search or type a command...", action: "", intent: "save" as const, hideAction: true, showPriority: false };
+  if (path.startsWith("/settings")) return { placeholder: "Search anything...", action: "Save Changes", intent: "save" as const, showPriority: false };
+  if (path.includes("integrations")) return { placeholder: "Search integrations, apps...", action: "Connect App", intent: "create" as const };
+  if (path.startsWith("/filemanager")) return {
+    placeholder: "Search files and folders...",
+    action: "Sync",
+    intent: "refresh" as const,
+    context: "File Manager",
+    showPriority: false,
+  };
+  if (path === "/inspections/new") return {
+    placeholder: "",
+    action: "",
+    intent: "create" as const,
+    context: "Create Inspection Report",
+    parent: "Inspections",
+    showLauncher: true,
+    showPriority: false,
+    hideSearch: true,
+    hideAction: true,
+  };
+  if (path.startsWith("/inspections")) return { placeholder: "Search inspections, jobs, clients...", action: "New Inspection", intent: "create" as const };
+  if (path.startsWith("/reports")) return {
+    placeholder: "Search by rep, deal, or company...",
+    action: "Export CSV",
+    intent: "export" as const,
+    headline: path.includes("/revenue") ? "Revenue Report" : "Sales Performance",
+    subheadline: path.includes("/revenue") ? "Revenue trends across completed jobs" : "Real-time insights across your pipeline",
+    secondaryAction: "Refresh",
+    secondaryEvent: "zodo:reports-refresh",
+    showPriority: false,
+  };
+  if (path.startsWith("/analytics")) return { placeholder: "Search analytics, metrics, teams...", action: "Export Report", intent: "export" as const };
+  if (path.startsWith("/chats")) return {
+    placeholder: "Search conversations, messages, contacts...",
+    action: "New Chat",
+    intent: "create" as const,
+    primaryEvent: "zodo:chats-new",
+    showPriority: false,
+  };
+  if (path.startsWith("/notifications")) return {
+    placeholder: "",
+    action: "New Ticket",
+    intent: "create" as const,
+    primaryEvent: "zodo:notifications-new-ticket",
+    secondaryAction: "Refresh",
+    secondaryEvent: "zodo:notifications-refresh",
+    tertiaryAction: "Live Sync",
+    tertiaryEvent: "zodo:notifications-refresh",
+    hideSearch: true,
+    showLauncher: false,
+    showPriority: false,
+  };
+  if (path.startsWith("/help")) return {
+    placeholder: "Search help articles...",
+    action: "Contact Support",
+    intent: "create" as const,
+    primaryEvent: "zodo:help-contact",
+    headline: "Help Center",
+    subheadline: "Everything you need to master ZODO CRM",
+    showPriority: false,
+  };
+  if (path.startsWith("/support")) return {
+    placeholder: "",
+    action: "New Ticket",
+    intent: "create" as const,
+    primaryEvent: "zodo:support-new-ticket",
+    secondaryAction: "Refresh",
+    secondaryEvent: "zodo:support-refresh",
+    tertiaryAction: "Live Sync",
+    tertiaryEvent: "zodo:support-refresh",
+    hideSearch: true,
+    showLauncher: false,
+    showPriority: false,
+  };
+  return { placeholder: "Search jobs, clients, codes...", action: "Create Roofing Job", intent: "create" as const };
+};
+
+export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }: WorkspaceCommandBarProps) {
+  const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
+  const copy = useMemo(() => routeCopy(location.pathname), [location.pathname]);
+  const [priority, setPriority] = useState("all");
+  const prefix = demoMode ? "/demo" : "";
+  const hasContext = "context" in copy;
+  const hasHeadline = "headline" in copy;
+  const showLauncher = "showLauncher" in copy
+    ? copy.showLauncher === true
+    : !hasContext && !hasHeadline;
+  const hideSearch = "hideSearch" in copy && copy.hideSearch === true;
+  const hideAction = "hideAction" in copy && copy.hideAction === true;
+  const handleAction = "primaryEvent" in copy
+    ? () => window.dispatchEvent(new Event(copy.primaryEvent))
+    : copy.intent === "save"
+      ? onSave
+      : copy.intent === "export"
+        ? onExport
+        : copy.intent === "refresh"
+          ? () => window.dispatchEvent(new Event("zodo:workspace-refresh"))
+          : onCreate;
+
+  return (
+    <header
+      className="workspace-command-bar hidden md:flex"
+      data-command-context={hasContext ? copy.context : undefined}
+      data-command-headline={hasHeadline ? "true" : undefined}
+      data-command-no-search={hideSearch ? "true" : undefined}
+      data-testid="workspace-command-bar"
+    >
+      {hasHeadline ? (
+        <div className="workspace-command-headline">
+          <strong>{copy.headline}</strong>
+          <span>{copy.subheadline}</span>
+        </div>
+      ) : showLauncher ? (
+        <button type="button" className="workspace-command-icon" onClick={onOpenSearch} aria-label="Open applications">
+          <Grid3X3 size={16} />
+        </button>
+      ) : null}
+
+      {hasContext ? (
+        <div className="workspace-command-breadcrumb" aria-label="Breadcrumb">
+          <span>{"parent" in copy ? copy.parent : "Dashboard"}</span>
+          <ChevronRight size={12} aria-hidden />
+          <strong>{copy.context}</strong>
+        </div>
+      ) : null}
+
+      {!hideSearch ? (
+        <button type="button" className="workspace-command-search" onClick={onOpenSearch} aria-label={copy.placeholder}>
+          <Search size={15} aria-hidden />
+          <span>{copy.placeholder}</span>
+          <kbd>Ctrl + K</kbd>
+        </button>
+      ) : null}
+
+      {!("showPriority" in copy) || copy.showPriority !== false ? (
+        <label className="workspace-command-priority">
+          <Zap size={14} aria-hidden />
+          <select value={priority} onChange={(event) => setPriority(event.target.value)} aria-label="Priority filter">
+            <option value="all">All Priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <ChevronDown size={13} aria-hidden />
+        </label>
+      ) : null}
+
+      {"secondaryAction" in copy ? (
+        <button
+          type="button"
+          className="workspace-command-secondary"
+          data-shortcut-ignore="true"
+          onClick={() => window.dispatchEvent(new Event(copy.secondaryEvent))}
+        >
+          {copy.secondaryAction === "Export"
+            ? <Download size={15} />
+            : copy.secondaryAction === "Refresh"
+              ? <RefreshCw size={15} />
+              : <MailPlus size={15} />}
+          <span>{copy.secondaryAction}</span>
+        </button>
+      ) : null}
+
+      {"tertiaryAction" in copy ? (
+        <button
+          type="button"
+          className="workspace-command-secondary workspace-command-live"
+          data-shortcut-ignore="true"
+          onClick={() => window.dispatchEvent(new Event(copy.tertiaryEvent))}
+        >
+          <RefreshCw size={15} />
+          <span>{copy.tertiaryAction}</span>
+        </button>
+      ) : null}
+
+      {!hideAction ? (
+        <button
+          type="button"
+          className="workspace-command-create"
+          data-shortcut-ignore="true"
+          onClick={handleAction}
+        >
+          {copy.intent === "refresh"
+            ? <RefreshCw size={15} />
+            : copy.action === "Save Changes"
+              ? <SlidersHorizontal size={16} />
+              : copy.action === "Contact Support"
+                ? <MessageCircle size={16} />
+                : <Plus size={17} />}
+          <span>{copy.action}</span>
+          {copy.intent === "refresh" ? null : <ChevronDown size={13} aria-hidden />}
+        </button>
+      ) : null}
+
+      <Link to={`${prefix}/notifications`} className="workspace-command-notification" aria-label={demoMode ? "Notifications, 4 unread" : "Notifications"}>
+        <Bell size={18} />
+        {demoMode ? <span>4</span> : null}
+      </Link>
+
+      <Link to={`${prefix}/profile`} className="workspace-command-user" aria-label="Open profile">
+        <span className="workspace-command-user-copy">
+          <strong>{demoMode ? "Demo Admin" : "Administrator"}</strong>
+          <small>{demoMode ? "Demo Admin" : "Workspace"}</small>
+        </span>
+        <span className="workspace-command-avatar">
+          {demoMode ? "DA" : "R2"}
+          <i aria-hidden />
+        </span>
+      </Link>
+    </header>
+  );
+}

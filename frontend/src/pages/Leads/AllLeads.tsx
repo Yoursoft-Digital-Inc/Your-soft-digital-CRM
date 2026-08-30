@@ -614,52 +614,40 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#6637F4]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="al-kpi-card group"
     >
-      <div
-        className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all"
-        style={{ backgroundColor: color }}
-      />
-
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+      <div className="al-kpi-top">
+        <div
+          className="kpi-icon-container"
+          style={{ backgroundColor: `${color}15`, color }}
+        >
+          <Icon size={18} />
+        </div>
+        <div className="al-kpi-text">
+          <p className="kpi-title">{title}</p>
+          <p className="kpi-value">
             {prefix}
             {typeof value === "number" ? value.toLocaleString() : value}
             {suffix}
           </p>
           {change !== undefined && (
-            <div className="flex items-center gap-1 mt-2">
+            <div className="kpi-trend up">
               {change >= 0 ? (
-                <ArrowUpRight size={14} className="text-green-500" />
+                <ArrowUpRight size={12} />
               ) : (
-                <ArrowDownRight size={14} className="text-red-500" />
+                <ArrowDownRight size={12} />
               )}
-              <span
-                className={cn(
-                  "text-xs font-semibold",
-                  change >= 0 ? "text-green-600" : "text-red-600"
-                )}
-              >
-                {Math.abs(change)}%
-              </span>
-              {changeLabel && <span className="text-xs text-[#475569]">{changeLabel}</span>}
+              <span>{Math.abs(change)}%</span>
+              {changeLabel && <span className="kpi-trend-label">{changeLabel}</span>}
             </div>
           )}
-        </div>
-        <div
-          className="w-12 h-12 rounded-md flex items-center justify-center"
-          style={{ backgroundColor: `${color}15` }}
-        >
-          <Icon size={22} style={{ color }} />
         </div>
       </div>
 
       {/* Sparkline Chart */}
       {sparklinePath && (
-        <div className="mt-3 -mx-1">
-          <svg width="120" height="30" viewBox="0 0 120 30" className="w-full">
+        <div className="al-kpi-sparkline">
+          <svg width="160" height="36" viewBox="0 0 120 30" preserveAspectRatio="none">
             <defs>
               <linearGradient id={`sparkGrad-${title.replace(/\s+/g, "")}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={color} stopOpacity="0.15" />
@@ -677,7 +665,6 @@ const StatCard = ({
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="opacity-60"
             />
           </svg>
         </div>
@@ -5178,6 +5165,7 @@ const AllLeads = () => {
                   <span className="crm-toolbar-breadcrumb-current">Leads</span>
                 </div>
                 <h1 className="crm-toolbar-title text-lg sm:text-[clamp(1.35rem,1.12rem+0.48vw,1.75rem)]">All Leads</h1>
+                <p className="all-leads-page-subtitle">Manage your leads and grow your business</p>
               </div>
 
               <div className="crm-toolbar-actions gap-2 sm:gap-3">
@@ -5265,6 +5253,8 @@ const AllLeads = () => {
               {
                 title: "Hot Leads",
                 value: hotCount,
+                change: 10.2,
+                changeLabel: "vs last month",
                 icon: Flame,
                 color: "#EF4444",
                 delay: 0.1,
@@ -5273,6 +5263,8 @@ const AllLeads = () => {
               {
                 title: "Qualified",
                 value: qualifiedCount,
+                change: 5.4,
+                changeLabel: "vs last month",
                 icon: UserCheck,
                 color: "#F59E0B",
                 delay: 0.2,

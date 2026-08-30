@@ -112,7 +112,8 @@ export function MessageBubble({
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={cn("relative flex gap-3", isOwn ? "justify-end" : "justify-start")}
+      data-own={isOwn ? "true" : "false"}
+      className={cn("chat-reference-message relative flex gap-3", isOwn ? "justify-end" : "justify-start")}
     >
       {enableSwipeReply && swipeOffset > 0 ? (
         <div className="absolute left-0 top-1/2 -translate-y-1/2 pl-1">

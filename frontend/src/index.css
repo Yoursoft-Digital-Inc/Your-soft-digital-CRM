@@ -5,6 +5,7 @@
 /* Reference dashboard shell: scoped so the rest of the CRM keeps its current theme. */
 .zodo-reference-sidebar {
   border-right-color: rgba(255, 255, 255, 0.08) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .zodo-reference-sidebar-dark {
@@ -44,7 +45,7 @@
 .zodo-reference-sidebar .zodo-sidebar-apps {
   width: 38px;
   height: 38px;
-  margin: 8px 20px 12px;
+  margin: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,6 +57,28 @@
 
 .zodo-reference-sidebar .zodo-sidebar-apps:hover {
   background: #7d6ef0 !important;
+}
+
+/* The light reference shell places the app switcher in the command bar. */
+.zodo-reference-sidebar-light .zodo-sidebar-apps {
+  display: none;
+}
+
+.zodo-reference-sidebar nav > div > p {
+  padding-inline: 8px;
+  color: #6666aa;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.zodo-reference-sidebar nav > a,
+.zodo-reference-sidebar nav > button,
+.zodo-reference-sidebar nav > div > a,
+.zodo-reference-sidebar nav > div > button {
+  min-height: 40px;
+  border-radius: 10px;
+  padding: 10px 14px;
 }
 
 .zodo-reference-sidebar-dark > div:first-of-type {
@@ -144,6 +167,28 @@
 .zodo-reference-sidebar-light > div:nth-last-of-type(-n + 2) p,
 .zodo-reference-sidebar-light > div:nth-last-of-type(-n + 2) span {
   color: #4a4a68 !important;
+}
+
+.zodo-reference-sidebar-dark .zodo-sidebar-demo-cta {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+}
+
+.zodo-reference-sidebar-dark .zodo-sidebar-demo-cta a:last-child {
+  color: #d8d8e8;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.zodo-reference-sidebar-light .zodo-sidebar-demo-cta {
+  border-top: 1px solid #ececf4;
+  padding-top: 12px;
+}
+
+.zodo-reference-sidebar-light .zodo-sidebar-demo-cta a:last-child {
+  color: #5f5f78;
+  border-color: #e4e2ef;
+  background: #fff;
 }
 
 /* =============================================

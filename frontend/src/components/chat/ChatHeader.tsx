@@ -62,7 +62,7 @@ export function ChatHeader({
   const displayName = getConversationName(conversation, currentUser.id);
 
   return (
-    <div className="bg-white border-b border-[rgba(15,23,42,0.06)] px-3 py-3 sm:px-6 sm:py-4 flex items-center justify-between">
+    <div className="chat-reference-header bg-white border-b border-[rgba(15,23,42,0.06)] px-3 py-3 sm:px-6 sm:py-4 flex items-center justify-between">
       <div className="flex items-center gap-3 sm:gap-4 min-w-0">
         {/* Mobile back button */}
         {onBack && (

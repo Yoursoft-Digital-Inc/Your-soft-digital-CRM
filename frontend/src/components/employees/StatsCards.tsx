@@ -69,31 +69,25 @@ interface EmployeeStatsProps {
   totalEmployees: number;
   activeEmployees: number;
   onLeave: number;
-  newHires: number;
+  departmentCount?: number;
 }
 
 export const EmployeeStats: React.FC<EmployeeStatsProps> = ({
   totalEmployees,
   activeEmployees,
   onLeave,
-  newHires,
+  departmentCount = 0,
 }) => {
-  const activePercentage = totalEmployees > 0
-    ? Math.round((activeEmployees / totalEmployees) * 100)
-    : 0;
-
   const stats = [
     {
       title: 'Total Employees',
       value: totalEmployees,
       icon: <Users className="w-6 h-6 text-[#0891B2]" />,
       color: 'bg-[#0891B2]/10',
-      trend: { value: 12, isPositive: true },
     },
     {
       title: 'Active Employees',
       value: activeEmployees,
-      subtitle: `${activePercentage}% of total`,
       icon: <UserCheck className="w-6 h-6 text-emerald-600" />,
       color: 'bg-emerald-100',
     },
@@ -104,16 +98,21 @@ export const EmployeeStats: React.FC<EmployeeStatsProps> = ({
       color: 'bg-amber-100',
     },
     {
-      title: 'New Hires (This Month)',
-      value: newHires,
-      icon: <TrendingUp className="w-6 h-6 text-blue-600" />,
-      color: 'bg-blue-100',
-      trend: { value: 25, isPositive: true },
+      title: 'Offline',
+      value: Math.max(totalEmployees - activeEmployees - onLeave, 0),
+      icon: <UserX className="w-6 h-6 text-slate-500" />,
+      color: 'bg-slate-100',
+    },
+    {
+      title: 'Departments',
+      value: departmentCount,
+      icon: <Building2 className="w-6 h-6 text-[#6C5CE7]" />,
+      color: 'bg-violet-100',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
       {stats.map((stat, index) => (
         <StatCard key={stat.title} {...stat} delay={index * 0.1} />
       ))}

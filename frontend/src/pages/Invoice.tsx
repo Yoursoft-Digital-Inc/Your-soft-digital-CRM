@@ -1,6 +1,6 @@
 // src/pages/InvoicePage.tsx
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
@@ -129,6 +129,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCanPerformAction, useHasPermission } from "@/hooks/usePermissionAccess";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 // ============================================
 // TYPES
@@ -1452,6 +1453,8 @@ const EmptyState = ({ onAdd, canCreate }: { onAdd: () => void; canCreate: boolea
 
 const InvoicePage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
   const canCreateInvoices = useCanPerformAction("invoices", "create");
@@ -1493,6 +1496,15 @@ const InvoicePage = () => {
   const [invoiceForPayment, setInvoiceForPayment] = useState<Invoice | null>(null);
   const [sendDialogOpen, setSendDialogOpen] = useState(false);
   const [invoiceToSend, setInvoiceToSend] = useState<Invoice | null>(null);
+  const [invoiceToPreview, setInvoiceToPreview] = useState<Invoice | null>(null);
+
+  const openInvoice = (invoice: Invoice) => {
+    if (demoMode) {
+      setInvoiceToPreview(invoice);
+      return;
+    }
+    navigate(`/invoice/${invoice.id}`);
+  };
 
   // ============================================
   // EFFECTS
@@ -1936,7 +1948,7 @@ const InvoicePage = () => {
       openPaymentDialog(invoice);
       return;
     }
-    navigate(`/invoice/${invoice.id}`);
+    openInvoice(invoice);
   };
 
   // ============================================
@@ -2211,7 +2223,7 @@ const InvoicePage = () => {
                       <MobileInvoiceCard
                         invoice={invoice}
                         isSelected={isSelected}
-                        onTap={() => navigate(`/invoice/${invoice.id}`)}
+                        onTap={() => openInvoice(invoice)}
                         onQuickAction={() => handleMobileQuickAction(invoice)}
                         canSend={canSendInvoices}
                         canMarkPaid={canMarkInvoicesPaid}
@@ -2221,7 +2233,7 @@ const InvoicePage = () => {
                     return canDeleteInvoices ? (
                       <SwipeActionCard
                         key={invoice.id}
-                        onView={() => navigate(`/invoice/${invoice.id}`)}
+                        onView={() => openInvoice(invoice)}
                         onDelete={() => openDeleteDialog(invoice)}
                         onLongPress={() => handleSelectInvoice(invoice.id, !isSelected)}
                         primaryLabel="View"
@@ -2493,7 +2505,7 @@ const InvoicePage = () => {
                                 invoice={invoice}
                                 isSelected={selectedInvoices.includes(invoice.id)}
                                 onSelect={(checked) => handleSelectInvoice(invoice.id, checked)}
-                                onView={() => navigate(`/invoice/${invoice.id}`)}
+                                onView={() => openInvoice(invoice)}
                                 onEdit={() => navigate(`/invoice/${invoice.id}/edit`)}
                                 onDelete={() => openDeleteDialog(invoice)}
                                 onSend={() => openSendDialog(invoice)}
@@ -2501,7 +2513,7 @@ const InvoicePage = () => {
                                 onDuplicate={() => handleDuplicate(invoice)}
                                 onRecordPayment={() => openPaymentDialog(invoice)}
                                 onPrint={() => handlePrintInvoice(invoice)}
-                                onHistory={() => navigate(`/invoice/${invoice.id}`)}
+                                onHistory={() => openInvoice(invoice)}
                                 canUpdate={canUpdateInvoices}
                                 canDelete={canDeleteInvoices}
                                 canSend={canSendInvoices}
@@ -2630,7 +2642,7 @@ const InvoicePage = () => {
                               invoice={invoice}
                               isSelected={selectedInvoices.includes(invoice.id)}
                               onSelect={(checked) => handleSelectInvoice(invoice.id, checked)}
-                              onView={() => navigate(`/invoice/${invoice.id}`)}
+                              onView={() => openInvoice(invoice)}
                               onEdit={() => navigate(`/invoice/${invoice.id}/edit`)}
                               onDelete={() => openDeleteDialog(invoice)}
                               onSend={() => openSendDialog(invoice)}
@@ -3023,6 +3035,25 @@ const InvoicePage = () => {
         {/* ============================================ */}
         {/* DIALOGS */}
         {/* ============================================ */}
+
+        {/* Delete Confirmation Dialog */}
+        <Dialog open={Boolean(invoiceToPreview)} onOpenChange={(open) => !open && setInvoiceToPreview(null)}>
+          <DialogContent className="sm:max-w-xl rounded-md" data-testid="demo-invoice-preview">
+            <DialogHeader>
+              <DialogTitle>{invoiceToPreview?.invoiceNumber} · {invoiceToPreview?.clientName}</DialogTitle>
+              <DialogDescription>Sample invoice preview. No production record will be changed.</DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-2 gap-4 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4 text-sm">
+              <div><p className="text-[#64748B]">Status</p><p className="font-semibold text-[#0F172A]">{invoiceToPreview?.status}</p></div>
+              <div><p className="text-[#64748B]">Total</p><p className="font-semibold text-[#0F172A]">{formatCurrency(invoiceToPreview?.total, invoiceToPreview?.currency)}</p></div>
+              <div><p className="text-[#64748B]">Invoice date</p><p className="font-semibold text-[#0F172A]">{invoiceToPreview?.invoiceDate}</p></div>
+              <div><p className="text-[#64748B]">Due date</p><p className="font-semibold text-[#0F172A]">{invoiceToPreview?.dueDate || "On receipt"}</p></div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setInvoiceToPreview(null)}>Close preview</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Delete Confirmation Dialog */}
         <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

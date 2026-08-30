@@ -95,6 +95,10 @@ test.describe("public CRM demo", () => {
     await page.getByTestId("demo-generate-roof-estimate").click();
     await expect(page.getByText("$18,750")).toBeVisible();
 
+    await page.goto("/demo/invoice");
+    await page.getByText("INV-2048", { exact: true }).first().click();
+    await expect(page.getByTestId("demo-invoice-preview")).toBeVisible();
+
     await page.goto("/demo/payments");
     await page.getByTestId("demo-block-payment").first().click();
     await expect(page.getByText("This action is disabled in demo mode. Start a free trial to use it with your real customers.").first()).toBeVisible();

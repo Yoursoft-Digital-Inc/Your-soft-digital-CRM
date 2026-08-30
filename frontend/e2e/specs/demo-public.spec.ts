@@ -80,6 +80,12 @@ test.describe("public CRM demo", () => {
     await page.getByRole("button", { name: "Add Lead", exact: true }).last().click();
     await expect(page.locator("[data-testid='demo-leads-table'] tbody tr")).toHaveCount(5);
 
+    await page.goto("/demo/tasks");
+    await page.getByTestId("demo-add-task").click();
+    await page.getByPlaceholder("Enter task title").fill("Confirm Johnson material delivery");
+    await page.getByTestId("demo-submit-task").click();
+    await expect(page.getByText("Confirm Johnson material delivery", { exact: true }).first()).toBeVisible();
+
     await page.goto("/demo/kanban");
     await page.getByLabel("Actions for Prepare Johnson Residence proposal").click();
     await page.getByRole("menuitem", { name: "Move to In Progress" }).click();
@@ -112,5 +118,21 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/kanban");
     await expect(page.getByTestId("demo-kanban")).toBeVisible();
+  });
+
+  test("finishes a configured tour on the conversion screen", async ({ page }) => {
+    await page.goto("/demo");
+    await page.getByTestId("demo-experience-finance").click();
+
+    while ((await page.getByTestId("demo-tour-next").textContent())?.includes("Next")) {
+      await page.getByTestId("demo-tour-next").click();
+    }
+    await page.getByTestId("demo-tour-next").click();
+
+    await expect(page).toHaveURL(/\/demo\/complete$/);
+    const completion = page.getByTestId("demo-complete");
+    await expect(completion.getByRole("link", { name: "Start Free Trial" })).toBeVisible();
+    await expect(completion.getByRole("link", { name: "Book Live Demo" })).toBeVisible();
+    await expect(completion.getByRole("link", { name: "Talk to Sales" })).toBeVisible();
   });
 });

@@ -5,7 +5,7 @@ import { getTasks as fetchTasksApi, createTask as createTaskApi, updateTask as u
 import api from "@/lib/axios";
 import { extractApiArray } from "@/types/api";
 import { getUsers } from "@/features/users";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { AiInsightBadge, getTaskInsights } from "@/components/ai/AiInsightBadge";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
@@ -73,6 +73,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
+import { isDemoPath } from "@/features/demo/DemoContext";
 import {
   CheckSquare,
   Square,
@@ -1862,6 +1863,7 @@ const TaskFormDialog = ({
             </Button>
             <Button
               type="submit"
+              data-testid="demo-submit-task"
               disabled={!formData.title.trim()}
               className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md"
             >
@@ -2397,6 +2399,8 @@ const TaskSidebar = ({
 const TasksPage = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
 
   // State
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -2595,6 +2599,36 @@ const TasksPage = () => {
 
   // Handlers
   const handleAddTask = async (data: Partial<Task>) => {
+    if (demoMode) {
+      const now = new Date();
+      const newTask: Task = {
+        id: `demo-task-${Date.now()}`,
+        title: data.title?.trim() || "Demo roofing follow-up",
+        description: data.description,
+        status: data.status || "todo",
+        priority: data.priority || "medium",
+        dueDate: data.dueDate || now,
+        projectId: data.projectId,
+        project: data.project,
+        projectColor: data.projectColor,
+        category: data.category || DEFAULT_TASK_CATEGORY,
+        tags: data.tags || ["demo"],
+        assignees: data.assignees || [],
+        subtasks: data.subtasks || [],
+        attachments: 0,
+        comments: 0,
+        isStarred: false,
+        isRecurring: Boolean(data.isRecurring),
+        estimatedTime: data.estimatedTime,
+        createdBy: "Demo Admin",
+        createdAt: now,
+        updatedAt: now,
+      };
+      prependTaskIntoState(newTask);
+      toast({ title: "Demo task created", description: `"${newTask.title}" was added to local demo data only.` });
+      return true;
+    }
+
     try {
       const responseData = await createTaskApi(buildTaskPayload(data));
       const newTask = mapApiTaskToTask(responseData as any);
@@ -2822,6 +2856,7 @@ const TasksPage = () => {
                 </div>
 
                 <Button
+                  data-testid="demo-add-task"
                   onClick={() => {
                     setCurrentTask(null);
                     setIsFormOpen(true);

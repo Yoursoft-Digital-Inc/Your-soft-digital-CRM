@@ -145,7 +145,15 @@ function DemoTour() {
         <Button variant="outline" size="sm" onClick={demo.prevTour} disabled={demo.tourStep === 0} data-testid="demo-tour-prev">
           <ArrowLeft className="mr-2 h-4 w-4" /> Previous
         </Button>
-        <Button size="sm" onClick={() => demo.nextTour(steps.length)} data-testid="demo-tour-next">
+        <Button
+          size="sm"
+          onClick={() => {
+            const isLastStep = demo.tourStep === steps.length - 1;
+            demo.nextTour(steps.length);
+            if (isLastStep) navigate("/demo/complete");
+          }}
+          data-testid="demo-tour-next"
+        >
           {demo.tourStep === steps.length - 1 ? "Finish" : "Next"} <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>

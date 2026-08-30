@@ -62,5 +62,5 @@ truth.
   then verified at 1440px, 768px, and 390px.
 - Public `/demo/*` routes reuse these production React owners with a route-aware
   shell and deterministic read adapter. Non-read requests are rejected before
-  Axios can dispatch them, while explicitly supported lead, Kanban, and AI
+  Axios can dispatch them, while explicitly supported lead, task, Kanban, and AI
   interactions update local demo state only.

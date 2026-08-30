@@ -1,0 +1,424 @@
+/*
+ * Shared visual migration for the authenticated CRM.
+ *
+ * The reference archive contains page-specific class names, but its reusable
+ * language is consistent: a compact indigo sidebar, pale workspace canvas,
+ * purple actions, restrained cards, dense tables, and 8px controls. This file
+ * applies that language to existing React pages without replacing their data,
+ * handlers, permissions, or service integrations.
+ */
+
+.zodo-crm-reference-workspace {
+  --zcrm-canvas: #f3f4f9;
+  --zcrm-surface: #ffffff;
+  --zcrm-surface-muted: #f8f8fb;
+  --zcrm-border: #e7e7ef;
+  --zcrm-border-strong: #dedee9;
+  --zcrm-text: #25253b;
+  --zcrm-muted: #85859e;
+  --zcrm-primary: #6c5ce7;
+  --zcrm-primary-hover: #5b4bd5;
+  --zcrm-primary-soft: #f0edff;
+  --zcrm-success: #22a865;
+  --zcrm-warning: #e99b37;
+  --zcrm-danger: #df5a63;
+  min-width: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--zcrm-text);
+  background: var(--zcrm-canvas);
+  letter-spacing: 0;
+}
+
+.zodo-crm-reference-workspace > * {
+  min-width: 0;
+}
+
+.zodo-crm-reference-workspace :where(h1, h2, h3, h4, p, span, label, button, input, textarea, select) {
+  letter-spacing: 0;
+}
+
+.zodo-crm-reference-workspace :where(.min-h-screen, .h-screen) {
+  background-color: var(--zcrm-canvas);
+}
+
+.zodo-crm-reference-workspace .crm-module-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--zcrm-border);
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--zcrm-text);
+  box-shadow: none;
+  backdrop-filter: blur(14px);
+}
+
+.zodo-crm-reference-workspace .crm-module-header > div:first-child {
+  min-height: 64px;
+  padding: 10px 24px;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-row {
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-title,
+.zodo-crm-reference-workspace .crm-module-header h1 {
+  color: var(--zcrm-text);
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-copy,
+.zodo-crm-reference-workspace .crm-module-header p {
+  color: var(--zcrm-muted);
+  font-size: 12px;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-actions {
+  flex: 0 1 auto;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-search-input,
+.zodo-crm-reference-workspace .crm-toolbar-button {
+  min-height: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-search-input {
+  border-color: var(--zcrm-border);
+  background: #f7f7fa;
+  box-shadow: none;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-search-input:focus {
+  border-color: rgba(108, 92, 231, 0.45);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.11);
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-button-primary {
+  border-color: var(--zcrm-primary);
+  background: var(--zcrm-primary);
+  box-shadow: 0 5px 14px rgba(108, 92, 231, 0.2);
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-button-primary:hover {
+  border-color: var(--zcrm-primary-hover);
+  background: var(--zcrm-primary-hover);
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-button-secondary {
+  border-color: var(--zcrm-border);
+  background: #fff;
+  color: #56566e;
+  box-shadow: none;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-button-secondary:hover {
+  border-color: #d7d1f7;
+  background: #f8f6ff;
+  color: var(--zcrm-primary);
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-segment {
+  gap: 2px;
+  border-color: var(--zcrm-border);
+  border-radius: 8px;
+  background: #f4f4f8;
+  padding: 3px;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-segment-button {
+  min-height: 30px;
+  border-radius: 6px;
+  padding: 0 10px;
+  color: #696980;
+  font-size: 11px;
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-segment-button[data-active="true"] {
+  color: var(--zcrm-primary);
+  box-shadow: 0 1px 4px rgba(40, 40, 75, 0.09);
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-breadcrumb-current,
+.zodo-crm-reference-workspace .crm-toolbar-breadcrumb :where(a, button):hover {
+  color: var(--zcrm-primary);
+}
+
+.zodo-crm-reference-workspace .crm-toolbar-status-chip {
+  border-color: rgba(108, 92, 231, 0.16);
+  border-radius: 999px;
+  background: var(--zcrm-primary-soft);
+  color: var(--zcrm-primary);
+}
+
+/* Existing modules use Tailwind arbitrary colors. These scoped bridges keep
+   their behavior intact while moving the old teal accent to the reference UI. */
+.zodo-crm-reference-workspace [class*="bg-[#0891B2]"] {
+  background-color: var(--zcrm-primary) !important;
+}
+
+.zodo-crm-reference-workspace [class*="hover:bg-[#0E7490]"]:hover,
+.zodo-crm-reference-workspace [class*="hover:bg-[#0891B2]"]:hover {
+  background-color: var(--zcrm-primary-hover) !important;
+}
+
+.zodo-crm-reference-workspace [class*="text-[#0891B2]"] {
+  color: var(--zcrm-primary) !important;
+}
+
+.zodo-crm-reference-workspace [class*="border-[#0891B2]"] {
+  border-color: var(--zcrm-primary) !important;
+}
+
+.zodo-crm-reference-workspace [class*="ring-[#0891B2]"] {
+  --tw-ring-color: rgba(108, 92, 231, 0.28) !important;
+}
+
+/* Cards and panels */
+.zodo-crm-reference-workspace :where(.card-shadow, .elevation-1, .elevation-2) {
+  box-shadow: 0 5px 18px rgba(38, 38, 70, 0.04);
+}
+
+.zodo-crm-reference-workspace :where(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+  border-radius: 8px;
+}
+
+.zodo-crm-reference-workspace :where(.bg-white)[class*="border"] {
+  border-color: var(--zcrm-border);
+}
+
+.zodo-crm-reference-workspace [class*="bg-[#F8FAFC]"],
+.zodo-crm-reference-workspace [class*="bg-[#F7F7FB]"],
+.zodo-crm-reference-workspace [class*="bg-[#F9FAFB]"] {
+  background-color: var(--zcrm-canvas);
+}
+
+.zodo-crm-reference-workspace :where(input, textarea, select) {
+  border-color: var(--zcrm-border-strong);
+  border-radius: 8px;
+  color: var(--zcrm-text);
+  background-color: #fff;
+}
+
+.zodo-crm-reference-workspace :where(input, textarea, select):focus {
+  border-color: rgba(108, 92, 231, 0.48);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+}
+
+.zodo-crm-reference-workspace :where(input, textarea)::placeholder {
+  color: #aaaabd;
+}
+
+.zodo-crm-reference-workspace table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+.zodo-crm-reference-workspace thead {
+  background: #f8f8fb;
+}
+
+.zodo-crm-reference-workspace th {
+  height: 42px;
+  padding: 0 14px;
+  color: #8a8aa2;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.zodo-crm-reference-workspace td {
+  min-height: 52px;
+  padding: 12px 14px;
+  border-top-color: #efeff4;
+  color: #53536b;
+}
+
+.zodo-crm-reference-workspace tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.zodo-crm-reference-workspace tbody tr:hover {
+  background: #fbfaff;
+}
+
+/* Several older modules used a marketing-style hero for their page title.
+   The attached CRM references use a compact, unframed heading in this spot. */
+.zodo-crm-reference-workspace:is(
+  [data-crm-route="/leads/sources"],
+  [data-crm-route="/client-list"],
+  [data-crm-route="/contacts"],
+  [data-crm-route="/kanban"]
+) main > div[class*="space-y"] > .relative.overflow-hidden[class*="rounded-3xl"] {
+  overflow: visible;
+  border-radius: 0;
+  background: transparent !important;
+  padding: 4px 0 0;
+}
+
+.zodo-crm-reference-workspace:is(
+  [data-crm-route="/leads/sources"],
+  [data-crm-route="/client-list"],
+  [data-crm-route="/contacts"],
+  [data-crm-route="/kanban"]
+) main > div[class*="space-y"] > .relative.overflow-hidden[class*="rounded-3xl"] > .absolute[class*="blur-3xl"] {
+  display: none;
+}
+
+.zodo-crm-reference-workspace:is(
+  [data-crm-route="/leads/sources"],
+  [data-crm-route="/client-list"],
+  [data-crm-route="/contacts"],
+  [data-crm-route="/kanban"]
+) main > div[class*="space-y"] > .relative.overflow-hidden[class*="rounded-3xl"] h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.zodo-crm-reference-workspace:is(
+  [data-crm-route="/leads/sources"],
+  [data-crm-route="/client-list"],
+  [data-crm-route="/contacts"],
+  [data-crm-route="/kanban"]
+) main > div[class*="space-y"] > .relative.overflow-hidden[class*="rounded-3xl"] p[class*="text-lg"] {
+  font-size: 13px;
+}
+
+.zodo-crm-reference-workspace :where([role="tablist"], .tabs-list) {
+  border-color: var(--zcrm-border);
+}
+
+.zodo-crm-reference-workspace [role="tab"][data-state="active"] {
+  color: var(--zcrm-primary);
+}
+
+.zodo-crm-reference-workspace :where(.text-primary, [data-state="active"].text-primary) {
+  color: var(--zcrm-primary);
+}
+
+.zodo-crm-reference-workspace :where(.bg-primary) {
+  background-color: var(--zcrm-primary);
+}
+
+.zodo-crm-reference-workspace :where(.responsive-table, [class*="overflow-x-auto"]) {
+  scrollbar-color: #c9c6dd transparent;
+  scrollbar-width: thin;
+}
+
+.zodo-crm-reference-workspace :where(.responsive-table, [class*="overflow-x-auto"])::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+.zodo-crm-reference-workspace :where(.responsive-table, [class*="overflow-x-auto"])::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #c9c6dd;
+}
+
+/* Route-level composition mirrors the corresponding archive pages while the
+   actual content remains rendered by each production module. */
+.zodo-crm-reference-workspace[data-crm-route="/tasks"] > div > main > div:last-of-type,
+.zodo-crm-reference-workspace[data-crm-route="/calendar"] > div > main > div:last-of-type,
+.zodo-crm-reference-workspace[data-crm-route="/client-list"] > div > main > div:last-of-type,
+.zodo-crm-reference-workspace[data-crm-route="/projects"] > div > main > div:last-of-type,
+.zodo-crm-reference-workspace[data-crm-route="/jobs"] > div > main > div:last-of-type,
+.zodo-crm-reference-workspace[data-crm-route="/invoice"] > div > main > div:last-of-type,
+.zodo-crm-reference-workspace[data-crm-route="/payments"] > div > main > div:last-of-type,
+.zodo-crm-reference-workspace[data-crm-route="/users"] > div > main > div:last-of-type {
+  padding: 22px 24px 30px;
+}
+
+.zodo-crm-reference-workspace[data-crm-route^="/employees/"] > div,
+.zodo-crm-reference-workspace[data-crm-route="/employees"] > div,
+.zodo-crm-reference-workspace[data-crm-route="/reports"] > div,
+.zodo-crm-reference-workspace[data-crm-route^="/reports/"] > div,
+.zodo-crm-reference-workspace[data-crm-route="/settings"] > div,
+.zodo-crm-reference-workspace[data-crm-route^="/settings/"] > div {
+  padding-top: 0;
+}
+
+@media (max-width: 1023px) {
+  .zodo-crm-reference-workspace .crm-module-header > div:first-child {
+    padding-inline: 18px;
+  }
+
+  .zodo-crm-reference-workspace .crm-toolbar-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .zodo-crm-reference-workspace .crm-toolbar-actions {
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+}
+
+@media (max-width: 767px) {
+  .zodo-crm-reference-workspace {
+    min-height: calc(100vh - 56px);
+    padding-top: 56px;
+  }
+
+  .zodo-crm-reference-workspace .crm-module-header {
+    position: relative;
+    top: auto;
+  }
+
+  .zodo-crm-reference-workspace .crm-module-header > div:first-child {
+    min-height: 62px;
+    padding: 10px 12px;
+  }
+
+  .zodo-crm-reference-workspace .crm-toolbar-meta {
+    max-width: calc(100vw - 40px);
+  }
+
+  .zodo-crm-reference-workspace .crm-toolbar-title,
+  .zodo-crm-reference-workspace .crm-module-header h1 {
+    font-size: 19px;
+  }
+
+  .zodo-crm-reference-workspace .crm-toolbar-copy {
+    max-width: 72vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .zodo-crm-reference-workspace .crm-toolbar-actions {
+    width: 100%;
+  }
+
+  .zodo-crm-reference-workspace .crm-toolbar-search {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .zodo-crm-reference-workspace :where(.p-8, .lg\:p-8, .sm\:p-6) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .zodo-crm-reference-workspace table {
+    min-width: 680px;
+  }
+
+  .zodo-crm-reference-workspace [role="dialog"] {
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+}

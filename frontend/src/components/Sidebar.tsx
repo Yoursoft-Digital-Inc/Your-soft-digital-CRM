@@ -897,10 +897,10 @@ export function Sidebar({
     return location.pathname === activePath;
   };
 
-  const referenceDashboardShell =
-    location.pathname === "/dashboard" ||
-    location.pathname === "/demo" ||
-    location.pathname.startsWith("/leads");
+  // The attached CRM references use one compact shell throughout the product.
+  // This sidebar only renders for workspace routes, so applying it here keeps
+  // public pages untouched while making every CRM module visually consistent.
+  const referenceWorkspaceShell = true;
 
   // Check if any submenu item is active
   const isSubmenuActive = (submenu: SubMenuItem[]) => {
@@ -948,8 +948,8 @@ export function Sidebar({
       <aside
         className={cn(
           "fixed top-0 left-0 h-screen z-[46] transition-all duration-300 flex flex-col bg-white border-r border-[rgba(15,23,42,0.06)]",
-          collapsed ? "w-20" : referenceDashboardShell ? "w-[242px]" : "w-72",
-          referenceDashboardShell && "zodo-reference-sidebar",
+          collapsed ? "w-20" : referenceWorkspaceShell ? "w-[242px]" : "w-72",
+          referenceWorkspaceShell && "zodo-reference-sidebar",
           isMobile && !mobileOpen && "-translate-x-full",
           isMobile && mobileOpen && "translate-x-0 shadow-2xl",
         )}
@@ -1057,6 +1057,7 @@ export function Sidebar({
                   <motion.button
                     whileHover={{ x: collapsed ? 0 : 4 }}
                     onClick={() => !collapsed && toggleSubmenu(item.title)}
+                    aria-current={hasActiveChild ? "page" : undefined}
                     className={cn(
                       "flex items-center justify-between w-full gap-3 px-3 py-2 rounded-lg transition-all group relative",
                       hasActiveChild
@@ -1147,6 +1148,7 @@ export function Sidebar({
                               ) : (
                                 <Link
                                   to={demoMode ? toDemoPath(subItem.path) : subItem.path}
+                                  aria-current={isActive(subItem.path) ? "page" : undefined}
                                   className={cn(
                                     "flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-all group/sub",
                                     isActive(subItem.path)
@@ -1226,6 +1228,7 @@ export function Sidebar({
                 ) : (
                   <Link
                     to={demoMode ? toDemoPath(item.path) : item.path || "#"}
+                    aria-current={isActive(item.path!) ? "page" : undefined}
                     className={cn(
                       "flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all group relative",
                       isActive(item.path!)
@@ -1489,7 +1492,7 @@ export function Sidebar({
         <div
           className={cn(
             "flex-shrink-0 transition-all duration-300 hide-mobile",
-            collapsed ? "w-20" : referenceDashboardShell ? "w-[242px]" : "w-72"
+            collapsed ? "w-20" : referenceWorkspaceShell ? "w-[242px]" : "w-72"
           )}
         />
       )}

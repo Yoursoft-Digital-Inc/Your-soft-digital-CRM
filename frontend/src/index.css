@@ -27,14 +27,12 @@
   color: #ffffff !important;
 }
 
-.zodo-reference-sidebar nav a[href="/dashboard"],
-.zodo-reference-sidebar nav a[href="/demo"] {
+.zodo-reference-sidebar nav [aria-current="page"] {
   background: #373363 !important;
   color: #ffffff !important;
 }
 
-.zodo-reference-sidebar nav a[href="/dashboard"] svg,
-.zodo-reference-sidebar nav a[href="/demo"] svg {
+.zodo-reference-sidebar nav [aria-current="page"] svg {
   color: #ffffff !important;
 }
 
@@ -1037,8 +1035,8 @@ html.dark textarea::placeholder {
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .main-content {
-    margin-left: 5rem;
-    /* w-20 icon sidebar */
+    margin-left: 0;
+    /* The flex sibling already reserves the collapsed sidebar width. */
   }
 }
 

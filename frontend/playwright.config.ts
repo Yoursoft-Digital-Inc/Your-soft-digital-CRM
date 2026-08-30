@@ -76,8 +76,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
+      name: "chromium-reference-ui",
+      testMatch: /specs\/(crm-reference-ui|all-leads-reference|pipeline-reference)\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
       name: "chromium-authenticated",
-      testIgnore: /specs\/(auth\.setup|public-entry\.spec)\.ts/,
+      testIgnore: /specs\/(auth\.setup|public-entry\.spec|crm-reference-ui\.spec|all-leads-reference\.spec|pipeline-reference\.spec)\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"] },
     },

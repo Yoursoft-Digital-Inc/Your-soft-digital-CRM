@@ -147,6 +147,7 @@ import AnalyticsPage from "./pages/analytics/AnalyticsPage";
 import ReportsPage from "./pages/reports/ReportsPage";
 import DemoWorkspace from "@/features/demo/DemoWorkspace";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import "@/styles/crm-reference-system.css";
 
 // Quotes
 import QuotesPage from "./pages/Quotes";
@@ -316,6 +317,10 @@ const AppRoutes = () => {
     [location.pathname],
   );
   const demoMode = isDemoPath(location.pathname);
+  const usesDedicatedReferenceUi =
+    location.pathname === "/dashboard" ||
+    location.pathname === "/leads" ||
+    location.pathname === "/leads/pipeline";
   const companyName = demoMode ? "Your Soft Digital Demo Co." : branding?.companyName?.trim() || "ZODO CRM";
   const companyLogoUrl = branding?.logoUrl || null;
 
@@ -1290,7 +1295,7 @@ const AppRoutes = () => {
               {companyLogoUrl ? (
                 <img src={companyLogoUrl} alt={companyName} className="h-8 w-8 rounded-md object-contain" />
               ) : (
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0891B2]/10 text-[11px] font-bold uppercase text-[#0891B2]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#F0EEFF] text-[11px] font-bold uppercase text-[#6637F4]">
                   {companyName.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -1310,7 +1315,13 @@ const AppRoutes = () => {
             mobileOpen={mobileOpen}
             setMobileOpen={setMobileOpen}
           />
-          <div className="min-w-0 flex-1 overflow-x-hidden main-content md:pt-0">
+          <div
+            className={`min-w-0 flex-1 overflow-x-hidden main-content md:pt-0 ${
+              !demoMode && !usesDedicatedReferenceUi ? "zodo-crm-reference-workspace" : ""
+            }`}
+            data-crm-route={location.pathname}
+            data-testid={!demoMode && !usesDedicatedReferenceUi ? "crm-reference-workspace" : undefined}
+          >
             {routesContent}
           </div>
           <MobileBottomNav />

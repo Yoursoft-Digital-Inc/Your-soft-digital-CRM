@@ -172,7 +172,7 @@ function demoReadData(rawUrl: string): unknown {
   if (url.includes("/permissions/modules")) return demoEnvelope(["leads", "clients", "projects", "invoices", "employees", "roles"]);
   if (url.includes("/permissions")) return demoEnvelope(permissions);
   if (url.includes("/roles")) return demoEnvelope([{ id: "role-admin", name: "Admin", description: "Full workspace access", isSystemRole: true, isDefault: true, employeesCount: 1, createdAt: nowIso(), updatedAt: nowIso(), permissions }]);
-  if (url.includes("/calendar")) return demoEnvelope([{ id: "event-1", title: "Johnson Residence roof inspection", startTime: nowIso(), endTime: new Date(Date.now() + 3600000).toISOString(), start: nowIso(), end: new Date(Date.now() + 3600000).toISOString(), location: "Toronto", category: "inspection" }]);
+  if (url.includes("/calendar")) return demoEnvelope([{ id: "event-1", title: "Johnson Residence roof inspection", startTime: nowIso(), endTime: new Date(Date.now() + 3600000).toISOString(), start: nowIso(), end: new Date(Date.now() + 3600000).toISOString(), location: "Toronto", category: "client" }]);
   if (url.includes("/tasks") || url.includes("/kanban")) return demoEnvelope([{ id: "task-1", title: "Call Sarah Johnson about shingle color", status: "TODO", priority: "HIGH", dueDate: nowIso(), createdAt: nowIso(), updatedAt: nowIso(), assignee: employees[0] }]);
   if (url.includes("/leads")) return demoEnvelope(leads);
   if (url.includes("/clients") || url.includes("/contacts")) return demoEnvelope([client, { ...client, id: "client-northview", clientName: "Northview Plaza Management", companyName: "Northview Plaza Management" }]);

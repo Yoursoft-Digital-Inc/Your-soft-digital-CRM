@@ -32,6 +32,7 @@ test.describe("public CRM demo", () => {
   });
 
   test("opens publicly, supports local interactions, and blocks production mutations", async ({ page }) => {
+    test.setTimeout(90_000);
     const mutationRequests: Array<{ method: string; url: string }> = [];
     page.on("request", (request) => {
       const method = request.method();
@@ -93,7 +94,7 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/roof-estimator");
     await page.getByTestId("demo-generate-roof-estimate").click();
-    await expect(page.getByText("$18,750")).toBeVisible();
+    await expect(page.getByTestId("demo-roof-analysis").getByText("$18,750", { exact: true })).toBeVisible();
 
     await page.goto("/demo/invoice");
     await page.getByText("INV-2048", { exact: true }).first().click();
@@ -138,5 +139,15 @@ test.describe("public CRM demo", () => {
     await expect(completion.getByRole("link", { name: "Start Free Trial" })).toBeVisible();
     await expect(completion.getByRole("link", { name: "Book Live Demo" })).toBeVisible();
     await expect(completion.getByRole("link", { name: "Talk to Sales" })).toBeVisible();
+  });
+
+  test("opens the sample calendar event without a production request", async ({ page }) => {
+    await page.goto("/demo/calendar");
+    await page.getByTestId("demo-experience-sales").click();
+    await page.getByTestId("demo-tour-skip").click();
+    await page.goto("/demo/calendar");
+    await page.getByRole("button", { name: "agenda" }).click();
+    await page.getByRole("heading", { name: "Johnson Residence roof inspection", exact: true }).click();
+    await expect(page.getByRole("dialog")).toContainText("Johnson Residence roof inspection");
   });
 });

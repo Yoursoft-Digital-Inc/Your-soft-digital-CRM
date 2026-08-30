@@ -42,9 +42,12 @@ import {
     getActivityMetricsApi,
     getTeamPerformanceApi,
 } from "@/features/analytics";
+import { useLocation } from "react-router-dom";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 export default function AnalyticsPage() {
-    
+    const location = useLocation();
+    const demoMode = isDemoPath(location.pathname);
     const [activeTab, setActiveTab] = useState<AnalyticsTab>("overview");
     const [dateRange, setDateRange] = useState("last_12_months");
     const { toast } = useToast();
@@ -62,6 +65,41 @@ export default function AnalyticsPage() {
 
     // Fetch from backend
     const fetchAnalytics = useCallback(async () => {
+        if (demoMode) {
+            setLoading(true);
+            setKpiCards(defaultKpiCards.map((card, index) => ({
+                ...card,
+                value: ["$84.5K", "12", "28%", "$18.7K"][index],
+                change: ["+28.6%", "+20%", "+6.4%", "+12.2%"][index],
+            })));
+            setRevenueData([
+                { month: "Sep", revenue: 6400, target: 9000, deals: 1 }, { month: "Oct", revenue: 8500, target: 11000, deals: 2 },
+                { month: "Nov", revenue: 12300, target: 14000, deals: 2 }, { month: "Dec", revenue: 9800, target: 12500, deals: 1 },
+                { month: "Jan", revenue: 15100, target: 16000, deals: 3 }, { month: "Feb", revenue: 17500, target: 17600, deals: 3 },
+                { month: "Mar", revenue: 12600, target: 17600, deals: 2 }, { month: "Apr", revenue: 9600, target: 17600, deals: 1 },
+                { month: "May", revenue: 11900, target: 17600, deals: 2 }, { month: "Jun", revenue: 10500, target: 17600, deals: 2 },
+                { month: "Jul", revenue: 14800, target: 17600, deals: 3 }, { month: "Aug", revenue: 16900, target: 17600, deals: 3 },
+            ]);
+            setPipelineStages([
+                { name: "New Leads", count: 42, value: "$84.5K", conversion: 100, color: "#6c5ce7", avgDays: 2 },
+                { name: "Inspection", count: 18, value: "$62.4K", conversion: 43, color: "#448bd6", avgDays: 4 },
+                { name: "Estimate Sent", count: 11, value: "$54K", conversion: 26, color: "#d89b36", avgDays: 5 },
+                { name: "Approved", count: 7, value: "$39K", conversion: 17, color: "#49ad73", avgDays: 3 },
+            ]);
+            setLeadSources([
+                { name: "Google Local Services", leads: 18, converted: 7, revenue: "$34K", color: "#6c5ce7" },
+                { name: "Customer Referral", leads: 12, converted: 5, revenue: "$26K", color: "#4d91d8" },
+                { name: "Storm Campaign", leads: 8, converted: 3, revenue: "$18K", color: "#e0a23d" },
+                { name: "Website", leads: 4, converted: 2, revenue: "$9K", color: "#4caf78" },
+            ]);
+            setActivityMetrics([
+                { label: "Calls", today: 14, thisWeek: 52, thisMonth: 186, icon: MousePointerClick },
+                { label: "Emails", today: 9, thisWeek: 41, thisMonth: 142, icon: Zap },
+                { label: "Inspections", today: 3, thisWeek: 11, thisMonth: 38, icon: Eye },
+            ]);
+            setLoading(false);
+            return;
+        }
         try {
             setLoading(true);
             const [kpis, revenue, pipeline, leads, revTrend, overviewKpis, revTarget, actMetrics, teamPerf] = await Promise.allSettled([
@@ -218,7 +256,7 @@ export default function AnalyticsPage() {
         } finally {
             setLoading(false);
         }
-    }, [dateRange]);
+    }, [dateRange, demoMode]);
 
     useEffect(() => { fetchAnalytics(); }, [fetchAnalytics]);
 

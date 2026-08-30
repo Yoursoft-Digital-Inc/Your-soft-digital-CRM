@@ -498,9 +498,23 @@ const StatCard = ({
           <Icon size={18} className={colors.text} />
         </div>
       </div>
+      <div className={cn("mt-4 flex h-8 items-end gap-2", colors.text)} aria-hidden="true">
+        {[18, 26, 22, 34, 30, 46, 58, 88].map((height, index) => <i key={index} className="flex-1 rounded-t bg-current opacity-25" style={{ height: `${height}%` }} />)}
+      </div>
     </motion.div>
   );
 };
+
+const InvoiceHeroGraphic = () => (
+  <svg viewBox="0 0 560 170" className="hidden h-[112px] min-w-0 flex-1 lg:block" aria-hidden="true">
+    <ellipse cx="280" cy="150" rx="240" ry="20" fill="#e9e6fd" opacity=".75"/>
+    <g transform="rotate(-6 180 90)"><rect x="150" y="42" width="64" height="92" rx="8" fill="#8f83f3"/><rect x="158" y="56" width="48" height="5" rx="2.5" fill="#b7aef8"/><rect x="158" y="68" width="40" height="5" rx="2.5" fill="#b7aef8"/><rect x="158" y="80" width="44" height="5" rx="2.5" fill="#a99ef7"/></g>
+    <g transform="rotate(3 300 80)"><rect x="258" y="14" width="96" height="122" rx="9" fill="#fff" stroke="#e6e3fb"/><text x="306" y="36" textAnchor="middle" fontSize="13" fontWeight="700" fill="#6c5ce7">INVOICE</text>{[48,60,72,84].map((y,index)=><rect key={y} x="270" y={y} width={index===1?60:index===3?52:72} height="5" rx="2.5" fill={index?"#eceafb":"#e3e0fa"}/>)}</g>
+    <g transform="rotate(6 392 92)"><rect x="362" y="48" width="62" height="88" rx="9" fill="#7458f0"/><rect x="370" y="57" width="46" height="16" rx="4" fill="#cfe6fb"/>{[80,96,112].flatMap((y)=>[370,386,402].map((x)=><rect key={`${x}-${y}`} x={x} y={y} width="10" height="10" rx="3" fill={x===402&&y===112?"#f6a044":"#b7a6fb"}/>))}</g>
+    <circle cx="352" cy="128" r="15" fill="#f6b93b"/><text x="352" y="133" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">$</text>
+    <path d="M140 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#7db6f7"/><path d="M470 96l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#8f7bf7"/>
+  </svg>
+);
 
 // ============================================
 // INVOICE ROW COMPONENT
@@ -1986,7 +2000,7 @@ const InvoicePage = () => {
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className={cn("flex items-center justify-between", isMobile && "items-start gap-3")}
+            className={cn("inv-reference-top flex items-center justify-between gap-6", isMobile && "items-start gap-3")}
           >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-md bg-[#F1F5F9] flex items-center justify-center ">
@@ -1997,6 +2011,8 @@ const InvoicePage = () => {
                 <p className="text-[#94A3B8]">Manage billing and payments</p>
               </div>
             </div>
+
+            {!isMobile ? <InvoiceHeroGraphic /> : null}
 
             <div className="flex items-center gap-3">
               <motion.button
@@ -2048,7 +2064,7 @@ const InvoicePage = () => {
             className={cn(
               isMobile
                 ? "flex gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                : "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 sm:gap-4"
+                : "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
             )}
           >
             <div className={cn(isMobile && "min-w-[220px]")}>

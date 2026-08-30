@@ -40,6 +40,9 @@ import LetterBoxPage from "@/pages/LetterBoxPage";
 import ChatPage from "@/pages/Chat";
 import NotificationsPage from "@/pages/Notifications";
 import AllEmployeesPage from "@/pages/employees/AllEmployees";
+import DepartmentsPage from "@/pages/employees/Departments";
+import AttendancePage from "@/pages/employees/Attendance";
+import LeaveRequestsPage from "@/pages/employees/LeaveRequests";
 import UsersPage from "@/pages/Users";
 import RolesPage from "@/pages/roles/RolesPage";
 import ReportsPage from "@/pages/reports/ReportsPage";
@@ -47,6 +50,8 @@ import AnalyticsPage from "@/pages/analytics/AnalyticsPage";
 import SettingsPage from "@/pages/settings/SettingsPage";
 import WorkspaceIntegrationsPage from "@/pages/integrations/IntegrationsPage";
 import HelpCenterPage from "@/pages/HelpCenter";
+import SupportPage from "@/pages/Support";
+import ProfilePage from "@/pages/Profile";
 import { DemoProvider, useDemo } from "./DemoContext";
 import {
   DEMO_BADGE,
@@ -157,8 +162,20 @@ function DemoModePill() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const containDemoNavigation = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = event.target as Element | null;
+    const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+    if (!anchor || anchor.target === "_blank") return;
+    const href = anchor.getAttribute("href") || "";
+    if (!href.startsWith("/") || href.startsWith("/demo") || ["/signup", "/contact", "/login"].includes(href)) return;
+    event.preventDefault();
+    navigate(href === "/dashboard" ? "/demo" : `/demo${href}`);
+  };
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-28 md:pb-0">
+    <div className="min-h-screen bg-[#F8FAFC] pb-28 md:pb-0" onClickCapture={containDemoNavigation}>
       <DemoModePill />
       <main className="w-full">{children}</main>
       <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--mobile-browser-bottom-offset,0px))] z-40 border-t border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 shadow-lg md:bottom-4 md:left-auto md:right-6 md:w-auto md:rounded-md md:border" data-testid="demo-persistent-cta">
@@ -397,7 +414,10 @@ function RoutedDemoContent() {
   if (normalized.startsWith("letterbox")) return <LetterBoxPage />;
   if (normalized.startsWith("chats")) return <ChatPage />;
   if (normalized.startsWith("notifications")) return <NotificationsPage />;
-  if (normalized === "employees" || normalized.startsWith("employees/")) return <AllEmployeesPage />;
+  if (normalized === "employees/departments") return <DepartmentsPage />;
+  if (normalized === "employees/attendance") return <AttendancePage />;
+  if (normalized === "employees/leave-requests") return <LeaveRequestsPage />;
+  if (normalized === "employees" || normalized === "employees/all") return <AllEmployeesPage />;
   if (normalized === "users") return <UsersPage />;
   if (normalized === "roles") return <RolesPage />;
   if (normalized === "reports" || normalized.startsWith("reports/")) return <ReportsPage />;
@@ -405,6 +425,8 @@ function RoutedDemoContent() {
   if (normalized.startsWith("settings")) return <SettingsPage />;
   if (normalized.startsWith("integrations") || normalized.startsWith("workspace/integrations")) return <WorkspaceIntegrationsPage />;
   if (normalized.startsWith("help")) return <HelpCenterPage />;
+  if (normalized.startsWith("support")) return <SupportPage />;
+  if (normalized === "profile") return <ProfilePage />;
   if (normalized === "complete") return <Complete />;
   if (normalized.startsWith("insurance-claims")) return <Preview kind="insurance-claims" />;
   return <Dashboard />;

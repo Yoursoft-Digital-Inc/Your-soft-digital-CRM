@@ -14,7 +14,7 @@ import {
   Trash2,
   WalletCards,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,6 +72,7 @@ import {
   type PaymentRecord,
   updatePayment,
 } from "@/features/payments/services/payment-service";
+import { BLOCKED_MESSAGE, isDemoPath } from "@/features/demo/DemoContext";
 
 type InvoiceOption = {
   id: string;
@@ -262,10 +263,13 @@ function PaymentForm({
 
 export default function PaymentsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
-  const canCreate = useCanPerformAction("invoices", "mark-paid");
+  const productionCanCreate = useCanPerformAction("invoices", "mark-paid");
   const canUpdate = useCanPerformAction("invoices", "update");
   const canDelete = useCanPerformAction("invoices", "delete");
+  const demoMode = isDemoPath(location.pathname);
+  const canCreate = demoMode || productionCanCreate;
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [invoices, setInvoices] = useState<InvoiceOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -363,7 +367,18 @@ export default function PaymentsPage() {
             <p className="mt-1 text-sm text-[#64748B]">Record, review, update, and reconcile customer payments.</p>
           </div>
           {canCreate && (
-            <Button onClick={() => { setEditing(null); setFormOpen(true); }} className="w-full sm:w-auto">
+            <Button
+              data-testid="demo-block-payment"
+              onClick={() => {
+                if (demoMode) {
+                  toast({ title: "Payment disabled", description: BLOCKED_MESSAGE, variant: "destructive" });
+                  return;
+                }
+                setEditing(null);
+                setFormOpen(true);
+              }}
+              className="w-full sm:w-auto"
+            >
               <Plus className="mr-2 h-4 w-4" /> Record Payment
             </Button>
           )}

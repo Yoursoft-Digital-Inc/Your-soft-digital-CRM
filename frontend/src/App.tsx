@@ -317,10 +317,13 @@ const AppRoutes = () => {
     [location.pathname],
   );
   const demoMode = isDemoPath(location.pathname);
+  const crmRoutePath = demoMode
+    ? location.pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard"
+    : location.pathname;
   const usesDedicatedReferenceUi =
-    location.pathname === "/dashboard" ||
-    location.pathname === "/leads" ||
-    location.pathname === "/leads/pipeline";
+    crmRoutePath === "/dashboard" ||
+    crmRoutePath === "/leads" ||
+    crmRoutePath === "/leads/pipeline";
   const companyName = demoMode ? "Your Soft Digital Demo Co." : branding?.companyName?.trim() || "ZODO CRM";
   const companyLogoUrl = branding?.logoUrl || null;
 
@@ -1317,10 +1320,10 @@ const AppRoutes = () => {
           />
           <div
             className={`min-w-0 flex-1 overflow-x-hidden main-content md:pt-0 ${
-              !demoMode && !usesDedicatedReferenceUi ? "zodo-crm-reference-workspace" : ""
+              !usesDedicatedReferenceUi ? "zodo-crm-reference-workspace" : ""
             }`}
-            data-crm-route={location.pathname}
-            data-testid={!demoMode && !usesDedicatedReferenceUi ? "crm-reference-workspace" : undefined}
+            data-crm-route={crmRoutePath}
+            data-testid={!usesDedicatedReferenceUi ? "crm-reference-workspace" : undefined}
           >
             {routesContent}
           </div>

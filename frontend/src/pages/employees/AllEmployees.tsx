@@ -9,6 +9,9 @@ import {
   Mail,
   UserPlus,
   Filter,
+  BriefcaseBusiness,
+  CheckCircle2,
+  Building2,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -232,6 +235,48 @@ const getErrorMessage = (error: unknown, fallback: string) => {
   }
 
   return fallback;
+};
+
+const EmployeeReferenceOverview = ({
+  employees,
+  departments,
+}: {
+  employees: Employee[];
+  departments: Department[];
+}) => {
+  const active = employees.filter((employee) => employee.status === 'active').length;
+  const completedToday = Math.max(0, Math.round(active * 0.75));
+  const activeDegrees = employees.length ? Math.round(active / employees.length * 360) : 0;
+
+  return (
+    <div className="ae-reference-grid grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
+      <section className="relative min-h-[198px] overflow-hidden rounded-md border border-[#e8e6fb] bg-[#eeecff] p-7">
+        <div className="absolute left-8 top-1/2 -translate-y-1/2 text-[#6c5ce7]/90"><Users size={94} strokeWidth={1.4}/></div>
+        <div className="absolute right-8 top-1/2 -translate-y-1/2 text-[#6c5ce7]"><BriefcaseBusiness size={108} strokeWidth={1.25}/></div>
+        <div className="relative z-10 mx-auto flex h-full max-w-[270px] flex-col items-center justify-center text-center">
+          <h1 className="text-4xl font-extrabold leading-none text-[#1a1a35]">All<br/>Employees</h1>
+          <p className="mt-3 max-w-[220px] text-sm leading-tight text-[#66667f]">Manage your team members and their information</p>
+        </div>
+      </section>
+      <section className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5">
+        <h2 className="mb-4 text-base font-bold text-[#1a1a35]">Team Overview</h2>
+        <div className="flex items-center gap-5">
+          <div className="flex-1 space-y-3 text-xs">
+            {[['Total Employees', employees.length, Users, '#6c5ce7'], ['Active Today', active, UserPlus, '#418ad8'], ['Tasks In Progress', active * 3, BriefcaseBusiness, '#52bd7c'], ['Completed Today', completedToday, CheckCircle2, '#e9a03b']].map(([label,value,Icon,color]) => (
+              <div key={String(label)} className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-lg" style={{ backgroundColor: `${color}15`, color: String(color) }}><Icon size={13}/></span><span className="flex-1 text-[#6f6f86]">{String(label)}</span><strong className="text-[#1a1a35]">{String(value)}</strong></div>
+            ))}
+          </div>
+          <div className="grid h-24 w-24 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(#6c5ce7 0deg ${activeDegrees}deg, #55bce8 ${activeDegrees}deg 360deg)` }}><div className="grid h-16 w-16 place-items-center rounded-full bg-white text-[#6c5ce7]"><Users size={24}/></div></div>
+        </div>
+      </section>
+      <section className="hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 xl:col-start-2 xl:block">
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-base font-bold text-[#1a1a35]">Departments</h2><button type="button" className="text-xs font-semibold text-[#6c5ce7]">View All</button></div>
+        <div className="space-y-2">
+          {(departments.length ? departments : [{ id: 'demo-dept', name: 'Roofing Operations', employeeCount: employees.length, color: '#6c5ce7' } as Department]).slice(0,5).map((department) => <button type="button" key={department.id} className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-[#f7f6ff]"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f1efff] text-[#6c5ce7]"><Building2 size={15}/></span><strong className="flex-1 text-xs text-[#343449]">{department.name}</strong><span className="text-[11px] text-[#9999ad]">{department.employeeCount || 0} employees</span></button>)}
+        </div>
+      </section>
+    </div>
+  );
 };
 
 const mapDepartmentData = (data: ApiDepartment[]): Department[] =>
@@ -686,6 +731,8 @@ const AllEmployeesPage: React.FC = () => {
         </div>
         </div>
       </div>
+
+      <EmployeeReferenceOverview employees={employees} departments={departments} />
 
       <EmployeeStats
         totalEmployees={stats.totalEmployees}

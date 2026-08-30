@@ -69,6 +69,7 @@ import {
   Star,
   CalendarOff,
   UserCheck,
+  Grid3X3,
   type LucideIcon,
 } from "lucide-react";
 import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/lib/auth-storage";
@@ -592,13 +593,6 @@ const Tag = ({ type }: { type: "new" | "pro" }) => {
   );
 };
 
-function getBrandInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "WS";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
-}
-
 function toDemoPath(path: string | undefined): string {
   if (!path || path.startsWith("javascript:")) return path || "#";
   if (path === "/dashboard") return "/demo";
@@ -642,7 +636,22 @@ export function Sidebar({
   const [runtimeNavigationMeta, setRuntimeNavigationMeta] = useState<SidebarRuntimeMeta>({});
   const brandName = demoMode ? DEMO_COMPANY : branding?.companyName?.trim() || "ZODO CRM";
   const brandLogoUrl = branding?.logoUrl || null;
-  const brandInitials = getBrandInitials(brandName);
+  const referenceRoute = demoMode
+    ? location.pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard"
+    : location.pathname;
+  const darkReferenceSidebar = [
+    "/dashboard",
+    "/calendar",
+    "/contacts",
+    "/client-list",
+    "/clients/groups",
+    "/payments",
+    "/inspections",
+    "/leads/sources",
+    "/projects",
+    "/jobs",
+    "/leads/pipeline",
+  ].some((path) => referenceRoute === path || referenceRoute.startsWith(`${path}/`));
 
   useEffect(() => {
     return subscribeEnabledFeatures(() =>
@@ -950,13 +959,14 @@ export function Sidebar({
           "fixed top-0 left-0 h-screen z-[46] transition-all duration-300 flex flex-col bg-white border-r border-[rgba(15,23,42,0.06)]",
           collapsed ? "w-20" : referenceWorkspaceShell ? "w-[242px]" : "w-72",
           referenceWorkspaceShell && "zodo-reference-sidebar",
+          referenceWorkspaceShell && (darkReferenceSidebar ? "zodo-reference-sidebar-dark" : "zodo-reference-sidebar-light"),
           isMobile && !mobileOpen && "-translate-x-full",
           isMobile && mobileOpen && "translate-x-0 shadow-2xl",
         )}
       >
 
         {/* Header */}
-        <div className="relative flex h-16 items-center justify-between px-4 border-b border-[rgba(15,23,42,0.06)] flex-shrink-0">
+        <div className="zodo-sidebar-brand relative flex h-[62px] items-center justify-between px-5 flex-shrink-0">
           <AnimatePresence mode="wait">
             {!collapsed ? (
               <motion.div
@@ -965,21 +975,19 @@ export function Sidebar({
                 exit={{ opacity: 0, x: -20 }}
                 className="flex flex-1 items-center"
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="zodo-sidebar-logo-mark flex h-9 w-9 items-center justify-center overflow-hidden">
                     {brandLogoUrl ? (
                       <img
                         src={brandLogoUrl}
                         alt={brandName}
                         className="h-full w-full object-contain p-1.5"
                       />
-                    ) : (
-                      <span className="text-sm font-bold uppercase tracking-[0.14em] text-[#0891B2]">{brandInitials}</span>
-                    )}
+                    ) : <img src="/assets/zodo-crm-mark.svg" alt="ZODO" className="h-full w-full object-contain" />}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#0F172A]">{brandName}</p>
-                    <p className="truncate text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">{demoMode ? "Sample data only" : "Workspace CRM"}</p>
+                    <p className="zodo-sidebar-brand-name truncate text-[16px] font-bold">ZODO CRM</p>
+                    <p className="zodo-sidebar-brand-sub truncate text-[11px]">{demoMode ? "Sample data only" : "Workspace CRM"}</p>
                   </div>
                 </div>
               </motion.div>
@@ -989,16 +997,14 @@ export function Sidebar({
                 animate={{ opacity: 1, scale: 1 }}
                 className="mx-auto"
               >
-                <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]">
+                <div className="flex h-10 w-10 items-center justify-center overflow-hidden">
                   {brandLogoUrl ? (
                     <img
                       src={brandLogoUrl}
                       alt={brandName}
                       className="h-full w-full object-contain p-1.5"
                     />
-                  ) : (
-                    <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#0891B2]">{brandInitials}</span>
-                  )}
+                  ) : <img src="/assets/zodo-crm-mark.svg" alt="ZODO" className="h-full w-full object-contain" />}
                 </div>
               </motion.div>
             )}
@@ -1014,17 +1020,29 @@ export function Sidebar({
               }
               setCollapsed(!collapsed);
             }}
+            aria-label={isMobile ? "Close navigation" : collapsed ? "Expand navigation" : "Collapse navigation"}
             className={cn(
-              "p-2 rounded-md hover:bg-[#F1F5F9]/20 text-[#475569] hover:text-[#6637F4] transition-all",
+              "zodo-sidebar-collapse p-2 rounded-md transition-all",
               collapsed && "mx-auto"
             )}
           >
-            {collapsed ? <Menu size={20} /> : <X size={20} />}
+            {isMobile ? <X size={20} /> : collapsed ? <Menu size={20} /> : <ChevronRight size={16} className="rotate-180" />}
           </motion.button>
         </div>
 
+        {!collapsed && (
+          <button
+            type="button"
+            className="zodo-sidebar-apps"
+            aria-label="Open applications"
+            onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))}
+          >
+            <Grid3X3 size={17} />
+          </button>
+        )}
+
         {/* Navigation */}
-        <nav className="relative flex-1 overflow-y-auto p-4 space-y-1 custom-scrollbar">
+        <nav className="relative flex-1 overflow-y-auto px-3 pb-3 pt-1 space-y-0.5 custom-scrollbar">
           {visibleNavigationItems.map((item, index) => {
             // Header
             if (item.isHeader) {

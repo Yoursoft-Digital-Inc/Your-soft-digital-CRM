@@ -13,6 +13,7 @@ import {
     RefreshCw, Trash2, Pause, Play, Settings, Plug, Webhook,
     Key, Clock, ArrowUpRight, MoreVertical, Zap, Shield,
     Activity, BarChart3, MessageSquare, PhoneCall,
+    Laptop, Mail, Link2, Lock, Wrench,
 } from "lucide-react";
 import {
     integrations, categories, webhooks, apiKeys, syncEvents,
@@ -32,6 +33,24 @@ const tabs: { id: TabId; label: string; icon: React.ElementType }[] = [
     { id: "api-keys", label: "API Keys", icon: Key },
     { id: "activity", label: "Activity Log", icon: Activity },
 ];
+
+const IntegrationReferenceHero = () => (
+    <section className="ig-reference-hero relative overflow-hidden rounded-md border border-[#e4e0fb] bg-[#efedff] p-7 lg:min-h-[330px]">
+        <div className="relative z-10 max-w-[470px]">
+            <p className="text-sm font-semibold text-[#62627a]">Connect. Automate. Grow.</p>
+            <h2 className="mt-2 text-4xl font-extrabold leading-tight text-[#20203a]">One workspace.<br/><span className="text-[#5c45cf]">Endless possibilities.</span></h2>
+            <p className="mt-3 max-w-md text-sm leading-6 text-[#74748e]">Integrate ZODO with your favorite tools to automate workflows, communicate seamlessly, and manage everything in one place.</p>
+            <div className="mt-5 grid max-w-[450px] grid-cols-2 overflow-hidden rounded-md border border-[#e8e5f7] bg-white sm:grid-cols-4">
+                {[['Secure Connection','256-bit encryption',Lock,'#45ae78'],['Easy Setup','No coding required',Wrench,'#448bd6'],['Real-time Sync','Always up to date',RefreshCw,'#d5a33d'],['Automate & Save','Work smarter',Zap,'#6c5ce7']].map(([title,subtitle,Icon,color]) => <div key={String(title)} className="border-b border-r border-[#efedf7] p-4 last:border-r-0 sm:border-b-0"><span className="grid h-8 w-8 place-items-center rounded-lg" style={{color:String(color),backgroundColor:`${color}16`}}><Icon size={15}/></span><strong className="mt-3 block text-xs text-[#303047]">{String(title)}</strong><small className="mt-1 block text-[10px] leading-tight text-[#a0a0b2]">{String(subtitle)}</small></div>)}
+            </div>
+        </div>
+        <div className="absolute bottom-8 right-10 hidden h-[205px] w-[370px] lg:block">
+            <div className="absolute bottom-0 left-10 h-5 w-[290px] -skew-x-12 bg-[#9489e6]"/>
+            <div className="absolute bottom-5 left-16 grid h-[150px] w-[250px] place-items-center rounded-t-xl border-[10px] border-[#9d92ea] bg-[#5d45ce] text-white"><Laptop size={86} strokeWidth={1.2}/></div>
+            {[{x:20,y:40,Icon:MessageSquare,c:'#6c5ce7'},{x:165,y:0,Icon:PhoneCall,c:'#37b879'},{x:285,y:18,Icon:Mail,c:'#d79b36'},{x:300,y:112,Icon:Link2,c:'#4b8bd4'}].map(({x,y,Icon,c},index)=><span key={index} className="absolute grid h-12 w-12 place-items-center rounded-full bg-white shadow-lg" style={{left:x,top:y,color:c}}><Icon size={21}/></span>)}
+        </div>
+    </section>
+);
 
 // ============================================
 // MAIN COMPONENT
@@ -252,35 +271,21 @@ export default function IntegrationsPage() {
                     </div>
                 </header>
 
-                {/* Tabs */}
-                <div className="bg-white border-b border-[rgba(15,23,42,0.06)] px-6 flex-shrink-0">
-                    <div className="flex items-center gap-1 -mb-px">
-                        {tabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={cn(
-                                    "flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all",
-                                    activeTab === tab.id
-                                        ? "border-[#0891B2] text-[#0891B2]"
-                                        : "border-transparent text-[#475569] hover:text-[#0F172A] hover:border-[rgba(15,23,42,0.1)]"
-                                )}
-                            >
-                                <tab.icon size={16} />
-                                {tab.label}
-                                {tab.id === "connected" && (
-                                    <span className="ml-1 px-1.5 py-0.5 rounded-full bg-[#0891B2]/10 text-[#0891B2] text-[10px] font-bold">
-                                        {connectedIntegrations.length}
-                                    </span>
-                                )}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
                 {/* Main Content */}
                 <main className="flex-1 p-6 overflow-auto">
                     <div className="max-w-6xl mx-auto space-y-6 page-enter">
+
+                        <IntegrationReferenceHero />
+
+                        <div className="overflow-x-auto rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-3">
+                            <div className="flex min-w-max items-center gap-1 -mb-px">
+                                {tabs.map((tab) => (
+                                    <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={cn("flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all", activeTab === tab.id ? "border-[#6c5ce7] text-[#6c5ce7]" : "border-transparent text-[#475569] hover:text-[#0F172A]")}>
+                                        <tab.icon size={16}/>{tab.label}{tab.id === "connected" && <span className="ml-1 rounded-full bg-[#6c5ce7]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#6c5ce7]">{connectedIntegrations.length}</span>}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
 
                         {/* ========== MARKETPLACE / CONNECTED TAB ========== */}
                         {(activeTab === "marketplace" || activeTab === "connected") && (

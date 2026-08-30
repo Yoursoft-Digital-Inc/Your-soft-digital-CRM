@@ -69,11 +69,21 @@ test.describe("public CRM demo", () => {
     await page.goto("/demo/leads");
     await expect(page.locator("[data-testid='demo-leads-table'] tbody tr")).toHaveCount(4);
     await page.getByTestId("demo-create-lead").click();
+    await page.getByPlaceholder("John", { exact: true }).fill("Taylor");
+    await page.getByPlaceholder("Doe", { exact: true }).fill("Morgan");
+    await page.getByPlaceholder("john@company.com").fill("taylor.morgan@example.com");
+    await page.getByPlaceholder("+1 (416) 555-0123").fill("416-555-0199");
+    for (let index = 0; index < 5; index += 1) {
+      const nextButton = page.getByRole("button", { name: "Next" });
+      if (await nextButton.isVisible().catch(() => false)) await nextButton.click();
+    }
+    await page.getByRole("button", { name: "Add Lead", exact: true }).last().click();
     await expect(page.locator("[data-testid='demo-leads-table'] tbody tr")).toHaveCount(5);
 
     await page.goto("/demo/kanban");
-    await page.getByTestId("demo-move-job-job-wilson").selectOption("Inspection");
-    await expect(page.getByTestId("demo-kanban-card-job-wilson")).toContainText("Wilson Commercial Inspection");
+    await page.getByLabel("Actions for Prepare Johnson Residence proposal").click();
+    await page.getByRole("menuitem", { name: "Move to In Progress" }).click();
+    await expect(page.getByTestId("demo-kanban-column-in-progress").getByTestId("demo-kanban-card-demo-k-1").last()).toContainText("Prepare Johnson Residence proposal");
 
     await page.goto("/demo/roof-estimator");
     await page.getByTestId("demo-generate-roof-estimate").click();
@@ -81,7 +91,7 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/payments");
     await page.getByTestId("demo-block-payment").first().click();
-    await expect(page.getByText("This action is disabled in demo mode. Start a free trial to use it with your real customers.")).toBeVisible();
+    await expect(page.getByText("This action is disabled in demo mode. Start a free trial to use it with your real customers.").first()).toBeVisible();
 
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login$/);

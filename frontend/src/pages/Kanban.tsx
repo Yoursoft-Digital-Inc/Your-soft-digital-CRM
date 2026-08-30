@@ -67,6 +67,8 @@ import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { getKanbanTasks, createTask, updateTask, deleteTask } from "@/features/tasks";
 import { MobileCreateFab } from "@/features/clients/components/responsive-helpers";
+import { useLocation } from "react-router-dom";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 // ============================================
 // TYPES
@@ -146,6 +148,28 @@ const defaultColumns: KanbanColumn[] = [
   { id: "done", title: "Done", tasks: [], color: "green", icon: CheckCircle2 },
 ];
 
+const demoColumns: KanbanColumn[] = defaultColumns.map((column) => ({
+  ...column,
+  tasks: ({
+    todo: [
+      { id: "demo-k-1", title: "Prepare Johnson Residence proposal", description: "Confirm shingle colour and warranty options with Sarah Johnson.", status: "todo", priority: "high", tags: ["estimate", "residential"], assignee: "Maya Lee", dueDate: "2026-09-02" },
+      { id: "demo-k-2", title: "Upload Northview roof photos", description: "Add inspection photos and moisture scan to the job folder.", status: "todo", priority: "medium", tags: ["files", "inspection"], assignee: "Alex Grant", dueDate: "2026-09-03" },
+      { id: "demo-k-3", title: "Confirm Wilson site access", description: "Coordinate commercial roof access with the property manager.", status: "todo", priority: "low", tags: ["commercial"], assignee: "Demo Admin", dueDate: "2026-09-04" },
+    ],
+    "in-progress": [
+      { id: "demo-k-4", title: "Generate Johnson roof estimate", description: "Review AI measurement output and finalize labour pricing.", status: "in-progress", priority: "high", tags: ["ai-estimate"], assignee: "Demo Admin", dueDate: "2026-09-01" },
+    ],
+    review: [
+      { id: "demo-k-5", title: "Review Northview progress invoice", description: "Validate completed membrane area before approval.", status: "review", priority: "medium", tags: ["invoice", "commercial"], assignee: "Priya Shah", dueDate: "2026-09-02" },
+      { id: "demo-k-6", title: "Patel inspection report approval", description: "Final quality check before sending the sample report.", status: "review", priority: "low", tags: ["inspection"], assignee: "Maya Lee", dueDate: "2026-09-01" },
+    ],
+    done: [
+      { id: "demo-k-7", title: "Patel emergency leak repair", description: "Repair completed and homeowner sign-off recorded.", status: "done", priority: "high", tags: ["completed"], assignee: "Crew A", dueDate: "2026-08-29" },
+      { id: "demo-k-8", title: "Johnson storm inspection", description: "Roof inspection and damage notes completed.", status: "done", priority: "medium", tags: ["inspection"], assignee: "Alex Grant", dueDate: "2026-08-28" },
+    ],
+  } as Record<string, KanbanTask[]>)[column.id] || [],
+}));
+
 const statusToColumnId: Record<string, string> = {
   TODO: "todo",
   IN_PROGRESS: "in-progress",
@@ -198,6 +222,7 @@ const TaskCard = ({
       whileHover={{ y: -2 }}
     >
       <div
+        data-testid={`demo-kanban-card-${task.id}`}
         draggable
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
@@ -229,7 +254,7 @@ const TaskCard = ({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="p-1 rounded-md hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all">
+            <button aria-label={`Actions for ${task.title}`} className="p-1 rounded-md hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all">
               <MoreHorizontal size={14} className="text-[#475569]" />
             </button>
           </DropdownMenuTrigger>
@@ -442,6 +467,7 @@ const KanbanColumnComponent = ({
 
   return (
     <motion.div
+      data-testid={`demo-kanban-column-${column.id}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
@@ -832,6 +858,8 @@ const TaskDialog = ({
 
 const KanbanPage: React.FC = () => {
   const { isMobile } = useIsMobile();
+  const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
   // State
   const [columns, setColumns] = useState<KanbanColumn[]>(defaultColumns);
   const [loading, setLoading] = useState(true);
@@ -860,6 +888,11 @@ const KanbanPage: React.FC = () => {
   // Load kanban data
   const loadKanban = async () => {
     setLoading(true);
+    if (demoMode) {
+      setColumns(demoColumns.map((column) => ({ ...column, tasks: column.tasks.map((task) => ({ ...task, tags: [...task.tags] })) })));
+      setLoading(false);
+      return;
+    }
     try {
       const data = await getKanbanTasks() as any[];
 
@@ -898,11 +931,16 @@ const KanbanPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadKanban();
-  }, []);
+    void loadKanban();
+  }, [demoMode]);
 
   // Handlers
   const handleAddTask = async (task: Partial<KanbanTask>) => {
+    if (demoMode) {
+      const created: KanbanTask = { id: `demo-${Date.now()}`, title: task.title || "Untitled task", description: task.description, status: task.status || "todo", priority: task.priority || "medium", tags: task.tags || [], assignee: task.assignee, dueDate: task.dueDate, createdAt: new Date().toISOString() };
+      setColumns((previous) => previous.map((column) => column.id === created.status ? { ...column, tasks: [created, ...column.tasks] } : column));
+      return;
+    }
     try {
       const createdPayload = await createTask({
         taskTitle: task.title || "",
@@ -957,6 +995,11 @@ const KanbanPage: React.FC = () => {
   const handleUpdateTask = async (task: Partial<KanbanTask>) => {
     if (!task.id) return;
 
+    if (demoMode) {
+      setColumns((previous) => previous.map((column) => ({ ...column, tasks: column.id === task.status ? [{ ...column.tasks.find((item) => item.id === task.id), ...task } as KanbanTask, ...column.tasks.filter((item) => item.id !== task.id)] : column.tasks.filter((item) => item.id !== task.id) })));
+      return;
+    }
+
     try {
       const updatedPayload = await updateTask(task.id, {
         taskTitle: task.title,
@@ -1005,12 +1048,13 @@ const KanbanPage: React.FC = () => {
   };
 
   const handleDeleteTask = async (taskId: string) => {
-    try {
-      await deleteTask(taskId);
-    } catch (err) {
-      console.error("Failed to delete task", err);
+    if (!demoMode) {
+      try {
+        await deleteTask(taskId);
+      } catch (err) {
+        console.error("Failed to delete task", err);
+      }
     }
-    // Always update UI
     setColumns((prev) =>
       prev.map((col) => ({
         ...col,
@@ -1042,6 +1086,8 @@ const KanbanPage: React.FC = () => {
           : col
       );
     });
+
+    if (demoMode) return;
 
     // Also update on server
     const task = columns
@@ -1107,7 +1153,7 @@ const KanbanPage: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC]" data-testid="demo-kanban">
 
       <main
         className={cn(
@@ -1246,28 +1292,18 @@ const KanbanPage: React.FC = () => {
                 </p>
               </div>
 
-              {/* Stats */}
-              <div className={cn("flex gap-4", isMobile && "overflow-x-auto pb-2")}>
-                {columns.slice(0, 2).map((col) => (
-                  <motion.div
-                    key={col.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="bg-white/10 backdrop-blur-sm border border-[rgba(15,23,42,0.06)] rounded-md p-4 min-w-[120px]"
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <col.icon size={14} className="text-[#0891B2]" />
-                      <span className="text-xs text-[#475569]">{col.title}</span>
-                    </div>
-                    <span className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-                      {col.tasks.length}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
             </div>
           </motion.div>
+
+          <div className="kb-stat-grid grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+            {[{ id: "total", title: "Total Tasks", tasks: columns.flatMap((column) => column.tasks), color: "purple", icon: Sparkles }, ...columns].map((item, index) => {
+              const Icon = item.icon;
+              const count = item.tasks.length;
+              return <motion.div key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
+                <div className="flex items-center justify-between gap-3"><div><p className="text-xs text-[#85859e]">{item.title}</p><strong className="mt-1 block text-2xl text-[#1a1a2e]">{count}</strong><span className="text-[10px] text-[#aaaabd]">{item.id === "total" ? "Across all columns" : `${totalTasks ? Math.round(count / totalTasks * 100) : 0}% of total`}</span></div><div className={cn("grid h-10 w-10 place-items-center rounded-full", columnColors[item.color as keyof typeof columnColors]?.bg || "bg-[#f1efff]")}><Icon size={17} className={columnColors[item.color as keyof typeof columnColors]?.text || "text-[#6c5ce7]"}/></div></div>
+              </motion.div>;
+            })}
+          </div>
 
           {/* Kanban Columns — viewport-height constrained so all columns are equal */}
           {isMobile ? (

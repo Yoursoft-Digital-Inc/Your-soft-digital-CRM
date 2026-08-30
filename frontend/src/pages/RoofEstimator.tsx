@@ -1,7 +1,7 @@
 // src/pages/RoofEstimator.tsx — Estimates Landing Page (Client List style)
 
 import { useEffect, useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowUpRight,
@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Search,
   Shield,
+  Sparkles,
   Trash2,
   TrendingUp,
   Triangle,
@@ -78,6 +79,7 @@ import {
   usePullToRefresh,
 } from "@/features/clients/components/responsive-helpers";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 /* ─── Helpers ──────────────────────────────────────────────── */
 
@@ -508,11 +510,14 @@ type ViewMode = "grid" | "table";
 
 export default function RoofEstimator() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const { isMobile, isTablet } = useIsMobile();
-  const canCreateEstimates = useCanPerformAction("roof-estimator", "create");
+  const productionCanCreateEstimates = useCanPerformAction("roof-estimator", "create");
   const canUpdateEstimates = useCanPerformAction("roof-estimator", "update");
   const canDeleteEstimates = useCanPerformAction("roof-estimator", "delete");
+  const demoMode = isDemoPath(location.pathname);
+  const canCreateEstimates = demoMode || productionCanCreateEstimates;
 
   const [estimates, setEstimates] = useState<RoofEstimate[]>([]);
   const [stats, setStats] = useState<EstimateStatistics | null>(null);
@@ -532,6 +537,19 @@ export default function RoofEstimator() {
   const [showAddFunds, setShowAddFunds] = useState(false);
   const [fundAmount, setFundAmount] = useState("");
   const [addingFunds, setAddingFunds] = useState(false);
+  const [demoAnalysisStage, setDemoAnalysisStage] = useState<string | null>(null);
+  const [demoResultVisible, setDemoResultVisible] = useState(false);
+
+  const runDemoAnalysis = async () => {
+    setDemoResultVisible(false);
+    for (const stage of ["Preparing property data", "Analyzing roof", "Calculating area", "Generating estimate"]) {
+      setDemoAnalysisStage(stage);
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+    }
+    setDemoAnalysisStage(null);
+    setDemoResultVisible(true);
+    toast({ title: "Sample estimate ready", description: "Johnson Residence was analyzed locally in demo mode." });
+  };
 
   const showPermissionDenied = (description: string) => {
     toast({
@@ -728,6 +746,41 @@ export default function RoofEstimator() {
             </div>
           </div>
         </div>
+
+        {demoMode && (
+          <section className="mb-6 overflow-hidden rounded-md border border-[#6637F4]/20 bg-white" data-testid="demo-roof-analysis">
+            <div className="flex flex-col gap-5 p-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase text-[#6637F4]">
+                  <Sparkles size={15} /> Sample/demo output
+                </div>
+                <h2 className="text-xl font-bold text-[#0F172A]">Analyze Johnson Residence</h2>
+                <p className="mt-1 text-sm text-[#64748B]">Run a safe simulated roof analysis. No paid AI service or production record is used.</p>
+              </div>
+              <Button onClick={() => void runDemoAnalysis()} disabled={Boolean(demoAnalysisStage)} data-testid="demo-generate-roof-estimate" className="bg-[#6637F4] hover:bg-[#5529d8]">
+                {demoAnalysisStage ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                {demoAnalysisStage || "Generate sample estimate"}
+              </Button>
+            </div>
+            {demoResultVisible && (
+              <div className="grid border-t border-[#E2E8F0] bg-[#F8FAFC] sm:grid-cols-2 lg:grid-cols-6">
+                {[
+                  ["Roof type", "Asphalt shingles"],
+                  ["Roof area", "2,350 sq ft"],
+                  ["Material", "Architectural shingles"],
+                  ["Labor", "3 days"],
+                  ["Estimated total", "$18,750"],
+                  ["Confidence", "92%"],
+                ].map(([label, value]) => (
+                  <div key={label} className="border-b border-[#E2E8F0] p-4 last:border-b-0 sm:border-r lg:border-b-0">
+                    <p className="text-xs text-[#64748B]">{label}</p>
+                    <p className="mt-1 text-sm font-semibold text-[#0F172A]">{value}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* ── Stats ─────────────────────────────────────── */}
         <div className={cn(

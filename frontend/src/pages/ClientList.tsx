@@ -369,7 +369,53 @@ const StatCard = ({
           )}
         </div>
       </div>
+      <svg className="mt-3 h-8 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7 L220 32 L0 32 Z" fill="currentColor" className={colors.text} opacity=".06" />
+      </svg>
     </motion.div>
+  );
+};
+
+const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
+  const active = clients.filter((client) => client.status === "Active").length;
+  const inactive = clients.length - active;
+  const sources = Array.from(
+    clients.reduce((map, client) => {
+      const source = client.leadSource || "Direct";
+      map.set(source, (map.get(source) || 0) + 1);
+      return map;
+    }, new Map<string, number>()),
+  ).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const activeDegrees = clients.length ? Math.round((active / clients.length) * 360) : 0;
+
+  return (
+    <div className="cd-analytics-summary grid gap-4 lg:grid-cols-2">
+      <section className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5">
+        <h2 className="mb-5 text-sm font-bold text-[#1a1a2e]">Clients by Status</h2>
+        <div className="flex flex-wrap items-center gap-6">
+          <div className="grid h-32 w-32 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(#6c5ce7 0deg ${activeDegrees}deg, #f1a348 ${activeDegrees}deg 360deg)` }}>
+            <div className="grid h-[88px] w-[88px] place-items-center rounded-full bg-white text-center"><div><strong className="block text-2xl text-[#1a1a2e]">{clients.length}</strong><span className="text-[11px] text-[#9999ad]">Clients</span></div></div>
+          </div>
+          <div className="min-w-[180px] flex-1 space-y-3 text-xs text-[#6f6f86]">
+            <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#6c5ce7]"/><span className="flex-1">Active</span><strong className="text-[#1a1a2e]">{active} ({clients.length ? Math.round(active / clients.length * 100) : 0}%)</strong></div>
+            <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#f1a348]"/><span className="flex-1">Inactive</span><strong className="text-[#1a1a2e]">{inactive} ({clients.length ? Math.round(inactive / clients.length * 100) : 0}%)</strong></div>
+          </div>
+        </div>
+      </section>
+      <section className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5">
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-bold text-[#1a1a2e]">Top Lead Sources</h2><button className="text-xs font-semibold text-[#6c5ce7]">View All</button></div>
+        <div className="space-y-3">
+          {(sources.length ? sources : [["Direct", 0] as [string, number]]).map(([source, count], index) => (
+            <div key={source} className="flex items-center gap-3 border-b border-[#efeff4] pb-3 last:border-0">
+              <div className={cn("grid h-9 w-9 place-items-center rounded-lg", index % 2 ? "bg-[#fff5e8] text-[#e5a13d]" : "bg-[#eaf7ff] text-[#399dc9]")}><Phone size={15}/></div>
+              <strong className="flex-1 text-xs text-[#343449]">{source}</strong>
+              <span className="text-[11px] text-[#9999ad]">{count} client{count === 1 ? "" : "s"}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 };
 
@@ -1494,7 +1540,7 @@ const ClientListPage = () => {
           </motion.div>
 
           {/* Stats Cards */}
-          <div className={cn("gap-4", isMobile ? "flex overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none]" : "grid grid-cols-2 md:grid-cols-4")}>
+          <div className={cn("gap-4", isMobile ? "flex overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none]" : "grid grid-cols-2 lg:grid-cols-3")}>
             <StatCard
               title="Total Clients"
               value={stats.total}
@@ -1531,7 +1577,27 @@ const ClientListPage = () => {
               color="red"
               delay={0.3}
             />
+            <StatCard
+              title="Revenue Generated"
+              value={formatCurrency(stats.totalRevenue)}
+              subtitle="Total attributed"
+              trend={10}
+              icon={TrendingUp}
+              color="gold"
+              delay={0.4}
+            />
+            <StatCard
+              title="Conversion Rate"
+              value={`${stats.total ? Math.round((stats.active / stats.total) * 100) : 0}%`}
+              subtitle="Avg rate"
+              trend={6}
+              icon={ArrowUpRight}
+              color="teal"
+              delay={0.5}
+            />
           </div>
+
+          {!isMobile ? <ClientAnalyticsSummary clients={clients} /> : null}
 
           {/* Toolbar */}
           <motion.div

@@ -77,6 +77,7 @@ import { writeStoredNotificationPreferences } from "@/features/settings/lib/noti
 import { getUserLocalizationSnapshot } from "@/lib/user-localization";
 import { syncLegacyThemeStorage } from "@/lib/workspace-theme";
 import useIsMobile from "@/hooks/useIsMobile";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 type SettingsTab = "general" | "company" | "billing" | "email" | "security" | "notifications" | "team";
 
@@ -311,11 +312,13 @@ export default function SettingsPage() {
   const { isMobile } = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
+  const demoMode = isDemoPath(location.pathname);
+  const settingsPath = demoMode ? location.pathname.replace(/^\/demo/, "") : location.pathname;
   const { toast } = useToast();
   const { setTheme } = useTheme();
   const { updateBranding } = useWorkspaceBranding();
   const userLocalization = useMemo(() => getUserLocalizationSnapshot(), []);
-  const [activeTab, setActiveTab] = useState<SettingsTab>(routeMap[location.pathname] || "general");
+  const [activeTab, setActiveTab] = useState<SettingsTab>(routeMap[settingsPath] || "general");
   const [isLoading, setIsLoading] = useState(true);
   const [savingSection, setSavingSection] = useState<string | null>(null);
 
@@ -344,8 +347,8 @@ export default function SettingsPage() {
   const logoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    setActiveTab(routeMap[location.pathname] || "general");
-  }, [location.pathname]);
+    setActiveTab(routeMap[settingsPath] || "general");
+  }, [settingsPath]);
 
   useEffect(() => {
     return () => {
@@ -365,7 +368,7 @@ export default function SettingsPage() {
   }, []);
 
   const activeTabItem = settingsTabs.find((tab) => tab.id === activeTab);
-  const showMobileSettingsIndex = isMobile && location.pathname === "/settings";
+  const showMobileSettingsIndex = isMobile && settingsPath === "/settings";
   const mobileSettingsGroups = [
     {
       label: "Workspace",
@@ -499,7 +502,7 @@ export default function SettingsPage() {
 
   const navigateToTab = (tabId: SettingsTab) => {
     setActiveTab(tabId);
-    navigate(reverseRouteMap[tabId]);
+    navigate(`${demoMode ? "/demo" : ""}${reverseRouteMap[tabId]}`);
   };
 
   const handleSaveGeneral = async () => {
@@ -884,7 +887,7 @@ export default function SettingsPage() {
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => navigate(path)}
+                          onClick={() => navigate(`${demoMode ? "/demo" : ""}${path}`)}
                           className="flex w-full items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-4 py-4 text-left transition hover:border-[#22D3EE] hover:bg-white"
                         >
                           <div className="rounded-md bg-white p-2.5 shadow-sm">

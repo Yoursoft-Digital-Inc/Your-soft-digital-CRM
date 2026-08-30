@@ -183,6 +183,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { isDemoPath } from "@/features/demo/DemoContext";
 
 // ============================================
 // TYPES
@@ -3757,11 +3758,15 @@ const AllLeads = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
   const importFileInputRef = useRef<HTMLInputElement | null>(null);
   const { isMobile, isTablet } = useIsMobile();
-  const canCreateLeads = useCanPerformAction("leads", "create");
-  const canUpdateLeads = useCanPerformAction("leads", "update");
-  const canDeleteLeads = useCanPerformAction("leads", "delete");
+  const productionCanCreateLeads = useCanPerformAction("leads", "create");
+  const productionCanUpdateLeads = useCanPerformAction("leads", "update");
+  const productionCanDeleteLeads = useCanPerformAction("leads", "delete");
+  const canCreateLeads = demoMode || productionCanCreateLeads;
+  const canUpdateLeads = demoMode || productionCanUpdateLeads;
+  const canDeleteLeads = demoMode || productionCanDeleteLeads;
 
   const showPermissionDenied = useCallback((description: string) => {
     toast({
@@ -4279,6 +4284,42 @@ const AllLeads = () => {
     if (!canCreateLeads) {
       showPermissionDenied("You no longer have permission to create leads.");
       return false;
+    }
+
+    if (demoMode) {
+      const now = new Date().toISOString();
+      const newLead: Lead = {
+        id: `demo-lead-${Date.now()}`,
+        firstName: normalizeWhitespace(data.firstName) || "New",
+        lastName: normalizeWhitespace(data.lastName) || "Roofing Lead",
+        email: data.email ? normalizeEmailAddress(data.email) : "",
+        phone: data.phone?.trim() || "",
+        companyName: data.companyName?.trim() || "",
+        jobTitle: data.jobTitle?.trim() || "Homeowner",
+        location: data.location?.trim() || data.city?.trim() || "Toronto",
+        leadSourceName: data.leadSourceName || "Website",
+        status: data.status || LeadStatus.NEW,
+        displayScore: data.leadScore || 78,
+        temperature: data.temperature || LeadTemperature.WARM,
+        potentialValue: data.potentialValue || 12500,
+        currency: data.currency || "CAD",
+        assignedToName: data.assignedToName || "Demo Admin",
+        tags: data.tags || ["demo"],
+        notes: data.notes,
+        createdAt: now,
+        updatedAt: now,
+        propertyAddress: data.propertyAddress,
+        city: data.city,
+        state: data.state,
+        zipCode: data.zipCode,
+        serviceType: data.serviceType || "Roof inspection",
+      };
+      setLeads((previous) => [newLead, ...previous]);
+      toast({
+        title: "Demo lead created",
+        description: `${newLead.firstName} ${newLead.lastName} was added to local demo data only.`,
+      });
+      return true;
     }
 
     let apiData: Awaited<ReturnType<typeof buildLeadMutationPayload>> | null = null;
@@ -5106,6 +5147,7 @@ const AllLeads = () => {
           {canCreateLeads ? (
             <Button
               type="button"
+              data-testid="demo-create-lead"
               className="all-leads-command-add"
               onClick={() => {
                 setCurrentLead(null);
@@ -5176,6 +5218,7 @@ const AllLeads = () => {
 
                 {canCreateLeads ? (
                   <Button
+                    data-testid="demo-create-lead-toolbar"
                     onClick={() => {
                       setCurrentLead(null);
                       setIsFormOpen(true);
@@ -5735,7 +5778,7 @@ const AllLeads = () => {
               <AnimatePresence mode="wait">
                 {viewMode === "list" ? (
                 <div className="responsive-table">
-                  <Table>
+                  <Table data-testid="demo-leads-table">
                     <TableHeader>
                       <TableRow className="hover:bg-transparent">
                         <TableHead className="w-12">

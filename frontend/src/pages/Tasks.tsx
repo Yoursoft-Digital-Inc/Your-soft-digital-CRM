@@ -508,6 +508,57 @@ const StatCard = ({
   );
 };
 
+const TaskOverview = ({
+  total,
+  todo,
+  inProgress,
+  overdue,
+  completed,
+}: {
+  total: number;
+  todo: number;
+  inProgress: number;
+  overdue: number;
+  completed: number;
+}) => {
+  const safeTotal = Math.max(total, 1);
+  const stops = [
+    { label: "To Do", value: todo, color: "#4f83e3" },
+    { label: "In Progress", value: inProgress, color: "#42b8ba" },
+    { label: "Overdue", value: overdue, color: "#d95359" },
+    { label: "Completed", value: completed, color: "#52bd7c" },
+  ];
+  let cursor = 0;
+  const gradient = stops.map((item) => {
+    const start = cursor;
+    cursor += (item.value / safeTotal) * 360;
+    return `${item.color} ${start}deg ${cursor}deg`;
+  }).join(", ");
+
+  return (
+    <aside className="tk-overview rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-sm font-bold text-[#1a1a2e]">Task Overview</h2>
+        <span className="rounded-lg border border-[#e8e8f0] px-2.5 py-1 text-[11px] text-[#77778f]">This Week</span>
+      </div>
+      <div className="mx-auto grid h-40 w-40 place-items-center rounded-full" style={{ background: `conic-gradient(${gradient || "#e8e8f0 0deg 360deg"})` }}>
+        <div className="grid h-[112px] w-[112px] place-items-center rounded-full bg-white text-center">
+          <div><strong className="block text-2xl text-[#1a1a2e]">{total}</strong><span className="text-xs text-[#9999ad]">Tasks</span></div>
+        </div>
+      </div>
+      <div className="mt-5 space-y-2.5">
+        {stops.map((item) => (
+          <div key={item.label} className="flex items-center gap-2 text-xs text-[#6f6f86]">
+            <i className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
+            <span className="flex-1">{item.label}</span>
+            <strong className="text-[#1a1a2e]">{item.value} ({Math.round((item.value / safeTotal) * 100)}%)</strong>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+};
+
 // ============================================
 // TASK LIST ITEM COMPONENT
 // ============================================
@@ -2788,7 +2839,7 @@ const TasksPage = () => {
 
         <div className="p-4 sm:p-6 lg:p-8">
           {/* Stats Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 lg:gap-6 mb-6 lg:mb-8">
+          <div className="tk-stat-grid grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 mb-6 lg:mb-8">
             <StatCard
               title="Total Tasks"
               value={tasks.length}
@@ -2827,10 +2878,10 @@ const TasksPage = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
+          <div className="tk-workspace-grid grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4">
             {/* Sidebar — hidden on mobile unless toggled */}
             <div className={cn(
-              "lg:col-span-1",
+              "lg:col-span-3 xl:col-span-3",
               showMobileSidebar ? "block" : "hidden lg:block"
             )}>
               <TaskSidebar
@@ -2851,7 +2902,7 @@ const TasksPage = () => {
             </div>
 
             {/* Main Content */}
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-6 xl:col-span-6">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -3075,6 +3126,16 @@ const TasksPage = () => {
                   )}
                 </AnimatePresence>
               </motion.div>
+            </div>
+
+            <div className="hidden lg:block lg:col-span-3">
+              <TaskOverview
+                total={tasks.length}
+                todo={todoCount}
+                inProgress={inProgressCount}
+                overdue={taskCounts.overdue}
+                completed={completedCount}
+              />
             </div>
           </div>
         </div>

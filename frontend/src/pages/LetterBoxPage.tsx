@@ -1,6 +1,7 @@
 // src/pages/LetterBox.tsx
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,7 @@ import {
 import { printEmailDocument } from "@/features/emails/utils/email-print";
 import { isEditableElement } from "@/lib/app-shortcuts";
 import { API_ORIGIN } from "@/services/api";
+import { isDemoPath } from "@/features/demo/DemoContext";
 import {
   Bell,
   Search,
@@ -1928,6 +1930,8 @@ const MailboxSettingsDialog = ({
 const LetterBoxPage = () => {
   const { isMobile } = useIsMobile();
   const { toast } = useToast();
+  const location = useLocation();
+  const demoMode = isDemoPath(location.pathname);
 
   // State
   const [emails, setEmails] = useState<Email[]>([]);
@@ -1956,6 +1960,12 @@ const LetterBoxPage = () => {
   const autoSyncAttemptedRef = useRef(false);
 
   const refreshMailboxState = useCallback(async () => {
+    if (demoMode) {
+      setEmailConfigured({ smtp: true, imap: true, mailboxAddress: "demo@yoursoftdigital.ca" });
+      setMailboxSettings(null);
+      setMailboxForm({ ...EMPTY_MAILBOX_FORM, senderName: "Demo Admin", senderEmail: "demo@yoursoftdigital.ca" });
+      return;
+    }
     try {
       const [status, settings] = await Promise.all([
         getEmailConfigStatus(),
@@ -1973,7 +1983,7 @@ const LetterBoxPage = () => {
       setMailboxSettings(null);
       setMailboxForm({ ...EMPTY_MAILBOX_FORM });
     }
-  }, []);
+  }, [demoMode]);
 
   useEffect(() => {
     void refreshMailboxState();

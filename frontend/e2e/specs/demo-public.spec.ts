@@ -52,6 +52,11 @@ test.describe("public CRM demo", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
 
+    await page.goto("/demo/letterbox");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator(".zodo-mail-reference .zm-inbox-card")).toHaveCSS("background-color", "rgb(28, 27, 45)");
+
+    await page.goto("/demo/kanban");
     const kanbanToggle = page.getByTestId("workspace-theme-toggle");
     await expect(kanbanToggle).toHaveAttribute("aria-label", "Switch to light mode");
     await kanbanToggle.click();
@@ -192,7 +197,13 @@ test.describe("public CRM demo", () => {
     await estimateDialog.getByRole("button", { name: "Close" }).click();
 
     await page.goto("/demo/letterbox");
+    await expect(page.getByTestId("zodo-mail-workspace")).toBeVisible();
+    await expect(page.getByTestId("zodo-mail-header")).toBeVisible();
+    await expect(page.getByTestId("zodo-mail-row")).toHaveCount(6);
     await page.getByText("Storm damage photos attached", { exact: true }).first().click();
+    await expect(page.getByRole("heading", { name: "Storm damage photos attached" })).toBeVisible();
+    await page.getByRole("button", { name: "Delete email" }).click();
+    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Storm damage photos attached" })).toBeVisible();
     await page.getByRole("button", { name: "Compose" }).click();
     const composeDialog = page.getByRole("dialog", { name: "New Message" });
@@ -256,9 +267,13 @@ test.describe("public CRM demo", () => {
       { width: 390, height: 844 },
     ]) {
       await page.setViewportSize(viewport);
-      for (const route of ["/demo/payments", "/demo/profile", "/demo/support/faq"]) {
+      for (const route of ["/demo/letterbox", "/demo/payments", "/demo/profile", "/demo/support/faq"]) {
         await page.goto(route);
         await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
+        if (route === "/demo/letterbox") {
+          await expect(page.getByTestId("zodo-mail-workspace")).toBeVisible();
+          await expect(page.getByText("Sarah Johnson", { exact: true }).first()).toBeVisible();
+        }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${route} should fit ${viewport.width}px`).toBeLessThanOrEqual(2);
         await expect(page.getByTestId("demo-mode-badge")).toBeVisible();

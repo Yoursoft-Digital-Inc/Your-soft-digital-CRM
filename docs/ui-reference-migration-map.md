@@ -33,6 +33,7 @@ truth.
 | `analytics.html` | `/analytics` | `pages/analytics/AnalyticsPage.tsx` | analytics service | Reference analytics layout and deterministic demo data complete |
 | `notification.html` | `/notifications` | `pages/Notifications.tsx` | notification service | Shared system + route migration |
 | `chat.html` | `/chats` | `pages/Chat.tsx` | chat/conversation service | Shared system + route migration |
+| `zodo-mail.html` | `/letterbox` | `pages/LetterBoxPage.tsx` | email and mailbox services | Dedicated three-panel reference UI complete; existing mobile flow preserved |
 | `support.html` | `/support/*` | `pages/Support.tsx` | support ticket service | Shared system + route migration |
 | `help-center.html` | `/help` | `pages/HelpCenter.tsx` | help content | Shared system + route migration |
 | `my-profile.html` | `/profile` | `pages/Profile.tsx` | auth/profile service | Shared system + route migration |
@@ -57,7 +58,7 @@ truth.
   existing live components without importing the archive's static JavaScript.
 - Page-specific React layouts are retained where they carry real workflows;
   dedicated reference implementations remain in place for Dashboard, All
-  Leads, and Sales Pipeline.
+  Leads, Sales Pipeline, Analytics, and Zodo Mail.
 - Responsive behavior is centralized at the shell and table/dialog layers,
   then verified at 1440px, 768px, and 390px.
 - Public `/demo/*` routes reuse these production React owners with a route-aware

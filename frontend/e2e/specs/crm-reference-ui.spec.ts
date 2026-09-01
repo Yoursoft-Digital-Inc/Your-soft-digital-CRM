@@ -45,6 +45,7 @@ const ROUTES = [
   "/reports/sales",
   "/analytics",
   "/notifications",
+  "/letterbox",
   "/chats",
   "/support/tickets",
   "/help",
@@ -66,6 +67,7 @@ const RESPONSIVE_ROUTES = [
   "/invoice",
   "/employees",
   "/analytics",
+  "/letterbox",
   "/settings/general",
 ] as const;
 

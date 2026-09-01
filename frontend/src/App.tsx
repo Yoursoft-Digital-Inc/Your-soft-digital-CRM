@@ -328,7 +328,8 @@ const AppRoutes = () => {
     crmRoutePath === "/dashboard" ||
     crmRoutePath === "/leads" ||
     crmRoutePath === "/leads/pipeline" ||
-    crmRoutePath === "/analytics";
+    crmRoutePath === "/analytics" ||
+    crmRoutePath === "/letterbox";
   const companyName = demoMode ? "Your Soft Digital Demo Co." : branding?.companyName?.trim() || "ZODO CRM";
   const companyLogoUrl = branding?.logoUrl || null;
 

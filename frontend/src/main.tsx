@@ -4,6 +4,17 @@ import "./index.css";
 import { initializeUserLocalization } from "@/lib/user-localization";
 import { installDemoFetchGuard } from "@/features/demo/demo-safety";
 
+const activateFontStylesheet = () => {
+  const fontStylesheet = document.getElementById("zodo-font-stylesheet") as HTMLLinkElement | null;
+  if (!fontStylesheet) return;
+
+  window.requestAnimationFrame(() => {
+    fontStylesheet.rel = "stylesheet";
+    fontStylesheet.removeAttribute("as");
+  });
+};
+
+activateFontStylesheet();
 installDemoFetchGuard();
 initializeUserLocalization();
 

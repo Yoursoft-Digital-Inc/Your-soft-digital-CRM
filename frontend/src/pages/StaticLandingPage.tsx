@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AppLoadingScreen } from "@/components/AppLoadingScreen";
+import { markApplicationReady } from "@/lib/app-readiness";
 
 type StaticLandingPageProps = {
   fileName:
@@ -19,6 +21,9 @@ type StaticScript = {
 };
 
 const LANDING_BASE_PATH = "/landing/";
+const LOCAL_STYLESHEET_TIMEOUT_MS = 10_000;
+const EXTERNAL_STYLESHEET_TIMEOUT_MS = 3_000;
+const CRITICAL_IMAGE_TIMEOUT_MS = 2_500;
 
 const routeByStaticHref: Record<string, string> = {
   "index.html": "/",
@@ -219,7 +224,13 @@ const rewriteStaticDocument = (document: Document) => {
     element.setAttribute("src", toLandingAssetUrl(src));
     if (element instanceof HTMLImageElement) {
       element.decoding = "async";
-      if (!element.closest(".section-hero, .pp-hero, .pricing-hero, .blog-details-hero")) {
+      const isCriticalImage = Boolean(
+        element.closest(".nav-logo, .section-hero, .pp-hero, .pricing-hero, .blog-details-hero"),
+      );
+      if (isCriticalImage) {
+        element.loading = "eager";
+        element.fetchPriority = "high";
+      } else {
         element.loading = "lazy";
       }
     }
@@ -407,6 +418,85 @@ const collectHeadElements = (document: Document) => {
   );
 };
 
+const appendStaticHeadElement = (
+  sourceElement: HTMLLinkElement | HTMLScriptElement,
+  fileName: StaticLandingPageProps["fileName"],
+  injectedHeadElements: HTMLElement[],
+) => {
+  const clonedElement = sourceElement.cloneNode(true) as HTMLElement;
+  clonedElement.setAttribute("data-static-landing-head", fileName);
+  injectedHeadElements.push(clonedElement);
+
+  if (!(clonedElement instanceof HTMLLinkElement) || clonedElement.rel.toLowerCase() !== "stylesheet") {
+    window.document.head.appendChild(clonedElement);
+    return Promise.resolve();
+  }
+
+  const stylesheetUrl = new URL(clonedElement.href, window.location.href);
+  const isLocalStylesheet = stylesheetUrl.origin === window.location.origin;
+  const timeoutMs = isLocalStylesheet
+    ? LOCAL_STYLESHEET_TIMEOUT_MS
+    : EXTERNAL_STYLESHEET_TIMEOUT_MS;
+
+  return new Promise<void>((resolve, reject) => {
+    let settled = false;
+
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      clonedElement.onload = null;
+      clonedElement.onerror = null;
+
+      if (error) reject(error);
+      else resolve();
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      if (isLocalStylesheet) {
+        finish(new Error(`Timed out loading ${stylesheetUrl.pathname}`));
+      } else {
+        finish();
+      }
+    }, timeoutMs);
+
+    clonedElement.onload = () => finish();
+    clonedElement.onerror = () => {
+      if (isLocalStylesheet) {
+        finish(new Error(`Unable to load ${stylesheetUrl.pathname}`));
+      } else {
+        finish();
+      }
+    };
+
+    window.document.head.appendChild(clonedElement);
+  });
+};
+
+const waitForCriticalImages = async (container: HTMLDivElement) => {
+  const images = Array.from(
+    container.querySelectorAll<HTMLImageElement>('img:not([loading="lazy"])'),
+  );
+
+  if (images.length === 0) return;
+
+  const imageReadyPromises = images.map((image) => {
+    if (image.complete) {
+      return image.decode?.().catch(() => undefined) ?? Promise.resolve();
+    }
+
+    return new Promise<void>((resolve) => {
+      image.addEventListener("load", () => resolve(), { once: true });
+      image.addEventListener("error", () => resolve(), { once: true });
+    });
+  });
+
+  await Promise.race([
+    Promise.all(imageReadyPromises),
+    new Promise<void>((resolve) => window.setTimeout(resolve, CRITICAL_IMAGE_TIMEOUT_MS)),
+  ]);
+};
+
 const executeScripts = async (container: HTMLDivElement, scripts: StaticScript[]) => {
   for (const script of scripts) {
     await new Promise<void>((resolve) => {
@@ -437,46 +527,63 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
   const [html, setHtml] = useState("");
   const [scripts, setScripts] = useState<StaticScript[]>([]);
   const [bodyClass, setBodyClass] = useState("");
+  const [loadedFileName, setLoadedFileName] = useState<StaticLandingPageProps["fileName"] | null>(null);
+  const [loadError, setLoadError] = useState<{ fileName: StaticLandingPageProps["fileName"]; message: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const injectedHeadElements: HTMLElement[] = [];
 
     const loadPage = async () => {
-      const response = await fetch(`${LANDING_BASE_PATH}${fileName}`);
-      if (!response.ok) {
-        throw new Error(`Unable to load landing page: ${fileName}`);
-      }
+      setLoadedFileName(null);
+      setLoadError(null);
+      setHtml("");
+      setScripts([]);
+      setBodyClass("");
 
-      const markup = await response.text();
-      const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
-      rewriteStaticDocument(parsedDocument);
+      try {
+        const response = await fetch(`${LANDING_BASE_PATH}${fileName}`);
+        if (!response.ok) {
+          throw new Error(`Unable to load landing page: ${fileName}`);
+        }
 
-      if (parsedDocument.title) {
-        window.document.title = parsedDocument.title;
-      }
+        const markup = await response.text();
+        const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
+        rewriteStaticDocument(parsedDocument);
 
-      collectHeadElements(parsedDocument).forEach((element) => {
-        const clonedElement = element.cloneNode(true) as HTMLElement;
-        clonedElement.setAttribute("data-static-landing-head", fileName);
-        window.document.head.appendChild(clonedElement);
-        injectedHeadElements.push(clonedElement);
-      });
+        if (parsedDocument.title) {
+          window.document.title = parsedDocument.title;
+        }
 
-      const scripts = [
-        ...Array.from(parsedDocument.head.querySelectorAll("script")),
-        ...Array.from(parsedDocument.body.querySelectorAll("script")),
-      ].map((script) => ({
-        attributes: Array.from(script.attributes).map((attribute) => [attribute.name, attribute.value] as [string, string]),
-        content: script.textContent ?? "",
-      }));
-      parsedDocument.body.querySelectorAll("script").forEach((script) => script.remove());
+        await Promise.all(
+          collectHeadElements(parsedDocument).map((element) =>
+            appendStaticHeadElement(element, fileName, injectedHeadElements),
+          ),
+        );
 
-      if (!cancelled) {
-        setHtml(parsedDocument.body.innerHTML);
-        setScripts(scripts);
-        setBodyClass(parsedDocument.body.className || "");
-        window.scrollTo({ top: 0, left: 0 });
+        const pageScripts = [
+          ...Array.from(parsedDocument.head.querySelectorAll("script")),
+          ...Array.from(parsedDocument.body.querySelectorAll("script")),
+        ].map((script) => ({
+          attributes: Array.from(script.attributes).map((attribute) => [attribute.name, attribute.value] as [string, string]),
+          content: script.textContent ?? "",
+        }));
+        parsedDocument.body.querySelectorAll("script").forEach((script) => script.remove());
+
+        if (!cancelled) {
+          setHtml(parsedDocument.body.innerHTML);
+          setScripts(pageScripts);
+          setBodyClass(parsedDocument.body.className || "");
+          setLoadedFileName(fileName);
+          window.scrollTo({ top: 0, left: 0 });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setLoadError({
+            fileName,
+            message: error instanceof Error ? error.message : "Unable to load this page.",
+          });
+        }
       }
     };
 
@@ -500,7 +607,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !html || scripts.length === 0) return;
+    if (!container || loadedFileName !== fileName || !html || scripts.length === 0) return;
 
     let cancelled = false;
     const timer = window.setTimeout(() => {
@@ -514,7 +621,31 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       window.clearTimeout(timer);
       container.querySelectorAll("script").forEach((script) => script.remove());
     };
-  }, [fileName, html, scripts]);
+  }, [fileName, html, loadedFileName, scripts]);
+
+  useEffect(() => {
+    const pageLoaded = loadedFileName === fileName && Boolean(html);
+    const pageFailed = loadError?.fileName === fileName;
+    if (!pageLoaded && !pageFailed) return;
+
+    let cancelled = false;
+
+    const finishInitialLoad = async () => {
+      if (pageLoaded && containerRef.current) {
+        await waitForCriticalImages(containerRef.current);
+      }
+
+      if (!cancelled) {
+        await markApplicationReady();
+      }
+    };
+
+    void finishInitialLoad();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fileName, html, loadError, loadedFileName]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -696,7 +827,30 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       container.removeEventListener("input", handleInput);
       container.removeEventListener("submit", handleSubmit);
     };
-  }, [navigate]);
+  }, [fileName, loadedFileName, navigate]);
+
+  if (loadError?.fileName === fileName) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#F7F7FB] px-5 py-12">
+        <section className="w-full max-w-lg rounded-md border border-[#E4E4EE] bg-white p-7 text-center shadow-sm">
+          <img src="/assets/zodo-logo.png" alt="ZODO" className="mx-auto h-9 w-auto" />
+          <h1 className="mt-6 text-2xl font-bold text-[#17172F]">We could not load this page</h1>
+          <p className="mt-2 text-sm leading-6 text-[#62627A]">{loadError.message}</p>
+          <button
+            type="button"
+            className="mt-6 rounded-md bg-[#6637F4] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5528DC]"
+            onClick={() => window.location.reload()}
+          >
+            Try again
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  if (loadedFileName !== fileName || !html) {
+    return <AppLoadingScreen variant="public" label="Loading ZODO" />;
+  }
 
   return (
     <div

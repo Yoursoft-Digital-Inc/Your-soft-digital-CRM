@@ -5,6 +5,35 @@ async function visit(page: Page, path: string) {
 }
 
 test.describe("public entry points", () => {
+  test("keeps the initial page hidden until the styled application is ready", async ({ page }) => {
+    await page.route(/fonts\.googleapis\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/, async (route) => {
+      await route.fulfill({ status: 200, contentType: "text/css", body: "" });
+    });
+    await page.route("**/landing/styles.css", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await route.continue();
+    });
+
+    await page.goto("/", { waitUntil: "commit" });
+
+    const loader = page.getByTestId("app-bootstrap-loader");
+    await expect(loader).toBeVisible();
+    await expect(page.locator("#root")).toHaveCSS("visibility", "hidden");
+
+    await expect(page.locator(".section-hero")).toBeVisible();
+    await expect(loader).toBeHidden();
+    await expect(page.locator("html")).toHaveAttribute("data-app-state", "ready");
+    await expect(page.locator("#root")).toHaveCSS("visibility", "visible");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload({ waitUntil: "commit" });
+    await expect(page.getByTestId("app-bootstrap-loader")).toBeVisible();
+    await expect(page.locator(".section-hero")).toBeVisible();
+    await expect(page.getByTestId("app-bootstrap-loader")).toBeHidden();
+    const horizontalOverflow = await page.evaluate(() => document.body.scrollWidth - window.innerWidth);
+    expect(horizontalOverflow).toBe(0);
+  });
+
   test("login page keeps inputs interactive while typing", async ({ page }) => {
     await visit(page, "/login");
     await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();

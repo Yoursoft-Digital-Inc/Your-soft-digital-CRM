@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GlobalAiFloatingButton } from "@/components/ai/GlobalAiFloatingButton";
+import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { PublicRouteMeta } from "@/components/PublicRouteMeta";
 import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
@@ -21,6 +22,7 @@ import { WorkspaceBrandingProvider, useWorkspaceBranding } from "@/features/sett
 import { getGeneralSettings } from "@/features/settings/services/settings-service";
 import { canPerformAction } from "@/lib/access-control";
 import { isOnboardingRequired } from "@/lib/enabled-features";
+import { markApplicationReady } from "@/lib/app-readiness";
 import { toast } from "@/hooks/use-toast";
 import useIsMobile from "@/hooks/useIsMobile";
 import {
@@ -249,6 +251,32 @@ const PUBLIC_SITE_PATHS = new Set([
   "/security",
   "/compare",
 ]);
+
+const STATIC_LANDING_PATHS = new Set([
+  "/",
+  "/product",
+  "/product.html",
+  "/pricing",
+  "/contact",
+  "/contact-us",
+  "/book-demo",
+  "/about",
+  "/about-us",
+  "/about-us.html",
+  "/whats-new",
+  "/blog",
+  "/blog/roofing-crm",
+]);
+
+const InitialRouteReady = ({ deferred }: { deferred: boolean }) => {
+  useEffect(() => {
+    if (!deferred) {
+      void markApplicationReady();
+    }
+  }, [deferred]);
+
+  return null;
+};
 
 const isPublicPath = (pathname: string): boolean => {
   if (PUBLIC_SITE_PATHS.has(pathname)) {
@@ -587,7 +615,14 @@ const AppRoutes = () => {
 
   const routesContent = (
     <SidebarSuppressionContext.Provider value={showPersistentSidebar}>
-      <Suspense fallback={<div className="grid min-h-[50vh] place-items-center bg-[#F8FAFC] text-sm font-semibold text-[#64748B]" role="status">Loading workspace...</div>}>
+      <Suspense
+        fallback={(
+          <AppLoadingScreen
+            variant={showPersistentSidebar ? "workspace" : "public"}
+            label={showPersistentSidebar ? "Loading workspace" : "Loading page"}
+          />
+        )}
+      >
         <Routes>
         {/* ========== PUBLIC ROUTES ========== */}
         <Route path="/" element={<StaticLandingPage fileName="index.html" />} />
@@ -1271,6 +1306,7 @@ const AppRoutes = () => {
         {/* ========== 404 CATCH-ALL ========== */}
         <Route path="*" element={<NotFound />} />
         </Routes>
+        <InitialRouteReady deferred={STATIC_LANDING_PATHS.has(location.pathname)} />
       </Suspense>
     </SidebarSuppressionContext.Provider>
   );

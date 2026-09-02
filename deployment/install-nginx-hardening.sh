@@ -13,14 +13,26 @@ fi
 install -m 0644 "$REPO_ROOT/deployment/nginx/zodo-security-headers.conf" "$NGINX_DIR/snippets/zodo-security-headers.conf"
 install -m 0644 "$REPO_ROOT/deployment/nginx/zodo-spa-routes.conf" "$NGINX_DIR/conf.d/zodo-spa-routes.conf"
 
-mapfile -t SITE_LINKS < <(grep -rlE 'server_name[^;]*(roofing\.zodo\.ca|(^|[[:space:]])(www\.)?zodo\.ca)' "$NGINX_DIR/sites-enabled" 2>/dev/null || true)
+SITE_LINKS=()
+for candidate in "$NGINX_DIR/sites-enabled"/* "$NGINX_DIR/conf.d"/*; do
+  if [[ -f "$candidate" ]] && grep -IqE 'server_name[^;]*(roofing\.zodo\.ca|(^|[[:space:]])(www\.)?zodo\.ca)' "$candidate"; then
+    SITE_LINKS+=("$candidate")
+  fi
+done
 if [[ ${#SITE_LINKS[@]} -eq 0 ]]; then
   echo "No ZODO Nginx virtual hosts were found." >&2
   exit 1
 fi
 
+declare -A SEEN_SITE_FILES=()
 for site_link in "${SITE_LINKS[@]}"; do
   site_file="$(readlink -f "$site_link")"
+  if [[ -n "${SEEN_SITE_FILES[$site_file]:-}" ]]; then
+    continue
+  fi
+  SEEN_SITE_FILES[$site_file]=1
+
+  echo "Hardening ZODO virtual host: $site_file"
   backup="${site_file}.zodo-backup"
   cp "$site_file" "$backup"
   BACKUPS+=("$site_file:$backup")

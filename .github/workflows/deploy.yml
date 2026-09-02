@@ -53,7 +53,13 @@ jobs:
             npx vite build
 
             echo "🌐 Syncing the current ZODO frontend to the www virtual host..."
-            WWW_CONFIG=$(grep -rlE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' /etc/nginx/sites-enabled 2>/dev/null | head -1 || true)
+            WWW_CONFIG=""
+            for candidate in /etc/nginx/sites-enabled/*; do
+              if [ -f "$candidate" ] && grep -IqE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' "$candidate"; then
+                WWW_CONFIG="$candidate"
+                break
+              fi
+            done
             if [ -n "$WWW_CONFIG" ]; then
               WWW_ROOT=$(awk '/^[[:space:]]*root[[:space:]]+/ { gsub(";", "", $2); print $2; exit }' "$(readlink -f "$WWW_CONFIG")")
               if [ -n "$WWW_ROOT" ] && [ "$WWW_ROOT" != "/var/www/zodo-crm/frontend/dist" ]; then

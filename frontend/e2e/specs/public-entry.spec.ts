@@ -18,6 +18,9 @@ test.describe("public entry points", () => {
 
     const loader = page.getByTestId("app-bootstrap-loader");
     await expect(loader).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-app-shell", "public");
+    await expect(page.getByTestId("bootstrap-public-skeleton")).toBeVisible();
+    await expect(page.getByTestId("bootstrap-workspace-skeleton")).toBeHidden();
     await expect(page.locator("#root")).toHaveCSS("visibility", "hidden");
 
     await expect(page.locator(".section-hero")).toBeVisible();
@@ -32,6 +35,25 @@ test.describe("public entry points", () => {
     await expect(page.getByTestId("app-bootstrap-loader")).toBeHidden();
     const horizontalOverflow = await page.evaluate(() => document.body.scrollWidth - window.innerWidth);
     expect(horizontalOverflow).toBe(0);
+  });
+
+  test("uses the CRM-shaped bootstrap skeleton for direct workspace entry", async ({ page }) => {
+    await page.route("**/assets/index-*.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await route.continue();
+    });
+
+    await page.goto("/demo", { waitUntil: "commit" });
+
+    await expect(page.getByTestId("app-bootstrap-loader")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-app-shell", "workspace");
+    await expect(page.getByTestId("bootstrap-workspace-skeleton")).toBeVisible();
+    await expect(page.getByTestId("bootstrap-public-skeleton")).toBeHidden();
+    await expect(page.locator("#root")).toHaveCSS("visibility", "hidden");
+
+    await expect(page.getByRole("heading", { name: "Choose your demo experience" })).toBeVisible();
+    await expect(page.getByTestId("app-bootstrap-loader")).toBeHidden();
+    await expect(page.locator("html")).toHaveAttribute("data-app-state", "ready");
   });
 
   test("login page keeps inputs interactive while typing", async ({ page }) => {

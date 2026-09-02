@@ -36,11 +36,11 @@ server {
 """
 
         hardened = MODULE.harden_config(original)
-        self.assertEqual(hardened.count("zodo-security-headers.conf"), 3)
+        self.assertEqual(hardened.count("zodo-security-headers.conf"), 5)
         self.assertEqual(hardened.count("if ($zodo_known_route = 0)"), 1)
         self.assertEqual(hardened.count("zodo-known-route-guard"), 1)
         self.assertEqual(hardened.count("error_page 404 /404.html;"), 1)
-        self.assertEqual(hardened.count("zodo-static-assets:"), 1)
+        self.assertEqual(hardened.count("zodo-static-assets-v2"), 1)
         api_block = hardened[hardened.index("server_name api.zodo.ca;"):]
         self.assertNotIn("zodo_known_route", api_block)
         self.assertEqual(MODULE.harden_config(hardened), hardened)
@@ -59,7 +59,7 @@ server {
         self.assertIn("zodo-known-route-guard", hardened)
         self.assertIn("if ($zodo_known_route = 0) { return 404; }", hardened)
         self.assertIn("error_page 404 /404.html;", hardened)
-        self.assertIn("zodo-static-assets:", hardened)
+        self.assertIn("zodo-static-assets-v2", hardened)
         self.assertEqual(MODULE.harden_config(hardened), hardened)
 
     def test_preserves_cache_headers_without_dropping_security_headers(self) -> None:
@@ -68,6 +68,7 @@ server {
     listen 443 ssl;
     server_name roofing.zodo.ca;
     root /var/www/zodo-crm/frontend/dist;
+    add_header X-Frame-Options "SAMEORIGIN" always;
     location = /index.html {
         add_header Cache-Control "no-cache, no-store, must-revalidate";
         add_header Pragma "no-cache";
@@ -81,9 +82,29 @@ server {
 """
 
         hardened = MODULE.harden_config(original)
-        self.assertEqual(hardened.count("zodo-security-headers.conf"), 3)
+        self.assertEqual(hardened.count("zodo-security-headers.conf"), 5)
         self.assertIn('add_header Cache-Control "no-cache, no-store, must-revalidate";', hardened)
         self.assertIn('add_header Cache-Control "public, immutable";', hardened)
+        self.assertIn('max-age=31536000, immutable', hardened)
+        self.assertNotIn('X-Frame-Options "SAMEORIGIN"', hardened)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
+    def test_upgrades_the_original_static_asset_guard(self) -> None:
+        original = """
+server {
+    listen 443 ssl;
+    server_name roofing.zodo.ca;
+    root /var/www/zodo-crm/frontend/dist;
+    # zodo-static-assets: missing versioned/public files must not fall back to the SPA shell.
+    location ~ ^/(?:assets|landing|social|crm-reference)(?:/|$) { try_files $uri =404; }
+    location / { try_files $uri $uri/ /index.html; }
+}
+"""
+
+        hardened = MODULE.harden_config(original)
+        self.assertIn("zodo-static-assets-v2", hardened)
+        self.assertIn('add_header Cache-Control "public, max-age=31536000, immutable";', hardened)
+        self.assertNotIn("zodo-static-assets:", hardened)
         self.assertEqual(MODULE.harden_config(hardened), hardened)
 
     def test_rejects_unbalanced_input(self) -> None:

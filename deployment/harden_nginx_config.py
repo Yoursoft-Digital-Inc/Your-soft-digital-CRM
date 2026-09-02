@@ -8,6 +8,27 @@ TARGET_HOST = re.compile(
     r"(?:^|\s)(?:www\.)?zodo\.ca(?:\s|$)|(?:^|\s)roofing\.zodo\.ca(?:\s|$)",
 )
 
+MANAGED_HEADER = re.compile(
+    r"^[ \t]*add_header[ \t]+(?:"
+    r"Strict-Transport-Security|X-Content-Type-Options|X-Frame-Options|"
+    r"Referrer-Policy|Permissions-Policy|Cross-Origin-Opener-Policy|"
+    r"Content-Security-Policy"
+    r")[^;]*;[ \t]*(?:\n|$)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+STATIC_ASSET_LOCATIONS = """    # zodo-static-assets-v2: missing files never fall back to the SPA shell.
+    location ^~ /assets/ {
+        include /etc/nginx/snippets/zodo-security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+    location ~ ^/(?:landing|social|crm-reference)(?:/|$) {
+        include /etc/nginx/snippets/zodo-security-headers.conf;
+        add_header Cache-Control "public, max-age=3600";
+        try_files $uri =404;
+    }"""
+
 
 def matching_brace(source: str, opening: int) -> int:
     depth = 0
@@ -45,10 +66,31 @@ def harden_location_headers(block: str) -> str:
     return block
 
 
+def upgrade_static_asset_locations(block: str) -> str:
+    if "zodo-static-assets-v2" in block:
+        return block
+    marker = block.find("# zodo-static-assets:")
+    if marker < 0:
+        return block
+
+    line_start = block.rfind("\n", 0, marker) + 1
+    location_start = block.find("location", marker)
+    if location_start < 0:
+        return block
+    opening = block.find("{", location_start)
+    closing = matching_brace(block, opening)
+    return block[:line_start] + STATIC_ASSET_LOCATIONS + block[closing + 1:]
+
+
 def harden_server(block: str) -> str:
     server_name = re.search(r"server_name\s+[^;]+;", block)
     if not server_name:
         return block
+
+    block = MANAGED_HEADER.sub("", block)
+    block = upgrade_static_asset_locations(block)
+    server_name = re.search(r"server_name\s+[^;]+;", block)
+    assert server_name
 
     has_spa_location = bool(re.search(r"location\s+/\s*\{", block))
     document_root = re.search(r"\broot\s+([^;]+);", block)
@@ -72,11 +114,8 @@ def harden_server(block: str) -> str:
             "    error_page 404 /404.html;",
             "    location = /404.html { internal; }",
         ])
-    if serves_spa and "zodo-static-assets" not in block:
-        insertions.extend([
-            "    # zodo-static-assets: missing versioned/public files must not fall back to the SPA shell.",
-            "    location ~ ^/(?:assets|landing|social|crm-reference)(?:/|$) { try_files $uri =404; }",
-        ])
+    if serves_spa and "zodo-static-assets-v2" not in block:
+        insertions.append(STATIC_ASSET_LOCATIONS)
     if insertions:
         block = block[:server_name.end()] + "\n" + "\n".join(insertions) + block[server_name.end():]
 

@@ -40,6 +40,10 @@ for site_link in "${SITE_LINKS[@]}"; do
   python3 "$REPO_ROOT/deployment/harden_nginx_config.py" "$site_file"
   echo "Verified ZODO directives in $site_file:"
   grep -nE 'server_name|^[[:space:]]*root[[:space:]]|location[[:space:]]+/|include .*zodo-security|zodo-known-route-guard|try_files|add_header (Cache-Control|Pragma|Expires)' "$site_file" || true
+  if [[ "$site_file" == *"roofing.zodo.ca"* ]]; then
+    echo "Roofing virtual host structure:"
+    nl -ba "$site_file" | sed -n '1,90p'
+  fi
 done
 
 if ! nginx -t; then

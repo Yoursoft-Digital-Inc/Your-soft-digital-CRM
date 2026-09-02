@@ -1,5 +1,24 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
 import { CreateInsuranceClaimDto, UpdateInsuranceClaimDto } from './insurance-claims.dto';
+import type { DataAccessContext } from '../../common/access/data-access';
+import {
+    buildLeadAccessWhere,
+    mergeWhereWithAccess,
+} from '../../common/access/data-access';
+
+const claimLeadSelect = {
+    id: true,
+    firstName: true,
+    lastName: true,
+    companyName: true,
+    email: true,
+    phone: true,
+    propertyAddress: true,
+    city: true,
+    state: true,
+    zipCode: true,
+} satisfies Prisma.LeadSelect;
 
 export class InsuranceClaimsRepository {
     async create(leadId: string, tenantId: string, data: CreateInsuranceClaimDto, createdById?: string) {
@@ -16,6 +35,27 @@ export class InsuranceClaimsRepository {
     async findByLeadId(leadId: string, tenantId: string) {
         return prisma.leadInsuranceClaim.findMany({
             where: { leadId, tenantId },
+            orderBy: { createdAt: 'desc' },
+        });
+    }
+
+    async findAll(tenantId: string, dataAccess?: DataAccessContext) {
+        const leadAccessWhere = buildLeadAccessWhere(dataAccess);
+        const accessWhere = Object.keys(leadAccessWhere).length > 0
+            ? { lead: leadAccessWhere }
+            : undefined;
+        const where = mergeWhereWithAccess<Prisma.LeadInsuranceClaimWhereInput>(
+            { tenantId },
+            accessWhere,
+        );
+
+        return prisma.leadInsuranceClaim.findMany({
+            where,
+            include: {
+                lead: {
+                    select: claimLeadSelect,
+                },
+            },
             orderBy: { createdAt: 'desc' },
         });
     }

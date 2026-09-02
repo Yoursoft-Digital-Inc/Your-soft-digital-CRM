@@ -8,7 +8,6 @@ import { loadDataAccess } from '../../common/middleware/data-access.middleware';
 import { requireAccessibleLead } from '../../common/middleware/entity-access.middleware';
 import {
   requirePermission,
-  requireAnyPermission,
 } from '../../common/middleware/permission.middleware';
 import { validate } from '../../common/middleware/validate.middleware';
 import { PERMISSIONS } from '../../common/constants/permissions';
@@ -114,6 +113,21 @@ router.get(
   '/statistics',
   requirePermission(PERMISSIONS.LEADS_VIEW),
   leadsController.getStatistics.bind(leadsController)
+);
+
+/**
+ * @swagger
+ * /leads/insurance-claims:
+ *   get:
+ *     summary: Get insurance claims for all accessible leads
+ *     tags: [Leads]
+ *     security:
+ *       - bearerAuth: []
+ */
+router.get(
+  '/insurance-claims',
+  requirePermission(PERMISSIONS.LEADS_VIEW),
+  insuranceClaimsController.getAll.bind(insuranceClaimsController)
 );
 
 /**

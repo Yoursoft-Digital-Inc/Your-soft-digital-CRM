@@ -1,6 +1,7 @@
 import { insuranceClaimsRepository } from './insurance-claims.repository';
 import { CreateInsuranceClaimDto, UpdateInsuranceClaimDto, toInsuranceClaimResponseDto } from './insurance-claims.dto';
 import { NotFoundError } from '../../common/errors/HttpErrors';
+import type { DataAccessContext } from '../../common/access/data-access';
 
 export class InsuranceClaimsService {
     async create(leadId: string, tenantId: string, data: CreateInsuranceClaimDto, createdById?: string) {
@@ -10,6 +11,11 @@ export class InsuranceClaimsService {
 
     async getByLeadId(leadId: string, tenantId: string) {
         const claims = await insuranceClaimsRepository.findByLeadId(leadId, tenantId);
+        return claims.map(toInsuranceClaimResponseDto);
+    }
+
+    async getAll(tenantId: string, dataAccess?: DataAccessContext) {
+        const claims = await insuranceClaimsRepository.findAll(tenantId, dataAccess);
         return claims.map(toInsuranceClaimResponseDto);
     }
 

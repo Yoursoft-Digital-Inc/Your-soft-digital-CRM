@@ -119,6 +119,7 @@ const ConstructionEstimator = lazy(() => import("./pages/ConstructionEstimator")
 const InspectionList = lazy(() => import("./pages/Inspections/InspectionList"));
 const InspectionDetail = lazy(() => import("./pages/Inspections/InspectionDetail"));
 const InspectionForm = lazy(() => import("./pages/Inspections/InspectionForm"));
+const InsuranceClaimsPage = lazy(() => import("./pages/InsuranceClaims"));
 const HelpCenterPage = lazy(() => import("./pages/HelpCenter"));
 const WorkspaceIntegrationsPage = lazy(() => import("./pages/integrations/IntegrationsPage"));
 const WhatsAppIntegrationPage = lazy(() => import("./pages/integrations/WhatsAppIntegrationPage"));
@@ -760,6 +761,14 @@ const AppRoutes = () => {
             </AccessGuard>
           }
         />
+        <Route
+          path="/insurance-claims"
+          element={
+            <AccessGuard featureId="leads" permissionModule="leads" action="view">
+              <InsuranceClaimsPage />
+            </AccessGuard>
+          }
+        />
 
         {/* ========== CLIENT ROUTES ========== */}
         <Route
@@ -1315,7 +1324,7 @@ const AppRoutes = () => {
     <>
       <PublicRouteMeta />
       {showPersistentSidebar ? (
-        <div className="flex min-h-screen overflow-x-hidden bg-[#F8FAFC]">
+        <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC]">
           {/* Mobile top navbar */}
           <div className="mobile-navbar md:hidden">
             <button
@@ -1350,7 +1359,7 @@ const AppRoutes = () => {
             setMobileOpen={setMobileOpen}
           />
           <div
-            className={`min-w-0 flex-1 overflow-x-hidden main-content md:pt-0 ${
+            className={`min-w-0 flex-1 overflow-x-clip main-content md:pt-0 ${
               !usesDedicatedReferenceUi ? "zodo-crm-reference-workspace" : ""
             }`}
             data-crm-route={crmRoutePath}

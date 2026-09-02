@@ -33,6 +33,16 @@ export class InsuranceClaimsController {
         }
     }
 
+    async getAll(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const tenantId = req.context.tenantId;
+            const claims = await insuranceClaimsService.getAll(tenantId, req.dataAccess);
+            sendSuccess(res, claims);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
             const tenantId = req.context.tenantId;

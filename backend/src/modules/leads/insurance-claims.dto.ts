@@ -41,6 +41,18 @@ export interface InsuranceClaimResponseDto {
     createdById: string | null;
     createdAt: string;
     updatedAt: string;
+    lead?: {
+        id: string;
+        firstName: string | null;
+        lastName: string | null;
+        companyName: string | null;
+        email: string | null;
+        phone: string | null;
+        propertyAddress: string | null;
+        city: string | null;
+        state: string | null;
+        zipCode: string | null;
+    } | null;
 }
 
 // ── Mapper ────────────────────────────────────────────────────────
@@ -68,5 +80,23 @@ export function toInsuranceClaimResponseDto(c: any): InsuranceClaimResponseDto {
         createdById: c.createdById ?? null,
         createdAt: c.createdAt.toISOString(),
         updatedAt: c.updatedAt.toISOString(),
+        ...(Object.prototype.hasOwnProperty.call(c, 'lead')
+            ? {
+                lead: c.lead
+                    ? {
+                        id: c.lead.id,
+                        firstName: c.lead.firstName ?? null,
+                        lastName: c.lead.lastName ?? null,
+                        companyName: c.lead.companyName ?? null,
+                        email: c.lead.email ?? null,
+                        phone: c.lead.phone ?? null,
+                        propertyAddress: c.lead.propertyAddress ?? null,
+                        city: c.lead.city ?? null,
+                        state: c.lead.state ?? null,
+                        zipCode: c.lead.zipCode ?? null,
+                    }
+                    : null,
+            }
+            : {}),
     };
 }

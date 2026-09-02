@@ -72,7 +72,7 @@ export default defineConfig({
     },
     {
       name: "chromium-public",
-      testMatch: /specs\/(public-entry|demo-public|public-route-integrity|accessibility-public)\.spec\.ts/,
+      testMatch: /specs\/(public-entry|demo-public|public-route-integrity|accessibility-public|responsive-route-sweep)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
     },
     {

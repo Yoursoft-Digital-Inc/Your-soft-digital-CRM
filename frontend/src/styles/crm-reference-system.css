@@ -2139,6 +2139,16 @@ html.dark .workspace-theme-toggle:hover {
     padding-top: 56px;
   }
 
+  .zodo-crm-reference-workspace[data-crm-route="/tasks"] > div > main > div:last-of-type,
+  .zodo-crm-reference-workspace[data-crm-route="/calendar"] > div > main > div:last-of-type,
+  .zodo-crm-reference-workspace[data-crm-route="/client-list"] > div > main > div:last-of-type,
+  .zodo-crm-reference-workspace[data-crm-route="/projects"] > div > main > div:last-of-type,
+  .zodo-crm-reference-workspace[data-crm-route="/jobs"] > div > main > div:last-of-type,
+  .zodo-crm-reference-workspace[data-crm-route="/invoice"] > div > main > div:last-of-type,
+  .zodo-crm-reference-workspace[data-crm-route="/payments"] > div > main > div:last-of-type {
+    padding: 0;
+  }
+
   .zodo-crm-reference-workspace .crm-module-header {
     position: sticky;
     top: 56px;

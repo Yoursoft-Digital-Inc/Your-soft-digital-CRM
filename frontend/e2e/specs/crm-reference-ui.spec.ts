@@ -21,21 +21,50 @@ const FEATURES = [
 ];
 
 const ROUTES = [
+  "/dashboard",
   "/tasks",
   "/calendar",
+  "/leads",
+  "/leads/pipeline",
   "/leads/sources",
+  "/leads/lead-sarah",
+  "/lead-sources/source-referral",
   "/client-list",
+  "/client-list/add",
+  "/client-list/client-sarah",
+  "/client-list/client-sarah/edit",
+  "/client-contact-list",
   "/contacts",
   "/clients/groups",
+  "/crm",
   "/projects",
+  "/projects/active",
+  "/projects/archived",
+  "/projects/templates",
+  "/projects/add",
+  "/projects/project-johnson",
+  "/projects/project-johnson/edit",
+  "/jobs",
+  "/jobs/active",
+  "/jobs/archived",
+  "/jobs/templates",
   "/kanban",
+  "/time-tracking",
   "/filemanager",
   "/inspections",
+  "/inspections/new",
+  "/inspections/inspection-johnson",
+  "/insurance-claims",
   "/invoice",
+  "/invoice/list",
   "/invoice/create",
+  "/invoice/invoice-johnson",
+  "/invoice/invoice-johnson/edit",
   "/payments",
   "/quotes",
+  "/documents",
   "/employees",
+  "/employees/all",
   "/employees/departments",
   "/employees/attendance",
   "/employees/leave-requests",
@@ -43,33 +72,45 @@ const ROUTES = [
   "/roles",
   "/reports",
   "/reports/sales",
+  "/reports/revenue",
+  "/reports/expenses",
+  "/reports/custom",
   "/analytics",
   "/notifications",
   "/letterbox",
   "/chats",
   "/support/tickets",
+  "/support/knowledge-base",
+  "/support/faq",
   "/help",
   "/profile",
+  "/settings",
   "/settings/general",
   "/settings/company",
+  "/settings/billing",
   "/settings/email",
   "/settings/security",
+  "/settings/notifications",
+  "/settings/team",
+  "/settings/profile",
   "/settings/integrations",
+  "/settings/integrations/whatsapp",
+  "/integrations/whatsapp",
   "/workspace/integrations",
+  "/roof-estimator",
+  "/roof-estimator/new",
+  "/roof-estimator/estimate-johnson/edit",
+  "/roof-estimator/editor",
+  "/construction-estimator",
+  "/construction-estimator/estimate-johnson",
 ] as const;
 
-const RESPONSIVE_ROUTES = [
-  "/tasks",
-  "/calendar",
-  "/client-list",
-  "/projects",
-  "/kanban",
-  "/invoice",
-  "/employees",
-  "/analytics",
-  "/letterbox",
-  "/settings/general",
-] as const;
+const RESPONSIVE_ROUTES = ROUTES;
+
+const REDIRECT_TARGETS: Partial<Record<(typeof ROUTES)[number], string>> = {
+  "/client-contact-list": "/contacts",
+  "/settings/profile": "/profile",
+};
 
 function success(data: unknown = []) {
   return {
@@ -322,6 +363,77 @@ function fixtureFor(pathname: string): unknown {
     ]);
   }
 
+  if (pathname.endsWith("/leads/insurance-claims")) {
+    return success([
+      {
+        id: "claim-johnson",
+        leadId: "lead-sarah",
+        tenantId: "tenant-reference",
+        claimNumber: "CLM-2026-1842",
+        insuranceEstimateACV: 15400,
+        recoverableDepreciation: 3350,
+        fullRCVAmount: 18750,
+        deductibleAmount: 1500,
+        supplementNeeded: false,
+        supplementAmount: null,
+        supplementStatus: null,
+        mortgageCompanyName: null,
+        mortgageCompanyAddress: null,
+        mortgageLoanNumber: null,
+        claimStatus: "In Review",
+        claimNotes: "Adjuster inspection completed.",
+        createdById: "ui-admin",
+        createdAt: "2026-08-20T12:00:00.000Z",
+        updatedAt: "2026-08-30T12:00:00.000Z",
+        lead: {
+          id: "lead-sarah",
+          firstName: "Sarah",
+          lastName: "Johnson",
+          companyName: null,
+          email: "sarah.johnson@example.test",
+          phone: "+1 416 555 0142",
+          propertyAddress: "114 Cedar Avenue",
+          city: "Toronto",
+          state: "ON",
+          zipCode: "M4B 1B3",
+        },
+      },
+      {
+        id: "claim-wilson",
+        leadId: "lead-wilson",
+        tenantId: "tenant-reference",
+        claimNumber: "CLM-2026-1730",
+        insuranceEstimateACV: 27800,
+        recoverableDepreciation: 4600,
+        fullRCVAmount: 32400,
+        deductibleAmount: 2500,
+        supplementNeeded: true,
+        supplementAmount: 2800,
+        supplementStatus: "Submitted",
+        mortgageCompanyName: "Northshore Commercial Lending",
+        mortgageCompanyAddress: null,
+        mortgageLoanNumber: null,
+        claimStatus: "Approved",
+        claimNotes: null,
+        createdById: "ui-admin",
+        createdAt: "2026-07-14T12:00:00.000Z",
+        updatedAt: "2026-08-28T12:00:00.000Z",
+        lead: {
+          id: "lead-wilson",
+          firstName: "David",
+          lastName: "Wilson",
+          companyName: "Wilson Property Group",
+          email: "david.wilson@example.test",
+          phone: "+1 905 555 0131",
+          propertyAddress: "480 Lakeshore Road East",
+          city: "Oakville",
+          state: "ON",
+          zipCode: "L6J 1H6",
+        },
+      },
+    ]);
+  }
+
   if (pathname.endsWith("/clients")) {
     return success([
       {
@@ -488,8 +600,10 @@ async function seedWorkspace(page: Page) {
 
 async function expectReferenceShell(page: Page, route: string) {
   await page.goto(route, { waitUntil: "domcontentloaded" });
-  await expect(page).toHaveURL(new RegExp(`${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[/?#]|$)`));
+  const expectedRoute = REDIRECT_TARGETS[route as (typeof ROUTES)[number]] || route;
+  await expect(page).toHaveURL(new RegExp(`${expectedRoute.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[/?#]|$)`));
   await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
+  await expect(page.getByTestId("not-found-page"), `${route} should render its CRM module`).toHaveCount(0);
   await expect(page.locator("aside.zodo-reference-sidebar")).toBeVisible();
   await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("width", "240px");
 
@@ -507,13 +621,18 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("every mapped production module uses the reference CRM shell", async ({ page }, testInfo) => {
-  test.setTimeout(4 * 60 * 1000);
+  test.setTimeout(7 * 60 * 1000);
   await page.setViewportSize({ width: 1440, height: 1000 });
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   for (const route of ROUTES) {
     await expectReferenceShell(page, route);
+    if (route === "/insurance-claims") {
+      const claimsTable = page.getByRole("table");
+      await expect(claimsTable.getByText("Sarah Johnson", { exact: true })).toBeVisible();
+      await expect(claimsTable.getByText("CLM-2026-1842", { exact: true })).toBeVisible();
+    }
     if (["/leads/sources", "/client-list", "/invoice", "/employees", "/workspace/integrations"].includes(route)) {
       await page.waitForTimeout(650);
       await testInfo.attach(`${route.replaceAll("/", "-").slice(1)}-desktop.png`, {
@@ -527,7 +646,7 @@ test("every mapped production module uses the reference CRM shell", async ({ pag
 });
 
 test("critical modules remain contained at tablet and mobile widths", async ({ page }, testInfo) => {
-  test.setTimeout(4 * 60 * 1000);
+  test.setTimeout(8 * 60 * 1000);
 
   for (const viewport of [
     { name: "tablet", width: 768, height: 1024 },
@@ -546,8 +665,28 @@ test("critical modules remain contained at tablet and mobile widths", async ({ p
 
     await page.goto("/tasks", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
+
+    if (viewport.name === "mobile") {
+      const title = page.getByRole("heading", { name: "Tasks", exact: true });
+      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeGreaterThanOrEqual(56);
+      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeLessThanOrEqual(76);
+
+      await page.evaluate(() => window.scrollTo(0, 620));
+      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeGreaterThanOrEqual(56);
+      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeLessThanOrEqual(76);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
+
     await testInfo.attach(`tasks-${viewport.name}.png`, {
-      body: await page.screenshot({ fullPage: true }),
+      body: await page.screenshot({ fullPage: false }),
+      contentType: "image/png",
+    });
+
+    await page.goto("/insurance-claims", { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("insurance-claims-page")).toBeVisible();
+    await expect(page.locator(".animate-pulse")).toHaveCount(0);
+    await testInfo.attach(`insurance-claims-${viewport.name}.png`, {
+      body: await page.screenshot({ fullPage: false }),
       contentType: "image/png",
     });
   }

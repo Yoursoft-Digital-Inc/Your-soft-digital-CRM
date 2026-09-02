@@ -14,7 +14,13 @@ import "./roofing-dashboard.css";
 
 type JobStatus = "on-track" | "at-risk" | "delayed" | "completed";
 type Tone = "purple" | "red" | "orange" | "green" | "blue";
-type User = { firstName?: string; lastName?: string; email?: string; role?: string };
+type User = {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  role?: string | { id?: string; name?: string };
+  roleName?: string;
+};
 type Job = { id:string; name:string; client:string; address:string; value:number; crew:string; deadline:string; category:string; status:JobStatus; statusLabel:string };
 type Client = { id:string; name:string; phone:string; email:string; detail:string };
 type Estimate = { id:string; number:string; client:string; amount:number; status:string; validUntil:string };
@@ -40,6 +46,7 @@ const number = (value:unknown) => Number.isFinite(Number(value)) ? Number(value)
 const date = (value?:string|null, fallback="Pending") => { if(!value)return fallback; const d=new Date(value); return Number.isNaN(d.getTime())?fallback:new Intl.DateTimeFormat("en-CA",{month:"short",day:"numeric",year:"numeric"}).format(d); };
 const time = (value?:string|null) => { if(!value)return "Time pending"; const d=new Date(value); return Number.isNaN(d.getTime())?"Time pending":new Intl.DateTimeFormat("en-CA",{hour:"numeric",minute:"2-digit"}).format(d); };
 const initials = (name:string) => name.split(/\s+/).filter(Boolean).slice(0,2).map((part)=>part[0]).join("").toUpperCase() || "CL";
+const userRoleName = (user: User) => typeof user.role === "string" ? user.role : user.role?.name || user.roleName || "Administrator";
 const entityName = (value?:{companyName?:string;firstName?:string;lastName?:string}|null) => value?.companyName?.trim() || [value?.firstName,value?.lastName].filter(Boolean).join(" ") || "Unassigned client";
 const jobStatus = (raw:string):Pick<Job,"status"|"statusLabel"> => {
   const value=raw.toUpperCase().replace(/[\s-]+/g,"_");
@@ -92,7 +99,7 @@ export default function Index(){
   const results=useMemo(()=>{if(!data||!query.trim())return[];const q=query.toLowerCase();return[...data.jobs.map((x)=>({id:`j${x.id}`,label:x.name,detail:x.client,path:route(`/projects/${x.id}`),icon:BriefcaseBusiness})),...data.clients.map((x)=>({id:`c${x.id}`,label:x.name,detail:x.email||x.detail,path:route(`/client-list/${x.id}`),icon:Users})),...data.estimates.map((x)=>({id:`e${x.id}`,label:x.number,detail:x.client,path:route(`/quotes?preview=${x.id}`),icon:FileText}))].filter((x)=>`${x.label} ${x.detail}`.toLowerCase().includes(q)).slice(0,7)},[data,query,route]);
   if(!data)return <main className="zrd-page"><Loading/></main>;
   const atRisk=data.jobs.filter((j)=>j.status==="at-risk"||j.status==="delayed").length, pending=data.payments.reduce((sum,p)=>sum+p.amount,0), unread=notifications.filter((n)=>!n.isRead).length;
-  const displayName=[user.firstName,user.lastName].filter(Boolean).join(" ")||"Administrator", roleName=user.role||"Administrator", hour=new Date().getHours(), greeting=hour<12?"Good Morning":hour<18?"Good Afternoon":"Good Evening", company=demoMode?DEMO_COMPANY:branding?.companyName?.trim()||"ZODO CRM";
+  const displayName=[user.firstName,user.lastName].filter(Boolean).join(" ")||"Administrator", roleName=userRoleName(user), hour=new Date().getHours(), greeting=hour<12?"Good Morning":hour<18?"Good Afternoon":"Good Evening", company=demoMode?DEMO_COMPANY:branding?.companyName?.trim()||"ZODO CRM";
   const metrics=[{label:"Total Jobs",value:String(data.projectsCount),trend:"Live",detail:"current workspace",icon:Grid3X3,tone:"purple" as Tone,path:"/projects"},{label:"Jobs At Risk",value:String(atRisk),trend:atRisk?"Needs attention":"Clear",detail:"current workload",icon:Flame,tone:"red" as Tone,path:"/projects"},{label:"Estimate Queue",value:String(data.estimates.length),trend:"Active",detail:"drafts and sent",icon:ClipboardList,tone:"orange" as Tone,path:"/quotes"},{label:"Inspections",value:String(data.inspections.length),trend:"Scheduled",detail:"property visits",icon:CheckCircle2,tone:"green" as Tone,path:"/inspections"},{label:"Pending Payments",value:money(pending),trend:`${data.payments.length} open`,detail:"awaiting collection",icon:DollarSign,tone:"blue" as Tone,path:"/invoice"}];
   const readAll=async()=>{if(!unread)return;if(!demoMode)await markAllAsRead();setNotifications((rows)=>rows.map((row)=>({...row,isRead:true})));toast({title:"Notifications updated",description:"All notifications are marked as read."})};
   return <div className="zrd-page" data-testid="roofing-dashboard">

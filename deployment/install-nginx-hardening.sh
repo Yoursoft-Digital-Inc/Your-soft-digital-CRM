@@ -38,6 +38,8 @@ for site_link in "${SITE_LINKS[@]}"; do
   BACKUPS+=("$site_file:$backup")
 
   python3 "$REPO_ROOT/deployment/harden_nginx_config.py" "$site_file"
+  echo "Verified ZODO directives in $site_file:"
+  grep -nE 'server_name|^[[:space:]]*root[[:space:]]|location[[:space:]]+/|include .*zodo-security|zodo-known-route-guard|try_files|add_header (Cache-Control|Pragma|Expires)' "$site_file" || true
 done
 
 if ! nginx -t; then

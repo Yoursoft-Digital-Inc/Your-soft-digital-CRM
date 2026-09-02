@@ -39,6 +39,8 @@ const getAllowedOrigins = (): string[] => {
     'https://admin.zodo.ca',
     'https://crm.zodo.ca',
     'https://roofing.zodo.ca',
+    'https://zodo.ca',
+    'https://www.zodo.ca',
     'https://crew.zodo.ca',
   );
 

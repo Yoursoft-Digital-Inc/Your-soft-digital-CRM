@@ -34,6 +34,7 @@ type DemoState = {
 
 type DemoAction =
   | { type: "selectExperience"; experience: DemoExperienceId }
+  | { type: "dismissExperience" }
   | { type: "skipTour" }
   | { type: "nextTour"; max: number }
   | { type: "prevTour" }
@@ -71,6 +72,8 @@ function reducer(state: DemoState, action: DemoAction): DemoState {
   switch (action.type) {
     case "selectExperience":
       return { ...state, selectedExperience: action.experience, tourActive: true, tourStep: 0 };
+    case "dismissExperience":
+      return { ...state, selectedExperience: "roofing-ai", tourActive: false, tourStep: 0 };
     case "skipTour":
       return { ...state, tourActive: false };
     case "nextTour":
@@ -108,6 +111,7 @@ type DemoContextValue = DemoState & {
   mail: typeof demoMail;
   roofResult: typeof roofEstimatorResult;
   selectExperience: (experience: DemoExperienceId) => void;
+  dismissExperienceSelector: () => void;
   skipTour: () => void;
   nextTour: (max: number) => void;
   prevTour: () => void;
@@ -143,6 +147,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       sessionStorage.setItem(DEMO_EXPERIENCE_STORAGE_KEY, experience);
       dispatch({ type: "selectExperience", experience });
       toast({ title: "Demo tour started", description: "Your guided sample workspace is ready." });
+    },
+    dismissExperienceSelector: () => {
+      sessionStorage.setItem(DEMO_EXPERIENCE_STORAGE_KEY, "roofing-ai");
+      dispatch({ type: "dismissExperience" });
+      toast({ title: "Demo workspace opened", description: "You can restart a guided path from the demo dashboard." });
     },
     skipTour: () => dispatch({ type: "skipTour" }),
     nextTour: (max) => dispatch({ type: "nextTour", max }),

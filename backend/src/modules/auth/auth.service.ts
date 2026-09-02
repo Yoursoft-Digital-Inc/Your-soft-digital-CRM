@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
+import { createHash, randomBytes } from 'crypto';
 import { authRepository } from './auth.repository';
 import {
   generateAccessToken,
@@ -39,6 +40,7 @@ import {
 } from './signup-access';
 import { signupOtpService } from './signup-otp.service';
 import { authManager } from './auth.manager';
+import { tenantMailerService } from '../../common/services/tenant-mailer.service';
 
 export class AuthService {
   async sendSignupOtp(input: SignupOtpSendInput): Promise<{
@@ -166,6 +168,51 @@ export class AuthService {
       permissions,
       sidebarModules,
     });
+  }
+
+  async loginWithSocialEmail(
+    email: string,
+    metadata: { userAgent?: string; ipAddress?: string },
+  ): Promise<AuthResponse> {
+    const user = await authRepository.findUserByEmail(email.toLowerCase());
+    if (!user) {
+      throw new UnauthorizedError('No ZODO account exists for this email. Create an account first.');
+    }
+    if (user.status === 'SUSPENDED' || user.status === 'INACTIVE') {
+      throw new UnauthorizedError('This account is not active');
+    }
+
+    if (!user.emailVerified || user.status === 'PENDING_VERIFICATION') {
+      await authRepository.updateUser(user.id, {
+        emailVerified: true,
+        emailVerifiedAt: user.emailVerifiedAt || new Date(),
+        status: 'ACTIVE',
+      });
+    }
+
+    const employee = user.employees[0];
+    if (!employee) {
+      throw new UnauthorizedError('You are not associated with any organization', ErrorCodes.TENANT_ACCESS_DENIED);
+    }
+    if (employee.tenant.status === 'SUSPENDED') {
+      throw new UnauthorizedError('Your organization has been suspended', ErrorCodes.TENANT_SUSPENDED);
+    }
+
+    await settingsManager.assertIpAllowed(employee.tenantId, metadata.ipAddress);
+    const tokens = await this.generateTokens(
+      user.id,
+      user.email,
+      employee.tenantId,
+      employee.id,
+      employee.role.name,
+      metadata,
+    );
+    const permissions = employee.role.permissions.map((rp) => rp.permission.code);
+    const sidebarModules = getModulesForPermissions(permissions);
+    await authRepository.updateUser(user.id, { lastLoginAt: new Date() });
+
+    logger.info('User logged in with a social identity provider', { userId: user.id, tenantId: employee.tenantId });
+    return this.buildAuthResponse({ user, employee, tokens, permissions, sidebarModules });
   }
 
   /**
@@ -795,34 +842,80 @@ export class AuthService {
       return;
     }
 
-    // Generate reset token and send email
-    // This would typically involve:
-    // 1. Generating a secure reset token
-    // 2. Storing it in the database with expiry
-    // 3. Sending email with reset link
+    const token = randomBytes(32).toString('base64url');
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
-    // For now, just log the request
-    logger.info('Password reset requested', { userId: user.id, email });
+    await prisma.$transaction([
+      prisma.passwordResetToken.deleteMany({ where: { userId: user.id } }),
+      prisma.passwordResetToken.create({
+        data: { tokenHash, userId: user.id, expiresAt },
+      }),
+    ]);
 
-    // TODO: Implement email sending
-    // const resetToken = generateResetToken();
-    // await sendPasswordResetEmail(user.email, resetToken);
+    const resetUrl = new URL('/reset-password', config.frontend.url);
+    resetUrl.searchParams.set('token', token);
+    const safeName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'there';
+    const delivery = await tenantMailerService.sendSignupEmail({
+      to: user.email,
+      subject: 'Reset your ZODO password',
+      text: `Hi ${safeName},\n\nUse this link to reset your ZODO password. It expires in 60 minutes:\n${resetUrl.toString()}\n\nIf you did not request this, you can ignore this email.`,
+      html: `
+        <h2>Reset your ZODO password</h2>
+        <p>Hi ${safeName.replace(/[<>&"']/g, '')},</p>
+        <p>Use the secure link below to choose a new password. The link expires in 60 minutes and can only be used once.</p>
+        <p><a href="${resetUrl.toString()}">Reset password</a></p>
+        <p>If you did not request this, you can safely ignore this email.</p>
+      `,
+    });
+
+    if (!delivery.sent) {
+      logger.error('Password reset email delivery failed', { userId: user.id, error: delivery.error });
+    } else {
+      logger.info('Password reset email sent', { userId: user.id });
+    }
   }
 
   /**
    * Reset password using reset token
    */
   async resetPassword(token: string, newPassword: string): Promise<void> {
-    // This would typically involve:
-    // 1. Verifying the reset token
-    // 2. Checking if token is expired
-    // 3. Updating the password
-    // 4. Invalidating the reset token
-    // 5. Revoking all refresh tokens
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const resetRecord = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+    });
 
-    // For now, this is a stub
-    logger.info('Password reset attempted', { token: token.substring(0, 10) + '...' });
-    throw new BadRequestError('Password reset not implemented');
+    if (!resetRecord || resetRecord.usedAt || resetRecord.expiresAt <= new Date()) {
+      throw new BadRequestError('This password reset link is invalid or has expired');
+    }
+
+    const passwordHash = await hashPassword(newPassword);
+    const now = new Date();
+    await prisma.$transaction(async (tx) => {
+      const consumed = await tx.passwordResetToken.updateMany({
+        where: {
+          id: resetRecord.id,
+          userId: resetRecord.userId,
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+      if (consumed.count !== 1) {
+        throw new BadRequestError('This password reset link is invalid or has expired');
+      }
+
+      await tx.user.update({
+        where: { id: resetRecord.userId },
+        data: { passwordHash, passwordChangedAt: now },
+      });
+      await tx.refreshToken.updateMany({
+        where: { userId: resetRecord.userId, revokedAt: null },
+        data: { revokedAt: now, revokedReason: 'password_reset' },
+      });
+    });
+
+    logger.info('Password reset completed', { userId: resetRecord.userId });
   }
 
   /**

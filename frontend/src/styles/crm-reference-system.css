@@ -2068,18 +2068,53 @@ html.dark .workspace-theme-toggle:hover {
   .workspace-command-bar {
     gap: 10px;
     padding-inline: 18px;
+    overflow: hidden;
   }
 
   .workspace-command-search {
-    flex-basis: 280px;
+    min-width: 0;
+    flex: 1 1 180px;
   }
 
-  .workspace-command-user-copy {
+  .workspace-command-search kbd,
+  .workspace-command-priority,
+  .workspace-command-user {
     display: none;
   }
 
   .workspace-command-create span {
     display: none;
+  }
+
+  .workspace-command-create,
+  .workspace-command-secondary {
+    width: 40px;
+    padding-inline: 10px;
+    justify-content: center;
+  }
+
+  .workspace-command-create > svg:last-child,
+  .workspace-command-secondary span {
+    display: none;
+  }
+
+  .workspace-command-headline {
+    width: min(180px, 28vw);
+    flex-basis: min(180px, 28vw);
+    overflow: hidden;
+  }
+
+  .workspace-command-headline strong,
+  .workspace-command-headline span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workspace-command-breadcrumb {
+    min-width: 0;
+    max-width: 170px;
+    overflow: hidden;
   }
 
   .zodo-crm-reference-workspace .crm-module-header > div:first-child {

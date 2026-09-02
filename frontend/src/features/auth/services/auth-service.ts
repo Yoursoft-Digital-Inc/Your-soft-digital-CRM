@@ -1,5 +1,6 @@
 import api from "@/lib/axios";
 import type { ApiResponse, AnyRecord } from "@/types/api";
+import { buildApiUrl } from "@/services/api";
 
 export interface LoginPayload {
   email: string;
@@ -113,5 +114,32 @@ export async function verifySignupOtp(
 
 export async function signup(payload: SignupPayload): Promise<AuthApiResponse> {
   const response = await api.post<AuthApiResponse>("/auth/signup", payload);
+  return response.data;
+}
+
+export async function requestPasswordReset(email: string): Promise<AuthApiResponse> {
+  const response = await api.post<AuthApiResponse>("/auth/forgot-password", { email });
+  return response.data;
+}
+
+export async function resetPassword(token: string, password: string): Promise<AuthApiResponse> {
+  const response = await api.post<AuthApiResponse>("/auth/reset-password", { token, password });
+  return response.data;
+}
+
+export type SocialProvider = "google" | "microsoft" | "apple";
+export type SocialProviderAvailability = Record<SocialProvider, boolean>;
+
+export async function getSocialAuthProviders(): Promise<SocialProviderAvailability> {
+  const response = await api.get<ApiResponse<SocialProviderAvailability>>("/auth/oauth/providers");
+  return response.data.data || { google: false, microsoft: false, apple: false };
+}
+
+export function getSocialProviderStartUrl(provider: SocialProvider): string {
+  return buildApiUrl(`/auth/oauth/${provider}/start`);
+}
+
+export async function exchangeSocialAuthCode(code: string): Promise<AuthApiResponse> {
+  const response = await api.post<AuthApiResponse>("/auth/oauth/exchange", { code });
   return response.data;
 }

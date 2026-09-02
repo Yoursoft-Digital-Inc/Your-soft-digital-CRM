@@ -43,8 +43,6 @@ import InspectionForm from "@/pages/Inspections/InspectionForm";
 import LetterBoxPage from "@/pages/LetterBoxPage";
 import ChatPage from "@/pages/Chat";
 import NotificationsPage from "@/pages/Notifications";
-import AllEmployeesPage from "@/pages/employees/AllEmployees";
-import DepartmentsPage from "@/pages/employees/Departments";
 import AttendancePage from "@/pages/employees/Attendance";
 import LeaveRequestsPage from "@/pages/employees/LeaveRequests";
 import UsersPage from "@/pages/Users";
@@ -71,17 +69,19 @@ import {
 
 const money = (value: number) => `$${value.toLocaleString()}`;
 const trialPath = "/signup";
-const bookDemoPath = "/contact";
+const bookDemoPath = "/book-demo";
 const panelClass = "rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm";
 
 function ExperienceModal() {
   const demo = useDemo();
 
   return (
-    <Dialog open={!demo.selectedExperience}>
+    <Dialog open={!demo.selectedExperience} onOpenChange={(open) => {
+      if (!open) demo.dismissExperienceSelector();
+    }}>
       <DialogContent className="max-h-[88svh] overflow-y-auto sm:max-w-5xl" data-testid="demo-experience-modal">
         <DialogHeader>
-          <DialogTitle className="text-2xl">Choose your demo experience</DialogTitle>
+          <DialogTitle className="pr-10 text-xl sm:text-2xl">Choose your demo experience</DialogTitle>
           <DialogDescription>
             Explore a ready-made workspace with sample leads, jobs, invoices, messages, and AI roofing tools. No signup required.
           </DialogDescription>
@@ -166,7 +166,7 @@ function DemoTour() {
 
 function DemoModePill() {
   return (
-    <div className="fixed bottom-[calc(8.75rem+var(--mobile-browser-bottom-offset,0px))] left-4 z-40 rounded-full border border-[#6637F4]/20 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#6637F4] shadow-sm backdrop-blur md:bottom-4 md:left-[260px]" data-testid="demo-mode-badge">
+    <div className="mb-1 text-center text-[11px] font-semibold text-[#6637F4] md:fixed md:bottom-4 md:left-[260px] md:z-40 md:mb-0 md:rounded-full md:border md:border-[#6637F4]/20 md:bg-white/95 md:px-3 md:py-1.5 md:text-xs md:shadow-sm md:backdrop-blur" data-testid="demo-mode-badge">
       {DEMO_BADGE}
     </div>
   );
@@ -187,9 +187,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-28 lg:pb-0" onClickCapture={containDemoNavigation}>
-      <DemoModePill />
       <main className="w-full">{children}</main>
-      <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--mobile-browser-bottom-offset,0px))] z-40 border-t border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 shadow-lg md:bottom-4 md:left-auto md:right-6 md:w-auto md:rounded-md md:border lg:hidden" data-testid="demo-persistent-cta">
+      <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--mobile-browser-bottom-offset,0px))] z-40 border-t border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 shadow-lg md:bottom-4 md:left-auto md:right-6 md:w-auto md:rounded-md md:border" data-testid="demo-persistent-cta">
+        <DemoModePill />
         <div className="flex items-center justify-center gap-2">
           <Button asChild variant="outline" size="sm"><Link to={bookDemoPath}>Book Live Demo</Link></Button>
           <Button asChild size="sm"><Link to={trialPath}>Start Free Trial</Link></Button>
@@ -429,10 +429,10 @@ function RoutedDemoContent() {
   if (normalized.startsWith("letterbox")) return <LetterBoxPage />;
   if (normalized.startsWith("chats")) return <ChatPage />;
   if (normalized.startsWith("notifications")) return <NotificationsPage />;
-  if (normalized === "employees/departments") return <DepartmentsPage />;
+  if (normalized === "employees/departments") return <Preview kind="departments" />;
   if (normalized === "employees/attendance") return <AttendancePage />;
   if (normalized === "employees/leave-requests") return <LeaveRequestsPage />;
-  if (normalized === "employees" || normalized === "employees/all") return <AllEmployeesPage />;
+  if (normalized === "employees" || normalized === "employees/all") return <Preview kind="employees" />;
   if (normalized === "users") return <UsersPage />;
   if (normalized === "roles") return <RolesPage />;
   if (normalized === "reports" || normalized.startsWith("reports/")) return <ReportsPage />;

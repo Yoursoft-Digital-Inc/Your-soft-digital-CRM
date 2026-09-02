@@ -1,10 +1,11 @@
 // src/App.tsx
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GlobalAiFloatingButton } from "@/components/ai/GlobalAiFloatingButton";
+import { PublicRouteMeta } from "@/components/PublicRouteMeta";
 import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { SessionTakeoverGuard } from "@/components/SessionTakeoverGuard";
@@ -42,129 +43,96 @@ import Layout from "./components/Layout";
 import { FeatureGuard } from "@/components/FeatureGuard";
 import { AccessGuard } from "@/components/AccessGuard";
 
-// Page Imports
-import FeaturesPage from "./pages/FeaturesPage";
-import ResourcesPage from "./pages/ResourcesPage";
-import PublicIntegrationsPage from "./pages/PublicIntegrationsPage";
-import ProductAiRoofEstimatorPage from "./pages/ProductAiRoofEstimatorPage";
-import ProductJobManagementPage from "./pages/ProductJobManagementPage";
-import ProductCustomerCrmPage from "./pages/ProductCustomerCrmPage";
-import ProductProposalsPage from "./pages/ProductProposalsPage";
-import ProductInvoicingPage from "./pages/ProductInvoicingPage";
-import ProductMobileAppPage from "./pages/ProductMobileAppPage";
-import SolutionsPage from "./pages/SolutionsPage";
-import SolutionResidentialRoofersPage from "./pages/SolutionResidentialRoofersPage";
-import SolutionCommercialRoofingPage from "./pages/SolutionCommercialRoofingPage";
-import SolutionStormRestorationPage from "./pages/SolutionStormRestorationPage";
-import SolutionMultiLocationPage from "./pages/SolutionMultiLocationPage";
-import AIEstimatorPage from "./pages/AIEstimatorPage";
-import PricingPage from "./pages/PricingPage";
-import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
-import TermsOfServicePage from "./pages/TermsOfServicePage";
-import SecurityInfoPage from "./pages/SecurityInfoPage";
-import CompareJobNimbusPage from "./pages/CompareJobNimbusPage";
-import CompareAccuLynxPage from "./pages/CompareAccuLynxPage";
-import CompareRoofrPage from "./pages/CompareRoofrPage";
-import CompareJobProgressPage from "./pages/CompareJobProgressPage";
-import CompareLeapPage from "./pages/CompareLeapPage";
-import PublicQuoteView from "./pages/PublicQuoteView";
-import StaticLandingPage from "./pages/StaticLandingPage";
-import Onboarding from "./pages/Onboarding";
-import TasksPage from "./pages/Tasks";
-import AllLeads from "./pages/Leads/AllLeads";
-import Pipeline from "./pages/Leads/Pipeline";
-import LeadDetailPage from "./pages/Leads/LeadDetailPage";
-import ClientGroupPage from "./pages/ClientGroups";
-import LeadSources from "./pages/LeadSources/LeadSources";
-import LeadSourceDetail from "./pages/LeadSources/LeadSourceDetail";
-import CalendarPage from "./pages/Calendar";
-import CRMPage from "./pages/CRMPage";
-import ClientDetailPage from "./pages/ClientDetail";
-import InvoiceList from "./components/invoices/InvoiceList";
-import CreateInvoice from "./components/invoices/CreateInvoice";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import ProjectsPage from "./pages/Projects";
-import ProjectDetailPage from "./pages/ProjectDetail";
-import ClientListPage from "./pages/ClientList";
-import ClientContactListPage from "./pages/ClientContactList";
-import AddProjectPage from "./pages/AddProject";
-import ProjectCreateWizardPage from "./pages/ProjectCreateWizard";
-import KanbanPage from "./pages/Kanban";
-import AddClientPage from "./pages/AddClient";
-import LetterBoxPage from "./pages/LetterBoxPage";
-import FileManagerPage from "./pages/FileManager";
-import LoginPage from "./pages/Login";
-import SignupPage from "./pages/Signup";
-// DRAFT — re-enable next year
-// import BookingPagesPage from "@/pages/BookingPages";
-// import BookingsPage from "@/pages/Bookings";
-import UsersPage from "@/pages/Users";
-import InvoicePage from "./pages/Invoice";
-import InvoiceDetailPage from "./pages/InvoiceDetail";
-import PaymentsPage from "./pages/Payments";
-// import ExpensesPage from "./pages/Expenses";
+const FeaturesPage = lazy(() => import("./pages/FeaturesPage"));
+const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
+const PublicIntegrationsPage = lazy(() => import("./pages/PublicIntegrationsPage"));
+const ProductAiRoofEstimatorPage = lazy(() => import("./pages/ProductAiRoofEstimatorPage"));
+const ProductJobManagementPage = lazy(() => import("./pages/ProductJobManagementPage"));
+const ProductCustomerCrmPage = lazy(() => import("./pages/ProductCustomerCrmPage"));
+const ProductProposalsPage = lazy(() => import("./pages/ProductProposalsPage"));
+const ProductInvoicingPage = lazy(() => import("./pages/ProductInvoicingPage"));
+const ProductMobileAppPage = lazy(() => import("./pages/ProductMobileAppPage"));
+const ProductReportsPage = lazy(() => import("./pages/ProductReportsPage"));
+const SolutionsPage = lazy(() => import("./pages/SolutionsPage"));
+const SolutionResidentialRoofersPage = lazy(() => import("./pages/SolutionResidentialRoofersPage"));
+const SolutionCommercialRoofingPage = lazy(() => import("./pages/SolutionCommercialRoofingPage"));
+const SolutionStormRestorationPage = lazy(() => import("./pages/SolutionStormRestorationPage"));
+const SolutionMultiLocationPage = lazy(() => import("./pages/SolutionMultiLocationPage"));
+const AIEstimatorPage = lazy(() => import("./pages/AIEstimatorPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
+const SecurityInfoPage = lazy(() => import("./pages/SecurityInfoPage"));
+const CompareJobNimbusPage = lazy(() => import("./pages/CompareJobNimbusPage"));
+const CompareAccuLynxPage = lazy(() => import("./pages/CompareAccuLynxPage"));
+const CompareRoofrPage = lazy(() => import("./pages/CompareRoofrPage"));
+const CompareJobProgressPage = lazy(() => import("./pages/CompareJobProgressPage"));
+const CompareLeapPage = lazy(() => import("./pages/CompareLeapPage"));
+const PublicQuoteView = lazy(() => import("./pages/PublicQuoteView"));
+const StaticLandingPage = lazy(() => import("./pages/StaticLandingPage"));
+const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const TasksPage = lazy(() => import("./pages/Tasks"));
+const AllLeads = lazy(() => import("./pages/Leads/AllLeads"));
+const Pipeline = lazy(() => import("./pages/Leads/Pipeline"));
+const LeadDetailPage = lazy(() => import("./pages/Leads/LeadDetailPage"));
+const ClientGroupPage = lazy(() => import("./pages/ClientGroups"));
+const LeadSources = lazy(() => import("./pages/LeadSources/LeadSources"));
+const LeadSourceDetail = lazy(() => import("./pages/LeadSources/LeadSourceDetail"));
+const CalendarPage = lazy(() => import("./pages/Calendar"));
+const CRMPage = lazy(() => import("./pages/CRMPage"));
+const ClientDetailPage = lazy(() => import("./pages/ClientDetail"));
+const InvoiceList = lazy(() => import("./components/invoices/InvoiceList"));
+const CreateInvoice = lazy(() => import("./components/invoices/CreateInvoice"));
+const Index = lazy(() => import("./pages/Index"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const ProjectsPage = lazy(() => import("./pages/Projects"));
+const ProjectDetailPage = lazy(() => import("./pages/ProjectDetail"));
+const ClientListPage = lazy(() => import("./pages/ClientList"));
+const ClientContactListPage = lazy(() => import("./pages/ClientContactList"));
+const AddProjectPage = lazy(() => import("./pages/AddProject"));
+const ProjectCreateWizardPage = lazy(() => import("./pages/ProjectCreateWizard"));
+const KanbanPage = lazy(() => import("./pages/Kanban"));
+const AddClientPage = lazy(() => import("./pages/AddClient"));
+const LetterBoxPage = lazy(() => import("./pages/LetterBoxPage"));
+const FileManagerPage = lazy(() => import("./pages/FileManager"));
+const LoginPage = lazy(() => import("./pages/Login"));
+const ForgotPasswordPage = lazy(() => import("./pages/AuthRecovery").then((module) => ({ default: module.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import("./pages/AuthRecovery").then((module) => ({ default: module.ResetPasswordPage })));
+const AuthCallbackPage = lazy(() => import("./pages/AuthCallback"));
+const SignupPage = lazy(() => import("./pages/Signup"));
+const UsersPage = lazy(() => import("@/pages/Users"));
+const InvoicePage = lazy(() => import("./pages/Invoice"));
+const InvoiceDetailPage = lazy(() => import("./pages/InvoiceDetail"));
+const PaymentsPage = lazy(() => import("./pages/Payments"));
+const ChatPage = lazy(() => import("./pages/Chat"));
+const TimeTrackingPage = lazy(() => import("./pages/TimeTracking"));
+const AllEmployeesPage = lazy(() => import("./pages/employees/AllEmployees"));
+const DepartmentsPage = lazy(() => import("./pages/employees/Departments"));
+const AttendancePage = lazy(() => import("./pages/employees/Attendance"));
+const LeaveRequestsPage = lazy(() => import("./pages/employees/LeaveRequests"));
+const RoofEstimator = lazy(() => import("./pages/RoofEstimator"));
+const RoofEstimatorWizard = lazy(() => import("./pages/RoofEstimatorWizard"));
+const RoofEstimatorPolygonEditor = lazy(() => import("./pages/RoofEstimatorPolygonEditor"));
+const ConstructionEstimator = lazy(() => import("./pages/ConstructionEstimator"));
+const InspectionList = lazy(() => import("./pages/Inspections/InspectionList"));
+const InspectionDetail = lazy(() => import("./pages/Inspections/InspectionDetail"));
+const InspectionForm = lazy(() => import("./pages/Inspections/InspectionForm"));
+const HelpCenterPage = lazy(() => import("./pages/HelpCenter"));
+const WorkspaceIntegrationsPage = lazy(() => import("./pages/integrations/IntegrationsPage"));
+const WhatsAppIntegrationPage = lazy(() => import("./pages/integrations/WhatsAppIntegrationPage"));
+const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
+const AnalyticsPage = lazy(() => import("./pages/analytics/AnalyticsPage"));
+const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
+const DemoWorkspace = lazy(() => import("@/features/demo/DemoWorkspace"));
+const QuotesPage = lazy(() => import("./pages/Quotes"));
+const ProfilePage = lazy(() => import("./pages/Profile"));
+const NotificationsPage = lazy(() => import("./pages/Notifications"));
+const SupportPage = lazy(() => import("./pages/Support"));
+const DocumentsPage = lazy(() => import("./pages/Documents"));
+const RolesPage = lazy(() => import("./pages/roles/RolesPage"));
 
-// import EcommercePage from "./pages/Ecommerce";
-// import ServicesPage from "./pages/ServicesPage";
-
-// ✅ Chat Page Import
-import ChatPage from "./pages/Chat";
-
-// ✅ Time Tracking Page Import
-import TimeTrackingPage from "./pages/TimeTracking";
-
-// ✅ NEW: Employee Management Pages
-import AllEmployeesPage from "./pages/employees/AllEmployees";
-import DepartmentsPage from "./pages/employees/Departments";
-import AttendancePage from "./pages/employees/Attendance";
-import LeaveRequestsPage from "./pages/employees/LeaveRequests";
-
-// AI Modules
-import RoofEstimator from "./pages/RoofEstimator";
-import RoofEstimatorWizard from "./pages/RoofEstimatorWizard";
-import RoofEstimatorPolygonEditor from "./pages/RoofEstimatorPolygonEditor";
-import ConstructionEstimator from "./pages/ConstructionEstimator";
-
-// Inspections
-import InspectionList from "./pages/Inspections/InspectionList";
-import InspectionDetail from "./pages/Inspections/InspectionDetail";
-import InspectionForm from "./pages/Inspections/InspectionForm";
-
-// Help Center
-import HelpCenterPage from "./pages/HelpCenter";
-
-// Integrations
-import WorkspaceIntegrationsPage from "./pages/integrations/IntegrationsPage";
-import WhatsAppIntegrationPage from "./pages/integrations/WhatsAppIntegrationPage";
-
-// Settings
-import SettingsPage from "./pages/settings/SettingsPage";
-
-// Analytics
-import AnalyticsPage from "./pages/analytics/AnalyticsPage";
-
-// Reports
-import ReportsPage from "./pages/reports/ReportsPage";
-import DemoWorkspace from "@/features/demo/DemoWorkspace";
-import { isDemoPath } from "@/features/demo/DemoContext";
+import { isDemoPath } from "@/features/demo/demo-safety";
 import "@/styles/crm-reference-system.css";
-
-// Quotes
-import QuotesPage from "./pages/Quotes";
-import ProfilePage from "./pages/Profile";
-
-// Notifications
-import NotificationsPage from "./pages/Notifications";
-
-// Support
-import SupportPage from "./pages/Support";
-
-// Documents
-import DocumentsPage from "./pages/Documents";
-
-// Roles
-import RolesPage from "./pages/roles/RolesPage";
 
 const queryClient = new QueryClient();
 
@@ -256,6 +224,9 @@ const PUBLIC_SITE_PATHS = new Set([
   "/signin",
   "/sign-in.html",
   "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/auth/callback",
   "/onboarding",
   "/features",
   "/resources",
@@ -267,6 +238,7 @@ const PUBLIC_SITE_PATHS = new Set([
   "/pricing",
   "/contact",
   "/contact-us",
+  "/book-demo",
   "/about",
   "/about-us",
   "/about-us.html",
@@ -615,7 +587,8 @@ const AppRoutes = () => {
 
   const routesContent = (
     <SidebarSuppressionContext.Provider value={showPersistentSidebar}>
-      <Routes>
+      <Suspense fallback={<div className="grid min-h-[50vh] place-items-center bg-[#F8FAFC] text-sm font-semibold text-[#64748B]" role="status">Loading workspace...</div>}>
+        <Routes>
         {/* ========== PUBLIC ROUTES ========== */}
         <Route path="/" element={<StaticLandingPage fileName="index.html" />} />
         <Route path="/features" element={<FeaturesPage />} />
@@ -629,6 +602,7 @@ const AppRoutes = () => {
         <Route path="/product/proposals" element={<ProductProposalsPage />} />
         <Route path="/product/invoicing" element={<ProductInvoicingPage />} />
         <Route path="/product/mobile-app" element={<ProductMobileAppPage />} />
+        <Route path="/product/reports" element={<ProductReportsPage />} />
         <Route path="/solutions" element={<SolutionsPage />} />
         <Route path="/solutions/residential-roofers" element={<SolutionResidentialRoofersPage />} />
         <Route path="/solutions/commercial-roofing" element={<SolutionCommercialRoofingPage />} />
@@ -638,12 +612,14 @@ const AppRoutes = () => {
         <Route path="/pricing" element={<StaticLandingPage fileName="pricing.html" />} />
         <Route path="/contact" element={<StaticLandingPage fileName="contact-us.html" />} />
         <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
+        <Route path="/book-demo" element={<Navigate to="/contact?intent=demo" replace />} />
         <Route path="/about" element={<StaticLandingPage fileName="about-us.html" />} />
         <Route path="/about-us" element={<Navigate to="/about" replace />} />
         <Route path="/about-us.html" element={<StaticLandingPage fileName="about-us.html" />} />
         <Route path="/whats-new" element={<StaticLandingPage fileName="whats-new.html" />} />
         <Route path="/blog" element={<StaticLandingPage fileName="blog.html" />} />
         <Route path="/blog/roofing-crm" element={<StaticLandingPage fileName="roofing-blog-details.html" />} />
+        <Route path="/blog/:slug" element={<BlogArticlePage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-of-service" element={<TermsOfServicePage />} />
         <Route path="/security" element={<SecurityInfoPage />} />
@@ -657,6 +633,9 @@ const AppRoutes = () => {
         <Route path="/signin" element={<LoginPage />} />
         <Route path="/sign-in.html" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/quote/:token" element={<PublicQuoteView />} />
         <Route path="/estimate/sign/:token" element={<PublicQuoteView />} />
         <Route path="/demo/*" element={<DemoWorkspace />} />
@@ -1239,6 +1218,14 @@ const AppRoutes = () => {
 
         {/* ========== REPORTS ========== */}
         <Route
+          path="/reports"
+          element={
+            <AccessGuard featureId="reports" permissionModule="analytics" action="view">
+              <ReportsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
           path="/reports/sales"
           element={
             <AccessGuard featureId="reports" permissionModule="analytics" action="view">
@@ -1283,12 +1270,14 @@ const AppRoutes = () => {
 
         {/* ========== 404 CATCH-ALL ========== */}
         <Route path="*" element={<NotFound />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </SidebarSuppressionContext.Provider>
   );
 
   return (
     <>
+      <PublicRouteMeta />
       {showPersistentSidebar ? (
         <div className="flex min-h-screen overflow-x-hidden bg-[#F8FAFC]">
           {/* Mobile top navbar */}

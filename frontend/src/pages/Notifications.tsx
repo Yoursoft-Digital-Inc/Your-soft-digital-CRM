@@ -306,7 +306,12 @@ const NotificationsPage = () => {
         <div className="flex items-center gap-3 pt-0.5" onClick={(e) => e.stopPropagation()}>
           {!isMobile ? (
             <Checkbox checked={selectedIds.has(n.id)}
-              onCheckedChange={(c) => { const s = new Set(selectedIds); c ? s.add(n.id) : s.delete(n.id); setSelectedIds(s); }}
+              onCheckedChange={(checked) => {
+                const nextIds = new Set(selectedIds);
+                if (checked) nextIds.add(n.id);
+                else nextIds.delete(n.id);
+                setSelectedIds(nextIds);
+              }}
               className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]" />
           ) : null}
           <div className={cn("w-10 h-10 rounded-md flex items-center justify-center shrink-0", config.bg)}>
@@ -355,7 +360,11 @@ const NotificationsPage = () => {
                 className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title={n.starred ? "Unstar" : "Star"}>
                 {n.starred ? <Star size={14} className="text-amber-500 fill-amber-500" /> : <StarOff size={14} className="text-[#94A3B8]" />}
               </motion.button>
-              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => { e.stopPropagation(); n.read ? markAsUnread(n.id) : markAsRead(n.id); }}
+              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => {
+                e.stopPropagation();
+                if (n.read) markAsUnread(n.id);
+                else markAsRead(n.id);
+              }}
                 className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title={n.read ? "Mark unread" : "Mark read"}>
                 {n.read ? <Mail size={14} className="text-[#94A3B8]" /> : <MailOpen size={14} className="text-[#0891B2]" />}
               </motion.button>

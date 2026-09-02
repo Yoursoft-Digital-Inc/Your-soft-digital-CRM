@@ -35,4 +35,6 @@ backend/prisma/*.db-journal
 *.tgz
 .cache/
 .temp/
+__pycache__/
+*.py[cod]
 ai-roof-service/heat-model/

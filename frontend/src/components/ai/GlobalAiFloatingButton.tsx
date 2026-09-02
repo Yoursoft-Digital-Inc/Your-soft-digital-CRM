@@ -14,12 +14,27 @@ const HIDDEN_ROUTES = new Set([
     "/login",
     "/signin",
     "/signup",
+    "/forgot-password",
+    "/reset-password",
+    "/auth/callback",
     "/onboarding",
+    "/features",
+    "/resources",
+    "/integrations",
     "/product",
+    "/product.html",
     "/solutions",
     "/ai-estimator",
     "/pricing",
     "/contact",
+    "/contact-us",
+    "/book-demo",
+    "/about",
+    "/about-us",
+    "/about-us.html",
+    "/whats-new",
+    "/blog",
+    "/sign-in.html",
     "/privacy-policy",
     "/terms-of-service",
     "/security",
@@ -30,6 +45,7 @@ export function GlobalAiFloatingButton() {
     const [isOpen, setIsOpen] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const [showPulse, setShowPulse] = useState(true);
+    const [hasPageAction, setHasPageAction] = useState(false);
     const location = useLocation();
     const { isMobile } = useIsMobile();
     const isRoofEstimatorRoute = location.pathname.startsWith("/roof-estimator");
@@ -37,9 +53,14 @@ export function GlobalAiFloatingButton() {
     // Hide on public routes
     const isHiddenRoute =
         HIDDEN_ROUTES.has(location.pathname) ||
+        location.pathname === "/demo" ||
+        location.pathname.startsWith("/demo/") ||
         location.pathname.startsWith("/compare/") ||
+        location.pathname.startsWith("/blog/") ||
         location.pathname.startsWith("/product/") ||
-        location.pathname.startsWith("/solutions/");
+        location.pathname.startsWith("/solutions/") ||
+        location.pathname.startsWith("/quote/") ||
+        location.pathname.startsWith("/estimate/sign/");
 
     // Stop the attention pulse after 8 seconds
     useEffect(() => {
@@ -50,6 +71,14 @@ export function GlobalAiFloatingButton() {
     // Close panel on route change
     useEffect(() => {
         setIsOpen(false);
+    }, [location.pathname]);
+
+    useEffect(() => {
+        const updatePageAction = () => setHasPageAction(Boolean(document.querySelector(".mobile-create-fab")));
+        updatePageAction();
+        const observer = new MutationObserver(updatePageAction);
+        observer.observe(document.body, { childList: true, subtree: true });
+        return () => observer.disconnect();
     }, [location.pathname]);
 
     useEffect(() => {
@@ -78,11 +107,12 @@ export function GlobalAiFloatingButton() {
                         exit={{ scale: 0, opacity: 0 }}
                         transition={{ type: "spring", damping: 20, stiffness: 300 }}
                         className="fixed right-4 z-[9998] md:right-6"
+                        data-testid="global-ai-fab"
                         style={{
                             bottom: isMobile
                                 ? isRoofEstimatorRoute
                                     ? "calc(env(safe-area-inset-bottom, 0px) + var(--mobile-browser-bottom-offset, 0px) + 108px)"
-                                    : "calc(env(safe-area-inset-bottom, 0px) + var(--mobile-browser-bottom-offset, 0px) + 96px)"
+                                    : `calc(env(safe-area-inset-bottom, 0px) + var(--mobile-browser-bottom-offset, 0px) + ${hasPageAction ? 168 : 96}px)`
                                 : "24px",
                         }}
                     >
@@ -98,6 +128,7 @@ export function GlobalAiFloatingButton() {
                             whileHover={{ scale: 1.08 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={() => setIsOpen(true)}
+                            aria-label="Open Zodo AI assistant"
                             onMouseEnter={() => setIsHovered(true)}
                             onMouseLeave={() => setIsHovered(false)}
                             className={cn(

@@ -1693,7 +1693,12 @@ const QuotesPage = () => {
                       {paginatedQuotes.map(q => (
                         <QuoteRow key={q.id} quote={q}
                           isSelected={selectedQuotes.has(q.id)}
-                          onSelect={c => { const s = new Set(selectedQuotes); c ? s.add(q.id) : s.delete(q.id); setSelectedQuotes(s); }}
+                          onSelect={(checked) => {
+                            const nextIds = new Set(selectedQuotes);
+                            if (checked) nextIds.add(q.id);
+                            else nextIds.delete(q.id);
+                            setSelectedQuotes(nextIds);
+                          }}
                           onView={() => { setCurrentQuote(q); setIsDetailOpen(true); }}
                           onEdit={() => { setCurrentQuote(q); setIsFormOpen(true); }}
                           onDelete={() => setDeleteQuoteId(q.id)}
@@ -1733,7 +1738,12 @@ const QuotesPage = () => {
                 {paginatedQuotes.map(q => (
                   <QuoteCard key={q.id} quote={q}
                     isSelected={selectedQuotes.has(q.id)}
-                    onSelect={c => { const s = new Set(selectedQuotes); c ? s.add(q.id) : s.delete(q.id); setSelectedQuotes(s); }}
+                    onSelect={(checked) => {
+                      const nextIds = new Set(selectedQuotes);
+                      if (checked) nextIds.add(q.id);
+                      else nextIds.delete(q.id);
+                      setSelectedQuotes(nextIds);
+                    }}
                     onView={() => { setCurrentQuote(q); setIsDetailOpen(true); }}
                     onEdit={() => { setCurrentQuote(q); setIsFormOpen(true); }}
                     onDelete={() => setDeleteQuoteId(q.id)}

@@ -53,6 +53,13 @@ const envSchema = z.object({
 
   // Frontend
   FRONTEND_URL: z.string().default('http://localhost:5173'),
+  OAUTH_REDIRECT_BASE_URL: z.string().url().optional(),
+  GOOGLE_OAUTH_CLIENT_ID: z.string().optional(),
+  GOOGLE_OAUTH_CLIENT_SECRET: z.string().optional(),
+  MICROSOFT_OAUTH_CLIENT_ID: z.string().optional(),
+  MICROSOFT_OAUTH_CLIENT_SECRET: z.string().optional(),
+  APPLE_OAUTH_CLIENT_ID: z.string().optional(),
+  APPLE_OAUTH_CLIENT_SECRET: z.string().optional(),
 
   // Logging
   LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
@@ -153,6 +160,21 @@ export const config = {
   },
   frontend: {
     url: parsed.data.FRONTEND_URL,
+  },
+  oauth: {
+    redirectBaseUrl: parsed.data.OAUTH_REDIRECT_BASE_URL,
+    google: {
+      clientId: parsed.data.GOOGLE_OAUTH_CLIENT_ID,
+      clientSecret: parsed.data.GOOGLE_OAUTH_CLIENT_SECRET,
+    },
+    microsoft: {
+      clientId: parsed.data.MICROSOFT_OAUTH_CLIENT_ID,
+      clientSecret: parsed.data.MICROSOFT_OAUTH_CLIENT_SECRET,
+    },
+    apple: {
+      clientId: parsed.data.APPLE_OAUTH_CLIENT_ID,
+      clientSecret: parsed.data.APPLE_OAUTH_CLIENT_SECRET,
+    },
   },
   logging: {
     level: parsed.data.LOG_LEVEL,

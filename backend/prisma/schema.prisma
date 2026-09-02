@@ -775,6 +775,7 @@ model User {
   
   // Relations
   refreshTokens         RefreshToken[]
+  passwordResetTokens   PasswordResetToken[]
   employees             Employee[]
   auditLogs             AuditLog[]
   notifications         Notification[]
@@ -784,6 +785,31 @@ model User {
   @@index([email])
   @@index([tenantId])
   @@index([status])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, usedAt])
+  @@index([expiresAt])
+}
+
+model OAuthLoginCode {
+  id        String    @id @default(uuid())
+  codeHash  String    @unique
+  provider  String
+  payload   Json
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt, usedAt])
 }
 
 model RefreshToken {

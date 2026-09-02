@@ -1995,7 +1995,7 @@ const FileManagerPage = () => {
 
   // Filtered and sorted items (client-side filtering on top of server-side)
   const filteredFolders = useMemo(() => {
-    let result = [...folders];
+    const result = [...folders];
     return result.sort((a, b) => {
       const modifier = sortOrder === "asc" ? 1 : -1;
       if (sortBy === "name") return a.name.localeCompare(b.name) * modifier;
@@ -2005,7 +2005,7 @@ const FileManagerPage = () => {
   }, [folders, sortBy, sortOrder]);
 
   const filteredFiles = useMemo(() => {
-    let result = [...files];
+    const result = [...files];
     return result.sort((a, b) => {
       const modifier = sortOrder === "asc" ? 1 : -1;
       if (sortBy === "name") return a.name.localeCompare(b.name) * modifier;

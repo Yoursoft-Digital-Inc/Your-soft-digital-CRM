@@ -1578,10 +1578,11 @@ const BookingsPage = () => {
         switch (filterDate) {
           case "today":
             return bookingDate >= today && bookingDate < tomorrow;
-          case "tomorrow":
+          case "tomorrow": {
             const dayAfterTomorrow = new Date(tomorrow);
             dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 1);
             return bookingDate >= tomorrow && bookingDate < dayAfterTomorrow;
+          }
           case "week":
             return bookingDate >= today && bookingDate < weekEnd;
           case "upcoming":

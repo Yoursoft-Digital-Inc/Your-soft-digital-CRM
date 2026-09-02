@@ -32,8 +32,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import aiRoofEstimateHero from "@/assets/ai-roof-estimate-hero.png";
-import aiRoofEstimatorPreview from "@/assets/ai-roof-estimator-preview.png";
+import aiRoofEstimateHero from "@/assets/ai-roof-estimate-hero.webp";
+import aiRoofEstimatorPreview from "@/assets/ai-roof-estimator-preview.webp";
 
 import { BrandLogo } from "./BrandLogo";
 import { Marquee } from "./Marquee";
@@ -1489,8 +1489,10 @@ export function LandingFooter() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-black/5 pt-5 text-sm text-zinc-500 md:mt-10 md:flex-row md:items-center md:gap-4 md:pt-6">
           <div>© {new Date().getFullYear()} Zodo. Built for small businesses that refuse to stay small.</div>
-          <div className="text-[11px] tracking-[0.18em] text-zinc-400 md:text-xs md:font-mono md:tracking-wider">
-            roofing.zodo.ca · booking.zodo.ca · clinic.zodo.ca
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-500">
+            <Link to="/privacy-policy" className="hover:text-zinc-900">Privacy Policy</Link>
+            <Link to="/terms-of-service" className="hover:text-zinc-900">Terms of Service</Link>
+            <Link to="/security" className="hover:text-zinc-900">Security</Link>
           </div>
         </div>
       </SectionShell>

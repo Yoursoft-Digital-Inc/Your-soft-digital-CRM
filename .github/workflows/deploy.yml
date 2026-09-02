@@ -51,6 +51,19 @@ jobs:
             
             echo "🏗️ Building frontend..."
             npx vite build
+
+            echo "🌐 Syncing the current ZODO frontend to the www virtual host..."
+            WWW_CONFIG=$(grep -rlE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' /etc/nginx/sites-enabled 2>/dev/null | head -1 || true)
+            if [ -n "$WWW_CONFIG" ]; then
+              WWW_ROOT=$(awk '/^[[:space:]]*root[[:space:]]+/ { gsub(";", "", $2); print $2; exit }' "$(readlink -f "$WWW_CONFIG")")
+              if [ -n "$WWW_ROOT" ] && [ "$WWW_ROOT" != "/var/www/zodo-crm/frontend/dist" ]; then
+                echo "${{ secrets.VPS_PASSWORD }}" | sudo -S mkdir -p "$WWW_ROOT"
+                echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete /var/www/zodo-crm/frontend/dist/ "$WWW_ROOT/"
+              fi
+            fi
+
+            echo "🛡️ Applying Nginx security headers and real SPA 404 handling..."
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S bash /var/www/zodo-crm/deployment/install-nginx-hardening.sh /var/www/zodo-crm
             
             echo "🔄 Restarting backend..."
             pm2 restart zodo-crm-api

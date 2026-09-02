@@ -2,7 +2,9 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import { initializeUserLocalization } from "@/lib/user-localization";
+import { installDemoFetchGuard } from "@/features/demo/demo-safety";
 
+installDemoFetchGuard();
 initializeUserLocalization();
 
 const CURRENT_ENTRY_PATH = new URL(import.meta.url).pathname;

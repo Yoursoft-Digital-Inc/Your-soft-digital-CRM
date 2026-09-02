@@ -130,7 +130,7 @@
 
 .zodo-reference-sidebar-light .zodo-sidebar-brand-sub,
 .zodo-reference-sidebar-light nav p {
-  color: #a0a0b8 !important;
+  color: #62627a !important;
 }
 
 .zodo-reference-sidebar-light nav a,
@@ -145,12 +145,12 @@
 }
 
 .zodo-reference-sidebar-light nav [aria-current="page"] {
-  color: #6c5ce7 !important;
+  color: #5546c7 !important;
   background: #f1efff !important;
 }
 
 .zodo-reference-sidebar-light nav [aria-current="page"] svg {
-  color: #6c5ce7 !important;
+  color: #5546c7 !important;
 }
 
 .zodo-reference-sidebar-light > div:nth-last-of-type(-n + 2) {

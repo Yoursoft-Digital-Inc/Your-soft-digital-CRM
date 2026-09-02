@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+import argparse
+import re
+from pathlib import Path
+
+
+TARGET_HOST = re.compile(
+    r"(?:^|\s)(?:www\.)?zodo\.ca(?:\s|$)|(?:^|\s)roofing\.zodo\.ca(?:\s|$)",
+)
+
+
+def matching_brace(source: str, opening: int) -> int:
+    depth = 0
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return index
+    raise RuntimeError("Unbalanced Nginx configuration braces")
+
+
+def harden_server(block: str) -> str:
+    server_name = re.search(r"server_name\s+[^;]+;", block)
+    if not server_name:
+        return block
+
+    has_spa_location = bool(re.search(r"location\s+/\s*\{", block))
+    insertions: list[str] = []
+    if "zodo-security-headers.conf" not in block:
+        insertions.append("    include /etc/nginx/snippets/zodo-security-headers.conf;")
+    if has_spa_location and "error_page 404 /404.html;" not in block:
+        insertions.extend([
+            "    error_page 404 /404.html;",
+            "    location = /404.html { internal; }",
+        ])
+    if has_spa_location and "zodo-static-assets" not in block:
+        insertions.extend([
+            "    # zodo-static-assets: missing versioned/public files must not fall back to the SPA shell.",
+            "    location ~ ^/(?:assets|landing|social|crm-reference)(?:/|$) { try_files $uri =404; }",
+        ])
+    if insertions:
+        block = block[:server_name.end()] + "\n" + "\n".join(insertions) + block[server_name.end():]
+
+    location = re.search(r"location\s+/\s*\{", block)
+    if not location:
+        return block
+    opening = block.find("{", location.start())
+    closing = matching_brace(block, opening)
+    location_block = block[location.start():closing + 1]
+    if "zodo_known_route" not in location_block:
+        block = block[:opening + 1] + "\n        if ($zodo_known_route = 0) { return 404; }" + block[opening + 1:]
+    return block
+
+
+def harden_config(text: str) -> str:
+    server_pattern = re.compile(r"\bserver\s*\{")
+    server_ranges: list[tuple[int, int]] = []
+    cursor = 0
+    while True:
+        match = server_pattern.search(text, cursor)
+        if not match:
+            break
+        opening = text.find("{", match.start())
+        closing = matching_brace(text, opening)
+        server_ranges.append((match.start(), closing + 1))
+        cursor = closing + 1
+
+    for start, end in reversed(server_ranges):
+        block = text[start:end]
+        names = re.search(r"server_name\s+([^;]+);", block)
+        if not names or not TARGET_HOST.search(names.group(1)):
+            continue
+        text = text[:start] + harden_server(block) + text[end:]
+    return text
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Harden ZODO Nginx virtual hosts in place")
+    parser.add_argument("site_file", type=Path)
+    args = parser.parse_args()
+    original = args.site_file.read_text()
+    args.site_file.write_text(harden_config(original))
+
+
+if __name__ == "__main__":
+    main()

@@ -113,7 +113,7 @@ button {
 .pill-btn {
   display: inline-block;
   background: #F3F4F6;
-  color: #6B7280;
+  color: #4B5563;
   font-size: 18px;
   font-weight: 200;
   padding: 13px 18px;
@@ -144,7 +144,7 @@ button {
 
 .section-sub {
   text-align: center;
-  color: #6B7280;
+  color: #4B5563;
   font-size: 19px;
   margin-bottom: 48px;
 }
@@ -2702,7 +2702,7 @@ input[type="radio"][name="pricing-cycle"] {
 }
 
 .pro-card .pc-tagline {
-  color: rgba(255, 255, 255, .75);
+  color: #fff;
 }
 
 .price-block {
@@ -2819,7 +2819,7 @@ input[type="radio"][name="pricing-cycle"] {
 }
 
 .pro-card .price-label {
-  color: rgba(255, 255, 255, 0.75);
+  color: #fff;
 }
 
 .pro-card .price-amount {
@@ -2847,7 +2847,7 @@ input[type="radio"][name="pricing-cycle"] {
   font-size: 13px;
   color: rgba(255, 255, 255, .95);
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.12);
+  background: #4338ca;
   margin-bottom: 12px;
 }
 
@@ -2893,7 +2893,7 @@ input[type="radio"][name="pricing-cycle"] {
 }
 
 .pro-card .pc-features li {
-  color: rgba(255, 255, 255, .9);
+  color: #fff;
 }
 
 .check-icon {
@@ -2913,7 +2913,7 @@ input[type="radio"][name="pricing-cycle"] {
 }
 
 .pro-card .pc-learn {
-  color: rgba(255, 255, 255, .85);
+  color: #fff;
 }
 
 /* ============================================================

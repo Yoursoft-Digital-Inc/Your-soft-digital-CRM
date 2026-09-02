@@ -5,6 +5,7 @@ import { authenticate } from '../../common/middleware/auth.middleware';
 import { rateLimiter } from '../../common/middleware/rateLimiter.middleware';
 import { tenantMembershipGuard } from '../../common/middleware/tenant-membership.guard';
 import { config } from '../../config';
+import socialAuthRoutes from './social-auth.routes';
 import {
   loginSchema,
   registerSchema,
@@ -18,6 +19,8 @@ import {
 } from './auth.validators';
 
 const router = Router();
+
+router.use('/oauth', socialAuthRoutes);
 
 const loginRateLimiter = rateLimiter({
   windowMs: 15 * 60 * 1000,

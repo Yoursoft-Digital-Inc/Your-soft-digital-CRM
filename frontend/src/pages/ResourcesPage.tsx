@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import aiRoofEstimatorPreview from "@/assets/ai-roof-estimator-preview.png";
+import aiRoofEstimatorPreview from "@/assets/ai-roof-estimator-preview.webp";
 import { Button } from "@/components/ui/button";
 import { LandingFooter } from "@/components/public-v2/LandingSections";
 import { MarketingNavbar } from "@/components/public-v2/MarketingNavbar";

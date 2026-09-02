@@ -90,6 +90,7 @@ interface SubMenuItem {
   badge?: string | number;
   badgeColor?: "teal" | "gold" | "red" | "blue";
   isNew?: boolean;
+  disabled?: boolean;
 }
 
 interface NavigationItem {
@@ -105,6 +106,7 @@ interface NavigationItem {
   badgeColor?: "teal" | "gold" | "red" | "blue";
   isNew?: boolean;
   isPro?: boolean;
+  disabled?: boolean;
 }
 
 interface SidebarProps {
@@ -290,7 +292,7 @@ const navigationItems: NavigationItem[] = [
     submenu: [
       { title: "All Invoices", path: "/invoice", featureId: "finance" },
       { title: "Create Invoice", path: "/invoice/create", featureId: "finance" },
-      { title: "Recurring", path: "javascript:void(0)", featureId: "finance" },
+      { title: "Recurring", path: "/invoice/recurring", featureId: "finance", disabled: true },
     ]
   },
   {
@@ -595,7 +597,7 @@ const Tag = ({ type }: { type: "new" | "pro" }) => {
 };
 
 function toDemoPath(path: string | undefined): string {
-  if (!path || path.startsWith("javascript:")) return path || "#";
+  if (!path) return "/demo";
   if (path === "/dashboard") return "/demo";
   if (path === "/integrations") return "/demo/workspace/integrations";
   return `/demo${path}`;
@@ -1132,12 +1134,12 @@ export function Sidebar({
                               animate={{ opacity: 1, x: 0 }}
                               transition={{ delay: subIndex * 0.05 }}
                             >
-                              {subItem.path.startsWith("javascript:") ? (
-                                <a
-                                  href="#"
-                                  onClick={(event) => event.preventDefault()}
+                              {subItem.disabled ? (
+                                <button
+                                  type="button"
+                                  disabled
                                   className={cn(
-                                    "flex items-center justify-between gap-2 px-3 py-2 rounded-md text-sm transition-all group/sub cursor-not-allowed opacity-60",
+                                    "flex w-full items-center justify-between gap-2 px-3 py-2 rounded-md text-left text-sm transition-all group/sub cursor-not-allowed opacity-60",
                                     "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
                                   )}
                                   title="Coming Soon"
@@ -1150,7 +1152,7 @@ export function Sidebar({
                                     <span className="px-1.5 py-0.5 text-[8px] font-bold bg-[#F1F5F9] text-[#94A3B8] rounded uppercase tracking-wider">Soon</span>
                                     {subItem.isNew && <Tag type="new" />}
                                   </div>
-                                </a>
+                                </button>
                               ) : (
                                 <Link
                                   to={demoMode ? toDemoPath(subItem.path) : subItem.path}
@@ -1196,12 +1198,12 @@ export function Sidebar({
             // Regular Link
             return (
               <motion.div key={index} whileHover={{ x: collapsed ? 0 : 4 }}>
-                {(item.path || "").startsWith("javascript:") ? (
-                  <a
-                    href="#"
-                    onClick={(event) => event.preventDefault()}
+                {item.disabled ? (
+                  <button
+                    type="button"
+                    disabled
                     className={cn(
-                      "flex items-center justify-between gap-3 px-3 py-2 rounded-md transition-all group relative cursor-not-allowed opacity-60",
+                      "flex w-full items-center justify-between gap-3 px-3 py-2 rounded-md text-left transition-all group relative cursor-not-allowed opacity-60",
                       "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
                       collapsed && "justify-center px-3"
                     )}
@@ -1230,10 +1232,10 @@ export function Sidebar({
                         <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-white border-l border-b border-[rgba(15,23,42,0.06)] rotate-45" />
                       </div>
                     )}
-                  </a>
+                  </button>
                 ) : (
                   <Link
-                    to={demoMode ? toDemoPath(item.path) : item.path || "#"}
+                    to={demoMode ? toDemoPath(item.path) : item.path || "/dashboard"}
                     aria-current={isActive(item.path!) ? "page" : undefined}
                     className={cn(
                       "flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all group relative",

@@ -1168,25 +1168,32 @@ export default function CRMPage() {
             </p>
             <div className="flex gap-4">
               {['twitter', 'linkedin', 'github'].map((social) => (
-                <a key={social} href="#" className="w-10 h-10 rounded-lg bg-gray-800 flex items-center justify-center hover:bg-red-600 transition-colors">
+                <button
+                  key={social}
+                  type="button"
+                  disabled
+                  aria-label={`${social} profile coming soon`}
+                  title="Social profile coming soon"
+                  className="w-10 h-10 rounded-lg bg-gray-800 flex items-center justify-center opacity-60 cursor-not-allowed"
+                >
                   <Globe size={18} />
-                </a>
+                </button>
               ))}
             </div>
           </div>
           
           {/* Links */}
           {[
-            { title: 'Product', links: ['Features', 'Pricing', 'Integrations', 'Roadmap'] },
-            { title: 'Company', links: ['About', 'Blog', 'Careers', 'Contact'] },
-            { title: 'Support', links: ['Help Center', 'Documentation', 'API', 'Status'] },
+            { title: 'Product', links: [{ label: 'Features', href: '/features' }, { label: 'Pricing', href: '/pricing' }, { label: 'Integrations', href: '/integrations' }, { label: 'Roadmap', href: '/whats-new' }] },
+            { title: 'Company', links: [{ label: 'About', href: '/about' }, { label: 'Blog', href: '/blog' }, { label: 'Careers', href: '/contact?intent=careers' }, { label: 'Contact', href: '/contact' }] },
+            { title: 'Support', links: [{ label: 'Help Center', href: '/help' }, { label: 'Documentation', href: '/resources' }, { label: 'API', href: '/contact?intent=api' }, { label: 'Status', href: '/contact?intent=support' }] },
           ].map((col, i) => (
             <div key={i}>
               <h4 className="font-bold mb-4">{col.title}</h4>
               <ul className="space-y-3">
                 {col.links.map((link) => (
-                  <li key={link}>
-                    <a href="#" className="text-gray-400 hover:text-white transition-colors">{link}</a>
+                  <li key={link.label}>
+                    <a href={link.href} className="text-gray-400 hover:text-white transition-colors">{link.label}</a>
                   </li>
                 ))}
               </ul>
@@ -1199,9 +1206,9 @@ export default function CRMPage() {
             © 2024 Yoursoft Digital. All rights reserved. Made with 🍁 in Canada.
           </p>
           <div className="flex gap-6 text-sm text-gray-500">
-            <a href="#" className="hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms</a>
-            <a href="#" className="hover:text-white transition-colors">Cookies</a>
+            <a href="https://www.zodo.ca/privacy-policy" className="hover:text-white transition-colors">Privacy</a>
+            <a href="https://www.zodo.ca/terms-of-service" className="hover:text-white transition-colors">Terms</a>
+            <a href="https://www.zodo.ca/privacy-policy#cookies" className="hover:text-white transition-colors">Cookies</a>
           </div>
         </div>
       </div>

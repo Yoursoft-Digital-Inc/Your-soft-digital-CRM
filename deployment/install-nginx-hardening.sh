@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="${1:-/var/www/zodo-crm}"
+NGINX_DIR="/etc/nginx"
+BACKUPS=()
+
+if [[ "$(id -u)" -ne 0 ]]; then
+  echo "Run this deployment helper as root." >&2
+  exit 1
+fi
+
+install -m 0644 "$REPO_ROOT/deployment/nginx/zodo-security-headers.conf" "$NGINX_DIR/snippets/zodo-security-headers.conf"
+install -m 0644 "$REPO_ROOT/deployment/nginx/zodo-spa-routes.conf" "$NGINX_DIR/conf.d/zodo-spa-routes.conf"
+
+mapfile -t SITE_LINKS < <(grep -rlE 'server_name[^;]*(roofing\.zodo\.ca|(^|[[:space:]])(www\.)?zodo\.ca)' "$NGINX_DIR/sites-enabled" 2>/dev/null || true)
+if [[ ${#SITE_LINKS[@]} -eq 0 ]]; then
+  echo "No ZODO Nginx virtual hosts were found." >&2
+  exit 1
+fi
+
+for site_link in "${SITE_LINKS[@]}"; do
+  site_file="$(readlink -f "$site_link")"
+  backup="${site_file}.zodo-backup"
+  cp "$site_file" "$backup"
+  BACKUPS+=("$site_file:$backup")
+
+  python3 "$REPO_ROOT/deployment/harden_nginx_config.py" "$site_file"
+done
+
+if ! nginx -t; then
+  for pair in "${BACKUPS[@]}"; do
+    site_file="${pair%%:*}"
+    backup="${pair#*:}"
+    cp "$backup" "$site_file"
+  done
+  nginx -t
+  echo "Nginx validation failed; all site files were restored." >&2
+  exit 1
+fi
+
+systemctl reload nginx
+for pair in "${BACKUPS[@]}"; do rm -f "${pair#*:}"; done
+echo "ZODO Nginx routing and security headers installed."

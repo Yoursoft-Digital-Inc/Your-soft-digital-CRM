@@ -2560,10 +2560,11 @@ const TasksPage = () => {
           else if (!b.dueDate) comparison = -1;
           else comparison = a.dueDate.getTime() - b.dueDate.getTime();
           break;
-        case "priority":
+        case "priority": {
           const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
           comparison = priorityOrder[a.priority] - priorityOrder[b.priority];
           break;
+        }
         case "created":
           comparison = a.createdAt.getTime() - b.createdAt.getTime();
           break;

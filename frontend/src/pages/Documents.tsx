@@ -384,7 +384,12 @@ const DocumentsPage = () => {
                           onClick={() => { setCurrentDoc(doc); setIsDetailOpen(true); }}>
                           <td className="py-3 px-4" onClick={e => e.stopPropagation()}>
                             <Checkbox checked={selectedIds.has(doc.id)}
-                              onCheckedChange={(c) => { const s = new Set(selectedIds); c ? s.add(doc.id) : s.delete(doc.id); setSelectedIds(s); }}
+                              onCheckedChange={(checked) => {
+                                const nextIds = new Set(selectedIds);
+                                if (checked) nextIds.add(doc.id);
+                                else nextIds.delete(doc.id);
+                                setSelectedIds(nextIds);
+                              }}
                               className="border-slate-300 data-[state=checked]:bg-[#0891B2]" />
                           </td>
                           <td className="py-3 px-4">

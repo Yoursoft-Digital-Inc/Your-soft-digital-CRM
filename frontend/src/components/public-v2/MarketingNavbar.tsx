@@ -70,7 +70,7 @@ export function MarketingNavbar() {
             <Link to="/login">Sign in</Link>
           </Button>
           <Button asChild size="default" variant="heroOutline">
-            <Link to="/contact">Get demo</Link>
+            <Link to="/book-demo">Get demo</Link>
           </Button>
         </div>
 
@@ -78,6 +78,8 @@ export function MarketingNavbar() {
           className="p-2 text-foreground lg:hidden"
           onClick={() => setMobileOpen((current) => !current)}
           aria-label="Toggle navigation"
+          aria-expanded={mobileOpen}
+          aria-controls="marketing-mobile-navigation"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -90,6 +92,7 @@ export function MarketingNavbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
+            id="marketing-mobile-navigation"
             className="overflow-hidden border-t border-border bg-background lg:hidden"
           >
             <div className="space-y-1 px-4 py-4">
@@ -105,7 +108,7 @@ export function MarketingNavbar() {
                   </Link>
                 </Button>
                 <Button asChild className="w-full" variant="heroOutline">
-                  <Link to="/contact" onClick={closeMobile}>
+                  <Link to="/book-demo" onClick={closeMobile}>
                     Get demo
                   </Link>
                 </Button>

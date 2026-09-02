@@ -1,6 +1,6 @@
 import { Application, Router } from 'express';
 import { config } from '../config';
-import { authenticate, loadEmployee } from '../common/middleware/auth.middleware';
+import { authenticate } from '../common/middleware/auth.middleware';
 import { tenantContext } from '../common/middleware/tenant.middleware';
 import { moduleGuard } from '../common/middleware/module.middleware';
 import { stripTenantFromBody } from '../common/middleware/sanitize-body.middleware';
@@ -47,6 +47,7 @@ import contractsRoutes from '../modules/contracts/contracts.routes';
 // Proposals module
 import proposalsRoutes from '../modules/proposals/proposals.routes';
 import proposalsPublicRoutes from '../modules/proposals/proposals.public-routes';
+import publicContactRoutes from '../modules/public/public-contact.routes';
 
 // File management modules
 import filesRoutes from '../modules/files/files.routes';
@@ -118,6 +119,7 @@ export function registerRoutes(app: Application): void {
   apiRouter.use('/public', (req, _res, next) => requestContextStore.run(req, next));
   apiRouter.use('/public', quotesPublicRoutes);
   apiRouter.use('/public', proposalsPublicRoutes);
+  apiRouter.use('/public', publicContactRoutes);
   apiRouter.use('/webhooks/leads', leadSourceWebhooksRoutes);
   apiRouter.use('/webhooks', eagleViewWebhookRouter);
 

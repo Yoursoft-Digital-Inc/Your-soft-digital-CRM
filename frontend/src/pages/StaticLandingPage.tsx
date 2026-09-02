@@ -40,12 +40,72 @@ const routeByStaticHref: Record<string, string> = {
   "./roofing-blog-details.html": "/blog/roofing-crm",
   "sign-in.html": "/sign-in.html",
   "./sign-in.html": "/sign-in.html",
+  "book-demo.html": "/book-demo",
+  "./book-demo.html": "/book-demo",
+  "landing/book-demo.html": "/book-demo",
+  "/landing/book-demo.html": "/book-demo",
 };
 
 const routeByLabel = new Map([
   ["privacy policy", "/privacy-policy"],
   ["terms of service", "/terms-of-service"],
+  ["sign in", "/sign-in.html"],
+  ["get started", "/signup"],
+  ["start free trial", "/signup"],
+  ["try free for 14 days", "/signup"],
+  ["get demo", "/book-demo"],
+  ["book a demo", "/book-demo"],
+  ["book live demo", "/book-demo"],
+  ["schedule a demo", "/book-demo"],
+  ["contact sales", "/contact?intent=sales"],
+  ["talk to sales", "/contact?intent=sales"],
+  ["view all industries", "/solutions"],
+  ["all industries", "/solutions"],
+  ["view all solutions", "/solutions"],
+  ["view all solutions we offer", "/solutions"],
+  ["sales crm", "https://sales.zodo.ca"],
+  ["roofing crm", "https://roofing.zodo.ca"],
+  ["recruiter crm", "https://talentconnectors.ca"],
+  ["interior design crm", "/contact?intent=industry&industry=interior-design"],
+  ["education crm", "/contact?intent=industry&industry=education"],
+  ["integrations", "/integrations"],
+  ["view all faqs", "/contact#faq"],
+  ["careers", "/contact?intent=careers"],
 ]);
+
+const blogRoutes = new Map([
+  ["roofing crm", "/blog/roofing-crm"],
+  ["estimate", "/blog/faster-roofing-estimates"],
+  ["lead", "/blog/faster-lead-response"],
+  ["team", "/blog/roofing-team-management"],
+]);
+
+const productRoutes = new Map([
+  ["customer", "/product/customer-crm"],
+  ["lead", "/product/customer-crm"],
+  ["job", "/product/job-management"],
+  ["project", "/product/job-management"],
+  ["proposal", "/product/proposals"],
+  ["estimate", "/product/proposals"],
+  ["invoice", "/product/invoicing"],
+  ["payment", "/product/invoicing"],
+  ["mobile", "/product/mobile-app"],
+  ["report", "/product/reports"],
+]);
+
+const normalizeLabel = (value = "") => value
+  .replace(/[→←↑↓✓]/g, " ")
+  .replace(/\s+/g, " ")
+  .trim()
+  .toLowerCase();
+
+const findRouteByKeywords = (value: string, routes: Map<string, string>) => {
+  const normalized = normalizeLabel(value);
+  for (const [keyword, route] of routes) {
+    if (normalized.includes(keyword)) return route;
+  }
+  return null;
+};
 
 const isExternalUrl = (value: string) => /^(https?:|mailto:|tel:|data:|blob:)/i.test(value);
 
@@ -74,6 +134,8 @@ const getRouteForHref = (href: string, label?: string) => {
     trimmedHref === "/product.html" ||
     trimmedHref === "/solutions" ||
     trimmedHref === "/integrations" ||
+    trimmedHref === "/book-demo" ||
+    trimmedHref === "/signup" ||
     trimmedHref === "/privacy-policy" ||
     trimmedHref === "/terms-of-service"
   ) {
@@ -81,10 +143,67 @@ const getRouteForHref = (href: string, label?: string) => {
   }
 
   if (trimmedHref === "#" && label) {
-    return routeByLabel.get(label.trim().toLowerCase()) ?? null;
+    return routeByLabel.get(normalizeLabel(label)) ?? null;
   }
 
   return null;
+};
+
+const inferStaticAnchorRoute = (anchor: HTMLAnchorElement): string | null => {
+  const label = normalizeLabel(anchor.textContent || "");
+  const existing = getRouteForHref(anchor.getAttribute("href") || "", label);
+  if (existing) return existing;
+
+  if (
+    anchor.classList.contains("industry-preview-btn") ||
+    anchor.classList.contains("explore-link") ||
+    Boolean(anchor.closest(".mobile-nav-card"))
+  ) {
+    const industryText = normalizeLabel(
+      anchor.closest("[data-panel], .mobile-nav-industry-card, .mobile-nav-card-item, .mobile-nav-card")?.textContent || label,
+    );
+    if (industryText.includes("all industries")) return "/solutions";
+    if (industryText.includes("sales")) return "https://sales.zodo.ca";
+    if (industryText.includes("roofing")) return "https://roofing.zodo.ca";
+    if (industryText.includes("recruit")) return "https://talentconnectors.ca";
+    if (industryText.includes("interior")) return "/contact?intent=industry&industry=interior-design";
+    if (industryText.includes("education")) return "/contact?intent=industry&industry=education";
+  }
+
+  if (anchor.classList.contains("pc-learn")) {
+    return findRouteByKeywords(anchor.closest("article, section, div")?.textContent || label, productRoutes);
+  }
+
+  if (anchor.classList.contains("blog-card") || anchor.classList.contains("blog-related-post")) {
+    return findRouteByKeywords(anchor.textContent || "", blogRoutes) || "/blog/roofing-crm";
+  }
+
+  if (anchor.classList.contains("cp-map-card-link")) {
+    return "https://www.google.com/maps/search/?api=1&query=100+University+Ave+Toronto+ON+M5J+1V6";
+  }
+
+  if (anchor.classList.contains("cp-method-link") && label.includes("chat")) {
+    return "mailto:support@zodo.ca?subject=ZODO%20support%20request";
+  }
+
+  if (/subscribe|rss feed/.test(label)) {
+    return label.includes("rss") ? "/rss.xml" : "/contact?intent=updates";
+  }
+
+  return null;
+};
+
+const disablePlaceholderAnchor = (anchor: HTMLAnchorElement, label: string) => {
+  anchor.removeAttribute("href");
+  anchor.classList.add("static-disabled-link");
+  anchor.setAttribute("aria-disabled", "true");
+  anchor.setAttribute("tabindex", "-1");
+  anchor.style.pointerEvents = "none";
+  anchor.style.cursor = "not-allowed";
+  anchor.style.opacity = "0.55";
+  if (!anchor.getAttribute("title")) {
+    anchor.setAttribute("title", label.includes("coming soon") ? "Coming soon" : "Not currently available");
+  }
 };
 
 const rewriteStaticDocument = (document: Document) => {
@@ -98,6 +217,12 @@ const rewriteStaticDocument = (document: Document) => {
     const src = element.getAttribute("src");
     if (!src) return;
     element.setAttribute("src", toLandingAssetUrl(src));
+    if (element instanceof HTMLImageElement) {
+      element.decoding = "async";
+      if (!element.closest(".section-hero, .pp-hero, .pricing-hero, .blog-details-hero")) {
+        element.loading = "lazy";
+      }
+    }
   });
 
   document.querySelectorAll<HTMLScriptElement>("script[src]").forEach((script) => {
@@ -124,13 +249,150 @@ const rewriteStaticDocument = (document: Document) => {
 
   document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
     const href = anchor.getAttribute("href");
-    if (!href || isExternalUrl(href) || href.startsWith("#") || href.startsWith("/")) {
+    if (!href) {
       return;
     }
+
+    if (isExternalUrl(href)) {
+      if (anchor.target === "_blank") anchor.rel = "noopener noreferrer";
+      return;
+    }
+
+    if (href === "#") {
+      const label = normalizeLabel(anchor.textContent || "");
+      const inferredRoute = inferStaticAnchorRoute(anchor);
+      const industryLabelIsComingSoon = ["real estate crm", "clinic crm", "automotive crm"].includes(label);
+      const cardText = normalizeLabel(anchor.closest(".mobile-nav-card-item, .mobile-nav-card")?.textContent || "");
+      const comingSoon = label.includes("coming soon") || cardText.includes("coming soon") || industryLabelIsComingSoon || Boolean(anchor.closest(".is-coming-soon"));
+
+      if (comingSoon) {
+        disablePlaceholderAnchor(anchor, label);
+        return;
+      }
+
+      if (anchor.classList.contains("nav-link--dropdown")) {
+        anchor.setAttribute("href", "/solutions");
+        anchor.setAttribute("role", "button");
+        return;
+      }
+
+      if (anchor.classList.contains("blog-cat-pill")) {
+        anchor.dataset.staticAction = "blog-filter";
+        anchor.dataset.filter = label;
+        anchor.setAttribute("href", `/blog?category=${encodeURIComponent(label)}`);
+        return;
+      }
+
+      if (anchor.closest(".wn-filter-list")) {
+        anchor.dataset.staticAction = "updates-filter";
+        anchor.dataset.filter = label.replace(/\s+\d+$/, "");
+        anchor.setAttribute("href", `/whats-new?filter=${encodeURIComponent(anchor.dataset.filter)}`);
+        return;
+      }
+
+      if (anchor.classList.contains("blog-details-share-btn")) {
+        anchor.dataset.staticAction = "share";
+        anchor.setAttribute("href", window.location.href);
+        return;
+      }
+
+      if (inferredRoute) {
+        anchor.setAttribute("href", inferredRoute);
+        return;
+      }
+
+      disablePlaceholderAnchor(anchor, label);
+      return;
+    }
+
+    if (href.startsWith("#") || href.startsWith("/")) return;
 
     const route = getRouteForHref(href);
     anchor.setAttribute("href", route ?? toLandingAssetUrl(href));
   });
+
+  document.querySelectorAll<HTMLElement>(".hamburger").forEach((hamburger) => {
+    hamburger.setAttribute("role", "button");
+    hamburger.setAttribute("tabindex", "0");
+    hamburger.setAttribute("aria-label", "Open navigation menu");
+    hamburger.setAttribute("aria-expanded", "false");
+  });
+
+  document.querySelectorAll<HTMLElement>(".cp-social-links").forEach((links) => {
+    if (!links.querySelector("a[href]")) links.remove();
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>(".team-social[aria-disabled='true']").forEach((anchor) => anchor.remove());
+
+  document.querySelectorAll<HTMLElement>(".blog-pagination").forEach((pagination) => {
+    pagination.setAttribute("hidden", "");
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
+    const label = normalizeLabel(button.textContent || "");
+    if (label === "get started" || label.includes("try free")) {
+      button.dataset.staticRoute = "/signup";
+    } else if (label.includes("subscribe")) {
+      button.dataset.staticRoute = "/contact?intent=updates";
+    } else if (label.includes("load more")) {
+      button.dataset.staticAction = "updates-load-more";
+    } else if (label === "rss feed") {
+      button.dataset.staticRoute = "/rss.xml";
+    }
+  });
+
+  const contactForm = document.querySelector<HTMLFormElement>(".cp-form");
+  if (contactForm) {
+    contactForm.id = "publicContactForm";
+    contactForm.action = "/api/v1/public/contact";
+    contactForm.method = "post";
+
+    const fields = Array.from(contactForm.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea"));
+    const fieldNames = ["firstName", "lastName", "email", "phone", "company", "topic", "message", "consent"];
+    fields.forEach((field, index) => {
+      if (!field.name) field.name = fieldNames[index] || `field${index + 1}`;
+      if (!field.id) field.id = `contact-${field.name}`;
+
+      const fieldGroup = field.closest<HTMLElement>(".cp-form-group");
+      const label = fieldGroup?.querySelector<HTMLLabelElement>("label");
+      if (label && !label.contains(field)) label.htmlFor = field.id;
+
+      if (field instanceof HTMLInputElement && field.type === "email") field.autocomplete = "email";
+      if (field instanceof HTMLInputElement && field.type === "tel") field.autocomplete = "tel";
+      if (field.name === "firstName") field.autocomplete = "given-name";
+      if (field.name === "lastName") field.autocomplete = "family-name";
+      if (field.name === "company") field.autocomplete = "organization";
+    });
+
+    const intent = new URLSearchParams(window.location.search).get("intent");
+    if (intent === "demo" || intent === "sales") {
+      const topic = contactForm.querySelector<HTMLSelectElement>('select[name="topic"]');
+      if (topic) {
+        topic.querySelectorAll("option").forEach((option) => option.removeAttribute("selected"));
+        topic.querySelector<HTMLOptionElement>('option[value="sales"]')?.setAttribute("selected", "");
+      }
+    }
+    if (intent === "demo") {
+      const title = document.querySelector<HTMLElement>(".cp-form-title");
+      if (title) title.textContent = "Book your product demo";
+    }
+
+    const honeypot = document.createElement("div");
+    honeypot.setAttribute("aria-hidden", "true");
+    honeypot.style.position = "absolute";
+    honeypot.style.left = "-10000px";
+    honeypot.style.width = "1px";
+    honeypot.style.height = "1px";
+    honeypot.style.overflow = "hidden";
+    honeypot.innerHTML = '<label for="contactWebsite">Website</label><input id="contactWebsite" name="website" type="text" tabindex="-1" autocomplete="off">';
+    contactForm.prepend(honeypot);
+
+    const status = document.createElement("p");
+    status.className = "cp-form-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    contactForm.appendChild(status);
+  }
 };
 
 const collectHeadElements = (document: Document) => {
@@ -228,6 +490,15 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
   }, [fileName]);
 
   useEffect(() => {
+    if (!bodyClass) return;
+    const bodyClasses = bodyClass.split(/\s+/).filter(Boolean);
+    bodyClasses.forEach((className) => window.document.body.classList.add(className));
+    return () => {
+      bodyClasses.forEach((className) => window.document.body.classList.remove(className));
+    };
+  }, [bodyClass]);
+
+  useEffect(() => {
     const container = containerRef.current;
     if (!container || !html || scripts.length === 0) return;
 
@@ -249,8 +520,82 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
     const container = containerRef.current;
     if (!container) return;
 
+    const showInlineStatus = (message: string, isError = false) => {
+      const status = container.querySelector<HTMLElement>(".cp-form-status");
+      if (!status) return;
+      status.textContent = message;
+      status.style.color = isError ? "#B91C1C" : "#047857";
+    };
+
+    const applyBlogFilter = (filter: string) => {
+      const normalizedFilter = normalizeLabel(filter);
+      container.querySelectorAll<HTMLElement>(".blog-cat-pill").forEach((pill) => {
+        pill.classList.toggle("active", normalizeLabel(pill.textContent || "") === normalizedFilter);
+      });
+      container.querySelectorAll<HTMLElement>(".blog-card").forEach((card) => {
+        const cardText = normalizeLabel(card.textContent || "");
+        card.hidden = normalizedFilter !== "all" && !cardText.includes(normalizedFilter);
+      });
+    };
+
+    const applyUpdatesFilter = () => {
+      const search = normalizeLabel(container.querySelector<HTMLInputElement>(".wn-search-input")?.value || "");
+      const activeFilters = Array.from(container.querySelectorAll<HTMLElement>(".wn-filter-list li.active a"))
+        .map((anchor) => normalizeLabel(anchor.dataset.filter || anchor.textContent || ""))
+        .filter((filter) => !filter.startsWith("all "));
+
+      container.querySelectorAll<HTMLElement>(".wn-update-card-wrapper").forEach((card) => {
+        const text = normalizeLabel(card.textContent || "");
+        card.hidden = Boolean(search && !text.includes(search)) || activeFilters.some((filter) => !text.includes(filter.replace("updates", "").trim()));
+      });
+    };
+
     const handleClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
+      const staticRouteButton = target?.closest<HTMLElement>("[data-static-route]");
+      if (staticRouteButton?.dataset.staticRoute) {
+        event.preventDefault();
+        navigate(staticRouteButton.dataset.staticRoute);
+        return;
+      }
+
+      const staticAction = target?.closest<HTMLElement>("[data-static-action]");
+      if (staticAction?.dataset.staticAction === "blog-filter") {
+        event.preventDefault();
+        applyBlogFilter(staticAction.dataset.filter || "all");
+        return;
+      }
+
+      if (staticAction?.dataset.staticAction === "updates-filter") {
+        event.preventDefault();
+        const item = staticAction.closest("li");
+        const list = item?.parentElement;
+        list?.querySelectorAll("li").forEach((entry) => entry.classList.remove("active"));
+        item?.classList.add("active");
+        applyUpdatesFilter();
+        return;
+      }
+
+      if (staticAction?.dataset.staticAction === "updates-load-more") {
+        event.preventDefault();
+        staticAction.textContent = "All updates are shown";
+        staticAction.setAttribute("disabled", "");
+        return;
+      }
+
+      if (staticAction?.dataset.staticAction === "share") {
+        event.preventDefault();
+        const shareUrl = window.location.href;
+        const shareTitle = window.document.title;
+        if (navigator.share) {
+          void navigator.share({ title: shareTitle, url: shareUrl }).catch(() => undefined);
+        } else {
+          void navigator.clipboard?.writeText(shareUrl);
+          staticAction.setAttribute("title", "Article link copied");
+        }
+        return;
+      }
+
       const publicDemoButton = target?.closest(".getfreedmobile, [data-testid='landing-demo-cta']");
 
       if (publicDemoButton) {
@@ -263,7 +608,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
       if (demoButton) {
         event.preventDefault();
-        navigate("/contact");
+        navigate("/book-demo");
         return;
       }
 
@@ -298,10 +643,58 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const hamburger = target?.closest<HTMLElement>(".hamburger[role='button']");
+      if (hamburger && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        hamburger.click();
+        hamburger.setAttribute("aria-expanded", hamburger.classList.contains("active") ? "true" : "false");
+      }
+    };
+
+    const handleInput = (event: Event) => {
+      const target = event.target as HTMLInputElement | null;
+      if (target?.classList.contains("wn-search-input")) applyUpdatesFilter();
+    };
+
+    const handleSubmit = async (event: SubmitEvent) => {
+      const form = event.target as HTMLFormElement | null;
+      if (!form?.matches("#publicContactForm")) return;
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const submit = form.querySelector<HTMLButtonElement>("button[type='submit']");
+      const payload = Object.fromEntries(new FormData(form).entries());
+      submit?.setAttribute("disabled", "");
+      showInlineStatus("Sending your message...");
+
+      try {
+        const response = await fetch("/api/v1/public/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) throw new Error("Unable to send message");
+        form.reset();
+        showInlineStatus("Thanks. Our team will contact you shortly.");
+      } catch {
+        showInlineStatus("We could not send the form. Email support@zodo.ca instead.", true);
+      } finally {
+        submit?.removeAttribute("disabled");
+      }
+    };
+
     container.addEventListener("click", handleClick);
+    container.addEventListener("keydown", handleKeyDown);
+    container.addEventListener("input", handleInput);
+    container.addEventListener("submit", handleSubmit);
 
     return () => {
       container.removeEventListener("click", handleClick);
+      container.removeEventListener("keydown", handleKeyDown);
+      container.removeEventListener("input", handleInput);
+      container.removeEventListener("submit", handleSubmit);
     };
   }, [navigate]);
 

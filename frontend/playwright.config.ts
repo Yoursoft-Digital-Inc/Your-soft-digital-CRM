@@ -72,7 +72,7 @@ export default defineConfig({
     },
     {
       name: "chromium-public",
-      testMatch: /specs\/(public-entry|demo-public)\.spec\.ts/,
+      testMatch: /specs\/(public-entry|demo-public|public-route-integrity|accessibility-public)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
@@ -82,7 +82,7 @@ export default defineConfig({
     },
     {
       name: "chromium-authenticated",
-      testIgnore: /specs\/(auth\.setup|public-entry\.spec|crm-reference-ui\.spec|all-leads-reference\.spec|pipeline-reference\.spec)\.ts/,
+      testIgnore: /specs\/(auth\.setup|public-entry\.spec|demo-public\.spec|public-route-integrity\.spec|accessibility-public\.spec|crm-reference-ui\.spec|all-leads-reference\.spec|pipeline-reference\.spec)\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"] },
     },

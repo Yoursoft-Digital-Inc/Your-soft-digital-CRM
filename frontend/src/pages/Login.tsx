@@ -1,8 +1,15 @@
-import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { FormEvent, useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useToast } from "@/components/ui/use-toast";
-import { login, setAuthSession } from "@/features/auth";
+import {
+  getSocialAuthProviders,
+  getSocialProviderStartUrl,
+  login,
+  setAuthSession,
+  type SocialProvider,
+  type SocialProviderAvailability,
+} from "@/features/auth";
 import {
   APP_FEATURE_IDS,
   getFeatureAccessFromTenant,
@@ -121,7 +128,7 @@ export const loginPageCss = `
     content: "";
     position: absolute;
     inset: 0 0 12px;
-    background-image: url("/landing/signinroofing.png");
+    background-image: url("/landing/signinroofing.webp");
     background-size: cover;
     background-position: center bottom;
     background-repeat: no-repeat;
@@ -620,6 +627,20 @@ export const loginPageCss = `
     transform: translateY(-1px);
   }
 
+  .zodo-btn-social:disabled {
+    cursor: not-allowed;
+    opacity: 0.52;
+    transform: none;
+  }
+
+  .zodo-social-note {
+    margin: -4px 0 10px;
+    color: #64748B;
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
+  }
+
   .zodo-google-icon,
   .zodo-ms-icon,
   .zodo-apple-icon {
@@ -658,7 +679,7 @@ export const loginPageCss = `
 
   .zodo-secure-desc {
     font-size: 14px;
-    color: #6B7280;
+    color: #4B5563;
     line-height: 1.4;
   }
 
@@ -819,12 +840,35 @@ export const loginPageCss = `
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [socialProviders, setSocialProviders] = useState<SocialProviderAvailability>({ google: false, microsoft: false, apple: false });
+  const [socialProvidersLoaded, setSocialProvidersLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getSocialAuthProviders()
+      .then((providers) => { if (!cancelled) setSocialProviders(providers); })
+      .catch(() => undefined)
+      .finally(() => { if (!cancelled) setSocialProvidersLoaded(true); });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    const socialError = searchParams.get("socialError");
+    if (socialError) toast({ title: "Social sign-in failed", description: socialError, variant: "destructive" });
+    if (searchParams.get("passwordReset") === "success") toast({ title: "Password updated", description: "Sign in with your new password." });
+  }, [searchParams, toast]);
+
+  const startSocialSignIn = (provider: SocialProvider) => {
+    if (!socialProviders[provider]) return;
+    window.location.assign(getSocialProviderStartUrl(provider));
+  };
 
   const handleSignIn = async (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault();
@@ -1135,7 +1179,7 @@ export default function LoginPage() {
                   />
                   Remember me
                 </label>
-                <Link to="/contact" className="zodo-forgot-link">Forgot password?</Link>
+                <Link to="/forgot-password" className="zodo-forgot-link">Forgot password?</Link>
               </div>
 
               <button type="submit" className="zodo-btn-login" disabled={isSubmitting || !email.trim() || !password}>
@@ -1152,7 +1196,7 @@ export default function LoginPage() {
             </div>
 
             <div className="zodo-social-col">
-              <button className="zodo-btn-social" type="button">
+              <button className="zodo-btn-social" type="button" onClick={() => startSocialSignIn("google")} disabled={!socialProviders.google} title={socialProviders.google ? "Continue with Google" : "Google sign-in is not configured"}>
                 <svg className="zodo-google-icon" viewBox="0 0 48 48">
                   <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
                   <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
@@ -1162,7 +1206,7 @@ export default function LoginPage() {
                 Continue with Google
               </button>
 
-              <button className="zodo-btn-social" type="button">
+              <button className="zodo-btn-social" type="button" onClick={() => startSocialSignIn("microsoft")} disabled={!socialProviders.microsoft} title={socialProviders.microsoft ? "Continue with Microsoft" : "Microsoft sign-in is not configured"}>
                 <svg className="zodo-ms-icon" viewBox="0 0 23 23">
                   <rect x="1" y="1" width="10" height="10" fill="#F25022" />
                   <rect x="12" y="1" width="10" height="10" fill="#7FBA00" />
@@ -1172,13 +1216,17 @@ export default function LoginPage() {
                 Continue with Microsoft
               </button>
 
-              <button className="zodo-btn-social" type="button">
+              <button className="zodo-btn-social" type="button" onClick={() => startSocialSignIn("apple")} disabled={!socialProviders.apple} title={socialProviders.apple ? "Continue with Apple" : "Apple sign-in is not configured"}>
                 <svg className="zodo-apple-icon" viewBox="0 0 814 1000" fill="currentColor">
                   <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-43.9-150.3-108.8c-52.4-73.5-96.9-187.8-96.9-296.4 0-196.9 128.4-301.5 254.1-301.5 66.9 0 122.6 44.2 164.4 44.2 40 0 103.2-46.6 175.1-46.6 28.1 0 128.5 2.5 193.8 101.8zm-234.2-186.3c28.1-33.1 48.2-79.1 48.2-125.1 0-5.8-.6-12.2-1.9-17.3-46.2 1.9-101 30.8-133.8 67.3-25.7 28.8-49.2 74.8-49.2 121.4 0 6.4 1.3 12.8 1.9 14.7 2.5.3 6.5 1 10.4 1 40.6 0 87.4-27.2 124.4-62z" />
                 </svg>
                 Continue with Apple
               </button>
             </div>
+
+            {socialProvidersLoaded && !Object.values(socialProviders).some(Boolean) && (
+              <p className="zodo-social-note" role="status">Social sign-in is unavailable until an identity provider is configured.</p>
+            )}
 
             <div className="zodo-secure-card">
               <div className="zodo-secure-icon">

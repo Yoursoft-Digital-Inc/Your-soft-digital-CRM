@@ -1,0 +1,50 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+
+MODULE_PATH = Path(__file__).with_name("harden_nginx_config.py")
+SPEC = importlib.util.spec_from_file_location("harden_nginx_config", MODULE_PATH)
+assert SPEC and SPEC.loader
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class HardenNginxConfigTest(unittest.TestCase):
+    def test_only_hardens_zodo_spa_server_blocks_and_is_idempotent(self) -> None:
+        original = """
+server {
+    listen 80;
+    server_name roofing.zodo.ca;
+    return 301 https://$host$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name roofing.zodo.ca www.zodo.ca zodo.ca;
+    root /var/www/zodo-crm/frontend/dist;
+    location /api { proxy_pass http://127.0.0.1:3000; }
+    location / { try_files $uri $uri/ /index.html; }
+}
+server {
+    listen 443 ssl;
+    server_name api.zodo.ca;
+    location / { proxy_pass http://127.0.0.1:3000; }
+}
+"""
+
+        hardened = MODULE.harden_config(original)
+        self.assertEqual(hardened.count("zodo-security-headers.conf"), 2)
+        self.assertEqual(hardened.count("if ($zodo_known_route = 0)"), 1)
+        self.assertEqual(hardened.count("error_page 404 /404.html;"), 1)
+        self.assertEqual(hardened.count("zodo-static-assets:"), 1)
+        api_block = hardened[hardened.index("server_name api.zodo.ca;"):]
+        self.assertNotIn("zodo_known_route", api_block)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
+    def test_rejects_unbalanced_input(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "Unbalanced"):
+            MODULE.harden_config("server { server_name roofing.zodo.ca;")
+
+
+if __name__ == "__main__":
+    unittest.main()

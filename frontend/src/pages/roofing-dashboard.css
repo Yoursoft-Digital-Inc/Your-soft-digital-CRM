@@ -4,3 +4,32 @@ html.dark .zrd-page{background:#080b18;color:#f1f2f8}html.dark .zrd-topbar{borde
 @media(max-width:1023px){.zrd-topbar{padding-inline:18px}.zrd-grid-button{display:none}.zrd-search{width:min(340px,42vw)}.zrd-create{width:38px;justify-content:center;padding:0}.zrd-create span{display:none}.zrd-primary{grid-template-columns:1fr}.zrd-content{padding-inline:20px}}
 @media(max-width:767px){.zrd-page{min-height:calc(100vh - 56px)}.zrd-topbar{position:relative;top:auto;min-height:56px;gap:8px;padding:8px 12px}.zrd-search{width:auto;flex:1}.zrd-search kbd,.zrd-filter,.zrd-profile{display:none}.zrd-top-actions{flex:0 0 auto;gap:5px}.zrd-create,.zrd-icon-button{width:36px;height:36px}.zrd-notices{position:fixed;top:120px;right:10px;left:10px;width:auto}.zrd-content{padding:18px 12px 24px}.zrd-title{align-items:flex-start;margin-bottom:18px}.zrd-title h1{font-size:20px}.zrd-title p{max-width:230px;font-size:11px}.zrd-estimate{width:38px;justify-content:center;padding:0}.zrd-estimate span,.zrd-estimate svg:last-child{display:none}.zrd-kpis{display:flex;overflow-x:auto;gap:10px;margin-inline:-12px;padding:0 12px 8px;scroll-snap-type:x mandatory}.zrd-kpi{min-width:210px;scroll-snap-align:start}.zrd-primary,.zrd-secondary{grid-template-columns:1fr;gap:14px}.zrd-secondary>:last-child{grid-column:auto}.zrd-panel{padding:15px;border-radius:14px}.zrd-job-grid{grid-template-columns:1fr}.zrd-clients section{overflow-x:auto}.zrd-clients .send{display:none}.zrd-footer{flex-direction:column;padding-bottom:92px;text-align:center}.zrd-loading{padding:70px 12px 24px}.zrd-loading>div{display:flex;overflow:hidden}.zrd-loading>div>*{min-width:210px}.zrd-loading>section{grid-template-columns:1fr}}
 @media(max-width:420px){.zrd-search input::placeholder{color:transparent}.zrd-title p{max-width:185px}.zrd-panel-heading p{max-width:210px}.zrd-job>section>i{width:54px;height:54px;flex-basis:54px}}
+
+/* Keep the reference palette while meeting WCAG AA on light dashboard surfaces. */
+html:not(.dark) .zrd-search kbd,
+html:not(.dark) .zrd-profile>button>span small,
+html:not(.dark) .zrd-profile-menu small,
+html:not(.dark) .zrd-title p,
+html:not(.dark) .zrd-kpi>div,
+html:not(.dark) .zrd-kpi p small,
+html:not(.dark) .zrd-panel-heading p,
+html:not(.dark) .zrd-job>header small,
+html:not(.dark) .zrd-job>section p,
+html:not(.dark) .zrd-job footer>span,
+html:not(.dark) .zrd-clients>article>div>small,
+html:not(.dark) .zrd-queue-row small,
+html:not(.dark) .zrd-footer {
+  color: #62627a;
+}
+
+html:not(.dark) .zrd-footer button { color: #5f5f74; }
+html:not(.dark) .zrd-profile>button>i { background: #5546c7; }
+html:not(.dark) .zrd-job>header .is-on-track,
+html:not(.dark) .zrd-job>header .is-completed { color: #157347; }
+html:not(.dark) .zrd-job>header .is-at-risk { color: #9a4d00; }
+html:not(.dark) .zrd-job>header .is-delayed,
+html:not(.dark) .zrd-queue-row small.overdue { color: #b42324; }
+html:not(.dark) .zrd-clients .tone-0 { color: #087990; }
+html:not(.dark) .zrd-clients .tone-1 { color: #157347; }
+html:not(.dark) .zrd-clients .tone-2 { color: #5546c7; }
+html:not(.dark) .zrd-clients .tone-3 { color: #b42324; }

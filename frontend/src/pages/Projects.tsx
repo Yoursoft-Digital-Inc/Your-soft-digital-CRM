@@ -1332,7 +1332,7 @@ export default function ProjectsPage() {
     });
   };
 
-  const useTemplate = (template: ProjectEntity) => {
+  const handleUseTemplate = (template: ProjectEntity) => {
     navigate(`/projects/add?templateId=${encodeURIComponent(String(template.id))}`);
   };
 
@@ -1651,7 +1651,7 @@ export default function ProjectsPage() {
                                 </Button>
                               ) : null}
                               {canCreateProjects ? (
-                                <Button size="sm" className="rounded-md bg-[#0891B2] text-white hover:bg-[#0E7490]" onClick={() => useTemplate(template)}>
+                                <Button size="sm" className="rounded-md bg-[#0891B2] text-white hover:bg-[#0E7490]" onClick={() => handleUseTemplate(template)}>
                                   Use Template
                                 </Button>
                               ) : null}

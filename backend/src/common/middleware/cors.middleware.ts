@@ -42,6 +42,8 @@ const getAllowedOrigins = (): string[] => {
     'https://zodo.ca',
     'https://www.zodo.ca',
     'https://crew.zodo.ca',
+    'https://localhost', // Capacitor Android WebView
+    'capacitor://localhost', // Capacitor iOS WebView
   );
 
   // Parse additional origins from environment variable if provided

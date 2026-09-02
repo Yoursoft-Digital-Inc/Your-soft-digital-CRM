@@ -12,8 +12,8 @@ MANAGED_HEADER = re.compile(
     r"^[ \t]*add_header[ \t]+(?:"
     r"Strict-Transport-Security|X-Content-Type-Options|X-Frame-Options|"
     r"Referrer-Policy|Permissions-Policy|Cross-Origin-Opener-Policy|"
-    r"Content-Security-Policy"
-    r")[^;]*;[ \t]*(?:\n|$)",
+    r"Content-Security-Policy|X-XSS-Protection"
+    r")[^\n]*;[ \t]*(?:\n|$)",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -66,6 +66,33 @@ def harden_location_headers(block: str) -> str:
     return block
 
 
+def remove_legacy_asset_locations(block: str) -> str:
+    location_pattern = re.compile(
+        r"\blocation\s+~\*\s+[^{}\n]+\{",
+    )
+    locations: list[tuple[int, int]] = []
+    cursor = 0
+    while True:
+        match = location_pattern.search(block, cursor)
+        if not match:
+            break
+        opening = block.find("{", match.start())
+        closing = matching_brace(block, opening)
+        location_block = block[match.start():closing + 1]
+        is_legacy_asset_cache = (
+            "Cache-Control" in location_block
+            and any(extension in location_block for extension in ("js|css", "woff", "png", "svg"))
+        )
+        if is_legacy_asset_cache:
+            line_start = block.rfind("\n", 0, match.start()) + 1
+            locations.append((line_start, closing + 1))
+        cursor = closing + 1
+
+    for start, end in reversed(locations):
+        block = block[:start] + block[end:]
+    return block
+
+
 def upgrade_static_asset_locations(block: str) -> str:
     if "zodo-static-assets-v2" in block:
         return block
@@ -88,6 +115,7 @@ def harden_server(block: str) -> str:
         return block
 
     block = MANAGED_HEADER.sub("", block)
+    block = remove_legacy_asset_locations(block)
     block = upgrade_static_asset_locations(block)
     server_name = re.search(r"server_name\s+[^;]+;", block)
     assert server_name

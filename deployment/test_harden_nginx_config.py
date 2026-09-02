@@ -69,6 +69,7 @@ server {
     server_name roofing.zodo.ca;
     root /var/www/zodo-crm/frontend/dist;
     add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-XSS-Protection "1; mode=block" always;
     location = /index.html {
         add_header Cache-Control "no-cache, no-store, must-revalidate";
         add_header Pragma "no-cache";
@@ -82,11 +83,12 @@ server {
 """
 
         hardened = MODULE.harden_config(original)
-        self.assertEqual(hardened.count("zodo-security-headers.conf"), 5)
+        self.assertEqual(hardened.count("zodo-security-headers.conf"), 4)
         self.assertIn('add_header Cache-Control "no-cache, no-store, must-revalidate";', hardened)
-        self.assertIn('add_header Cache-Control "public, immutable";', hardened)
         self.assertIn('max-age=31536000, immutable', hardened)
+        self.assertNotIn('add_header Cache-Control "public, immutable";', hardened)
         self.assertNotIn('X-Frame-Options "SAMEORIGIN"', hardened)
+        self.assertNotIn("X-XSS-Protection", hardened)
         self.assertEqual(MODULE.harden_config(hardened), hardened)
 
     def test_upgrades_the_original_static_asset_guard(self) -> None:

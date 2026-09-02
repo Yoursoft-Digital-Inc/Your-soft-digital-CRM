@@ -27,15 +27,28 @@ def harden_server(block: str) -> str:
         return block
 
     has_spa_location = bool(re.search(r"location\s+/\s*\{", block))
+    document_root = re.search(r"\broot\s+([^;]+);", block)
+    serves_spa = has_spa_location or bool(
+        document_root and (
+            "index.html" in block
+            or "zodo" in document_root.group(1).lower()
+            or "frontend" in document_root.group(1).lower()
+        )
+    )
     insertions: list[str] = []
     if "zodo-security-headers.conf" not in block:
         insertions.append("    include /etc/nginx/snippets/zodo-security-headers.conf;")
-    if has_spa_location and "error_page 404 /404.html;" not in block:
+    if serves_spa and "zodo-known-route-guard" not in block:
+        insertions.extend([
+            "    # zodo-known-route-guard: reject unknown SPA paths with a real HTTP 404.",
+            "    if ($zodo_known_route = 0) { return 404; }",
+        ])
+    if serves_spa and "error_page 404 /404.html;" not in block:
         insertions.extend([
             "    error_page 404 /404.html;",
             "    location = /404.html { internal; }",
         ])
-    if has_spa_location and "zodo-static-assets" not in block:
+    if serves_spa and "zodo-static-assets" not in block:
         insertions.extend([
             "    # zodo-static-assets: missing versioned/public files must not fall back to the SPA shell.",
             "    location ~ ^/(?:assets|landing|social|crm-reference)(?:/|$) { try_files $uri =404; }",
@@ -49,8 +62,8 @@ def harden_server(block: str) -> str:
     opening = block.find("{", location.start())
     closing = matching_brace(block, opening)
     location_block = block[location.start():closing + 1]
-    if "zodo_known_route" not in location_block:
-        block = block[:opening + 1] + "\n        if ($zodo_known_route = 0) { return 404; }" + block[opening + 1:]
+    if "zodo-security-headers.conf" not in location_block:
+        block = block[:opening + 1] + "\n        include /etc/nginx/snippets/zodo-security-headers.conf;" + block[opening + 1:]
     return block
 
 

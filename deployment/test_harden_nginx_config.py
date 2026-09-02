@@ -62,6 +62,30 @@ server {
         self.assertIn("zodo-static-assets:", hardened)
         self.assertEqual(MODULE.harden_config(hardened), hardened)
 
+    def test_preserves_cache_headers_without_dropping_security_headers(self) -> None:
+        original = """
+server {
+    listen 443 ssl;
+    server_name roofing.zodo.ca;
+    root /var/www/zodo-crm/frontend/dist;
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header Pragma "no-cache";
+        add_header Expires "0";
+    }
+    location / { try_files $uri $uri/ /index.html; }
+    location ~* \\.(css|js|png)$ {
+        add_header Cache-Control "public, immutable";
+    }
+}
+"""
+
+        hardened = MODULE.harden_config(original)
+        self.assertEqual(hardened.count("zodo-security-headers.conf"), 3)
+        self.assertIn('add_header Cache-Control "no-cache, no-store, must-revalidate";', hardened)
+        self.assertIn('add_header Cache-Control "public, immutable";', hardened)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
     def test_rejects_unbalanced_input(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "Unbalanced"):
             MODULE.harden_config("server { server_name roofing.zodo.ca;")

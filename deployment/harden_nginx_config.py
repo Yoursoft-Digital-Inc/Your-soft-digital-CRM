@@ -21,6 +21,30 @@ def matching_brace(source: str, opening: int) -> int:
     raise RuntimeError("Unbalanced Nginx configuration braces")
 
 
+def harden_location_headers(block: str) -> str:
+    location_pattern = re.compile(
+        r"\blocation\s+(?:(?:=|~\*?|\^~)\s+)?[^{}\n]+\{",
+    )
+    locations: list[tuple[int, int, int]] = []
+    cursor = 0
+    while True:
+        match = location_pattern.search(block, cursor)
+        if not match:
+            break
+        opening = block.find("{", match.start())
+        closing = matching_brace(block, opening)
+        locations.append((match.start(), opening, closing + 1))
+        cursor = closing + 1
+
+    for start, opening, end in reversed(locations):
+        location_block = block[start:end]
+        if "add_header" not in location_block or "zodo-security-headers.conf" in location_block:
+            continue
+        insertion = "\n        include /etc/nginx/snippets/zodo-security-headers.conf;"
+        block = block[:opening + 1] + insertion + block[opening + 1:]
+    return block
+
+
 def harden_server(block: str) -> str:
     server_name = re.search(r"server_name\s+[^;]+;", block)
     if not server_name:
@@ -56,15 +80,7 @@ def harden_server(block: str) -> str:
     if insertions:
         block = block[:server_name.end()] + "\n" + "\n".join(insertions) + block[server_name.end():]
 
-    location = re.search(r"location\s+/\s*\{", block)
-    if not location:
-        return block
-    opening = block.find("{", location.start())
-    closing = matching_brace(block, opening)
-    location_block = block[location.start():closing + 1]
-    if "zodo-security-headers.conf" not in location_block:
-        block = block[:opening + 1] + "\n        include /etc/nginx/snippets/zodo-security-headers.conf;" + block[opening + 1:]
-    return block
+    return harden_location_headers(block)
 
 
 def harden_config(text: str) -> str:

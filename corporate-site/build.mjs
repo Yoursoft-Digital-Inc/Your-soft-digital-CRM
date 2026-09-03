@@ -145,11 +145,12 @@ const upsertMeta = (markup, route) => {
 
   let updated = markup
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
+    .replace(/\s*<link\s+rel=["'](?:shortcut\s+)?icon["'][^>]*>/gi, "")
     .replace(/\s*<meta\s+name=["']description["'][^>]*>/gi, "")
     .replace(/\s*<link\s+rel=["']canonical["'][^>]*>/gi, "")
     .replace(/\s*<meta\s+(?:property|name)=["'](?:og:|twitter:)[^>]*>/gi, "");
 
-  return updated.replace(/<\/head>/i, `  ${meta}\n  <link rel="stylesheet" href="/assets/responsive-overrides.css">\n</head>`);
+  return updated.replace(/<\/head>/i, `  ${meta}\n  <link rel="icon" type="image/png" href="/favicon.png">\n  <link rel="stylesheet" href="/assets/responsive-overrides.css">\n</head>`);
 };
 
 const transformPage = async ({ source, output, route }) => {

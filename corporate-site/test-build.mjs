@@ -68,6 +68,7 @@ assert.doesNotMatch(homepage, /The Smart AI Platform for Roofing Contractors/i);
 
 const contact = await readFile(path.join(dist, "contact/index.html"), "utf8");
 assert.match(contact, /class="cp-form"/);
+assert.match(contact, /<link rel="icon" type="image\/png" href="\/favicon\.png">/);
 assert.match(contact, /\/assets\/responsive-overrides\.css/);
 
 const runtime = await readFile(path.join(dist, "assets/site-runtime.js"), "utf8");

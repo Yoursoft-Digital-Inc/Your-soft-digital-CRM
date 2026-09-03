@@ -37,7 +37,7 @@ for (const [route, title] of routes) {
   const response = await page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded" });
   assert.equal(response?.status(), 200, `${route} did not return 200`);
   assert.equal(await page.title(), title, `${route} has the wrong title`);
-  await page.waitForSelector('script[src="/assets/site-runtime.js"]', { state: "attached" });
+  await page.waitForSelector('script[src^="/assets/site-runtime.js?v="]', { state: "attached" });
   assert.equal(await page.locator('link[rel="icon"][href="/favicon.png"]').count(), 1, `${route} is missing the production favicon`);
   assert.equal(await page.locator('a[href="#"]').count(), 0, `${route} contains an active placeholder link`);
   assert.equal(await page.locator('div.hamburger').count(), 0, `${route} has an inaccessible menu toggle`);

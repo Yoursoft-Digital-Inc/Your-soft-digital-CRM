@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { access, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,6 +7,13 @@ const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const referenceDir = path.join(siteDir, "reference");
 const outputDir = path.join(siteDir, "dist");
 const assetsDir = path.join(outputDir, "assets");
+const runtimeSource = await readFile(path.join(siteDir, "site-runtime.js"));
+const responsiveSource = await readFile(path.join(siteDir, "responsive-overrides.css"));
+const sharedAssetVersion = createHash("sha256")
+  .update(runtimeSource)
+  .update(responsiveSource)
+  .digest("hex")
+  .slice(0, 12);
 
 const pages = [
   { source: "index.html", output: "index.html", route: "/" },
@@ -199,7 +207,7 @@ const upsertMeta = (markup, route) => {
     .replace(/\s*<link\s+rel=["']canonical["'][^>]*>/gi, "")
     .replace(/\s*<meta\s+(?:property|name)=["'](?:og:|twitter:)[^>]*>/gi, "");
 
-  return updated.replace(/<\/head>/i, `  ${meta}\n  <link rel="icon" type="image/png" href="/favicon.png">\n  <link rel="stylesheet" href="/assets/responsive-overrides.css">\n</head>`);
+  return updated.replace(/<\/head>/i, `  ${meta}\n  <link rel="icon" type="image/png" href="/favicon.png">\n  <link rel="stylesheet" href="/assets/responsive-overrides.css?v=${sharedAssetVersion}">\n</head>`);
 };
 
 const transformPage = async ({ source, output, route }) => {
@@ -215,7 +223,7 @@ const transformPage = async ({ source, output, route }) => {
   if (!markup.includes('/assets/js/script.js')) {
     markup = markup.replace(/<\/body>/i, '  <script defer src="/assets/js/script.js"></script>\n</body>');
   }
-  markup = markup.replace(/<\/body>/i, '  <script defer src="/assets/site-runtime.js"></script>\n</body>');
+  markup = markup.replace(/<\/body>/i, `  <script defer src="/assets/site-runtime.js?v=${sharedAssetVersion}"></script>\n</body>`);
 
   const outputPath = path.join(outputDir, output);
   await mkdir(path.dirname(outputPath), { recursive: true });

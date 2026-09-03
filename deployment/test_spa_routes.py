@@ -22,6 +22,23 @@ class SpaRouteMapTest(unittest.TestCase):
 
         self.assertIn(r"~^/demo(?:/|$) 1;", route_map)
 
+    def test_corporate_site_and_legacy_routes_are_publicly_routable(self) -> None:
+        route_map = ROUTE_MAP.read_text()
+        public_rule = next(
+            line.strip()
+            for line in route_map.splitlines()
+            if line.strip().startswith(r"~^/(?:features|")
+        )
+
+        for route in (
+            "automation",
+            r"pricing\.html",
+            r"contact-us\.html",
+            r"book-demo\.html",
+        ):
+            self.assertIn(route, route_map)
+        self.assertTrue(public_rule.endswith(r"/?$ 1;"))
+
 
 if __name__ == "__main__":
     unittest.main()

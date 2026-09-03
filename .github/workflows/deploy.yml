@@ -52,7 +52,11 @@ jobs:
             echo "🏗️ Building frontend..."
             npx vite build
 
-            echo "🌐 Syncing the current ZODO frontend to the www virtual host..."
+            echo "🏢 Building the standalone ZODO corporate site..."
+            cd /var/www/zodo-crm
+            node corporate-site/build.mjs
+
+            echo "🌐 Syncing the corporate ZODO site to the www virtual host..."
             WWW_CONFIG=""
             for candidate in /etc/nginx/sites-enabled/*; do
               if [ -f "$candidate" ] && grep -IqE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' "$candidate"; then
@@ -60,13 +64,18 @@ jobs:
                 break
               fi
             done
-            if [ -n "$WWW_CONFIG" ]; then
-              WWW_ROOT=$(awk '/^[[:space:]]*root[[:space:]]+/ { gsub(";", "", $2); print $2; exit }' "$(readlink -f "$WWW_CONFIG")")
-              if [ -n "$WWW_ROOT" ] && [ "$WWW_ROOT" != "/var/www/zodo-crm/frontend/dist" ]; then
-                echo "${{ secrets.VPS_PASSWORD }}" | sudo -S mkdir -p "$WWW_ROOT"
-                echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete /var/www/zodo-crm/frontend/dist/ "$WWW_ROOT/"
-              fi
+            if [ -z "$WWW_CONFIG" ]; then
+              echo "The zodo.ca Nginx virtual host was not found." >&2
+              exit 1
             fi
+            WWW_ROOT=$(awk '/^[[:space:]]*root[[:space:]]+/ { gsub(";", "", $2); print $2; exit }' "$(readlink -f "$WWW_CONFIG")")
+            if [ -z "$WWW_ROOT" ] || [ "$WWW_ROOT" = "/var/www/zodo-crm/frontend/dist" ]; then
+              echo "The zodo.ca virtual host does not have an isolated document root." >&2
+              exit 1
+            fi
+            echo "Publishing corporate site to $WWW_ROOT"
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S mkdir -p "$WWW_ROOT"
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete /var/www/zodo-crm/corporate-site/dist/ "$WWW_ROOT/"
 
             echo "🛡️ Applying Nginx security headers and real SPA 404 handling..."
             echo "${{ secrets.VPS_PASSWORD }}" | sudo -S bash /var/www/zodo-crm/deployment/install-nginx-hardening.sh /var/www/zodo-crm

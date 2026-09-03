@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { chromium } from "../frontend/node_modules/playwright/index.mjs";
+
+const baseUrl = process.env.CORPORATE_SITE_URL || "http://127.0.0.1:8765";
+const routes = [
+  ["/", "ZODO - Think, plan, and track all in one place"],
+  ["/product/", "Product - ZODO"],
+  ["/whats-new/", "What's New - ZODO"],
+  ["/contact/", "Contact Us - ZODO"],
+  ["/about/", "About Us - ZODO"],
+  ["/blog/", "ZODO Blog"],
+  ["/blog/roofing-crm/", "How Roofing CRM Helps Contractors Close More Deals - ZODO"],
+  ["/pricing/", "Pricing - ZODO"],
+  ["/book-demo/", "Book a Demo - ZODO"],
+  ["/privacy-policy/", "Privacy Policy - ZODO"],
+  ["/terms-of-service/", "Terms of Service - ZODO"],
+];
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
+const pageErrors = [];
+const missingLocalAssets = [];
+
+page.on("pageerror", (error) => pageErrors.push(error.message));
+page.on("response", (response) => {
+  const url = new URL(response.url());
+  if (url.origin === baseUrl && response.status() >= 400) {
+    missingLocalAssets.push(`${response.status()} ${url.pathname}`);
+  }
+});
+
+for (const [route, title] of routes) {
+  const response = await page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded" });
+  assert.equal(response?.status(), 200, `${route} did not return 200`);
+  assert.equal(await page.title(), title, `${route} has the wrong title`);
+  await page.waitForSelector('script[src="/assets/site-runtime.js"]', { state: "attached" });
+  assert.equal(await page.locator('a[href="#"]').count(), 0, `${route} contains an active placeholder link`);
+  assert.equal(await page.locator('div.hamburger').count(), 0, `${route} has an inaccessible menu toggle`);
+  assert.equal(await page.locator('button.hamburger[aria-label="Open menu"]').count(), 1, `${route} is missing its menu button`);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1440, `${route} overflows at desktop width`);
+}
+
+await page.goto(`${baseUrl}/`);
+await page.getByRole("link", { name: "Product", exact: true }).click();
+await page.waitForURL("**/product/");
+assert.equal(await page.title(), "Product - ZODO");
+
+await page.setViewportSize({ width: 390, height: 844 });
+for (const [route] of routes) {
+  await page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded" });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, `${route} overflows at mobile width`);
+}
+
+await page.goto(`${baseUrl}/`);
+await page.getByRole("button", { name: "Open menu" }).click();
+assert.equal(await page.locator("#mobileNavOverlay.active").count(), 1, "Homepage mobile menu did not open");
+assert.equal(await page.locator("#mobileNavOverlay").getAttribute("aria-hidden"), "false");
+assert.equal(await page.getByRole("button", { name: "Close menu" }).evaluate((node) => node === document.activeElement), true);
+await page.getByRole("button", { name: "Close menu" }).click();
+assert.equal(await page.locator("#mobileNavOverlay.active").count(), 0, "Homepage mobile menu did not close");
+
+await page.goto(`${baseUrl}/contact/`);
+await page.getByRole("button", { name: "Open menu" }).click();
+assert.equal(await page.locator("#zodoMobileMenu.active").count(), 1, "Inner-page mobile menu did not open");
+await page.getByRole("button", { name: "Close menu" }).click();
+
+const requests = [];
+await page.route("https://api.zodo.ca/api/v1/public/contact", async (route) => {
+  requests.push(route.request().postDataJSON());
+  await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+});
+
+await page.locator('[name="firstName"]').fill("Browser");
+await page.locator('[name="lastName"]').fill("QA");
+await page.locator('[name="email"]').fill("browser.qa@example.com");
+await page.locator('[name="topic"]').selectOption("support");
+await page.locator('[name="message"]').fill("Local contact form verification");
+await page.locator('[name="consent"]').evaluate((checkbox) => {
+  checkbox.checked = true;
+  checkbox.dispatchEvent(new Event("change", { bubbles: true }));
+});
+await page.getByRole("button", { name: /Send Message/i }).click();
+await page.getByText("Thanks. Our team will contact you shortly.").waitFor();
+assert.equal(requests.length, 1, "Contact form did not make exactly one request");
+assert.equal(requests[0].topic, "support");
+assert.equal(await page.locator('[name="website"]').getAttribute("aria-hidden"), "true");
+
+await page.goto(`${baseUrl}/book-demo/`);
+await page.locator('[name="fullname"]').fill("Browser QA");
+await page.locator('[name="email"]').fill("browser.qa@example.com");
+await page.locator('[name="company"]').fill("ZODO QA");
+await page.locator('[name="role"]').selectOption({ label: "Owner" });
+await page.locator('[name="notes"]').fill("Local demo booking verification");
+await page.getByRole("button", { name: /Book my demo/i }).click();
+await page.getByText("Thanks. Our team will contact you shortly.").waitFor();
+await page.waitForTimeout(1700);
+assert.equal(requests.length, 2, "Demo form did not make exactly one request");
+assert.equal(requests[1].topic, "sales");
+assert.match(requests[1].message, /Interest: roofing/);
+assert.match(await page.locator('#submitBtn').innerText(), /Book my demo/i, "Supplied fake success handler still ran");
+
+assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join("; ")}`);
+assert.deepEqual([...new Set(missingLocalAssets)], [], `Missing local assets: ${[...new Set(missingLocalAssets)].join("; ")}`);
+
+await browser.close();
+console.log(`Verified ${routes.length} corporate routes, responsive navigation, and both public forms.`);

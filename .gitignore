@@ -4,6 +4,7 @@ node_modules/
 # Build outputs
 frontend/dist/
 backend/dist/
+corporate-site/dist/
 
 # Environment files
 .env

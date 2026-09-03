@@ -208,6 +208,10 @@ canvas {
   gap: 12px;
 }
 
+.zodo-mobile-menu__actions {
+  justify-content: flex-end;
+}
+
 .zodo-mobile-menu__brand img {
   display: block;
   width: 126px;
@@ -257,6 +261,7 @@ canvas {
 }
 
 .zodo-mobile-menu__demo {
+  width: 100%;
   color: #fff;
   background: #3f6ce1;
 }

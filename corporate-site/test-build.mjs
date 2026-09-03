@@ -30,6 +30,19 @@ const expectedRoutes = [
   "robots.txt",
   "sitemap.xml",
 ];
+const primaryPageRoutes = [
+  "index.html",
+  "product/index.html",
+  "whats-new/index.html",
+  "contact/index.html",
+  "about/index.html",
+  "blog/index.html",
+  "blog/roofing-crm/index.html",
+  "pricing/index.html",
+  "book-demo/index.html",
+  "privacy-policy/index.html",
+  "terms-of-service/index.html",
+];
 
 for (const route of expectedRoutes) await access(path.join(dist, route));
 
@@ -59,6 +72,18 @@ for (const file of htmlFiles) {
     const assetPath = decodeURIComponent(match[1].replace(/^\/assets\//, ""));
     await access(path.join(dist, "assets", assetPath));
   }
+}
+
+for (const route of primaryPageRoutes) {
+  const html = await readFile(path.join(dist, route), "utf8");
+  const navbar = html.match(/<nav\b[^>]*class=["'][^"']*\bnavbar\b[^"']*["'][^>]*>[\s\S]*?<\/nav>/i)?.[0];
+  assert.ok(navbar, `${route} is missing the primary navbar`);
+  assert.match(navbar, /href=["']\/product["'][^>]*>Product<\/a>/i, `${route} is missing Product`);
+  assert.match(navbar, /href=["']\/whats-new["'][^>]*>What's New<\/a>/i, `${route} is missing What's New`);
+  assert.match(navbar, /href=["']\/contact["'][^>]*>Contact Us<\/a>/i, `${route} is missing Contact Us`);
+  assert.match(navbar, />\s*Industries\s*<svg/i, `${route} is missing Industries`);
+  assert.match(navbar, /class=["'][^"']*\bbtn-getdemo\b[^"']*["']/i, `${route} is missing Get demo`);
+  assert.doesNotMatch(navbar, /\bnav-signin\b|>\s*(?:About Us|Blog(?: details?)?|Sign in|Pricing)\s*</i, `${route} contains an excluded navbar item`);
 }
 
 const homepage = await readFile(path.join(dist, "index.html"), "utf8");

@@ -198,9 +198,15 @@
       const industry = [...disabledIndustries, ...industryRoutes.keys()].find((name) => label.includes(name) || cardText.includes(name));
 
       if (anchor.classList.contains("nav-link--dropdown")) {
-        anchor.removeAttribute("href");
-        anchor.setAttribute("role", "button");
-        anchor.tabIndex = 0;
+        if (document.querySelector("#industriesMegaMenu")) {
+          anchor.removeAttribute("href");
+          anchor.setAttribute("role", "button");
+          anchor.tabIndex = 0;
+        } else {
+          anchor.href = "/#solutions";
+          anchor.removeAttribute("aria-haspopup");
+          anchor.removeAttribute("aria-expanded");
+        }
         return;
       }
 
@@ -280,12 +286,9 @@
           <a href="/product">Product</a>
           <a href="/whats-new">What's New</a>
           <a href="/contact">Contact Us</a>
-          <a href="/about">About Us</a>
-          <a href="/blog">Blog</a>
           <a href="/#solutions">Industries</a>
         </nav>
         <div class="zodo-mobile-menu__actions">
-          <a class="zodo-mobile-menu__signin" href="${CRM_ORIGIN}/login">Sign in</a>
           <a class="zodo-mobile-menu__demo" href="/book-demo">Get demo</a>
         </div>
       </div>`;
@@ -296,7 +299,8 @@
   const wireMobileNavigation = () => {
     const toggle = document.querySelector(".hamburger");
     if (!toggle) return;
-    const overlay = document.querySelector("#mobileNavOverlay") || createMobileMenu();
+    document.querySelector("#mobileNavOverlay")?.remove();
+    const overlay = createMobileMenu();
     const close = overlay.querySelector(".mobile-nav-close, .zodo-mobile-menu__close");
 
     toggle.setAttribute("role", "button");

@@ -123,6 +123,55 @@ const rewriteAttributes = async (markup, sourceFile) => {
   return result + markup.slice(cursor);
 };
 
+const replaceDivElement = (markup, openingPattern, replacement) => {
+  const opening = openingPattern.exec(markup);
+  if (!opening || opening.index === undefined) return markup;
+
+  const divPattern = /<\/?div\b[^>]*>/gi;
+  divPattern.lastIndex = opening.index + opening[0].length;
+  let depth = 1;
+  let match;
+
+  while ((match = divPattern.exec(markup))) {
+    depth += /^<\/div/i.test(match[0]) ? -1 : 1;
+    if (depth === 0) {
+      return `${markup.slice(0, opening.index)}${replacement}${markup.slice(divPattern.lastIndex)}`;
+    }
+  }
+
+  return markup;
+};
+
+const normalizePrimaryNavigation = (markup, route) => {
+  const navLink = (href, label) => {
+    const activeClass = route === href ? ' class="active-nav"' : "";
+    return `        <a href="${href}"${activeClass}>${label}</a>`;
+  };
+  const navigation = [
+    '      <div class="nav-links">',
+    navLink("/product", "Product"),
+    navLink("/whats-new", "What's New"),
+    navLink("/contact", "Contact Us"),
+    '        <div class="nav-item nav-item--industries">',
+    '          <a href="/#solutions" class="nav-link nav-link--dropdown" aria-haspopup="true" aria-expanded="false">',
+    "            Industries",
+    '            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">',
+    '              <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />',
+    "            </svg>",
+    "          </a>",
+    "        </div>",
+    "      </div>",
+  ].join("\n");
+
+  let updated = replaceDivElement(
+    markup,
+    /<div\b[^>]*class=(['"])[^'"]*\bnav-links\b[^'"]*\1[^>]*>/i,
+    navigation,
+  );
+  updated = updated.replace(/\s*<a\b[^>]*class=(['"])[^'"]*\bnav-signin\b[^'"]*\1[^>]*>[\s\S]*?<\/a>/gi, "");
+  return updated;
+};
+
 const upsertMeta = (markup, route) => {
   const [title, description] = pageMeta.get(route);
   const canonical = `https://www.zodo.ca${route === "/" ? "/" : route}`;
@@ -159,6 +208,7 @@ const transformPage = async ({ source, output, route }) => {
     .replace(/\s+onclick=(['"])window\.location\.href=[\s\S]*?\1/gi, "")
     .replace(/<div\s+class=(['"])hamburger\1([^>]*)>([\s\S]*?)<\/div>/gi, '<button type="button" class="hamburger"$2 aria-label="Open menu" aria-expanded="false">$3</button>')
     .replace(/<link\s+rel=(['"])script\1\s+href=(['"])(.*?)\2\s*\/?\s*>/gi, '<script defer src="$3"></script>');
+  markup = normalizePrimaryNavigation(markup, route);
   markup = await rewriteAttributes(markup, source);
   markup = upsertMeta(markup, route);
 

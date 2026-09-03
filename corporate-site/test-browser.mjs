@@ -21,6 +21,9 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 900 
 const page = await context.newPage();
 const pageErrors = [];
 const missingLocalAssets = [];
+const expectedNavLabels = ["Product", "What's New", "Contact Us", "Industries"];
+const expectedMobileNavLabels = [...expectedNavLabels, "Get demo"];
+const textLabels = (locator) => locator.evaluateAll((nodes) => nodes.map((node) => node.textContent.replace(/\s+/g, " ").trim()));
 
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("response", (response) => {
@@ -39,6 +42,13 @@ for (const [route, title] of routes) {
   assert.equal(await page.locator('a[href="#"]').count(), 0, `${route} contains an active placeholder link`);
   assert.equal(await page.locator('div.hamburger').count(), 0, `${route} has an inaccessible menu toggle`);
   assert.equal(await page.locator('button.hamburger[aria-label="Open menu"]').count(), 1, `${route} is missing its menu button`);
+  assert.deepEqual(
+    await textLabels(page.locator(".navbar .nav-links > a, .navbar .nav-links > .nav-item")),
+    expectedNavLabels,
+    `${route} has the wrong primary navigation`,
+  );
+  assert.equal(await page.locator(".navbar .nav-signin").count(), 0, `${route} still exposes Sign in in the navbar`);
+  assert.equal(await page.locator(".navbar .btn-getdemo").count(), 1, `${route} is missing its Get demo action`);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1440, `${route} overflows at desktop width`);
 }
 
@@ -55,15 +65,25 @@ for (const [route] of routes) {
 
 await page.goto(`${baseUrl}/`);
 await page.getByRole("button", { name: "Open menu" }).click();
-assert.equal(await page.locator("#mobileNavOverlay.active").count(), 1, "Homepage mobile menu did not open");
-assert.equal(await page.locator("#mobileNavOverlay").getAttribute("aria-hidden"), "false");
+assert.equal(await page.locator("#zodoMobileMenu.active").count(), 1, "Homepage mobile menu did not open");
+assert.equal(await page.locator("#zodoMobileMenu").getAttribute("aria-hidden"), "false");
+assert.deepEqual(
+  await textLabels(page.locator("#zodoMobileMenu .zodo-mobile-menu__links a, #zodoMobileMenu .zodo-mobile-menu__actions a")),
+  expectedMobileNavLabels,
+  "Homepage mobile navigation has the wrong items",
+);
 assert.equal(await page.getByRole("button", { name: "Close menu" }).evaluate((node) => node === document.activeElement), true);
 await page.getByRole("button", { name: "Close menu" }).click();
-assert.equal(await page.locator("#mobileNavOverlay.active").count(), 0, "Homepage mobile menu did not close");
+assert.equal(await page.locator("#zodoMobileMenu.active").count(), 0, "Homepage mobile menu did not close");
 
 await page.goto(`${baseUrl}/contact/`);
 await page.getByRole("button", { name: "Open menu" }).click();
 assert.equal(await page.locator("#zodoMobileMenu.active").count(), 1, "Inner-page mobile menu did not open");
+assert.deepEqual(
+  await textLabels(page.locator("#zodoMobileMenu .zodo-mobile-menu__links a, #zodoMobileMenu .zodo-mobile-menu__actions a")),
+  expectedMobileNavLabels,
+  "Inner-page mobile navigation has the wrong items",
+);
 await page.getByRole("button", { name: "Close menu" }).click();
 
 const requests = [];

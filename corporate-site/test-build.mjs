@@ -25,11 +25,18 @@ const expectedRoutes = [
   "login/index.html",
   "signup/index.html",
   "404.html",
+  "favicon.ico",
+  "favicon.png",
   "robots.txt",
   "sitemap.xml",
 ];
 
 for (const route of expectedRoutes) await access(path.join(dist, route));
+
+const favicon = await readFile(path.join(dist, "favicon.ico"));
+assert.equal(favicon.readUInt16LE(0), 0);
+assert.equal(favicon.readUInt16LE(2), 1);
+assert.equal(favicon.readUInt16LE(4), 1);
 
 const htmlFiles = [];
 const walk = async (directory) => {

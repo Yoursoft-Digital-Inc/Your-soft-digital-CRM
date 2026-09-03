@@ -21,6 +21,7 @@ class SpaRouteMapTest(unittest.TestCase):
         route_map = ROUTE_MAP.read_text()
 
         self.assertIn(r"~^/demo(?:/|$) 1;", route_map)
+        self.assertIn(r"favicon\.ico", route_map)
 
     def test_corporate_site_and_legacy_routes_are_publicly_routable(self) -> None:
         route_map = ROUTE_MAP.read_text()

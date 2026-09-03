@@ -197,6 +197,22 @@ await cp(referenceDir, assetsDir, {
 await cp(path.join(siteDir, "site-runtime.js"), path.join(assetsDir, "site-runtime.js"));
 await cp(path.join(siteDir, "responsive-overrides.css"), path.join(assetsDir, "responsive-overrides.css"));
 
+const faviconPng = await readFile(path.join(referenceDir, "favicon.png"));
+const faviconHeader = Buffer.alloc(22);
+faviconHeader.writeUInt16LE(0, 0);
+faviconHeader.writeUInt16LE(1, 2);
+faviconHeader.writeUInt16LE(1, 4);
+faviconHeader.writeUInt8(0, 6);
+faviconHeader.writeUInt8(0, 7);
+faviconHeader.writeUInt8(0, 8);
+faviconHeader.writeUInt8(0, 9);
+faviconHeader.writeUInt16LE(1, 10);
+faviconHeader.writeUInt16LE(32, 12);
+faviconHeader.writeUInt32LE(faviconPng.length, 14);
+faviconHeader.writeUInt32LE(faviconHeader.length, 18);
+await cp(path.join(referenceDir, "favicon.png"), path.join(outputDir, "favicon.png"));
+await writeFile(path.join(outputDir, "favicon.ico"), Buffer.concat([faviconHeader, faviconPng]));
+
 for (const page of pages) await transformPage(page);
 
 const redirects = [

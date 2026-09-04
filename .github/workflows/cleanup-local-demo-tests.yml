@@ -22,26 +22,4 @@ jobs:
           script: |
             set -euo pipefail
             cd /var/www/zodo-crm/backend
-            node -r dotenv/config <<'NODE'
-            const { PrismaClient } = require('@prisma/client');
-            const prisma = new PrismaClient();
-
-            async function cleanup() {
-              const result = await prisma.demoRequest.deleteMany({
-                where: {
-                  OR: [
-                    { sourcePage: { startsWith: 'http://127.0.0.1:8765/book-demo' } },
-                    { sourcePage: { startsWith: 'http://localhost:8765/book-demo' } },
-                  ],
-                },
-              });
-              console.log(JSON.stringify({ deletedLocalDemoRequests: result.count }));
-            }
-
-            cleanup()
-              .finally(async () => prisma.$disconnect())
-              .catch((error) => {
-                console.error(error instanceof Error ? error.message : String(error));
-                process.exit(1);
-              });
-            NODE
+            node -r dotenv/config -e 'const { PrismaClient } = require("@prisma/client"); const prisma = new PrismaClient(); prisma.demoRequest.deleteMany({ where: { OR: [{ sourcePage: { startsWith: "http://127.0.0.1:8765/book-demo" } }, { sourcePage: { startsWith: "http://localhost:8765/book-demo" } }] } }).then((result) => console.log(JSON.stringify({ deletedLocalDemoRequests: result.count }))).finally(() => prisma.$disconnect()).catch((error) => { console.error(error instanceof Error ? error.message : String(error)); process.exit(1); });'

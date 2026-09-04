@@ -3,8 +3,10 @@ import { config } from '../../config';
 import { prisma } from '../../config/database';
 import { ConflictError, NotFoundError } from '../../common/errors/HttpErrors';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
+import { normalizeSmsPhone } from '../../common/services/sms.service';
 import { logger } from '../../common/utils/logger';
 import { CreateDemoRequestInput, ScheduleDemoRequestInput } from './demo-request.validators';
+import { DemoSmsDelivery, demoSmsService } from './demo-sms.service';
 
 const CONSENT_VERSION = '2026-09-04';
 const SLOT_TIMES = [
@@ -230,7 +232,11 @@ export const buildDemoCalendarInvite = (request: DemoRequest): Buffer => {
   return Buffer.from(lines.join('\r\n'), 'utf8');
 };
 
-const publicSummary = (request: DemoRequest, delivery?: MailDelivery) => ({
+const publicSummary = (
+  request: DemoRequest,
+  delivery?: MailDelivery,
+  smsDelivery?: DemoSmsDelivery,
+) => ({
   requestToken: request.publicToken,
   status: request.status,
   firstName: request.firstName,
@@ -245,6 +251,17 @@ const publicSummary = (request: DemoRequest, delivery?: MailDelivery) => ({
     ? `${config.demo.apiUrl}/api/v1/public/demo-requests/${request.publicToken}/calendar`
     : null,
   emailDelivery: delivery,
+  smsDelivery: smsDelivery
+    ? {
+      eligible: smsDelivery.eligible,
+      sent: smsDelivery.sent,
+      status: smsDelivery.status,
+    }
+    : {
+      eligible: Boolean(request.smsConsent && request.phone && !request.smsOptedOutAt),
+      sent: Boolean(request.smsConfirmationSentAt),
+      status: request.lastSmsStatus || undefined,
+    },
 });
 
 class DemoRequestService {
@@ -256,7 +273,7 @@ class DemoRequestService {
       firstName: input.firstName.trim(),
       lastName: input.lastName.trim(),
       email: normalizedEmail,
-      phone: input.phone.trim() || null,
+      phone: input.phone ? normalizeSmsPhone(input.phone) : null,
       company: input.company.trim(),
       role: input.role,
       teamSize: input.teamSize,
@@ -265,6 +282,9 @@ class DemoRequestService {
       notes: input.notes.trim() || null,
       timezone: input.timezone,
       marketingConsent: input.marketingConsent,
+      smsConsent: input.smsConsent,
+      smsConsentAt: input.smsConsent ? now : null,
+      smsOptedOutAt: null,
       contactConsentAt: now,
       consentVersion: CONSENT_VERSION,
       sourcePage: input.sourcePage || null,
@@ -337,7 +357,8 @@ class DemoRequestService {
     const requestedStart = new Date(input.slotStart);
     if (request.scheduledStart) {
       if (request.scheduledStart.toISOString() === requestedStart.toISOString()) {
-        return publicSummary(request, { visitor: true, sales: true });
+        const smsDelivery = await this.sendDemoConfirmationSms(request, now);
+        return publicSummary(request, { visitor: true, sales: true }, smsDelivery);
       }
       throw new ConflictError('This demo is already scheduled.', 'DEMO_ALREADY_SCHEDULED');
     }
@@ -389,7 +410,24 @@ class DemoRequestService {
 
     const delivery = await this.sendBookingEmails(scheduled);
     await this.recordEmailDelivery(scheduled.id, delivery, 'confirmation');
-    return publicSummary(scheduled, delivery);
+    const smsDelivery = await this.sendDemoConfirmationSms(scheduled, now);
+    return publicSummary(scheduled, delivery, smsDelivery);
+  }
+
+  private async sendDemoConfirmationSms(request: DemoRequest, now: Date): Promise<DemoSmsDelivery> {
+    try {
+      return await demoSmsService.sendNotification(request, 'confirmation', now);
+    } catch (error) {
+      logger.error('[DemoRequest] SMS confirmation could not be processed', {
+        requestId: request.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return {
+        eligible: Boolean(request.smsConsent && request.phone),
+        sent: false,
+        error: 'SMS confirmation is temporarily unavailable',
+      };
+    }
   }
 
   async calendar(token: string): Promise<{ filename: string; content: Buffer }> {

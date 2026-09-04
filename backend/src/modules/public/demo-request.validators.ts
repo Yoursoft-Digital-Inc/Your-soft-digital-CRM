@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeSmsPhone } from '../../common/services/sms.service';
 
 export const demoCrmInterests = ['roofing', 'sales', 'recruiter', 'not-sure'] as const;
 export const demoRoles = ['owner-founder', 'sales', 'operations', 'office-admin', 'other'] as const;
@@ -30,11 +31,27 @@ export const createDemoRequestSchema = z.object({
   timezone: z.string().trim().max(100).refine(isValidTimeZone, 'Select a valid timezone'),
   contactConsent: z.literal(true),
   marketingConsent: z.boolean().optional().default(false),
+  smsConsent: z.boolean().optional().default(false),
   sourcePage: optionalText(500),
   utmSource: optionalText(120),
   utmMedium: optionalText(120),
   utmCampaign: optionalText(160),
   website: z.string().max(0).optional().default(''),
+}).superRefine((input, context) => {
+  if (input.phone && !normalizeSmsPhone(input.phone)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['phone'],
+      message: 'Enter a complete phone number including country code.',
+    });
+  }
+  if (input.smsConsent && !input.phone) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['phone'],
+      message: 'Enter a phone number to receive text reminders.',
+    });
+  }
 });
 
 export const scheduleDemoRequestSchema = z.object({

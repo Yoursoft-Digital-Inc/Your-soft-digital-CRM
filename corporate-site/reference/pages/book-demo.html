@@ -194,6 +194,10 @@
 							<span>I agree that ZODO may use these details to contact me and arrange this demo. See our <a href="/privacy-policy">Privacy Policy</a>.</span>
 						</label>
 						<label class="bd-consent-row">
+							<input type="checkbox" name="smsConsent">
+							<span>Text me about this demo, including confirmation and reminders. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. This is optional. See our <a href="/terms-of-service">Terms</a>.</span>
+						</label>
+						<label class="bd-consent-row">
 							<input type="checkbox" name="marketingConsent">
 							<span>Also send me occasional ZODO product updates. This is optional.</span>
 						</label>
@@ -237,7 +241,7 @@
 					<div class="bd-confirmed-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></div>
 					<p class="bd-saved-badge">Meeting confirmed</p>
 					<h2 id="demo-confirmed-title" tabindex="-1">Your demo is booked</h2>
-					<p class="bd-form-desc">We sent the meeting details and calendar invitation to your work email.</p>
+					<p id="demoConfirmedDelivery" class="bd-form-desc">We sent the meeting details and calendar invitation to your work email.</p>
 					<div class="bd-confirmed-summary">
 						<strong id="demoConfirmedProduct">ZODO CRM demo</strong>
 						<span id="demoConfirmedTime"></span>

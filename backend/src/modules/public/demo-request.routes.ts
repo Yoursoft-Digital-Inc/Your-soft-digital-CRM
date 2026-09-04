@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { rateLimiter } from '../../common/middleware/rateLimiter.middleware';
 import { sendCreated, sendError, sendSuccess } from '../../common/utils/responseFormatter';
 import { demoRequestService } from './demo-request.service';
+import { demoSmsService } from './demo-sms.service';
+import { requireTwilioSignature } from './twilio-webhook.middleware';
 import {
   createDemoRequestSchema,
   demoRequestTokenSchema,
@@ -12,6 +14,34 @@ const router = Router();
 
 const validationErrors = (error: { flatten: () => { fieldErrors: Record<string, string[] | undefined> } }) =>
   Object.entries(error.flatten().fieldErrors).map(([field, messages]) => ({ field, messages }));
+
+router.post(
+  '/twilio/messages/status',
+  rateLimiter({ windowMs: 60 * 1000, max: 600 }),
+  requireTwilioSignature,
+  async (req, res, next) => {
+    try {
+      await demoSmsService.recordStatus(req.body);
+      res.sendStatus(204);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.post(
+  '/twilio/messages/inbound',
+  rateLimiter({ windowMs: 60 * 1000, max: 300 }),
+  requireTwilioSignature,
+  async (req, res, next) => {
+    try {
+      await demoSmsService.recordInbound(req.body);
+      res.status(200).type('text/xml').send('<?xml version="1.0" encoding="UTF-8"?><Response></Response>');
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.get(
   '/demo-requests/availability',

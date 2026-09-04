@@ -141,6 +141,8 @@
     const confirmButton = document.querySelector("#confirmDemoSlot");
     const retryButton = document.querySelector("#retryDemoSlots");
     const submitButton = form.querySelector('#submitBtn');
+    const phoneInput = form.querySelector('input[name="phone"]');
+    const smsConsentInput = form.querySelector('input[name="smsConsent"]');
     const progressSteps = [...document.querySelectorAll("[data-demo-progress]")];
     let requestToken = "";
     let selectedSlot = null;
@@ -298,6 +300,7 @@
       const time = document.querySelector("#demoConfirmedTime");
       const location = document.querySelector("#demoConfirmedLocation");
       const calendar = document.querySelector("#demoCalendarLink");
+      const deliveryMessage = document.querySelector("#demoConfirmedDelivery");
       if (product) product.textContent = `${summary.interestLabel || "ZODO CRM"} demo`;
       if (time && summary.scheduledStart) {
         time.textContent = formatMeeting(summary.scheduledStart, {
@@ -312,6 +315,11 @@
       }
       if (location) location.textContent = summary.meetingLocation || "Online video call";
       if (calendar && summary.calendarUrl) calendar.href = summary.calendarUrl;
+      if (deliveryMessage && summary.smsDelivery?.sent) {
+        deliveryMessage.textContent = "We sent the meeting details by email and a ZODO confirmation text to your phone.";
+      } else if (deliveryMessage && summary.smsDelivery?.eligible) {
+        deliveryMessage.textContent = "We sent the meeting details by email. Your text confirmation is temporarily delayed.";
+      }
       showStep("confirmed");
 
       if (summary.emailDelivery && !summary.emailDelivery.visitor && confirmedStep) {
@@ -319,10 +327,22 @@
       }
     };
 
+    const validateSmsConsent = () => {
+      if (!phoneInput) return;
+      phoneInput.setCustomValidity(
+        smsConsentInput?.checked && !phoneInput.value.trim()
+          ? "Enter a phone number to receive text confirmation and reminders."
+          : "",
+      );
+    };
+    phoneInput?.addEventListener("input", validateSmsConsent);
+    smsConsentInput?.addEventListener("change", validateSmsConsent);
+
     addHoneypot(form);
     form.addEventListener("submit", (event) => {
       event.stopImmediatePropagation();
       event.preventDefault();
+      validateSmsConsent();
       if (!form.reportValidity()) return;
       const data = Object.fromEntries(new FormData(form).entries());
       const query = new URLSearchParams(location.search);
@@ -343,6 +363,7 @@
         timezone: timezoneSelect?.value || detectedTimezone,
         contactConsent: data.contactConsent === "on",
         marketingConsent: data.marketingConsent === "on",
+        smsConsent: data.smsConsent === "on",
         sourcePage: `${location.origin}${location.pathname}`,
         utmSource: query.get("utm_source") || "",
         utmMedium: query.get("utm_medium") || "",

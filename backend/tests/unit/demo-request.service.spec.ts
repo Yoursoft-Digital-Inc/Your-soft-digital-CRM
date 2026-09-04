@@ -17,6 +17,12 @@ jest.mock('../../src/common/services/tenant-mailer.service', () => ({
   },
 }));
 
+jest.mock('../../src/modules/public/demo-sms.service', () => ({
+  demoSmsService: {
+    sendNotification: jest.fn(),
+  },
+}));
+
 jest.mock('../../src/common/utils/logger', () => ({
   logger: {
     info: jest.fn(),
@@ -28,6 +34,7 @@ jest.mock('../../src/common/utils/logger', () => ({
 import { DemoRequest } from '@prisma/client';
 import { prisma } from '../../src/config/database';
 import { tenantMailerService } from '../../src/common/services/tenant-mailer.service';
+import { demoSmsService } from '../../src/modules/public/demo-sms.service';
 import {
   buildDemoCalendarInvite,
   buildDemoSlots,
@@ -37,6 +44,7 @@ import {
 
 const database = prisma as jest.Mocked<typeof prisma>;
 const mailer = tenantMailerService as jest.Mocked<typeof tenantMailerService>;
+const demoSms = demoSmsService as jest.Mocked<typeof demoSmsService>;
 
 const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   id: 'demo-request-1',
@@ -54,6 +62,9 @@ const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   timezone: 'America/Toronto',
   status: 'NEW',
   marketingConsent: false,
+  smsConsent: false,
+  smsConsentAt: null,
+  smsOptedOutAt: null,
   contactConsentAt: new Date('2026-09-03T12:00:00.000Z'),
   consentVersion: '2026-09-04',
   sourcePage: 'https://www.zodo.ca/book-demo',
@@ -67,6 +78,18 @@ const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   acknowledgementSentAt: null,
   confirmationSentAt: null,
   lastEmailError: null,
+  smsConfirmationAttemptedAt: null,
+  smsConfirmationSentAt: null,
+  smsReminder24hAttemptedAt: null,
+  smsReminder24hSentAt: null,
+  smsReminder1hAttemptedAt: null,
+  smsReminder1hSentAt: null,
+  lastSmsMessageSid: null,
+  lastSmsStatus: null,
+  lastSmsStatusAt: null,
+  lastSmsError: null,
+  lastSmsInboundAt: null,
+  lastSmsInboundBody: null,
   createdAt: new Date('2026-09-03T12:00:00.000Z'),
   updatedAt: new Date('2026-09-03T12:00:00.000Z'),
   ...overrides,
@@ -88,6 +111,7 @@ describe('DemoRequestService', () => {
       senderEmail: 'no-reply@zodo.ca',
       senderName: 'ZODO',
     });
+    demoSms.sendNotification.mockResolvedValue({ eligible: false, sent: false });
   });
 
   it('creates a durable qualified lead before scheduling and emails both parties', async () => {
@@ -105,6 +129,7 @@ describe('DemoRequestService', () => {
       timezone: 'America/Toronto',
       contactConsent: true,
       marketingConsent: false,
+      smsConsent: false,
       sourcePage: 'https://www.zodo.ca/book-demo',
       utmSource: '',
       utmMedium: '',
@@ -158,6 +183,7 @@ describe('DemoRequestService', () => {
       timezone: 'America/Toronto',
       contactConsent: true,
       marketingConsent: false,
+      smsConsent: false,
       sourcePage: '',
       utmSource: '',
       utmMedium: '',
@@ -216,6 +242,12 @@ describe('DemoRequestService', () => {
     (database.demoRequest.findUnique as jest.Mock)
       .mockResolvedValueOnce(baseRequest())
       .mockResolvedValueOnce(scheduled);
+    demoSms.sendNotification.mockResolvedValue({
+      eligible: true,
+      sent: false,
+      status: 'failed',
+      error: 'provider detail must stay private',
+    });
 
     const result = await service.schedule(baseRequest().publicToken, {
       slotStart: slot.start,
@@ -225,6 +257,7 @@ describe('DemoRequestService', () => {
     expect(result.status).toBe('SCHEDULED');
     expect(result.scheduledStart).toBe(slot.start);
     expect(result.calendarUrl).toContain('/calendar');
+    expect(result.smsDelivery).toEqual({ eligible: true, sent: false, status: 'failed' });
     expect(mailer.sendSignupEmail).toHaveBeenCalledTimes(2);
     for (const [message] of mailer.sendSignupEmail.mock.calls) {
       expect(message.attachments?.[0].contentType).toContain('text/calendar');

@@ -5328,6 +5328,9 @@ model DemoRequest {
   timezone               String    @default("America/Toronto")
   status                 String    @default("NEW")
   marketingConsent       Boolean   @default(false)
+  smsConsent             Boolean   @default(false)
+  smsConsentAt           DateTime?
+  smsOptedOutAt          DateTime?
   contactConsentAt       DateTime
   consentVersion         String    @default("2026-09-04")
   sourcePage             String?
@@ -5341,10 +5344,24 @@ model DemoRequest {
   acknowledgementSentAt  DateTime?
   confirmationSentAt     DateTime?
   lastEmailError         String?   @db.Text
+  smsConfirmationAttemptedAt DateTime?
+  smsConfirmationSentAt  DateTime?
+  smsReminder24hAttemptedAt DateTime?
+  smsReminder24hSentAt   DateTime?
+  smsReminder1hAttemptedAt DateTime?
+  smsReminder1hSentAt    DateTime?
+  lastSmsMessageSid      String?
+  lastSmsStatus          String?
+  lastSmsStatusAt        DateTime?
+  lastSmsError           String?   @db.Text
+  lastSmsInboundAt       DateTime?
+  lastSmsInboundBody     String?   @db.Text
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
   @@index([email, createdAt])
   @@index([status, createdAt])
   @@index([crmInterest, createdAt])
+  @@index([phone, smsConsent])
+  @@index([scheduledStart, smsConsent])
 }

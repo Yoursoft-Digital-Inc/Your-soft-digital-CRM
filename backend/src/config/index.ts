@@ -55,8 +55,12 @@ const envSchema = z.object({
   TWILIO_ACCOUNT_SID: z.string().optional(),
   TWILIO_AUTH_TOKEN: z.string().optional(),
   TWILIO_PHONE_NUMBER: z.string().optional(),
+  TWILIO_MESSAGING_SERVICE_SID: z.string().regex(/^MG[0-9a-fA-F]{32}$/).optional(),
+  TWILIO_STATUS_CALLBACK_URL: z.string().url().optional(),
   TWILIO_VERIFY_SERVICE_SID: z.string().optional(),
   TWILIO_VERIFY_CHANNEL: z.enum(['sms', 'call', 'whatsapp']).default('sms'),
+  DEMO_SMS_ENABLED: z.string().transform((value) => value === 'true').default('false'),
+  DEMO_SMS_REMINDERS_ENABLED: z.string().transform((value) => value === 'true').default('true'),
 
   // Frontend
   FRONTEND_URL: z.string().default('http://localhost:5173'),
@@ -171,8 +175,12 @@ export const config = {
     accountSid: parsed.data.TWILIO_ACCOUNT_SID,
     authToken: parsed.data.TWILIO_AUTH_TOKEN,
     phoneNumber: parsed.data.TWILIO_PHONE_NUMBER,
+    messagingServiceSid: parsed.data.TWILIO_MESSAGING_SERVICE_SID,
+    statusCallbackUrl: parsed.data.TWILIO_STATUS_CALLBACK_URL,
     verifyServiceSid: parsed.data.TWILIO_VERIFY_SERVICE_SID,
     verifyChannel: parsed.data.TWILIO_VERIFY_CHANNEL,
+    demoSmsEnabled: parsed.data.DEMO_SMS_ENABLED,
+    demoSmsRemindersEnabled: parsed.data.DEMO_SMS_REMINDERS_ENABLED,
   },
   frontend: {
     url: parsed.data.FRONTEND_URL,

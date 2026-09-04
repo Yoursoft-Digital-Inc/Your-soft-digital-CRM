@@ -7,6 +7,7 @@ import { imapPoller } from './common/services/imap-poller.service';
 import { emailScheduler } from './common/services/email-scheduler.service';
 import { permissionSyncService } from './common/services/permission-sync.service';
 import { invoiceReminderService } from './modules/invoices/invoice-reminder.service';
+import { demoSmsScheduler } from './modules/public/demo-sms.service';
 
 // ============================================================================
 // SERVER STARTUP
@@ -36,6 +37,7 @@ async function startServer(): Promise<void> {
       imapPoller.start(2 * 60 * 1000);
       emailScheduler.start(60 * 1000);
       invoiceReminderService.start();
+      demoSmsScheduler.start();
     });
 
     // ========================================================================
@@ -49,6 +51,7 @@ async function startServer(): Promise<void> {
       imapPoller.stop();
       emailScheduler.stop();
       invoiceReminderService.stop();
+      demoSmsScheduler.stop();
 
       // Stop accepting new connections
       server.close(async () => {

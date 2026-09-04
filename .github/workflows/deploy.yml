@@ -50,7 +50,7 @@ jobs:
               echo "DEMO_SMS_REMINDERS_ENABLED=true"
               echo "DEMO_WHATSAPP_ENABLED=${{ secrets.DEMO_WHATSAPP_ENABLED }}"
               echo "DEMO_WHATSAPP_REMINDERS_ENABLED=true"
-              echo "DEMO_CRM_SYNC_ENABLED=false"
+              echo "DEMO_CRM_SYNC_ENABLED=true"
               echo "DEMO_CRM_API_URL=https://salesapi.zodo.ca/api/v1/integrations/demo-leads"
               echo "DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64=${{ secrets.DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64 }}"
             } >> .env
@@ -102,13 +102,5 @@ jobs:
             
             echo "🔄 Restarting backend..."
             pm2 restart zodo-crm-api
-
-            echo "🔑 Repairing and running the Sales CRM deployment..."
-            SALES_DEPLOY_KEY=/var/www/sales-zodo-crm/.git/zodo-sales-deploy-key
-            echo "${{ secrets.SALES_REPO_DEPLOY_KEY_BASE64 }}" | base64 --decode > "$SALES_DEPLOY_KEY"
-            chmod 600 "$SALES_DEPLOY_KEY"
-            git -C /var/www/sales-zodo-crm remote set-url origin git@github.com:YoursoftDigitalCanada/Sales-Zodo-CRM.git
-            git -C /var/www/sales-zodo-crm config core.sshCommand "ssh -i $SALES_DEPLOY_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-            bash /var/www/sales-zodo-crm/deploy/sales-deploy.sh
             
             echo "✅ Deployment complete!"

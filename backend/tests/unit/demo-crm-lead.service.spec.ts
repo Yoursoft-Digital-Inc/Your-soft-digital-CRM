@@ -2,26 +2,23 @@ jest.mock('../../src/config', () => ({
   config: {
     demo: {
       crmSyncEnabled: true,
-      crmLeadOwnerEmail: 'admin@zodo.ca',
-      meetingLocation: 'Online video call - meeting link follows by email',
-      siteUrl: 'https://www.zodo.ca',
+      crmApiUrl: 'https://salesapi.zodo.ca/api/v1/integrations/demo-leads',
+      crmSigningPrivateKeyBase64: 'test-private-key',
     },
   },
 }));
 
 jest.mock('../../src/config/database', () => ({
   prisma: {
-    user: { findUnique: jest.fn() },
-    employee: { findFirst: jest.fn() },
-    lead: { findFirst: jest.fn() },
     demoRequest: { update: jest.fn() },
   },
 }));
 
-jest.mock('../../src/modules/leads/leads.service', () => ({
-  leadsService: {
-    create: jest.fn(),
-    update: jest.fn(),
+jest.mock('axios', () => ({
+  __esModule: true,
+  default: {
+    post: jest.fn(),
+    isAxiosError: jest.fn(),
   },
 }));
 
@@ -33,22 +30,25 @@ jest.mock('../../src/common/utils/logger', () => ({
   },
 }));
 
+import crypto from 'crypto';
+import axios from 'axios';
 import { DemoRequest } from '@prisma/client';
 import { config } from '../../src/config';
 import { prisma } from '../../src/config/database';
-import { leadsService } from '../../src/modules/leads/leads.service';
 import { DemoCrmLeadService } from '../../src/modules/public/demo-crm-lead.service';
 
 const database = prisma as jest.Mocked<typeof prisma>;
-const leads = leadsService as jest.Mocked<typeof leadsService>;
+const httpPost = axios.post as jest.Mock;
+const isAxiosError = axios.isAxiosError as unknown as jest.Mock;
 const demoConfig = config.demo as {
   crmSyncEnabled: boolean;
-  crmLeadOwnerEmail?: string;
+  crmApiUrl?: string;
+  crmSigningPrivateKeyBase64?: string;
 };
 
 const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
-  id: 'demo-request-1',
-  publicToken: '11111111-1111-4111-8111-111111111111',
+  id: '11111111-1111-4111-8111-111111111111',
+  publicToken: '22222222-2222-4222-8222-222222222222',
   firstName: 'Avery',
   lastName: 'Contractor',
   email: 'avery@example.com',
@@ -116,57 +116,56 @@ const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
 
 describe('DemoCrmLeadService', () => {
   const service = new DemoCrmLeadService();
+  let publicKey: crypto.KeyObject;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    const pair = crypto.generateKeyPairSync('ed25519');
+    publicKey = pair.publicKey;
     demoConfig.crmSyncEnabled = true;
-    demoConfig.crmLeadOwnerEmail = 'admin@zodo.ca';
-    (database.user.findUnique as jest.Mock).mockResolvedValue({
-      id: 'user-1',
-      tenantId: 'tenant-sales',
-      status: 'ACTIVE',
-    });
-    (database.employee.findFirst as jest.Mock).mockResolvedValue({ id: 'employee-admin' });
-    (database.lead.findFirst as jest.Mock).mockResolvedValue(null);
+    demoConfig.crmApiUrl = 'https://salesapi.zodo.ca/api/v1/integrations/demo-leads';
+    demoConfig.crmSigningPrivateKeyBase64 = Buffer.from(
+      pair.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    ).toString('base64');
+    isAxiosError.mockReturnValue(false);
     (database.demoRequest.update as jest.Mock).mockResolvedValue(baseRequest());
-    leads.create.mockResolvedValue({ id: 'lead-1' } as never);
-    leads.update.mockResolvedValue({ id: 'lead-1' } as never);
   });
 
-  it('creates and assigns a Sales CRM lead from a demo request', async () => {
-    const request = baseRequest();
-
-    const result = await service.sync(request);
-
-    expect(database.user.findUnique).toHaveBeenCalledWith({
-      where: { email: 'admin@zodo.ca' },
-      select: { id: true, tenantId: true, status: true },
+  it('sends a signed lead payload to the Sales CRM and stores its identifiers', async () => {
+    httpPost.mockImplementation(async (_url, rawBody, options) => {
+      const timestamp = options.headers['X-Zodo-Timestamp'];
+      const signature = options.headers['X-Zodo-Signature'];
+      const verified = crypto.verify(
+        null,
+        Buffer.from(`${timestamp}.${rawBody}`),
+        publicKey,
+        Buffer.from(signature, 'base64'),
+      );
+      expect(verified).toBe(true);
+      return {
+        data: {
+          success: true,
+          data: { leadId: 'lead-1', tenantId: 'tenant-sales', created: true },
+        },
+      };
     });
-    expect(leads.create).toHaveBeenCalledWith(
-      'tenant-sales',
-      expect.objectContaining({
-        firstName: 'Avery',
-        lastName: 'Contractor',
-        email: 'avery@example.com',
-        companyName: 'Avery Roofing',
-        jobTitle: 'Owner / Founder',
-        assignedToId: 'employee-admin',
-        status: 'NEW',
-        temperature: 'WARM',
-        serviceType: 'Roofing CRM demo',
-        preferredContactMethod: 'Text',
-        notes: expect.stringContaining('[ZODO_DEMO_REQUEST:demo-request-1:START]'),
-      }),
-      'employee-admin',
-      expect.objectContaining({
-        utmSource: 'google',
-        utmMedium: 'paid-search',
-        formOrigin: 'zodo-book-demo',
-      }),
-      { skipDuplicateCheck: true },
+
+    const result = await service.sync(baseRequest());
+
+    expect(httpPost).toHaveBeenCalledWith(
+      'https://salesapi.zodo.ca/api/v1/integrations/demo-leads',
+      expect.any(String),
+      expect.objectContaining({ timeout: 8000 }),
     );
+    const payload = JSON.parse(httpPost.mock.calls[0][1]);
+    expect(payload).toEqual(expect.objectContaining({
+      requestId: '11111111-1111-4111-8111-111111111111',
+      email: 'avery@example.com',
+      companyName: 'Avery Roofing',
+      requestStatus: 'NEW',
+    }));
     expect(database.demoRequest.update).toHaveBeenCalledWith({
-      where: { id: request.id },
+      where: { id: '11111111-1111-4111-8111-111111111111' },
       data: expect.objectContaining({
         crmLeadId: 'lead-1',
         crmLeadTenantId: 'tenant-sales',
@@ -177,55 +176,49 @@ describe('DemoCrmLeadService', () => {
     expect(result).toEqual({ enabled: true, synced: true, leadId: 'lead-1' });
   });
 
-  it('updates the linked lead after scheduling without overwriting sales ownership or status', async () => {
+  it('sends the scheduled meeting on the next idempotent sync', async () => {
+    httpPost.mockResolvedValue({
+      data: {
+        success: true,
+        data: { leadId: 'lead-1', tenantId: 'tenant-sales', created: false },
+      },
+    });
     const request = baseRequest({
-      crmLeadId: 'lead-1',
-      crmLeadTenantId: 'tenant-sales',
       status: 'SCHEDULED',
       scheduledStart: new Date('2026-09-08T13:30:00.000Z'),
       scheduledEnd: new Date('2026-09-08T14:00:00.000Z'),
-      meetingLocation: 'Online video call',
-    });
-    (database.lead.findFirst as jest.Mock).mockResolvedValue({
-      id: 'lead-1',
-      notes: 'Sales owner note',
     });
 
     await service.sync(request);
 
-    const updateData = leads.update.mock.calls[0][2];
-    expect(leads.update).toHaveBeenCalledWith('lead-1', 'tenant-sales', expect.any(Object));
-    expect(updateData).not.toHaveProperty('status');
-    expect(updateData).not.toHaveProperty('temperature');
-    expect(updateData).not.toHaveProperty('assignedToId');
-    expect(updateData).toEqual(expect.objectContaining({
-      nextStep: 'Attend scheduled product demo',
-      followUpDateTime: '2026-09-08T13:30:00.000Z',
-      notes: expect.stringContaining('Sales owner note'),
+    expect(JSON.parse(httpPost.mock.calls[0][1])).toEqual(expect.objectContaining({
+      requestStatus: 'SCHEDULED',
+      scheduledStart: '2026-09-08T13:30:00.000Z',
+      scheduledEnd: '2026-09-08T14:00:00.000Z',
     }));
-    expect((updateData.notes as string).match(/ZODO_DEMO_REQUEST:demo-request-1:START/g)).toHaveLength(1);
   });
 
-  it('does nothing when CRM synchronization is disabled', async () => {
+  it('does nothing when Sales CRM synchronization is disabled', async () => {
     demoConfig.crmSyncEnabled = false;
 
     await expect(service.sync(baseRequest())).resolves.toEqual({ enabled: false, synced: false });
-    expect(database.user.findUnique).not.toHaveBeenCalled();
-    expect(leads.create).not.toHaveBeenCalled();
+    expect(httpPost).not.toHaveBeenCalled();
     expect(database.demoRequest.update).not.toHaveBeenCalled();
   });
 
-  it('records a retryable error without breaking the public request flow', async () => {
-    (database.user.findUnique as jest.Mock).mockResolvedValue(null);
+  it('records a retryable error without breaking the public booking flow', async () => {
+    httpPost.mockRejectedValue(new Error('Network unavailable'));
 
     const result = await service.sync(baseRequest());
 
-    expect(result).toEqual(expect.objectContaining({ enabled: true, synced: false }));
-    expect(result.error).toContain('missing, inactive, or has no tenant');
-    expect(leads.create).not.toHaveBeenCalled();
+    expect(result).toEqual(expect.objectContaining({
+      enabled: true,
+      synced: false,
+      error: 'Network unavailable',
+    }));
     expect(database.demoRequest.update).toHaveBeenCalledWith({
-      where: { id: 'demo-request-1' },
-      data: { lastCrmSyncError: expect.stringContaining('missing, inactive, or has no tenant') },
+      where: { id: '11111111-1111-4111-8111-111111111111' },
+      data: { lastCrmSyncError: 'Network unavailable' },
     });
   });
 });

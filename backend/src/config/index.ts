@@ -50,7 +50,8 @@ const envSchema = z.object({
   CORPORATE_SITE_URL: z.string().url().default('https://www.zodo.ca'),
   PUBLIC_API_URL: z.string().url().default('https://api.zodo.ca'),
   DEMO_CRM_SYNC_ENABLED: z.string().transform((value) => value === 'true').default('false'),
-  DEMO_CRM_LEAD_OWNER_EMAIL: z.string().email().optional(),
+  DEMO_CRM_API_URL: z.string().url().optional(),
+  DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64: z.string().min(32).optional(),
   SETTINGS_ENCRYPTION_KEY: z.string().min(16).optional(),
 
   // Twilio Verify
@@ -178,7 +179,8 @@ export const config = {
     siteUrl: parsed.data.CORPORATE_SITE_URL.replace(/\/$/, ''),
     apiUrl: parsed.data.PUBLIC_API_URL.replace(/\/$/, ''),
     crmSyncEnabled: parsed.data.DEMO_CRM_SYNC_ENABLED,
-    crmLeadOwnerEmail: parsed.data.DEMO_CRM_LEAD_OWNER_EMAIL,
+    crmApiUrl: parsed.data.DEMO_CRM_API_URL,
+    crmSigningPrivateKeyBase64: parsed.data.DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64,
   },
   settings: {
     encryptionKey: parsed.data.SETTINGS_ENCRYPTION_KEY || parsed.data.JWT_ACCESS_SECRET,

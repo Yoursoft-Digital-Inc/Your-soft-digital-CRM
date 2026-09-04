@@ -86,6 +86,38 @@ for (const route of primaryPageRoutes) {
   assert.doesNotMatch(navbar, /\bnav-signin\b|>\s*(?:About Us|Blog(?: details?)?|Sign in|Pricing)\s*</i, `${route} contains an excluded navbar item`);
 }
 
+const primaryPagesHtml = (
+  await Promise.all(primaryPageRoutes.map((route) => readFile(path.join(dist, route), "utf8")))
+).join("\n");
+const unsupportedProof = [
+  /Trusted by mid-sized businesses/i,
+  /Trusted by businesses across industries/i,
+  /Trusted by roofing companies/i,
+  /NORTHSTAR(?:\s|<)[\s\S]{0,80}ROOFING/i,
+  /PEAK(?:\s|<)[\s\S]{0,80}CONSTRUCTION/i,
+  /SUMMIT(?:\s|<)[\s\S]{0,80}CONTRACTING/i,
+  /BRIGHTLINE(?:\s|<)[\s\S]{0,80}SOLUTIONS/i,
+  /CLEARVIEW(?:\s|<)[\s\S]{0,80}EXTERIORS/i,
+  /NORTHERN PEAK/i,
+  /Happy Clients/i,
+  /Projects Delivered/i,
+  /Countries Served/i,
+  /Client Rating/i,
+  /Save 8\+ hours per job/i,
+  /99\.9% uptime guarantee/i,
+  /Real Results from Roofing Companies/i,
+  /100\+ Integrations/i,
+];
+
+for (const claim of unsupportedProof) {
+  assert.doesNotMatch(primaryPagesHtml, claim, `Generated pages contain unsupported proof: ${claim}`);
+}
+
+assert.match(primaryPagesHtml, /One connected workspace from first lead to final payment/i);
+assert.match(primaryPagesHtml, /One connected platform for the work that keeps business moving/i);
+assert.match(primaryPagesHtml, /A workflow-first product tour/i);
+assert.match(primaryPagesHtml, /Reduce repetitive admin/i);
+
 const homepage = await readFile(path.join(dist, "index.html"), "utf8");
 assert.match(homepage, /Think, Plan, and Track/i);
 assert.match(homepage, /\/assets\/site-runtime\.js/);

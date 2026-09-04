@@ -352,7 +352,6 @@ canvas {
     display: none !important;
   }
 
-  .hero-content,
   .section-solutions,
   .section-features,
   .section-integrations,
@@ -583,7 +582,6 @@ canvas {
     white-space: nowrap;
   }
 
-  .hero-content,
   .section-solutions,
   .section-features,
   .section-integrations,
@@ -608,5 +606,324 @@ canvas {
   .footer-top {
     margin-left: 18px !important;
     margin-right: 18px !important;
+  }
+}
+
+/* Shared public-page rhythm: one scale and one content rail across every route. */
+:root {
+  --zodo-public-content: 1280px;
+  --zodo-public-gutter: clamp(16px, 3vw, 32px);
+}
+
+.pp-hero-inner,
+.pp-features-grid,
+.pp-built-inner,
+.pp-cta-inner,
+.wn-hero-inner,
+.cp-container,
+.about-container,
+.blog-hero-inner,
+.blog-main-inner,
+.blog-details-hero-inner,
+.blog-content-inner,
+.pricing-main-wrapper,
+.bd-hero,
+.bd-demos-inner,
+.bd-what-inner,
+.privacy-container,
+.terms-container {
+  width: 100%;
+  max-width: var(--zodo-public-content) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box;
+}
+
+.pp-hero-title,
+.wn-hero-title,
+.cp-title,
+.abb-hero-title,
+.blog-title,
+.blog-details-title,
+.pricing-hero-title,
+.bd-title,
+#privacy-hero-title,
+#terms-hero-title {
+  font-size: clamp(44px, 3.6vw, 52px) !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+  overflow-wrap: anywhere;
+}
+
+.pp-features-title,
+.pp-built-title,
+.pp-cta-title,
+.wn-month-title,
+.wn-cta-title,
+.cp-section-title,
+.about-title,
+.blog-featured-title,
+.pricing-faq-title,
+.section-heading,
+.section-heading-people {
+  font-size: clamp(32px, 3vw, 44px) !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  overflow-wrap: anywhere;
+}
+
+.pp-hero-desc,
+.wn-hero-desc,
+.cp-subtitle,
+.abb-hero-desc,
+.blog-desc,
+.blog-details-desc,
+.pricing-hero-desc,
+.bd-sub {
+  font-size: clamp(16px, 1.25vw, 18px) !important;
+  line-height: 1.6 !important;
+}
+
+/* Honest product proof replaces unverified customer and traction claims. */
+.hero-workflow-card {
+  width: 260px;
+  min-height: 142px;
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1);
+  color: #111827;
+}
+
+.hero-workflow-card__eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.hero-workflow-card strong {
+  display: block;
+  margin-bottom: 20px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.hero-workflow-card__steps {
+  display: grid;
+  grid-template-columns: auto minmax(10px, 1fr) auto minmax(10px, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hero-workflow-card__steps i {
+  height: 1px;
+  background: #c7d2fe;
+}
+
+.stats-banner--workflow .stat-item {
+  min-width: 0;
+}
+
+.stats-banner--workflow .stat-number {
+  font-size: 19px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.stats-banner--workflow .stat-label {
+  line-height: 1.35;
+}
+
+.bd-capability-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 18px;
+  color: var(--bd-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bd-capability-flow span {
+  padding: 7px 9px;
+  border: 1px solid #dbeafe;
+  border-radius: 6px;
+  background: #eff6ff;
+}
+
+.bd-capability-flow i {
+  color: #94a3b8;
+  font-size: 9px;
+}
+
+.bd-product-proof .bd-quote {
+  font-style: normal;
+}
+
+.bd-product-proof .bd-testimonial-logo img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.blog-stat-card .blog-stat-value,
+.blog-details-float-card .blog-details-float-val {
+  font-size: clamp(15px, 1.4vw, 19px) !important;
+  letter-spacing: 0 !important;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 769px) and (max-width: 1199px) {
+  .section-hero,
+  .section-features,
+  .section-integrations {
+    overflow-x: clip;
+  }
+
+  .feat-img-customize {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .int-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .int-item {
+    flex: 0 1 130px;
+  }
+}
+
+@media (max-width: 768px) {
+  .cp-hero,
+  .about-hero,
+  .pricing-hero-sec {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .cp-container,
+  .about-container,
+  .pricing-main-wrapper,
+  .privacy-container,
+  .terms-container {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+
+  .blog-hero,
+  .blog-main-layout,
+  .blog-details-hero,
+  .blog-content-wrapper,
+  .bd-page {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+
+  .pp-hero-title,
+  .wn-hero-title,
+  .cp-title,
+  .abb-hero-title,
+  .blog-title,
+  .blog-details-title,
+  .pricing-hero-title,
+  .bd-title,
+  #privacy-hero-title,
+  #terms-hero-title {
+    font-size: clamp(32px, 5.25vw, 40px) !important;
+  }
+
+  .pp-features-title,
+  .pp-built-title,
+  .pp-cta-title,
+  .wn-month-title,
+  .wn-cta-title,
+  .cp-section-title,
+  .about-title,
+  .blog-featured-title,
+  .pricing-faq-title,
+  .section-heading,
+  .section-heading-people {
+    font-size: clamp(28px, 4.5vw, 34px) !important;
+  }
+
+  .pp-hero-inner,
+  .wn-hero-inner,
+  .cp-container,
+  .about-container,
+  .blog-hero-inner,
+  .blog-main-inner,
+  .blog-details-hero-inner,
+  .blog-content-inner,
+  .pricing-main-wrapper,
+  .bd-hero,
+  .bd-demos-inner,
+  .bd-what-inner,
+  .privacy-container,
+  .terms-container {
+    max-width: 100% !important;
+  }
+
+  .stats-banner--workflow .stat-number {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cp-container,
+  .about-container,
+  .pricing-main-wrapper,
+  .privacy-container,
+  .terms-container {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .blog-hero,
+  .blog-main-layout,
+  .blog-details-hero,
+  .blog-content-wrapper,
+  .bd-page {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .pp-hero-title,
+  .wn-hero-title,
+  .cp-title,
+  .abb-hero-title,
+  .blog-title,
+  .blog-details-title,
+  .pricing-hero-title,
+  .bd-title,
+  #privacy-hero-title,
+  #terms-hero-title {
+    font-size: clamp(30px, 8vw, 34px) !important;
+  }
+
+  .pp-hero-desc,
+  .wn-hero-desc,
+  .cp-subtitle,
+  .abb-hero-desc,
+  .blog-desc,
+  .blog-details-desc,
+  .pricing-hero-desc,
+  .bd-sub {
+    font-size: 16px !important;
+  }
+
+  .bd-capability-flow i {
+    display: none;
   }
 }

@@ -91,16 +91,55 @@ assert.equal(largeDesktopLayout.pageWidth, largeDesktopLayout.viewportWidth, "Ho
 await page.goto(`${baseUrl}/product/`, { waitUntil: "domcontentloaded" });
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1920, "Product page overflows at 1920px");
 assert.ok(
-  await page.locator(".pp-hero-title").evaluate((title) => Number.parseFloat(getComputedStyle(title).fontSize) <= 64),
+  await page.locator(".pp-hero-title").evaluate((title) => Number.parseFloat(getComputedStyle(title).fontSize) <= 52.1),
   "The 24-inch product heading scale is too large",
 );
 
-await page.setViewportSize({ width: 390, height: 844 });
-for (const [route] of routes) {
-  await page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded" });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, `${route} overflows at mobile width`);
+for (const viewport of [
+  { width: 1920, height: 1080 },
+  { width: 1024, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+]) {
+  await page.setViewportSize(viewport);
+  for (const [route] of routes) {
+    await page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded" });
+    const layout = await page.evaluate(() => ({
+      bodyWidth: document.body.scrollWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    }));
+    assert.equal(layout.pageWidth, viewport.width, `${route} overflows at ${viewport.width}px`);
+    assert.ok(layout.bodyWidth <= viewport.width, `${route} body overflows at ${viewport.width}px`);
+
+    if (route !== "/") {
+      const heading = page.locator("h1:visible").first();
+      assert.equal(await heading.count(), 1, `${route} has no visible page title at ${viewport.width}px`);
+      const headingLayout = await heading.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+          left: rect.left,
+          right: rect.right,
+        };
+      });
+      const maxTitleSize = viewport.width <= 768 ? 40.1 : 52.1;
+      assert.ok(headingLayout.fontSize <= maxTitleSize, `${route} title is too large at ${viewport.width}px`);
+      assert.ok(headingLayout.left >= -0.5, `${route} title is clipped on the left at ${viewport.width}px`);
+      assert.ok(headingLayout.right <= viewport.width + 0.5, `${route} title is clipped on the right at ${viewport.width}px`);
+
+      if (viewport.width === 390) {
+        assert.ok(Math.abs(headingLayout.left - 16) <= 0.5, `${route} does not use the 16px mobile gutter`);
+      }
+
+      if (viewport.width === 768 && !["/product/", "/whats-new/"].includes(route)) {
+        assert.ok(Math.abs(headingLayout.left - 24) <= 0.5, `${route} does not use the 24px tablet gutter`);
+      }
+    }
+  }
 }
 
+await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${baseUrl}/`);
 assert.equal(await page.locator(".tasks-group-svg").evaluate((card) => getComputedStyle(card).display), "none", "Mobile task artwork overlaps the hero");
 assert.equal(await page.locator(".integrations-svg-group").evaluate((card) => getComputedStyle(card).display), "none", "Mobile integrations artwork overlaps the hero");

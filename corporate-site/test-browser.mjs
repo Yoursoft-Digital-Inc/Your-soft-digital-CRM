@@ -57,6 +57,44 @@ await page.getByRole("link", { name: "Product", exact: true }).click();
 await page.waitForURL("**/product/");
 assert.equal(await page.title(), "Product - ZODO");
 
+await page.setViewportSize({ width: 1920, height: 1080 });
+await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
+const largeDesktopLayout = await page.evaluate(() => {
+  const navLink = document.querySelector(".nav-links a");
+  const hero = document.querySelector(".section-hero");
+  const heroCenter = document.querySelector(".hero-center");
+  const heroTitle = document.querySelector(".hero-title-dark");
+  const extraPanel = document.querySelector(".hero-center-textai5");
+  const titleRect = heroTitle.getBoundingClientRect();
+  const centerRect = heroCenter.getBoundingClientRect();
+  return {
+    centerOffset: Math.abs((centerRect.left + centerRect.width / 2) - window.innerWidth / 2),
+    extraPanelDisplay: getComputedStyle(extraPanel).display,
+    heroBottom: hero.getBoundingClientRect().bottom,
+    navFontSize: Number.parseFloat(getComputedStyle(navLink).fontSize),
+    pageWidth: document.documentElement.scrollWidth,
+    titleFontSize: Number.parseFloat(getComputedStyle(heroTitle).fontSize),
+    titleLeft: titleRect.left,
+    titleRight: titleRect.right,
+    viewportHeight: window.innerHeight,
+    viewportWidth: window.innerWidth,
+  };
+});
+assert.ok(largeDesktopLayout.navFontSize <= 14, "The 24-inch navbar scale is too large");
+assert.ok(largeDesktopLayout.titleFontSize <= 72, "The 24-inch hero heading scale is too large");
+assert.equal(largeDesktopLayout.extraPanelDisplay, "none", "The non-reference hero panel is visible");
+assert.ok(largeDesktopLayout.centerOffset <= 1, "The 24-inch hero is not centered");
+assert.ok(largeDesktopLayout.titleLeft >= 0 && largeDesktopLayout.titleRight <= largeDesktopLayout.viewportWidth, "The hero title is clipped");
+assert.ok(largeDesktopLayout.heroBottom <= largeDesktopLayout.viewportHeight, "The hero exceeds the first viewport");
+assert.equal(largeDesktopLayout.pageWidth, largeDesktopLayout.viewportWidth, "Homepage overflows at 1920px");
+
+await page.goto(`${baseUrl}/product/`, { waitUntil: "domcontentloaded" });
+assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1920, "Product page overflows at 1920px");
+assert.ok(
+  await page.locator(".pp-hero-title").evaluate((title) => Number.parseFloat(getComputedStyle(title).fontSize) <= 64),
+  "The 24-inch product heading scale is too large",
+);
+
 await page.setViewportSize({ width: 390, height: 844 });
 for (const [route] of routes) {
   await page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded" });
@@ -64,6 +102,8 @@ for (const [route] of routes) {
 }
 
 await page.goto(`${baseUrl}/`);
+assert.equal(await page.locator(".tasks-group-svg").evaluate((card) => getComputedStyle(card).display), "none", "Mobile task artwork overlaps the hero");
+assert.equal(await page.locator(".integrations-svg-group").evaluate((card) => getComputedStyle(card).display), "none", "Mobile integrations artwork overlaps the hero");
 await page.getByRole("button", { name: "Open menu" }).click();
 assert.equal(await page.locator("#zodoMobileMenu.active").count(), 1, "Homepage mobile menu did not open");
 assert.equal(await page.locator("#zodoMobileMenu").getAttribute("aria-hidden"), "false");
@@ -72,6 +112,7 @@ assert.deepEqual(
   expectedMobileNavLabels,
   "Homepage mobile navigation has the wrong items",
 );
+
 assert.equal(await page.getByRole("button", { name: "Close menu" }).evaluate((node) => node === document.activeElement), true);
 await page.getByRole("button", { name: "Close menu" }).click();
 assert.equal(await page.locator("#zodoMobileMenu.active").count(), 0, "Homepage mobile menu did not close");
@@ -120,6 +161,17 @@ assert.equal(requests.length, 2, "Demo form did not make exactly one request");
 assert.equal(requests[1].topic, "sales");
 assert.match(requests[1].message, /Interest: roofing/);
 assert.match(await page.locator('#submitBtn').innerText(), /Book my demo/i, "Supplied fake success handler still ran");
+
+await page.setViewportSize({ width: 768, height: 1024 });
+await page.goto(`${baseUrl}/`);
+assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 768, "Homepage overflows at tablet width");
+for (const selector of [".sticky-group", ".leftoverlaycard", ".bluetick", ".reminders-group", ".tasks-group-svg", ".integrations-svg-group"]) {
+  assert.equal(
+    await page.locator(selector).evaluate((element) => getComputedStyle(element).display),
+    "none",
+    `${selector} should not cover the tablet hero`,
+  );
+}
 
 assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join("; ")}`);
 assert.deepEqual([...new Set(missingLocalAssets)], [], `Missing local assets: ${[...new Set(missingLocalAssets)].join("; ")}`);

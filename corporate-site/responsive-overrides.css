@@ -21,6 +21,301 @@ canvas {
   width: 100%;
 }
 
+/* The supplied ChronoTask screenshot is the desktop composition reference. */
+.hero-center-textai5 {
+  display: none !important;
+}
+
+@media (min-width: 1200px) {
+  .navbar {
+    width: 100%;
+    max-width: none !important;
+    min-height: 64px;
+    margin: 0 !important;
+    padding: 11px 24px !important;
+  }
+
+  .nav-logo img {
+    width: 150px !important;
+    height: 30px !important;
+  }
+
+  .nav-links {
+    gap: 36px !important;
+  }
+
+  .nav-links a,
+  .nav-link--dropdown {
+    font-size: 14px !important;
+  }
+
+  .nav-actions {
+    margin-right: 0 !important;
+  }
+
+  .btn-getdemo {
+    padding: 8px 20px !important;
+    font-size: 14px !important;
+  }
+
+  .section-hero {
+    height: clamp(700px, calc(100svh - 64px), 1000px);
+    min-height: 700px !important;
+    padding-bottom: 0 !important;
+  }
+
+  .hero-wrapper {
+    width: 100%;
+    max-width: 1280px !important;
+    height: 100%;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  .hero-center {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    width: min(100%, 1000px);
+    padding: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .hero-center-logo-card {
+    width: 80px !important;
+    height: 80px !important;
+    margin-bottom: 16px !important;
+    border-radius: 14px !important;
+  }
+
+  .zodo-center-icon {
+    width: 76px !important;
+    height: 76px !important;
+  }
+
+  .hero-title {
+    margin-bottom: 16px;
+    line-height: 1.08;
+    letter-spacing: 0;
+  }
+
+  .hero-title-dark {
+    font-size: clamp(58px, 4vw, 72px) !important;
+    letter-spacing: 0 !important;
+  }
+
+  .hero-title-light {
+    margin-top: -2px !important;
+    font-size: clamp(52px, 3.6vw, 64px) !important;
+  }
+
+  .hero-sub {
+    margin-bottom: 24px !important;
+    font-size: 16px !important;
+  }
+
+  .btn-cta {
+    margin: 0 !important;
+    padding: 12px 24px !important;
+    font-size: 16px !important;
+  }
+
+  .sticky-group {
+    top: 5% !important;
+    left: calc((100vw - 30px - 100%) / -2 + 24px) !important;
+    width: 300px !important;
+    height: 230px !important;
+  }
+
+  .hero-notes-svg {
+    width: 250px !important;
+  }
+
+  img.leftoverlaycard-svg {
+    top: 14% !important;
+    left: calc((100vw - 30px - 100%) / -2 - 16px) !important;
+    width: 190px !important;
+  }
+
+  .bluetick {
+    position: absolute !important;
+    top: 25% !important;
+    left: calc((100vw - 30px - 100%) / -2 + 150px) !important;
+    width: 82px !important;
+  }
+
+  .reminders-group {
+    top: 5% !important;
+    right: calc((100vw - 30px - 100%) / -2 + 24px) !important;
+    width: 266px !important;
+    height: 180px !important;
+  }
+
+  .hero-reminder-svg {
+    left: 26px !important;
+    width: 240px !important;
+  }
+
+  img.clock {
+    top: 52px !important;
+    left: -4px !important;
+    width: 42% !important;
+  }
+
+  .rightoverlaycard {
+    top: 105px !important;
+    left: 112px !important;
+  }
+
+  img.rightoverlaycard-svg.blankcutbox {
+    left: 0 !important;
+    min-width: 190px !important;
+    width: 190px !important;
+  }
+
+  .tasks-group-svg {
+    top: auto !important;
+    bottom: -28px !important;
+    left: calc((100vw - 30px - 100%) / -2 + 24px) !important;
+    width: 310px !important;
+  }
+
+  .integrations-svg-group {
+    right: calc((100vw - 30px - 100%) / -2 + 24px) !important;
+    bottom: -24px !important;
+    width: 280px !important;
+  }
+
+  .hero-integrations-svg {
+    width: 260px !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --zodo-scale: 1;
+    --zodo-content: 1280px;
+    --zodo-hero-min-h: 700px;
+    --zodo-section-gap: 80px;
+    --zodo-side-margin: 15px;
+    --zodo-section-max: 1600px;
+  }
+
+  .section-heading {
+    font-size: 52px;
+  }
+
+  .section-heading-people {
+    font-size: 44px;
+  }
+
+  .section-sub,
+  .section-how-it-works .section-sub {
+    max-width: 800px;
+    font-size: 19px !important;
+  }
+
+  .pill-btn {
+    font-size: 18px;
+  }
+
+  .sol-feature p {
+    font-size: 14px;
+  }
+
+  .feat-card-title {
+    font-size: 32px;
+  }
+
+  .feat-card-desc {
+    font-size: 15px;
+  }
+
+  .features-more-text {
+    font-size: 18px;
+  }
+
+  .hiw-step-box,
+  .stage-badge {
+    font-size: 13px;
+  }
+
+  .hiw-flow-summary,
+  .hiw-stage-copy h3,
+  .hiw-bottom-copy h4 {
+    font-size: 16px;
+  }
+
+  .hiw-stage-copy p,
+  .hiw-bottom-copy p {
+    font-size: 13px;
+  }
+
+  .pricing-toggle-pill label {
+    font-size: 15px;
+  }
+
+  .pricing-note,
+  .price-sub,
+  .pc-best,
+  .pc-learn {
+    font-size: 13px;
+  }
+
+  .pc-name {
+    font-size: 20px;
+  }
+
+  .pc-tagline {
+    font-size: 14px;
+  }
+
+  .price-label,
+  .price-badge {
+    font-size: 12px;
+  }
+
+  .price-amount {
+    font-size: 44px;
+  }
+
+  .price-current {
+    font-size: 40px;
+  }
+
+  .price-unit,
+  .price-original {
+    font-size: 16px;
+  }
+
+  .pricing-card .btn-getstarted,
+  .pc-features li {
+    font-size: 15px;
+  }
+
+  img.zodo-nav-icon {
+    width: 150px;
+  }
+
+  .logo-text {
+    font-size: 40px;
+  }
+
+  .footer-heading {
+    width: 550px;
+    font-size: 44px;
+  }
+
+  .footer-col a {
+    font-size: 17px;
+  }
+
+  .footer-icons-section img {
+    width: 90px !important;
+    height: 90px !important;
+  }
+}
+
 .zodo-coming-soon {
   display: inline-flex;
   align-items: center;
@@ -94,6 +389,11 @@ canvas {
     align-items: center;
     gap: 10px;
     min-width: 0;
+  }
+
+  .tasks-group-svg,
+  .integrations-svg-group {
+    display: none !important;
   }
 
   .hamburger {
@@ -170,6 +470,15 @@ canvas {
   .terms-sidebar {
     position: static !important;
     width: 100%;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .sticky-group,
+  .leftoverlaycard,
+  .bluetick,
+  .reminders-group {
+    display: none !important;
   }
 }
 

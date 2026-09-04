@@ -29,6 +29,12 @@ jest.mock('../../src/modules/public/demo-whatsapp.service', () => ({
   },
 }));
 
+jest.mock('../../src/modules/public/demo-crm-lead.service', () => ({
+  demoCrmLeadService: {
+    sync: jest.fn(),
+  },
+}));
+
 jest.mock('../../src/common/utils/logger', () => ({
   logger: {
     info: jest.fn(),
@@ -42,6 +48,7 @@ import { prisma } from '../../src/config/database';
 import { tenantMailerService } from '../../src/common/services/tenant-mailer.service';
 import { demoSmsService } from '../../src/modules/public/demo-sms.service';
 import { demoWhatsAppService } from '../../src/modules/public/demo-whatsapp.service';
+import { demoCrmLeadService } from '../../src/modules/public/demo-crm-lead.service';
 import {
   buildDemoCalendarInvite,
   buildDemoSlots,
@@ -53,6 +60,7 @@ const database = prisma as jest.Mocked<typeof prisma>;
 const mailer = tenantMailerService as jest.Mocked<typeof tenantMailerService>;
 const demoSms = demoSmsService as jest.Mocked<typeof demoSmsService>;
 const demoWhatsApp = demoWhatsAppService as jest.Mocked<typeof demoWhatsAppService>;
+const demoCrmLead = demoCrmLeadService as jest.Mocked<typeof demoCrmLeadService>;
 
 const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   id: 'demo-request-1',
@@ -89,6 +97,10 @@ const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   acknowledgementSentAt: null,
   confirmationSentAt: null,
   lastEmailError: null,
+  crmLeadId: null,
+  crmLeadTenantId: null,
+  crmSyncedAt: null,
+  lastCrmSyncError: null,
   smsConfirmationAttemptedAt: null,
   smsConfirmationSentAt: null,
   smsReminder24hAttemptedAt: null,
@@ -136,6 +148,7 @@ describe('DemoRequestService', () => {
     });
     demoSms.sendNotification.mockResolvedValue({ eligible: false, sent: false });
     demoWhatsApp.sendNotification.mockResolvedValue({ eligible: false, sent: false });
+    demoCrmLead.sync.mockResolvedValue({ enabled: true, synced: true, leadId: 'lead-1' });
   });
 
   it('creates a durable qualified lead before scheduling and emails both parties', async () => {
@@ -184,6 +197,7 @@ describe('DemoRequestService', () => {
     expect(result.requestToken).toBe(baseRequest().publicToken);
     expect(result.status).toBe('NEW');
     expect(result.emailDelivery).toEqual({ sales: true, visitor: true });
+    expect(demoCrmLead.sync).toHaveBeenCalledWith(baseRequest());
   });
 
   it('returns a saved lead even when outbound email is temporarily unavailable', async () => {
@@ -291,6 +305,7 @@ describe('DemoRequestService', () => {
     expect(result.smsDelivery).toEqual({ eligible: true, sent: false, status: 'failed' });
     expect(result.whatsappDelivery).toEqual({ eligible: true, sent: true, status: 'queued' });
     expect(mailer.sendSignupEmail).toHaveBeenCalledTimes(2);
+    expect(demoCrmLead.sync).toHaveBeenCalledWith(scheduled);
     for (const [message] of mailer.sendSignupEmail.mock.calls) {
       expect(message.attachments?.[0].contentType).toContain('text/calendar');
       expect(message.attachments?.[0].content.toString('utf8')).toContain('METHOD:REQUEST\r\n');

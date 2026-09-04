@@ -5347,6 +5347,10 @@ model DemoRequest {
   acknowledgementSentAt  DateTime?
   confirmationSentAt     DateTime?
   lastEmailError         String?   @db.Text
+  crmLeadId               String?
+  crmLeadTenantId         String?
+  crmSyncedAt             DateTime?
+  lastCrmSyncError        String?   @db.Text
   smsConfirmationAttemptedAt DateTime?
   smsConfirmationSentAt  DateTime?
   smsReminder24hAttemptedAt DateTime?
@@ -5377,6 +5381,7 @@ model DemoRequest {
   @@index([email, createdAt])
   @@index([status, createdAt])
   @@index([crmInterest, createdAt])
+  @@index([crmLeadTenantId, crmLeadId])
   @@index([phone, smsConsent])
   @@index([scheduledStart, smsConsent])
   @@index([phone, whatsappConsent])

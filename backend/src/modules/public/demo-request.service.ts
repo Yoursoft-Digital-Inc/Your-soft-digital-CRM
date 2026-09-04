@@ -11,6 +11,7 @@ import {
   DemoWhatsAppDelivery,
   demoWhatsAppService,
 } from './demo-whatsapp.service';
+import { demoCrmLeadService } from './demo-crm-lead.service';
 
 const CONSENT_VERSION = '2026-09-04-whatsapp-v1';
 const SLOT_TIMES = [
@@ -327,6 +328,7 @@ class DemoRequestService {
 
     const delivery = await this.sendCaptureEmails(request);
     await this.recordEmailDelivery(request.id, delivery, 'capture');
+    await demoCrmLeadService.sync(request);
 
     return publicSummary(request, delivery);
   }
@@ -380,6 +382,7 @@ class DemoRequestService {
           this.sendDemoConfirmationSms(request, now),
           this.sendDemoConfirmationWhatsApp(request, now),
         ]);
+        await demoCrmLeadService.sync(request);
         return publicSummary(
           request,
           { visitor: true, sales: true },
@@ -418,6 +421,7 @@ class DemoRequestService {
           throw new NotFoundError('This demo scheduling link is invalid or has expired.', 'DEMO_REQUEST_NOT_FOUND');
         }
         if (current.scheduledStart?.toISOString() === requestedStart.toISOString()) {
+          await demoCrmLeadService.sync(current);
           return publicSummary(current);
         }
         throw new ConflictError('This demo is already scheduled.', 'DEMO_ALREADY_SCHEDULED');
@@ -441,6 +445,7 @@ class DemoRequestService {
       this.sendDemoConfirmationSms(scheduled, now),
       this.sendDemoConfirmationWhatsApp(scheduled, now),
     ]);
+    await demoCrmLeadService.sync(scheduled);
     return publicSummary(scheduled, delivery, smsDelivery, whatsappDelivery);
   }
 

@@ -106,7 +106,6 @@ const unsupportedProof = [
   /Save 8\+ hours per job/i,
   /99\.9% uptime guarantee/i,
   /Real Results from Roofing Companies/i,
-  /100\+ Integrations/i,
 ];
 
 for (const claim of unsupportedProof) {
@@ -120,6 +119,8 @@ assert.match(primaryPagesHtml, /Reduce repetitive admin/i);
 
 const homepage = await readFile(path.join(dist, "index.html"), "utf8");
 assert.match(homepage, /Think, Plan, and Track/i);
+assert.match(homepage, /alt="100\+ integrations planned"/i);
+assert.match(homepage, /class="hero-integration-roadmap-badge">Planned</i);
 assert.match(homepage, /\/assets\/site-runtime\.js/);
 assert.match(homepage, /\/assets\/site-runtime\.js\?v=[a-f0-9]{12}/);
 assert.doesNotMatch(homepage, /The Smart AI Platform for Roofing Contractors/i);

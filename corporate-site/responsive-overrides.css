@@ -684,47 +684,21 @@ canvas {
   line-height: 1.6 !important;
 }
 
-/* Honest product proof replaces unverified customer and traction claims. */
-.hero-workflow-card {
-  width: 260px;
-  min-height: 142px;
-  padding: 22px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1);
-  color: #111827;
-}
-
-.hero-workflow-card__eyebrow {
-  display: block;
-  margin-bottom: 8px;
-  color: #6b7280;
-  font-size: 12px;
-  font-weight: 700;
+/* The integrations target is a roadmap item, not a claim of current availability. */
+.hero-integration-roadmap-badge {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 2;
+  padding: 4px 7px;
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3559c7;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
   text-transform: uppercase;
-}
-
-.hero-workflow-card strong {
-  display: block;
-  margin-bottom: 20px;
-  font-size: 22px;
-  line-height: 1.15;
-}
-
-.hero-workflow-card__steps {
-  display: grid;
-  grid-template-columns: auto minmax(10px, 1fr) auto minmax(10px, 1fr) auto;
-  align-items: center;
-  gap: 7px;
-  color: #4b5563;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.hero-workflow-card__steps i {
-  height: 1px;
-  background: #c7d2fe;
 }
 
 .stats-banner--workflow .stat-item {

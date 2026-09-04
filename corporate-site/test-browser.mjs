@@ -87,6 +87,8 @@ assert.ok(largeDesktopLayout.centerOffset <= 1, "The 24-inch hero is not centere
 assert.ok(largeDesktopLayout.titleLeft >= 0 && largeDesktopLayout.titleRight <= largeDesktopLayout.viewportWidth, "The hero title is clipped");
 assert.ok(largeDesktopLayout.heroBottom <= largeDesktopLayout.viewportHeight, "The hero exceeds the first viewport");
 assert.equal(largeDesktopLayout.pageWidth, largeDesktopLayout.viewportWidth, "Homepage overflows at 1920px");
+assert.equal(await page.locator(".hero-integrations-svg").isVisible(), true, "The integrations roadmap artwork is hidden on desktop");
+assert.equal(await page.locator(".hero-integration-roadmap-badge").innerText(), "PLANNED");
 
 await page.goto(`${baseUrl}/product/`, { waitUntil: "domcontentloaded" });
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1920, "Product page overflows at 1920px");

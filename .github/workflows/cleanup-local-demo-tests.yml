@@ -1,0 +1,47 @@
+name: Cleanup local demo booking tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete localhost-origin demo requests
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script_stop: true
+          command_timeout: 5m
+          script: |
+            set -euo pipefail
+            cd /var/www/zodo-crm/backend
+            node -r dotenv/config <<'NODE'
+            const { PrismaClient } = require('@prisma/client');
+            const prisma = new PrismaClient();
+
+            async function cleanup() {
+              const result = await prisma.demoRequest.deleteMany({
+                where: {
+                  OR: [
+                    { sourcePage: { startsWith: 'http://127.0.0.1:8765/book-demo' } },
+                    { sourcePage: { startsWith: 'http://localhost:8765/book-demo' } },
+                  ],
+                },
+              });
+              console.log(JSON.stringify({ deletedLocalDemoRequests: result.count }));
+            }
+
+            cleanup()
+              .finally(async () => prisma.$disconnect())
+              .catch((error) => {
+                console.error(error instanceof Error ? error.message : String(error));
+                process.exit(1);
+              });
+            NODE

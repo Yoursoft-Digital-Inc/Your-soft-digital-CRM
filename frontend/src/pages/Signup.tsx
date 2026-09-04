@@ -161,6 +161,44 @@ const signupCss = `
     font-weight: 700;
   }
 
+  .zodo-otp-channel {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .zodo-otp-channel-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .zodo-otp-channel-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .zodo-otp-channel-button {
+    min-height: 42px;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .zodo-otp-channel-button.selected {
+    border-color: #1d4ed8;
+    background: #eff6ff;
+    color: #1d4ed8;
+    box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.08);
+  }
+
   @media (max-height: 780px) and (min-width: 861px) {
     .zodo-signup-header {
       margin-bottom: 12px;
@@ -322,6 +360,29 @@ export default function SignupPage() {
                 <Field label={`Phone number (${selectedCountry.dialCode})`} error={wizard.fieldError("phone")}>
                   <input className="zodo-field-input" value={wizard.form.phone} onBlur={() => wizard.markTouched(["phone"])} onChange={(event) => wizard.setField("phone", event.target.value)} placeholder="555 010 2200" />
                 </Field>
+                {wizard.signupWhatsAppEnabled ? (
+                  <fieldset className="zodo-otp-channel">
+                    <legend className="zodo-otp-channel-label">Send verification code by</legend>
+                    <div className="zodo-otp-channel-options">
+                      <button
+                        className={`zodo-otp-channel-button ${wizard.otpChannel === "sms" ? "selected" : ""}`}
+                        type="button"
+                        aria-pressed={wizard.otpChannel === "sms"}
+                        onClick={() => wizard.setOtpChannel("sms")}
+                      >
+                        Text message
+                      </button>
+                      <button
+                        className={`zodo-otp-channel-button ${wizard.otpChannel === "whatsapp" ? "selected" : ""}`}
+                        type="button"
+                        aria-pressed={wizard.otpChannel === "whatsapp"}
+                        onClick={() => wizard.setOtpChannel("whatsapp")}
+                      >
+                        WhatsApp
+                      </button>
+                    </div>
+                  </fieldset>
+                ) : null}
                 <Actions onBack={back} onNext={next} />
               </div>
             ) : null}
@@ -345,7 +406,7 @@ export default function SignupPage() {
               <div className="zodo-signup-form">
                 <div className="zodo-otp-wrap">
                   <p className="zodo-otp-note">
-                    {wizard.isSendingOtp ? "Sending code..." : <>Sent to {wizard.otpSentTo || wizard.form.email}. Expires {formatTimer(wizard.otpExpiresIn || 0)}.</>}
+                    {wizard.isSendingOtp ? "Sending code..." : <>Sent by {wizard.otpChannel === "whatsapp" ? "WhatsApp" : "text message"} to {wizard.otpSentTo || wizard.form.phone}. Expires {formatTimer(wizard.otpExpiresIn || 0)}.</>}
                   </p>
                   {wizard.otpDebugCode ? <p className="zodo-debug-otp">Debug OTP: {wizard.otpDebugCode}</p> : null}
                   <OtpInput disabled={wizard.isSubmitting} onChange={wizard.setOtpCode} value={wizard.otpCode} variant="friendly" />

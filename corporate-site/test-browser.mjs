@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "../frontend/node_modules/playwright/index.mjs";
 
 const baseUrl = process.env.CORPORATE_SITE_URL || "http://127.0.0.1:8765";
+const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
 const routes = [
   ["/", "ZODO - Think, plan, and track all in one place"],
   ["/product/", "Product - ZODO"],
@@ -215,6 +216,7 @@ const scheduledSummary = {
   calendarUrl: `https://api.zodo.ca/api/v1/public/demo-requests/${demoToken}/calendar`,
   emailDelivery: { visitor: true, sales: true },
   smsDelivery: { eligible: true, sent: true, status: "queued" },
+  whatsappDelivery: { eligible: whatsappEnabled, sent: whatsappEnabled, status: whatsappEnabled ? "queued" : undefined },
 };
 
 await page.route("https://api.zodo.ca/api/v1/public/demo-requests", async (route) => {
@@ -273,6 +275,7 @@ await page.locator('[name="notes"]').fill("Local demo booking verification");
 await page.getByRole("radio", { name: "Sales CRM" }).click();
 await page.locator('[name="contactConsent"]').check();
 await page.locator('[name="smsConsent"]').check();
+if (whatsappEnabled) await page.locator('[name="whatsappConsent"]').check();
 await page.locator('[name="marketingConsent"]').check();
 await page.getByRole("button", { name: /Continue to scheduling/i }).click();
 await page.getByRole("heading", { name: "Choose a time" }).waitFor();
@@ -281,6 +284,7 @@ assert.equal(demoLeads[0].interest, "sales");
 assert.equal(demoLeads[0].teamSize, "6-15");
 assert.equal(demoLeads[0].contactConsent, true);
 assert.equal(demoLeads[0].smsConsent, true);
+assert.equal(demoLeads[0].whatsappConsent, whatsappEnabled);
 assert.equal(demoLeads[0].phone, "+1 416 555 0100");
 assert.equal(demoLeads[0].marketingConsent, true);
 assert.equal(requests.length, 1, "Demo details were incorrectly sent through the generic contact endpoint");
@@ -293,7 +297,10 @@ assert.equal(demoSchedules.length, 1, "The selected demo time was not submitted 
 assert.equal(demoSchedules[0].slotStart, demoSlot.start);
 assert.equal(await page.locator("#demoCalendarLink").getAttribute("href"), scheduledSummary.calendarUrl);
 assert.equal(await page.locator('[data-demo-progress="confirmed"].is-active').count(), 1);
-assert.match(await page.locator("#demoConfirmedDelivery").innerText(), /email and a ZODO confirmation text/i);
+assert.match(
+  await page.locator("#demoConfirmedDelivery").innerText(),
+  whatsappEnabled ? /email, text message, and WhatsApp/i : /email and a ZODO confirmation text/i,
+);
 
 await page.goto(`${baseUrl}/book-demo/?request=${demoToken}`);
 await page.getByRole("heading", { name: "Your demo is booked" }).waitFor();

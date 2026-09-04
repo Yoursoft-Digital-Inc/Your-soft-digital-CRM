@@ -44,7 +44,7 @@ import { tenantMailerService } from '../../common/services/tenant-mailer.service
 
 export class AuthService {
   async sendSignupOtp(input: SignupOtpSendInput): Promise<{
-    channel: 'sms' | 'email';
+    channel: 'sms' | 'whatsapp' | 'email';
     expiresIn: number;
     destination: string;
     debugCode?: string;

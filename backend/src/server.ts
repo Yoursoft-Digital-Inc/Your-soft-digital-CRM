@@ -8,6 +8,7 @@ import { emailScheduler } from './common/services/email-scheduler.service';
 import { permissionSyncService } from './common/services/permission-sync.service';
 import { invoiceReminderService } from './modules/invoices/invoice-reminder.service';
 import { demoSmsScheduler } from './modules/public/demo-sms.service';
+import { demoWhatsAppScheduler } from './modules/public/demo-whatsapp.service';
 
 // ============================================================================
 // SERVER STARTUP
@@ -38,6 +39,7 @@ async function startServer(): Promise<void> {
       emailScheduler.start(60 * 1000);
       invoiceReminderService.start();
       demoSmsScheduler.start();
+      demoWhatsAppScheduler.start();
     });
 
     // ========================================================================
@@ -52,6 +54,7 @@ async function startServer(): Promise<void> {
       emailScheduler.stop();
       invoiceReminderService.stop();
       demoSmsScheduler.stop();
+      demoWhatsAppScheduler.stop();
 
       // Stop accepting new connections
       server.close(async () => {

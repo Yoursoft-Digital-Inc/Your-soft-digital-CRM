@@ -23,14 +23,18 @@ jest.mock('../../src/common/utils/logger', () => ({
 import { ErrorCodes } from '../../src/common/errors/errorCodes';
 import { tenantMailerService } from '../../src/common/services/tenant-mailer.service';
 import { twilioVerifyService } from '../../src/common/services/twilio-verify.service';
+import { config } from '../../src/config';
 import { signupOtpService } from '../../src/modules/auth/signup-otp.service';
 
 const verify = twilioVerifyService as jest.Mocked<typeof twilioVerifyService>;
 const mailer = tenantMailerService as jest.Mocked<typeof tenantMailerService>;
+const twilioConfig = config.twilio as unknown as { verifyWhatsappEnabled: boolean };
+const originalVerifyWhatsappEnabled = twilioConfig.verifyWhatsappEnabled;
 
 describe('SignupOtpService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    twilioConfig.verifyWhatsappEnabled = true;
     verify.isConfigured.mockReturnValue(true);
     verify.sendVerification.mockResolvedValue({ sid: 'VE111', status: 'pending' });
     verify.checkVerification.mockResolvedValue({ approved: true, status: 'approved' });
@@ -41,13 +45,17 @@ describe('SignupOtpService', () => {
     });
   });
 
+  afterAll(() => {
+    twilioConfig.verifyWhatsappEnabled = originalVerifyWhatsappEnabled;
+  });
+
   it('starts and validates an SMS challenge with Twilio Verify', async () => {
     const email = 'verify-sms@example.com';
     const phone = '+14165550100';
 
     const sent = await signupOtpService.sendOtp({ email, phone, channel: 'sms' });
 
-    expect(verify.sendVerification).toHaveBeenCalledWith(phone);
+    expect(verify.sendVerification).toHaveBeenCalledWith(phone, 'sms');
     expect(sent).toEqual({
       channel: 'sms',
       expiresIn: 600,
@@ -59,6 +67,35 @@ describe('SignupOtpService', () => {
     ).resolves.toEqual(expect.objectContaining({ verified: true }));
     expect(verify.checkVerification).toHaveBeenCalledWith(phone, '123456');
     expect(() => signupOtpService.assertVerified(email, phone)).not.toThrow();
+  });
+
+  it('starts a WhatsApp signup challenge through Twilio Verify', async () => {
+    const email = 'verify-whatsapp@example.com';
+    const phone = '+14165550104';
+
+    const sent = await signupOtpService.sendOtp({ email, phone, channel: 'whatsapp' });
+
+    expect(verify.sendVerification).toHaveBeenCalledWith(phone, 'whatsapp');
+    expect(sent).toEqual({
+      channel: 'whatsapp',
+      expiresIn: 600,
+      destination: '+14******104',
+    });
+
+    await expect(
+      signupOtpService.verifyOtp({ email, phone, channel: 'whatsapp', otp: '123456' })
+    ).resolves.toEqual(expect.objectContaining({ verified: true }));
+  });
+
+  it('rejects WhatsApp signup challenges while the channel feature is disabled', async () => {
+    twilioConfig.verifyWhatsappEnabled = false;
+
+    await expect(signupOtpService.sendOtp({
+      email: 'disabled-whatsapp@example.com',
+      phone: '+14165550105',
+      channel: 'whatsapp',
+    })).rejects.toMatchObject({ statusCode: 400 });
+    expect(verify.sendVerification).not.toHaveBeenCalled();
   });
 
   it('does not mark a rejected Verify code as approved', async () => {

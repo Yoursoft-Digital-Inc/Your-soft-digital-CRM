@@ -32,6 +32,7 @@ export const createDemoRequestSchema = z.object({
   contactConsent: z.literal(true),
   marketingConsent: z.boolean().optional().default(false),
   smsConsent: z.boolean().optional().default(false),
+  whatsappConsent: z.boolean().optional().default(false),
   sourcePage: optionalText(500),
   utmSource: optionalText(120),
   utmMedium: optionalText(120),
@@ -50,6 +51,13 @@ export const createDemoRequestSchema = z.object({
       code: z.ZodIssueCode.custom,
       path: ['phone'],
       message: 'Enter a phone number to receive text reminders.',
+    });
+  }
+  if (input.whatsappConsent && !input.phone) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['phone'],
+      message: 'Enter a WhatsApp phone number including country code.',
     });
   }
 });

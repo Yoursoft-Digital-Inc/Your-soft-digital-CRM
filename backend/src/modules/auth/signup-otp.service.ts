@@ -10,7 +10,7 @@ import { logger } from '../../common/utils/logger';
 import { config } from '../../config';
 import { randomInt } from 'crypto';
 
-export type SignupOtpChannel = 'email' | 'sms';
+export type SignupOtpChannel = 'email' | 'sms' | 'whatsapp';
 
 interface SignupOtpRecord {
   email: string;
@@ -42,9 +42,13 @@ function normalizePhone(phone: string): string {
   return phone.trim().replace(/[^\d+]/g, '');
 }
 
-function buildSmsRecordKey(email: string, phone?: string): string {
+function isPhoneOtpChannel(channel: SignupOtpChannel): channel is 'sms' | 'whatsapp' {
+  return channel === 'sms' || channel === 'whatsapp';
+}
+
+function buildPhoneRecordKey(email: string, phone: string | undefined, channel: 'sms' | 'whatsapp'): string {
   const normalizedPhone = phone ? normalizePhone(phone) : '';
-  return `${normalizeEmail(email)}:${normalizedPhone}`;
+  return `${normalizeEmail(email)}:${normalizedPhone}:${channel}`;
 }
 
 function maskEmail(email: string): string {
@@ -106,14 +110,22 @@ class SignupOtpService {
     const channel: SignupOtpChannel = params.channel || 'sms';
     const phone = params.phone ? normalizePhone(params.phone) : undefined;
 
-    if (channel === 'sms' && (!phone || !isE164Phone(phone))) {
+    if (isPhoneOtpChannel(channel) && (!phone || !isE164Phone(phone))) {
       throw new BadRequestError(
         'Enter a valid phone number with its country code, for example +14165550100.'
       );
     }
 
-    const ttlMs = channel === 'sms' ? SMS_VERIFY_TTL_MS : EMAIL_OTP_TTL_MS;
-    const key = channel === 'sms' ? buildSmsRecordKey(email, phone) : buildRecordKey(email);
+    if (channel === 'whatsapp' && !config.twilio.verifyWhatsappEnabled) {
+      throw new BadRequestError(
+        'WhatsApp verification is not available yet. Please choose text message.'
+      );
+    }
+
+    const ttlMs = isPhoneOtpChannel(channel) ? SMS_VERIFY_TTL_MS : EMAIL_OTP_TTL_MS;
+    const key = isPhoneOtpChannel(channel)
+      ? buildPhoneRecordKey(email, phone, channel)
+      : buildRecordKey(email);
     const now = Date.now();
     const existing = this.records.get(key);
 
@@ -133,7 +145,7 @@ class SignupOtpService {
       email,
       phone,
       channel,
-      provider: channel === 'sms' ? 'twilio-verify' : 'local',
+      provider: isPhoneOtpChannel(channel) ? 'twilio-verify' : 'local',
       otp,
       createdAt: now,
       expiresAt: now + ttlMs,
@@ -143,7 +155,7 @@ class SignupOtpService {
 
     this.records.set(key, record);
 
-    if (channel === 'sms') {
+    if (isPhoneOtpChannel(channel)) {
       if (!twilioVerifyService.isConfigured()) {
         this.records.delete(key);
         logger.error('[Signup OTP] Twilio Verify is not configured', {
@@ -156,7 +168,7 @@ class SignupOtpService {
       }
 
       try {
-        await twilioVerifyService.sendVerification(phone!);
+        await twilioVerifyService.sendVerification(phone!, channel);
       } catch (error) {
         this.records.delete(key);
         logger.error('[Signup OTP] Twilio Verify failed to start verification', {
@@ -165,13 +177,14 @@ class SignupOtpService {
           providerCode: getProviderErrorCode(error),
         });
         throw new ServiceUnavailableError(
-          'OTP SMS could not be sent right now. Please check the phone number and try again.'
+          `${channel === 'whatsapp' ? 'WhatsApp' : 'SMS'} verification could not be sent right now. Please check the phone number and try again.`
         );
       }
 
       logger.info('[Signup OTP] Twilio Verify challenge started', {
         email,
         phone: maskPhone(phone!),
+        channel,
         expiresInSeconds: Math.ceil(SMS_VERIFY_TTL_MS / 1000),
       });
 
@@ -231,7 +244,9 @@ class SignupOtpService {
     const email = normalizeEmail(params.email);
     const channel: SignupOtpChannel = params.channel || 'sms';
     const phone = params.phone ? normalizePhone(params.phone) : undefined;
-    const key = channel === 'sms' ? buildSmsRecordKey(email, phone) : buildRecordKey(email);
+    const key = isPhoneOtpChannel(channel)
+      ? buildPhoneRecordKey(email, phone, channel)
+      : buildRecordKey(email);
     const record = this.records.get(key);
 
     if (!record) {

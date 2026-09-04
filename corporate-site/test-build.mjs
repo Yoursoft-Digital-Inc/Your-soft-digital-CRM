@@ -134,6 +134,11 @@ const bookDemo = await readFile(path.join(dist, "book-demo/index.html"), "utf8")
 assert.match(bookDemo, /Tell us about your team/i);
 assert.match(bookDemo, /name="contactConsent" required/i);
 assert.match(bookDemo, /name="marketingConsent"/i);
+if (process.env.ZODO_WHATSAPP_ENABLED === "true") {
+  assert.match(bookDemo, /name="whatsappConsent"/i);
+} else {
+  assert.doesNotMatch(bookDemo, /name="whatsappConsent"/i);
+}
 assert.match(bookDemo, /data-value="roofing"/i);
 assert.match(bookDemo, /data-value="sales"/i);
 assert.match(bookDemo, /data-value="recruiter"/i);

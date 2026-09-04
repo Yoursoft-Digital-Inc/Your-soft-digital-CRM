@@ -23,6 +23,12 @@ jest.mock('../../src/modules/public/demo-sms.service', () => ({
   },
 }));
 
+jest.mock('../../src/modules/public/demo-whatsapp.service', () => ({
+  demoWhatsAppService: {
+    sendNotification: jest.fn(),
+  },
+}));
+
 jest.mock('../../src/common/utils/logger', () => ({
   logger: {
     info: jest.fn(),
@@ -35,6 +41,7 @@ import { DemoRequest } from '@prisma/client';
 import { prisma } from '../../src/config/database';
 import { tenantMailerService } from '../../src/common/services/tenant-mailer.service';
 import { demoSmsService } from '../../src/modules/public/demo-sms.service';
+import { demoWhatsAppService } from '../../src/modules/public/demo-whatsapp.service';
 import {
   buildDemoCalendarInvite,
   buildDemoSlots,
@@ -45,6 +52,7 @@ import {
 const database = prisma as jest.Mocked<typeof prisma>;
 const mailer = tenantMailerService as jest.Mocked<typeof tenantMailerService>;
 const demoSms = demoSmsService as jest.Mocked<typeof demoSmsService>;
+const demoWhatsApp = demoWhatsAppService as jest.Mocked<typeof demoWhatsAppService>;
 
 const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   id: 'demo-request-1',
@@ -65,6 +73,9 @@ const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   smsConsent: false,
   smsConsentAt: null,
   smsOptedOutAt: null,
+  whatsappConsent: false,
+  whatsappConsentAt: null,
+  whatsappOptedOutAt: null,
   contactConsentAt: new Date('2026-09-03T12:00:00.000Z'),
   consentVersion: '2026-09-04',
   sourcePage: 'https://www.zodo.ca/book-demo',
@@ -90,6 +101,18 @@ const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   lastSmsError: null,
   lastSmsInboundAt: null,
   lastSmsInboundBody: null,
+  whatsappConfirmationAttemptedAt: null,
+  whatsappConfirmationSentAt: null,
+  whatsappReminder24hAttemptedAt: null,
+  whatsappReminder24hSentAt: null,
+  whatsappReminder1hAttemptedAt: null,
+  whatsappReminder1hSentAt: null,
+  lastWhatsappMessageSid: null,
+  lastWhatsappStatus: null,
+  lastWhatsappStatusAt: null,
+  lastWhatsappError: null,
+  lastWhatsappInboundAt: null,
+  lastWhatsappInboundBody: null,
   createdAt: new Date('2026-09-03T12:00:00.000Z'),
   updatedAt: new Date('2026-09-03T12:00:00.000Z'),
   ...overrides,
@@ -112,6 +135,7 @@ describe('DemoRequestService', () => {
       senderName: 'ZODO',
     });
     demoSms.sendNotification.mockResolvedValue({ eligible: false, sent: false });
+    demoWhatsApp.sendNotification.mockResolvedValue({ eligible: false, sent: false });
   });
 
   it('creates a durable qualified lead before scheduling and emails both parties', async () => {
@@ -130,6 +154,7 @@ describe('DemoRequestService', () => {
       contactConsent: true,
       marketingConsent: false,
       smsConsent: false,
+      whatsappConsent: false,
       sourcePage: 'https://www.zodo.ca/book-demo',
       utmSource: '',
       utmMedium: '',
@@ -184,6 +209,7 @@ describe('DemoRequestService', () => {
       contactConsent: true,
       marketingConsent: false,
       smsConsent: false,
+      whatsappConsent: false,
       sourcePage: '',
       utmSource: '',
       utmMedium: '',
@@ -248,6 +274,11 @@ describe('DemoRequestService', () => {
       status: 'failed',
       error: 'provider detail must stay private',
     });
+    demoWhatsApp.sendNotification.mockResolvedValue({
+      eligible: true,
+      sent: true,
+      status: 'queued',
+    });
 
     const result = await service.schedule(baseRequest().publicToken, {
       slotStart: slot.start,
@@ -258,6 +289,7 @@ describe('DemoRequestService', () => {
     expect(result.scheduledStart).toBe(slot.start);
     expect(result.calendarUrl).toContain('/calendar');
     expect(result.smsDelivery).toEqual({ eligible: true, sent: false, status: 'failed' });
+    expect(result.whatsappDelivery).toEqual({ eligible: true, sent: true, status: 'queued' });
     expect(mailer.sendSignupEmail).toHaveBeenCalledTimes(2);
     for (const [message] of mailer.sendSignupEmail.mock.calls) {
       expect(message.attachments?.[0].contentType).toContain('text/calendar');

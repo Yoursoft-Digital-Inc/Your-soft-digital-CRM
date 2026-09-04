@@ -23,6 +23,7 @@ import {
 
 export type SignupStep = 1 | 2 | 3 | 4 | 5;
 export type CompanyType = "individual" | "startup" | "sme" | "enterprise";
+export type SignupOtpChannel = "sms" | "whatsapp";
 
 export interface CountryOption {
   code: string;
@@ -219,6 +220,9 @@ function getStepFields(step: SignupStep): Array<keyof SignupFormState | "confirm
 export function useSignupWizard() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const signupWhatsAppEnabled = (
+    import.meta.env as Record<string, string | undefined>
+  ).VITE_SIGNUP_WHATSAPP_ENABLED === "true";
 
   const [step, setStep] = useState<SignupStep>(1);
   const [form, setForm] = useState<SignupFormState>({
@@ -238,6 +242,7 @@ export function useSignupWizard() {
   const [otpSentTo, setOtpSentTo] = useState("");
   const [otpExpiresIn, setOtpExpiresIn] = useState(0);
   const [otpDebugCode, setOtpDebugCode] = useState<string | null>(null);
+  const [otpChannel, setOtpChannel] = useState<SignupOtpChannel>("sms");
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [hasSentOtp, setHasSentOtp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -295,8 +300,28 @@ export function useSignupWizard() {
     return () => window.clearInterval(timer);
   }, [otpExpiresIn]);
 
+  const clearOtpChallenge = () => {
+    setHasSentOtp(false);
+    setOtpCode("");
+    setOtpSentTo("");
+    setOtpExpiresIn(0);
+    setOtpDebugCode(null);
+  };
+
   const setField = <T extends keyof SignupFormState>(field: T, value: SignupFormState[T]) => {
+    if (
+      (field === "email" || field === "phone" || field === "countryCode")
+      && form[field] !== value
+    ) {
+      clearOtpChallenge();
+    }
     setForm((c) => ({ ...c, [field]: value }));
+  };
+
+  const selectOtpChannel = (channel: SignupOtpChannel) => {
+    if (channel === otpChannel) return;
+    clearOtpChallenge();
+    setOtpChannel(channel);
   };
 
   const markTouched = (fields: string[]) => {
@@ -339,7 +364,7 @@ export function useSignupWizard() {
       const response = await sendSignupOtp({
         email: form.email.trim().toLowerCase(),
         phone: normalizedPhone,
-        channel: "sms",
+        channel: otpChannel,
       });
       const data = (response?.data as Record<string, unknown>) || {};
       const expiresIn = Number(data.expiresIn || 300);
@@ -353,7 +378,7 @@ export function useSignupWizard() {
       setOtpCode("");
 
       toast({
-        title: "Phone OTP sent",
+        title: otpChannel === "whatsapp" ? "WhatsApp OTP sent" : "SMS OTP sent",
         description:
           debugCode
             ? `Dev OTP: ${debugCode}`
@@ -384,7 +409,7 @@ export function useSignupWizard() {
       await verifySignupOtp({
         email: form.email.trim().toLowerCase(),
         phone: normalizedPhone,
-        channel: "sms",
+        channel: otpChannel,
         otp: otpCode.trim(),
       });
 
@@ -457,6 +482,8 @@ export function useSignupWizard() {
     otpSentTo,
     otpExpiresIn,
     otpDebugCode,
+    otpChannel,
+    signupWhatsAppEnabled,
     isSendingOtp,
     hasSentOtp,
     showPassword,
@@ -479,6 +506,7 @@ export function useSignupWizard() {
     requestOtp,
     handleVerifyAndSignup,
     setOtpCode,
+    setOtpChannel: selectOtpChannel,
     setShowPassword,
     setShowConfirmPassword,
   };

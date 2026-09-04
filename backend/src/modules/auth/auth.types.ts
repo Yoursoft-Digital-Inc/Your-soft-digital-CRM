@@ -15,7 +15,7 @@ export interface RegisterRequest {
 export interface SignupOtpSendRequest {
   email: string;
   phone: string;
-  channel?: 'sms' | 'email';
+  channel?: 'sms' | 'whatsapp' | 'email';
 }
 
 export interface SignupOtpVerifyRequest extends SignupOtpSendRequest {

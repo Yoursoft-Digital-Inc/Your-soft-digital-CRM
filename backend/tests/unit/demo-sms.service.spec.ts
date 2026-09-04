@@ -62,6 +62,9 @@ const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   smsConsent: true,
   smsConsentAt: new Date('2026-09-03T12:00:00.000Z'),
   smsOptedOutAt: null,
+  whatsappConsent: false,
+  whatsappConsentAt: null,
+  whatsappOptedOutAt: null,
   contactConsentAt: new Date('2026-09-03T12:00:00.000Z'),
   consentVersion: '2026-09-04',
   sourcePage: 'https://www.zodo.ca/book-demo',
@@ -87,6 +90,18 @@ const baseRequest = (overrides: Partial<DemoRequest> = {}): DemoRequest => ({
   lastSmsError: null,
   lastSmsInboundAt: null,
   lastSmsInboundBody: null,
+  whatsappConfirmationAttemptedAt: null,
+  whatsappConfirmationSentAt: null,
+  whatsappReminder24hAttemptedAt: null,
+  whatsappReminder24hSentAt: null,
+  whatsappReminder1hAttemptedAt: null,
+  whatsappReminder1hSentAt: null,
+  lastWhatsappMessageSid: null,
+  lastWhatsappStatus: null,
+  lastWhatsappStatusAt: null,
+  lastWhatsappError: null,
+  lastWhatsappInboundAt: null,
+  lastWhatsappInboundBody: null,
   createdAt: new Date('2026-09-03T12:00:00.000Z'),
   updatedAt: new Date('2026-09-03T12:00:00.000Z'),
   ...overrides,
@@ -99,7 +114,7 @@ describe('DemoSmsService', () => {
     jest.clearAllMocks();
     twilioConfig.demoSmsEnabled = true;
     twilioConfig.demoSmsRemindersEnabled = true;
-    twilioConfig.messagingServiceSid = 'MG192b199af65c3e3d611914259451dfe2';
+    twilioConfig.messagingServiceSid = 'MG11111111111111111111111111111111';
     twilioConfig.statusCallbackUrl = 'https://api.zodo.ca/api/v1/public/twilio/messages/status';
     (database.demoRequest.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
     (database.demoRequest.update as jest.Mock).mockResolvedValue(baseRequest());
@@ -122,7 +137,7 @@ describe('DemoSmsService', () => {
     expect(result).toEqual({ eligible: true, sent: true, status: 'queued', error: undefined });
     expect(sms.sendSmsDetailed).toHaveBeenCalledWith(expect.objectContaining({
       to: '+14165550100',
-      messagingServiceSid: 'MG192b199af65c3e3d611914259451dfe2',
+      messagingServiceSid: 'MG11111111111111111111111111111111',
       statusCallback: 'https://api.zodo.ca/api/v1/public/twilio/messages/status',
       message: expect.stringMatching(/^ZODO:.*Reply STOP to opt out\.$/),
     }));
@@ -225,6 +240,7 @@ describe('Demo SMS consent validation', () => {
     contactConsent: true,
     marketingConsent: false,
     smsConsent: true,
+    whatsappConsent: false,
     sourcePage: 'https://www.zodo.ca/book-demo',
     utmSource: '',
     utmMedium: '',
@@ -236,5 +252,19 @@ describe('Demo SMS consent validation', () => {
     expect(createDemoRequestSchema.safeParse(request).success).toBe(false);
     expect(createDemoRequestSchema.safeParse({ ...request, phone: '+1 (416) 555-0100' }).success).toBe(true);
     expect(createDemoRequestSchema.safeParse({ ...request, smsConsent: false }).success).toBe(true);
+  });
+
+  it('requires a phone number only when WhatsApp notifications are requested', () => {
+    expect(createDemoRequestSchema.safeParse({
+      ...request,
+      smsConsent: false,
+      whatsappConsent: true,
+    }).success).toBe(false);
+    expect(createDemoRequestSchema.safeParse({
+      ...request,
+      phone: '+1 (416) 555-0100',
+      smsConsent: false,
+      whatsappConsent: true,
+    }).success).toBe(true);
   });
 });

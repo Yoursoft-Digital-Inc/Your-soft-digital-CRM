@@ -7,8 +7,12 @@ import { normalizeSmsPhone } from '../../common/services/sms.service';
 import { logger } from '../../common/utils/logger';
 import { CreateDemoRequestInput, ScheduleDemoRequestInput } from './demo-request.validators';
 import { DemoSmsDelivery, demoSmsService } from './demo-sms.service';
+import {
+  DemoWhatsAppDelivery,
+  demoWhatsAppService,
+} from './demo-whatsapp.service';
 
-const CONSENT_VERSION = '2026-09-04';
+const CONSENT_VERSION = '2026-09-04-whatsapp-v1';
 const SLOT_TIMES = [
   { hour: 9, minute: 30 },
   { hour: 11, minute: 0 },
@@ -236,6 +240,7 @@ const publicSummary = (
   request: DemoRequest,
   delivery?: MailDelivery,
   smsDelivery?: DemoSmsDelivery,
+  whatsappDelivery?: DemoWhatsAppDelivery,
 ) => ({
   requestToken: request.publicToken,
   status: request.status,
@@ -262,6 +267,17 @@ const publicSummary = (
       sent: Boolean(request.smsConfirmationSentAt),
       status: request.lastSmsStatus || undefined,
     },
+  whatsappDelivery: whatsappDelivery
+    ? {
+      eligible: whatsappDelivery.eligible,
+      sent: whatsappDelivery.sent,
+      status: whatsappDelivery.status,
+    }
+    : {
+      eligible: Boolean(request.whatsappConsent && request.phone && !request.whatsappOptedOutAt),
+      sent: Boolean(request.whatsappConfirmationSentAt),
+      status: request.lastWhatsappStatus || undefined,
+    },
 });
 
 class DemoRequestService {
@@ -285,6 +301,9 @@ class DemoRequestService {
       smsConsent: input.smsConsent,
       smsConsentAt: input.smsConsent ? now : null,
       smsOptedOutAt: null,
+      whatsappConsent: input.whatsappConsent,
+      whatsappConsentAt: input.whatsappConsent ? now : null,
+      whatsappOptedOutAt: null,
       contactConsentAt: now,
       consentVersion: CONSENT_VERSION,
       sourcePage: input.sourcePage || null,
@@ -357,8 +376,16 @@ class DemoRequestService {
     const requestedStart = new Date(input.slotStart);
     if (request.scheduledStart) {
       if (request.scheduledStart.toISOString() === requestedStart.toISOString()) {
-        const smsDelivery = await this.sendDemoConfirmationSms(request, now);
-        return publicSummary(request, { visitor: true, sales: true }, smsDelivery);
+        const [smsDelivery, whatsappDelivery] = await Promise.all([
+          this.sendDemoConfirmationSms(request, now),
+          this.sendDemoConfirmationWhatsApp(request, now),
+        ]);
+        return publicSummary(
+          request,
+          { visitor: true, sales: true },
+          smsDelivery,
+          whatsappDelivery,
+        );
       }
       throw new ConflictError('This demo is already scheduled.', 'DEMO_ALREADY_SCHEDULED');
     }
@@ -410,8 +437,11 @@ class DemoRequestService {
 
     const delivery = await this.sendBookingEmails(scheduled);
     await this.recordEmailDelivery(scheduled.id, delivery, 'confirmation');
-    const smsDelivery = await this.sendDemoConfirmationSms(scheduled, now);
-    return publicSummary(scheduled, delivery, smsDelivery);
+    const [smsDelivery, whatsappDelivery] = await Promise.all([
+      this.sendDemoConfirmationSms(scheduled, now),
+      this.sendDemoConfirmationWhatsApp(scheduled, now),
+    ]);
+    return publicSummary(scheduled, delivery, smsDelivery, whatsappDelivery);
   }
 
   private async sendDemoConfirmationSms(request: DemoRequest, now: Date): Promise<DemoSmsDelivery> {
@@ -426,6 +456,25 @@ class DemoRequestService {
         eligible: Boolean(request.smsConsent && request.phone),
         sent: false,
         error: 'SMS confirmation is temporarily unavailable',
+      };
+    }
+  }
+
+  private async sendDemoConfirmationWhatsApp(
+    request: DemoRequest,
+    now: Date,
+  ): Promise<DemoWhatsAppDelivery> {
+    try {
+      return await demoWhatsAppService.sendNotification(request, 'confirmation', now);
+    } catch (error) {
+      logger.error('[DemoRequest] WhatsApp confirmation could not be processed', {
+        requestId: request.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return {
+        eligible: Boolean(request.whatsappConsent && request.phone),
+        sent: false,
+        error: 'WhatsApp confirmation is temporarily unavailable',
       };
     }
   }

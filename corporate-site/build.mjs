@@ -14,6 +14,7 @@ const sharedAssetVersion = createHash("sha256")
   .update(responsiveSource)
   .digest("hex")
   .slice(0, 12);
+const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
 
 const pages = [
   { source: "index.html", output: "index.html", route: "/" },
@@ -217,6 +218,9 @@ const transformPage = async ({ source, output, route }) => {
     .replace(/<div\s+class=(['"])hamburger\1([^>]*)>([\s\S]*?)<\/div>/gi, '<button type="button" class="hamburger"$2 aria-label="Open menu" aria-expanded="false">$3</button>')
     .replace(/<link\s+rel=(['"])script\1\s+href=(['"])(.*?)\2\s*\/?\s*>/gi, '<script defer src="$3"></script>');
   markup = normalizePrimaryNavigation(markup, route);
+  if (!whatsappEnabled) {
+    markup = markup.replace(/\s*<label\b[^>]*data-whatsapp-opt-in[^>]*>[\s\S]*?<\/label>/gi, "");
+  }
   markup = await rewriteAttributes(markup, source);
   markup = upsertMeta(markup, route);
 

@@ -5331,6 +5331,9 @@ model DemoRequest {
   smsConsent             Boolean   @default(false)
   smsConsentAt           DateTime?
   smsOptedOutAt          DateTime?
+  whatsappConsent        Boolean   @default(false)
+  whatsappConsentAt      DateTime?
+  whatsappOptedOutAt     DateTime?
   contactConsentAt       DateTime
   consentVersion         String    @default("2026-09-04")
   sourcePage             String?
@@ -5356,6 +5359,18 @@ model DemoRequest {
   lastSmsError           String?   @db.Text
   lastSmsInboundAt       DateTime?
   lastSmsInboundBody     String?   @db.Text
+  whatsappConfirmationAttemptedAt DateTime?
+  whatsappConfirmationSentAt DateTime?
+  whatsappReminder24hAttemptedAt DateTime?
+  whatsappReminder24hSentAt DateTime?
+  whatsappReminder1hAttemptedAt DateTime?
+  whatsappReminder1hSentAt DateTime?
+  lastWhatsappMessageSid String?
+  lastWhatsappStatus     String?
+  lastWhatsappStatusAt   DateTime?
+  lastWhatsappError      String?   @db.Text
+  lastWhatsappInboundAt  DateTime?
+  lastWhatsappInboundBody String?  @db.Text
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
@@ -5364,4 +5379,6 @@ model DemoRequest {
   @@index([crmInterest, createdAt])
   @@index([phone, smsConsent])
   @@index([scheduledStart, smsConsent])
+  @@index([phone, whatsappConsent])
+  @@index([scheduledStart, whatsappConsent])
 }

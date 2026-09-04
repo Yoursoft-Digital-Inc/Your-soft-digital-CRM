@@ -19,7 +19,7 @@ export type SignupPlan = "basic" | "standard" | "premium";
 export interface SignupOtpPayload {
   email: string;
   phone: string;
-  channel?: "sms" | "email";
+  channel?: "sms" | "whatsapp" | "email";
 }
 
 export interface SignupOtpVerifyPayload extends SignupOtpPayload {

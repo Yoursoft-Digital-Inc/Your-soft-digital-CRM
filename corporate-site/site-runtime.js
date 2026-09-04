@@ -143,6 +143,7 @@
     const submitButton = form.querySelector('#submitBtn');
     const phoneInput = form.querySelector('input[name="phone"]');
     const smsConsentInput = form.querySelector('input[name="smsConsent"]');
+    const whatsappConsentInput = form.querySelector('input[name="whatsappConsent"]');
     const progressSteps = [...document.querySelectorAll("[data-demo-progress]")];
     let requestToken = "";
     let selectedSlot = null;
@@ -315,10 +316,26 @@
       }
       if (location) location.textContent = summary.meetingLocation || "Online video call";
       if (calendar && summary.calendarUrl) calendar.href = summary.calendarUrl;
-      if (deliveryMessage && summary.smsDelivery?.sent) {
-        deliveryMessage.textContent = "We sent the meeting details by email and a ZODO confirmation text to your phone.";
-      } else if (deliveryMessage && summary.smsDelivery?.eligible) {
-        deliveryMessage.textContent = "We sent the meeting details by email. Your text confirmation is temporarily delayed.";
+      if (deliveryMessage) {
+        const smsSent = summary.smsDelivery?.sent;
+        const whatsappSent = summary.whatsappDelivery?.sent;
+        const smsDelayed = summary.smsDelivery?.eligible && !smsSent;
+        const whatsappDelayed = summary.whatsappDelivery?.eligible && !whatsappSent;
+
+        if (smsSent && whatsappSent) {
+          deliveryMessage.textContent = "We sent the meeting details by email, text message, and WhatsApp.";
+        } else if (whatsappSent) {
+          deliveryMessage.textContent = "We sent the meeting details by email and WhatsApp.";
+        } else if (smsSent) {
+          deliveryMessage.textContent = "We sent the meeting details by email and a ZODO confirmation text to your phone.";
+        } else if (smsDelayed || whatsappDelayed) {
+          const channel = smsDelayed && whatsappDelayed
+            ? "text and WhatsApp confirmations are"
+            : smsDelayed
+              ? "text confirmation is"
+              : "WhatsApp confirmation is";
+          deliveryMessage.textContent = `We sent the meeting details by email. Your ${channel} temporarily delayed.`;
+        }
       }
       showStep("confirmed");
 
@@ -327,22 +344,23 @@
       }
     };
 
-    const validateSmsConsent = () => {
+    const validateMessagingConsent = () => {
       if (!phoneInput) return;
       phoneInput.setCustomValidity(
-        smsConsentInput?.checked && !phoneInput.value.trim()
-          ? "Enter a phone number to receive text confirmation and reminders."
+        (smsConsentInput?.checked || whatsappConsentInput?.checked) && !phoneInput.value.trim()
+          ? "Enter a phone number to receive the requested confirmation and reminders."
           : "",
       );
     };
-    phoneInput?.addEventListener("input", validateSmsConsent);
-    smsConsentInput?.addEventListener("change", validateSmsConsent);
+    phoneInput?.addEventListener("input", validateMessagingConsent);
+    smsConsentInput?.addEventListener("change", validateMessagingConsent);
+    whatsappConsentInput?.addEventListener("change", validateMessagingConsent);
 
     addHoneypot(form);
     form.addEventListener("submit", (event) => {
       event.stopImmediatePropagation();
       event.preventDefault();
-      validateSmsConsent();
+      validateMessagingConsent();
       if (!form.reportValidity()) return;
       const data = Object.fromEntries(new FormData(form).entries());
       const query = new URLSearchParams(location.search);
@@ -364,6 +382,7 @@
         contactConsent: data.contactConsent === "on",
         marketingConsent: data.marketingConsent === "on",
         smsConsent: data.smsConsent === "on",
+        whatsappConsent: data.whatsappConsent === "on",
         sourcePage: `${location.origin}${location.pathname}`,
         utmSource: query.get("utm_source") || "",
         utmMedium: query.get("utm_medium") || "",

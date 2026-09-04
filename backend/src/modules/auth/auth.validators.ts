@@ -34,7 +34,7 @@ export const signupOtpSendSchema = z.object({
   body: z.object({
     email: z.string().email('Invalid email address'),
     phone: z.string().trim().min(6, 'Phone number is required').max(30),
-    channel: z.enum(['sms', 'email']).default('sms'),
+    channel: z.enum(['sms', 'whatsapp', 'email']).default('sms'),
   }),
 });
 
@@ -42,7 +42,7 @@ export const signupOtpVerifySchema = z.object({
   body: z.object({
     email: z.string().email('Invalid email address'),
     phone: z.string().trim().min(6, 'Phone number is required').max(30),
-    channel: z.enum(['sms', 'email']).default('sms'),
+    channel: z.enum(['sms', 'whatsapp', 'email']).default('sms'),
     otp: z.string().regex(/^\d{6}$/, 'OTP must be 6 digits'),
   }),
 });

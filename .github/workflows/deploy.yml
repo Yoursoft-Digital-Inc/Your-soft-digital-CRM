@@ -30,7 +30,7 @@ jobs:
             cd /var/www/zodo-crm/backend
             echo "🔐 Syncing backend Twilio environment..."
             touch .env
-            grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_VERIFY_SERVICE_SID|TWILIO_VERIFY_CHANNEL|TWILIO_STATUS_CALLBACK_URL|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED)=' .env > .env.tmp || true
+            grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_VERIFY_SERVICE_SID|TWILIO_VERIFY_CHANNEL|TWILIO_VERIFY_WHATSAPP_ENABLED|TWILIO_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_MESSAGING_SERVICE_SID|TWILIO_WHATSAPP_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED|DEMO_WHATSAPP_ENABLED|DEMO_WHATSAPP_REMINDERS_ENABLED)=' .env > .env.tmp || true
             mv .env.tmp .env
             {
               echo "TWILIO_ACCOUNT_SID=${{ secrets.TWILIO_ACCOUNT_SID }}"
@@ -39,9 +39,17 @@ jobs:
               echo "TWILIO_MESSAGING_SERVICE_SID=${{ secrets.TWILIO_MESSAGING_SERVICE_SID }}"
               echo "TWILIO_VERIFY_SERVICE_SID=${{ secrets.TWILIO_VERIFY_SERVICE_SID }}"
               echo "TWILIO_VERIFY_CHANNEL=sms"
+              echo "TWILIO_VERIFY_WHATSAPP_ENABLED=${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
               echo "TWILIO_STATUS_CALLBACK_URL=https://api.zodo.ca/api/v1/public/twilio/messages/status"
+              echo "TWILIO_WHATSAPP_STATUS_CALLBACK_URL=https://api.zodo.ca/api/v1/public/twilio/whatsapp/status"
+              if [ -n "${{ secrets.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID }}" ]; then echo "TWILIO_WHATSAPP_MESSAGING_SERVICE_SID=${{ secrets.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID }}"; fi
+              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID }}"; fi
+              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID }}"; fi
+              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID }}"; fi
               echo "DEMO_SMS_ENABLED=true"
               echo "DEMO_SMS_REMINDERS_ENABLED=true"
+              echo "DEMO_WHATSAPP_ENABLED=${{ secrets.DEMO_WHATSAPP_ENABLED }}"
+              echo "DEMO_WHATSAPP_REMINDERS_ENABLED=true"
             } >> .env
             rm -rf node_modules
             npm ci --include=dev
@@ -57,10 +65,12 @@ jobs:
             npm ci
             
             echo "🏗️ Building frontend..."
+            export VITE_SIGNUP_WHATSAPP_ENABLED="${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
             npx vite build
 
             echo "🏢 Building the standalone ZODO corporate site..."
             cd /var/www/zodo-crm
+            export ZODO_WHATSAPP_ENABLED="${{ secrets.DEMO_WHATSAPP_ENABLED }}"
             node corporate-site/build.mjs
 
             echo "🌐 Syncing the corporate ZODO site to the www virtual host..."

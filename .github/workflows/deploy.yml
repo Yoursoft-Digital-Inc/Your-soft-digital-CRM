@@ -30,7 +30,7 @@ jobs:
             cd /var/www/zodo-crm/backend
             echo "🔐 Syncing backend Twilio environment..."
             touch .env
-            grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_VERIFY_SERVICE_SID|TWILIO_VERIFY_CHANNEL|TWILIO_VERIFY_WHATSAPP_ENABLED|TWILIO_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_MESSAGING_SERVICE_SID|TWILIO_WHATSAPP_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED|DEMO_WHATSAPP_ENABLED|DEMO_WHATSAPP_REMINDERS_ENABLED|DEMO_CRM_SYNC_ENABLED|DEMO_CRM_LEAD_OWNER_EMAIL)=' .env > .env.tmp || true
+            grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_VERIFY_SERVICE_SID|TWILIO_VERIFY_CHANNEL|TWILIO_VERIFY_WHATSAPP_ENABLED|TWILIO_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_MESSAGING_SERVICE_SID|TWILIO_WHATSAPP_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED|DEMO_WHATSAPP_ENABLED|DEMO_WHATSAPP_REMINDERS_ENABLED|DEMO_CRM_SYNC_ENABLED|DEMO_CRM_API_URL|DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64)=' .env > .env.tmp || true
             mv .env.tmp .env
             {
               echo "TWILIO_ACCOUNT_SID=${{ secrets.TWILIO_ACCOUNT_SID }}"
@@ -50,8 +50,9 @@ jobs:
               echo "DEMO_SMS_REMINDERS_ENABLED=true"
               echo "DEMO_WHATSAPP_ENABLED=${{ secrets.DEMO_WHATSAPP_ENABLED }}"
               echo "DEMO_WHATSAPP_REMINDERS_ENABLED=true"
-              echo "DEMO_CRM_SYNC_ENABLED=true"
-              echo "DEMO_CRM_LEAD_OWNER_EMAIL=admin@zodo.ca"
+              echo "DEMO_CRM_SYNC_ENABLED=false"
+              echo "DEMO_CRM_API_URL=https://salesapi.zodo.ca/api/v1/integrations/demo-leads"
+              echo "DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64=${{ secrets.DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64 }}"
             } >> .env
             rm -rf node_modules
             npm ci --include=dev
@@ -101,5 +102,13 @@ jobs:
             
             echo "🔄 Restarting backend..."
             pm2 restart zodo-crm-api
+
+            echo "🔑 Repairing and running the Sales CRM deployment..."
+            SALES_DEPLOY_KEY=/var/www/sales-zodo-crm/.git/zodo-sales-deploy-key
+            echo "${{ secrets.SALES_REPO_DEPLOY_KEY_BASE64 }}" | base64 --decode > "$SALES_DEPLOY_KEY"
+            chmod 600 "$SALES_DEPLOY_KEY"
+            git -C /var/www/sales-zodo-crm remote set-url origin git@github.com:YoursoftDigitalCanada/Sales-Zodo-CRM.git
+            git -C /var/www/sales-zodo-crm config core.sshCommand "ssh -i $SALES_DEPLOY_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+            bash /var/www/sales-zodo-crm/deploy/sales-deploy.sh
             
             echo "✅ Deployment complete!"

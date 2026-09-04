@@ -53,6 +53,11 @@ for (const [route, title] of routes) {
 }
 
 await page.goto(`${baseUrl}/`);
+await page.getByRole("button", { name: "Get demo", exact: true }).click();
+await page.waitForURL("**/book-demo/");
+assert.equal(await page.title(), "Book a Demo - ZODO");
+
+await page.goto(`${baseUrl}/`);
 await page.getByRole("link", { name: "Product", exact: true }).click();
 await page.waitForURL("**/product/");
 assert.equal(await page.title(), "Product - ZODO");

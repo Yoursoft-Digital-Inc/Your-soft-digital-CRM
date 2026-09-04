@@ -87,19 +87,34 @@
     return payload.data;
   };
 
+  const honeypotValue = (form) => String(
+    form.querySelector("[data-zodo-honeypot]")?.value || "",
+  );
+
   const addHoneypot = (form) => {
-    if (form.elements.website) return;
+    if (form.querySelector("[data-zodo-honeypot]")) return;
     const field = document.createElement("input");
     field.type = "text";
-    field.name = "website";
     field.tabIndex = -1;
     field.autocomplete = "off";
+    field.dataset.zodoHoneypot = "true";
     field.setAttribute("aria-hidden", "true");
+    field.setAttribute("data-1p-ignore", "true");
+    field.setAttribute("data-lpignore", "true");
+    field.setAttribute("data-bwignore", "true");
+    field.setAttribute("data-form-type", "other");
     field.style.position = "absolute";
     field.style.left = "-10000px";
     field.style.width = "1px";
     field.style.height = "1px";
     form.prepend(field);
+
+    const clearAccidentalAutofill = (event) => {
+      if (event.isTrusted && event.target !== field) field.value = "";
+    };
+    form.addEventListener("pointerdown", clearAccidentalAutofill, true);
+    form.addEventListener("keydown", clearAccidentalAutofill, true);
+    form.addEventListener("input", clearAccidentalAutofill, true);
   };
 
   const wireContactForm = () => {
@@ -125,7 +140,7 @@
         topic: String(data.topic || "other"),
         message: String(data.message || ""),
         consent: data.consent || true,
-        website: String(data.website || ""),
+        website: honeypotValue(form),
       });
     }, { capture: true });
   };
@@ -387,7 +402,7 @@
         utmSource: query.get("utm_source") || "",
         utmMedium: query.get("utm_medium") || "",
         utmCampaign: query.get("utm_campaign") || "",
-        website: String(data.website || ""),
+        website: honeypotValue(form),
       };
 
       if (submitButton) {
@@ -466,7 +481,7 @@
           topic: "other",
           message: "Please subscribe me to ZODO product and business updates.",
           consent: true,
-          website: String(data.website || ""),
+          website: honeypotValue(form),
         });
       });
     });

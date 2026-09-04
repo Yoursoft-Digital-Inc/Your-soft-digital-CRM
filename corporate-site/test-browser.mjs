@@ -185,6 +185,9 @@ await page.locator('[name="lastName"]').fill("QA");
 await page.locator('[name="email"]').fill("browser.qa@example.com");
 await page.locator('[name="topic"]').selectOption("support");
 await page.locator('[name="message"]').fill("Local contact form verification");
+await page.locator('[data-zodo-honeypot]').evaluate((input) => {
+  input.value = "https://browser-autofill.example";
+});
 await page.locator('[name="consent"]').evaluate((checkbox) => {
   checkbox.checked = true;
   checkbox.dispatchEvent(new Event("change", { bubbles: true }));
@@ -193,7 +196,9 @@ await page.getByRole("button", { name: /Send Message/i }).click();
 await page.getByText("Thanks. Our team will contact you shortly.").waitFor();
 assert.equal(requests.length, 1, "Contact form did not make exactly one request");
 assert.equal(requests[0].topic, "support");
-assert.equal(await page.locator('[name="website"]').getAttribute("aria-hidden"), "true");
+assert.equal(requests[0].website, "", "Browser autofill leaked into the contact honeypot");
+assert.equal(await page.locator('[data-zodo-honeypot]').getAttribute("aria-hidden"), "true");
+assert.equal(await page.locator('[data-zodo-honeypot]').getAttribute("name"), null);
 
 const demoToken = "11111111-1111-4111-8111-111111111111";
 const demoSlot = {
@@ -269,6 +274,9 @@ await page.locator('[name="lastName"]').fill("QA");
 await page.locator('[name="email"]').fill("browser.qa@example.com");
 await page.locator('[name="phone"]').fill("416 555 0100");
 await page.locator('[name="company"]').fill("ZODO QA");
+await page.locator('[data-zodo-honeypot]').evaluate((input) => {
+  input.value = "https://browser-autofill.example";
+});
 await page.locator('[name="role"]').selectOption("owner-founder");
 await page.locator('[name="teamSize"]').selectOption("6-15");
 await page.locator('[name="notes"]').fill("Local demo booking verification");
@@ -287,6 +295,7 @@ assert.equal(demoLeads[0].smsConsent, true);
 assert.equal(demoLeads[0].whatsappConsent, whatsappEnabled);
 assert.equal(demoLeads[0].phone, "+1 416 555 0100");
 assert.equal(demoLeads[0].marketingConsent, true);
+assert.equal(demoLeads[0].website, "", "Browser autofill leaked into the booking honeypot");
 assert.equal(requests.length, 1, "Demo details were incorrectly sent through the generic contact endpoint");
 assert.match(page.url(), new RegExp(`request=${demoToken}`));
 

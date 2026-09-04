@@ -189,19 +189,109 @@ assert.equal(requests.length, 1, "Contact form did not make exactly one request"
 assert.equal(requests[0].topic, "support");
 assert.equal(await page.locator('[name="website"]').getAttribute("aria-hidden"), "true");
 
+const demoToken = "11111111-1111-4111-8111-111111111111";
+const demoSlot = {
+  start: "2030-09-10T13:30:00.000Z",
+  end: "2030-09-10T14:00:00.000Z",
+};
+const demoLeads = [];
+const demoSchedules = [];
+const scheduledSummary = {
+  requestToken: demoToken,
+  status: "SCHEDULED",
+  firstName: "Browser",
+  interest: "sales",
+  interestLabel: "Sales CRM",
+  timezone: "UTC",
+  scheduledStart: demoSlot.start,
+  scheduledEnd: demoSlot.end,
+  meetingLocation: "Online video call - meeting link follows by email",
+  resumeUrl: `${baseUrl}/book-demo?request=${demoToken}`,
+  calendarUrl: `https://api.zodo.ca/api/v1/public/demo-requests/${demoToken}/calendar`,
+  emailDelivery: { visitor: true, sales: true },
+};
+
+await page.route("https://api.zodo.ca/api/v1/public/demo-requests", async (route) => {
+  if (route.request().method() !== "POST") return route.fallback();
+  demoLeads.push(route.request().postDataJSON());
+  await route.fulfill({
+    status: 201,
+    contentType: "application/json",
+    body: JSON.stringify({
+      success: true,
+      data: {
+        ...scheduledSummary,
+        status: "NEW",
+        scheduledStart: null,
+        scheduledEnd: null,
+        calendarUrl: null,
+      },
+    }),
+  });
+});
+await page.route("https://api.zodo.ca/api/v1/public/demo-requests/availability", async (route) => {
+  await route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      success: true,
+      data: { durationMinutes: 30, salesTimezone: "America/Toronto", slots: [demoSlot] },
+    }),
+  });
+});
+await page.route(`https://api.zodo.ca/api/v1/public/demo-requests/${demoToken}/schedule`, async (route) => {
+  demoSchedules.push(route.request().postDataJSON());
+  await route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ success: true, data: scheduledSummary }),
+  });
+});
+await page.route(`https://api.zodo.ca/api/v1/public/demo-requests/${demoToken}`, async (route) => {
+  await route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ success: true, data: scheduledSummary }),
+  });
+});
+
 await page.goto(`${baseUrl}/book-demo/`);
-await page.locator('[name="fullname"]').fill("Browser QA");
+await page.locator('[name="firstName"]').fill("Browser");
+await page.locator('[name="lastName"]').fill("QA");
 await page.locator('[name="email"]').fill("browser.qa@example.com");
 await page.locator('[name="company"]').fill("ZODO QA");
-await page.locator('[name="role"]').selectOption({ label: "Owner" });
+await page.locator('[name="role"]').selectOption("owner-founder");
+await page.locator('[name="teamSize"]').selectOption("6-15");
 await page.locator('[name="notes"]').fill("Local demo booking verification");
-await page.getByRole("button", { name: /Book my demo/i }).click();
-await page.getByText("Thanks. Our team will contact you shortly.").waitFor();
-await page.waitForTimeout(1700);
-assert.equal(requests.length, 2, "Demo form did not make exactly one request");
-assert.equal(requests[1].topic, "sales");
-assert.match(requests[1].message, /Interest: roofing/);
-assert.match(await page.locator('#submitBtn').innerText(), /Book my demo/i, "Supplied fake success handler still ran");
+await page.getByRole("radio", { name: "Sales CRM" }).click();
+await page.locator('[name="contactConsent"]').check();
+await page.locator('[name="marketingConsent"]').check();
+await page.getByRole("button", { name: /Continue to scheduling/i }).click();
+await page.getByRole("heading", { name: "Choose a time" }).waitFor();
+assert.equal(demoLeads.length, 1, "Demo details did not create exactly one lead");
+assert.equal(demoLeads[0].interest, "sales");
+assert.equal(demoLeads[0].teamSize, "6-15");
+assert.equal(demoLeads[0].contactConsent, true);
+assert.equal(demoLeads[0].marketingConsent, true);
+assert.equal(requests.length, 1, "Demo details were incorrectly sent through the generic contact endpoint");
+assert.match(page.url(), new RegExp(`request=${demoToken}`));
+
+await page.locator(".bd-slot-button").click();
+await page.getByRole("button", { name: /Confirm this time/i }).click();
+await page.getByRole("heading", { name: "Your demo is booked" }).waitFor();
+assert.equal(demoSchedules.length, 1, "The selected demo time was not submitted exactly once");
+assert.equal(demoSchedules[0].slotStart, demoSlot.start);
+assert.equal(await page.locator("#demoCalendarLink").getAttribute("href"), scheduledSummary.calendarUrl);
+assert.equal(await page.locator('[data-demo-progress="confirmed"].is-active').count(), 1);
+
+await page.goto(`${baseUrl}/book-demo/?request=${demoToken}`);
+await page.getByRole("heading", { name: "Your demo is booked" }).waitFor();
+assert.equal(await page.locator("#demoConfirmedProduct").innerText(), "Sales CRM demo");
+
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(`${baseUrl}/book-demo/`);
+assert.equal(await page.locator(".bd-booking-progress").isVisible(), true, "Demo booking progress is hidden on mobile");
+assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, "Demo form overflows on mobile");
 
 await page.setViewportSize({ width: 768, height: 1024 });
 await page.goto(`${baseUrl}/`);

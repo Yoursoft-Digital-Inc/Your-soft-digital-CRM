@@ -130,9 +130,20 @@ assert.match(contact, /class="cp-form"/);
 assert.match(contact, /<link rel="icon" type="image\/png" href="\/favicon\.png">/);
 assert.match(contact, /\/assets\/responsive-overrides\.css\?v=[a-f0-9]{12}/);
 
+const bookDemo = await readFile(path.join(dist, "book-demo/index.html"), "utf8");
+assert.match(bookDemo, /Tell us about your team/i);
+assert.match(bookDemo, /name="contactConsent" required/i);
+assert.match(bookDemo, /name="marketingConsent"/i);
+assert.match(bookDemo, /data-value="roofing"/i);
+assert.match(bookDemo, /data-value="sales"/i);
+assert.match(bookDemo, /data-value="recruiter"/i);
+assert.match(bookDemo, /id="demoScheduleStep"/i);
+assert.match(bookDemo, /id="demoConfirmedStep"/i);
+
 const runtime = await readFile(path.join(dist, "assets/site-runtime.js"), "utf8");
 assert.match(runtime, /API_ORIGIN = "https:\/\/api\.zodo\.ca"/);
 assert.match(runtime, /\/api\/v1\/public\/contact/);
+assert.match(runtime, /\/api\/v1\/public\/demo-requests/);
 assert.match(runtime, /CRM_ORIGIN = "https:\/\/roofing\.zodo\.ca"/);
 assert.match(runtime, /CRM_ORIGIN}\/forgot-password/);
 

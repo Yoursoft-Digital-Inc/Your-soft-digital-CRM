@@ -18,10 +18,12 @@
       interestCards.forEach(c => {
         c.classList.remove('bd-int-card--active');
         c.setAttribute('aria-pressed', 'false');
+        c.setAttribute('aria-checked', 'false');
       });
       // Activate clicked
       card.classList.add('bd-int-card--active');
       card.setAttribute('aria-pressed', 'true');
+      card.setAttribute('aria-checked', 'true');
       if (interestVal) interestVal.value = card.dataset.value || '';
 
       // Micro-animation
@@ -49,6 +51,7 @@
 
   function openCountryDD() {
     if (!countryDropdown) return;
+    countryDropdown.hidden = false;
     countryDropdown.classList.add('bd-open');
     countryBtn && countryBtn.setAttribute('aria-expanded', 'true');
   }
@@ -56,6 +59,7 @@
   function closeCountryDD() {
     if (!countryDropdown) return;
     countryDropdown.classList.remove('bd-open');
+    countryDropdown.hidden = true;
     countryBtn && countryBtn.setAttribute('aria-expanded', 'false');
   }
 
@@ -142,6 +146,7 @@
         if (first) {
           first.classList.add('bd-int-card--active');
           first.setAttribute('aria-pressed', 'true');
+          first.setAttribute('aria-checked', 'true');
         }
         if (interestVal) interestVal.value = 'roofing';
       }, 1500);

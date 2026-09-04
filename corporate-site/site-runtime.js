@@ -71,6 +71,22 @@
     }
   };
 
+  const requestJson = async (url, options = {}) => {
+    const headers = { ...(options.headers || {}) };
+    if (options.body) headers["Content-Type"] = "application/json";
+    const response = await fetch(url, {
+      ...options,
+      headers,
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(payload.message || "The request could not be completed.");
+      error.code = payload.code;
+      throw error;
+    }
+    return payload.data;
+  };
+
   const addHoneypot = (form) => {
     if (form.elements.website) return;
     const field = document.createElement("input");
@@ -117,34 +133,280 @@
   const wireDemoForm = () => {
     const form = document.querySelector("#bookDemoForm");
     if (!form) return;
+
+    const scheduleStep = document.querySelector("#demoScheduleStep");
+    const confirmedStep = document.querySelector("#demoConfirmedStep");
+    const slotsContainer = document.querySelector("#demoSlots");
+    const timezoneSelect = document.querySelector("#demoTimezone");
+    const confirmButton = document.querySelector("#confirmDemoSlot");
+    const retryButton = document.querySelector("#retryDemoSlots");
+    const submitButton = form.querySelector('#submitBtn');
+    const progressSteps = [...document.querySelectorAll("[data-demo-progress]")];
+    let requestToken = "";
+    let selectedSlot = null;
+    let availableSlots = [];
+
+    const detectedTimezone = (() => {
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Toronto";
+      } catch {
+        return "America/Toronto";
+      }
+    })();
+
+    const timezoneLabels = new Map([
+      ["America/Toronto", "Eastern Time (Toronto)"],
+      ["America/Vancouver", "Pacific Time (Vancouver)"],
+      ["America/Edmonton", "Mountain Time (Edmonton)"],
+      ["America/Winnipeg", "Central Time (Winnipeg)"],
+      ["America/Halifax", "Atlantic Time (Halifax)"],
+      ["America/St_Johns", "Newfoundland Time"],
+      ["America/New_York", "Eastern Time (New York)"],
+      ["America/Chicago", "Central Time (Chicago)"],
+      ["America/Denver", "Mountain Time (Denver)"],
+      ["America/Los_Angeles", "Pacific Time (Los Angeles)"],
+      ["Europe/London", "London"],
+      ["Asia/Kolkata", "India Standard Time"],
+      ["Australia/Sydney", "Sydney"],
+      ["UTC", "UTC"],
+    ]);
+
+    if (!timezoneLabels.has(detectedTimezone)) {
+      timezoneLabels.set(detectedTimezone, detectedTimezone.replaceAll("_", " "));
+    }
+    if (timezoneSelect) {
+      [...timezoneLabels].forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        option.selected = value === detectedTimezone;
+        timezoneSelect.append(option);
+      });
+    }
+
+    const setProgress = (step) => {
+      const order = ["details", "schedule", "confirmed"];
+      const current = order.indexOf(step);
+      progressSteps.forEach((element) => {
+        const index = order.indexOf(element.dataset.demoProgress);
+        element.classList.toggle("is-active", index === current);
+        element.classList.toggle("is-complete", index < current);
+      });
+    };
+
+    const showStep = (step) => {
+      form.hidden = step !== "details";
+      if (scheduleStep) scheduleStep.hidden = step !== "schedule";
+      if (confirmedStep) confirmedStep.hidden = step !== "confirmed";
+      setProgress(step);
+      const active = step === "details" ? form : step === "schedule" ? scheduleStep : confirmedStep;
+      active?.querySelector("h2")?.focus?.({ preventScroll: true });
+    };
+
+    const formatMeeting = (iso, options) => new Intl.DateTimeFormat(undefined, {
+      timeZone: timezoneSelect?.value || detectedTimezone,
+      ...options,
+    }).format(new Date(iso));
+
+    const renderSlots = () => {
+      if (!slotsContainer) return;
+      selectedSlot = null;
+      if (confirmButton) confirmButton.disabled = true;
+      slotsContainer.replaceChildren();
+
+      if (!availableSlots.length) {
+        const empty = document.createElement("div");
+        empty.className = "bd-slots-empty";
+        empty.innerHTML = "<strong>No times are currently available.</strong><span>Please refresh shortly or email support@zodo.ca.</span>";
+        slotsContainer.append(empty);
+        if (retryButton) retryButton.hidden = false;
+        return;
+      }
+
+      const groups = new Map();
+      availableSlots.forEach((slot) => {
+        const groupKey = formatMeeting(slot.start, { year: "numeric", month: "2-digit", day: "2-digit" });
+        if (!groups.has(groupKey)) groups.set(groupKey, []);
+        groups.get(groupKey).push(slot);
+      });
+
+      groups.forEach((slots) => {
+        const day = document.createElement("section");
+        day.className = "bd-slot-day";
+        const heading = document.createElement("h3");
+        heading.textContent = formatMeeting(slots[0].start, { weekday: "long", month: "short", day: "numeric" });
+        const grid = document.createElement("div");
+        grid.className = "bd-slot-grid";
+
+        slots.forEach((slot) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "bd-slot-button";
+          button.dataset.slotStart = slot.start;
+          button.setAttribute("aria-pressed", "false");
+          button.textContent = formatMeeting(slot.start, { hour: "numeric", minute: "2-digit" });
+          button.addEventListener("click", () => {
+            slotsContainer.querySelectorAll(".bd-slot-button").forEach((candidate) => {
+              candidate.classList.remove("is-selected");
+              candidate.setAttribute("aria-pressed", "false");
+            });
+            button.classList.add("is-selected");
+            button.setAttribute("aria-pressed", "true");
+            selectedSlot = slot;
+            if (confirmButton) confirmButton.disabled = false;
+          });
+          grid.append(button);
+        });
+
+        day.append(heading, grid);
+        slotsContainer.append(day);
+      });
+      if (retryButton) retryButton.hidden = true;
+    };
+
+    const loadAvailability = async () => {
+      if (!slotsContainer) return;
+      slotsContainer.innerHTML = '<div class="bd-slots-loading"><span class="bd-spinner" aria-hidden="true"></span> Finding available times...</div>';
+      if (retryButton) retryButton.hidden = true;
+      try {
+        const availability = await requestJson(`${API_ORIGIN}/api/v1/public/demo-requests/availability`);
+        availableSlots = availability?.slots || [];
+        renderSlots();
+      } catch (error) {
+        slotsContainer.innerHTML = `<div class="bd-slots-empty"><strong>We could not load available times.</strong><span>${error.message}</span></div>`;
+        if (retryButton) retryButton.hidden = false;
+      }
+    };
+
+    const updateUrlWithToken = (token) => {
+      const url = new URL(location.href);
+      url.searchParams.set("request", token);
+      history.replaceState(null, "", `${url.pathname}${url.search}`);
+    };
+
+    const showSchedule = async (summary) => {
+      requestToken = summary.requestToken;
+      updateUrlWithToken(requestToken);
+      showStep("schedule");
+      await loadAvailability();
+    };
+
+    const showConfirmed = (summary) => {
+      requestToken = summary.requestToken;
+      updateUrlWithToken(requestToken);
+      const product = document.querySelector("#demoConfirmedProduct");
+      const time = document.querySelector("#demoConfirmedTime");
+      const location = document.querySelector("#demoConfirmedLocation");
+      const calendar = document.querySelector("#demoCalendarLink");
+      if (product) product.textContent = `${summary.interestLabel || "ZODO CRM"} demo`;
+      if (time && summary.scheduledStart) {
+        time.textContent = formatMeeting(summary.scheduledStart, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        });
+      }
+      if (location) location.textContent = summary.meetingLocation || "Online video call";
+      if (calendar && summary.calendarUrl) calendar.href = summary.calendarUrl;
+      showStep("confirmed");
+
+      if (summary.emailDelivery && !summary.emailDelivery.visitor && confirmedStep) {
+        setStatus(confirmedStep, "Your meeting is reserved, but the confirmation email is delayed. Please keep this page or add the event to your calendar.", true);
+      }
+    };
+
     addHoneypot(form);
     form.addEventListener("submit", (event) => {
       event.stopImmediatePropagation();
       event.preventDefault();
       if (!form.reportValidity()) return;
       const data = Object.fromEntries(new FormData(form).entries());
-      const fullName = String(data.fullname || "ZODO Visitor").trim().split(/\s+/);
-      const message = [
-        "Demo request",
-        `Role: ${data.role || "Not provided"}`,
-        `Interest: ${data.interest || "General ZODO"}`,
-        `Preferred date: ${data.date || "Not provided"}`,
-        `Preferred time: ${data.time || "Not provided"}`,
-        `Source: ${data.source || "Not provided"}`,
-        `Notes: ${data.notes || "Please contact me to arrange a demo."}`,
-      ].join("\n");
-      void postContact(form, {
-        firstName: fullName.shift() || "ZODO",
-        lastName: fullName.join(" ") || "Visitor",
+      const query = new URLSearchParams(location.search);
+      const rawPhone = String(data.phone || "").trim();
+      const callingCode = form.querySelector(".bd-country-code")?.textContent?.trim() || "+1";
+      const phone = rawPhone && !rawPhone.startsWith("+") ? `${callingCode} ${rawPhone}` : rawPhone;
+      const payload = {
+        firstName: String(data.firstName || ""),
+        lastName: String(data.lastName || ""),
         email: String(data.email || ""),
-        phone: String(data.phone || ""),
+        phone,
         company: String(data.company || ""),
-        topic: "sales",
-        message: message.slice(0, 500),
-        consent: true,
+        role: String(data.role || ""),
+        teamSize: String(data.teamSize || ""),
+        interest: String(data.interest || "roofing"),
+        source: String(data.source || ""),
+        notes: String(data.notes || ""),
+        timezone: timezoneSelect?.value || detectedTimezone,
+        contactConsent: data.contactConsent === "on",
+        marketingConsent: data.marketingConsent === "on",
+        sourcePage: `${location.origin}${location.pathname}`,
+        utmSource: query.get("utm_source") || "",
+        utmMedium: query.get("utm_medium") || "",
+        utmCampaign: query.get("utm_campaign") || "",
         website: String(data.website || ""),
+      };
+
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<span>Saving your details...</span><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>';
+      }
+      setStatus(form, "Saving your demo request...");
+
+      void requestJson(`${API_ORIGIN}/api/v1/public/demo-requests`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }).then((summary) => {
+        if (!summary?.requestToken) throw new Error("The scheduling link was not returned. Please try again.");
+        return showSchedule(summary);
+      }).catch((error) => {
+        setStatus(form, error.message || "We could not save your request. Please email support@zodo.ca.", true);
+      }).finally(() => {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.innerHTML = '<span>Continue to scheduling</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+        }
       });
     }, { capture: true });
+
+    timezoneSelect?.addEventListener("change", renderSlots);
+    retryButton?.addEventListener("click", () => void loadAvailability());
+    confirmButton?.addEventListener("click", () => {
+      if (!requestToken || !selectedSlot) return;
+      confirmButton.disabled = true;
+      confirmButton.innerHTML = '<span>Reserving your time...</span><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>';
+      setStatus(scheduleStep, "Confirming your meeting...");
+      void requestJson(`${API_ORIGIN}/api/v1/public/demo-requests/${encodeURIComponent(requestToken)}/schedule`, {
+        method: "POST",
+        body: JSON.stringify({
+          slotStart: selectedSlot.start,
+          timezone: timezoneSelect?.value || detectedTimezone,
+        }),
+      }).then(showConfirmed).catch((error) => {
+        setStatus(scheduleStep, error.message || "We could not reserve that time. Please choose another slot.", true);
+        if (error.code === "DEMO_SLOT_UNAVAILABLE") void loadAvailability();
+      }).finally(() => {
+        confirmButton.disabled = !selectedSlot;
+        confirmButton.innerHTML = '<span>Confirm this time</span><i class="fa-regular fa-calendar-check" aria-hidden="true"></i>';
+      });
+    });
+
+    const existingToken = new URLSearchParams(location.search).get("request");
+    if (existingToken) {
+      setStatus(form, "Opening your saved demo request...");
+      void requestJson(`${API_ORIGIN}/api/v1/public/demo-requests/${encodeURIComponent(existingToken)}`)
+        .then((summary) => {
+          if (summary.status === "SCHEDULED") showConfirmed(summary);
+          else void showSchedule(summary);
+        })
+        .catch(() => {
+          setStatus(form, "That scheduling link is invalid or has expired. Please submit a new request.", true);
+          history.replaceState(null, "", location.pathname);
+        });
+    }
   };
 
   const wireNewsletter = () => {

@@ -42,6 +42,13 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  DEMO_SALES_EMAIL: z.string().email().default('support@zodo.ca'),
+  DEMO_FROM_NAME: z.string().trim().min(1).default('ZODO'),
+  DEMO_SCHEDULING_TIMEZONE: z.string().trim().min(1).default('America/Toronto'),
+  DEMO_MEETING_DURATION_MINUTES: z.coerce.number().int().min(15).max(120).default(30),
+  DEMO_MEETING_LOCATION: z.string().trim().min(1).default('Online video call - meeting link follows by email'),
+  CORPORATE_SITE_URL: z.string().url().default('https://www.zodo.ca'),
+  PUBLIC_API_URL: z.string().url().default('https://api.zodo.ca'),
   SETTINGS_ENCRYPTION_KEY: z.string().min(16).optional(),
 
   // Twilio Verify
@@ -147,6 +154,15 @@ export const config = {
     user: parsed.data.SMTP_USER,
     pass: parsed.data.SMTP_PASS,
     from: parsed.data.SMTP_FROM,
+  },
+  demo: {
+    salesEmail: parsed.data.DEMO_SALES_EMAIL,
+    fromName: parsed.data.DEMO_FROM_NAME,
+    schedulingTimezone: parsed.data.DEMO_SCHEDULING_TIMEZONE,
+    meetingDurationMinutes: parsed.data.DEMO_MEETING_DURATION_MINUTES,
+    meetingLocation: parsed.data.DEMO_MEETING_LOCATION,
+    siteUrl: parsed.data.CORPORATE_SITE_URL.replace(/\/$/, ''),
+    apiUrl: parsed.data.PUBLIC_API_URL.replace(/\/$/, ''),
   },
   settings: {
     encryptionKey: parsed.data.SETTINGS_ENCRYPTION_KEY || parsed.data.JWT_ACCESS_SECRET,

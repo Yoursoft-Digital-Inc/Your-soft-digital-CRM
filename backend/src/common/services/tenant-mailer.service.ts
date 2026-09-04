@@ -17,6 +17,7 @@ export interface TenantEmailOptions {
   to: string | string[];
   cc?: string | string[];
   bcc?: string | string[];
+  replyTo?: string;
   subject: string;
   html: string;
   text?: string;
@@ -86,8 +87,8 @@ class TenantMailerService {
             senderName,
             senderEmail,
           },
-          options,
-        ),
+            options,
+          ),
       };
     }
 
@@ -186,17 +187,22 @@ class TenantMailerService {
     };
   }
 
-  async sendSignupEmail(options: Omit<TenantEmailOptions, 'tenantId' | 'preferredUserId'>): Promise<{ sent: boolean; error?: string; senderEmail: string; senderName: string }> {
+  async sendSignupEmail(
+    options: Omit<TenantEmailOptions, 'tenantId' | 'preferredUserId'> & { fromName?: string; fromEmail?: string },
+  ): Promise<{ sent: boolean; error?: string; senderEmail: string; senderName: string }> {
+    const { fromName, fromEmail, ...mailOptions } = options;
+    const senderName = fromName || SIGNUP_FROM_NAME;
+    const senderEmail = fromEmail || SIGNUP_FROM_EMAIL;
     const delivery = await mailerService.sendGlobalMailDetailed({
-      ...options,
-      fromName: SIGNUP_FROM_NAME,
-      fromEmail: SIGNUP_FROM_EMAIL,
+      ...mailOptions,
+      fromName: senderName,
+      fromEmail: senderEmail,
     });
 
     return {
       ...delivery,
-      senderEmail: SIGNUP_FROM_EMAIL,
-      senderName: SIGNUP_FROM_NAME,
+      senderEmail,
+      senderName,
     };
   }
 }

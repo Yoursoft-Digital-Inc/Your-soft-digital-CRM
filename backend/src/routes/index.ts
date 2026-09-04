@@ -48,6 +48,7 @@ import contractsRoutes from '../modules/contracts/contracts.routes';
 import proposalsRoutes from '../modules/proposals/proposals.routes';
 import proposalsPublicRoutes from '../modules/proposals/proposals.public-routes';
 import publicContactRoutes from '../modules/public/public-contact.routes';
+import publicDemoRequestRoutes from '../modules/public/demo-request.routes';
 
 // File management modules
 import filesRoutes from '../modules/files/files.routes';
@@ -120,6 +121,7 @@ export function registerRoutes(app: Application): void {
   apiRouter.use('/public', quotesPublicRoutes);
   apiRouter.use('/public', proposalsPublicRoutes);
   apiRouter.use('/public', publicContactRoutes);
+  apiRouter.use('/public', publicDemoRequestRoutes);
   apiRouter.use('/webhooks/leads', leadSourceWebhooksRoutes);
   apiRouter.use('/webhooks', eagleViewWebhookRouter);
 

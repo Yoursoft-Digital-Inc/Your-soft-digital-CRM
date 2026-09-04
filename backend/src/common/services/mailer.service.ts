@@ -80,6 +80,7 @@ class MailerService {
             to: string | string[];
             cc?: string | string[];
             bcc?: string | string[];
+            replyTo?: string;
             subject: string;
             html: string;
             text?: string;
@@ -96,6 +97,7 @@ class MailerService {
             to: string | string[];
             cc?: string | string[];
             bcc?: string | string[];
+            replyTo?: string;
             subject: string;
             html: string;
             text?: string;
@@ -138,6 +140,7 @@ class MailerService {
                 to: Array.isArray(opts.to) ? opts.to.join(', ') : opts.to,
                 cc: Array.isArray(opts.cc) ? opts.cc.join(', ') : opts.cc,
                 bcc: Array.isArray(opts.bcc) ? opts.bcc.join(', ') : opts.bcc,
+                replyTo: opts.replyTo,
                 subject: opts.subject,
                 html: opts.html,
                 text: opts.text,
@@ -221,6 +224,7 @@ class MailerService {
         to: string | string[];
         cc?: string | string[];
         bcc?: string | string[];
+        replyTo?: string;
         subject: string;
         html: string;
         text?: string;
@@ -236,6 +240,7 @@ class MailerService {
         to: string | string[];
         cc?: string | string[];
         bcc?: string | string[];
+        replyTo?: string;
         subject: string;
         html: string;
         text?: string;
@@ -260,6 +265,7 @@ class MailerService {
             to: opts.to,
             cc: opts.cc,
             bcc: opts.bcc,
+            replyTo: opts.replyTo,
             subject: opts.subject,
             html: opts.html,
             text: opts.text,

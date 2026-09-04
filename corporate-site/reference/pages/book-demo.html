@@ -59,8 +59,8 @@
 		<div class="bd-hero-inner">
 			<div class="bd-hero-left">
 				<div class="bd-label">BOOK A DEMO</div>
-				<h1 class="bd-title">See how ZODO <span class="bd-accent">Roofing CRM</span> Helps You Close More Jobs</h1>
-				<p class="bd-sub">Book a personalized demo and see how ZODO helps roofing companies streamline sales, manage projects, and grow profitably — all in one platform.</p>
+				<h1 class="bd-title">See how <span class="bd-accent">ZODO CRM</span> Fits Your Business</h1>
+				<p class="bd-sub">Book a personalized demo and see how ZODO connects customer relationships, team workflows, and follow-up in one platform.</p>
 
 				<ul class="bd-benefits">
 					<li>
@@ -79,110 +79,175 @@
 			</div>
 
 			<aside class="bd-form-card bd-form-card--shadow" aria-labelledby="book-demo-title">
-				<form id="bookDemoForm" class="bd-form" novalidate>
-					<h2 id="book-demo-title">Book your demo</h2>
-					<p class="bd-form-desc">Fill out the form and we'll confirm your demo shortly.</p>
+				<div class="bd-booking-progress" aria-label="Demo booking progress">
+					<span class="bd-progress-step is-active" data-demo-progress="details"><b>1</b> Details</span>
+					<span class="bd-progress-line" aria-hidden="true"></span>
+					<span class="bd-progress-step" data-demo-progress="schedule"><b>2</b> Schedule</span>
+					<span class="bd-progress-line" aria-hidden="true"></span>
+					<span class="bd-progress-step" data-demo-progress="confirmed"><b>3</b> Confirmed</span>
+				</div>
+
+				<form id="bookDemoForm" class="bd-form" novalidate data-demo-step="details">
+					<h2 id="book-demo-title" tabindex="-1">Tell us about your team</h2>
+					<p class="bd-form-desc">We'll tailor the walkthrough, then you can choose a time with sales.</p>
 
 					<div class="bd-grid bd-grid-2">
 						<label class="bd-field">
-							<span class="bd-label-small">Full name</span>
-							<input type="text" name="fullname" placeholder="Your full name" required>
+							<span class="bd-label-small">First name</span>
+							<input type="text" name="firstName" autocomplete="given-name" placeholder="First name" required>
 						</label>
-
+						<label class="bd-field">
+							<span class="bd-label-small">Last name</span>
+							<input type="text" name="lastName" autocomplete="family-name" placeholder="Last name" required>
+						</label>
 						<label class="bd-field">
 							<span class="bd-label-small">Work email</span>
-							<input type="email" name="email" placeholder="you@company.com" required>
+							<input type="email" name="email" autocomplete="email" placeholder="you@company.com" required>
 						</label>
-
-						<label class="bd-field">
-							<span class="bd-label-small">Company name</span>
-							<input type="text" name="company" placeholder="Your company name">
-						</label>
-
 						<label class="bd-field bd-phone-field">
-							<span class="bd-label-small">Phone number</span>
+							<span class="bd-label-small">Phone number <small>(optional)</small></span>
 							<div class="bd-phone-inner">
-								<button type="button" id="countryBtn" class="bd-country-btn" aria-haspopup="listbox" aria-expanded="false">
-									<span class="bd-flag">🇨🇦</span>
+								<button type="button" id="countryBtn" class="bd-country-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose country calling code">
+									<span class="bd-flag" aria-hidden="true">CA</span>
 									<span class="bd-country-code">+1</span>
 								</button>
-								<input type="tel" name="phone" placeholder="+1 (250) 123-4567">
+								<input type="tel" name="phone" autocomplete="tel" placeholder="250 123 4567">
 							</div>
-							<div id="countryDropdown" class="bd-country-dd" hidden>
-								<button type="button" class="bd-country-opt" data-code="+1" data-flag="🇨🇦">🇨🇦 +1</button>
-								<button type="button" class="bd-country-opt" data-code="+44" data-flag="🇬🇧">🇬🇧 +44</button>
-								<button type="button" class="bd-country-opt" data-code="+61" data-flag="🇦🇺">🇦🇺 +61</button>
+							<div id="countryDropdown" class="bd-country-dd" hidden role="listbox">
+								<button type="button" class="bd-country-opt" data-code="+1" data-flag="CA">Canada / US +1</button>
+								<button type="button" class="bd-country-opt" data-code="+44" data-flag="GB">United Kingdom +44</button>
+								<button type="button" class="bd-country-opt" data-code="+61" data-flag="AU">Australia +61</button>
+								<button type="button" class="bd-country-opt" data-code="+91" data-flag="IN">India +91</button>
 							</div>
 						</label>
-
+						<label class="bd-field">
+							<span class="bd-label-small">Company name</span>
+							<input type="text" name="company" autocomplete="organization" placeholder="Your company" required>
+						</label>
 						<label class="bd-field">
 							<span class="bd-label-small">What best describes you?</span>
-							<select name="role" required>
+							<select name="role" autocomplete="organization-title" required>
 								<option value="">Select your role</option>
-								<option>Owner</option>
-								<option>Sales</option>
-								<option>Operations</option>
+								<option value="owner-founder">Owner / Founder</option>
+								<option value="sales">Sales</option>
+								<option value="operations">Operations</option>
+								<option value="office-admin">Office / Administration</option>
+								<option value="other">Other</option>
 							</select>
 						</label>
-
+						<label class="bd-field">
+							<span class="bd-label-small">Team size</span>
+							<select name="teamSize" required>
+								<option value="">Select team size</option>
+								<option value="1-5">1-5 people</option>
+								<option value="6-15">6-15 people</option>
+								<option value="16-50">16-50 people</option>
+								<option value="51-100">51-100 people</option>
+								<option value="101+">101+ people</option>
+							</select>
+						</label>
 						<label class="bd-field">
 							<span class="bd-label-small">How did you hear about us?</span>
 							<select name="source">
 								<option value="">Select an option</option>
-								<option>Google</option>
-								<option>Referral</option>
-								<option>Ad</option>
+								<option value="google">Google</option>
+								<option value="social">Social media</option>
+								<option value="referral">Referral</option>
+								<option value="event">Industry event</option>
+								<option value="partner">Partner</option>
+								<option value="other">Other</option>
 							</select>
 						</label>
 					</div>
 
 					<fieldset class="bd-interest">
-						<legend class="bd-label-small pbottom">I'm interested in</legend>
-						<div class="bd-interest-grid">
-							<button type="button" class="bd-int-card bd-int-card--active" data-value="roofing" aria-pressed="true"> 
-								<span class="bd-int-icon"><i class="fa-solid fa-house"></i></span>
+						<legend class="bd-label-small pbottom">Which CRM would you like to see?</legend>
+						<div class="bd-interest-grid bd-interest-grid--four" role="radiogroup" aria-label="CRM interest">
+							<button type="button" class="bd-int-card bd-int-card--active" data-value="roofing" role="radio" aria-checked="true">
+								<span class="bd-int-icon"><i class="fa-solid fa-house" aria-hidden="true"></i></span>
 								Roofing CRM
 							</button>
-							<button type="button" class="bd-int-card" data-value="sales"> 
-								<span class="bd-int-icon"><i class="fa-solid fa-users"></i></span>
-								For Sales Teams
+							<button type="button" class="bd-int-card" data-value="sales" role="radio" aria-checked="false">
+								<span class="bd-int-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+								Sales CRM
 							</button>
-							<button type="button" class="bd-int-card" data-value="about"> 
+							<button type="button" class="bd-int-card" data-value="recruiter" role="radio" aria-checked="false">
+								<span class="bd-int-icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></span>
+								Recruiter CRM
+							</button>
+							<button type="button" class="bd-int-card" data-value="not-sure" role="radio" aria-checked="false">
 								<span class="bd-int-icon bd-int-icon--logo"><img src="../zodofavicon512by512gg.svg" alt=""></span>
-								About ZODO
+								Help me choose
 							</button>
 						</div>
 						<input type="hidden" id="interestVal" name="interest" value="roofing">
 					</fieldset>
 
-					<div class="bd-grid bd-grid-2">
-						<label class="bd-field">
-							<span class="bd-label-small">Preferred date</span>
-							<input type="date" name="date">
+					<label class="bd-field">
+						<span class="bd-label-small">What would you like us to cover?</span>
+						<textarea name="notes" placeholder="Tell us about your workflow, goals, or challenges..."></textarea>
+					</label>
+
+					<div class="bd-consent-group">
+						<label class="bd-consent-row">
+							<input type="checkbox" name="contactConsent" required>
+							<span>I agree that ZODO may use these details to contact me and arrange this demo. See our <a href="/privacy-policy">Privacy Policy</a>.</span>
 						</label>
-						<label class="bd-field">
-							<span class="bd-label-small">Preferred time</span>
-							<input type="time" name="time">
+						<label class="bd-consent-row">
+							<input type="checkbox" name="marketingConsent">
+							<span>Also send me occasional ZODO product updates. This is optional.</span>
 						</label>
 					</div>
-
-					<label class="bd-field">
-						<span class="bd-label-small">Anything specific you'd like us to cover?</span>
-						<textarea name="notes" placeholder="Tell us about your goals or challenges..."></textarea>
-					</label>
 
 					<div class="bd-form-foot">
 						<button id="submitBtn" class="bd-btn-primary" type="submit">
-							<span>Book my demo</span>
-							<i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+							<span>Continue to scheduling</span>
+							<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
 						</button>
 						<div class="bd-privacy">
 							<i class="fa-solid fa-lock" aria-hidden="true"></i>
-							<small>We respect your privacy. Your information is safe with us.</small>
+							<small>Your details are securely saved before scheduling.</small>
 						</div>
 					</div>
-
 				</form>
+
+				<section id="demoScheduleStep" class="bd-schedule-step" data-demo-step="schedule" hidden aria-labelledby="demo-schedule-title">
+					<div class="bd-schedule-heading">
+						<span class="bd-saved-badge"><i class="fa-solid fa-check" aria-hidden="true"></i> Details saved</span>
+						<h2 id="demo-schedule-title" tabindex="-1">Choose a time</h2>
+						<p class="bd-form-desc">Select a 30-minute time for your personalized walkthrough.</p>
+					</div>
+					<label class="bd-field">
+						<span class="bd-label-small">Times shown in</span>
+						<select id="demoTimezone" name="timezone" aria-label="Meeting timezone"></select>
+					</label>
+					<div id="demoSlots" class="bd-slots" aria-live="polite">
+						<div class="bd-slots-loading"><span class="bd-spinner" aria-hidden="true"></span> Finding available times...</div>
+					</div>
+					<div class="bd-form-foot">
+						<button id="confirmDemoSlot" class="bd-btn-primary" type="button" disabled>
+							<span>Confirm this time</span>
+							<i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+						</button>
+						<button id="retryDemoSlots" class="bd-secondary-action" type="button" hidden>Refresh available times</button>
+					</div>
+				</section>
+
+				<section id="demoConfirmedStep" class="bd-confirmed-step" data-demo-step="confirmed" hidden aria-labelledby="demo-confirmed-title">
+					<div class="bd-confirmed-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></div>
+					<p class="bd-saved-badge">Meeting confirmed</p>
+					<h2 id="demo-confirmed-title" tabindex="-1">Your demo is booked</h2>
+					<p class="bd-form-desc">We sent the meeting details and calendar invitation to your work email.</p>
+					<div class="bd-confirmed-summary">
+						<strong id="demoConfirmedProduct">ZODO CRM demo</strong>
+						<span id="demoConfirmedTime"></span>
+						<span id="demoConfirmedLocation">Online video call</span>
+					</div>
+					<div class="bd-confirmed-actions">
+						<a id="demoCalendarLink" class="bd-btn-primary" href="#" download><span>Add to calendar</span><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i></a>
+						<a class="bd-secondary-action" href="/product">Explore ZODO while you wait</a>
+					</div>
+				</section>
 			</aside>
 		</div>
 	</section>

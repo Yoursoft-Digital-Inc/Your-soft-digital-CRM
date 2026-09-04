@@ -5307,3 +5307,44 @@ model TicketMessage {
 
   @@index([ticketId])
 }
+
+// ============================================================================
+// PUBLIC DEMO LEAD CAPTURE
+// ============================================================================
+
+model DemoRequest {
+  id                     String    @id @default(uuid())
+  publicToken            String    @unique @default(uuid())
+  firstName              String
+  lastName               String
+  email                  String
+  phone                  String?
+  company                String
+  role                   String
+  teamSize               String
+  crmInterest            String
+  source                 String?
+  notes                  String?   @db.Text
+  timezone               String    @default("America/Toronto")
+  status                 String    @default("NEW")
+  marketingConsent       Boolean   @default(false)
+  contactConsentAt       DateTime
+  consentVersion         String    @default("2026-09-04")
+  sourcePage             String?
+  utmSource              String?
+  utmMedium              String?
+  utmCampaign            String?
+  scheduledStart         DateTime? @unique
+  scheduledEnd           DateTime?
+  meetingLocation        String?
+  leadNotificationSentAt DateTime?
+  acknowledgementSentAt  DateTime?
+  confirmationSentAt     DateTime?
+  lastEmailError         String?   @db.Text
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([email, createdAt])
+  @@index([status, createdAt])
+  @@index([crmInterest, createdAt])
+}

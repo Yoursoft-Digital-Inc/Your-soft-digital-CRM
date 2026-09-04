@@ -4,10 +4,11 @@ import {
   ServiceUnavailableError,
 } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
-import { smsService } from '../../common/services/sms.service';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
+import { twilioVerifyService } from '../../common/services/twilio-verify.service';
 import { logger } from '../../common/utils/logger';
 import { config } from '../../config';
+import { randomInt } from 'crypto';
 
 export type SignupOtpChannel = 'email' | 'sms';
 
@@ -15,7 +16,8 @@ interface SignupOtpRecord {
   email: string;
   phone?: string;
   channel: SignupOtpChannel;
-  otp: string;
+  provider: 'local' | 'twilio-verify';
+  otp?: string;
   expiresAt: number;
   createdAt: number;
   verifiedAt?: number;
@@ -24,6 +26,7 @@ interface SignupOtpRecord {
 }
 
 const EMAIL_OTP_TTL_MS = 5 * 60 * 1000;
+const SMS_VERIFY_TTL_MS = 10 * 60 * 1000;
 const MAX_VERIFY_ATTEMPTS = 5;
 const MAX_SENDS_PER_TTL = 3;
 
@@ -58,7 +61,20 @@ function maskPhone(phone: string): string {
 }
 
 function generateOtp(): string {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(randomInt(100000, 1000000));
+}
+
+function isE164Phone(phone: string): boolean {
+  return /^\+[1-9]\d{7,14}$/.test(phone);
+}
+
+function getProviderErrorCode(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object' || !('code' in error)) {
+    return undefined;
+  }
+
+  const code = Number((error as { code?: unknown }).code);
+  return Number.isFinite(code) ? code : undefined;
 }
 
 const SIGNUP_OTP_SUBJECTS = [
@@ -90,11 +106,13 @@ class SignupOtpService {
     const channel: SignupOtpChannel = params.channel || 'sms';
     const phone = params.phone ? normalizePhone(params.phone) : undefined;
 
-    if (channel === 'sms' && !phone) {
-      throw new BadRequestError('Phone number is required to send signup OTP by SMS.');
+    if (channel === 'sms' && (!phone || !isE164Phone(phone))) {
+      throw new BadRequestError(
+        'Enter a valid phone number with its country code, for example +14165550100.'
+      );
     }
 
-    const ttlMs = EMAIL_OTP_TTL_MS;
+    const ttlMs = channel === 'sms' ? SMS_VERIFY_TTL_MS : EMAIL_OTP_TTL_MS;
     const key = channel === 'sms' ? buildSmsRecordKey(email, phone) : buildRecordKey(email);
     const now = Date.now();
     const existing = this.records.get(key);
@@ -110,11 +128,12 @@ class SignupOtpService {
       );
     }
 
-    const otp = generateOtp();
+    const otp = channel === 'email' ? generateOtp() : undefined;
     const record: SignupOtpRecord = {
       email,
       phone,
       channel,
+      provider: channel === 'sms' ? 'twilio-verify' : 'local',
       otp,
       createdAt: now,
       expiresAt: now + ttlMs,
@@ -125,39 +144,49 @@ class SignupOtpService {
     this.records.set(key, record);
 
     if (channel === 'sms') {
-      const sent = await smsService.sendSms({
-        to: phone!,
-        message: `Your Zodo CRM verification code is ${otp}. It expires in 5 minutes.`,
-      });
-
-      if (!sent) {
+      if (!twilioVerifyService.isConfigured()) {
         this.records.delete(key);
-        logger.error('[Signup OTP] Failed to send SMS OTP', {
+        logger.error('[Signup OTP] Twilio Verify is not configured', {
           email,
           phone: maskPhone(phone!),
         });
-        throw new ServiceUnavailableError('OTP SMS could not be sent right now. Please check the phone number and try again.');
+        throw new ServiceUnavailableError(
+          'Phone verification is temporarily unavailable. Please try again later.'
+        );
       }
 
-      logger.info('[Signup OTP] SMS OTP delivered', {
+      try {
+        await twilioVerifyService.sendVerification(phone!);
+      } catch (error) {
+        this.records.delete(key);
+        logger.error('[Signup OTP] Twilio Verify failed to start verification', {
+          email,
+          phone: maskPhone(phone!),
+          providerCode: getProviderErrorCode(error),
+        });
+        throw new ServiceUnavailableError(
+          'OTP SMS could not be sent right now. Please check the phone number and try again.'
+        );
+      }
+
+      logger.info('[Signup OTP] Twilio Verify challenge started', {
         email,
         phone: maskPhone(phone!),
-        expiresInSeconds: Math.ceil(EMAIL_OTP_TTL_MS / 1000),
+        expiresInSeconds: Math.ceil(SMS_VERIFY_TTL_MS / 1000),
       });
 
       return {
         channel,
         expiresIn: Math.ceil(ttlMs / 1000),
         destination: maskPhone(phone!),
-        ...(config.app.isDevelopment ? { debugCode: otp } : {}),
       };
     }
 
     const delivery = await tenantMailerService.sendSignupEmail({
       to: email,
       subject: getSignupOtpSubject(record.sendCount),
-      html: this.buildEmailTemplate(otp),
-      text: `Your Zodo CRM verification code is ${otp}. It expires in 5 minutes.`,
+      html: this.buildEmailTemplate(otp!),
+      text: `Your Zodo CRM verification code is ${otp!}. It expires in 5 minutes.`,
     });
 
     if (!delivery.sent) {
@@ -187,7 +216,7 @@ class SignupOtpService {
       channel,
       expiresIn: Math.ceil(ttlMs / 1000),
       destination: maskEmail(email),
-      ...(config.app.isDevelopment ? { debugCode: otp } : {}),
+      ...(config.app.isDevelopment ? { debugCode: otp! } : {}),
     };
   }
 
@@ -230,7 +259,38 @@ class SignupOtpService {
 
     const providedOtp = params.otp.trim();
 
-    if (record.otp !== providedOtp) {
+    if (record.provider === 'twilio-verify') {
+      let verification: { approved: boolean; status: string };
+
+      try {
+        verification = await twilioVerifyService.checkVerification(record.phone!, providedOtp);
+      } catch (error) {
+        const providerCode = getProviderErrorCode(error);
+
+        if (providerCode === 20404) {
+          this.records.delete(key);
+          throw new BadRequestError(
+            'OTP has expired. Please request a new code.',
+            ErrorCodes.AUTH_OTP_EXPIRED
+          );
+        }
+
+        logger.error('[Signup OTP] Twilio Verify failed to check verification', {
+          email,
+          phone: maskPhone(record.phone!),
+          providerCode,
+        });
+        throw new ServiceUnavailableError(
+          'Phone verification could not be checked right now. Please try again.'
+        );
+      }
+
+      if (!verification.approved) {
+        record.attempts += 1;
+        this.records.set(key, record);
+        throw new BadRequestError('Invalid OTP. Please try again.', ErrorCodes.AUTH_OTP_INVALID);
+      }
+    } else if (record.otp !== providedOtp) {
       record.attempts += 1;
       this.records.set(key, record);
       throw new BadRequestError('Invalid OTP. Please try again.', ErrorCodes.AUTH_OTP_INVALID);

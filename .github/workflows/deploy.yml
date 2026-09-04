@@ -30,13 +30,15 @@ jobs:
             cd /var/www/zodo-crm/backend
             echo "🔐 Syncing backend Twilio environment..."
             touch .env
-            grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_STATUS_CALLBACK_URL|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED)=' .env > .env.tmp || true
+            grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_VERIFY_SERVICE_SID|TWILIO_VERIFY_CHANNEL|TWILIO_STATUS_CALLBACK_URL|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED)=' .env > .env.tmp || true
             mv .env.tmp .env
             {
               echo "TWILIO_ACCOUNT_SID=${{ secrets.TWILIO_ACCOUNT_SID }}"
               echo "TWILIO_AUTH_TOKEN=${{ secrets.TWILIO_AUTH_TOKEN }}"
               echo "TWILIO_PHONE_NUMBER=${{ secrets.TWILIO_PHONE_NUMBER }}"
               echo "TWILIO_MESSAGING_SERVICE_SID=${{ secrets.TWILIO_MESSAGING_SERVICE_SID }}"
+              echo "TWILIO_VERIFY_SERVICE_SID=${{ secrets.TWILIO_VERIFY_SERVICE_SID }}"
+              echo "TWILIO_VERIFY_CHANNEL=sms"
               echo "TWILIO_STATUS_CALLBACK_URL=https://api.zodo.ca/api/v1/public/twilio/messages/status"
               echo "DEMO_SMS_ENABLED=true"
               echo "DEMO_SMS_REMINDERS_ENABLED=true"

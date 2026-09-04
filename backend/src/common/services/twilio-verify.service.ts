@@ -11,6 +11,12 @@ function sanitizePhoneNumber(phone: string): string {
   return hasPlusPrefix ? `+${digitsOnly}` : digitsOnly;
 }
 
+function maskPhoneNumber(phone: string): string {
+  const sanitized = sanitizePhoneNumber(phone);
+  if (sanitized.length <= 5) return sanitized;
+  return `${sanitized.slice(0, 3)}${'*'.repeat(Math.max(sanitized.length - 6, 3))}${sanitized.slice(-3)}`;
+}
+
 class TwilioVerifyService {
   private client: Twilio | null = null;
 
@@ -47,7 +53,7 @@ class TwilioVerifyService {
       });
 
     logger.info('[Twilio Verify] Verification started', {
-      to: sanitizedPhone,
+      to: maskPhoneNumber(sanitizedPhone),
       sid: verification.sid,
       status: verification.status,
       channel: config.twilio.verifyChannel,
@@ -69,7 +75,7 @@ class TwilioVerifyService {
       });
 
     logger.info('[Twilio Verify] Verification checked', {
-      to: sanitizedPhone,
+      to: maskPhoneNumber(sanitizedPhone),
       status: verificationCheck.status,
       sid: verificationCheck.sid,
     });

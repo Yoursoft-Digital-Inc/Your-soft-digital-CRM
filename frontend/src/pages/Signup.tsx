@@ -180,7 +180,7 @@ const stepTitle: Record<number, string> = {
   2: "Company details",
   3: "Contact information",
   4: "Choose your plan",
-  5: "Verify your email",
+  5: "Verify your phone",
 };
 
 const stepSubtitle: Record<number, string> = {
@@ -188,7 +188,7 @@ const stepSubtitle: Record<number, string> = {
   2: "Tell us about your roofing business.",
   3: "Add your contact number and country.",
   4: "Pick the workspace access level.",
-  5: "Enter the OTP sent to your email.",
+  5: "Enter the OTP sent to your phone.",
 };
 
 export default function SignupPage() {
@@ -246,7 +246,7 @@ export default function SignupPage() {
                 Signup creates your tenant, owner login, permissions, and onboarding workspace using the backend auth flow.
               </p>
               <div className="zodo-start-list">
-                <div className="zodo-start-item"><span className="zodo-start-check">✓</span>Email OTP verification</div>
+                <div className="zodo-start-item"><span className="zodo-start-check">✓</span>Phone OTP verification</div>
                 <div className="zodo-start-item"><span className="zodo-start-check">✓</span>Secure tenant setup</div>
                 <div className="zodo-start-item"><span className="zodo-start-check">✓</span>Onboarding after signup</div>
               </div>

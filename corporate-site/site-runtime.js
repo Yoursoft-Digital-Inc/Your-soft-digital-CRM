@@ -9,6 +9,64 @@
     ["roofing crm", "https://roofing.zodo.ca"],
     ["recruiter crm", "https://talentconnectors.ca"],
   ]);
+  const mobileIndustries = [
+    {
+      id: "sales",
+      label: "Sales CRM",
+      description: "Manage leads, deals and close more business.",
+      href: "https://sales.zodo.ca",
+      icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+    },
+    {
+      id: "roofing",
+      label: "Roofing CRM",
+      description: "Run leads, estimates, jobs and crews in one place.",
+      href: "https://roofing.zodo.ca",
+      icon: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>',
+    },
+    {
+      id: "realestate",
+      label: "Real Estate CRM",
+      description: "Manage properties, clients and transactions efficiently.",
+      comingSoon: true,
+      icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path>',
+    },
+    {
+      id: "recruiter",
+      label: "Recruiter CRM",
+      description: "Find, engage and place top talent faster.",
+      href: "https://talentconnectors.ca",
+      icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline>',
+    },
+    {
+      id: "clinic",
+      label: "Clinic CRM",
+      description: "Coordinate patients, appointments and care workflows.",
+      comingSoon: true,
+      icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M12 8v8M8 12h8"></path>',
+    },
+    {
+      id: "automotive",
+      label: "Automotive CRM",
+      description: "Connect vehicle sales, service and customer follow-up.",
+      comingSoon: true,
+      icon: '<path d="M3 13l2-5h14l2 5"></path><path d="M5 13h14v5H5z"></path><circle cx="7.5" cy="18" r="1.5"></circle><circle cx="16.5" cy="18" r="1.5"></circle>',
+    },
+    {
+      id: "interior",
+      label: "Interior Design CRM",
+      description: "Organize clients, projects and design approvals.",
+      comingSoon: true,
+      icon: '<rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path>',
+    },
+    {
+      id: "education",
+      label: "Education CRM",
+      description: "Bring students, programs and communication together.",
+      comingSoon: true,
+      icon: '<path d="M2 10l10-5 10 5-10 5z"></path><path d="M6 12.5V16a6 6 0 0 0 12 0v-3.5M22 10v6"></path>',
+    },
+  ];
   const labelRoutes = new Map([
     ["about us", "/about"],
     ["contact", "/contact"],
@@ -591,56 +649,193 @@
     overlay.id = "zodoMobileMenu";
     overlay.className = "zodo-mobile-menu";
     overlay.setAttribute("aria-hidden", "true");
+    const tabMarkup = mobileIndustries.map((industry) => `
+      <button type="button" class="zodo-mobile-menu__tab${industry.comingSoon ? " is-coming-soon" : ""}" data-mobile-industry-tab="${industry.id}">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${industry.icon}</svg>
+        <span>${industry.label}${industry.comingSoon ? '<small class="zodo-mobile-menu__soon">Coming soon</small>' : ""}</span>
+      </button>`).join("");
+    const cardMarkup = mobileIndustries.map((industry) => `
+      <article class="zodo-mobile-menu__card zodo-mobile-menu__card--${industry.id}${industry.comingSoon ? " is-coming-soon" : ""}" data-mobile-industry-card="${industry.id}" data-mobile-industry-search="${industry.label} ${industry.description}">
+        <span class="zodo-mobile-menu__card-icon">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${industry.icon}</svg>
+        </span>
+        <div class="zodo-mobile-menu__card-body">
+          <h3>${industry.label}</h3>
+          <p>${industry.description}</p>
+          ${industry.comingSoon
+            ? '<span class="zodo-mobile-menu__card-action">Coming soon</span>'
+            : `<a class="zodo-mobile-menu__card-action" href="${industry.href}">Explore <span aria-hidden="true">&rarr;</span></a>`}
+        </div>
+      </article>`).join("");
     overlay.innerHTML = `
-      <div class="zodo-mobile-menu__panel" role="dialog" aria-modal="true" aria-label="Main navigation">
-        <div class="zodo-mobile-menu__top">
+      <div class="zodo-mobile-menu__panel" role="dialog" aria-modal="true" aria-labelledby="zodoMobileMenuTitle" tabindex="-1">
+        <header class="zodo-mobile-menu__top">
           <a class="zodo-mobile-menu__brand" href="/" aria-label="ZODO home">
             <img src="/assets/zodofavicon512by512.svg" alt="ZODO">
           </a>
-          <button class="zodo-mobile-menu__close" type="button" aria-label="Close menu">&times;</button>
-        </div>
-        <nav class="zodo-mobile-menu__links" aria-label="Mobile navigation">
+          <div class="zodo-mobile-menu__header-actions">
+            <a class="zodo-mobile-menu__demo" href="/book-demo">Get demo</a>
+            <button class="zodo-mobile-menu__close" type="button" aria-label="Close menu">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+            </button>
+          </div>
+        </header>
+        <nav class="zodo-mobile-menu__quick-links" aria-label="Mobile navigation">
           <a href="/product">Product</a>
           <a href="/whats-new">What's New</a>
           <a href="/contact">Contact Us</a>
-          <a href="/#solutions">Industries</a>
         </nav>
-        <div class="zodo-mobile-menu__actions">
-          <a class="zodo-mobile-menu__demo" href="/book-demo">Get demo</a>
+        <div class="zodo-mobile-menu__intro">
+          <h2 id="zodoMobileMenuTitle">All Industries</h2>
+          <p>Explore how ZODO helps businesses across industries grow, manage and succeed.</p>
         </div>
+        <label class="zodo-mobile-menu__search">
+          <span class="visually-hidden">Search industries</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input type="search" placeholder="Search industry..." autocomplete="off" data-mobile-industry-search-input>
+        </label>
+        <div class="zodo-mobile-menu__content">
+          <div class="zodo-mobile-menu__tabs" role="list" aria-label="Industries">
+            <button type="button" class="zodo-mobile-menu__tab active" data-mobile-industry-tab="all" aria-pressed="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <span>All Industries</span>
+            </button>
+            ${tabMarkup}
+            <a class="zodo-mobile-menu__view-all" href="/#solutions">View all solutions <span aria-hidden="true">&rsaquo;</span></a>
+          </div>
+          <div class="zodo-mobile-menu__cards" aria-live="polite">
+            ${cardMarkup}
+            <p class="zodo-mobile-menu__empty" hidden>No industries match your search.</p>
+          </div>
+        </div>
+        <a class="zodo-mobile-menu__footer" href="/#solutions">
+          <span class="zodo-mobile-menu__footer-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </span>
+          <span><strong>Looking for something else?</strong><small>View all solutions we offer</small></span>
+          <svg class="zodo-mobile-menu__footer-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
       </div>`;
     document.body.append(overlay);
     return overlay;
   };
 
   const wireMobileNavigation = () => {
-    const toggle = document.querySelector(".hamburger");
-    if (!toggle) return;
+    const legacyToggle = document.querySelector(".hamburger");
+    if (!legacyToggle) return;
+    const toggle = legacyToggle.cloneNode(true);
+    legacyToggle.replaceWith(toggle);
     document.querySelector("#mobileNavOverlay")?.remove();
     const overlay = createMobileMenu();
-    const close = overlay.querySelector(".mobile-nav-close, .zodo-mobile-menu__close");
+    const panel = overlay.querySelector(".zodo-mobile-menu__panel");
+    const close = overlay.querySelector(".zodo-mobile-menu__close");
+    const search = overlay.querySelector("[data-mobile-industry-search-input]");
+    const title = overlay.querySelector("#zodoMobileMenuTitle");
+    const tabs = [...overlay.querySelectorAll("[data-mobile-industry-tab]")];
+    const cards = [...overlay.querySelectorAll("[data-mobile-industry-card]")];
+    const empty = overlay.querySelector(".zodo-mobile-menu__empty");
+    const pageElements = [...document.body.children].filter((element) => element !== overlay);
+    let selectedIndustry = "all";
+    let focusTimer;
 
     toggle.setAttribute("role", "button");
     toggle.setAttribute("aria-label", "Open menu");
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-controls", overlay.id);
 
-    const setOpen = (open) => {
+    const filterIndustries = (industry = selectedIndustry, query = search?.value || "") => {
+      selectedIndustry = query.trim() ? "all" : industry;
+      const normalizedQuery = normalize(query);
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const matchesIndustry = selectedIndustry === "all" || card.dataset.mobileIndustryCard === selectedIndustry;
+        const matchesQuery = !normalizedQuery || normalize(card.dataset.mobileIndustrySearch).includes(normalizedQuery);
+        const visible = matchesIndustry && matchesQuery;
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      tabs.forEach((tab) => {
+        const active = tab.dataset.mobileIndustryTab === selectedIndustry;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-pressed", String(active));
+      });
+      const selected = mobileIndustries.find((industryItem) => industryItem.id === selectedIndustry);
+      title.textContent = normalizedQuery ? "Search results" : (selected?.label || "All Industries");
+      empty.hidden = visibleCount !== 0;
+    };
+
+    const getFocusable = () => [...panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')]
+      .filter((element) => !element.closest("[hidden]") && element.getClientRects().length > 0);
+
+    const setPageInert = (inert) => {
+      pageElements.forEach((element) => {
+        if (inert && !element.inert) {
+          element.dataset.zodoMobileMenuInert = "true";
+          element.inert = true;
+        } else if (!inert && element.dataset.zodoMobileMenuInert) {
+          element.inert = false;
+          delete element.dataset.zodoMobileMenuInert;
+        }
+      });
+    };
+
+    const setOpen = (open, restoreFocus = true) => {
       overlay.classList.toggle("active", open);
       overlay.setAttribute("aria-hidden", String(!open));
       toggle.setAttribute("aria-expanded", String(open));
       document.documentElement.classList.toggle("zodo-menu-open", open);
-      if (open) close?.focus();
-      else toggle.focus();
+      document.body.classList.toggle("zodo-menu-open", open);
+      setPageInert(open);
+      if (open) {
+        filterIndustries("all", "");
+      } else {
+        clearTimeout(focusTimer);
+        if (search) search.value = "";
+        if (restoreFocus) toggle.focus();
+      }
     };
 
-    toggle.addEventListener("click", () => setOpen(true));
+    toggle.addEventListener("click", () => {
+      setOpen(true);
+      close?.focus();
+      focusTimer = setTimeout(() => {
+        if (overlay.classList.contains("active")) close?.focus();
+      }, 360);
+    });
     close?.addEventListener("click", () => setOpen(false));
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      if (search) search.value = "";
+      filterIndustries(tab.dataset.mobileIndustryTab, "");
+    }));
+    search?.addEventListener("input", () => filterIndustries("all", search.value));
     overlay.addEventListener("click", (event) => {
       if (event.target === overlay || event.target.closest("a")) setOpen(false);
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && overlay.classList.contains("active")) setOpen(false);
+      if (!overlay.classList.contains("active")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = getFocusable();
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    window.matchMedia("(min-width: 769px)").addEventListener("change", (event) => {
+      if (event.matches && overlay.classList.contains("active")) {
+        setOpen(false, false);
+        document.querySelector(".nav-links a")?.focus();
+      }
     });
   };
 

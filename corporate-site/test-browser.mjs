@@ -23,7 +23,7 @@ const page = await context.newPage();
 const pageErrors = [];
 const missingLocalAssets = [];
 const expectedNavLabels = ["Product", "What's New", "Contact Us", "Industries"];
-const expectedMobileNavLabels = [...expectedNavLabels, "Get demo"];
+const expectedMobileNavLabels = ["Get demo", "Product", "What's New", "Contact Us"];
 const textLabels = (locator) => locator.evaluateAll((nodes) => nodes.map((node) => node.textContent.replace(/\s+/g, " ").trim()));
 
 page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -105,9 +105,16 @@ assert.ok(
 
 for (const viewport of [
   { width: 1920, height: 1080 },
+  { width: 1440, height: 900 },
+  { width: 1280, height: 900 },
   { width: 1024, height: 900 },
+  { width: 820, height: 1180 },
   { width: 768, height: 1024 },
+  { width: 430, height: 932 },
   { width: 390, height: 844 },
+  { width: 375, height: 812 },
+  { width: 360, height: 800 },
+  { width: 320, height: 700 },
 ]) {
   await page.setViewportSize(viewport);
   for (const [route] of routes) {
@@ -155,25 +162,80 @@ await page.getByRole("button", { name: "Open menu" }).click();
 assert.equal(await page.locator("#zodoMobileMenu.active").count(), 1, "Homepage mobile menu did not open");
 assert.equal(await page.locator("#zodoMobileMenu").getAttribute("aria-hidden"), "false");
 assert.deepEqual(
-  await textLabels(page.locator("#zodoMobileMenu .zodo-mobile-menu__links a, #zodoMobileMenu .zodo-mobile-menu__actions a")),
+  await textLabels(page.locator("#zodoMobileMenu .zodo-mobile-menu__quick-links a, #zodoMobileMenu .zodo-mobile-menu__header-actions a")),
   expectedMobileNavLabels,
   "Homepage mobile navigation has the wrong items",
 );
+await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Close menu");
+assert.equal(await page.getByRole("heading", { name: "All Industries" }).count(), 1, "Industry explorer title is missing");
+assert.equal(await page.locator("[data-mobile-industry-card]").count(), 8, "Industry explorer has the wrong number of cards");
+assert.equal(await page.locator("[data-mobile-industry-card].is-coming-soon").count(), 5, "Coming-soon industries are not marked consistently");
+const mobileMenuLayout = await page.locator(".zodo-mobile-menu__panel").evaluate((panel) => {
+  const rect = panel.getBoundingClientRect();
+  return {
+    bottom: rect.bottom,
+    height: rect.height,
+    htmlOverflow: getComputedStyle(document.documentElement).overflow,
+    left: rect.left,
+    width: rect.width,
+  };
+});
+assert.equal(mobileMenuLayout.left, 0, "Mobile menu does not start at the viewport edge");
+assert.equal(mobileMenuLayout.width, 390, "Mobile menu is not full width");
+assert.equal(mobileMenuLayout.bottom, 844, "Mobile menu is not anchored to the viewport bottom");
+assert.ok(mobileMenuLayout.height >= 790, "Mobile menu is shorter than the Roofing-style sheet");
+assert.equal(mobileMenuLayout.htmlOverflow, "hidden", "Opening the menu does not lock page scrolling");
+assert.equal(await page.locator(".section-hero").getAttribute("inert"), "", "The page behind the mobile dialog remains interactive");
 
-assert.equal(await page.getByRole("button", { name: "Close menu" }).evaluate((node) => node === document.activeElement), true);
-await page.getByRole("button", { name: "Close menu" }).click();
+await page.getByRole("searchbox", { name: "Search industries" }).fill("roofing");
+assert.equal(await page.locator("[data-mobile-industry-card]:visible").count(), 1, "Industry search did not filter the cards");
+assert.equal(await page.locator("[data-mobile-industry-card]:visible h3").innerText(), "Roofing CRM");
+assert.equal(await page.getByRole("heading", { name: "Search results" }).count(), 1, "Search state title was not updated");
+
+await page.getByRole("searchbox", { name: "Search industries" }).fill("");
+await page.locator('[data-mobile-industry-tab="sales"]').click();
+assert.equal(await page.locator("[data-mobile-industry-card]:visible").count(), 1, "Industry tab did not filter the cards");
+assert.equal(await page.locator("[data-mobile-industry-card]:visible h3").innerText(), "Sales CRM");
+assert.equal(await page.locator('[data-mobile-industry-tab="sales"]').getAttribute("aria-pressed"), "true");
+
+await page.keyboard.press("Escape");
 assert.equal(await page.locator("#zodoMobileMenu.active").count(), 0, "Homepage mobile menu did not close");
+assert.equal(await page.getByRole("button", { name: "Open menu" }).evaluate((node) => node === document.activeElement), true);
+assert.equal(await page.locator(".section-hero").getAttribute("inert"), null, "Closing the mobile dialog did not restore page interaction");
+assert.notEqual(await page.evaluate(() => document.body.style.overflow), "hidden", "Closing the mobile dialog left the page scroll-locked");
+await page.evaluate(() => window.scrollTo(0, 200));
+await page.waitForFunction(() => window.scrollY > 0);
 
 await page.goto(`${baseUrl}/contact/`);
 await page.getByRole("button", { name: "Open menu" }).click();
 assert.equal(await page.locator("#zodoMobileMenu.active").count(), 1, "Inner-page mobile menu did not open");
 assert.deepEqual(
-  await textLabels(page.locator("#zodoMobileMenu .zodo-mobile-menu__links a, #zodoMobileMenu .zodo-mobile-menu__actions a")),
+  await textLabels(page.locator("#zodoMobileMenu .zodo-mobile-menu__quick-links a, #zodoMobileMenu .zodo-mobile-menu__header-actions a")),
   expectedMobileNavLabels,
   "Inner-page mobile navigation has the wrong items",
 );
 await page.getByRole("button", { name: "Close menu" }).click();
 
+await page.setViewportSize({ width: 768, height: 1024 });
+await page.goto(`${baseUrl}/product/`);
+await page.getByRole("button", { name: "Open menu" }).click();
+await page.waitForFunction(() => {
+  const panel = document.querySelector(".zodo-mobile-menu__panel");
+  return panel && Math.abs(panel.getBoundingClientRect().bottom - window.innerHeight) < 1;
+});
+const tabletMenuLayout = await page.locator(".zodo-mobile-menu__panel").evaluate((panel) => {
+  const rect = panel.getBoundingClientRect();
+  return { bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width };
+});
+assert.ok(Math.abs(tabletMenuLayout.bottom - 1024) < 1.1, "Tablet menu is not anchored to the viewport bottom");
+assert.ok(Math.abs(tabletMenuLayout.left) < 0.5, "Tablet menu is clipped on the left");
+assert.ok(Math.abs(tabletMenuLayout.right - 768) < 0.5, "Tablet menu is clipped on the right");
+assert.ok(Math.abs(tabletMenuLayout.width - 768) < 0.5, "Tablet menu is not full width");
+assert.equal(await page.locator("[data-mobile-industry-card]:visible").count(), 8, "Tablet menu does not show the complete industry list");
+await page.getByRole("button", { name: "Close menu" }).click();
+
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(`${baseUrl}/contact/`);
 const requests = [];
 await page.route("https://api.zodo.ca/api/v1/public/contact", async (route) => {
   requests.push(route.request().postDataJSON());

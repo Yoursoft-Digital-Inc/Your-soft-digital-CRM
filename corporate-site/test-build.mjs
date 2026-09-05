@@ -151,5 +151,8 @@ assert.match(runtime, /\/api\/v1\/public\/contact/);
 assert.match(runtime, /\/api\/v1\/public\/demo-requests/);
 assert.match(runtime, /CRM_ORIGIN = "https:\/\/roofing\.zodo\.ca"/);
 assert.match(runtime, /CRM_ORIGIN}\/forgot-password/);
+assert.match(runtime, /data-mobile-industry-search-input/);
+assert.match(runtime, /data-mobile-industry-card/);
+assert.match(runtime, /window\.matchMedia\("\(min-width: 769px\)"\)/);
 
 console.log(`Verified ${htmlFiles.length} generated HTML files and ${expectedRoutes.length} required outputs.`);

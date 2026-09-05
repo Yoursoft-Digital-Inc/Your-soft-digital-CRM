@@ -10,6 +10,12 @@ body {
   overflow-x: clip;
 }
 
+.section-hero,
+.section-features,
+.section-testimonials {
+  overflow-x: clip;
+}
+
 img,
 svg,
 video,
@@ -360,6 +366,13 @@ canvas {
   .section-footer {
     max-width: 100%;
   }
+
+  .cp-map-section,
+  .cp-office-section,
+  .cp-faq-section,
+  .cp-cta-section {
+    grid-column: auto !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -481,105 +494,528 @@ canvas {
   }
 }
 
-.zodo-menu-open {
+.zodo-menu-open,
+html.zodo-menu-open body {
   overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 .zodo-mobile-menu {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  display: none;
-  justify-content: flex-end;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
   background: rgba(17, 24, 39, 0.4);
-  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  transition: opacity 180ms ease, visibility 180ms ease;
 }
 
 .zodo-mobile-menu.active {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .zodo-mobile-menu__panel {
-  width: min(88vw, 360px);
-  min-height: 100%;
-  padding: 20px;
-  overflow-y: auto;
+  display: flex;
+  width: 100%;
+  height: 94vh;
+  height: 94dvh;
+  min-height: 0;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
   background: #fff;
-  box-shadow: -16px 0 40px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 -10px 40px rgba(17, 24, 39, 0.15);
+  transform: translateY(100%);
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.zodo-mobile-menu__top,
-.zodo-mobile-menu__actions {
+.zodo-mobile-menu.active .zodo-mobile-menu__panel {
+  transform: translateY(0);
+}
+
+.zodo-mobile-menu__top {
   display: flex;
+  min-height: 48px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex: 0 0 auto;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f3f4f6;
 }
 
-.zodo-mobile-menu__actions {
-  justify-content: flex-end;
+.zodo-mobile-menu__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .zodo-mobile-menu__brand img {
   display: block;
-  width: 126px;
-  height: 34px;
+  width: 112px;
+  height: 30px;
   object-fit: contain;
 }
 
 .zodo-mobile-menu__close {
-  width: 42px;
-  height: 42px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #fff;
-  color: #111827;
-  font: 400 30px/1 Inter, sans-serif;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  padding: 9px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #4b5563;
   cursor: pointer;
 }
 
-.zodo-mobile-menu__links {
-  display: grid;
-  gap: 0;
-  margin: 30px 0;
-  border-block: 1px solid #eef0f4;
-}
-
-.zodo-mobile-menu__links a {
-  padding: 16px 2px;
-  border-bottom: 1px solid #eef0f4;
+.zodo-mobile-menu__close:hover,
+.zodo-mobile-menu__close:focus-visible {
+  background: #f3f4f6;
   color: #111827;
-  font: 600 16px/1.25 Inter, sans-serif;
-  text-decoration: none;
+  outline: none;
 }
 
-.zodo-mobile-menu__signin,
+.zodo-mobile-menu__close svg,
+.zodo-mobile-menu__search svg,
+.zodo-mobile-menu__tab svg,
+.zodo-mobile-menu__card-icon svg,
+.zodo-mobile-menu__footer svg {
+  width: 20px;
+  height: 20px;
+}
+
 .zodo-mobile-menu__demo {
-  min-height: 44px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  font: 600 14px/1.2 Inter, sans-serif;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: #2563eb;
+  font: 600 13px/1.2 Inter, sans-serif;
   text-align: center;
   text-decoration: none;
 }
 
-.zodo-mobile-menu__signin {
-  color: #111827;
-  border: 1px solid #d1d5db;
+.zodo-mobile-menu__quick-links {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.zodo-mobile-menu__demo {
+.zodo-mobile-menu__quick-links::-webkit-scrollbar {
+  display: none;
+}
+
+.zodo-mobile-menu__quick-links a {
+  color: #4b5563;
+  font: 600 12px/1.2 Inter, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.zodo-mobile-menu__quick-links a:hover,
+.zodo-mobile-menu__quick-links a:focus-visible {
+  color: #2563eb;
+}
+
+.zodo-mobile-menu__intro {
+  flex: 0 0 auto;
+  margin-bottom: 14px;
+}
+
+.zodo-mobile-menu__intro h2 {
+  margin: 0 0 4px;
+  color: #111827;
+  font: 800 24px/1.15 Inter, sans-serif;
+  letter-spacing: 0;
+}
+
+.zodo-mobile-menu__intro p {
+  margin: 0;
+  color: #6b7280;
+  font: 400 13px/1.45 Inter, sans-serif;
+}
+
+.zodo-mobile-menu__search {
+  position: relative;
+  display: block;
   width: 100%;
-  color: #fff;
-  background: #3f6ce1;
+  flex: 0 0 auto;
+  margin-bottom: 16px;
+}
+
+.zodo-mobile-menu__search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  color: #9ca3af;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.zodo-mobile-menu__search input {
+  width: 100%;
+  height: 40px;
+  padding: 9px 12px 9px 38px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  color: #111827;
+  font: 400 13px/1.2 Inter, sans-serif;
+  outline: none;
+}
+
+.zodo-mobile-menu__search input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.08);
+}
+
+.zodo-mobile-menu__content {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin-bottom: 14px;
+}
+
+.zodo-mobile-menu__tabs,
+.zodo-mobile-menu__cards {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #e5e7eb transparent;
+}
+
+.zodo-mobile-menu__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+
+.zodo-mobile-menu__tab {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5563;
+  font: 500 12px/1.25 Inter, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.zodo-mobile-menu__tab svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: #9ca3af;
+}
+
+.zodo-mobile-menu__tab > span {
+  min-width: 0;
+}
+
+.zodo-mobile-menu__tab:hover,
+.zodo-mobile-menu__tab:focus-visible {
+  background: #f9fafb;
+  color: #111827;
+  outline: none;
+}
+
+.zodo-mobile-menu__tab.active {
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.zodo-mobile-menu__tab.active svg {
+  color: #2563eb;
+}
+
+.zodo-mobile-menu__soon {
+  display: block;
+  margin-top: 2px;
+  color: #9ca3af;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.zodo-mobile-menu__view-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 10px;
+  border-top: 1px solid #f3f4f6;
+  color: #2563eb;
+  font: 600 11px/1.3 Inter, sans-serif;
+  text-decoration: none;
+}
+
+.zodo-mobile-menu__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+  padding-right: 2px;
+}
+
+.zodo-mobile-menu__card {
+  display: flex;
+  min-width: 0;
+  min-height: 138px;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+}
+
+.zodo-mobile-menu__card[hidden] {
+  display: none;
+}
+
+.zodo-mobile-menu__card:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.04);
+}
+
+.zodo-mobile-menu__card-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  margin-bottom: 8px;
+  place-items: center;
+  border-radius: 7px;
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.zodo-mobile-menu__card--roofing .zodo-mobile-menu__card-icon { color: #ea580c; background: #fff7ed; }
+.zodo-mobile-menu__card--realestate .zodo-mobile-menu__card-icon { color: #16a34a; background: #f0fdf4; }
+.zodo-mobile-menu__card--recruiter .zodo-mobile-menu__card-icon { color: #7c3aed; background: #f5f3ff; }
+.zodo-mobile-menu__card--clinic .zodo-mobile-menu__card-icon { color: #0d9488; background: #f0fdfa; }
+.zodo-mobile-menu__card--automotive .zodo-mobile-menu__card-icon { color: #2563eb; background: #eff6ff; }
+.zodo-mobile-menu__card--interior .zodo-mobile-menu__card-icon { color: #e11d48; background: #fff1f2; }
+.zodo-mobile-menu__card--education .zodo-mobile-menu__card-icon { color: #a855f7; background: #fdf4ff; }
+
+.zodo-mobile-menu__card-body {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.zodo-mobile-menu__card h3 {
+  margin: 0 0 3px;
+  color: #111827;
+  font: 700 12px/1.25 Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.zodo-mobile-menu__card p {
+  display: -webkit-box;
+  flex: 1 1 auto;
+  margin: 0 0 8px;
+  overflow: hidden;
+  color: #6b7280;
+  font: 400 10px/1.35 Inter, sans-serif;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.zodo-mobile-menu__card-action {
+  margin-top: auto;
+  color: #2563eb;
+  font: 700 10px/1.2 Inter, sans-serif;
+  text-decoration: none;
+}
+
+.zodo-mobile-menu__card.is-coming-soon .zodo-mobile-menu__card-action {
+  color: #9ca3af;
+}
+
+.zodo-mobile-menu__empty {
+  grid-column: 1 / -1;
+  margin: 24px 0;
+  color: #6b7280;
+  font-size: 13px;
+  text-align: center;
+}
+
+.zodo-mobile-menu__footer {
+  display: flex;
+  min-height: 50px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.zodo-mobile-menu__footer:hover,
+.zodo-mobile-menu__footer:focus-visible {
+  border-color: #bfdbfe;
+  outline: none;
+}
+
+.zodo-mobile-menu__footer-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 7px;
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.zodo-mobile-menu__footer > span:nth-child(2) {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.zodo-mobile-menu__footer strong {
+  font: 600 12px/1.3 Inter, sans-serif;
+}
+
+.zodo-mobile-menu__footer small {
+  color: #6b7280;
+  font: 400 10px/1.3 Inter, sans-serif;
+}
+
+.zodo-mobile-menu__footer-arrow {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px;
+  color: #9ca3af;
+}
+
+@media (min-width: 769px) {
+  .zodo-mobile-menu {
+    display: none !important;
+  }
 }
 
 @media (max-width: 480px) {
+  .zodo-mobile-menu__panel {
+    padding: 14px;
+  }
+
+  .zodo-mobile-menu__brand img {
+    width: 102px;
+  }
+
+  .zodo-mobile-menu__quick-links {
+    gap: 16px;
+  }
+
+  .zodo-mobile-menu__content {
+    grid-template-columns: minmax(96px, 30%) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .zodo-mobile-menu__tab {
+    gap: 6px;
+    padding: 8px 6px;
+    font-size: 10.5px;
+  }
+
+  .zodo-mobile-menu__tab svg {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+  }
+
+  .zodo-mobile-menu__view-all {
+    padding-inline: 6px;
+    font-size: 10px;
+  }
+
+  .zodo-mobile-menu__cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .zodo-mobile-menu__card {
+    min-height: 125px;
+    padding: 10px;
+  }
+
   .navbar .btn-getdemo {
     min-height: 40px;
     padding: 9px 12px !important;
     font-size: 12px !important;
     white-space: nowrap;
+  }
+
+  .pp-integrations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .pp-integration-item {
+    width: 100% !important;
+    min-width: 0;
+    padding: 10px 6px !important;
+    box-sizing: border-box;
+  }
+
+  .footer-col a {
+    width: 100% !important;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-icons-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .footer-icons-section img {
+    width: min(64px, 100%) !important;
+    height: auto !important;
+    max-height: 64px;
   }
 
   .section-solutions,

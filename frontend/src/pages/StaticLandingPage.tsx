@@ -43,8 +43,8 @@ const routeByStaticHref: Record<string, string> = {
   "./pricing.html": "/pricing",
   "roofing-blog-details.html": "/blog/roofing-crm",
   "./roofing-blog-details.html": "/blog/roofing-crm",
-  "sign-in.html": "/sign-in.html",
-  "./sign-in.html": "/sign-in.html",
+  "sign-in.html": "/login",
+  "./sign-in.html": "/login",
   "book-demo.html": "/book-demo",
   "./book-demo.html": "/book-demo",
   "landing/book-demo.html": "/book-demo",
@@ -54,7 +54,7 @@ const routeByStaticHref: Record<string, string> = {
 const routeByLabel = new Map([
   ["privacy policy", "/privacy-policy"],
   ["terms of service", "/terms-of-service"],
-  ["sign in", "/sign-in.html"],
+  ["sign in", "/login"],
   ["get started", "/signup"],
   ["start free trial", "/signup"],
   ["try free for 14 days", "/signup"],
@@ -341,7 +341,9 @@ const rewriteStaticDocument = (document: Document) => {
 
   document.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
     const label = normalizeLabel(button.textContent || "");
-    if (label === "get started" || label.includes("try free")) {
+    if (["get demo", "book a demo"].includes(label)) {
+      button.dataset.staticRoute = "/book-demo";
+    } else if (label === "get started" || label.includes("try free")) {
       button.dataset.staticRoute = "/signup";
     } else if (label.includes("subscribe")) {
       button.dataset.staticRoute = "/contact?intent=updates";
@@ -416,6 +418,30 @@ const collectHeadElements = (document: Document) => {
   return selectors.flatMap((selector) =>
     Array.from(document.head.querySelectorAll<HTMLLinkElement | HTMLScriptElement>(selector)),
   );
+};
+
+// The Roofing homepage owns the shared navigation, including its mobile menu.
+const reuseRoofingNavigation = async (page: Document) => {
+  const response = await fetch(`${LANDING_BASE_PATH}index.html`, { cache: "no-cache" });
+  if (!response.ok) throw new Error("Unable to load Roofing navigation.");
+  const homepage = new DOMParser().parseFromString(await response.text(), "text/html");
+  const header = homepage.querySelector(".navbar-container");
+  const mobileMenu = homepage.querySelector("#mobileNavOverlay");
+  const oldHeader = page.querySelector(".navbar-container");
+  if (!header || !mobileMenu || !oldHeader) throw new Error("Roofing navigation is incomplete.");
+
+  // Section links must go home instead of looking for sections in the article.
+  header.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([href="#"])').forEach((link) => {
+    link.setAttribute("href", `/${link.getAttribute("href")}`);
+  });
+  oldHeader.replaceWith(page.importNode(header, true));
+  page.body.prepend(page.importNode(mobileMenu, true));
+  homepage.querySelectorAll("script[data-landing-navigation]").forEach((script) => {
+    page.body.appendChild(page.importNode(script, true));
+  });
+  homepage.querySelectorAll("link[data-landing-navigation]").forEach((stylesheet) => {
+    page.head.prepend(page.importNode(stylesheet, true));
+  });
 };
 
 const appendStaticHeadElement = (
@@ -497,8 +523,9 @@ const waitForCriticalImages = async (container: HTMLDivElement) => {
   ]);
 };
 
-const executeScripts = async (container: HTMLDivElement, scripts: StaticScript[]) => {
+const executeScripts = async (container: HTMLDivElement, scripts: StaticScript[], isCancelled: () => boolean) => {
   for (const script of scripts) {
+    if (isCancelled() || !container.isConnected) return;
     await new Promise<void>((resolve) => {
       const executableScript = window.document.createElement("script");
 
@@ -549,6 +576,9 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
         const markup = await response.text();
         const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
+        if (fileName === "roofing-blog-details.html") {
+          await reuseRoofingNavigation(parsedDocument);
+        }
         rewriteStaticDocument(parsedDocument);
 
         if (parsedDocument.title) {
@@ -562,8 +592,9 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
         );
 
         const pageScripts = [
+          ...Array.from(parsedDocument.body.querySelectorAll("script[data-landing-navigation]")),
           ...Array.from(parsedDocument.head.querySelectorAll("script")),
-          ...Array.from(parsedDocument.body.querySelectorAll("script")),
+          ...Array.from(parsedDocument.body.querySelectorAll("script:not([data-landing-navigation])")),
         ].map((script) => ({
           attributes: Array.from(script.attributes).map((attribute) => [attribute.name, attribute.value] as [string, string]),
           content: script.textContent ?? "",
@@ -612,7 +643,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
     let cancelled = false;
     const timer = window.setTimeout(() => {
       if (!cancelled) {
-        void executeScripts(container, scripts);
+        void executeScripts(container, scripts, () => cancelled);
       }
     }, 0);
 
@@ -637,6 +668,22 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
       if (!cancelled) {
         await markApplicationReady();
+        if (!cancelled && window.location.hash) {
+          const hash = window.location.hash;
+          const section = window.document.getElementById(hash.slice(1));
+          const container = containerRef.current;
+          if (section && container?.contains(section)) {
+            // Lazy images above the destination otherwise move it after scrolling.
+            const precedingImages = Array.from(container.querySelectorAll("img")).filter((image) =>
+              Boolean(image.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING),
+            );
+            await Promise.all(precedingImages.map((image) => {
+              image.loading = "eager";
+              return image.decode().catch(() => undefined);
+            }));
+            if (!cancelled && window.location.hash === hash) section.scrollIntoView({ block: "start" });
+          }
+        }
       }
     };
 

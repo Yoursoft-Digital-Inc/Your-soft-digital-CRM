@@ -58,6 +58,7 @@ export default defineConfig({
   ],
   use: {
     baseURL,
+    channel: process.env.PLAYWRIGHT_CHANNEL,
     navigationTimeout: 30 * 1000,
     actionTimeout: 15 * 1000,
     trace: "retain-on-failure",

@@ -1,5 +1,83 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ video: "off" });
+
+test.describe("Roofing article navigation and responsive regression", () => {
+  test("reuses the homepage navbar and keeps section, login and booking links working", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/");
+    const labels = await page.locator(".navbar .nav-links a").allTextContents();
+    await page.goto("/blog/roofing-crm");
+    await expect(page.locator(".navbar .nav-links a")).toHaveText(labels);
+    await expect(page.locator(".navbar .nav-signin")).toHaveAttribute("href", "/login");
+    await page.getByRole("button", { name: "Industries", exact: true }).click();
+    await expect(page.locator("#industriesMegaMenu")).toBeVisible();
+    await page.getByRole("button", { name: "Industries", exact: true }).press("Escape");
+    await expect(page.locator("#industriesMegaMenu")).toBeHidden();
+    for (const label of ["Solution", "Features", "Automation"]) {
+      await page.locator(".navbar").getByRole("link", { name: label, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/#[a-z]+$`));
+      await expect(page.locator(new URL(page.url()).hash)).toBeVisible();
+      await expect.poll(async () => page.locator(new URL(page.url()).hash).evaluate(
+        (section) => Math.abs(section.getBoundingClientRect().top),
+      )).toBeLessThan(100);
+      await page.goto("/blog/roofing-crm");
+    }
+    await page.locator(".navbar .btn-getdemo").click();
+    await expect(page).toHaveURL(/\/contact\?intent=demo$/);
+    await expect(page.locator(".cp-form")).toBeVisible();
+    await page.goto("/blog/roofing-crm");
+    await page.locator(".blog-cta-btn").click();
+    await expect(page).toHaveURL(/\/contact\?intent=demo$/);
+  });
+
+  for (const width of [320, 390, 768, 820, 1024, 1280, 1440]) {
+    test(`fits article, footer, and menu at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.goto("/blog/roofing-crm");
+      await expect(page.locator('html[data-app-state="ready"]')).toHaveCount(1);
+      await expect(page.locator(".blog-details-title")).toBeVisible();
+      const overflow = await page.evaluate(() => [...document.querySelectorAll(
+        ".navbar, .blog-details-page h1, .blog-details-page h2, .blog-content-inner, .blog-feature-item, .footer-top, .footer-heading, .footer-nav, .footer-col a, .footer-bottom",
+      )].filter((element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && (rect.left < -1 || rect.right > innerWidth + 1);
+      }).map((element) => element.className));
+      expect(overflow).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      for (const image of await page.locator(".blog-details-page img, .section-footer img").all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect(image).toHaveJSProperty("complete", true);
+        expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+      }
+      if (width <= 1024) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const trigger = page.getByRole("button", { name: "Open navigation menu" });
+        await trigger.click();
+        const menu = page.getByRole("dialog", { name: "Navigation menu" });
+        await expect(menu).toBeVisible();
+        await expect(trigger).toHaveAttribute("aria-expanded", "true");
+        await page.getByRole("textbox", { name: "Search industries" }).fill("roofing");
+        await expect(menu.locator(".mobile-nav-card-item:not(.hidden)")).toHaveCount(1);
+        await page.getByRole("button", { name: "Close menu" }).press("Escape");
+        await expect(menu).toBeHidden();
+        await expect(trigger).toBeFocused();
+        await trigger.press("Enter");
+        await expect(menu).toBeVisible();
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await expect(menu).toBeHidden();
+        await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+        await page.setViewportSize({ width, height: 1000 });
+        await trigger.click();
+        await expect(menu).toBeVisible();
+        await menu.getByRole("button", { name: "Get demo", exact: true }).click();
+        await expect(page).toHaveURL(/\/contact\?intent=demo$/);
+        await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+      }
+    });
+  }
+});
+
 const publicRoutes = [
   "/",
   "/login",

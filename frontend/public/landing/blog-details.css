@@ -26,6 +26,17 @@ BLOG DETAILS PAGE STARTS CSS HERE
   box-sizing: border-box;
 }
 
+.blog-details-page .text-blue { color: #2563EB; }
+.blog-details-page .text-green { color: #10B981; }
+.blog-details-page .text-purple { color: #6366F1; }
+.blog-details-page .text-orange { color: #F97316; }
+.blog-details-page .blog-bg-green { background-color: #ECFDF5; }
+.blog-details-page .blog-bg-purple { background-color: #EEF2FF; }
+.blog-details-page .blog-bg-orange { background-color: #FFF7ED; }
+.blog-details-page .blog-bg-blue { background-color: #EFF6FF; }
+.blog-details-page .blog-bg-dark { background-color: #F8FAFC; }
+.blog-details-page .blog-bg-light { background-color: #F1F5F9; }
+
 /* ----------------------------------------------------------
    HERO SECTION
 ---------------------------------------------------------- */
@@ -90,7 +101,7 @@ BLOG DETAILS PAGE STARTS CSS HERE
 }
 
 .blog-details-title {
-  font-size: clamp(2.25rem, 3.5vw, 3rem);
+  font-size: 3rem;
   font-weight: 800;
   line-height: 1.15;
   color: var(--bdet-text);
@@ -98,7 +109,7 @@ BLOG DETAILS PAGE STARTS CSS HERE
 }
 
 .blog-details-desc {
-  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  font-size: 1.125rem;
   color: var(--bdet-text-sec);
   line-height: 1.6;
   margin: 0;
@@ -250,7 +261,7 @@ BLOG DETAILS PAGE STARTS CSS HERE
   max-width: 1280px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 48px;
   align-items: stretch;
 }
@@ -634,11 +645,18 @@ BLOG DETAILS PAGE STARTS CSS HERE
 ---------------------------------------------------------- */
 @media (max-width: 1200px) {
   .blog-content-inner {
-    grid-template-columns: 1fr 280px;
+    grid-template-columns: minmax(0, 1fr) 280px;
     gap: 32px;
   }
   .blog-intro-section {
+    flex-direction: column;
     gap: 32px;
+  }
+  .blog-toc-sidebar {
+    width: 100%;
+  }
+  .blog-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -648,7 +666,16 @@ BLOG DETAILS PAGE STARTS CSS HERE
     gap: 32px;
   }
   .blog-content-inner {
-    grid-template-columns: 1fr 300px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .blog-details-title {
+    font-size: 2.25rem;
+  }
+  .blog-details-sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
   .blog-intro-section {
     flex-direction: column;
@@ -685,6 +712,7 @@ BLOG DETAILS PAGE STARTS CSS HERE
   }
   .blog-details-sidebar {
     position: static;
+    grid-template-columns: minmax(0, 1fr);
   }
   .blog-feature-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -697,6 +725,117 @@ BLOG DETAILS PAGE STARTS CSS HERE
 @media (max-width: 480px) {
   .blog-details-title { font-size: 2rem; }
   .blog-feature-grid { grid-template-columns: 1fr; }
+}
+
+.blog-details-page svg.lucide {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.blog-feature-icon-wrap svg.lucide {
+  width: 32px;
+  height: 32px;
+}
+
+.blog-details-page img {
+  max-width: 100%;
+}
+
+.blog-details-hero-grid > *,
+.blog-details-sidebar > *,
+.blog-rp-content {
+  min-width: 0;
+}
+
+.blog-details-page :is(h1, h2, h3, h4, p, a) {
+  overflow-wrap: break-word;
+  letter-spacing: 0;
+}
+
+.blog-main-content h2[id] {
+  scroll-margin-top: 24px;
+}
+
+.blog-details-share-btn {
+  width: 44px;
+  height: 44px;
+}
+
+.blog-details-page a:focus-visible,
+.blog-details-page button:focus-visible {
+  outline: 2px solid var(--bdet-primary);
+  outline-offset: 4px;
+}
+
+.blog-details-page-body .footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0 auto 40px;
+  gap: 48px;
+}
+
+.blog-details-page-body .footer-brand {
+  max-width: 100%;
+}
+
+.blog-details-page-body .footer-heading {
+  width: auto;
+  font-size: 32px;
+}
+
+.blog-details-page-body .footer-nav {
+  justify-content: flex-end;
+  gap: 32px;
+}
+
+.blog-details-page-body .footer-col a {
+  position: static;
+  font-size: 16px;
+}
+
+.blog-details-page-body .footer-icons-section {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 32px;
+  margin: 48px auto;
+  padding: 0;
+}
+
+.blog-details-page-body .footer-icons-section img {
+  position: static;
+  width: 72px;
+  height: 72px;
+  max-width: 100%;
+  object-fit: contain;
+  transform: none;
+  margin: auto;
+}
+
+.blog-details-page-body .footer-bottom {
+  margin-top: 0;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .blog-details-page-body .footer-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .blog-details-page-body .footer-nav {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .blog-details-page-body .footer-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px !important;
+  }
+  .blog-details-page-body .footer-col a {
+    width: auto !important;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* ==========================================================

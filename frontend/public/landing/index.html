@@ -11,8 +11,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@400;700&display=swap"
     rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" data-landing-navigation>
+  <link rel="stylesheet" href="styles.css?v=roofing-navigation-20260908" />
   <link rel="stylesheet" href="howitworks.css" />
   <link rel="stylesheet" href="blog.css" />
   <link rel="icon" href="zodofavicon512by512gg.svg" />
@@ -20,7 +20,7 @@
 </head>
 
 <body>
-  <div class="navbar-container">
+  <div class="navbar-container" data-roofing-navigation>
     <nav class="navbar">
       <div class="nav-logo">
         <a href="index.html" style="display:block;">
@@ -329,7 +329,7 @@
   </div>
   </div>
 
-  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true">
+  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Navigation menu">
     <div class="mobile-nav-inner">
       <!-- Header -->
       <div class="mobile-nav-header">
@@ -346,6 +346,11 @@
       </div>
 
       <!-- Title Area -->
+      <nav class="mobile-nav-page-links" aria-label="Website sections">
+        <a href="/#solutions">Solution</a>
+        <a href="/#features">Features</a>
+        <a href="/#automation">Automation</a>
+      </nav>
       <div class="mobile-nav-title-area">
         <h1 class="mobile-nav-title" id="mobileNavTitle">All Industries</h1>
         <p class="mobile-nav-subtitle">Explore how ZODO CRM helps businesses across industries grow, manage and succeed.</p>
@@ -356,7 +361,7 @@
         <span class="mobile-nav-search-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </span>
-        <input type="text" placeholder="Search industry..." class="mobile-nav-search-input" id="mobileNavSearch">
+        <input type="text" placeholder="Search industry..." aria-label="Search industries" class="mobile-nav-search-input" id="mobileNavSearch">
       </div>
 
       <!-- Main Layout Grid -->
@@ -1245,7 +1250,7 @@
       </div>
     </div>
   </section>
-  <script>
+  <script data-landing-navigation>
     (function () {
       const navbarContainer = document.querySelector('.navbar-container');
       const navItem = document.querySelector('.nav-item--industries');
@@ -1253,7 +1258,7 @@
       const previewPanels = document.querySelectorAll('.industry-preview-panel');
       const industriesLink = document.querySelector('.nav-link--dropdown');
       const megaMenu = document.getElementById('industriesMegaMenu');
-      const isDesktop = () => window.matchMedia('(min-width: 769px)').matches;
+      const isDesktop = () => window.matchMedia('(min-width: 1025px)').matches;
 
       let overTrigger = false;
       let overMenu = false;
@@ -1307,7 +1312,23 @@
       });
 
       if (industriesLink) {
-        industriesLink.addEventListener('click', (e) => e.preventDefault());
+        industriesLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setMenuOpen(e.detail > 0 || industriesLink.getAttribute('aria-expanded') !== 'true');
+        });
+        industriesLink.addEventListener('keydown', (e) => {
+          if (e.key === ' ') {
+            e.preventDefault();
+            industriesLink.click();
+          }
+        });
+        navbarContainer.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            setMenuOpen(false);
+            industriesLink.focus();
+          }
+        });
       }
 
       if (navItem && megaMenu && navbarContainer) {
@@ -1341,7 +1362,7 @@
     })();
   </script>
 
-  <script>
+  <script data-landing-navigation>
     (function () {
       const mobileNavOverlay = document.getElementById('mobileNavOverlay');
       const hamburger = document.querySelector('.hamburger');
@@ -1355,20 +1376,52 @@
         if (!mobileNavOverlay) return;
         mobileNavOverlay.classList.add('active');
         mobileNavOverlay.setAttribute('aria-hidden', 'false');
+        hamburger.setAttribute('aria-expanded', 'true');
+        hamburger.classList.add('active');
         document.body.style.overflow = 'hidden'; // prevent background body scroll
+        closeBtn?.focus();
       }
 
       function closeMobileNav() {
         if (!mobileNavOverlay) return;
         mobileNavOverlay.classList.remove('active');
         mobileNavOverlay.setAttribute('aria-hidden', 'true');
+        hamburger.setAttribute('aria-expanded', 'false');
+        hamburger.classList.remove('active');
         document.body.style.overflow = ''; // restore scroll
+        if (hamburger.getClientRects().length) hamburger.focus();
+        else document.querySelector('.nav-logo a')?.focus();
       }
+
+      const navigation = document.querySelector('.navbar-container');
+      const resizeObserver = new ResizeObserver(() => {
+        if (!navigation.isConnected) {
+          resizeObserver.disconnect();
+          return;
+        }
+        if (window.innerWidth > 1024 && mobileNavOverlay.classList.contains('active')) closeMobileNav();
+      });
+      if (navigation) resizeObserver.observe(navigation);
 
       // Close if click outside overlay content (on the blur area)
       if (mobileNavOverlay) {
+        mobileNavOverlay.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeMobileNav();
+          if (e.key !== 'Tab') return;
+          const controls = Array.from(mobileNavOverlay.querySelectorAll('a[href], button, input, [tabindex="0"]'))
+            .filter((element) => element.getClientRects().length && !element.disabled);
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last?.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first?.focus();
+          }
+        });
         mobileNavOverlay.addEventListener('click', (e) => {
-          if (e.target === mobileNavOverlay) {
+          if (e.target === mobileNavOverlay || e.target.closest('a[href]')) {
             closeMobileNav();
           }
         });

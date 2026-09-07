@@ -542,7 +542,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       setBodyClass("");
 
       try {
-        const response = await fetch(`${LANDING_BASE_PATH}${fileName}`);
+        const response = await fetch(`${LANDING_BASE_PATH}${fileName}`, { cache: "no-cache" });
         if (!response.ok) {
           throw new Error(`Unable to load landing page: ${fileName}`);
         }

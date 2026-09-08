@@ -102,7 +102,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
       <div 
         className="h-20 relative"
         style={{ 
-          background: `linear-gradient(135deg, #22D3EE 0%, #22D3EE/70 100%)` 
+          background: 'linear-gradient(135deg, #e9e7fb 0%, #f4f2ff 100%)'
         }}
       >
         <div className="absolute top-3 right-3">
@@ -113,6 +113,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
                 size="icon"
                 className="h-8 w-8 bg-white/30 hover:bg-white/40 text-[#0F172A]"
                 onClick={() => setIsActionsOpen(true)}
+                aria-label={`Actions for ${employee.firstName} ${employee.lastName}`}
               >
                 <MoreVertical className="w-4 h-4" />
               </Button>
@@ -140,6 +141,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
                   variant="ghost" 
                   size="icon" 
                   className="h-8 w-8 bg-white/20 hover:bg-white/30 text-[#0F172A]"
+                  aria-label={`Actions for ${employee.firstName} ${employee.lastName}`}
                 >
                   <MoreVertical className="w-4 h-4" />
                 </Button>
@@ -174,7 +176,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
             </AvatarFallback>
           </Avatar>
           
-          <div className="mt-3 text-center">
+          <div className="mt-3 min-w-0 max-w-full break-words text-center">
             <h3 className="font-semibold text-[#0F172A]">
               {employee.firstName} {employee.lastName}
             </h3>
@@ -183,7 +185,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
           </div>
 
           {/* Status & Type Badges */}
-          <div className="flex gap-2 mt-3">
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
             <Badge className={`${statusConfig.color} border-0`}>
               <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot} mr-1.5`} />
               {statusConfig.label}

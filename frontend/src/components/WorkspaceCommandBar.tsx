@@ -63,7 +63,7 @@ const routeCopy = (pathname: string) => {
     subheadline: "Manage and approve employee leave requests",
     showPriority: false,
   };
-  if (path.startsWith("/employees")) return { placeholder: "Search employees, teams, departments...", action: "Add Employee", intent: "create" as const, showPriority: false };
+  if (path.startsWith("/employees")) return { placeholder: "Search employees, teams, departments...", action: "Add Employee", intent: "create" as const, primaryEvent: "zodo:employees-create", showPriority: false };
   if (path.startsWith("/users")) return {
     placeholder: "Search by name, email or role...",
     action: "Add User",
@@ -266,6 +266,8 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
         <button
           type="button"
           className="workspace-command-create"
+          aria-label={copy.action}
+          title={copy.action}
           data-shortcut-ignore="true"
           onClick={handleAction}
         >

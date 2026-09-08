@@ -17,6 +17,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useCanPerformAction } from '@/hooks/usePermissionAccess';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -110,6 +111,7 @@ type ApiEmployee = {
     id: string;
     name?: string;
     type?: string;
+    fileUrl?: string;
     uploadedAt?: string;
   }[];
   user?: {
@@ -252,42 +254,39 @@ const EmployeeReferenceBriefcaseArt = () => (
 const EmployeeReferenceOverview = ({
   employees,
   departments,
+  onViewDepartments,
+  onSelectDepartment,
 }: {
   employees: Employee[];
   departments: Department[];
+  onViewDepartments: () => void;
+  onSelectDepartment: (id: string) => void;
 }) => {
   const active = employees.filter((employee) => employee.status === 'active').length;
-  const completedToday = Math.max(0, Math.round(active * 0.75));
+  const onLeave = employees.filter((employee) => employee.status === 'on-leave').length;
   const activeDegrees = employees.length ? Math.round(active / employees.length * 360) : 0;
 
   return (
-    <div className="ae-reference-grid grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
-      <section className="relative min-h-[198px] overflow-hidden rounded-md border border-[#e8e6fb] bg-[#eeecff] p-7">
-        <div className="absolute left-6 top-1/2 w-[160px] -translate-y-1/2"><EmployeeReferencePeopleArt /></div>
-        <div className="absolute right-5 top-1/2 w-[170px] -translate-y-1/2"><EmployeeReferenceBriefcaseArt /></div>
-        <div className="relative z-10 mx-auto flex h-full max-w-[270px] flex-col items-center justify-center text-center">
-          <h1 className="text-4xl font-extrabold leading-none text-[#1a1a35]">All<br/>Employees</h1>
-          <p className="mt-3 max-w-[220px] text-sm leading-tight text-[#66667f]">Manage your team members and their information</p>
-        </div>
-      </section>
+    <aside className="ae-reference-insights" aria-label="Employee overview">
       <section className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5">
         <h2 className="mb-4 text-base font-bold text-[#1a1a35]">Team Overview</h2>
         <div className="flex items-center gap-5">
           <div className="flex-1 space-y-3 text-xs">
-            {[['Total Employees', employees.length, Users, '#6c5ce7'], ['Active Today', active, UserPlus, '#418ad8'], ['Tasks In Progress', active * 3, BriefcaseBusiness, '#52bd7c'], ['Completed Today', completedToday, CheckCircle2, '#e9a03b']].map(([label,value,Icon,color]) => (
+            {([['Total Employees', employees.length, Users, '#6c5ce7'], ['Active Employees', active, UserPlus, '#418ad8'], ['Departments', departments.length, BriefcaseBusiness, '#52bd7c'], ['On Leave', onLeave, CheckCircle2, '#e9a03b']] as const).map(([label,value,Icon,color]) => (
               <div key={String(label)} className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-lg" style={{ backgroundColor: `${color}15`, color: String(color) }}><Icon size={13}/></span><span className="flex-1 text-[#6f6f86]">{String(label)}</span><strong className="text-[#1a1a35]">{String(value)}</strong></div>
             ))}
           </div>
           <div className="grid h-24 w-24 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(#6c5ce7 0deg ${activeDegrees}deg, #55bce8 ${activeDegrees}deg 360deg)` }}><div className="grid h-16 w-16 place-items-center rounded-full bg-white text-[#6c5ce7]"><Users size={24}/></div></div>
         </div>
       </section>
-      <section className="hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 xl:col-start-2 xl:block">
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-base font-bold text-[#1a1a35]">Departments</h2><button type="button" className="text-xs font-semibold text-[#6c5ce7]">View All</button></div>
+      <section className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5">
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-base font-bold text-[#1a1a35]">Departments</h2><button type="button" onClick={onViewDepartments} className="text-xs font-semibold text-[#6c5ce7]">View All</button></div>
         <div className="space-y-2">
-          {(departments.length ? departments : [{ id: 'demo-dept', name: 'Roofing Operations', employeeCount: employees.length, color: '#6c5ce7' } as Department]).slice(0,5).map((department) => <button type="button" key={department.id} className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-[#f7f6ff]"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f1efff] text-[#6c5ce7]"><Building2 size={15}/></span><strong className="flex-1 text-xs text-[#343449]">{department.name}</strong><span className="text-[11px] text-[#9999ad]">{department.employeeCount || 0} employees</span></button>)}
+          {departments.slice(0,5).map((department) => <button type="button" key={department.id} onClick={() => onSelectDepartment(department.id)} className="ae-department-filter flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-[#f7f6ff]"><span className="grid h-8 w-8 flex-none place-items-center rounded-lg bg-[#f1efff] text-[#6c5ce7]"><Building2 size={15}/></span><strong className="min-w-0 flex-1 text-xs text-[#343449]">{department.name}</strong><span className="text-[11px] text-[#6f6f86]">{department.employeeCount || 0} employees</span></button>)}
+          {departments.length === 0 && <p className="text-sm text-[#6f6f86]">No departments yet.</p>}
         </div>
       </section>
-    </div>
+    </aside>
   );
 };
 
@@ -364,6 +363,7 @@ const AllEmployeesPage: React.FC = () => {
   const navigate = useNavigate();
   const { isMobile } = useIsMobile();
   const isAdminUser = isStoredEmployeeAdmin(getStoredEmployee());
+  const canCreateEmployee = useCanPerformAction('employees', 'create');
   const [searchParams] = useSearchParams();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -386,6 +386,20 @@ const AllEmployeesPage: React.FC = () => {
   const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(null);
   const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false);
   const effectiveViewMode = isMobile ? 'grid' : viewMode;
+
+  const openCreateEmployee = useCallback(() => {
+    if (!isAdminUser || !canCreateEmployee) {
+      toast.error('You do not have permission to add employees.');
+      return;
+    }
+    setEditingEmployee(undefined);
+    setIsAddDialogOpen(true);
+  }, [isAdminUser, canCreateEmployee]);
+
+  useEffect(() => {
+    window.addEventListener('zodo:employees-create', openCreateEmployee);
+    return () => window.removeEventListener('zodo:employees-create', openCreateEmployee);
+  }, [openCreateEmployee]);
 
   useEffect(() => {
     if (!isAdminUser) {
@@ -714,7 +728,7 @@ const AllEmployeesPage: React.FC = () => {
   });
 
   return (
-    <div className="all-employees-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" {...pullHandlers}>
+    <div className="all-employees-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" data-testid="employees-page" data-workspace-create-event="zodo:employees-create" {...pullHandlers}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       <div className="crm-module-header sticky top-0 z-20 -mx-4 rounded-xl px-4 py-4 sm:-mx-6 sm:px-6">
         <div className="crm-toolbar-row">
@@ -734,7 +748,7 @@ const AllEmployeesPage: React.FC = () => {
             Export
           </Button>
           <Button
-            onClick={() => setIsAddDialogOpen(true)}
+            onClick={openCreateEmployee}
             className="crm-toolbar-button crm-toolbar-button-primary gap-2"
           >
             <Plus className="w-4 h-4" />
@@ -744,7 +758,16 @@ const AllEmployeesPage: React.FC = () => {
         </div>
       </div>
 
-      <EmployeeReferenceOverview employees={employees} departments={departments} />
+      <div className="ae-directory-layout">
+      <div className="ae-directory-main">
+        <section className="ae-directory-hero">
+          <div className="ae-hero-art"><EmployeeReferencePeopleArt /></div>
+          <div className="ae-hero-copy">
+            <h1>All Employees</h1>
+            <p>Manage your team members and their information</p>
+          </div>
+          <div className="ae-hero-art"><EmployeeReferenceBriefcaseArt /></div>
+        </section>
 
       <EmployeeFilters
         searchQuery={searchQuery}
@@ -811,7 +834,7 @@ const AllEmployeesPage: React.FC = () => {
 
       {!isLoading && filteredEmployees.length > 0 ? (
         effectiveViewMode === 'grid' ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6">
+          <div className="ae-employee-grid" data-testid="employee-card-grid">
             {filteredEmployees.map((employee, index) => (
               isMobile ? (
                 <SwipeActionCard
@@ -879,7 +902,7 @@ const AllEmployeesPage: React.FC = () => {
           && filters.statuses.length === 0
           && filters.employmentTypes.length === 0 && (
             <Button
-              onClick={() => setIsAddDialogOpen(true)}
+              onClick={openCreateEmployee}
               className="gap-2 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
             >
               <UserPlus className="w-4 h-4" />
@@ -924,11 +947,20 @@ const AllEmployeesPage: React.FC = () => {
         </div>
       )}
 
+      </div>
+      <EmployeeReferenceOverview
+        employees={employees}
+        departments={departments}
+        onViewDepartments={() => navigate('/employees/departments')}
+        onSelectDepartment={(id) => setFilters((current) => ({ ...current, departments: [id] }))}
+      />
+      </div>
+
       {isMobile && (
         <Button
-          onClick={() => setIsAddDialogOpen(true)}
+          onClick={openCreateEmployee}
           size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90 sm:hidden"
+          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90 md:hidden"
           aria-label="Add Employee"
         >
           <Plus className="h-5 w-5" />

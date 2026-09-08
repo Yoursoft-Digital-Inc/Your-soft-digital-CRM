@@ -693,10 +693,9 @@ html.dark .workspace-theme-toggle:hover {
 }
 
 @media (min-width: 768px) {
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .workspace-command-bar {
-    min-height: 132px;
-    padding-top: 47px;
-    padding-bottom: 47px;
+  .zodo-crm-reference-workspace:is([data-crm-route="/employees"], [data-crm-route="/employees/all"]) .workspace-command-bar {
+    min-height: 76px;
+    padding-block: 16px;
   }
 
   .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-page {
@@ -705,69 +704,6 @@ html.dark .workspace-theme-toggle:hover {
 
   .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-page > .crm-module-header {
     display: none;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .ae-reference-grid {
-    margin-top: 0 !important;
-    gap: 20px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .ae-reference-grid > section {
-    border-radius: 18px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .ae-reference-grid > section:first-child {
-    min-height: 198px;
-    border-color: #e2dcfa;
-    background: #e9e7fb;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-page > div:has(input[placeholder*="Search employees"]) {
-    margin-top: 0;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-stats > div {
-    gap: 14px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-stats > div > div {
-    min-height: 84px;
-    height: 84px;
-    padding: 14px;
-    border-color: #eceaf6;
-    border-radius: 14px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-stats > div > div > div {
-    height: 100%;
-    flex-direction: row-reverse;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-stats > div > div > div > div:first-child {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-stats > div > div > div > div:last-child {
-    flex: 0 0 auto;
-    padding: 8px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-stats > div > div svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-stats > div > div p:first-child {
-    font-size: 11px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-stats > div > div p:nth-child(2) {
-    margin-top: 2px;
-    font-size: 20px;
   }
 
   .zodo-crm-reference-workspace[data-crm-route="/invoice"] .invoice-reference-page > main > .crm-module-header {
@@ -2036,33 +1972,74 @@ html.dark .workspace-theme-toggle:hover {
   padding-top: 0;
 }
 
-@media (min-width: 1280px) {
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .all-employees-reference-page {
-    position: relative;
-    padding-right: 376px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .ae-reference-grid {
-    display: contents;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .ae-reference-grid > section:nth-child(2),
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .ae-reference-grid > section:nth-child(3) {
-    width: 330px;
-    position: absolute;
-    right: 26px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .ae-reference-grid > section:nth-child(2) {
-    top: 24px;
-    min-height: 218px;
-  }
-
-  .zodo-crm-reference-workspace[data-crm-route="/employees"] .ae-reference-grid > section:nth-child(3) {
-    top: 262px;
-    min-height: 300px;
-  }
+.all-employees-reference-page > .crm-module-header { display: none; }
+.all-employees-reference-page .ae-directory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 0 !important;
+  align-items: start;
 }
+.ae-directory-main, .ae-reference-insights {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+.ae-reference-insights > section { min-width: 0; border-radius: 8px; }
+.ae-department-filter strong { overflow-wrap: anywhere; }
+.ae-directory-hero {
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) minmax(0, 2fr) minmax(64px, 1fr);
+  align-items: center;
+  min-height: 176px;
+  padding: 20px;
+  border: 1px solid #e2dcfa;
+  border-radius: 8px;
+  background: #e9e7fb;
+}
+.ae-hero-art svg { display: block; width: 100%; max-height: 130px; }
+.ae-hero-copy { text-align: center; }
+.ae-hero-copy h1 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; color: #1a1a35; }
+.ae-hero-copy p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #626178; }
+.ae-employee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
+}
+.ae-employee-grid > * { min-width: 0; }
+.all-employees-reference-stats > div {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.all-employees-reference-stats > div > div { padding: 14px; border-color: #eceaf6; }
+.all-employees-reference-stats > div > div > div { gap: 8px; }
+.all-employees-reference-stats > div > div > div > div:first-child { min-width: 0; }
+.all-employees-reference-stats > div > div > div > div:last-child { flex-shrink: 0; padding: 6px; }
+.all-employees-reference-stats svg { width: 16px; height: 16px; }
+.all-employees-reference-stats p:first-child { min-height: 36px; font-size: 12px; line-height: 1.5; }
+.all-employees-reference-stats p:nth-child(2) { font-size: 24px; }
+.ae-filter-toolbar { display: flex; flex-wrap: wrap; gap: 12px; }
+.ae-filter-search { flex: 1 1 240px; min-width: 0; }
+.ae-filter-sort { flex: 1 1 160px; min-width: 0; max-width: 200px; }
+@media (min-width: 768px) {
+  .ae-reference-insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1440px) {
+  .all-employees-reference-page .ae-directory-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+  .ae-reference-insights { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .ae-directory-hero { padding: 16px 8px; min-height: 132px; }
+  .ae-hero-copy h1 { font-size: 22px; }
+  .ae-hero-copy p { font-size: 12px; }
+  .ae-filter-search { flex-basis: 100%; }
+  .ae-filter-sort { max-width: none; }
+  .all-employees-reference-stats > div > div:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .all-employees-reference-page .mobile-create-fab { left: 16px; right: auto; }
+}
+body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; }
 
 @media (max-width: 1023px) {
   .workspace-command-bar {

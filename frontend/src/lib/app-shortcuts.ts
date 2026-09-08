@@ -98,6 +98,11 @@ async function clickMenuAction(triggerPatterns: string[], menuPatterns: string[]
 }
 
 export async function triggerCreateUiAction(): Promise<boolean> {
+  const moduleAction = document.querySelector<HTMLElement>("[data-workspace-create-event]");
+  if (moduleAction && isVisible(moduleAction) && moduleAction.dataset.workspaceCreateEvent) {
+    window.dispatchEvent(new Event(moduleAction.dataset.workspaceCreateEvent));
+    return true;
+  }
   return clickElement(
     findClickableByPatterns([
       "add lead",

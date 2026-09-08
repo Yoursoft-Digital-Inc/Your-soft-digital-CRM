@@ -1,5 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 
+test.use({ video: "off" });
+
 const FEATURES = [
   "calendar",
   "tasks",
@@ -808,6 +810,156 @@ test("loading and API error states remain stable", async ({ page }) => {
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByText("Failed to load tasks. Please login.", { exact: true })).toBeVisible();
   await expect(page.getByText("No tasks found", { exact: true })).toBeVisible();
+});
+
+const employeeDepartments = [
+  { id: "dept-operations", name: "Roofing Operations", employeeCount: 1 },
+  { id: "dept-sales", name: "Sales", employeeCount: 1 },
+];
+const directoryEmployees = [
+  { id: "employee-alex", employeeNumber: "EMP-101", user: { firstName: "Alex", lastName: "Morgan", email: "alex@example.test" }, phone: "+14165550123", department: "Roofing Operations", position: "Crew Supervisor", employmentStatus: "active", employmentType: "full-time", hireDate: "2026-01-12", salary: 65000 },
+  { id: "employee-jordan", employeeNumber: "EMP-102", user: { firstName: "Jordan", lastName: "Lee", email: "jordan@example.test" }, phone: "+14165550124", department: "Sales", position: "Sales Representative", employmentStatus: "on-leave", employmentType: "full-time", hireDate: "2026-02-10", salary: 60000 },
+];
+
+async function seedEmployeeDirectory(page: Page) {
+  const mutations: Array<{ method: string; path: string; payload: Record<string, unknown> }> = [];
+  await page.route("**/api/v1/employees**", async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() !== "GET") {
+      mutations.push({ method: request.method(), path, payload: request.postDataJSON() });
+      await route.fulfill({ json: success({ id: "employee-created" }) });
+      return;
+    }
+    if (path.endsWith("/departments")) {
+      await route.fulfill({ json: success(employeeDepartments) });
+    } else if (path.endsWith("/employees")) {
+      await route.fulfill({ json: success(directoryEmployees) });
+    } else {
+      await route.fallback();
+    }
+  });
+  return mutations;
+}
+
+test("employee create actions open the form instead of Calendar and retain submission validation", async ({ page }) => {
+  const mutations = await seedEmployeeDirectory(page);
+  await page.goto("/employees");
+  await expect(page.getByRole("heading", { name: "Alex Morgan" })).toBeVisible();
+  await page.locator(".workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Add New Employee" });
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/employees$/);
+  await dialog.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(dialog.getByText("First name must be at least 2 characters")).toBeVisible();
+  expect(mutations).toHaveLength(0);
+  await dialog.getByLabel("First Name", { exact: true }).fill("Taylor");
+  await dialog.getByLabel("Last Name", { exact: true }).fill("Smith");
+  await dialog.getByLabel("Email", { exact: true }).fill("taylor@example.test");
+  await dialog.getByLabel("Phone", { exact: true }).fill("4165550125");
+  await dialog.getByRole("button", { name: "Next", exact: true }).click();
+  await dialog.getByLabel("Position", { exact: true }).fill("Crew Member");
+  await dialog.getByRole("combobox", { name: "Department", exact: true }).click();
+  await page.getByRole("option", { name: "Roofing Operations", exact: true }).click();
+  await dialog.getByLabel("Annual Salary", { exact: true }).fill("65000");
+  await dialog.getByRole("button", { name: "Next", exact: true }).click();
+  await dialog.getByRole("button", { name: "Next", exact: true }).click();
+  await dialog.getByRole("button", { name: "Next", exact: true }).click();
+  await dialog.getByLabel("Portal Email", { exact: true }).fill("taylor-test@zodo.ca");
+  await dialog.getByLabel("Portal Password", { exact: true }).fill("Mock-only-password-123!");
+  await dialog.getByRole("button", { name: "Add Employee", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(mutations).toHaveLength(1);
+  expect(mutations[0]).toMatchObject({ method: "POST", path: "/api/v1/employees/create-portal-access", payload: { firstName: "Taylor", lastName: "Smith", email: "taylor-test@zodo.ca", position: "Crew Member", department: "Roofing Operations", salary: 65000, employmentStatus: "active" } });
+  await page.keyboard.press("ControlOrMeta+n");
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/employees$/);
+  await expect(dialog.getByLabel("First Name", { exact: true })).toHaveValue("");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+});
+
+test("employee directory search, departments, table, edit and delete confirmation remain functional", async ({ page }) => {
+  const mutations = await seedEmployeeDirectory(page);
+  await page.goto("/employees/all");
+  await expect(page.getByRole("heading", { name: "Alex Morgan" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Search employees" }).fill("Jordan");
+  await expect(page.getByRole("heading", { name: "Alex Morgan" })).not.toBeVisible();
+  await expect(page.getByRole("heading", { name: "Jordan Lee" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Search employees" }).fill("");
+  await page.getByRole("complementary", { name: "Employee overview" }).getByRole("button", { name: "Sales 1 employees" }).click();
+  await expect(page.getByRole("heading", { name: "Alex Morgan" })).not.toBeVisible();
+  await page.getByRole("button", { name: "Clear filters", exact: true }).click();
+  await page.getByRole("button", { name: "Table view", exact: true }).click();
+  await expect(page.getByRole("table").getByText("Alex Morgan")).toBeVisible();
+  await page.getByRole("button", { name: "Grid view", exact: true }).click();
+  await page.getByRole("button", { name: "Actions for Alex Morgan" }).click();
+  await page.getByRole("menuitem", { name: "Edit Employee" }).click();
+  await expect(page.getByRole("dialog", { name: "Edit Employee" }).getByLabel("First Name", { exact: true })).toHaveValue("Alex");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Actions for Alex Morgan" }).click();
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
+  expect(mutations).toHaveLength(0);
+  await page.getByRole("complementary", { name: "Employee overview" }).getByRole("button", { name: "View All" }).click();
+  await expect(page).toHaveURL(/\/employees\/departments$/);
+});
+
+for (const width of [390, 640, 768, 1280, 1440]) {
+  test(`employee directory and create dialog fit ${width}px screens`, async ({ page }, testInfo) => {
+    await seedEmployeeDirectory(page);
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/employees");
+    await expect(page.getByRole("heading", { name: "Alex Morgan" })).toBeVisible();
+    const cards = page.getByTestId("employee-card-grid");
+    await expect(cards).toBeVisible();
+    expect(await cards.locator(":scope > *").first().evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(240);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);
+    await testInfo.attach(`employees-${width}.png`, { body: await page.screenshot(), contentType: "image/png" });
+    const add = width < 768
+      ? page.getByTestId("employees-page").getByRole("button", { name: "Add Employee", exact: true }).filter({ visible: true })
+      : page.locator(".workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true });
+    await add.click();
+    const dialog = page.getByRole("dialog", { name: "Add New Employee" });
+    await expect(dialog).toBeVisible();
+    await expect.poll(async () => Math.round((await dialog.boundingBox())!.x)).toBeGreaterThanOrEqual(0);
+    const bounds = await dialog.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2);
+    await testInfo.attach(`employee-form-${width}.png`, { body: await page.screenshot(), contentType: "image/png" });
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    if (width === 390) {
+      await page.getByRole("button", { name: "Filters", exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Employee Filters" })).toBeVisible();
+      await page.getByRole("checkbox", { name: "On Leave", exact: true }).check();
+      await page.getByRole("dialog", { name: "Employee Filters" }).getByRole("button", { name: "Close", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Alex Morgan" })).not.toBeVisible();
+    }
+  });
+}
+
+test("employee directory stays protected for unauthenticated and non-admin users", async ({ page }) => {
+  await page.goto("/login");
+  await page.evaluate(() => {
+    sessionStorage.setItem("disable-reference-ui-seed", "true");
+    localStorage.clear();
+  });
+  await page.goto("/employees");
+  await expect(page).toHaveURL(/\/login/);
+  await seedWorkspace(page);
+  await page.evaluate(() => {
+    const member = { id: "ui-member", roleName: "Member", role: { name: "Member" } };
+    localStorage.setItem("accessToken", "reference-ui-token");
+    localStorage.setItem("token", "reference-ui-token");
+    localStorage.setItem("employee", JSON.stringify(member));
+    localStorage.setItem("user", JSON.stringify(member));
+    localStorage.setItem("permissions", "[]");
+    localStorage.setItem("onboardingCompleted", "true");
+  });
+  await page.goto("/employees");
+  await expect(page).not.toHaveURL(/\/employees$/);
+  await expect(page.getByRole("dialog", { name: "Add New Employee" })).not.toBeVisible();
 });
 
 test("permission guards remain enforced for non-admin users", async ({ page }) => {

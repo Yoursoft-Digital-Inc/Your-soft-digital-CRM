@@ -116,7 +116,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
             variant="ghost"
             size="sm"
             onClick={clearFilters}
-            className="h-8 text-[#475569] hover:text-slate-200"
+            className="h-8 text-[#475569] hover:text-[#0F172A]"
           >
             Clear all
           </Button>
@@ -137,7 +137,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
               />
               <label
                 htmlFor={`dept-${dept.id}`}
-                className="cursor-pointer text-sm text-slate-200"
+                className="cursor-pointer text-sm text-[#475569]"
               >
                 {dept.name}
               </label>
@@ -160,7 +160,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
               />
               <label
                 htmlFor={`status-${option.value}`}
-                className="cursor-pointer text-sm text-slate-200"
+                className="cursor-pointer text-sm text-[#475569]"
               >
                 {option.label}
               </label>
@@ -183,7 +183,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
               />
               <label
                 htmlFor={`type-${option.value}`}
-                className="cursor-pointer text-sm text-slate-200"
+                className="cursor-pointer text-sm text-[#475569]"
               >
                 {option.label}
               </label>
@@ -196,12 +196,13 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row">
+      <div className="ae-filter-toolbar">
         {/* Search Input */}
-        <div className="relative flex-1">
+        <div className="ae-filter-search relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
           <Input
             placeholder="Search employees by name, email, or ID..."
+            aria-label="Search employees"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             className="pl-10 bg-white"
@@ -210,7 +211,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
 
         {/* Sort Select */}
         <Select value={sortBy} onValueChange={onSortChange}>
-          <SelectTrigger className="w-full bg-white sm:w-[180px]">
+          <SelectTrigger className="ae-filter-sort bg-white" aria-label="Sort employees">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
@@ -225,7 +226,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
         {isMobile ? (
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" className="w-full gap-2 sm:w-auto">
+              <Button variant="outline" className="gap-2">
                 <SlidersHorizontal className="w-4 h-4" />
                 Filters
                 {activeFiltersCount > 0 && (
@@ -237,7 +238,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
             </SheetTrigger>
             <SheetContent
               side="bottom"
-              className="max-h-[85vh] rounded-t-3xl border-[rgba(15,23,42,0.06)] px-5 pb-8 pt-10"
+              className="max-h-[85vh] overflow-y-auto rounded-t-3xl border-[rgba(15,23,42,0.06)] px-5 pb-8 pt-10"
             >
               <SheetHeader className="mb-4 text-left">
                 <SheetTitle>Employee Filters</SheetTitle>
@@ -270,12 +271,15 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
         )}
 
         {/* View Mode Toggle */}
-        <div className="flex rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-1">
+        {!isMobile && <div className="flex rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-1">
           <Button
             variant={viewMode === 'grid' ? 'default' : 'ghost'}
             size="icon"
             className={`h-8 w-8 ${viewMode === 'grid' ? 'bg-[#0891B2] hover:bg-[#0891B2]/90' : ''}`}
             onClick={() => onViewModeChange('grid')}
+            aria-label="Grid view"
+            aria-pressed={viewMode === 'grid'}
+            title="Grid view"
           >
             <LayoutGrid className="w-4 h-4" />
           </Button>
@@ -284,10 +288,13 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
             size="icon"
             className={`h-8 w-8 ${viewMode === 'table' ? 'bg-[#0891B2] hover:bg-[#0891B2]/90' : ''}`}
             onClick={() => onViewModeChange('table')}
+            aria-label="Table view"
+            aria-pressed={viewMode === 'table'}
+            title="Table view"
           >
             <List className="w-4 h-4" />
           </Button>
-        </div>
+        </div>}
       </div>
 
       {/* Active Filters Display */}

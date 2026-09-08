@@ -42,6 +42,7 @@ function catalogGuard(catalog) {
       'UNSUPPORTED_FOREIGN_KEY_' + fk.name);
     check(['a', 'r', 'c', 'n', 'd'].includes(fk.on_delete_code), 'UNKNOWN_FK_ACTION');
     check(fk.child_columns.length === fk.parent_columns.length && fk.child_columns.length > 0, 'INVALID_FK_COLUMNS');
+    check(fk.parent_table !== 'User' || !fk.parent_columns.includes('tenantId'), 'SECONDARY_USER_TENANT_UPDATE_REFERENCE');
   }
 }
 function userNullException(fk) {
@@ -148,14 +149,17 @@ async function buildPlan(tx) {
       if (rows.length) changed = addRows(closure, tables.get(fk.child_table), rows) || changed;
     }
   }
-  const edges = [], allowedUserKeys = new Set();
+  const edges = [], allowedUserKeys = new Set(), allowedUserMappings = new Map();
   for (const fk of catalog.foreign_keys) {
     if (!closure.get(fk.parent_table)?.size) continue;
     const rows = await referenceRows(tx, fk, tables, closure.get(fk.parent_table));
     check(rows.length <= MAX_ROWS, 'INBOUND_ROW_LIMIT_EXCEEDED');
     for (const row of rows) {
       if (closure.get(fk.child_table)?.has(row.key)) edges.push([fk.child_table, fk.parent_table]);
-      else if (userNullException(fk) && IDS.includes(row.tenant_id)) allowedUserKeys.add(row.key);
+      else if (userNullException(fk) && IDS.includes(row.tenant_id)) {
+        allowedUserKeys.add(row.key);
+        allowedUserMappings.set(row.key, row.tenant_id);
+      }
       else throw new GuardError('OUT_OF_SCOPE_REFERENCE_' + fk.name);
     }
   }
@@ -168,7 +172,7 @@ async function buildPlan(tx) {
   const scope = [];
   for (const name of order) scope.push({ table: name, ...await rowDigest(tx, tables.get(name), closure.get(name)) });
   return { catalog, tables, closure, order, allowedUserKeys, scope,
-    fingerprint: digest({ scope, catalog, targets: TARGETS }) };
+    fingerprint: digest({ scope, catalog, targets: TARGETS, users_to_detach: [...allowedUserMappings].sort() }) };
 }
 async function preservationSnapshot(tx, plan) {
   const result = {};
@@ -209,11 +213,34 @@ async function executePlan(tx, plan, expectedFingerprint) {
     preservation_verified: true, remaining_company_owned_rows: 0,
     uploaded_files_changed: false, external_services_changed: false };
 }
+async function verifyDeletion(tx) {
+  const catalog = await readCatalog(tx);
+  catalogGuard(catalog);
+  let checked = 0;
+  for (const table of catalog.tables) {
+    if (!hasTenant(table) && table.name !== 'Tenant') continue;
+    const column = table.name === 'Tenant' ? 'id' : 'tenantId';
+    const rows = await query(tx, `SELECT count(*)::text AS count FROM ${qualified(table.name)}
+      WHERE ${qi(column)}::text = ANY($1::text[])`, [IDS]);
+    check(rows[0].count === '0', 'VERIFICATION_REMAINING_ROWS_' + table.name);
+    checked++;
+  }
+  // Exact emails supplied by the operator, used only as bound query parameters.
+  // Neither passwords, sessions, nor user-record contents are printed.
+  const emails = ['sifoka6715@badgerhole.com', 'sourabhsingh123789@gmail.com', 'luciferm0607@gmail.com'];
+  const users = await query(tx, `SELECT count(*)::text AS retained,
+    count(*) FILTER (WHERE "tenantId" IS NULL)::text AS detached FROM "public"."User"
+    WHERE "email" = ANY($1::text[])`, [emails]);
+  check(users[0].retained === '3' && users[0].detached === '3', 'VERIFICATION_RETAINED_USERS_MISMATCH');
+  return { operation: 'company-delete-independent-verification', companies_absent: 3,
+    ownership_tables_checked: checked, remaining_company_owned_rows: 0,
+    specified_login_accounts_preserved: 3, read_only: true };
+}
 async function main() {
   let prisma;
   try {
     const [mode = 'preview', fingerprint] = process.argv.slice(2);
-    check((mode === 'preview' && process.argv.length <= 3) ||
+    check((['preview', 'verify'].includes(mode) && process.argv.length <= 3) ||
       (mode === 'apply' && process.argv.length === 4), 'INVALID_INVOCATION');
     const deployedRequire = createRequire('/var/www/zodo-crm/backend/package.json');
     const env = deployedRequire('dotenv').config({ path: '/var/www/zodo-crm/backend/.env', override: true, quiet: true });
@@ -221,10 +248,11 @@ async function main() {
     const { PrismaClient } = deployedRequire('@prisma/client');
     prisma = new PrismaClient({ log: [] });
     const result = await prisma.$transaction(async (tx) => {
-      if (mode === 'preview') await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+      if (mode !== 'apply') await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
       await tx.$executeRawUnsafe("SET LOCAL statement_timeout = '10s'");
       await tx.$executeRawUnsafe("SET LOCAL lock_timeout = '3s'");
       await tx.$executeRawUnsafe("SET LOCAL idle_in_transaction_session_timeout = '20s'");
+      if (mode === 'verify') return verifyDeletion(tx);
       if (mode === 'apply') {
         // Brief write locks eliminate ownership/relationship races. SELECT reads
         // continue normally. Lock contention or any guard failure rolls back.
@@ -239,7 +267,7 @@ async function main() {
         retained_users_to_detach: plan.allowedUserKeys.size, cross_company_effects: 0,
         data_changed: false };
       return executePlan(tx, plan, fingerprint);
-    }, { isolationLevel: mode === 'preview' ? 'RepeatableRead' : 'ReadCommitted', maxWait: 5000, timeout: 60000 });
+    }, { isolationLevel: mode !== 'apply' ? 'RepeatableRead' : 'ReadCommitted', maxWait: 5000, timeout: 60000 });
     process.stdout.write(JSON.stringify(result) + '\n');
   } catch (error) {
     const code = error instanceof GuardError ? error.message : 'MAINTENANCE_FAILED_TRANSACTION_NOT_CONFIRMED';

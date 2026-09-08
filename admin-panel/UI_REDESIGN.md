@@ -1,6 +1,6 @@
 # Zodo admin UI redesign
 
-This work updates the administration app in `admin-panel/`, which serves the account-management experience at `admin.zodo.ca`. The customer CRM in `frontend/` is a separate application. The redesigned admin has not been deployed to the live site as part of this task.
+This work updates the administration app in `admin-panel/`, which serves the account-management experience at `admin.zodo.ca`. The customer CRM in `frontend/` is a separate application. The four-color redesign was deployed successfully on September 8, 2026 at 17:58 UTC. See `deployment/ADMIN_RELEASE.md` in the repository root for the release and rollback record.
 
 ## Run the local review environment
 
@@ -130,7 +130,7 @@ The following checks have completed in the browser using the actual application 
 
 Screenshots are saved in the repository's `output/admin-ui-review-2026-09-08/` directory. Captures include the desktop login, overview, account detail, revenue, subscriptions, system health, support list/board/detail, and the mobile overview, accounts, reporting screens, support list, and ticket detail. `before-overview.png` records the earlier appearance. Key examples are `overview-desktop.png`, `overview-mobile.png`, `account-desktop.png`, `support-desktop.png`, and `support-detail-mobile.png`.
 
-All authenticated interaction checks above used synthetic fixture data. Successful mutations were not exercised against the real backend; the fixture intentionally rejects them. The review did not measure real production page-load performance or validate live API health. The redesign has not been deployed to `admin.zodo.ca`.
+All authenticated interaction checks above used synthetic fixture data. Successful mutations were not exercised against the real backend; the fixture intentionally rejects them. This local review did not measure real production page-load performance or validate live API health. The later production deployment and live read-only checks are recorded in `deployment/ADMIN_RELEASE.md` in the repository root.
 
 ## Four-color brand update
 
@@ -156,4 +156,4 @@ VITE_API_URL=http://127.0.0.1:4185/api/v1/admin npm run build -- --outDir ../out
 npm run preview -- --host 127.0.0.1 --port 4184 --strictPort --outDir ../output/admin-four-color-review/fixture-build
 ```
 
-This follow-up changes presentation and branding only; API contracts, authentication, and account/support operations remain unchanged. It has not been deployed to the live domain.
+This follow-up changes presentation and branding only; API contracts, authentication, and account/support operations remain unchanged. It is now live at `admin.zodo.ca`. The backend, database, customer CRM, and corporate site were not changed or restarted during the admin-only deployment.

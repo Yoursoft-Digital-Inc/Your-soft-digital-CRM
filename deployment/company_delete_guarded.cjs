@@ -124,6 +124,11 @@ async function validateOwnership(tx, catalog, tables, closure) {
 async function buildPlan(tx) {
   const catalog = await readCatalog(tx);
   catalogGuard(catalog);
+  const rules = await query(tx, `SELECT count(*)::text AS count FROM pg_catalog.pg_rewrite r
+    JOIN pg_catalog.pg_class c ON c.oid = r.ev_class
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND r.ev_type <> '1' AND r.ev_enabled <> 'D'`);
+  check(rules[0].count === '0', 'UNREVIEWED_DATA_MODIFICATION_RULES');
   const tables = new Map(catalog.tables.map((t) => [t.name, t]));
   check(tables.has('Tenant') && tables.has('User'), 'REQUIRED_TABLES_MISSING');
   const identities = await query(tx, 'SELECT "id", "name", "slug" FROM "public"."Tenant" WHERE "id"::text = ANY($1::text[]) ORDER BY "id"', [IDS]);

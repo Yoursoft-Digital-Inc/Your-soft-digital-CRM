@@ -86,6 +86,31 @@ const assertMobileFeatureArtwork = async () => {
   }
 };
 
+const assertSolutionsReadability = async () => {
+  const layout = await page.locator(".solutions-features").evaluate((container) => ({
+    width: container.clientWidth,
+    scrollWidth: container.scrollWidth,
+    items: [...container.querySelectorAll(".sol-feature")].map((item) => ({
+      rect: item.getBoundingClientRect().toJSON(),
+      icon: item.querySelector(".sol-icon").getBoundingClientRect().toJSON(),
+      heading: item.querySelector("h3").getBoundingClientRect().toJSON(),
+      paragraph: item.querySelector("p").getBoundingClientRect().toJSON(),
+      fontSize: parseFloat(getComputedStyle(item.querySelector("p")).fontSize),
+    })),
+  }));
+  assert.equal(layout.items.length, 3, "A solution benefit is missing");
+  assert.ok(layout.scrollWidth <= layout.width + 1, "Solutions require horizontal scrolling");
+  for (const [index, item] of layout.items.entries()) {
+    assert.ok(item.fontSize >= 15, "Solution text is too small to read");
+    assert.ok(item.icon.right <= item.heading.left && item.icon.right <= item.paragraph.left, "Solution icon overlaps its copy");
+    assert.ok(item.heading.bottom <= item.paragraph.top, "Solution heading overlaps its description");
+    assert.ok(item.paragraph.right <= item.rect.right + 1 && item.paragraph.bottom <= item.rect.bottom + 1, "Solution text is clipped");
+    if (index > 0 && page.viewportSize().width <= 768) {
+      assert.ok(item.rect.top >= layout.items[index - 1].rect.bottom, "Mobile solutions should be separate rows");
+    }
+  }
+};
+
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("response", (response) => {
   const url = new URL(response.url());
@@ -189,6 +214,7 @@ for (const viewport of [
 
     if (route === "/") {
       await assertHeroCorners();
+      await assertSolutionsReadability();
       if (viewport.width <= 768) await assertMobileFeatureArtwork();
     }
 

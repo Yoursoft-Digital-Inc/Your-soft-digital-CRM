@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Building2, CalendarDays, CreditCard, Loader2, Mail, MapPin, Phone, Users, Wallet, WandSparkles } from 'lucide-react';
-import { getTenantDetail } from './api';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, ArrowRight, Ban, Building2, Check, CheckCircle2, ChevronRight, Globe2, Loader2, Mail, MapPin, Phone, RefreshCw, Search, ShieldCheck, Wallet } from 'lucide-react';
+import { activateTenant, deleteTenant, getTenantDetail, suspendTenant } from './api';
+import { AccountStatus } from './Tenants';
+import './accounts.css';
 
 interface TenantDetailData {
     id: string;
@@ -11,342 +13,158 @@ interface TenantDetailData {
     logo: string | null;
     status: string;
     subscriptionTier: string;
-    fileStorageQuota: number;
-    fileStorageUsed: number;
-    emailStorageQuota: number;
-    emailStorageUsed: number;
     onboardingCompleted: boolean;
     createdAt: string;
     updatedAt: string;
-    company: {
-        companyName: string;
-        email: string;
-        phone: string;
-        address: string;
-        taxId: string;
-        domain: string;
-        logoUrl: string | null;
-    };
-    subscription: {
-        id: string;
-        planType: string;
-        billingCycle: string;
-        status: string;
-        startDate: string;
-        nextBillingDate: string | null;
-        cancelledAt: string | null;
-        monthlyRate: number;
-        totalPaid: number;
-        failedPayments: number;
-    } | null;
-    counts: {
-        users: number;
-        leads: number;
-        clients: number;
-        projects: number;
-        invoices: number;
-        roofEstimates: number;
-        quotes: number;
-        files: number;
-    };
+    company: { companyName: string; email: string; phone: string; address: string; taxId: string; domain: string; logoUrl: string | null };
+    subscription: { planType: string; billingCycle: string; status: string; startDate: string; nextBillingDate: string | null; monthlyRate: number; totalPaid: number; failedPayments: number } | null;
+    counts: { users: number; leads: number; clients: number; projects: number; invoices: number; roofEstimates: number; quotes: number; files: number };
     wallet: {
-        id: string;
         balance: number;
         currency: string;
         totalRecharged: number;
         totalAiSpend: number;
         transactionCount: number;
-        recentTransactions: Array<{
-            id: string;
-            type: string;
-            amount: number;
-            description: string;
-            balanceAfter: number;
-            referenceType: string | null;
-            referenceId: string | null;
-            createdBy: string | null;
-            createdAt: string;
-        }>;
+        recentTransactions: Array<{ id: string; type: string; amount: number; description: string; balanceAfter: number; createdAt: string }>;
     } | null;
-    usage: {
-        aiRoofEstimatorRuns: number;
-        roofEstimateRecords: number;
-        fileStorageUsedBytes: number;
-        fileStorageQuotaBytes: number;
-        emailStorageUsedBytes: number;
-        emailStorageQuotaBytes: number;
-    };
+    usage: { aiRoofEstimatorRuns: number; roofEstimateRecords: number; fileStorageUsedBytes: number; fileStorageQuotaBytes: number; emailStorageUsedBytes: number; emailStorageQuotaBytes: number };
     users: Array<{
-        id: string;
-        email: string;
-        firstName: string;
-        lastName: string;
-        fullName: string;
-        phone: string | null;
-        avatar: string | null;
-        status: string;
-        emailVerified: boolean;
-        lastLoginAt: string | null;
-        createdAt: string;
-        employee: {
-            id: string;
-            department: string | null;
-            position: string | null;
-            employmentStatus: string;
-            isActive: boolean;
-            role: {
-                id: string;
-                name: string;
-            };
-        } | null;
+        id: string; email: string; fullName: string; phone: string | null; status: string; emailVerified: boolean; lastLoginAt: string | null; createdAt: string;
+        employee: { department: string | null; position: string | null; role: { name: string } | null } | null;
     }>;
 }
+
+type AccountAction = 'suspend' | 'activate' | 'delete';
+const actionLabels: Record<AccountAction, string> = { suspend: 'Suspend account', activate: 'Activate account', delete: 'Mark account cancelled' };
+const actionDescriptions: Record<AccountAction, string> = {
+    suspend: 'This changes the account status to Suspended. You can reactivate the account later.',
+    activate: 'This changes the account status to Active. Its current plan and account records are retained.',
+    delete: 'This changes the account status to Cancelled. Account records are retained. This action does not cancel its subscription.',
+};
+const tabs = ['overview', 'team', 'billing'] as const;
 
 function formatBytes(bytes: number) {
     if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-    const value = bytes / (1024 ** index);
-    return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+    return `${(bytes / (1024 ** index)).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
 function formatCurrency(value: number, currency = 'CAD') {
-    return new Intl.NumberFormat('en-CA', {
-        style: 'currency',
-        currency,
-        maximumFractionDigits: 0,
-    }).format(value || 0);
+    return new Intl.NumberFormat('en-CA', { style: 'currency', currency }).format(value || 0);
 }
 
-function formatDate(value: string | null | undefined) {
-    if (!value) return '—';
-    return new Date(value).toLocaleString();
+function formatDate(value: string | null | undefined, withTime = false) {
+    if (!value) return 'Not available';
+    const date = new Date(value);
+    return Number.isNaN(date.valueOf()) ? 'Not available' : date.toLocaleString('en-CA', { month: 'short', day: 'numeric', year: 'numeric', ...(withTime ? { hour: 'numeric', minute: '2-digit' } as const : {}) });
 }
 
 function getAssetUrl(path: string | null | undefined) {
     if (!path) return null;
     if (/^https?:\/\//i.test(path)) return path;
-    const apiBase = import.meta.env.VITE_API_URL || 'https://api.zodo.ca/api/v1/admin';
-    const origin = apiBase.replace(/\/api\/v1\/admin\/?$/, '');
-    return `${origin}${path.startsWith('/') ? path : `/${path}`}`;
+    const base = import.meta.env.VITE_API_URL || 'https://api.zodo.ca/api/v1/admin';
+    return `${base.replace(/\/api\/v1\/admin\/?$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-function StatCard({ label, value, helper }: { label: string; value: string; helper?: string }) {
-    return (
-        <div className="kpi-card">
-            <div className="kpi-label">{label}</div>
-            <div className="kpi-value" style={{ fontSize: '1.35rem' }}>{value}</div>
-            {helper ? <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>{helper}</div> : null}
-        </div>
-    );
+function StorageMeter({ label, used, quota }: { label: string; used: number; quota: number }) {
+    const percentage = quota > 0 ? Math.min(100, (used / quota) * 100) : 0;
+    return <div className="account-storage"><div><strong>{label}</strong><span>{formatBytes(used)} <span className="account-muted">/ {formatBytes(quota)}</span></span></div><progress max={100} value={percentage} aria-label={`${label}: ${formatBytes(used)} used of ${formatBytes(quota)}`} /><span className="account-muted">{quota > 0 ? `${Math.round((used / quota) * 100)}% of available storage used` : 'No storage quota configured'}</span></div>;
 }
 
 export default function TenantDetailPage() {
-    const navigate = useNavigate();
     const { id } = useParams();
-    const [tenant, setTenant] = useState<TenantDetailData | null>(null);
+    const location = useLocation();
+    const [params, setParams] = useSearchParams();
+    const view = tabs.find((tab) => tab === params.get('view')) || 'overview';
+    const [tenantRecord, setTenant] = useState<TenantDetailData | null>(null);
+    const tenant = tenantRecord?.id === id ? tenantRecord : null;
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [revision, setRevision] = useState(0);
+    const [userSearch, setUserSearch] = useState('');
+    const [failedLogo, setFailedLogo] = useState<string | null>(null);
+    const [action, setAction] = useState<AccountAction | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [actionError, setActionError] = useState('');
+    const [notice, setNotice] = useState('');
+    const dialog = useRef<HTMLDialogElement>(null);
+    const backTo = typeof location.state?.backTo === 'string' && location.state.backTo.startsWith('/tenants') ? location.state.backTo : '/tenants';
 
     useEffect(() => {
-        if (!id) return;
+        let current = true;
         setLoading(true);
+        setError('');
+        if (!id) { setError('This account could not be found.'); setLoading(false); return; }
         getTenantDetail(id)
-            .then((res) => setTenant(res.data.data))
-            .catch(() => setTenant(null))
-            .finally(() => setLoading(false));
-    }, [id]);
+            .then((response) => { if (current) setTenant(response.data.data); })
+            .catch((failure: { response?: { status?: number } }) => { if (current) setError(failure.response?.status === 404 ? 'This account could not be found.' : 'Account details couldn’t be loaded. Please try again.'); })
+            .finally(() => { if (current) setLoading(false); });
+        return () => { current = false; };
+    }, [id, revision]);
 
-    const logoUrl = useMemo(() => getAssetUrl(tenant?.company.logoUrl || tenant?.logo), [tenant]);
+    useEffect(() => {
+        if (action) { setActionError(''); dialog.current?.showModal(); }
+        else dialog.current?.close();
+    }, [action]);
 
-    if (loading) {
-        return (
-            <div className="card" style={{ minHeight: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Loader2 size={24} className="animate-spin" style={{ color: '#06b6d4' }} />
-            </div>
-        );
-    }
+    const changeTab = (tab: typeof tabs[number]) => setParams(tab === 'overview' ? {} : { view: tab }, { replace: true, state: location.state });
+    const performAction = async () => {
+        if (!action || !tenant || saving) return;
+        setSaving(true);
+        setActionError('');
+        try {
+            if (action === 'suspend') await suspendTenant(tenant.id);
+            if (action === 'activate') await activateTenant(tenant.id);
+            if (action === 'delete') await deleteTenant(tenant.id);
+            const nextStatus = action === 'suspend' ? 'SUSPENDED' : action === 'activate' ? 'ACTIVE' : 'CANCELLED';
+            setTenant((previous) => previous ? { ...previous, status: nextStatus } : previous);
+            setNotice(`Account status updated to ${nextStatus.toLowerCase()}.`);
+            setAction(null);
+            setRevision((previous) => previous + 1);
+        } catch { setActionError('The account could not be updated. Please try again.'); }
+        finally { setSaving(false); }
+    };
 
-    if (!tenant) {
-        return (
-            <div className="card">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>Tenant not found</div>
-                    <button className="btn btn-ghost" onClick={() => navigate('/tenants')} style={{ width: 'fit-content' }}>
-                        <ArrowLeft size={16} />
-                        Back to tenants
-                    </button>
-                </div>
-            </div>
-        );
-    }
+    if (loading && !tenant) return <div className="accounts-page"><Link to={backTo} className="account-back"><ArrowLeft size={15} /> All accounts</Link><div className="card account-state" role="status"><Loader2 size={25} className="animate-spin" /><h3>Loading account</h3><p>Gathering workspace details and activity.</p></div></div>;
+    if (!tenant) return <div className="accounts-page"><Link to={backTo} className="account-back"><ArrowLeft size={15} /> All accounts</Link><div className="card account-state" role="alert"><span className="account-state-icon"><AlertCircle size={23} /></span><h3>{error || 'This account could not be found.'}</h3><p>Return to the account directory or try loading it again.</p><button className="btn btn-primary" onClick={() => setRevision((previous) => previous + 1)}><RefreshCw size={15} /> Try again</button></div></div>;
 
-    return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div className="page-header" style={{ marginBottom: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-                    <button className="btn btn-ghost" onClick={() => navigate('/tenants')}>
-                        <ArrowLeft size={16} />
-                        Back
-                    </button>
-                    <div>
-                        <h1 className="page-title">{tenant.name}</h1>
-                        <p className="page-subtitle">{tenant.slug} • {tenant.status} • {tenant.subscription?.planType || tenant.subscriptionTier}</p>
-                    </div>
-                </div>
-            </div>
+    const logo = getAssetUrl(tenant.company?.logoUrl || tenant.logo);
+    const isActive = tenant.status === 'ACTIVE' || tenant.status === 'TRIAL';
+    const currency = tenant.wallet?.currency || 'CAD';
+    const filteredUsers = tenant.users.filter((user) => `${user.fullName} ${user.email} ${user.employee?.role?.name || ''}`.toLowerCase().includes(userSearch.toLowerCase()));
 
-            <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
-                <div className="card" style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', minHeight: '220px' }}>
-                    {logoUrl ? (
-                        <img
-                            src={logoUrl}
-                            alt={tenant.name}
-                            style={{ width: 92, height: 92, borderRadius: 16, objectFit: 'cover', border: '1px solid var(--border)', background: '#0f172a' }}
-                        />
-                    ) : (
-                        <div style={{ width: 92, height: 92, borderRadius: 16, border: '1px solid var(--border)', background: 'rgba(6,182,212,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Building2 size={32} color="#06b6d4" />
-                        </div>
-                    )}
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-                            <div>
-                                <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{tenant.company.companyName || tenant.name}</div>
-                                <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>{tenant.domain || tenant.company.domain || 'No domain configured'}</div>
-                            </div>
-                            <span className={`badge ${
-                                tenant.status === 'ACTIVE' ? 'badge-active'
-                                    : tenant.status === 'TRIAL' ? 'badge-trial'
-                                        : tenant.status === 'SUSPENDED' ? 'badge-suspended'
-                                            : 'badge-cancelled'
-                            }`}>
-                                {tenant.status}
-                            </span>
-                        </div>
-
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
-                            <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1' }}>
-                                <Mail size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
-                                <span>{tenant.company.email || 'No company email'}</span>
-                            </div>
-                            <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1' }}>
-                                <Phone size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
-                                <span>{tenant.company.phone || 'No phone'}</span>
-                            </div>
-                            <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1', gridColumn: '1 / -1' }}>
-                                <MapPin size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
-                                <span>{tenant.company.address || 'No address configured'}</span>
-                            </div>
-                            <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1' }}>
-                                <CalendarDays size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
-                                <span>Created {formatDate(tenant.createdAt)}</span>
-                            </div>
-                            <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1' }}>
-                                <CreditCard size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
-                                <span>{tenant.subscription?.billingCycle || 'No billing cycle'}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="card" style={{ display: 'grid', gap: '0.9rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem' }}>Subscription & Wallet</div>
-                    <div style={{ display: 'grid', gap: '0.75rem', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
-                        <StatCard label="Plan" value={tenant.subscription?.planType || tenant.subscriptionTier || 'FREE'} helper={tenant.subscription?.status || 'No active subscription'} />
-                        <StatCard label="Users" value={String(tenant.counts.users)} helper={`${tenant.users.filter((user) => user.emailVerified).length} verified`} />
-                        <StatCard label="Total Paid" value={formatCurrency(tenant.subscription?.totalPaid || 0)} helper={`Rate ${formatCurrency(tenant.subscription?.monthlyRate || 0)}`} />
-                        <StatCard label="Wallet" value={formatCurrency(tenant.wallet?.balance || 0, tenant.wallet?.currency || 'CAD')} helper={`${tenant.wallet?.currency || 'CAD'} balance`} />
-                    </div>
-                </div>
-            </div>
-
-            <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
-                <StatCard label="AI Roof Estimator Uses" value={String(tenant.usage.aiRoofEstimatorRuns)} helper={`${tenant.usage.roofEstimateRecords} roof estimate records`} />
-                <StatCard label="Storage Used" value={formatBytes(tenant.usage.fileStorageUsedBytes)} helper={`of ${formatBytes(tenant.usage.fileStorageQuotaBytes)}`} />
-                <StatCard label="Email Storage" value={formatBytes(tenant.usage.emailStorageUsedBytes)} helper={`of ${formatBytes(tenant.usage.emailStorageQuotaBytes)}`} />
-                <StatCard label="Total Recharge" value={formatCurrency(tenant.wallet?.totalRecharged || 0, tenant.wallet?.currency || 'CAD')} helper={`AI spend ${formatCurrency(tenant.wallet?.totalAiSpend || 0, tenant.wallet?.currency || 'CAD')}`} />
-            </div>
-
-            <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
-                <div className="card">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-                        <Users size={18} color="#06b6d4" />
-                        <div style={{ fontWeight: 700 }}>Users & Emails</div>
-                    </div>
-                    <div style={{ display: 'grid', gap: '0.75rem' }}>
-                        {tenant.users.map((user) => (
-                            <div key={user.id} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '0.9rem', background: 'rgba(15,23,42,0.35)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start' }}>
-                                    <div>
-                                        <div style={{ fontWeight: 600 }}>{user.fullName || user.email}</div>
-                                        <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>{user.email}</div>
-                                    </div>
-                                    <span className={`badge ${user.status === 'ACTIVE' ? 'badge-active' : 'badge-expired'}`}>
-                                        {user.status}
-                                    </span>
-                                </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.6rem', marginTop: '0.8rem', fontSize: '0.82rem', color: '#cbd5e1' }}>
-                                    <div>Verified: {user.emailVerified ? 'Yes' : 'No'}</div>
-                                    <div>Last login: {formatDate(user.lastLoginAt)}</div>
-                                    <div>Role: {user.employee?.role.name || 'No role'}</div>
-                                    <div>Position: {user.employee?.position || 'No position'}</div>
-                                    <div>Department: {user.employee?.department || 'No department'}</div>
-                                    <div>Phone: {user.phone || 'No phone'}</div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <div style={{ display: 'grid', gap: '1rem' }}>
-                    <div className="card">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-                            <WandSparkles size={18} color="#06b6d4" />
-                            <div style={{ fontWeight: 700 }}>Usage Snapshot</div>
-                        </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.9rem' }}>
-                            <StatCard label="Leads" value={String(tenant.counts.leads)} />
-                            <StatCard label="Clients" value={String(tenant.counts.clients)} />
-                            <StatCard label="Projects" value={String(tenant.counts.projects)} />
-                            <StatCard label="Invoices" value={String(tenant.counts.invoices)} />
-                            <StatCard label="Quotes" value={String(tenant.counts.quotes)} />
-                            <StatCard label="Files" value={String(tenant.counts.files)} />
-                        </div>
-                    </div>
-
-                    <div className="card">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-                            <Wallet size={18} color="#06b6d4" />
-                            <div style={{ fontWeight: 700 }}>Recent Recharges & Charges</div>
-                        </div>
-                        <div style={{ display: 'grid', gap: '0.65rem' }}>
-                            {tenant.wallet?.recentTransactions?.length ? tenant.wallet.recentTransactions.map((tx) => (
-                                <div key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', borderBottom: '1px solid rgba(51,65,85,0.45)', paddingBottom: '0.65rem' }}>
-                                    <div>
-                                        <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>{tx.description}</div>
-                                        <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{formatDate(tx.createdAt)}</div>
-                                    </div>
-                                    <div style={{ textAlign: 'right' }}>
-                                        <div style={{ color: tx.type === 'credit' ? '#10b981' : '#f59e0b', fontWeight: 700 }}>
-                                            {tx.type === 'credit' ? '+' : '-'}{formatCurrency(Math.abs(tx.amount), tenant.wallet?.currency || 'CAD')}
-                                        </div>
-                                        <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                                            Balance {formatCurrency(tx.balanceAfter, tenant.wallet?.currency || 'CAD')}
-                                        </div>
-                                    </div>
-                                </div>
-                            )) : (
-                                <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>No wallet transactions yet.</div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div style={{ color: '#94a3b8', fontSize: '0.78rem' }}>
-                Tenant ID: <Link to={`/tenants/${tenant.id}`} style={{ color: '#67e8f9' }}>{tenant.id}</Link>
-            </div>
+    return <div className="accounts-page account-detail">
+        <Link to={backTo} className="account-back"><ArrowLeft size={15} /> All accounts</Link>
+        <div className="page-header account-detail-header">
+            <div className="account-detail-identity"><span className="account-logo">{logo && failedLogo !== logo ? <img src={logo} alt="" onError={() => setFailedLogo(logo)} /> : <Building2 size={25} />}</span><div><div className="account-title-row"><h1 className="page-title">{tenant.name}</h1><AccountStatus status={tenant.status} /></div><p className="page-subtitle">{tenant.slug} <span aria-hidden="true">·</span> Customer since {formatDate(tenant.createdAt)}</p></div></div>
+            <div className="account-header-actions"><button className="btn btn-ghost" aria-label="Refresh account" onClick={() => setRevision((previous) => previous + 1)} disabled={loading}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /></button><button className={`btn ${isActive ? 'btn-ghost' : 'btn-primary'}`} disabled={loading || saving} onClick={() => setAction(isActive ? 'suspend' : 'activate')}>{isActive ? <Ban size={15} /> : <CheckCircle2 size={15} />}{isActive ? 'Suspend account' : 'Activate account'}</button></div>
         </div>
-    );
+        {notice && <div className="account-notice" role="status"><CheckCircle2 size={17} />{notice}<button aria-label="Dismiss notification" onClick={() => setNotice('')}>Dismiss</button></div>}
+        {error && <div className="account-notice account-error" role="alert"><AlertCircle size={17} />{error}<button onClick={() => setRevision((previous) => previous + 1)}>Retry</button></div>}
+
+        <div className="account-detail-tabs" role="tablist" aria-label="Account sections">{tabs.map((tab, index) => <button key={tab} id={`account-tab-${tab}`} role="tab" aria-selected={view === tab} aria-controls={`account-panel-${tab}`} tabIndex={view === tab ? 0 : -1} onClick={() => changeTab(tab)} onKeyDown={(event) => { const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null; if (next !== null) { event.preventDefault(); changeTab(tabs[next]); document.getElementById(`account-tab-${tabs[next]}`)?.focus(); } }}>{tab === 'billing' ? 'Billing & wallet' : tab === 'team' ? <>Team <span>{tenant.counts.users}</span></> : 'Overview'}</button>)}</div>
+
+        <section id={`account-panel-${view}`} role="tabpanel" aria-labelledby={`account-tab-${view}`} tabIndex={0} className="account-tab-content">
+            {view === 'overview' && <>
+                <div className="account-summary-strip"><div><span>Current plan</span><strong className="account-plan">{(tenant.subscription?.planType || tenant.subscriptionTier || 'Free').toLowerCase()}</strong><small className="account-plan">{tenant.subscription?.billingCycle?.toLowerCase() || 'No subscription'}</small></div><div><span>Team members</span><strong>{tenant.counts.users.toLocaleString()}</strong><small>{tenant.users.filter((user) => user.emailVerified).length} email verified</small></div><div><span>Total paid</span><strong>{formatCurrency(tenant.subscription?.totalPaid || 0)}</strong><small>Subscription payments</small></div><div><span>Wallet balance</span><strong>{formatCurrency(tenant.wallet?.balance || 0, currency)}</strong><small>{currency} available</small></div></div>
+                <div className="account-detail-grid">
+                    <div className="account-main-column">
+                        <section className="card account-section"><div className="account-section-heading"><div><h2>Company details</h2><p>Contact and workspace information.</p></div><Building2 size={18} /></div><h3 className="account-company-name">{tenant.company?.companyName || tenant.name}</h3><dl className="account-contact-list"><div><dt><Mail size={15} />Email</dt><dd>{tenant.company?.email ? <a href={`mailto:${tenant.company.email}`}>{tenant.company.email}</a> : 'Not added'}</dd></div><div><dt><Phone size={15} />Phone</dt><dd>{tenant.company?.phone ? <a href={`tel:${tenant.company.phone}`}>{tenant.company.phone}</a> : 'Not added'}</dd></div><div><dt><Globe2 size={15} />Domain</dt><dd>{tenant.domain || tenant.company?.domain || 'Not configured'}</dd></div><div><dt><MapPin size={15} />Address</dt><dd>{tenant.company?.address || 'Not added'}</dd></div><div><dt><ShieldCheck size={15} />Tax ID</dt><dd>{tenant.company?.taxId || 'Not added'}</dd></div></dl></section>
+                        <section className="card account-section"><div className="account-section-heading"><div><h2>Workspace activity</h2><p>Records created in this account.</p></div></div><dl className="account-activity-grid">{(['leads', 'clients', 'projects', 'invoices', 'quotes', 'files'] as const).map((key) => <div key={key}><dt>{key}</dt><dd>{tenant.counts[key].toLocaleString()}</dd></div>)}</dl><div className="account-inline-summary"><span>AI roof estimator runs</span><strong>{tenant.usage.aiRoofEstimatorRuns.toLocaleString()}</strong><small>{tenant.usage.roofEstimateRecords} roof estimate records</small></div></section>
+                    </div>
+                    <aside className="account-context-column"><section className="card account-section"><div className="account-section-heading"><h2>Storage</h2></div><StorageMeter label="Files" used={tenant.usage.fileStorageUsedBytes} quota={tenant.usage.fileStorageQuotaBytes} /><StorageMeter label="Email" used={tenant.usage.emailStorageUsedBytes} quota={tenant.usage.emailStorageQuotaBytes} /></section><section className="card account-section"><div className="account-section-heading"><h2>Account setup</h2></div><div className="account-onboarding"><span className={tenant.onboardingCompleted ? 'is-complete' : ''}>{tenant.onboardingCompleted ? <Check size={16} /> : <span className="account-step-dot" />}</span><div><strong>{tenant.onboardingCompleted ? 'Onboarding complete' : 'Onboarding in progress'}</strong><p>{tenant.onboardingCompleted ? 'Initial workspace setup is complete.' : 'The account has not finished its setup.'}</p></div></div><div className="account-key-value"><span>Last updated</span><strong>{formatDate(tenant.updatedAt)}</strong></div><button className="account-section-link" onClick={() => changeTab('billing')}>Review subscription <ArrowRight size={15} /></button></section></aside>
+                </div>
+                {tenant.status !== 'CANCELLED' && <section className="account-lifecycle"><div><h2>Account status</h2><p>Mark this account as cancelled while retaining its records.</p></div><button className="btn btn-ghost account-danger-text" onClick={() => setAction('delete')} disabled={saving || loading}>Mark as cancelled</button></section>}
+            </>}
+
+            {view === 'team' && <section className="card account-directory"><div className="account-directory-heading"><div><h2>Team members</h2><span className="account-count">{tenant.users.length} {tenant.users.length === 1 ? 'person has' : 'people have'} access to this workspace</span></div><div className="account-search"><Search size={17} /><input type="search" aria-label="Search team members" placeholder="Search name, email, or role…" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} /></div></div>{filteredUsers.length ? <div className="account-table-scroll"><table className="account-table account-users-table"><thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last sign-in</th></tr></thead><tbody>{filteredUsers.map((user) => <tr key={user.id}><td><div className="account-identity"><span className="account-avatar">{(user.fullName || user.email).slice(0, 2).toUpperCase()}</span><div><strong>{user.fullName || user.email}</strong><small>{user.email}</small><span className="account-verification">{user.emailVerified ? <><ShieldCheck size={12} /> Email verified</> : 'Email not verified'}</span></div></div><details className="account-user-details"><summary><ChevronRight size={12} /> Profile details</summary><dl><div><dt>Phone</dt><dd>{user.phone || 'Not added'}</dd></div><div><dt>Department</dt><dd>{user.employee?.department || 'Not assigned'}</dd></div><div><dt>Position</dt><dd>{user.employee?.position || 'Not assigned'}</dd></div><div><dt>Joined</dt><dd>{formatDate(user.createdAt)}</dd></div></dl></details></td><td>{user.employee?.role?.name || 'No role assigned'}</td><td><AccountStatus status={user.status} /></td><td className="account-date">{user.lastLoginAt ? formatDate(user.lastLoginAt, true) : 'Never signed in'}</td></tr>)}</tbody></table></div> : <div className="account-state"><Search size={23} /><h3>{userSearch ? 'No matching team members' : 'No team members yet'}</h3><p>{userSearch ? 'Try another name, email, or role.' : 'Members will appear here when they join this workspace.'}</p>{userSearch && <button className="btn btn-ghost" onClick={() => setUserSearch('')}>Clear search</button>}</div>}</section>}
+
+            {view === 'billing' && <div className="account-billing-layout"><section className="card account-section"><div className="account-section-heading"><div><h2>Subscription</h2><p>Current plan and payment schedule.</p></div>{tenant.subscription && <AccountStatus status={tenant.subscription.status} />}</div>{tenant.subscription ? <><div className="account-billing-plan"><h3 className="account-plan">{tenant.subscription.planType.toLowerCase()}</h3><span>{formatCurrency(tenant.subscription.monthlyRate)} <small>/ month</small></span></div><dl className="account-billing-facts"><div><dt>Billing cycle</dt><dd className="account-plan">{tenant.subscription.billingCycle.toLowerCase()}</dd></div><div><dt>Started</dt><dd>{formatDate(tenant.subscription.startDate)}</dd></div><div><dt>Next payment</dt><dd>{tenant.subscription.nextBillingDate ? formatDate(tenant.subscription.nextBillingDate) : 'Not scheduled'}</dd></div><div><dt>Total paid</dt><dd>{formatCurrency(tenant.subscription.totalPaid)}</dd></div><div><dt>Failed payments</dt><dd>{tenant.subscription.failedPayments}</dd></div></dl></> : <div className="account-inline-empty"><h3>No subscription</h3><p>This account does not have a subscription record.</p></div>}</section><section className="card account-section"><div className="account-section-heading"><div><h2>Account wallet</h2><p>Prepaid balance for usage.</p></div><Wallet size={18} /></div><div className="account-wallet-balance"><span>Available balance</span><strong>{formatCurrency(tenant.wallet?.balance || 0, currency)}</strong><small>{currency}</small></div><dl className="account-billing-facts"><div><dt>Total recharged</dt><dd>{formatCurrency(tenant.wallet?.totalRecharged || 0, currency)}</dd></div><div><dt>AI spend</dt><dd>{formatCurrency(tenant.wallet?.totalAiSpend || 0, currency)}</dd></div><div><dt>Transactions</dt><dd>{tenant.wallet?.transactionCount || 0}</dd></div></dl></section><section className="card account-directory account-transactions"><div className="account-directory-heading"><div><h2>Recent transactions</h2><span className="account-count">Wallet recharges and usage charges.</span></div></div>{tenant.wallet?.recentTransactions.length ? <div className="account-table-scroll"><table className="account-table"><thead><tr><th scope="col">Transaction</th><th scope="col">Date</th><th scope="col" className="account-align-right">Amount</th><th scope="col" className="account-align-right">Balance after</th></tr></thead><tbody>{tenant.wallet.recentTransactions.map((transaction) => <tr key={transaction.id}><td><span className="account-cell-main">{transaction.description || 'Wallet transaction'}</span><small className="account-cell-secondary account-plan">{transaction.type}</small></td><td className="account-date">{formatDate(transaction.createdAt, true)}</td><td className={`account-align-right ${transaction.type === 'credit' ? 'account-credit' : ''}`}>{transaction.type === 'credit' ? '+' : '−'}{formatCurrency(Math.abs(transaction.amount), currency)}</td><td className="account-align-right">{formatCurrency(transaction.balanceAfter, currency)}</td></tr>)}</tbody></table></div> : <div className="account-state"><Wallet size={23} /><h3>No transactions yet</h3><p>Recharges and usage charges will appear here.</p></div>}</section></div>}
+        </section>
+        <p className="account-record-id">Account ID <code>{tenant.id}</code></p>
+        <dialog ref={dialog} className="account-confirm-dialog" aria-labelledby="account-confirm-title" aria-describedby="account-confirm-description" onCancel={(event) => { event.preventDefault(); if (!saving) setAction(null); }}>
+            <div className="account-confirm-content"><span className="account-state-icon">{action === 'activate' ? <CheckCircle2 size={24} /> : <AlertCircle size={24} />}</span><h2 id="account-confirm-title">{action ? actionLabels[action] : 'Update account'}?</h2><p className="account-confirm-name">{tenant.name}</p><p id="account-confirm-description">{action ? actionDescriptions[action] : ''}</p>{actionError && <p className="account-action-error" role="alert">{actionError}</p>}<div className="account-confirm-actions"><button className="btn btn-ghost" autoFocus disabled={saving} onClick={() => setAction(null)}>Keep current status</button><button className={`btn ${action === 'activate' ? 'btn-primary' : 'account-destructive-button'}`} disabled={saving} onClick={performAction}>{saving && <Loader2 size={15} className="animate-spin" />}{saving ? 'Updating…' : action ? actionLabels[action] : 'Confirm'}</button></div></div>
+        </dialog>
+    </div>;
 }

@@ -1,154 +1,112 @@
 import { useEffect, useState } from 'react';
-import { getDashboardMetrics } from './api';
-import {
-    Building2, Users, CreditCard, TrendingUp, DollarSign,
-    UserPlus, Activity, Clock, Loader2, AlertCircle
-} from 'lucide-react';
-import {
-    Tooltip,
-    ResponsiveContainer, PieChart, Pie, Cell
-} from 'recharts';
+import { Link } from 'react-router-dom';
+import { getDashboardMetrics, getTenants } from './api';
+import { Building2, Users, Wallet, ArrowUpRight, RefreshCw, Download, CalendarDays, CircleAlert, Clock3, ChevronRight, ShieldCheck, CreditCard, Info } from 'lucide-react';
 
 interface Metrics {
-    tenants: { total: number; active: number; trial: number; suspended: number; cancelled: number };
-    subscriptions: { activeMonthly: number; activeYearly: number; expired: number; total: number };
-    users: { total: number; activeInLast30Days: number };
-    newSignupsLast30Days: number;
-    revenue: { mrr: number; arr: number; totalRevenue: number };
+  tenants: { total: number; active: number; trial: number; suspended: number; cancelled: number };
+  subscriptions: { activeMonthly: number; activeYearly: number; expired: number; total: number };
+  users: { total: number; activeInLast30Days: number };
+  newSignupsLast30Days: number;
+  revenue: { mrr: number; arr: number; totalRevenue: number };
 }
-
-const COLORS = ['#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
-
-const fmt = (n: number) => {
-    if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-    if (n >= 1_000) return `$${(n / 1_000).toFixed(1)}K`;
-    return `$${n.toFixed(0)}`;
-};
+interface RecentAccount { id: string; name: string; slug: string; status: string; subscriptionTier: string; userCount: number; createdAt: string; company?: { email?: string }; subscription?: { planType?: string } | null }
+const money = (amount: number) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(amount);
+const date = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const titleCase = (value: string) => value.toLowerCase().replace(/(^|[_\s])\S/g, letter => letter.replace('_', ' ').toUpperCase());
 
 export default function Dashboard() {
-    const [metrics, setMetrics] = useState<Metrics | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const [accounts, setAccounts] = useState<RecentAccount[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [accountsError, setAccountsError] = useState('');
+  const [accountsLoading, setAccountsLoading] = useState(true);
+  const [accountsUpdatedAt, setAccountsUpdatedAt] = useState<Date | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const [view, setView] = useState<'accounts' | 'subscriptions'>('accounts');
 
-    useEffect(() => {
-        getDashboardMetrics()
-            .then((res) => setMetrics(res.data.data))
-            .catch(() => setError('Failed to load metrics'))
-            .finally(() => setLoading(false));
-    }, []);
+  useEffect(() => {
+    let active = true;
+    getDashboardMetrics().then(response => {
+      if (!active) return;
+      setMetrics(response.data.data); setError('');
+    }).catch(() => { if (active) setError('We couldn’t load the platform overview. Please try again.'); })
+      .finally(() => { if (active) setLoading(false); });
+    getTenants({ limit: 5, page: 1 }).then(response => {
+      if (!active) return;
+      setAccounts(response.data.data.data); setAccountsError(''); setAccountsUpdatedAt(new Date());
+    }).catch(() => { if (active) setAccountsError('Recent accounts are unavailable.'); })
+      .finally(() => { if (active) setAccountsLoading(false); });
+    return () => { active = false; };
+  }, [refresh]);
+  const reload = () => { setLoading(true); setAccountsLoading(true); setRefresh(value => value + 1); };
 
-    if (loading) return (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
-            <Loader2 size={32} className="animate-spin" style={{ color: '#06b6d4' }} />
-        </div>
-    );
-
-    if (error || !metrics) return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ef4444', padding: '2rem' }}>
-            <AlertCircle size={20} /> {error || 'No data'}
-        </div>
-    );
-
-    const kpis = [
-        { label: 'Total Tenants', value: metrics.tenants.total, icon: Building2, color: '#06b6d4' },
-        { label: 'Active Tenants', value: metrics.tenants.active, icon: Activity, color: '#10b981' },
-        { label: 'Trial Accounts', value: metrics.tenants.trial, icon: Clock, color: '#f59e0b' },
-        { label: 'Suspended', value: metrics.tenants.suspended, icon: AlertCircle, color: '#ef4444' },
-        { label: 'Total Users', value: metrics.users.total, icon: Users, color: '#8b5cf6' },
-        { label: 'Active Users (30d)', value: metrics.users.activeInLast30Days, icon: UserPlus, color: '#06b6d4' },
-        { label: 'New Signups (30d)', value: metrics.newSignupsLast30Days, icon: TrendingUp, color: '#10b981' },
-        { label: 'Monthly Subs', value: metrics.subscriptions.activeMonthly, icon: CreditCard, color: '#f59e0b' },
-        { label: 'Yearly Subs', value: metrics.subscriptions.activeYearly, icon: CreditCard, color: '#8b5cf6' },
-        { label: 'Expired Subs', value: metrics.subscriptions.expired, icon: AlertCircle, color: '#94a3b8' },
-        { label: 'MRR', value: fmt(metrics.revenue.mrr), icon: DollarSign, color: '#10b981', raw: true },
-        { label: 'Total Revenue', value: fmt(metrics.revenue.totalRevenue), icon: DollarSign, color: '#06b6d4', raw: true },
+  const exportMetrics = () => {
+    if (!metrics) return;
+    const rows = [
+      ['Metric', 'Value'], ['Total accounts', metrics.tenants.total], ['Active accounts', metrics.tenants.active],
+      ['Trial accounts', metrics.tenants.trial], ['Suspended accounts', metrics.tenants.suspended], ['Cancelled accounts', metrics.tenants.cancelled],
+      ['Total users', metrics.users.total], ['Active users (30 days)', metrics.users.activeInLast30Days],
+      ['New accounts (30 days)', metrics.newSignupsLast30Days], ['Monthly recurring revenue', metrics.revenue.mrr],
+      ['Annual recurring revenue', metrics.revenue.arr], ['Recorded revenue', metrics.revenue.totalRevenue],
     ];
+    const url = URL.createObjectURL(new Blob([rows.map(row => row.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    const anchor = document.createElement('a'); anchor.href = url;
+    anchor.download = `zodo-overview-${new Date().toISOString().slice(0, 10)}.csv`; anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
-    const pieData = [
-        { name: 'Active', value: metrics.tenants.active },
-        { name: 'Trial', value: metrics.tenants.trial },
-        { name: 'Suspended', value: metrics.tenants.suspended },
-        { name: 'Cancelled', value: metrics.tenants.cancelled },
-    ].filter((d) => d.value > 0);
+  const statuses = metrics ? view === 'accounts' ? [
+    { label: 'Active', value: metrics.tenants.active, color: 'var(--brand-green)', to: '/tenants?status=ACTIVE' },
+    { label: 'On trial', value: metrics.tenants.trial, color: 'var(--brand-yellow)', to: '/tenants?status=TRIAL' },
+    { label: 'Suspended', value: metrics.tenants.suspended, color: 'var(--brand-orange)', to: '/tenants?status=SUSPENDED' },
+    { label: 'Cancelled', value: metrics.tenants.cancelled, color: 'var(--border)', to: '/tenants?status=CANCELLED' },
+  ] : [
+    { label: 'Monthly', value: metrics.subscriptions.activeMonthly, color: 'var(--brand-blue)', to: '/subscriptions' },
+    { label: 'Yearly', value: metrics.subscriptions.activeYearly, color: 'var(--brand-green)', to: '/subscriptions' },
+    { label: 'Expired', value: metrics.subscriptions.expired, color: 'var(--brand-orange)', to: '/subscriptions' },
+    { label: 'Other', value: Math.max(0, metrics.subscriptions.total - metrics.subscriptions.activeMonthly - metrics.subscriptions.activeYearly - metrics.subscriptions.expired), color: 'var(--brand-yellow)', to: '/subscriptions' },
+  ] : [];
+  const total = statuses.reduce((sum, item) => sum + item.value, 0);
 
-    const subData = [
-        { name: 'Monthly', value: metrics.subscriptions.activeMonthly },
-        { name: 'Yearly', value: metrics.subscriptions.activeYearly },
-        { name: 'Expired', value: metrics.subscriptions.expired },
-    ].filter((d) => d.value > 0);
-
-    return (
-        <div>
-            <div className="page-header">
-                <div>
-                    <h1 className="page-title">Dashboard</h1>
-                    <p className="page-subtitle">Platform overview — real-time metrics</p>
-                </div>
-            </div>
-
-            {/* KPI Grid */}
-            <div className="grid-4" style={{ marginBottom: '1.5rem' }}>
-                {kpis.map((k, i) => (
-                    <div key={i} className="kpi-card">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                            <div>
-                                <div className="kpi-label">{k.label}</div>
-                                <div className="kpi-value">{(k as any).raw ? k.value : k.value.toLocaleString()}</div>
-                            </div>
-                            <div className="kpi-icon" style={{ background: `${k.color}15` }}>
-                                <k.icon size={20} style={{ color: k.color }} />
-                            </div>
-                        </div>
-                    </div>
-                ))}
-            </div>
-
-            {/* Charts */}
-            <div className="grid-2" style={{ marginBottom: '1.5rem' }}>
-                <div className="card">
-                    <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem' }}>Tenant Status Distribution</h3>
-                    <ResponsiveContainer width="100%" height={250}>
-                        <PieChart>
-                            <Pie data={pieData} cx="50%" cy="50%" outerRadius={90} innerRadius={50} dataKey="value" label={({ name, value }) => `${name}: ${value}`}>
-                                {pieData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                            </Pie>
-                            <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }} />
-                        </PieChart>
-                    </ResponsiveContainer>
-                </div>
-
-                <div className="card">
-                    <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem' }}>Subscription Breakdown</h3>
-                    <ResponsiveContainer width="100%" height={250}>
-                        <PieChart>
-                            <Pie data={subData} cx="50%" cy="50%" outerRadius={90} innerRadius={50} dataKey="value" label={({ name, value }) => `${name}: ${value}`}>
-                                {subData.map((_, i) => <Cell key={i} fill={COLORS[(i + 2) % COLORS.length]} />)}
-                            </Pie>
-                            <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }} />
-                        </PieChart>
-                    </ResponsiveContainer>
-                </div>
-            </div>
-
-            {/* Revenue Bar */}
-            <div className="card">
-                <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem' }}>Revenue Overview</h3>
-                <div className="grid-3">
-                    {[
-                        { label: 'MRR', value: fmt(metrics.revenue.mrr), color: '#10b981' },
-                        { label: 'ARR', value: fmt(metrics.revenue.arr), color: '#8b5cf6' },
-                        { label: 'Total Revenue', value: fmt(metrics.revenue.totalRevenue), color: '#06b6d4' },
-                    ].map((r, i) => (
-                        <div key={i} style={{
-                            textAlign: 'center', padding: '1.5rem',
-                            background: `${r.color}08`, borderRadius: '10px', border: `1px solid ${r.color}20`,
-                        }}>
-                            <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.25rem' }}>{r.label}</div>
-                            <div style={{ fontSize: '1.75rem', fontWeight: 700, color: r.color }}>{r.value}</div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
+  return <div className="dashboard">
+    <div className="page-header">
+      <div><h1 className="page-title">Workspace overview</h1><p className="page-subtitle">A clear view of your accounts, revenue, and what needs attention.</p></div>
+      <div className="dashboard-actions"><span className="snapshot-date"><CalendarDays size={14} />{date(new Date().toISOString())}</span><button className="btn btn-ghost" onClick={exportMetrics} disabled={!metrics}><Download size={14} /> Export</button><button className="btn btn-primary" onClick={reload} disabled={loading || accountsLoading}><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh</button></div>
+    </div>
+    {error && <div className="error-notice" role="alert"><CircleAlert size={18} /><span>{error}</span><button className="btn btn-ghost" onClick={reload} disabled={loading}>Try again</button></div>}
+    {!metrics ? loading ? <div role="status" aria-label="Loading overview"><div className="skeleton skeleton-stat" /><div className="dashboard-middle"><div className="skeleton skeleton-panel" /><div className="skeleton skeleton-panel" /></div></div> : <div className="empty-state"><Building2 size={32} /><h2>Overview unavailable</h2><p>Your workspace navigation is ready. Retry the request or open an account.</p><Link to="/tenants" className="btn btn-primary">Open accounts</Link></div> : <>
+      <div className="dashboard-kpis" aria-label="Platform metrics">
+        {[
+          { label: 'Total accounts', value: metrics.tenants.total.toLocaleString(), icon: Building2, tone: 'blue', tag: `${metrics.tenants.active} active`, note: 'across the platform' },
+          { label: 'Monthly recurring revenue', value: money(metrics.revenue.mrr), icon: Wallet, tone: 'green', tag: `${money(metrics.revenue.arr)} ARR`, note: 'annualized' },
+          { label: 'Trial accounts', value: metrics.tenants.trial.toLocaleString(), icon: Clock3, tone: 'yellow', tag: `${metrics.newSignupsLast30Days} new`, note: 'accounts in 30 days' },
+          { label: 'Total users', value: metrics.users.total.toLocaleString(), icon: Users, tone: 'orange', tag: `${metrics.users.activeInLast30Days} active`, note: 'in the last 30 days' },
+        ].map(item => <div className="dashboard-kpi" data-tone={item.tone} key={item.label}><div className="dashboard-kpi-title"><span>{item.label}</span><item.icon size={16} strokeWidth={1.5} /></div><div className="dashboard-kpi-number">{item.value}</div><div className="dashboard-kpi-meta"><span className="metric-tag">{item.tag}</span><span>{item.note}</span></div></div>)}
+      </div>
+      <div className="dashboard-middle">
+        <section className="card">
+          <div className="section-heading"><div><h2>Account health</h2><p>Understand where your customer relationships stand.</p></div><div className="segmented-control" aria-label="Health breakdown"><button aria-pressed={view === 'accounts'} onClick={() => setView('accounts')}>Accounts</button><button aria-pressed={view === 'subscriptions'} onClick={() => setView('subscriptions')}>Subscriptions</button></div></div>
+          <div className="health-summary"><strong>{total.toLocaleString()}</strong><span>{view === 'accounts' ? 'total accounts' : 'total subscriptions'}</span></div>
+          <div className="lifecycle-bar" role="img" aria-label={statuses.map(item => `${item.label}: ${item.value}`).join(', ')}>{statuses.map(item => <span key={item.label} style={{ width: `${total ? item.value / total * 100 : 0}%`, background: item.color }} />)}</div>
+          <div className="status-breakdown">{statuses.map(item => <Link to={item.to} key={item.label} aria-label={`${item.label}: ${item.value} ${view}, ${total ? Math.round(item.value / total * 100) : 0} percent. View details`}><span className="status-label"><span className="status-dot" style={{ background: item.color }} />{item.label}</span><strong>{item.value}<small>{total ? Math.round(item.value / total * 100) : 0}%</small></strong></Link>)}</div>
+          <div className="panel-footnote"><Info size={13} /><span>{view === 'accounts' ? 'Select a status to review the matching accounts.' : 'Monthly and yearly counts include active subscriptions only.'}</span></div>
+        </section>
+        <section className="card"><div className="section-heading"><div><h2>Needs attention</h2><p>Your next steps, in one place.</p></div><span className="badge badge-account-care">Account care</span></div>
+          <div className="attention-list">
+            <Link to="/tenants?status=TRIAL" className="attention-item"><span className="attention-icon" data-tone="yellow"><Clock3 size={17} /></span><div><strong>{metrics.tenants.trial} {metrics.tenants.trial === 1 ? 'account' : 'accounts'} on trial</strong><p>Review their plan and onboarding progress</p></div><ChevronRight size={15} /></Link>
+            <Link to="/tenants?status=SUSPENDED" className="attention-item"><span className="attention-icon" data-tone="orange"><CircleAlert size={17} /></span><div><strong>{metrics.tenants.suspended} suspended {metrics.tenants.suspended === 1 ? 'account' : 'accounts'}</strong><p>Check access and account status</p></div><ChevronRight size={15} /></Link>
+            <Link to="/subscriptions" className="attention-item"><span className="attention-icon" data-tone="blue"><CreditCard size={17} /></span><div><strong>{metrics.subscriptions.expired} expired {metrics.subscriptions.expired === 1 ? 'subscription' : 'subscriptions'}</strong><p>Review renewals and billing details</p></div><ChevronRight size={15} /></Link>
+          </div>
+        </section>
+      </div>
+      <section className="card recent-accounts">
+        <div className="section-heading"><div><h2>Recent accounts</h2><p>The latest companies to join your platform.</p></div><Link to="/tenants" className="text-link">View all accounts <ArrowUpRight size={14} /></Link></div>
+        {accountsLoading && !accounts.length ? <div className="empty-state" role="status"><RefreshCw size={22} className="animate-spin" /><p>Loading recent accounts…</p></div> : accountsError ? <div className="error-notice" role="alert"><CircleAlert size={16} />{accountsError}<button className="btn btn-ghost" onClick={reload} disabled={loading || accountsLoading}>Retry</button></div> : accounts.length ? <div className="table-scroll"><table><thead><tr><th scope="col">Account</th><th scope="col">Status</th><th scope="col">Plan</th><th scope="col">Users</th><th scope="col">Joined</th><th scope="col"><span className="sr-only">View account</span></th></tr></thead><tbody>{accounts.map(account => <tr key={account.id}><td><Link className="account-name-cell" to={`/tenants/${account.id}`}><span className="account-initials">{account.name.split(' ').map(part => part[0]).slice(0,2).join('').toUpperCase()}</span><span><strong>{account.name}</strong><small>{account.company?.email || account.slug}</small></span></Link></td><td><span className={`badge badge-${account.status.toLowerCase()}`}><span className="status-dot" style={{ background: 'currentColor', width: 4, height: 4, borderRadius: '50%' }} />{titleCase(account.status)}</span></td><td>{titleCase(account.subscription?.planType || account.subscriptionTier || 'No plan')}</td><td>{account.userCount}</td><td style={{ color: 'var(--text-secondary)' }}>{date(account.createdAt)}</td><td><Link to={`/tenants/${account.id}`} className="icon-button" aria-label={`View ${account.name}`}><ArrowUpRight size={15} /></Link></td></tr>)}</tbody></table></div> : <div className="empty-state"><Building2 size={26} /><p>Accounts will appear here once companies join the platform.</p></div>}
+        <div className="table-footer"><span>{accounts.length} most recent accounts</span><span>{accountsLoading ? 'Refreshing accounts…' : accountsUpdatedAt ? `Updated at ${accountsUpdatedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Awaiting update'}</span></div>
+      </section>
+      <div className="panel-footnote" style={{ border: 0, marginTop: 4 }}><ShieldCheck size={13} />Metrics reflect the latest successful request. Monetary values use the platform’s dollar amounts.</div>
+    </>}
+  </div>;
 }

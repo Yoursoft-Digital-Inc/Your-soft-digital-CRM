@@ -22,7 +22,8 @@ api.interceptors.response.use(
     (err) => {
         if (err.response?.status === 401) {
             localStorage.removeItem('admin_token');
-            window.location.href = '/login';
+            localStorage.removeItem('admin_user');
+            if (window.location.pathname !== '/login') window.location.href = '/login';
         }
         return Promise.reject(err);
     }
@@ -40,7 +41,7 @@ export const getAdminProfile = () => api.get('/auth/profile');
 export const getDashboardMetrics = () => api.get('/dashboard-metrics');
 
 // ── Tenants ────────────────────────────────────────────────────────────
-export const getTenants = (params?: Record<string, any>) =>
+export const getTenants = (params?: Record<string, unknown>) =>
     api.get('/tenants', { params });
 
 export const getTenantDetail = (id: string) => api.get(`/tenants/${id}`);
@@ -66,11 +67,11 @@ export const getSubscriptions = () => api.get('/subscriptions');
 export const getSystemHealth = () => api.get('/system-health');
 
 // ── Audit Logs ─────────────────────────────────────────────────────────
-export const getAuditLogs = (params?: Record<string, any>) =>
+export const getAuditLogs = (params?: Record<string, unknown>) =>
     api.get('/audit-logs', { params });
 
 // ── Support Tickets ────────────────────────────────────────────────────
-export const getSupportTickets = (params?: Record<string, any>) =>
+export const getSupportTickets = (params?: Record<string, unknown>) =>
     api.get('/support-tickets', { params }).then((response) => response.data?.data || { data: [], meta: {} });
 
 export const getSupportTicketById = (id: string) =>

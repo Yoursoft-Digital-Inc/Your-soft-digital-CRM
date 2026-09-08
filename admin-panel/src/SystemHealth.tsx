@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { CheckCircle2, RefreshCw, TriangleAlert } from 'lucide-react';
 import { getSystemHealth } from './api';
-import { Server, Database, Cpu, HardDrive, Clock, Activity, Loader2 } from 'lucide-react';
+import './operations.css';
 
 interface Health {
     server: { uptime: string; platform: string; hostname: string; nodeVersion: string; cpuCores: number; loadAverage: Record<string, number> };
@@ -14,144 +15,44 @@ interface Health {
 export default function SystemHealthPage() {
     const [data, setData] = useState<Health | null>(null);
     const [loading, setLoading] = useState(true);
-
+    const [error, setError] = useState(false);
+    const [revision, setRevision] = useState(0);
+    const [updated, setUpdated] = useState<Date | null>(null);
     useEffect(() => {
-        getSystemHealth().then(r => setData(r.data.data)).catch(() => { }).finally(() => setLoading(false));
-    }, []);
+        let active = true;
+        getSystemHealth().then(r => { if (active) { setData(r.data.data); setUpdated(new Date()); } })
+            .catch(() => { if (active) setError(true); }).finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, [revision]);
+    const refresh = () => { setLoading(true); setError(false); setRevision(n => n + 1); };
+    const isHealthy = (status: string) => ['healthy', 'excellent', 'good'].includes(status.toLowerCase());
+    const healthy = data && isHealthy(data.database.status) && isHealthy(data.apiPerformance.status) && data.memory.usagePercent <= 80;
 
-    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><Loader2 size={32} className="animate-spin" style={{ color: '#06b6d4' }} /></div>;
-    if (!data) return <p style={{ color: '#ef4444', padding: '2rem' }}>Failed to load</p>;
-
-    const statusColor = (s: string) => s === 'healthy' || s === 'excellent' ? '#10b981' : s === 'good' ? '#f59e0b' : '#ef4444';
-
-    return (
-        <div>
-            <div className="page-header"><div><h1 className="page-title">System Health</h1><p className="page-subtitle">Platform infrastructure monitoring</p></div></div>
-
-            {/* Status bar */}
-            <div className="card" style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginBottom: '1.5rem', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <div style={{ width: 10, height: 10, borderRadius: '50%', background: statusColor(data.database.status) }} />
-                    <span style={{ fontSize: '0.875rem' }}>Database: <strong style={{ color: statusColor(data.database.status) }}>{data.database.status}</strong></span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <div style={{ width: 10, height: 10, borderRadius: '50%', background: statusColor(data.apiPerformance.status) }} />
-                    <span style={{ fontSize: '0.875rem' }}>API: <strong style={{ color: statusColor(data.apiPerformance.status) }}>{data.apiPerformance.status}</strong></span>
-                </div>
-                <span style={{ fontSize: '0.875rem', color: '#94a3b8' }}>Uptime: <strong style={{ color: '#f1f5f9' }}>{data.server.uptime}</strong></span>
+    return <div className="ops-page">
+        <div className="page-header"><div><h1 className="page-title">System health</h1><p className="page-subtitle">Service availability, infrastructure and platform capacity.</p></div><button className="btn btn-ghost" disabled={loading} onClick={refresh}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} />{loading ? 'Checking' : 'Run health check'}</button></div>
+        {error && <div className="ops-error" role="alert"><TriangleAlert size={18} /><span>{data ? 'The health check failed. Showing the last successful snapshot.' : 'System health could not be loaded. Try again.'}</span><button className="btn btn-ghost" onClick={refresh}>Try again</button></div>}
+        {loading && !data && <div className="ops-loading" role="status"><RefreshCw size={22} className="animate-spin" /><span>Checking system health…</span></div>}
+        {data && <>
+            <div className={`ops-status-banner${healthy ? '' : ' attention'}`}>{healthy ? <CheckCircle2 size={23} /> : <TriangleAlert size={23} />}<div><strong>{healthy ? 'Monitored services are healthy' : 'System metrics need attention'}</strong><p>{healthy ? 'Database checks and memory usage are within their reported thresholds.' : 'Review the service checks and memory usage below.'}</p></div>{updated && <span className="ops-muted">Checked {updated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}</div>
+            <section className="ops-metrics" aria-label="Infrastructure summary">{[
+                ['Server uptime', data.server.uptime, 'Since the last host restart'],
+                ['Database latency', `${data.database.latencyMs} ms`, 'Latest database query'],
+                ['Database size', data.database.sizeMB < 0 ? 'Unavailable' : `${data.database.sizeMB.toLocaleString()} MB`, 'Current database storage'],
+                ['Memory usage', `${data.memory.usagePercent}%`, `${data.memory.used} of ${data.memory.total}`],
+            ].map(([title, value, detail]) => <div className="ops-metric" key={title}><span>{title}</span><strong>{value}</strong><small>{detail}</small></div>)}</section>
+            <div className="ops-two-column ops-equal-columns">
+                <section className="ops-surface"><div className="ops-section-heading"><div><h2>Service checks</h2><p>Results from the latest health snapshot.</p></div></div><dl className="ops-detail-list"><div><dt>Database connection</dt><dd><span className={`ops-status${isHealthy(data.database.status) ? '' : ' attention'}`}>{data.database.status}</span></dd></div><div><dt>API health estimate</dt><dd><span className={`ops-status${isHealthy(data.apiPerformance.status) ? '' : ' attention'}`}>{data.apiPerformance.status}</span></dd></div><div><dt>API latency estimate</dt><dd>{data.apiPerformance.responseTimeMs} ms</dd></div></dl><div className="ops-footnote"><p>API health and latency are estimated from the database check; this is not an end-to-end request measurement.</p></div></section>
+                <section className="ops-surface"><div className="ops-section-heading"><div><h2>Memory</h2><p>Current memory use on the application host.</p></div><span className="ops-tag" style={{ background: data.memory.usagePercent > 80 ? 'var(--yellow-soft)' : 'var(--green-soft)', color: data.memory.usagePercent > 80 ? 'var(--yellow-ink)' : 'var(--green-ink)' }}>{data.memory.usagePercent > 80 ? 'High usage' : 'Within threshold'}</span></div><div className="ops-memory-value"><strong style={{ color: data.memory.usagePercent > 80 ? 'var(--orange-ink)' : 'var(--green-ink)' }}>{data.memory.usagePercent}<span className="ops-muted">%</span></strong><span>{data.memory.free} available</span></div><div className="ops-progress" role="meter" aria-label="Memory usage" aria-valuenow={data.memory.usagePercent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${Math.min(100, Math.max(0, data.memory.usagePercent))}%`, background: data.memory.usagePercent > 80 ? 'var(--brand-orange)' : 'var(--brand-green)' }} /></div><dl className="ops-detail-list"><div><dt>Used</dt><dd>{data.memory.used}</dd></div><div><dt>Total capacity</dt><dd>{data.memory.total}</dd></div></dl></section>
             </div>
-
-            <div className="grid-3" style={{ marginBottom: '1.5rem' }}>
-                <div className="kpi-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <div>
-                            <div className="kpi-label">Server Uptime</div>
-                            <div className="kpi-value" style={{ fontSize: '1.25rem' }}>{data.server.uptime}</div>
-                        </div>
-                        <div className="kpi-icon" style={{ background: '#06b6d415' }}><Clock size={20} style={{ color: '#06b6d4' }} /></div>
-                    </div>
-                </div>
-                <div className="kpi-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <div>
-                            <div className="kpi-label">DB Response Time</div>
-                            <div className="kpi-value">{data.database.latencyMs}ms</div>
-                        </div>
-                        <div className="kpi-icon" style={{ background: '#10b98115' }}><Database size={20} style={{ color: '#10b981' }} /></div>
-                    </div>
-                </div>
-                <div className="kpi-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <div>
-                            <div className="kpi-label">Database Size</div>
-                            <div className="kpi-value">{data.database.sizeMB} MB</div>
-                        </div>
-                        <div className="kpi-icon" style={{ background: '#f59e0b15' }}><HardDrive size={20} style={{ color: '#f59e0b' }} /></div>
-                    </div>
-                </div>
+            <section className="ops-surface"><div className="ops-section-heading"><div><h2>Platform records</h2><p>Current record counts across the database.</p></div></div><div className="ops-records">{[
+                ['Accounts', data.records.totalTenants], ['Users', data.records.totalUsers], ['Leads', data.records.totalLeads], ['Clients', data.records.totalClients], ['Invoices', data.records.totalInvoices], ['Audit logs', data.records.auditLogs],
+            ].map(([name, value]) => <div key={name}><strong>{value.toLocaleString()}</strong><span>{name}</span></div>)}</div><div className="ops-footnote"><span>Audit events · last 24 hours</span><strong>{data.errors.last24Hours.toLocaleString()}</strong><p>This counts recorded audit activity, not an error rate.</p></div></section>
+            <div className="ops-two-column ops-equal-columns">
+                <section className="ops-surface"><div className="ops-section-heading"><div><h2>Server details</h2><p>Application runtime and host information.</p></div></div><dl className="ops-detail-list">{[
+                    ['Platform', data.server.platform], ['Hostname', data.server.hostname], ['Node.js version', data.server.nodeVersion], ['CPU cores', data.server.cpuCores],
+                ].map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></section>
+                <section className="ops-surface"><div className="ops-section-heading"><div><h2>CPU load</h2><p>Average system load across recent time windows.</p></div></div><dl className="ops-detail-list">{[['1 minute', '1min'], ['5 minutes', '5min'], ['15 minutes', '15min']].map(([name, key]) => <div key={key}><dt>{name}</dt><dd>{data.server.loadAverage[key] ?? 'Unavailable'}</dd></div>)}</dl><div className="ops-footnote"><p>Load values represent queued and running work. Compare them with the host’s {data.server.cpuCores} CPU cores.</p></div></section>
             </div>
-
-            <div className="grid-2" style={{ marginBottom: '1.5rem' }}>
-                {/* Server Info */}
-                <div className="card">
-                    <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <Server size={18} style={{ color: '#06b6d4' }} /> Server Info
-                    </h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                        {[
-                            ['Platform', data.server.platform],
-                            ['Hostname', data.server.hostname],
-                            ['Node.js', data.server.nodeVersion],
-                            ['CPU Cores', data.server.cpuCores],
-                            ['Load (1m)', data.server.loadAverage['1min']],
-                            ['Load (5m)', data.server.loadAverage['5min']],
-                        ].map(([k, v], i) => (
-                            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #33415540', paddingBottom: '0.5rem' }}>
-                                <span style={{ color: '#94a3b8', fontSize: '0.875rem' }}>{k}</span>
-                                <span style={{ fontWeight: 500, fontSize: '0.875rem' }}>{String(v)}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Memory */}
-                <div className="card">
-                    <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <Cpu size={18} style={{ color: '#8b5cf6' }} /> Memory Usage
-                    </h3>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                            <span style={{ fontSize: '0.875rem', color: '#94a3b8' }}>{data.memory.used} / {data.memory.total}</span>
-                            <span style={{ fontSize: '0.875rem', fontWeight: 600, color: data.memory.usagePercent > 80 ? '#ef4444' : '#10b981' }}>{data.memory.usagePercent}%</span>
-                        </div>
-                        <div style={{ height: 8, background: '#0f172a', borderRadius: 4, overflow: 'hidden' }}>
-                            <div style={{
-                                height: '100%', borderRadius: 4,
-                                width: `${data.memory.usagePercent}%`,
-                                background: data.memory.usagePercent > 80 ? '#ef4444' : data.memory.usagePercent > 60 ? '#f59e0b' : '#10b981',
-                                transition: 'width 1s ease',
-                            }} />
-                        </div>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1rem' }}>
-                        {[
-                            ['Total', data.memory.total],
-                            ['Used', data.memory.used],
-                            ['Free', data.memory.free],
-                        ].map(([k, v], i) => (
-                            <div key={i} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <span style={{ color: '#94a3b8', fontSize: '0.875rem' }}>{k}</span>
-                                <span style={{ fontWeight: 500, fontSize: '0.875rem' }}>{v}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* Record Counts */}
-            <div className="card">
-                <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Activity size={18} style={{ color: '#10b981' }} /> Platform Records
-                </h3>
-                <div className="grid-3">
-                    {[
-                        { label: 'Tenants', value: data.records.totalTenants, color: '#06b6d4' },
-                        { label: 'Users', value: data.records.totalUsers, color: '#8b5cf6' },
-                        { label: 'Leads', value: data.records.totalLeads, color: '#10b981' },
-                        { label: 'Clients', value: data.records.totalClients, color: '#f59e0b' },
-                        { label: 'Invoices', value: data.records.totalInvoices, color: '#ec4899' },
-                        { label: 'Audit Logs', value: data.records.auditLogs, color: '#94a3b8' },
-                    ].map((r, i) => (
-                        <div key={i} style={{
-                            textAlign: 'center', padding: '1rem',
-                            background: `${r.color}08`, borderRadius: '8px', border: `1px solid ${r.color}15`,
-                        }}>
-                            <div style={{ fontSize: '1.5rem', fontWeight: 700, color: r.color }}>{r.value.toLocaleString()}</div>
-                            <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.25rem' }}>{r.label}</div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
+        </>}
+    </div>;
 }

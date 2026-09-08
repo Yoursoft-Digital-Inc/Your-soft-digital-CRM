@@ -1,0 +1,98 @@
+name: Deploy Zodo admin only
+
+on:
+  push:
+    branches: [codex/admin-four-color-live-20260908]
+    paths:
+      - admin-panel/**
+      - deployment/publish_admin.py
+      - deployment/test_publish_admin.py
+      - .github/zodo-admin-known-hosts
+      - .github/workflows/deploy-admin.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zodo-admin-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: admin-panel/package-lock.json
+      - name: Validate the isolated admin release
+        working-directory: admin-panel
+        env:
+          VITE_API_URL: https://api.zodo.ca/api/v1/admin
+        run: |
+          npm ci
+          npm run lint
+          node scripts/brand-contrast-check.mjs
+          npm run build
+          node scripts/ui-fixture-server.mjs &
+          fixture_pid=$!
+          trap 'kill "$fixture_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4185/ >/dev/null; then
+              break
+            fi
+            sleep 0.25
+          done
+          node scripts/ui-fixture-smoke.mjs
+      - name: Test publication and rollback guards
+        run: python3 -m unittest discover -s deployment -p test_publish_admin.py -v
+      - name: Install SSH password transport
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends sshpass
+      - name: Publish only the admin static files
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+          RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          ssh_options=(
+            -o StrictHostKeyChecking=yes
+            -o HostKeyAlias=zodo-admin-vps
+            -o HostKeyAlgorithms=ssh-ed25519
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/.github/zodo-admin-known-hosts"
+            -o ConnectTimeout=20
+            -o ServerAliveInterval=15
+            -o ServerAliveCountMax=3
+          )
+          target="$VPS_USER@$VPS_HOST"
+          stage=$(sshpass -e ssh "${ssh_options[@]}" "$target" 'mktemp -d /tmp/zodo-admin-release.XXXXXXXX')
+          [[ "$stage" =~ ^/tmp/zodo-admin-release\.[a-zA-Z0-9]+$ ]]
+          cleanup() {
+            sshpass -e ssh "${ssh_options[@]}" "$target" "rm -rf -- '$stage'" || true
+          }
+          trap cleanup EXIT
+          sshpass -e scp "${ssh_options[@]}" -r admin-panel/dist deployment/publish_admin.py "$target:$stage/"
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
+            "sudo -S -p '' python3 '$stage/publish_admin.py' inspect"
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
+            "sudo -S -p '' python3 '$stage/publish_admin.py' publish --dist '$stage/dist' --release-id '$RELEASE_ID'"
+      - name: Verify the public domain serves this release
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -H 'Cache-Control: no-cache' https://admin.zodo.ca/ -o /tmp/admin-live-index.html
+          cmp admin-panel/dist/index.html /tmp/admin-live-index.html
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -H 'Cache-Control: no-cache' https://admin.zodo.ca/zodo-mark.svg -o /tmp/admin-live-mark.svg
+          cmp admin-panel/dist/zodo-mark.svg /tmp/admin-live-mark.svg
+          printf 'Admin-only release verified at https://admin.zodo.ca/\n'

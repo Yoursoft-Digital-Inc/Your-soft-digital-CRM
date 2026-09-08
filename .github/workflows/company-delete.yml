@@ -26,8 +26,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - name: Validate read-only maintenance script
-        run: node --check deployment/company_delete_preflight.cjs
+      - name: Validate maintenance preview scripts
+        run: |
+          node --check deployment/company_delete_preflight.cjs
+          node --check deployment/company_delete_guarded.cjs
+          node --test deployment/test_company_delete_preflight.cjs
       - name: Install SSH password transport
         run: |
           sudo apt-get update -qq
@@ -56,6 +59,8 @@ jobs:
             sshpass -e ssh "${ssh_options[@]}" "$target" "rm -rf -- '$stage'" || true
           }
           trap cleanup EXIT
-          sshpass -e scp "${ssh_options[@]}" deployment/company_delete_preflight.cjs "$target:$stage/"
+          sshpass -e scp "${ssh_options[@]}" deployment/company_delete_preflight.cjs deployment/company_delete_guarded.cjs "$target:$stage/"
           printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
             "sudo -S -p '' node '$stage/company_delete_preflight.cjs'"
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
+            "sudo -S -p '' node '$stage/company_delete_guarded.cjs' preview"

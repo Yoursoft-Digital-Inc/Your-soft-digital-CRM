@@ -208,7 +208,14 @@ async function main() {
       await tx.$executeRawUnsafe("SET LOCAL idle_in_transaction_session_timeout = '30s'");
       return readPreflight(tx);
     }, { isolationLevel: 'RepeatableRead', maxWait: 10000, timeout: 180000 });
-    process.stdout.write(JSON.stringify(result, (_key, value) => typeof value === 'bigint' ? value.toString() : value) + '\n');
+    // Compact report keeps individual CI log lines below transport limits. The
+    // complete catalog remains available to the guarded operation via exports.
+    const report = { ...result, counts: { ...result.counts,
+      tenant_tables: result.counts.tenant_tables.filter((t) => t.by_tenant.some((r) => r.count !== '0')) },
+      catalog: { table_count: result.catalog.tables.length, foreign_key_count: result.catalog.foreign_keys.length,
+        user_defined_triggers: result.catalog.user_defined_triggers, unusual_tables: result.catalog.unusual_tables,
+        rls_tables: result.catalog.tables.filter((t) => t.row_level_security || t.force_row_level_security).map((t) => t.name) } };
+    process.stdout.write(JSON.stringify(report, (_key, value) => typeof value === 'bigint' ? value.toString() : value) + '\n');
   } catch (error) {
     const code = error instanceof PreflightError ? error.code : 'PREFLIGHT_FAILED_NO_DATA_CHANGED';
     process.stderr.write(JSON.stringify({ operation: 'company-delete-read-only-preflight', ok: false, code }) + '\n');

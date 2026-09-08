@@ -26,6 +26,38 @@ const expectedNavLabels = ["Product", "What's New", "Contact Us", "Industries"];
 const expectedMobileNavLabels = ["Get demo", "Product", "What's New", "Contact Us"];
 const textLabels = (locator) => locator.evaluateAll((nodes) => nodes.map((node) => node.textContent.replace(/\s+/g, " ").trim()));
 
+const assertHeroCorners = async () => {
+  const layout = await page.evaluate(() => {
+    const hero = document.querySelector(".section-hero").getBoundingClientRect();
+    const copy = [...document.querySelectorAll(".hero-center-logo-card, .hero-title, .hero-sub, .hero-center .btn-cta")]
+      .map((element) => element.getBoundingClientRect().toJSON());
+    const groups = [".sticky-group", ".reminders-group", ".tasks-group-svg", ".integrations-svg-group"];
+    return {
+      hero: hero.toJSON(),
+      copy,
+      artwork: groups.map((selector) => {
+        const group = document.querySelector(selector);
+        const img = group.querySelector("img:not(.clock)");
+        return { selector, rect: group.getBoundingClientRect().toJSON(), loaded: img.complete && img.naturalWidth > 0 };
+      }),
+    };
+  });
+  for (const [index, artwork] of layout.artwork.entries()) {
+    const { rect } = artwork;
+    assert.ok(artwork.loaded && rect.width > 0 && rect.height > 0, `${artwork.selector} is missing`);
+    const horizontalEdge = index % 2 === 0 ? rect.left - layout.hero.left : rect.right - layout.hero.right;
+    const verticalEdge = index < 2 ? rect.top - layout.hero.top : rect.bottom - layout.hero.bottom;
+    assert.ok(Math.abs(horizontalEdge) <= 48, `${artwork.selector} has drifted from its horizontal corner`);
+    assert.ok(Math.abs(verticalEdge) <= 48, `${artwork.selector} has drifted from its vertical corner`);
+    for (const content of layout.copy) {
+      assert.ok(
+        rect.bottom <= content.top || rect.top >= content.bottom || rect.right <= content.left || rect.left >= content.right,
+        `${artwork.selector} overlaps the hero content at ${page.viewportSize().width}px`,
+      );
+    }
+  }
+};
+
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("response", (response) => {
   const url = new URL(response.url());
@@ -127,6 +159,8 @@ for (const viewport of [
     assert.equal(layout.pageWidth, viewport.width, `${route} overflows at ${viewport.width}px`);
     assert.ok(layout.bodyWidth <= viewport.width, `${route} body overflows at ${viewport.width}px`);
 
+    if (route === "/") await assertHeroCorners();
+
     if (route !== "/") {
       const heading = page.locator("h1:visible").first();
       assert.equal(await heading.count(), 1, `${route} has no visible page title at ${viewport.width}px`);
@@ -156,8 +190,15 @@ for (const viewport of [
 
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${baseUrl}/`);
-assert.equal(await page.locator(".tasks-group-svg").evaluate((card) => getComputedStyle(card).display), "none", "Mobile task artwork overlaps the hero");
-assert.equal(await page.locator(".integrations-svg-group").evaluate((card) => getComputedStyle(card).display), "none", "Mobile integrations artwork overlaps the hero");
+await assertHeroCorners();
+const hamburger = await page.locator(".hamburger").evaluate((button) => ({
+  rect: button.getBoundingClientRect().toJSON(),
+  lines: [...button.querySelectorAll("span")].map((line) => line.getBoundingClientRect().toJSON()),
+}));
+assert.ok(hamburger.rect.width >= 44 && hamburger.rect.height >= 44, "Mobile menu tap target is too small");
+assert.equal(hamburger.lines.length, 3);
+assert.ok(hamburger.lines[1].top - hamburger.lines[0].bottom >= 4, "Hamburger lines are merged");
+assert.ok(hamburger.lines[2].top - hamburger.lines[1].bottom >= 4, "Hamburger lines are merged");
 await page.getByRole("button", { name: "Open menu" }).click();
 assert.equal(await page.locator("#zodoMobileMenu.active").count(), 1, "Homepage mobile menu did not open");
 assert.equal(await page.locator("#zodoMobileMenu").getAttribute("aria-hidden"), "false");
@@ -385,13 +426,7 @@ assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 39
 await page.setViewportSize({ width: 768, height: 1024 });
 await page.goto(`${baseUrl}/`);
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 768, "Homepage overflows at tablet width");
-for (const selector of [".sticky-group", ".leftoverlaycard", ".bluetick", ".reminders-group", ".tasks-group-svg", ".integrations-svg-group"]) {
-  assert.equal(
-    await page.locator(selector).evaluate((element) => getComputedStyle(element).display),
-    "none",
-    `${selector} should not cover the tablet hero`,
-  );
-}
+await assertHeroCorners();
 
 assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join("; ")}`);
 assert.deepEqual([...new Set(missingLocalAssets)], [], `Missing local assets: ${[...new Set(missingLocalAssets)].join("; ")}`);

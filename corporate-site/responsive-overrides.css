@@ -65,14 +65,14 @@ canvas {
   }
 
   .section-hero {
-    height: clamp(700px, calc(100svh - 64px), 1000px);
-    min-height: 700px !important;
+    height: clamp(620px, calc(100svh - 144px), 936px);
+    min-height: 620px !important;
     padding-bottom: 0 !important;
   }
 
   .hero-wrapper {
     width: 100%;
-    max-width: 1280px !important;
+    max-width: none !important;
     height: 100%;
     min-height: 0 !important;
     padding: 0 !important;
@@ -128,7 +128,7 @@ canvas {
 
   .sticky-group {
     top: 5% !important;
-    left: calc((100vw - 30px - 100%) / -2 + 24px) !important;
+    left: 24px !important;
     width: 300px !important;
     height: 230px !important;
   }
@@ -137,22 +137,29 @@ canvas {
     width: 250px !important;
   }
 
-  img.leftoverlaycard-svg {
+  .leftoverlaycard > img {
     top: 14% !important;
-    left: calc((100vw - 30px - 100%) / -2 - 16px) !important;
+    left: -16px !important;
     width: 190px !important;
   }
 
   .bluetick {
     position: absolute !important;
     top: 25% !important;
-    left: calc((100vw - 30px - 100%) / -2 + 150px) !important;
+    left: 36px !important;
     width: 82px !important;
+    z-index: 11;
+  }
+
+  .bluetick > img {
+    position: static;
+    width: 100%;
+    height: auto;
   }
 
   .reminders-group {
     top: 5% !important;
-    right: calc((100vw - 30px - 100%) / -2 + 24px) !important;
+    right: 24px !important;
     width: 266px !important;
     height: 180px !important;
   }
@@ -181,14 +188,14 @@ canvas {
 
   .tasks-group-svg {
     top: auto !important;
-    bottom: -28px !important;
-    left: calc((100vw - 30px - 100%) / -2 + 24px) !important;
+    bottom: 12px !important;
+    left: 24px !important;
     width: 310px !important;
   }
 
   .integrations-svg-group {
-    right: calc((100vw - 30px - 100%) / -2 + 24px) !important;
-    bottom: -24px !important;
+    right: 24px !important;
+    bottom: 12px !important;
     width: 280px !important;
   }
 
@@ -403,22 +410,46 @@ canvas {
     min-width: 0;
   }
 
-  .tasks-group-svg,
-  .integrations-svg-group {
-    display: none !important;
-  }
-
   .hamburger {
     display: flex !important;
+    box-sizing: border-box;
+    flex: 0 0 44px;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
-    padding: 9px;
-    border: 0;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    right: auto;
+    padding: 10px;
+    border: 1px solid #e5e7eb;
     border-radius: 8px;
-    background: transparent;
+    background: #fff;
+    color: #1f2937;
+    appearance: none;
+    touch-action: manipulation;
     cursor: pointer;
+  }
+
+  .hamburger span,
+  .hamburger:hover span:nth-child(n) {
+    flex: 0 0 2px;
+    width: 22px;
+    height: 2px;
+    margin: 0;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  .hamburger:hover,
+  .hamburger:active {
+    background: #f3f4f6;
+  }
+
+  .hamburger:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
   }
 
   .mobile-nav-overlay {
@@ -485,12 +516,182 @@ canvas {
   }
 }
 
-@media (min-width: 481px) and (max-width: 768px) {
-  .sticky-group,
-  .leftoverlaycard,
-  .bluetick,
-  .reminders-group {
-    display: none !important;
+/* Keep the artwork positioned against the hero, independent of the copy height. */
+@media (max-width: 1199px) {
+  section.section-hero {
+    height: 640px;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+
+  .section-hero .hero-wrapper {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .section-hero .hero-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(100% - 32px);
+    max-width: 520px;
+    margin: 0;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  .section-hero .hero-center-logo-card {
+    position: static;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 8px;
+  }
+
+  .section-hero .zodo-center-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .section-hero .hero-title {
+    margin: 0 0 14px;
+    letter-spacing: 0;
+  }
+
+  .section-hero .hero-title-dark,
+  .section-hero .hero-title-light {
+    margin: 0;
+    font-size: 38px;
+    line-height: 1.15;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+
+  .section-hero .hero-sub {
+    max-width: 360px;
+    margin: 0 auto 20px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .section-hero .btn-cta {
+    min-height: 44px;
+    margin: 0;
+    padding: 12px 20px;
+    font-size: 16px;
+  }
+
+  .section-hero :is(.sticky-group, .leftoverlaycard, .bluetick, .reminders-group, .rightoverlaycard, .tasks-group-svg, .integrations-svg-group) {
+    position: absolute !important;
+    display: block !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .section-hero :is(.sticky-group, .leftoverlaycard, .bluetick, .reminders-group, .rightoverlaycard, .tasks-group-svg, .integrations-svg-group) > img {
+    position: static !important;
+    display: block;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    height: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  .section-hero .sticky-group {
+    top: -16px !important;
+    left: -12px !important;
+    width: clamp(120px, 24%, 200px) !important;
+  }
+
+  .section-hero .leftoverlaycard {
+    top: 60px !important;
+    left: -16px !important;
+    width: clamp(72px, 14%, 120px) !important;
+  }
+
+  .section-hero .bluetick {
+    top: 92px !important;
+    left: 4px !important;
+    width: 48px !important;
+    z-index: 5;
+  }
+
+  .section-hero .reminders-group {
+    top: -18px !important;
+    right: -12px !important;
+    width: clamp(120px, 24%, 190px) !important;
+  }
+
+  .section-hero .reminders-group > .clock {
+    position: absolute !important;
+    top: 40px !important;
+    left: -18px !important;
+    width: 48px !important;
+    z-index: 5;
+  }
+
+  .section-hero .rightoverlaycard {
+    top: 75px !important;
+    right: -18px !important;
+    width: clamp(64px, 50%, 90px) !important;
+  }
+
+  .section-hero .tasks-group-svg,
+  .section-hero .integrations-svg-group {
+    bottom: -8px !important;
+    width: clamp(140px, 36%, 240px) !important;
+  }
+
+  .section-hero .tasks-group-svg {
+    left: -8px !important;
+  }
+
+  .section-hero .integrations-svg-group {
+    right: -8px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  section.section-hero {
+    height: 560px;
+    margin-inline: 8px;
+  }
+
+  .section-hero .hero-center-logo-card {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+  }
+
+  .section-hero .zodo-center-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .section-hero .hero-title-dark,
+  .section-hero .hero-title-light {
+    font-size: 28px;
+  }
+
+  .section-hero .hero-sub {
+    max-width: 270px;
+    font-size: 14px;
   }
 }
 

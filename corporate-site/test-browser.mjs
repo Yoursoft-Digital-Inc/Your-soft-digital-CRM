@@ -58,6 +58,34 @@ const assertHeroCorners = async () => {
   }
 };
 
+const assertMobileFeatureArtwork = async () => {
+  const artwork = await page.locator(".feat-card-images > img, .feat-row2-cards > img").evaluateAll(async (images) => {
+    await Promise.all(images.map((image) => image.decode()));
+    return images.map((image) => {
+      const card = image.closest(".feat-card, .feat-card2, .feat-row2-left");
+      return {
+        name: image.className,
+        rect: image.getBoundingClientRect().toJSON(),
+        frame: image.parentElement.getBoundingClientRect().toJSON(),
+        card: card.getBoundingClientRect().toJSON(),
+        text: card.querySelector(".feat-card-text, .feat-card-text2, .feat-row2-text").getBoundingClientRect().toJSON(),
+      };
+    });
+  });
+  assert.equal(artwork.length, 7, "A mobile feature illustration is missing");
+  for (const image of artwork) {
+    const { rect } = image;
+    assert.ok(rect.width > 0 && rect.height > 0, `${image.name} is hidden`);
+    for (const bounds of [image.frame, image.card]) {
+      assert.ok(
+        rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 && rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1,
+        `${image.name} is clipped at ${page.viewportSize().width}px`,
+      );
+    }
+    assert.ok(rect.bottom <= image.text.top || rect.top >= image.text.bottom, `${image.name} overlaps its feature description`);
+  }
+};
+
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("response", (response) => {
   const url = new URL(response.url());
@@ -159,7 +187,10 @@ for (const viewport of [
     assert.equal(layout.pageWidth, viewport.width, `${route} overflows at ${viewport.width}px`);
     assert.ok(layout.bodyWidth <= viewport.width, `${route} body overflows at ${viewport.width}px`);
 
-    if (route === "/") await assertHeroCorners();
+    if (route === "/") {
+      await assertHeroCorners();
+      if (viewport.width <= 768) await assertMobileFeatureArtwork();
+    }
 
     if (route !== "/") {
       const heading = page.locator("h1:visible").first();

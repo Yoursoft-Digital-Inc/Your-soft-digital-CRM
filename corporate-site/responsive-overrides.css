@@ -1715,6 +1715,57 @@ a.bd-btn-primary {
 }
 
 @media (max-width: 768px) {
+  /* Fit the complete product illustrations inside each mobile feature. */
+  .section-features .feat-card-images {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100%;
+    min-width: 0;
+    min-height: 0 !important;
+    height: auto;
+  }
+
+  .section-features .feat-card-images > img,
+  .section-features .feat-row2-cards > img {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  .section-features .feat-time-images .feat-img-meetings {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    max-width: 260px !important;
+  }
+
+  .section-features .feat-row2-left,
+  .section-features .feat-row2-cards {
+    max-height: none !important;
+    height: auto;
+  }
+
+  .section-features .feat-row2-left {
+    padding: 24px 20px;
+  }
+
+  .section-features .feat-row2-cards {
+    gap: 16px !important;
+  }
+
+  .section-features .doublearrow {
+    width: 56px;
+    margin: 0;
+  }
+
   .cp-hero,
   .about-hero,
   .pricing-hero-sec {

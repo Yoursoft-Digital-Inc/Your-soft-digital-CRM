@@ -1,4 +1,4 @@
-name: Verify three confirmed company deletions
+name: Delete three explicitly confirmed companies
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends sshpass
-      - name: Read-only production deletion preflight
+      - name: Delete the confirmed companies and verify retained logins
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -64,3 +64,9 @@ jobs:
             "sudo -S -p '' node '$stage/company_delete_preflight.cjs'"
           printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
             "sudo -S -p '' node '$stage/company_delete_guarded.cjs' preview"
+          # Operator explicitly confirmed these exact companies and company-owned
+          # records, preserving login accounts. This is the reviewed live preview.
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
+            "sudo -S -p '' node '$stage/company_delete_guarded.cjs' apply 67218dae4797b7bb91b9b29bce4f516cc06d85c2b03941829fc9a50fa9194f4d"
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
+            "sudo -S -p '' node '$stage/company_delete_guarded.cjs' verify"

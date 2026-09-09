@@ -54,3 +54,15 @@ jobs:
           script: |
             set -eu
             pm2 jlist | node -e 'let input="";process.stdin.on("data",d=>input+=d).on("end",()=>{for(const p of JSON.parse(input)){console.log(JSON.stringify({name:p.name,status:p.pm2_env?.status,cwd:p.pm2_env?.pm_cwd,script:p.pm2_env?.pm_exec_path}))}})'
+      - name: Read Sales CRM user directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          command_timeout: 2m
+          script: |
+            set -eu
+            cd /var/www/sales-zodo-crm/backend
+            node -e 'require("dotenv").config(); const {PrismaClient}=require("@prisma/client"); const prisma=new PrismaClient(); (async()=>{const users=await prisma.user.findMany({select:{email:true,firstName:true,lastName:true,status:true,emailVerified:true,lastLoginAt:true,tenant:{select:{name:true,slug:true,domain:true}}},orderBy:{email:"asc"}}); const tenants={}; for(const user of users){const key=user.tenant?.slug||"unassigned"; tenants[key]=(tenants[key]||0)+1;} console.log("SALES_USER_DIRECTORY "+JSON.stringify({total:users.length,tenantCounts:tenants,users}));})().finally(()=>prisma.$disconnect())'

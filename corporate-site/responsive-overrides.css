@@ -1989,6 +1989,58 @@ a.bd-btn-primary {
   }
 }
 
+.pp-integrations .pp-integrations-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.pp-integrations .pp-integration-item {
+  width: 100%;
+  min-width: 0;
+  padding: 24px 12px;
+}
+
+@media (max-width: 1024px) {
+  .pp-integrations .pp-integrations-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    max-width: 720px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pp-integrations .pp-integrations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .pp-integrations .pp-integration-item {
+    padding: 20px 12px !important;
+  }
+
+  .pp-integrations .pp-integration-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pp-integrations .pp-integration-icon img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pp-integrations .pp-integration-name {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .pp-integrations .pp-integration-desc {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
 /* Readable benefit rows on phones, aligned columns on larger screens. */
 section.section-solutions {
   width: 100%;

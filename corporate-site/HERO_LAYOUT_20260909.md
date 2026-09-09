@@ -46,4 +46,27 @@ references for that stylesheet and the unchanged runtime in 11 existing live HTM
 documents. Existing HTML bytes outside those version references, feature flags,
 runtime code, images, and backend/admin/CRM/database state must be preserved.
 
-Production publication and verification receipt will be recorded here when complete.
+## Publication receipt
+
+Published September 9, 2026 at 13:19 UTC:
+[successful release 34356267623](https://github.com/YoursoftDigitalCanada/Your-soft-digital-CRM/actions/runs/34356267623).
+
+- Release source: `67c11e948fad96156e39a8487a8c50dd227e7ed5`.
+- Live CSS SHA-256: `87cc731adfb94c8c42177bd2ee5b3469e316bbe83748594a8ab6eeae78c8d97e`.
+- Preserved runtime SHA-256: `705bb6cdd872ef7097ca11234f91b21695cafc8f6c9a51d20f9e6c3298f93120`.
+- Shared cache version changed from `11a0c541f25b` to `8efae8b8c794`.
+- Exactly 12 live files changed: CSS and two cache references in each of 11 HTML pages.
+- All 26 publisher HTTPS content checks passed across apex and www. Public
+  downloads independently matched the CSS and unchanged runtime hashes above.
+- Live browser checks passed at 1290×812, 1200×768, and 390×844, with all ten
+  hero images loaded and no measured clipping, overflow, or text/art overlap.
+- Desktop/mobile screenshots were reviewed. The live Get free demo button opened
+  `/book-demo/` with the expected headings; no form was submitted.
+- The newer Gmail/product integration changes from `cf771e86` were preserved.
+- Backup: `/var/backups/zodo-corporate-hero/67c11e948fad96156e39a8487a8c50dd227e7ed5-34356267623-1`.
+- The four corporate source/test/audit/docs files were integrated into main at
+  `fbca77a5bc9f4367d434deb1a93ff7f5d2353464` with `[skip ci]`, retaining the layout
+  for future releases without running the unrelated backend/admin deployment.
+- The temporary release workflow was returned to manual-only, read-only
+  inspection after publication. Publisher and 12 unit tests remain reusable on
+  this branch. The original dirty user workspace was not modified.

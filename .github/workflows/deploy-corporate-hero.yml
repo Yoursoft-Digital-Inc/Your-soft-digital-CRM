@@ -1,23 +1,17 @@
-name: Publish approved corporate hero layout
+name: Inspect corporate hero deployment
 
 on:
-  push:
-    branches: [codex/zodo-hero-reference-20260909]
-    paths:
-      - deployment/publish_corporate.py
-      - .github/workflows/deploy-corporate-hero.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: zodo-corporate-hero-production
   cancel-in-progress: false
 
 jobs:
-  publish:
+  inspect:
     if: github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -40,20 +34,14 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends sshpass
-      - name: Publish the inspected CSS-only corporate release
+      - name: Read-only corporate virtual-host and asset inspection
         env:
-          GH_TOKEN: ${{ github.token }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           SSHPASS: ${{ secrets.VPS_PASSWORD }}
-          RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
           test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
-          active_main=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=main&per_page=100" \
-            --jq '[.workflow_runs[] | select(.status != "completed")] | length')
-          test "$active_main" = 0 || { printf 'Main deployment is active; refusing publication.\n'; exit 1; }
-          printf '87cc731adfb94c8c42177bd2ee5b3469e316bbe83748594a8ab6eeae78c8d97e  corporate-site/responsive-overrides.css\n' | sha256sum -c -
           ssh_options=(
             -o StrictHostKeyChecking=yes
             -o HostKeyAlias=zodo-admin-vps
@@ -64,24 +52,16 @@ jobs:
             -o ServerAliveCountMax=3
           )
           target="$VPS_USER@$VPS_HOST"
-          stage=$(sshpass -e ssh "${ssh_options[@]}" "$target" 'mktemp -d /tmp/zodo-corporate-hero.XXXXXXXX')
-          [[ "$stage" =~ ^/tmp/zodo-corporate-hero\.[a-zA-Z0-9]+$ ]]
+          stage=$(sshpass -e ssh "${ssh_options[@]}" "$target" 'mktemp -d /tmp/zodo-corporate-inspect.XXXXXXXX')
+          [[ "$stage" =~ ^/tmp/zodo-corporate-inspect\.[a-zA-Z0-9]+$ ]]
           cleanup() {
             sshpass -e ssh "${ssh_options[@]}" "$target" "rm -rf -- '$stage'" || true
           }
           trap cleanup EXIT
-          # Upload only the validated stylesheet and publisher, never a full artifact.
-          sshpass -e scp "${ssh_options[@]}" deployment/publish_corporate.py \
-            corporate-site/responsive-overrides.css "$target:$stage/"
-          active_main=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=main&per_page=100" \
-            --jq '[.workflow_runs[] | select(.status != "completed")] | length')
-          test "$active_main" = 0 || { printf 'Main deployment started; refusing publication.\n'; exit 1; }
+          # Deliberately upload no CSS, HTML, runtime, or built artifact.
+          sshpass -e scp "${ssh_options[@]}" deployment/publish_corporate.py "$target:$stage/"
           printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
-            "sudo -S -p '' python3 '$stage/publish_corporate.py' publish \
-              --css '$stage/responsive-overrides.css' \
-              --expected-css-sha256 cd35465c8a7e569d8fb4ffa9a737c77f5aa9f8a4b13cfde270b013bffdc57fa5 \
-              --expected-runtime-sha256 705bb6cdd872ef7097ca11234f91b21695cafc8f6c9a51d20f9e6c3298f93120 \
-              --expected-inventory-sha256 378f8e3950915b3b9293f868044b0621422b95f0b0f0a39fccc8a4257cc86280 \
-              --release-id '$RELEASE_ID'" \
-            | tee /tmp/zodo-corporate-publish.json
-          python3 -m json.tool /tmp/zodo-corporate-publish.json
+            "sudo -S -p '' python3 '$stage/publish_corporate.py' inspect" \
+            | tee /tmp/zodo-corporate-inspect.json
+          python3 -m json.tool /tmp/zodo-corporate-inspect.json
+          printf 'Read-only inspection complete; no corporate files were published.\n'

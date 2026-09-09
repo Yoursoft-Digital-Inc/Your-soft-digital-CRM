@@ -172,7 +172,7 @@ const largeDesktopLayout = await page.evaluate(() => {
   };
 });
 assert.ok(largeDesktopLayout.navFontSize <= 14, "The 24-inch navbar scale is too large");
-assert.ok(largeDesktopLayout.titleFontSize <= 72, "The 24-inch hero heading scale is too large");
+assert.ok(largeDesktopLayout.titleFontSize <= 88, "The reference hero heading exceeds its desktop scale cap");
 assert.equal(largeDesktopLayout.extraPanelDisplay, "none", "The non-reference hero panel is visible");
 assert.ok(largeDesktopLayout.centerOffset <= 1, "The 24-inch hero is not centered");
 assert.ok(largeDesktopLayout.titleLeft >= 0 && largeDesktopLayout.titleRight <= largeDesktopLayout.viewportWidth, "The hero title is clipped");

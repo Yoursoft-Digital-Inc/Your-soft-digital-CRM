@@ -2119,3 +2119,71 @@ section.section-solutions {
     margin-bottom: 6px;
   }
 }
+
+/* Keep the complete workflow visible in a compact, ordered mobile layout. */
+@media (max-width: 600px) {
+  .section-how-it-works .hiw-flow-card {
+    min-height: 0;
+    padding: 14px 12px;
+    gap: 10px;
+    justify-content: flex-start;
+    border-radius: 16px;
+  }
+
+  .section-how-it-works .hiw-flow-badge {
+    margin: 0 auto 2px;
+    padding: 5px 12px;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .section-how-it-works .hiw-flow-badge svg { width: 16px; height: 16px; }
+
+  .section-how-it-works .hiw-flow-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr) 8px minmax(0, 1fr);
+    gap: 3px;
+    align-items: stretch;
+  }
+
+  .section-how-it-works .hiw-step-box {
+    min-width: 0;
+    padding: 7px 4px;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+  }
+
+  .section-how-it-works .hiw-step-icon,
+  .section-how-it-works .hiw-step-icon > :is(img, svg) {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
+  .section-how-it-works .hiw-flow-arrow {
+    align-self: center;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .section-how-it-works .hiw-flow-bottom {
+    display: flow-root;
+    margin-top: 2px;
+    padding-top: 12px;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .section-how-it-works .hiw-house-illustration { float: left; width: 64px; margin: 0 10px 4px 0; border-radius: 8px; }
+  .section-how-it-works .hiw-house-illustration img { display: block; width: 100%; height: auto; }
+  .section-how-it-works .hiw-flow-summary { min-width: 0; font-size: 13px; line-height: 1.5; }
+}

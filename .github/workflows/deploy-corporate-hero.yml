@@ -1,0 +1,71 @@
+name: Inspect corporate hero deployment
+
+on:
+  push:
+    branches: [codex/zodo-hero-reference-20260909]
+    paths:
+      - deployment/publish_corporate.py
+      - .github/workflows/deploy-corporate-hero.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zodo-corporate-hero-production
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Validate corporate build on the runner only
+        env:
+          ZODO_WHATSAPP_ENABLED: ${{ secrets.DEMO_WHATSAPP_ENABLED }}
+        run: |
+          node corporate-site/build.mjs
+          node corporate-site/test-build.mjs
+          python3 -m py_compile deployment/publish_corporate.py
+      - name: Install existing SSH password transport
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends sshpass
+      - name: Read-only corporate virtual-host and asset inspection
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          ssh_options=(
+            -o StrictHostKeyChecking=yes
+            -o HostKeyAlias=zodo-admin-vps
+            -o HostKeyAlgorithms=ssh-ed25519
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/.github/zodo-admin-known-hosts"
+            -o ConnectTimeout=20
+            -o ServerAliveInterval=15
+            -o ServerAliveCountMax=3
+          )
+          target="$VPS_USER@$VPS_HOST"
+          stage=$(sshpass -e ssh "${ssh_options[@]}" "$target" 'mktemp -d /tmp/zodo-corporate-inspect.XXXXXXXX')
+          [[ "$stage" =~ ^/tmp/zodo-corporate-inspect\.[a-zA-Z0-9]+$ ]]
+          cleanup() {
+            sshpass -e ssh "${ssh_options[@]}" "$target" "rm -rf -- '$stage'" || true
+          }
+          trap cleanup EXIT
+          # Deliberately upload no CSS, HTML, runtime, or built artifact.
+          sshpass -e scp "${ssh_options[@]}" deployment/publish_corporate.py "$target:$stage/"
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
+            "sudo -S -p '' python3 '$stage/publish_corporate.py' inspect" \
+            | tee /tmp/zodo-corporate-inspect.json
+          python3 -m json.tool /tmp/zodo-corporate-inspect.json
+          printf 'Read-only inspection complete; no corporate files were published.\n'

@@ -1,0 +1,3 @@
+# Existing VPS host key from the operator's trusted known_hosts entry.
+# The alias verifies server identity independently of the private VPS_HOST value.
+zodo-admin-vps ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAttXHXNyhs5TaLrO1OhvFlGzb0cOJqeGwSwUowk7A2E

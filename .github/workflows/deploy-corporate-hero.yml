@@ -65,7 +65,7 @@ jobs:
           # Deliberately upload no CSS, HTML, runtime, or built artifact.
           sshpass -e scp "${ssh_options[@]}" deployment/publish_corporate.py "$target:$stage/"
           printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
-            "sudo -S -p '' python3 '$stage/publish_corporate.py' inspect" \
+            "sudo -S -p '' python3 '$stage/publish_corporate.py' inspect-config" \
             | tee /tmp/zodo-corporate-inspect.json
           python3 -m json.tool /tmp/zodo-corporate-inspect.json
           printf 'Read-only inspection complete; no corporate files were published.\n'

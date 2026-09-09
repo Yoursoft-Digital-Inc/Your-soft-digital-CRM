@@ -174,6 +174,50 @@ def detect_site(dump):
     return root, hosts
 
 
+def inspect_config(dump):
+    """Only routing metadata for exact corporate HTTPS vhosts, before strict guards."""
+    result = []
+
+    def sanitized_target(value):
+        if "://" in value:
+            try:
+                parsed = urlsplit(value)
+                return {"scheme": parsed.scheme, "host": parsed.hostname,
+                        "port": parsed.port, "has_path": parsed.path not in ("", "/"),
+                        "has_query": bool(parsed.query), "has_credentials": bool(parsed.username)}
+            except ValueError:
+                return {"target": "opaque"}
+        return value if re.fullmatch(r"[A-Za-z0-9_./:$\[\]-]+", value) else "opaque"
+
+    def routing(nodes, locations=()):
+        found = []
+        for words, children in nodes:
+            if words[0] == "location":
+                found.append({"directive": "location", "locations": list(locations), "arguments": words[1:]})
+                found.extend(routing(children, (*locations, " ".join(words[1:]))))
+            elif words[0] in {"root", "alias", "proxy_pass", "fastcgi_pass", "uwsgi_pass", "scgi_pass", "grpc_pass", "return"}:
+                values = words[1:] if words[0] in {"root", "alias"} else [sanitized_target(v) for v in words[1:]]
+                found.append({"directive": words[0], "locations": list(locations), "arguments": values})
+                found.extend(routing(children, locations))
+            else:
+                found.extend(routing(children, locations))
+        return found
+
+    def visit(nodes):
+        for words, children in nodes:
+            if words[0] == "server" and children:
+                names = [v for w, _ in children if w[0] == "server_name" for v in w[1:]]
+                listens = [w[1:] for w, _ in children if w[0] == "listen"]
+                https = any("ssl" in values and any(re.fullmatch(r"(?:.*:)?443", v) for v in values) for values in listens)
+                if set(names).intersection(HOSTS) and https:
+                    result.append({"server_names": names, "listen": listens, "routing": routing(children)})
+            else:
+                visit(children)
+
+    visit(expanded_config(dump))
+    return {"operation": "corporate-config-inspect", "read_only": True, "servers": result}
+
+
 def safe_file(root, name):
     require(name in {CSS, RUNTIME, *PAGES}, "File outside CSS-only corporate allowlist")
     path = root / name
@@ -338,6 +382,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("inspect")
+    actions.add_parser("inspect-config")
     deploy = actions.add_parser("publish")
     deploy.add_argument("--css", type=Path, required=True)
     deploy.add_argument("--expected-css-sha256", required=True)
@@ -348,6 +393,9 @@ def main():
     undo.add_argument("--release-id", required=True)
     args = parser.parse_args()
     dump = subprocess.run(["nginx", "-T"], check=True, capture_output=True, text=True).stdout
+    if args.action == "inspect-config":
+        print(json.dumps(inspect_config(dump), sort_keys=True))
+        return
     root, hosts = detect_site(dump)
     if args.action == "inspect":
         print(json.dumps(inspect_site(root, hosts), sort_keys=True))
@@ -371,4 +419,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

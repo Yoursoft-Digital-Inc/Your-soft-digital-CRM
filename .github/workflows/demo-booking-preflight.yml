@@ -1,0 +1,46 @@
+name: Demo booking production preflight
+
+on:
+  push:
+    branches: [codex/demo-meet-release-20260909]
+    paths: [.github/workflows/demo-booking-preflight.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect demo prerequisites without changing production
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script_stop: true
+          command_timeout: 2m
+          script: |
+            set -eu
+            cd /var/www/zodo-crm/backend
+            node <<'NODE'
+            const fs = require('node:fs');
+            const env = { ...require('dotenv').parse(fs.readFileSync('.env')), ...process.env };
+            const present = (key) => Boolean(env[key]?.trim());
+            const googleKeys = ['DEMO_GOOGLE_CLIENT_ID', 'DEMO_GOOGLE_CLIENT_SECRET', 'DEMO_GOOGLE_REFRESH_TOKEN'];
+            const report = {
+              mode: 'read-only; no emails, events, migrations, or deployments',
+              configuredSmtpUser: env.SMTP_USER || null,
+              configuredGlobalFrom: env.SMTP_FROM || null,
+              configuredDemoFrom: env.DEMO_FROM_EMAIL || null,
+              demoSalesRecipient: env.DEMO_SALES_EMAIL || 'support@zodo.ca',
+              googleConfiguration: Object.fromEntries(googleKeys.map((key) => [key, present(key)])),
+              googleReadyToValidate: googleKeys.every(present),
+              smtpConfigured: ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS'].every(present),
+              requestedSender: 'no-reply@zodo.ca',
+              senderAuthorizationStillRequiresSmtpVerification: true
+            };
+            console.log('DEMO_PREFLIGHT ' + JSON.stringify(report));
+            NODE

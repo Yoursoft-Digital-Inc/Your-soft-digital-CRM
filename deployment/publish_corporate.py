@@ -103,6 +103,29 @@ def overlaps(a, b):
 
 
 
+def validate_static_routing(nodes):
+    """Permit only the inspected, untouched /api/ loopback proxy, never asset routing."""
+    permitted = []
+    for words, children in nodes:
+        if words != ["location", "/api/"]:
+            continue
+        proxies = [w for w in flattened(children) if w[0] == "proxy_pass"]
+        if not proxies:
+            continue
+        require(len(proxies) == 1 and proxies[0] == ["proxy_pass", "http://127.0.0.1:8002"],
+                "Unapproved corporate API proxy target")
+        require(all(not nested for _, nested in children), "Nested corporate API routing is not allowed")
+        require(not any(w[0] in {"root", "alias", "return", "rewrite", "try_files"} for w, _ in children),
+                "Corporate API location contains additional routing")
+        permitted.append(proxies[0])
+    require(len(permitted) <= 1, "Duplicate corporate API proxy location")
+    for words in flattened(nodes):
+        require(words[0] not in {"alias", "fastcgi_pass", "uwsgi_pass", "scgi_pass", "grpc_pass"},
+                "Corporate vhost contains alias or unapproved proxy routing")
+        if words[0] == "proxy_pass":
+            require(any(words is approved for approved in permitted), "Corporate proxy location is not the approved /api/ prefix")
+
+
 def detect_site(dump):
     servers = []
 
@@ -125,8 +148,7 @@ def detect_site(dump):
         require(names and set(names) <= set(HOSTS), "Corporate vhost includes unrelated hostnames")
         require(not any(name in hosts for name in names), "Ambiguous corporate HTTPS vhost")
         directives = list(flattened(nodes))
-        require(not any(w[0] in {"alias", "proxy_pass", "fastcgi_pass", "uwsgi_pass", "scgi_pass", "grpc_pass"}
-                        for w in directives), "Corporate vhost contains proxy or alias routing")
+        validate_static_routing(nodes)
         direct_returns = [w for w, _ in nodes if w[0] == "return"]
         if direct_returns:
             require(len(direct_returns) == 1 and len(direct_returns[0]) == 3, "Ambiguous corporate redirect")
@@ -298,6 +320,14 @@ def plan_css(root, new_css, expected_css, expected_runtime, expected_inventory):
                             "baseline_inventory_sha256": expected_inventory}
 
 
+def sync_directory(path):
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 def atomic_write(path, data, metadata):
     fd, temporary = tempfile.mkstemp(prefix=".corporate-hero-", dir=path.parent)
     try:
@@ -308,7 +338,9 @@ def atomic_write(path, data, metadata):
             os.fchmod(stream.fileno(), metadata["mode"])
             if os.geteuid() == 0:
                 os.fchown(stream.fileno(), metadata["uid"], metadata["gid"])
+            os.fsync(stream.fileno())
         os.replace(temporary, path)
+        sync_directory(path.parent)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
@@ -356,18 +388,30 @@ def publish(root, hosts, new_css, expected_css, expected_runtime, expected_inven
         stat = safe_file(root, name).stat()
         records[name] = {"old": digest(original[name]), "new": digest(data), "mode": stat.st_mode & 0o7777,
                          "uid": stat.st_uid, "gid": stat.st_gid}
+    created_directories, existing_parent = [], backup
+    while not existing_parent.exists():
+        created_directories.append(existing_parent)
+        existing_parent = existing_parent.parent
     backup.mkdir(parents=True, mode=0o700)
     for name in changes:
         destination = backup / "files" / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(safe_file(root, name), destination)
         require(digest(destination.read_bytes()) == records[name]["old"], "Baseline changed during backup")
+        with destination.open("rb") as saved:
+            os.fsync(saved.fileno())
     manifest = {"root": str(root), "files": records, **summary}
-    (backup / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    atomic_write(backup / "manifest.json", json.dumps(manifest, indent=2).encode(),
+                 {"mode": 0o600, "uid": os.geteuid(), "gid": os.getegid()})
+    directories = {existing_parent, *created_directories, *(p for p in backup.rglob("*") if p.is_dir())}
+    for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
+        sync_directory(directory)
     # Recheck all baseline files, including untouched runtime, immediately before writing.
     require(read_inventory(root)[1]["inventory_sha256"] == expected_inventory, "Baseline changed before publication")
     try:
         for name in (CSS, *[p for p in PAGES if p != "index.html"], "index.html"):
+            require(digest(safe_file(root, name).read_bytes()) == records[name]["old"],
+                    "File changed immediately before replacement: " + name)
             atomic_write(safe_file(root, name), changes[name], records[name])
         require(digest(safe_file(root, RUNTIME).read_bytes()) == expected_runtime, "Runtime changed during publication")
         verify(hosts, {**original, **changes})

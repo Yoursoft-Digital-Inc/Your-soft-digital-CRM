@@ -2257,3 +2257,83 @@ section.section-solutions {
   .section-how-it-works .hiw-house-illustration img { display: block; width: 100%; height: auto; }
   .section-how-it-works .hiw-flow-summary { min-width: 0; font-size: 13px; line-height: 1.5; }
 }
+
+/* Keep the pricing assurances easy to scan without consuming a full phone screen. */
+@media (max-width: 768px) {
+  .pricing-benefits-sec {
+    margin-bottom: 48px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .pricing-benefits-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .pricing-benefit-card {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-areas:
+      "icon title"
+      "icon description";
+    column-gap: 10px;
+    row-gap: 3px;
+    min-width: 0;
+    padding: 16px 14px;
+    text-align: left;
+  }
+
+  .pricing-benefit-card:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--pricing-border);
+  }
+
+  .pricing-benefit-card:nth-child(odd) {
+    border-right: 1px solid var(--pricing-border);
+  }
+
+  .pricing-benefit-card:hover {
+    transform: none;
+  }
+
+  .pricing-benefit-icon {
+    grid-area: icon;
+    align-self: start;
+    margin: 1px 0 0;
+    font-size: 24px;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .pricing-benefit-card h4 {
+    grid-area: title;
+    min-width: 0;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .pricing-benefit-card p {
+    grid-area: description;
+    min-width: 0;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 374px) {
+  .pricing-benefits-sec {
+    padding: 12px;
+  }
+
+  .pricing-benefit-card {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 14px 8px;
+  }
+
+  .pricing-benefit-icon {
+    font-size: 22px;
+  }
+}

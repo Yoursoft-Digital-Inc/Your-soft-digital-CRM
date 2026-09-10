@@ -111,6 +111,34 @@ const assertSolutionsReadability = async () => {
   }
 };
 
+const assertCompactPricingBenefits = async () => {
+  const layout = await page.locator(".pricing-benefits-sec").evaluate((section) => {
+    const cards = [...section.querySelectorAll(".pricing-benefit-card")];
+    return {
+      section: section.getBoundingClientRect().toJSON(),
+      columns: getComputedStyle(section.querySelector(".pricing-benefits-grid")).gridTemplateColumns.split(" ").length,
+      cards: cards.map((card) => ({
+        card: card.getBoundingClientRect().toJSON(),
+        icon: card.querySelector(".pricing-benefit-icon").getBoundingClientRect().toJSON(),
+        heading: card.querySelector("h4").getBoundingClientRect().toJSON(),
+        description: card.querySelector("p").getBoundingClientRect().toJSON(),
+      })),
+    };
+  });
+  assert.equal(layout.cards.length, 4, "A pricing benefit is missing");
+  assert.equal(layout.columns, 2, "Mobile pricing benefits should use two columns");
+  assert.ok(
+    layout.section.height <= 280,
+    `Mobile pricing benefits are too tall (${layout.section.height}px at ${page.viewportSize().width}px)`,
+  );
+  for (const item of layout.cards) {
+    assert.ok(item.icon.right <= item.heading.left, "A pricing benefit icon overlaps its heading");
+    assert.ok(item.icon.right <= item.description.left, "A pricing benefit icon overlaps its description");
+    assert.ok(item.heading.bottom <= item.description.top, "Pricing benefit copy overlaps");
+    assert.ok(item.card.right <= layout.section.right && item.card.bottom <= layout.section.bottom, "A pricing benefit is clipped");
+  }
+};
+
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("response", (response) => {
   const url = new URL(response.url());
@@ -216,6 +244,10 @@ for (const viewport of [
       await assertHeroCorners();
       await assertSolutionsReadability();
       if (viewport.width <= 768) await assertMobileFeatureArtwork();
+    }
+
+    if (route === "/pricing/" && viewport.width <= 768) {
+      await assertCompactPricingBenefits();
     }
 
     if (route !== "/") {

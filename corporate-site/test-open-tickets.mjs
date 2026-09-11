@@ -117,6 +117,11 @@ try {
   await expect(page.locator('.wn-update-card-wrapper:visible')).toHaveCount(1);
   await page.getByPlaceholder('Search updates...').fill('');
   await expect(page.locator('.wn-update-card-wrapper:visible')).toHaveCount(7);
+  assert.ok(await page.locator('.wn-update-card').evaluateAll(cards => cards.every(card => {
+    const link = card.querySelector('a').getBoundingClientRect();
+    const frame = card.getBoundingClientRect();
+    return link.left >= frame.left && link.right <= frame.right && card.scrollWidth <= card.clientWidth + 1;
+  })), 'Update card links are clipped');
   await screenshot('.section-footer', 'roofing-footer-mobile');
   console.log('PASS Roofing update content and search'); checks++;
 

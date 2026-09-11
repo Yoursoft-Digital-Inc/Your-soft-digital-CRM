@@ -114,6 +114,9 @@
 .static-landing-page .footer-nav { min-width: 0; }
 .static-landing-page .footer-col a { min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 767px) {
+  .static-landing-page .wn-update-card { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
+  .static-landing-page .wn-card-body { min-width: 0; }
+  .static-landing-page .wn-update-card > a { grid-column: 2; justify-self: start; padding: 8px 0; white-space: normal; }
   .static-landing-page .footer-top { align-items: stretch !important; text-align: left !important; margin: 0 auto 24px !important; gap: 24px !important; }
   .static-landing-page .footer-brand { align-items: flex-start !important; text-align: left !important; }
   .static-landing-page .footer-heading { font-size: 24px !important; text-align: left !important; line-height: 1.25; }

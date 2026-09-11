@@ -4,7 +4,7 @@ release="$1"
 [[ "$release" =~ ^[a-f0-9]{40}$ ]] || exit 1
 cd /var/www/zodo-crm
 checkout=edb7c0261b56fcb7be16ee19bb11a35d63b87778
-base=6b96aaa25791c47c315e8350a5a5b68e9d7774b2
+base=4b6b027e984062c647c07e88cdadb34dc035c87d
 test "$(git rev-parse HEAD)" = "$checkout"
 # The previous scoped release is applied without resetting the server checkout.
 # Verify its actual file hashes before extending it; never overwrite unknown edits.
@@ -29,7 +29,16 @@ frontend/src/lib/roofing-legal-shell.ts
 corporate-site/reference/js/script.js
 corporate-site/reference/pages/terms-of-service.html
 corporate-site/reference/pages/privacy-policy.html
-corporate-site/responsive-overrides.css'''.splitlines()
+corporate-site/responsive-overrides.css
+corporate-site/build.mjs
+corporate-site/site-runtime.js
+frontend/src/components/public-v2/StaticPublicEnhancements.tsx
+frontend/src/components/public-v2/LandingSections.tsx
+frontend/src/lib/roofing-public-content.ts
+frontend/public/landing/support-mobile.css
+frontend/public/landing/about-us.html
+frontend/public/landing/contact-us.html
+frontend/public/landing/product.html'''.splitlines()
 for path in previous_paths:
     expected_files[path] = previous_release[path]
 for name, expected in expected_files.items():

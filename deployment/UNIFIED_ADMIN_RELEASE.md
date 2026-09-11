@@ -1,5 +1,23 @@
 # Unified Admin Production Release
 
+## Sidebar Placement Update
+
+The admin-only update at commit `24bfd00339a09f332a2e6533f4df434ebef52e11`
+moves the CRM selector into the sidebar workspace box below the logo. There is
+no selector in the top bar or login page. It remains usable in the mobile drawer
+and collapsed desktop sidebar. Login, API routing and backend services did not change.
+
+Successful publication: https://github.com/YoursoftDigitalCanada/Your-soft-digital-CRM/actions/runs/34593003326
+
+Lint, production build, 14 palette checks, publisher tests and the expanded
+browser switching test passed. The browser test used 90 mocked API requests,
+including switching at 320/390px and in the collapsed sidebar; no production
+mutation was sent. Screenshots were reviewed at 390px and 1440px. Public HTML,
+JavaScript and CSS were checked against the tested build, and the production
+browser loaded the new `index-BltviQem.js` bundle.
+
+## Initial Backend and UI Release
+
 Published September 11, 2026 at 09:54 UTC to https://admin.zodo.ca.
 
 - Runtime commit: `d754cb2e00080cc5eef340a67ae56562cd1e8160`.

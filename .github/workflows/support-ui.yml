@@ -19,23 +19,24 @@ jobs:
           bash -n deployment/deploy-support-ui.sh
           node corporate-site/build.mjs
           node corporate-site/test-build.mjs
+      - name: Install SSH transport
+        run: sudo apt-get update -qq && sudo apt-get install -y sshpass
       - name: Deploy only verified public UI fixes
-        uses: appleboy/ssh-action@v1.0.3
         env:
-          RELEASE_SHA: ${{ github.sha }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
           VITE_SIGNUP_WHATSAPP_ENABLED: ${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}
           ZODO_WHATSAPP_ENABLED: ${{ secrets.DEMO_WHATSAPP_ENABLED }}
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          password: ${{ secrets.VPS_PASSWORD }}
-          fingerprint: SHA256:DuPfMBTm00vFTXUhl4a+ImPd1efCVvhrkscQxP34His
-          envs: RELEASE_SHA,VITE_SIGNUP_WHATSAPP_ENABLED,ZODO_WHATSAPP_ENABLED
-          script_stop: true
-          command_timeout: 20m
-          script: |
-            set -e
-            cd /var/www/zodo-crm
-            git fetch origin codex/support-eight-20260911
-            git cat-file -e "$RELEASE_SHA^{commit}"
-            git show "$RELEASE_SHA:deployment/deploy-support-ui.sh" | bash -s -- "$RELEASE_SHA"
+        run: |
+          set -euo pipefail
+          sshpass -e ssh -o StrictHostKeyChecking=yes -o HostKeyAlias=zodo-admin-vps \
+            -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile=.github/zodo-vps-known-hosts \
+            -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+            "$VPS_USER@$VPS_HOST" "RELEASE_SHA='$GITHUB_SHA' VITE_SIGNUP_WHATSAPP_ENABLED='$VITE_SIGNUP_WHATSAPP_ENABLED' ZODO_WHATSAPP_ENABLED='$ZODO_WHATSAPP_ENABLED' bash -s" <<'REMOTE'
+          set -e
+          cd /var/www/zodo-crm
+          git fetch origin codex/support-eight-20260911
+          git cat-file -e "$RELEASE_SHA^{commit}"
+          git show "$RELEASE_SHA:deployment/deploy-support-ui.sh" | bash -s -- "$RELEASE_SHA"
+          REMOTE

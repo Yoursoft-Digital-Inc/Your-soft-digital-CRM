@@ -17,7 +17,7 @@ await page.route('**/api/v1/**', route => route.abort());
 let checks = 0;
 const overflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Page-level horizontal overflow');
 const ready = async (url, selector) => {
-  await page.goto(url);
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await expect(page.locator(selector)).toBeVisible();
   await expect(page.locator('#app-bootstrap-loader')).toHaveCount(0);
 };

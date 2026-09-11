@@ -1,4 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'https://api.zodo.ca/api/v1/admin';
+import { currentCrm, getAdminToken } from './crm';
+const API_BASE = currentCrm.apiUrl;
 
 interface StreamOptions {
   onConnected?: () => void;
@@ -37,7 +38,7 @@ function parseChunk(chunk: string): Array<{ event: string; data: unknown }> {
 }
 
 export function createSupportTicketsRealtimeStream(options: StreamOptions): () => void {
-  const token = localStorage.getItem('admin_token');
+  const token = getAdminToken();
   if (!token) {
     return () => undefined;
   }

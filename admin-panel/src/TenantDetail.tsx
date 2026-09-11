@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ArrowRight, Ban, Building2, Check, CheckCircle2, ChevronRight, Globe2, Loader2, Mail, MapPin, Phone, RefreshCw, Search, ShieldCheck, Wallet } from 'lucide-react';
 import { activateTenant, deleteTenant, getTenantDetail, suspendTenant } from './api';
+import { currentCrm } from './crm';
 import { AccountStatus } from './Tenants';
 import './accounts.css';
 
@@ -63,7 +64,7 @@ function formatDate(value: string | null | undefined, withTime = false) {
 function getAssetUrl(path: string | null | undefined) {
     if (!path) return null;
     if (/^https?:\/\//i.test(path)) return path;
-    const base = import.meta.env.VITE_API_URL || 'https://api.zodo.ca/api/v1/admin';
+    const base = currentCrm.assetBaseUrl;
     return `${base.replace(/\/api\/v1\/admin\/?$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
 }
 

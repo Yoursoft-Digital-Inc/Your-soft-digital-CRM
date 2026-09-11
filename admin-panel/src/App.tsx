@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, Outlet, useLocat
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { LayoutDashboard, Building2, ChartNoAxesCombined, CreditCard, Server, LogOut, ChevronLeft, ChevronRight, Menu, Headphones, Search, ArrowUpRight, Command, X, ShieldCheck, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import LoginPage from './Login';
+import CrmSelector from './CrmSelector';
+import { currentCrm, getAdminToken, getAdminUser, signOutAllCrms } from './crm';
 import './index.css';
 
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -31,7 +33,7 @@ const NAV = [
 
 function readAdmin(): { firstName?: string; lastName?: string; email?: string } {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem('admin_user') || '{}');
+    const value: unknown = JSON.parse(getAdminUser() || '{}');
     if (!value || typeof value !== 'object') return {};
     const user = value as Record<string, unknown>;
     return { firstName: typeof user.firstName === 'string' ? user.firstName : undefined, lastName: typeof user.lastName === 'string' ? user.lastName : undefined, email: typeof user.email === 'string' ? user.email : undefined };
@@ -39,7 +41,7 @@ function readAdmin(): { firstName?: string; lastName?: string; email?: string } 
 }
 
 function ProtectedRoute() {
-  return localStorage.getItem('admin_token') ? <Layout /> : <Navigate to="/login" replace />;
+  return getAdminToken() ? <Layout /> : <Navigate to="/login" replace />;
 }
 
 function Layout() {
@@ -72,7 +74,7 @@ function Layout() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  useEffect(() => { document.title = `${currentPage.label} · Zodo Admin`; }, [currentPage.label]);
+  useEffect(() => { document.title = `${currentPage.label} · ${currentCrm.label} · Zodo Admin`; }, [currentPage.label]);
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 768px)');
@@ -98,7 +100,7 @@ function Layout() {
   }, [mobileOpen]);
 
   const logout = () => {
-    localStorage.removeItem('admin_token'); localStorage.removeItem('admin_user');
+    signOutAllCrms();
     navigate('/login', { replace: true });
   };
   const toggleSidebar = () => {
@@ -113,7 +115,7 @@ function Layout() {
     <aside ref={sidebar} className="sidebar" aria-label="Main navigation" role={mobileOpen ? 'dialog' : undefined} aria-modal={mobileOpen || undefined}>
       <button className="icon-button mobile-nav-close" aria-label="Close menu" onClick={closeMobile}><X size={18} /></button>
       <Link to="/" className="brand" aria-label="Zodo Admin home" onClick={() => { if (mobileOpen) closeMobile(); }}><img className="brand-symbol" src="/zodo-mark.svg" width="36" height="36" alt="" /><span className="brand-word">zodo<span className="brand-tag">ADMIN</span></span></Link>
-      <div className="workspace-label"><span className="workspace-avatar"><Building2 size={17} /></span><div><strong>Zodo workspace</strong><span>Platform administration</span></div><ShieldCheck size={15} /></div>
+      <div className="workspace-label"><span className="workspace-avatar"><Building2 size={17} /></span><div><strong>{currentCrm.label}</strong><span>Platform administration</span></div><ShieldCheck size={15} /></div>
       <nav className="primary-nav">
         {['Workspace', 'Business', 'Platform'].map(group => <div className="nav-group" key={group}>
           <span className="nav-group-label">{group}</span>
@@ -121,7 +123,7 @@ function Layout() {
         </div>)}
       </nav>
       <div className="sidebar-bottom">
-        <a href="https://roofing.zodo.ca" target="_blank" rel="noreferrer" className="nav-item" title="Open CRM"><ArrowUpRight size={19} /><span>Open CRM</span></a>
+        <a href={currentCrm.appUrl} target="_blank" rel="noreferrer" className="nav-item" title={`Open ${currentCrm.label}`}><ArrowUpRight size={19} /><span>Open CRM</span></a>
         <button className="nav-item collapse-button" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}<span>Collapse sidebar</span></button>
         <div className="sidebar-profile"><span className="profile-avatar">{initials}</span><div><strong>{fullName}</strong><span>Administrator</span></div><button className="icon-button" onClick={logout} title="Sign out" aria-label="Sign out"><LogOut size={17} /></button></div>
       </div>
@@ -129,7 +131,7 @@ function Layout() {
     <div className="workspace" inert={mobileOpen}>
       <header className="topbar">
         <div className="breadcrumb"><button className="icon-button mobile-menu" ref={menuButton} aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={21} /></button><span className="breadcrumb-parent">Workspace</span><ChevronRight size={13} /><span>{currentPage.label}</span>{location.pathname.startsWith('/tenants/') && <><ChevronRight size={13} /><span>Account details</span></>}</div>
-        <div className="topbar-actions"><button className="search-trigger" aria-label="Search workspace" onClick={openSearch}><Search size={16} /><span>Search workspace…</span><kbd><Command size={11} /> K</kbd></button><span className="topbar-divider" /><Link className="icon-button support-shortcut" to="/support-tickets" title="Support inbox" aria-label="Support inbox"><Headphones size={18} /></Link><span className="profile-avatar small" title={fullName}>{initials}</span></div>
+        <div className="topbar-actions"><CrmSelector /><button className="search-trigger" aria-label="Search workspace" onClick={openSearch}><Search size={16} /><span>Search workspace…</span><kbd><Command size={11} /> K</kbd></button><span className="topbar-divider" /><Link className="icon-button support-shortcut" to="/support-tickets" title="Support inbox" aria-label="Support inbox"><Headphones size={18} /></Link><span className="profile-avatar small" title={fullName}>{initials}</span></div>
       </header>
       <main id="main-content" tabIndex={-1} className="main-content"><RouteErrorBoundary key={location.pathname}><Suspense fallback={<div className="page-loading" role="status"><div className="loading-line" /><span>Loading workspace…</span></div>}><Outlet /></Suspense></RouteErrorBoundary></main>
       <footer className="workspace-footer"><span>© {new Date().getFullYear()} Zodo</span><span><ShieldCheck size={13} /> Admin workspace</span></footer>

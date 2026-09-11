@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { adminLogin } from './api';
+import { saveAdminSession } from './crm';
 import { ShieldCheck, Loader2, ArrowRight, Eye, EyeOff, LockKeyhole } from 'lucide-react';
 
 export default function LoginPage() {
@@ -20,8 +21,7 @@ export default function LoginPage() {
     try {
       const response = await adminLogin(email.trim(), password);
       const { token, admin } = response.data.data;
-      localStorage.setItem('admin_token', token);
-      localStorage.setItem('admin_user', JSON.stringify(admin));
+      saveAdminSession(token, admin);
       navigate('/', { replace: true });
     } catch (err: unknown) {
       setError(isAxiosError(err) ? err.response?.data?.message || 'Unable to connect. Check your connection and try again.' : 'Unable to sign in. Please try again.');
@@ -37,7 +37,7 @@ export default function LoginPage() {
     <main className="login-main">
       <div className="login-form-container">
         <div className="brand login-mobile-brand"><img className="brand-symbol" src="/zodo-mark.svg" width="36" height="36" alt="" /><span className="brand-word">zodo<span className="brand-tag">ADMIN</span></span></div>
-        <span className="eyebrow">Welcome back</span><h1>Sign in to your workspace</h1><p>Use your admin account to continue.</p>
+        <span className="eyebrow">Welcome back</span><h1>Sign in to Zodo Admin</h1><p>Use your platform admin account to continue.</p>
         {error && <div className="login-error" id="login-error" role="alert">{error}</div>}
         <form className="login-form" onSubmit={handleSubmit} aria-busy={loading}>
           <div><label htmlFor="admin-email">Email address</label><input id="admin-email" type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@company.com" required disabled={loading} aria-describedby={error ? 'login-error' : undefined} /></div>

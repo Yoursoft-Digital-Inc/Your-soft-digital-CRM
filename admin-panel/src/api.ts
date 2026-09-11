@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { ADMIN_API_URL, clearAdminSession, currentCrm, getAdminToken } from './crm';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'https://api.zodo.ca/api/v1/admin';
+const API_BASE = currentCrm.apiUrl;
 
 const api = axios.create({
     baseURL: API_BASE,
@@ -9,8 +10,8 @@ const api = axios.create({
 
 // Attach token
 api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('admin_token');
-    if (token) {
+    const token = getAdminToken();
+    if (token && config.url !== '/auth/login') {
         config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -20,9 +21,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (res) => res,
     (err) => {
-        if (err.response?.status === 401) {
-            localStorage.removeItem('admin_token');
-            localStorage.removeItem('admin_user');
+        if (err.response?.status === 401 && err.config?.url !== '/auth/login' &&
+            err.config?.headers?.Authorization === `Bearer ${getAdminToken()}`) {
+            clearAdminSession();
             if (window.location.pathname !== '/login') window.location.href = '/login';
         }
         return Promise.reject(err);
@@ -33,9 +34,9 @@ export default api;
 
 // ── Auth ───────────────────────────────────────────────────────────────
 export const adminLogin = (email: string, password: string) =>
-    api.post('/auth/login', { email, password });
+    api.post('/auth/login', { email, password }, { baseURL: ADMIN_API_URL });
 
-export const getAdminProfile = () => api.get('/auth/profile');
+export const getAdminProfile = () => api.get('/auth/profile', { baseURL: ADMIN_API_URL });
 
 // ── Dashboard ──────────────────────────────────────────────────────────
 export const getDashboardMetrics = () => api.get('/dashboard-metrics');

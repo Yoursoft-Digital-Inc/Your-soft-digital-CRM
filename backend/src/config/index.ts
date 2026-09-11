@@ -9,6 +9,9 @@ const envSchema = z.object({
   PORT: z.string().transform(Number).default('3000'),
   API_VERSION: z.string().default('v1'),
   APP_NAME: z.string().default('SaaS CRM'),
+  SALES_ADMIN_API_URL: z.string().url().default('https://salesapi.zodo.ca/api/v1/admin'),
+  SALES_ADMIN_EMAIL: z.string().email().optional(),
+  SALES_ADMIN_PASSWORD: z.string().min(1).optional(),
 
   // Database
   DATABASE_URL: z.string(),
@@ -267,6 +270,11 @@ export const config = {
   admin: {
     jwtSecret: parsed.data.ADMIN_JWT_SECRET || parsed.data.JWT_ACCESS_SECRET,
     jwtExpiry: parsed.data.ADMIN_JWT_EXPIRY,
+    sales: {
+      apiUrl: parsed.data.SALES_ADMIN_API_URL,
+      email: parsed.data.SALES_ADMIN_EMAIL,
+      password: parsed.data.SALES_ADMIN_PASSWORD,
+    },
   },
 } as const;
 

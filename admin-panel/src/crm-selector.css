@@ -1,0 +1,26 @@
+.crm-selector { display: inline-flex; flex-shrink: 0; }
+.crm-selector select {
+  width: 148px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.crm-selector select:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+.crm-selector select:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 1100px) {
+  .admin-shell .topbar { flex-wrap: wrap; height: auto; min-height: 65px; padding-block: 10px; gap: 10px; }
+  .topbar .breadcrumb { min-width: 0; white-space: normal; flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  .topbar .breadcrumb { flex-basis: 100%; }
+  .topbar-actions { width: 100%; }
+  .topbar-actions .crm-selector { margin-right: auto; }
+  .crm-selector select { min-height: 44px; }
+}

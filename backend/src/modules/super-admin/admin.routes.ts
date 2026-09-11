@@ -4,6 +4,7 @@ import { adminAuthService } from './admin-auth.service';
 import { adminDashboardService } from './admin-dashboard.service';
 import { adminTenantsService } from './admin-tenants.service';
 import { adminSystemService } from './admin-system.service';
+import { adminSalesGateway } from './admin-sales-gateway';
 import { validate } from '../../common/middleware/validate.middleware';
 import { supportTicketsRealtimeService } from '../support-tickets/support-tickets.realtime';
 import { supportTicketsService } from '../support-tickets/support-tickets.service';
@@ -143,6 +144,7 @@ router.post('/auth/login', adminLoginLimiter, async (req: Request, res: Response
 // ========================================================================
 
 router.use(adminAuthenticate);
+router.use('/crm/sales', adminSalesGateway.handle);
 
 // ── Auth ────────────────────────────────────────────────────────────────
 

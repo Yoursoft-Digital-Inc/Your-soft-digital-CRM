@@ -60,6 +60,7 @@ async function verify(platform, sales) {
     for (const endpoint of ['revenue', 'subscriptions', 'system-health', 'audit-logs?limit=1', 'support-team', 'support-tickets?limit=1']) {
       await request(`${base}${prefix}/${endpoint}`, token);
     }
+    console.log(JSON.stringify({ verified: name, readEndpoints: 'PASS' }));
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -67,7 +68,8 @@ async function verify(platform, sales) {
       if (stream.status !== 200 || !stream.headers.get('content-type')?.startsWith('text/event-stream')) throw new Error('Support stream failed');
       const first = await stream.body.getReader().read();
       if (first.done || !first.value.length) throw new Error('Support stream did not connect');
-    } finally { clearTimeout(timeout); controller.abort(); }
+    } catch { throw new Error(`Support stream failed for ${name}`); }
+    finally { clearTimeout(timeout); controller.abort(); }
     console.log(JSON.stringify({ verified: name, tenants: count, readEndpoints: 10, supportStream: 'PASS' }));
   }
   console.log('Unauthenticated gateway protection and disallowed route checks: PASS');

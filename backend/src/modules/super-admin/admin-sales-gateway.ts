@@ -122,7 +122,13 @@ export class AdminSalesGateway {
           res.status(502).json({ success: false, message: 'Sales support updates are unavailable.' });
           return;
         }
-        res.status(200).set({ 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
+        res.status(200).set({
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'private, no-store, no-transform',
+          'Connection': 'keep-alive',
+          'X-Accel-Buffering': 'no',
+        });
+        res.flushHeaders();
         streaming = true;
         response.data.on('error', () => { if (!res.destroyed) res.end(); });
         response.data.pipe(res);

@@ -7,6 +7,10 @@ jest.mock('../../src/modules/super-admin/admin-auth.service', () => ({ adminAuth
 jest.mock('axios', () => ({ __esModule: true, default: { post: jest.fn(), request: jest.fn() } }));
 
 import { EventEmitter } from 'events';
+import { PassThrough } from 'stream';
+import type { AddressInfo } from 'net';
+import express from 'express';
+import compression from 'compression';
 import type { Request, Response } from 'express';
 import axios from 'axios';
 import { config } from '../../src/config';
@@ -25,6 +29,7 @@ function response() {
   res.status = jest.fn((code: number) => { res.statusCode = code; return res; });
   res.json = jest.fn((body: unknown) => { res.body = body; return res; });
   res.setHeader = jest.fn(); res.set = jest.fn(() => res); res.end = jest.fn();
+  res.flushHeaders = jest.fn();
   return res as typeof res & Response;
 }
 
@@ -114,8 +119,38 @@ describe('single-login Sales admin gateway', () => {
     (axios.request as jest.Mock).mockResolvedValue({ status: 200, headers: { 'content-type': 'text/event-stream' }, data: stream });
     const res = response(); await new AdminSalesGateway().handle(req('GET', '/support-tickets/stream'), res);
     expect(stream.pipe).toHaveBeenCalledWith(res);
+    expect(res.set).toHaveBeenCalledWith(expect.objectContaining({ 'Cache-Control': 'private, no-store, no-transform' }));
+    expect(res.flushHeaders).toHaveBeenCalled();
     const signal = (axios.request as jest.Mock).mock.calls[0][0].signal;
     res.emit('close'); expect(signal.aborted).toBe(true);
+  });
+  it('delivers the first support event immediately through Express compression', async () => {
+    const upstream = new PassThrough();
+    upstream.write('event: connected\ndata: {"scope":"admin"}\n\n');
+    (axios.request as jest.Mock).mockResolvedValue({ status: 200, headers: { 'content-type': 'text/event-stream' }, data: upstream });
+    const app = express();
+    app.use(compression());
+    const gateway = new AdminSalesGateway();
+    app.get('/support-tickets/stream', (request, res) => {
+      request.admin = { adminId: 'central-admin', email: 'admin@example.test', role: 'SUPER_ADMIN' };
+      void gateway.handle(request, res);
+    });
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2000);
+    try {
+      const result = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/support-tickets/stream`, {
+        headers: { 'Accept-Encoding': 'gzip' }, signal: controller.signal,
+      });
+      expect(result.headers.get('content-encoding')).toBeNull();
+      const first = await result.body!.getReader().read();
+      expect(Buffer.from(first.value!).toString()).toContain('event: connected');
+    } finally {
+      clearTimeout(timeout); controller.abort(); upstream.destroy();
+      server.closeAllConnections();
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
   });
   it('only enables known admin endpoint/method combinations', () => {
     expect(isSalesAdminRoute('POST', '/tenants')).toBe(false);

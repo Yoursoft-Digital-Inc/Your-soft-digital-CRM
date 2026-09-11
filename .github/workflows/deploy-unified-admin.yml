@@ -35,10 +35,13 @@ jobs:
           npx prisma generate
           npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts
       - name: Validate publisher
-        run: python3 -m unittest discover -s deployment -p test_publish_admin.py -v
+        run: |
+          python3 -m unittest discover -s deployment -p test_publish_admin.py -v
+          node --test deployment/test_unified_admin.cjs
+          node --check deployment/deploy_unified_admin.cjs
       - name: Install SSH transport
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends sshpass
-      - name: Inspect VPS release prerequisites
+      - name: Publish unified admin on VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -51,5 +54,6 @@ jobs:
           stage=$(sshpass -e ssh "${ssh_options[@]}" "$target" 'mktemp -d /tmp/zodo-unified-admin.XXXXXXXX')
           [[ "$stage" =~ ^/tmp/zodo-unified-admin\.[a-zA-Z0-9]+$ ]]
           trap 'sshpass -e ssh "${ssh_options[@]}" "$target" "rm -rf -- '\''$stage'\''" || true' EXIT
-          sshpass -e scp "${ssh_options[@]}" deployment/inspect_unified_admin.cjs "$target:$stage/"
-          sshpass -e ssh "${ssh_options[@]}" "$target" "node '$stage/inspect_unified_admin.cjs'"
+          sshpass -e scp "${ssh_options[@]}" deployment/deploy_unified_admin.cjs deployment/unified_admin_helpers.cjs deployment/publish_admin.py backend/src/modules/super-admin/admin-sales-gateway.ts "$target:$stage/"
+          sshpass -e scp -r "${ssh_options[@]}" admin-panel/dist "$target:$stage/"
+          sshpass -e ssh "${ssh_options[@]}" "$target" "sudo -n node '$stage/deploy_unified_admin.cjs' '$RELEASE_ID'"

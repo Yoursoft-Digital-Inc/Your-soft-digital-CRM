@@ -1,0 +1,28 @@
+name: Support UI release
+on:
+  push:
+    branches: [codex/support-eight-20260911]
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect static site release state
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          script_stop: true
+          script: |
+            set -e
+            cd /var/www/zodo-crm
+            git rev-parse HEAD
+            git status --short -- frontend corporate-site
+            for file in /etc/nginx/sites-enabled/*; do
+              echo "VHOST: $file"
+              awk '/server_name|^[[:space:]]*root[[:space:]]/ { print }' "$file"
+            done
+            sha256sum frontend/src/pages/StaticLandingPage.tsx frontend/src/pages/PrivacyPolicyPage.tsx frontend/src/pages/TermsOfServicePage.tsx corporate-site/reference/js/script.js corporate-site/site-runtime.js
+            node --version

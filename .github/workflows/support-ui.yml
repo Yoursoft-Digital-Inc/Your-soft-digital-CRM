@@ -1,7 +1,7 @@
 name: Support UI release
 on:
   push:
-    branches: [codex/support-eight-20260911]
+    branches: [codex/support-eleven-20260911]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
             "$VPS_USER@$VPS_HOST" "RELEASE_SHA='$GITHUB_SHA' VITE_SIGNUP_WHATSAPP_ENABLED='$VITE_SIGNUP_WHATSAPP_ENABLED' ZODO_WHATSAPP_ENABLED='$ZODO_WHATSAPP_ENABLED' bash -s" <<'REMOTE'
           set -e
           cd /var/www/zodo-crm
-          git fetch origin codex/support-eight-20260911
+          git fetch origin codex/support-eleven-20260911
           git cat-file -e "$RELEASE_SHA^{commit}"
           git show "$RELEASE_SHA:deployment/deploy-support-ui.sh" | bash -s -- "$RELEASE_SHA"
           REMOTE

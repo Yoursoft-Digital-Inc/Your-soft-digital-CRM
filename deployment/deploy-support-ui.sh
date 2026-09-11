@@ -3,9 +3,44 @@ set -euo pipefail
 release="$1"
 [[ "$release" =~ ^[a-f0-9]{40}$ ]] || exit 1
 cd /var/www/zodo-crm
-base=edb7c0261b56fcb7be16ee19bb11a35d63b87778
-test "$(git rev-parse HEAD)" = "$base"
-git diff --quiet -- frontend corporate-site
+checkout=edb7c0261b56fcb7be16ee19bb11a35d63b87778
+base=6b96aaa25791c47c315e8350a5a5b68e9d7774b2
+test "$(git rev-parse HEAD)" = "$checkout"
+# The previous scoped release is applied without resetting the server checkout.
+# Verify its actual file hashes before extending it; never overwrite unknown edits.
+python3 - "$checkout" "$base" <<'PY'
+import pathlib, subprocess, sys
+def tree(ref):
+    result = {}
+    for entry in subprocess.check_output(['git', 'ls-tree', '-r', '-z', ref, '--', 'frontend', 'corporate-site']).split(b'\0'):
+        if entry:
+            metadata, path = entry.split(b'\t', 1)
+            result[path.decode()] = metadata.split()[2]
+    return result
+expected_files = tree(sys.argv[1])
+previous_release = tree(sys.argv[2])
+previous_paths = '''frontend/index.html
+frontend/src/pages/StaticLandingPage.tsx
+frontend/src/pages/PrivacyPolicyPage.tsx
+frontend/src/pages/TermsOfServicePage.tsx
+frontend/src/components/public-v2/PublicLegalPage.tsx
+frontend/src/components/public-v2/public-legal.css
+frontend/src/lib/roofing-legal-shell.ts
+corporate-site/reference/js/script.js
+corporate-site/reference/pages/terms-of-service.html
+corporate-site/reference/pages/privacy-policy.html
+corporate-site/responsive-overrides.css'''.splitlines()
+for path in previous_paths:
+    expected_files[path] = previous_release[path]
+for name, expected in expected_files.items():
+    path = pathlib.Path(name)
+    if not path.is_file():
+        raise SystemExit(f'Unexpected production source: {path}')
+    actual = subprocess.check_output(['git', 'hash-object', '--', str(path)]).strip()
+    if actual != expected:
+        raise SystemExit(f'Production source differs from the verified baseline: {path}')
+print('Verified previous public UI release source hashes')
+PY
 git diff --cached --quiet -- frontend corporate-site
 for entry in 'roofing.zodo.ca:/var/www/zodo-crm/frontend/dist' 'zodo.ca:/var/www/zodo-landing/frontend/build'; do
   host="${entry%%:*}"
@@ -21,12 +56,12 @@ install -d -m 700 "$backup"
 stage=$(mktemp -d /var/tmp/zodo-support-ui.XXXXXX)
 chmod 755 "$stage"
 git diff --binary "$base" "$release" -- \
-  frontend/index.html frontend/src/pages/StaticLandingPage.tsx \
-  frontend/src/pages/PrivacyPolicyPage.tsx frontend/src/pages/TermsOfServicePage.tsx \
-  frontend/src/components/public-v2/PublicLegalPage.tsx \
-  frontend/src/components/public-v2/public-legal.css frontend/src/lib/roofing-legal-shell.ts \
-  corporate-site/reference/js/script.js corporate-site/reference/pages/terms-of-service.html \
-  corporate-site/reference/pages/privacy-policy.html corporate-site/responsive-overrides.css \
+  frontend/src/pages/StaticLandingPage.tsx \
+  frontend/src/components/public-v2/StaticPublicEnhancements.tsx \
+  frontend/src/components/public-v2/LandingSections.tsx frontend/src/lib/roofing-public-content.ts \
+  frontend/public/landing/support-mobile.css frontend/public/landing/about-us.html \
+  frontend/public/landing/contact-us.html frontend/public/landing/product.html \
+  corporate-site/build.mjs corporate-site/site-runtime.js corporate-site/responsive-overrides.css \
   > "$backup/source.patch"
 git apply --check "$backup/source.patch"
 applied=false

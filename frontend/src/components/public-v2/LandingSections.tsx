@@ -157,19 +157,19 @@ const footerSections = [
   {
     title: "Company",
     links: [
-      { label: "About Us", to: "https://www.zodo.ca/about" },
-      { label: "Contact", to: "https://www.zodo.ca/contact" },
-      { label: "What's New", to: "https://www.zodo.ca/whats-new" },
-      { label: "Blog", to: "https://www.zodo.ca/blog" },
+      { label: "About Us", to: "/about" },
+      { label: "Contact", to: "/contact" },
+      { label: "What's New", to: "/whats-new" },
+      { label: "Blog", to: "/blog" },
     ],
   },
   {
     title: "Product",
     links: [
-      { label: "Product", to: "https://www.zodo.ca/product" },
-      { label: "Solutions", to: "https://www.zodo.ca/#solutions" },
-      { label: "Automation", to: "https://www.zodo.ca/#automation" },
-      { label: "Price", to: "https://www.zodo.ca/pricing" },
+      { label: "Product", to: "/product" },
+      { label: "Solutions", to: "/#solutions" },
+      { label: "Automation", to: "/#automation" },
+      { label: "Price", to: "/pricing" },
     ],
   },
 ];

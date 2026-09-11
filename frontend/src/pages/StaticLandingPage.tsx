@@ -4,6 +4,8 @@ import { composeRoofingLegalShell } from "@/lib/roofing-legal-shell";
 import { useNavigate } from "react-router-dom";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { markApplicationReady } from "@/lib/app-readiness";
+import { StaticPublicEnhancements } from "@/components/public-v2/StaticPublicEnhancements";
+import { prepareRoofingUpdates } from "@/lib/roofing-public-content";
 
 type StaticLandingPageProps = {
   legalTitle?: string;
@@ -216,6 +218,25 @@ const disablePlaceholderAnchor = (anchor: HTMLAnchorElement, label: string) => {
 };
 
 const rewriteStaticDocument = (document: Document) => {
+  // Bundle icons with the app instead of depending on a mutable external script.
+  document.querySelectorAll('script[src*="unpkg.com/lucide"]').forEach((script) => script.remove());
+  document.querySelectorAll("script:not([src])").forEach((script) => {
+    if (/^(?:\/\/ Initialize Lucide Icons\s*)?lucide\.createIcons\(\);$/.test(script.textContent?.trim() || "")) script.remove();
+  });
+  const mobileStyles = document.createElement("link");
+  mobileStyles.rel = "stylesheet";
+  mobileStyles.href = "/landing/support-mobile.css?v=20260911-11";
+  document.head.append(mobileStyles);
+  const footerRoutes = new Map([
+    ["about us", "/about"], ["contact", "/contact"], ["what's new", "/whats-new"],
+    ["blog", "/blog"], ["product", "/product"], ["solutions", "/#solutions"],
+    ["automation", "/#automation"], ["price", "/pricing"],
+  ]);
+  document.querySelectorAll<HTMLAnchorElement>(".footer-nav a").forEach((anchor) => {
+    const label = normalizeLabel(anchor.textContent || "").replace(/^[^a-z]+/, "");
+    const route = footerRoutes.get(label);
+    if (route) { anchor.setAttribute("href", route); anchor.removeAttribute("target"); }
+  });
   document.querySelectorAll<HTMLLinkElement>("link[href]").forEach((link) => {
     const href = link.getAttribute("href");
     if (!href) return;
@@ -581,6 +602,7 @@ export default function StaticLandingPage({ fileName, legalTitle, children }: St
 
         const markup = await response.text();
         const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
+        prepareRoofingUpdates(parsedDocument);
         if (legalTitle) composeRoofingLegalShell(parsedDocument, legalTitle);
         if (fileName === "roofing-blog-details.html") {
           await reuseRoofingNavigation(parsedDocument);
@@ -917,6 +939,7 @@ export default function StaticLandingPage({ fileName, legalTitle, children }: St
       dangerouslySetInnerHTML={{ __html: html }}
     />
     {contentSlot && children && createPortal(children, contentSlot)}
+    <StaticPublicEnhancements root={containerRef} html={html} />
     </>
   );
 }

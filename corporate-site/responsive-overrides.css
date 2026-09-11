@@ -1316,6 +1316,26 @@ html.zodo-menu-open body {
   }
 }
 
+.pricing-plan-switcher { display: none; }
+.pricing-compare-table .pricing-th-popular-badge { background: #166534; color: #ffffff; }
+.pricing-status-mark { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #dcfce7; color: #166534; font-size: 14px; font-weight: 700; }
+@media (max-width: 768px) {
+  .pricing-plan-switcher { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 14px; font-weight: 600; }
+  .pricing-plan-switcher select { min-height: 44px; width: 150px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; color: #111827; font: inherit; }
+  .pricing-table-responsive-wrapper { overflow: visible; border-radius: 8px; }
+  .pricing-compare-table[data-mobile-plan] { width: 100%; min-width: 0 !important; table-layout: fixed; }
+  .pricing-compare-table[data-mobile-plan] :is(th, td) { min-width: 0; padding: 12px; font-size: 13px; overflow-wrap: anywhere; }
+  .pricing-compare-table[data-mobile-plan] :is(th, td):first-child { width: 55%; }
+  .pricing-compare-table[data-mobile-plan="2"] :is(th, td):nth-child(n+3),
+  .pricing-compare-table[data-mobile-plan="3"] :is(th, td):nth-child(2),
+  .pricing-compare-table[data-mobile-plan="3"] :is(th, td):nth-child(4),
+  .pricing-compare-table[data-mobile-plan="4"] :is(th, td):nth-child(2),
+  .pricing-compare-table[data-mobile-plan="4"] :is(th, td):nth-child(3) { display: none; }
+  .pricing-compare-table .pricing-th-price { font-size: 20px; line-height: 1.4; }
+  .pricing-compare-table .pricing-th-period { font-size: 12px; }
+  .pricing-compare-table .pricing-th-popular-badge { position: static; display: block; width: fit-content; font-size: 10px; margin: 0 0 4px; white-space: normal; }
+}
+
 /* Shared public-page rhythm: one scale and one content rail across every route. */
 :root {
   --zodo-public-content: 1280px;

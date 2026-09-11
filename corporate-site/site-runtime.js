@@ -870,6 +870,43 @@
     });
   };
 
+  const prepareMobilePlanComparison = () => {
+    const table = document.querySelector(".pricing-compare-table");
+    if (!table) return;
+    const planNames = Array.from(table.querySelectorAll("thead .pricing-th-plan"), (cell) => cell.textContent.trim());
+    const switcher = document.createElement("label");
+    switcher.className = "pricing-plan-switcher";
+    switcher.htmlFor = "pricing-compare-plan";
+    switcher.append(document.createTextNode("Compare plan"));
+    const select = document.createElement("select");
+    select.id = "pricing-compare-plan";
+    select.setAttribute("aria-label", "Compare plan");
+    planNames.forEach((name, index) => select.add(new Option(name, String(index + 2))));
+    select.value = "3";
+    table.dataset.mobilePlan = select.value;
+    select.addEventListener("change", () => { table.dataset.mobilePlan = select.value; });
+    switcher.append(select);
+    table.closest(".pricing-table-responsive-wrapper").before(switcher);
+    table.querySelectorAll("thead th").forEach((cell) => { cell.scope = "col"; });
+    table.querySelectorAll(".pricing-table-row-icon.fa-regular").forEach((icon) => {
+      icon.classList.replace("fa-regular", "fa-solid");
+      icon.setAttribute("aria-hidden", "true");
+    });
+    table.querySelectorAll(".pricing-table-check").forEach((icon) => {
+      const mark = document.createElement("span");
+      mark.className = "pricing-status-mark";
+      mark.textContent = "\u2713";
+      mark.setAttribute("aria-label", "Included");
+      mark.setAttribute("role", "img");
+      icon.replaceWith(mark);
+    });
+    table.querySelectorAll(".pricing-table-dash").forEach((mark) => {
+      mark.setAttribute("aria-label", "Not included");
+      mark.setAttribute("role", "img");
+    });
+  };
+
+  prepareMobilePlanComparison();
   prepareSections();
   markComingSoon();
   prepareLinks();

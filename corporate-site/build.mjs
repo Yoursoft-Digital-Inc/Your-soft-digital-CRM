@@ -9,9 +9,12 @@ const outputDir = path.join(siteDir, "dist");
 const assetsDir = path.join(outputDir, "assets");
 const runtimeSource = await readFile(path.join(siteDir, "site-runtime.js"));
 const responsiveSource = await readFile(path.join(siteDir, "responsive-overrides.css"));
+const sharedMobilePath = path.join(siteDir, "../frontend/public/landing/support-mobile.css");
+const sharedMobileSource = await readFile(sharedMobilePath);
 const sharedAssetVersion = createHash("sha256")
   .update(runtimeSource)
   .update(responsiveSource)
+  .update(sharedMobileSource)
   .digest("hex")
   .slice(0, 12);
 const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
@@ -258,7 +261,7 @@ await cp(referenceDir, assetsDir, {
   },
 });
 await cp(path.join(siteDir, "site-runtime.js"), path.join(assetsDir, "site-runtime.js"));
-await cp(path.join(siteDir, "responsive-overrides.css"), path.join(assetsDir, "responsive-overrides.css"));
+await writeFile(path.join(assetsDir, "responsive-overrides.css"), Buffer.concat([responsiveSource, Buffer.from("\n"), sharedMobileSource]));
 
 const faviconPng = await readFile(path.join(referenceDir, "favicon.png"));
 const faviconHeader = Buffer.alloc(22);

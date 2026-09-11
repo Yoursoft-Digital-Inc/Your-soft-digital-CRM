@@ -474,9 +474,7 @@
   const termsNavToggle = document.querySelector('.terms-nav-toggle');
   const termsNav = document.getElementById('termsNavigation');
   const termsNavLinks = document.querySelectorAll('.terms-nav-link');
-  const termsSections = Array.from(termsNavLinks)
-    .map(link => document.querySelector(link.getAttribute('href')))
-    .filter(section => section);
+  const termsSections = Array.from(document.querySelectorAll('.terms-section'));
 
   const mobileTermsQuery = window.matchMedia('(max-width: 820px)');
 
@@ -496,7 +494,7 @@
     const button = section.querySelector('.terms-accordion-button');
     if (button) button.setAttribute('aria-expanded', 'true');
     const panel = section.querySelector('.terms-section-content');
-    if (panel) panel.style.maxHeight = `${panel.scrollHeight}px`;
+    if (panel) panel.style.maxHeight = 'none';
   }
 
   function buildTermsAccordion() {
@@ -613,9 +611,7 @@
   const privacyNavToggle = document.querySelector('.privacy-nav-toggle');
   const privacyNav = document.getElementById('privacyNavigation');
   const privacyNavLinks = document.querySelectorAll('.privacy-nav-link');
-  const privacySections = Array.from(privacyNavLinks)
-    .map(link => document.querySelector(link.getAttribute('href')))
-    .filter(section => section);
+  const privacySections = Array.from(document.querySelectorAll('.privacy-section'));
   const mobilePrivacyQuery = window.matchMedia('(max-width: 820px)');
 
   function closeAllPrivacySections() {
@@ -634,7 +630,7 @@
     const button = section.querySelector('.privacy-accordion-button');
     if (button) button.setAttribute('aria-expanded', 'true');
     const panel = section.querySelector('.privacy-section-content');
-    if (panel) panel.style.maxHeight = `${panel.scrollHeight}px`;
+    if (panel) panel.style.maxHeight = 'none';
   }
 
   function buildPrivacyAccordion() {

@@ -2191,6 +2191,50 @@ section.section-solutions {
 }
 
 /* Keep the complete workflow visible in a compact, ordered mobile layout. */
+/* Legal content must grow naturally with wrapping, zoom and font loading. */
+.terms-section, .privacy-section,
+.terms-section-content, .privacy-section-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.terms-breadcrumb ol, .privacy-breadcrumb ol {
+  align-items: center;
+  padding: 0;
+  margin: 0;
+}
+.terms-breadcrumb li, .privacy-breadcrumb li {
+  margin: 0;
+}
+.terms-breadcrumb a, .privacy-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 820px) {
+  .terms-accordion-button, .privacy-accordion-button {
+    gap: 12px;
+    line-height: 1.5;
+    min-height: 56px;
+    white-space: normal;
+  }
+  .terms-accordion-button::after, .privacy-accordion-button::after {
+    flex-shrink: 0;
+  }
+}
+@media (min-width: 821px) {
+  .terms-section-content, .privacy-section-content {
+    max-height: none !important;
+    overflow: visible;
+  }
+  .terms-accordion-button, .privacy-accordion-button {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+  }
+}
+
+/* Keep the complete workflow visible in a compact, ordered mobile layout. */
 @media (max-width: 600px) {
   .section-how-it-works .hiw-flow-card {
     min-height: 0;

@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { composeRoofingLegalShell } from "@/lib/roofing-legal-shell";
 import { useNavigate } from "react-router-dom";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { markApplicationReady } from "@/lib/app-readiness";
 
 type StaticLandingPageProps = {
+  legalTitle?: string;
+  children?: ReactNode;
   fileName:
     | "index.html"
     | "product.html"
@@ -548,9 +552,10 @@ const executeScripts = async (container: HTMLDivElement, scripts: StaticScript[]
   }
 };
 
-export default function StaticLandingPage({ fileName }: StaticLandingPageProps) {
+export default function StaticLandingPage({ fileName, legalTitle, children }: StaticLandingPageProps) {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [contentSlot, setContentSlot] = useState<Element | null>(null);
   const [html, setHtml] = useState("");
   const [scripts, setScripts] = useState<StaticScript[]>([]);
   const [bodyClass, setBodyClass] = useState("");
@@ -576,6 +581,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
         const markup = await response.text();
         const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
+        if (legalTitle) composeRoofingLegalShell(parsedDocument, legalTitle);
         if (fileName === "roofing-blog-details.html") {
           await reuseRoofingNavigation(parsedDocument);
         }
@@ -625,7 +631,11 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       injectedHeadElements.forEach((element) => element.remove());
       window.document.body.style.overflow = "";
     };
-  }, [fileName]);
+  }, [fileName, legalTitle]);
+
+  useEffect(() => {
+    setContentSlot(containerRef.current?.querySelector('[data-legal-content]') ?? null);
+  }, [html, loadedFileName]);
 
   useEffect(() => {
     if (!bodyClass) return;
@@ -900,10 +910,13 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
   }
 
   return (
+    <>
     <div
       ref={containerRef}
       className={`static-landing-page ${bodyClass}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
+    {contentSlot && children && createPortal(children, contentSlot)}
+    </>
   );
 }

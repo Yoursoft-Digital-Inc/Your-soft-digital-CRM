@@ -3,26 +3,39 @@ on:
   push:
     branches: [codex/support-eight-20260911]
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zodo-public-static-release
+  cancel-in-progress: false
 jobs:
-  inspect:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect static site release state
+      - name: Check static publisher safeguards
+        run: |
+          python3 -m unittest discover -s deployment -p test_publish_support_static.py
+          bash -n deployment/deploy-support-ui.sh
+          node corporate-site/build.mjs
+          node corporate-site/test-build.mjs
+      - name: Deploy only verified public UI fixes
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+          VITE_SIGNUP_WHATSAPP_ENABLED: ${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}
+          ZODO_WHATSAPP_ENABLED: ${{ secrets.DEMO_WHATSAPP_ENABLED }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           password: ${{ secrets.VPS_PASSWORD }}
+          fingerprint: SHA256:DuPfMBTm00vFTXUhl4a+ImPd1efCVvhrkscQxP34His
+          envs: RELEASE_SHA,VITE_SIGNUP_WHATSAPP_ENABLED,ZODO_WHATSAPP_ENABLED
           script_stop: true
+          command_timeout: 20m
           script: |
             set -e
             cd /var/www/zodo-crm
-            git rev-parse HEAD
-            git status --short -- frontend corporate-site
-            for file in /etc/nginx/sites-enabled/*; do
-              echo "VHOST: $file"
-              awk '/server_name|^[[:space:]]*root[[:space:]]/ { print }' "$file"
-            done
-            sha256sum frontend/src/pages/StaticLandingPage.tsx frontend/src/pages/PrivacyPolicyPage.tsx frontend/src/pages/TermsOfServicePage.tsx corporate-site/reference/js/script.js corporate-site/site-runtime.js
-            node --version
+            git fetch origin codex/support-eight-20260911
+            git cat-file -e "$RELEASE_SHA^{commit}"
+            git show "$RELEASE_SHA:deployment/deploy-support-ui.sh" | bash -s -- "$RELEASE_SHA"

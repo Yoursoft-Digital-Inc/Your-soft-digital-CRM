@@ -1,7 +1,9 @@
 # CRM Workspaces: One Platform Login
 
 Sign in once to Zodo Admin. The Roofing CRM / Sales CRM selector appears only
-inside the authenticated panel. Both workspaces use the same platform identity
+in the sidebar workspace box below the logo, not in the top navigation bar or
+login page. It is also available in the mobile drawer and collapsed sidebar.
+Both workspaces use the same platform identity
 and session; a Sales outage does not trigger a second sign-in or display Roofing
 records as Sales data.
 

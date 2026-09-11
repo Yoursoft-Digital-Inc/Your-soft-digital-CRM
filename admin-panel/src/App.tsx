@@ -90,7 +90,7 @@ function Layout() {
     const frame = requestAnimationFrame(() => sidebar.current?.querySelector<HTMLElement>('a, button')?.focus());
     const trapFocus = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
-      const focusable = Array.from(sidebar.current?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') || []).filter(element => element.getClientRects().length > 0);
+      const focusable = Array.from(sidebar.current?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), select:not(:disabled)') || []).filter(element => element.getClientRects().length > 0);
       const first = focusable[0]; const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -115,7 +115,7 @@ function Layout() {
     <aside ref={sidebar} className="sidebar" aria-label="Main navigation" role={mobileOpen ? 'dialog' : undefined} aria-modal={mobileOpen || undefined}>
       <button className="icon-button mobile-nav-close" aria-label="Close menu" onClick={closeMobile}><X size={18} /></button>
       <Link to="/" className="brand" aria-label="Zodo Admin home" onClick={() => { if (mobileOpen) closeMobile(); }}><img className="brand-symbol" src="/zodo-mark.svg" width="36" height="36" alt="" /><span className="brand-word">zodo<span className="brand-tag">ADMIN</span></span></Link>
-      <div className="workspace-label"><span className="workspace-avatar"><Building2 size={17} /></span><div><strong>{currentCrm.label}</strong><span>Platform administration</span></div><ShieldCheck size={15} /></div>
+      <CrmSelector />
       <nav className="primary-nav">
         {['Workspace', 'Business', 'Platform'].map(group => <div className="nav-group" key={group}>
           <span className="nav-group-label">{group}</span>
@@ -131,7 +131,7 @@ function Layout() {
     <div className="workspace" inert={mobileOpen}>
       <header className="topbar">
         <div className="breadcrumb"><button className="icon-button mobile-menu" ref={menuButton} aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={21} /></button><span className="breadcrumb-parent">Workspace</span><ChevronRight size={13} /><span>{currentPage.label}</span>{location.pathname.startsWith('/tenants/') && <><ChevronRight size={13} /><span>Account details</span></>}</div>
-        <div className="topbar-actions"><CrmSelector /><button className="search-trigger" aria-label="Search workspace" onClick={openSearch}><Search size={16} /><span>Search workspace…</span><kbd><Command size={11} /> K</kbd></button><span className="topbar-divider" /><Link className="icon-button support-shortcut" to="/support-tickets" title="Support inbox" aria-label="Support inbox"><Headphones size={18} /></Link><span className="profile-avatar small" title={fullName}>{initials}</span></div>
+        <div className="topbar-actions"><button className="search-trigger" aria-label="Search workspace" onClick={openSearch}><Search size={16} /><span>Search workspace…</span><kbd><Command size={11} /> K</kbd></button><span className="topbar-divider" /><Link className="icon-button support-shortcut" to="/support-tickets" title="Support inbox" aria-label="Support inbox"><Headphones size={18} /></Link><span className="profile-avatar small" title={fullName}>{initials}</span></div>
       </header>
       <main id="main-content" tabIndex={-1} className="main-content"><RouteErrorBoundary key={location.pathname}><Suspense fallback={<div className="page-loading" role="status"><div className="loading-line" /><span>Loading workspace…</span></div>}><Outlet /></Suspense></RouteErrorBoundary></main>
       <footer className="workspace-footer"><span>© {new Date().getFullYear()} Zodo</span><span><ShieldCheck size={13} /> Admin workspace</span></footer>

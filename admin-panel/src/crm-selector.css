@@ -1,26 +1,15 @@
-.crm-selector { display: inline-flex; flex-shrink: 0; }
-.crm-selector select {
-  width: 148px;
-  min-height: 40px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg-primary, #fff);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.crm-selector select:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
-.crm-selector select:disabled { opacity: .6; cursor: wait; }
-@media (max-width: 1100px) {
-  .admin-shell .topbar { flex-wrap: wrap; height: auto; min-height: 65px; padding-block: 10px; gap: 10px; }
-  .topbar .breadcrumb { min-width: 0; white-space: normal; flex-wrap: wrap; }
-}
-@media (max-width: 600px) {
-  .topbar .breadcrumb { flex-basis: 100%; }
-  .topbar-actions { width: 100%; }
-  .topbar-actions .crm-selector { margin-right: auto; }
-  .crm-selector select { min-height: 44px; }
+.workspace-label.crm-selector { position: relative; min-height: 60px; flex-shrink: 0; cursor: pointer; }
+.crm-selector .workspace-avatar,.crm-selector-chevron { flex-shrink: 0; }
+.crm-selector-copy { flex: 1; min-width: 0; }
+.crm-selector-copy>span { display: block; margin-top: 4px; font-size: 11px; color: var(--text-secondary); }
+.crm-selector select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.workspace-label.crm-selector:hover { border-color: var(--brand-blue); background: var(--bg-hover); }
+.workspace-label.crm-selector:focus-within { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+.crm-selector:has(select:disabled) { opacity: .6; }
+.crm-selector select:disabled { cursor: wait; }
+.topbar .breadcrumb { min-width: 0; white-space: normal; flex-wrap: wrap; }
+.topbar-actions { flex-shrink: 0; }
+@media (min-width: 768px) {
+  .sidebar-collapsed .workspace-label.crm-selector { display: flex; min-height: 44px; margin: 1px 14px 0; padding: 6px; justify-content: center; }
+  .sidebar-collapsed .crm-selector-copy,.sidebar-collapsed .crm-selector-chevron { display: none; }
 }

@@ -79,6 +79,8 @@ try {
   await expect(page.getByRole('alert')).toContainText('Invalid fixture credentials');
   await signIn(); await overview('roofing');
   await expect(selector).toHaveValue('roofing');
+  await expect(page.locator('.sidebar').getByRole('combobox', { name: 'CRM workspace' })).toHaveCount(1);
+  await expect(page.getByRole('banner').getByRole('combobox')).toHaveCount(0);
   console.log('PASS one login without CRM dropdown; failed login, protected route, default Roofing');
 
   await selector.selectOption('sales');
@@ -121,6 +123,14 @@ try {
   await page.goto(origin); await selector.selectOption('sales'); await overview('sales');
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.locator('.sidebar').evaluate(async sidebar => {
+      for (const animation of sidebar.getAnimations()) await animation.finished.catch(() => {});
+    });
+    if (width < 768) {
+      await expect(selector).not.toBeVisible();
+      await page.getByRole('button', { name: 'Open navigation', exact: true }).click();
+      await expect.poll(async () => (await page.locator('.sidebar').boundingBox())?.x).toBe(0);
+    }
     await expect(selector).toBeVisible();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Overflow at ${width}`);
     const bounds = await page.locator('.topbar').evaluate(header => {
@@ -131,9 +141,30 @@ try {
       });
     });
     assert.equal(bounds, true, `Header controls overflow at ${width}`);
+    await expect.poll(async () => {
+      const bounds = await selector.boundingBox();
+      return bounds && bounds.x >= 0 && bounds.x + bounds.width <= width;
+    }, { message: `Sidebar selector overflow at ${width}` }).toBeTruthy();
     await page.screenshot({ path: new URL(`../../output/admin-crm/selector-${width}.png`, import.meta.url).pathname });
+    if (width < 768) {
+      await selector.selectOption('roofing'); await overview('roofing');
+      await expect(page.getByRole('button', { name: 'Open navigation', exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Open navigation', exact: true }).click();
+      await selector.selectOption('sales'); await overview('sales');
+      await page.getByRole('button', { name: 'Open navigation', exact: true }).click();
+      await selector.focus();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('button', { name: 'Open navigation', exact: true })).toBeFocused();
+      await expect(selector).not.toBeVisible();
+    }
   }
-  console.log('PASS selector and header at 320, 390, 768, 1440px');
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+  await expect(selector).toBeVisible();
+  await selector.selectOption('roofing'); await overview('roofing');
+  await expect(page.getByRole('button', { name: 'Expand sidebar', exact: true })).toBeVisible();
+  await selector.selectOption('sales'); await overview('sales');
+  await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+  console.log('PASS sidebar-only selector at 320, 390, 768, 1440px; mobile switching and focus; collapsed sidebar switching');
 
   const secondTab = await context.newPage();
   await secondTab.goto(origin);

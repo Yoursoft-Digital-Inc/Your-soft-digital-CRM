@@ -768,75 +768,7 @@ BLOG DETAILS PAGE STARTS CSS HERE
   outline-offset: 4px;
 }
 
-.blog-details-page-body .footer-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  margin: 0 auto 40px;
-  gap: 48px;
-}
-
-.blog-details-page-body .footer-brand {
-  max-width: 100%;
-}
-
-.blog-details-page-body .footer-heading {
-  width: auto;
-  font-size: 32px;
-}
-
-.blog-details-page-body .footer-nav {
-  justify-content: flex-end;
-  gap: 32px;
-}
-
-.blog-details-page-body .footer-col a {
-  position: static;
-  font-size: 16px;
-}
-
-.blog-details-page-body .footer-icons-section {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 32px;
-  margin: 48px auto;
-  padding: 0;
-}
-
-.blog-details-page-body .footer-icons-section img {
-  position: static;
-  width: 72px;
-  height: 72px;
-  max-width: 100%;
-  object-fit: contain;
-  transform: none;
-  margin: auto;
-}
-
-.blog-details-page-body .footer-bottom {
-  margin-top: 0;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-@media (max-width: 1024px) {
-  .blog-details-page-body .footer-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .blog-details-page-body .footer-nav {
-    justify-content: flex-start;
-  }
-}
-
-@media (max-width: 768px) {
-  .blog-details-page-body .footer-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px !important;
-  }
-  .blog-details-page-body .footer-col a {
-    width: auto !important;
-    overflow-wrap: anywhere;
-  }
-}
+/* Navigation and footer share the homepage styles. */
 
 /* ==========================================================
 BLOG DETAILS PAGE ENDS CSS HERE

@@ -1,4 +1,5 @@
 .roofing-legal-shell .public-legal { font-family: Inter, sans-serif; background: #f8fafc; color: #111827; letter-spacing: 0; }
+body.roofing-legal-shell { overflow-x: clip; overflow-y: visible; }
 .public-legal *, .public-legal *::before, .public-legal *::after { box-sizing: border-box; }
 .public-legal [hidden] { display: none !important; }
 .public-legal-container { max-width: 1440px; padding: 0 64px; margin: auto; }
@@ -23,7 +24,7 @@
 .public-legal-document span { width: 52px; height: 8px; border-radius: 999px; background: #eff6ff; }
 .public-legal-visual--terms img { position: absolute; width: 120px; height: 130px; bottom: 0; left: calc(50% + 40px); }
 .public-legal-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 64px; }
-.public-legal-sidebar { position: sticky; top: 96px; display: grid; gap: 20px; min-width: 0; }
+.public-legal-sidebar { position: sticky; top: 96px; display: grid; gap: 20px; min-width: 0; max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin; }
 .public-legal-sidebar nav { display: grid; gap: 8px; padding: 16px; background: white; border: 1px solid #e5e7eb; border-radius: 20px; }
 .public-legal-sidebar nav a { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 12px; border-left: 4px solid transparent; border-radius: 12px; font-weight: 600; font-size: 14px; line-height: 1.5; color: #111827; }
 .public-legal-sidebar nav a[aria-current] { color: #2563eb; background: #eff6ff; border-left-color: #2563eb; }
@@ -35,6 +36,8 @@
 .public-legal-section { scroll-margin-top: 96px; min-width: 0; }
 .public-legal-section + .public-legal-section { border-top: 1px solid #e5e7eb; padding-top: 24px; }
 .public-legal h2 { margin: 0 0 16px; font-size: 18px; line-height: 1.5; font-weight: 700; letter-spacing: 0; }
+.public-legal-section[data-active=true] > h2 { color: #2563eb; background: #eff6ff; box-shadow: -4px 0 #2563eb; border-radius: 0 8px 8px 0; }
+.public-legal-section > h2 { padding: 8px 12px; }
 .public-legal-section-content, .public-legal-introduction { display: grid; gap: 16px; overflow-wrap: anywhere; }
 .public-legal ul { margin: 0; padding-left: 22px; list-style: disc; }
 .public-legal li, .public-legal .privacy-check-item { color: #667085; font-size: 16px; line-height: 1.8; }
@@ -56,12 +59,13 @@
   .public-legal-document { width: 150px; min-height: 190px; gap: 10px; padding: 20px; border-radius: 16px; }
   .public-legal-visual--terms img { width: 80px; height: 88px; }
   .public-legal-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 40px; }
-  .public-legal-sidebar { position: static; }
+  .public-legal-sidebar { position: static; max-height: none; overflow: visible; }
   .public-legal-support { display: none; }
   .public-legal-nav-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 16px 18px; border: 1px solid #e5e7eb; border-radius: 14px; background: white; color: #111827; font-size: 15px; font-weight: 700; }
   .public-legal-content { padding: 0; border: 0; background: transparent; box-shadow: none; gap: 16px; }
   .public-legal-section, .public-legal-section + .public-legal-section { border: 1px solid #e5e7eb; border-radius: 16px; padding: 0; background: white; }
   .public-legal h2 { margin: 0; font-size: 16px; }
+  .public-legal-section > h2 { padding: 0; }
   .public-legal h2 button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 18px; border: 0; border-radius: 16px; background: transparent; text-align: left; font: inherit; color: inherit; overflow-wrap: anywhere; min-height: 56px; }
   .public-legal h2 svg { flex-shrink: 0; }
   .public-legal h2 button[aria-expanded=true] svg { transform: rotate(180deg); }

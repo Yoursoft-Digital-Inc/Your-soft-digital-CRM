@@ -47,6 +47,17 @@ try {
         assert.equal(positions.length, 4);
         assert.ok(positions.every(p => p.inside && p.separate), `${site}: hero artwork clipped or overlapping text`);
         assert.equal(new Set(positions.map(p => p.height)).size, 1, 'Hero graphic frames inconsistent');
+        if (site === 'corporate') {
+          assert.ok(await page.locator('.hero-wrapper').evaluate(wrapper => {
+            const frame = wrapper.getBoundingClientRect();
+            const left = ['.sticky-group', '.tasks-group-svg'];
+            const right = ['.reminders-group', '.integrations-svg-group'];
+            return left.every(selector => wrapper.querySelector(selector).getBoundingClientRect().left - frame.left <= 9)
+              && right.every(selector => frame.right - wrapper.querySelector(selector).getBoundingClientRect().right <= 9)
+              && getComputedStyle(wrapper.querySelector('.sticky-group > img')).objectPosition === '0% 0%'
+              && getComputedStyle(wrapper.querySelector('.reminders-group > img')).objectPosition === '100% 0%';
+          }), 'Corporate artwork is not anchored at the hero corners');
+        }
       }
       await screenshot('.section-hero', `${site}-hero-${width}`);
       await screenshot('.section-features', `${site}-features-${width}`);
@@ -91,7 +102,7 @@ try {
     console.log(`PASS TK-0010 pricing comparison ${width}px`); checks++;
   }
 
-  const destinations = ['/about', '/contact', '/whats-new', '/blog', '/product', '/#solutions', '/#automation', '/pricing'];
+  const destinations = ['/about', '/contact', '/whats-new', '/blog', '/product', '/solutions', '/#automation', '/pricing'];
   await page.setViewportSize({ width: 390, height: 900 });
   for (const [index, destination] of destinations.entries()) {
     await ready(roofing, '.section-footer');
@@ -101,6 +112,9 @@ try {
     await expect(page).toHaveURL(roofing + destination);
     if (destination.includes('#')) {
       await expect(page.locator(destination.slice(1))).toBeVisible();
+    } else if (destination === '/solutions') {
+      await expect(page.getByRole('heading', { level: 1, name: /Separate solution pages for the roofing businesses/ })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'View page', exact: true })).toHaveCount(4);
     } else {
       await expect(page.locator('.static-landing-page')).toBeVisible();
       assert.match(await page.locator('.static-landing-page').innerText(), /roofing/i);

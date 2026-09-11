@@ -33,6 +33,32 @@ function LegalContent({ title, description, updatedLabel, sections, introduction
     return () => query.removeEventListener('change', update);
   }, []);
 
+  useEffect(() => {
+    if (mobile) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const headerBottom = document.querySelector('.navbar-container')?.getBoundingClientRect().bottom || 0;
+      const readingLine = Math.max(96, headerBottom + 24);
+      let current = sections[0].id;
+      for (const section of sections) {
+        const element = document.getElementById(section.id);
+        // Scroll positions are rounded by the browser; section bounds can retain fractions.
+        if (element && element.getBoundingClientRect().top <= readingLine + 1) current = section.id;
+      }
+      setActive(current);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [mobile, sections]);
+
   const goTo = (id: string) => {
     setOpen(id);
     setActive(id);
@@ -86,8 +112,8 @@ function LegalContent({ title, description, updatedLabel, sections, introduction
         </aside>
         <article className="public-legal-content">
           {introduction && <div className="public-legal-introduction">{introduction}</div>}
-          {sections.map(section => <section key={section.id} id={section.id} className="public-legal-section">
-            <h2>{mobile ? <button type="button" aria-expanded={open === section.id} aria-controls={`${section.id}-content`} onClick={() => setOpen(open === section.id ? '' : section.id)}>{section.title}<ChevronDown size={18} aria-hidden="true" /></button> : section.title}</h2>
+          {sections.map(section => <section key={section.id} id={section.id} className="public-legal-section" data-active={active === section.id} aria-labelledby={`${section.id}-heading`}>
+            <h2 id={`${section.id}-heading`}>{mobile ? <button type="button" aria-expanded={open === section.id} aria-controls={`${section.id}-content`} onClick={() => { setOpen(open === section.id ? '' : section.id); setActive(section.id); }}>{section.title}<ChevronDown size={18} aria-hidden="true" /></button> : section.title}</h2>
             <div id={`${section.id}-content`} className="public-legal-section-content" hidden={mobile && open !== section.id}>{section.content}</div>
           </section>)}
         </article>

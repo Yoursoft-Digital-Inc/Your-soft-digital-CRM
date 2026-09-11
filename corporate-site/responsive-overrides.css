@@ -2401,3 +2401,13 @@ section.section-solutions {
     font-size: 22px;
   }
 }
+/* Keep the desktop four-corner composition without clipping mobile artwork. */
+@media (max-width: 1199px) {
+  body .section-hero .hero-wrapper { max-width: none; padding: 8px; }
+  body .section-hero :is(.sticky-group, .tasks-group-svg) { justify-self: start; }
+  body .section-hero :is(.reminders-group, .integrations-svg-group) { justify-self: end; }
+  body .section-hero .sticky-group > img { object-position: left top; }
+  body .section-hero .reminders-group > img { object-position: right top; }
+  body .section-hero .tasks-group-svg > img { object-position: left bottom; }
+  body .section-hero .integrations-svg-group > img { object-position: right bottom; }
+}

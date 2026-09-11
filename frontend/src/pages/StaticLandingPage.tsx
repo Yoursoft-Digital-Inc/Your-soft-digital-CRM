@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { composeRoofingLegalShell } from "@/lib/roofing-legal-shell";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { markApplicationReady } from "@/lib/app-readiness";
 import { StaticPublicEnhancements } from "@/components/public-v2/StaticPublicEnhancements";
@@ -225,17 +225,26 @@ const rewriteStaticDocument = (document: Document) => {
   });
   const mobileStyles = document.createElement("link");
   mobileStyles.rel = "stylesheet";
-  mobileStyles.href = "/landing/support-mobile.css?v=20260911-12";
+  mobileStyles.href = "/landing/support-mobile.css?v=20260912-1";
   document.head.append(mobileStyles);
   const footerRoutes = new Map([
     ["about us", "/about"], ["contact", "/contact"], ["what's new", "/whats-new"],
-    ["blog", "/blog"], ["product", "/product"], ["solutions", "/#solutions"],
+    ["blog", "/blog"], ["product", "/product"], ["solutions", "/solutions"],
     ["automation", "/#automation"], ["price", "/pricing"],
   ]);
   document.querySelectorAll<HTMLAnchorElement>(".footer-nav a").forEach((anchor) => {
     const label = normalizeLabel(anchor.textContent || "").replace(/^[^a-z]+/, "");
     const route = footerRoutes.get(label);
     if (route) { anchor.setAttribute("href", route); anchor.removeAttribute("target"); }
+  });
+  document.querySelectorAll<HTMLAnchorElement>('.navbar-container a, #mobileNavOverlay a').forEach((anchor) => {
+    if (/^solutions?$/.test(normalizeLabel(anchor.textContent || ""))) anchor.setAttribute("href", "/solutions");
+  });
+  document.querySelectorAll<HTMLElement>(".blog-cat-pill").forEach((pill) => {
+    pill.dataset.staticAction = "blog-filter";
+    pill.dataset.filter = normalizeLabel(pill.textContent || "");
+    pill.setAttribute("aria-pressed", String(pill.classList.contains("active")));
+    if (pill.tagName === "BUTTON") pill.setAttribute("type", "button");
   });
   document.querySelectorAll<HTMLLinkElement>("link[href]").forEach((link) => {
     const href = link.getAttribute("href");
@@ -361,7 +370,15 @@ const rewriteStaticDocument = (document: Document) => {
   document.querySelectorAll<HTMLAnchorElement>(".team-social[aria-disabled='true']").forEach((anchor) => anchor.remove());
 
   document.querySelectorAll<HTMLElement>(".blog-pagination").forEach((pagination) => {
-    pagination.setAttribute("hidden", "");
+    pagination.removeAttribute("hidden");
+    pagination.setAttribute("role", "navigation");
+    pagination.setAttribute("aria-label", "Blog pagination");
+    const currentPage = document.createElement("span");
+    currentPage.className = "blog-page-btn active";
+    currentPage.setAttribute("aria-current", "page");
+    currentPage.setAttribute("aria-label", "Page 1");
+    currentPage.textContent = "1";
+    pagination.replaceChildren(currentPage);
   });
 
   document.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
@@ -445,7 +462,7 @@ const collectHeadElements = (document: Document) => {
   );
 };
 
-// The Roofing homepage owns the shared navigation, including its mobile menu.
+// The Roofing homepage owns the shared navigation, mobile menu and footer.
 const reuseRoofingNavigation = async (page: Document) => {
   const response = await fetch(`${LANDING_BASE_PATH}index.html`, { cache: "no-cache" });
   if (!response.ok) throw new Error("Unable to load Roofing navigation.");
@@ -460,6 +477,10 @@ const reuseRoofingNavigation = async (page: Document) => {
     link.setAttribute("href", `/${link.getAttribute("href")}`);
   });
   oldHeader.replaceWith(page.importNode(header, true));
+  const footer = homepage.querySelector(".section-footer");
+  const oldFooter = page.querySelector(".section-footer");
+  if (!footer || !oldFooter) throw new Error("Roofing footer is incomplete.");
+  oldFooter.replaceWith(page.importNode(footer, true));
   page.body.prepend(page.importNode(mobileMenu, true));
   homepage.querySelectorAll("script[data-landing-navigation]").forEach((script) => {
     page.body.appendChild(page.importNode(script, true));
@@ -575,6 +596,7 @@ const executeScripts = async (container: HTMLDivElement, scripts: StaticScript[]
 
 export default function StaticLandingPage({ fileName, legalTitle, children }: StaticLandingPageProps) {
   const navigate = useNavigate();
+  const locationSearch = useLocation().search;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [contentSlot, setContentSlot] = useState<Element | null>(null);
   const [html, setHtml] = useState("");
@@ -604,7 +626,7 @@ export default function StaticLandingPage({ fileName, legalTitle, children }: St
         const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
         prepareRoofingUpdates(parsedDocument);
         if (legalTitle) composeRoofingLegalShell(parsedDocument, legalTitle);
-        if (fileName === "roofing-blog-details.html") {
+        if (fileName === "roofing-blog-details.html" || fileName === "blog.html") {
           await reuseRoofingNavigation(parsedDocument);
         }
         rewriteStaticDocument(parsedDocument);
@@ -738,13 +760,17 @@ export default function StaticLandingPage({ fileName, legalTitle, children }: St
     };
 
     const applyBlogFilter = (filter: string) => {
-      const normalizedFilter = normalizeLabel(filter);
+      const filters = Array.from(container.querySelectorAll<HTMLElement>(".blog-cat-pill"));
+      const requestedFilter = normalizeLabel(filter);
+      const normalizedFilter = filters.some(pill => pill.dataset.filter === requestedFilter) ? requestedFilter : "all";
       container.querySelectorAll<HTMLElement>(".blog-cat-pill").forEach((pill) => {
-        pill.classList.toggle("active", normalizeLabel(pill.textContent || "") === normalizedFilter);
+        const selected = pill.dataset.filter === normalizedFilter;
+        pill.classList.toggle("active", selected);
+        pill.setAttribute("aria-pressed", String(selected));
       });
       container.querySelectorAll<HTMLElement>(".blog-card").forEach((card) => {
-        const cardText = normalizeLabel(card.textContent || "");
-        card.hidden = normalizedFilter !== "all" && !cardText.includes(normalizedFilter);
+        const category = normalizeLabel(card.querySelector(".blog-card-badge")?.textContent || "");
+        card.hidden = normalizedFilter !== "all" && category !== normalizedFilter;
       });
     };
 
@@ -772,7 +798,12 @@ export default function StaticLandingPage({ fileName, legalTitle, children }: St
       const staticAction = target?.closest<HTMLElement>("[data-static-action]");
       if (staticAction?.dataset.staticAction === "blog-filter") {
         event.preventDefault();
-        applyBlogFilter(staticAction.dataset.filter || "all");
+        const filter = staticAction.dataset.filter || "all";
+        const url = new URL(window.location.href);
+        if (filter === "all") url.searchParams.delete("category");
+        else url.searchParams.set("category", filter);
+        navigate({ pathname: url.pathname, search: url.search }, { preventScrollReset: true });
+        applyBlogFilter(filter);
         return;
       }
 
@@ -895,18 +926,22 @@ export default function StaticLandingPage({ fileName, legalTitle, children }: St
       }
     };
 
+    const syncBlogFilter = () => applyBlogFilter(new URLSearchParams(window.location.search).get("category") || "all");
+    if (container.querySelector(".blog-cat-pill")) syncBlogFilter();
+    window.addEventListener("popstate", syncBlogFilter);
     container.addEventListener("click", handleClick);
     container.addEventListener("keydown", handleKeyDown);
     container.addEventListener("input", handleInput);
     container.addEventListener("submit", handleSubmit);
 
     return () => {
+      window.removeEventListener("popstate", syncBlogFilter);
       container.removeEventListener("click", handleClick);
       container.removeEventListener("keydown", handleKeyDown);
       container.removeEventListener("input", handleInput);
       container.removeEventListener("submit", handleSubmit);
     };
-  }, [fileName, loadedFileName, navigate]);
+  }, [fileName, loadedFileName, navigate, locationSearch]);
 
   if (loadError?.fileName === fileName) {
     return (

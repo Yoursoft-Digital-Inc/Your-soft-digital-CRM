@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowRight, ArrowUpCircle, Bell, Book, BookOpen, Box, Boxes, Briefcase, Bug,
-  Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Code, FileText, Globe,
-  Heart, Home, Layers, Layout, LayoutDashboard, Lightbulb, Mail, MapPin,
+  ArrowRight, ArrowUpCircle, Award, BarChart2, Bell, Book, BookOpen, Bot, Box, Boxes, Briefcase, Bug,
+  Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Code, FileText, Globe,
+  Heart, Home, Layers, Layout, LayoutDashboard, Lightbulb, Link as LinkIcon, Mail, MapPin,
   MessageCircle, PartyPopper, Pause, Phone, Play, Receipt, Rss, Search, Send,
   ShieldCheck, Star, Target, TrendingUp, UserCheck, UserPlus, Users, Zap,
   type LucideIcon,
 } from "lucide-react";
 
 const icons: Record<string, LucideIcon> = {
+  award: Award, "bar-chart-2": BarChart2, bot: Bot, "clipboard-check": ClipboardCheck, link: LinkIcon,
   "arrow-right": ArrowRight, "arrow-up-circle": ArrowUpCircle, bell: Bell,
   book: Book, "book-open": BookOpen, box: Box, boxes: Boxes, briefcase: Briefcase,
   bug: Bug, calendar: Calendar, check: Check, "chevron-down": ChevronDown,
@@ -30,7 +31,15 @@ function SolutionCarousel({ track }: { track: HTMLElement }) {
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [interacting, setInteracting] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
   const count = track.children.length;
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 1023px)");
+    const update = () => setCompact(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   const move = (next: number) => {
     const target = (next + count) % count;
@@ -43,6 +52,22 @@ function SolutionCarousel({ track }: { track: HTMLElement }) {
   };
 
   useEffect(() => {
+    if (!compact) {
+      track.removeAttribute("aria-roledescription");
+      track.removeAttribute("tabindex");
+      track.setAttribute("role", "group");
+      track.setAttribute("aria-label", "Roofing solutions");
+      Array.from(track.children).forEach(card => {
+        card.removeAttribute("role");
+        card.removeAttribute("aria-roledescription");
+        card.removeAttribute("aria-label");
+      });
+      track.scrollTo({ left: 0, behavior: "instant" });
+      currentIndex.current = 0;
+      programmaticScroll.current = false;
+      setIndex(0);
+      return;
+    }
     const parent = track.parentElement!;
     track.setAttribute("aria-label", "Roofing solutions");
     track.setAttribute("aria-roledescription", "carousel");
@@ -96,16 +121,17 @@ function SolutionCarousel({ track }: { track: HTMLElement }) {
       parent.removeEventListener("focusin", focus);
       motion.removeEventListener("change", motionChange);
     };
-  }, [track, count]);
+  }, [track, count, compact]);
 
   useEffect(() => {
-    if (paused || interacting || !visible) return;
+    if (!compact || paused || interacting || !visible) return;
     const timer = window.setInterval(() => { if (!document.hidden) move(index + 1); }, 3000);
     return () => window.clearInterval(timer);
   // The current card and track determine the scroll target.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, interacting, visible, index, track]);
+  }, [paused, interacting, visible, index, track, compact]);
 
+  if (!compact) return null;
   return <div className="solution-controls" role="group" aria-label="Solution carousel controls">
     <button type="button" aria-label="Previous solution" title="Previous solution" onClick={() => { setPaused(true); move(index - 1); }}><ChevronLeft size={20} /></button>
     <span className="solution-position" aria-live={paused ? "polite" : "off"}>{index + 1} / {count}</span>

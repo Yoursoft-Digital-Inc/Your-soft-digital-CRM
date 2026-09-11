@@ -59,7 +59,7 @@ try {
       assert.equal(await footer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(248, 249, 250)');
       assert.equal(await footer.locator('.footer-nav a').count(), 8);
       for (const link of await footer.locator('.footer-nav a').all()) {
-        assert.match(await link.getAttribute('href'), /^\/(?:about|contact|whats-new|blog|product|#solutions|#automation|pricing)$/);
+        assert.match(await link.getAttribute('href'), /^\/(?:about|contact|whats-new|blog|product|solutions|#automation|pricing)$/);
       }
       await footer.scrollIntoViewIfNeeded();
       await noOverflow();

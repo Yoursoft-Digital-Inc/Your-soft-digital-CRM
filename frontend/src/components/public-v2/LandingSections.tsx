@@ -167,7 +167,7 @@ const footerSections = [
     title: "Product",
     links: [
       { label: "Product", to: "/product" },
-      { label: "Solutions", to: "/#solutions" },
+      { label: "Solutions", to: "/solutions" },
       { label: "Automation", to: "/#automation" },
       { label: "Price", to: "/pricing" },
     ],

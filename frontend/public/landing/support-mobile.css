@@ -1,3 +1,43 @@
+/* Keep the menu glyph compact inside its full-size touch target on every public page. */
+@media (max-width: 1024px) {
+  .static-landing-page .navbar { flex-wrap: nowrap; min-height: 68px; gap: 12px; }
+  .static-landing-page .nav-links,
+  .static-landing-page .nav-actions > .nav-signin { display: none; }
+  .static-landing-page .nav-actions { flex-shrink: 0; align-items: center; gap: 10px; }
+  .static-landing-page .hamburger {
+    display: flex;
+    box-sizing: border-box;
+    flex: 0 0 44px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    right: auto;
+    padding: 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    color: #1f2937;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .static-landing-page .hamburger span,
+  .static-landing-page .hamburger:hover span:nth-child(n) {
+    flex: 0 0 2px;
+    width: 22px;
+    height: 2px;
+    margin: 0;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .static-landing-page .hamburger:hover,
+  .static-landing-page .hamburger:active { background: #f3f4f6; }
+  .static-landing-page .hamburger:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+}
+
 /* Shared illustration layout for the corporate and Roofing public sites. */
 @media (max-width: 1199px) {
   section.section-hero {

@@ -225,7 +225,7 @@ const rewriteStaticDocument = (document: Document) => {
   });
   const mobileStyles = document.createElement("link");
   mobileStyles.rel = "stylesheet";
-  mobileStyles.href = "/landing/support-mobile.css?v=20260912-1";
+  mobileStyles.href = "/landing/support-mobile.css?v=20260912-menu";
   document.head.append(mobileStyles);
   const footerRoutes = new Map([
     ["about us", "/about"], ["contact", "/contact"], ["what's new", "/whats-new"],
@@ -481,6 +481,7 @@ const reuseRoofingNavigation = async (page: Document) => {
   const oldFooter = page.querySelector(".section-footer");
   if (!footer || !oldFooter) throw new Error("Roofing footer is incomplete.");
   oldFooter.replaceWith(page.importNode(footer, true));
+  page.querySelector("#mobileNavOverlay")?.remove();
   page.body.prepend(page.importNode(mobileMenu, true));
   homepage.querySelectorAll("script[data-landing-navigation]").forEach((script) => {
     page.body.appendChild(page.importNode(script, true));
@@ -626,7 +627,7 @@ export default function StaticLandingPage({ fileName, legalTitle, children }: St
         const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
         prepareRoofingUpdates(parsedDocument);
         if (legalTitle) composeRoofingLegalShell(parsedDocument, legalTitle);
-        if (fileName === "roofing-blog-details.html" || fileName === "blog.html") {
+        if (["roofing-blog-details.html", "blog.html", "about-us.html", "product.html"].includes(fileName)) {
           await reuseRoofingNavigation(parsedDocument);
         }
         rewriteStaticDocument(parsedDocument);

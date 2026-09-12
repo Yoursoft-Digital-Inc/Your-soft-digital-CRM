@@ -45,4 +45,20 @@ No test ticket or booking will be submitted to production. Resolve support reque
 
 ## Deployment
 
-Pending scoped VPS publication and live verification. Public replies/status changes have not been sent yet.
+- Initial release: `28908a7573aed9bb132ef6e9940146fde8e8c265`, successful workflow run `34707357232`.
+- Final label-alignment follow-up: `88a6f13f46ea6643bd7183f846dec32a31b29b22`, successful workflow run `34707808477`.
+- Both releases used source-hash verification against the preceding scoped release, non-destructive source patches, staged builds and static-directory backups. The admin/backend gateway was not redeployed or modified.
+- Initial VPS build: 57.58 seconds. Published/verified 403 Roofing and 244 corporate static files.
+- Backups are in `/var/backups/zodo-support-ui/<release-sha>`.
+
+## Live Verification and Resolution
+
+- All 16 corporate scenarios passed against `https://www.zodo.ca` at 320/390/768/1440px with no page errors, including actual product/contact booking clicks and pricing Contact sales navigation.
+- All five support form scenarios passed against the deployed Roofing bundle with mocked authentication/API responses. Validation, priority selection, 10 attachments, existing multipart requests, internal scrolling, reachable footer, and assistant hide/restore passed. No test ticket or file was sent to production.
+- Five scoped WCAG A/AA audits passed on the live deployment: four legal/menu checks and one ticket-dialog check.
+- Browser visual review covered live mobile hero/corners/AI badge and final centered Solutions pill. Final pill padding matches Features at 390px and 1440px; its horizontal center offset is zero.
+- Local screenshot review covered hero (320/390/1440), feature overlap (320/390), task artwork, product dotted CTA, and ticket modal (320/1366). Remaining tested viewport screenshots are retained in `output/support-round-three/`; live corporate captures are in its `live/` directory. Generated screenshots are not committed.
+- Unauthenticated production Support access redirected to login. A real authorized login reached the dashboard, but that browser session returned to login before manual ticket-form verification; therefore the live form verification is explicitly simulated, not a claimed real production submission. Authentication was not weakened to perform testing.
+- Fourteen public replies were saved and verified, followed by Resolved status: TK-0066 through TK-0079 inclusive.
+- After refreshing the support inbox: **87 total, 2 Open, 0 In progress, 0 Waiting, 48 Resolved, 37 Closed**.
+- TK-0047 and TK-0059 remain Open. The customer says the updated workflow file is in a WhatsApp group; its attachment or exact local path was requested. No WhatsApp access or missing design content was assumed.

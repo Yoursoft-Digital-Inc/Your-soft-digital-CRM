@@ -9,12 +9,14 @@ const outputDir = path.join(siteDir, "dist");
 const assetsDir = path.join(outputDir, "assets");
 const runtimeSource = await readFile(path.join(siteDir, "site-runtime.js"));
 const responsiveSource = await readFile(path.join(siteDir, "responsive-overrides.css"));
+const refinementSource = await readFile(path.join(siteDir, "support-refinements.css"));
 const sharedMobilePath = path.join(siteDir, "../frontend/public/landing/support-mobile.css");
 const sharedMobileSource = await readFile(sharedMobilePath);
 const sharedAssetVersion = createHash("sha256")
   .update(runtimeSource)
   .update(responsiveSource)
   .update(sharedMobileSource)
+  .update(refinementSource)
   .digest("hex")
   .slice(0, 12);
 const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
@@ -135,9 +137,9 @@ const rewriteAttributes = async (markup, sourceFile) => {
   return result + markup.slice(cursor);
 };
 
-const replaceDivElement = (markup, openingPattern, replacement) => {
+const findDivElement = (markup, openingPattern) => {
   const opening = openingPattern.exec(markup);
-  if (!opening || opening.index === undefined) return markup;
+  if (!opening || opening.index === undefined) return null;
 
   const divPattern = /<\/?div\b[^>]*>/gi;
   divPattern.lastIndex = opening.index + opening[0].length;
@@ -147,12 +149,23 @@ const replaceDivElement = (markup, openingPattern, replacement) => {
   while ((match = divPattern.exec(markup))) {
     depth += /^<\/div/i.test(match[0]) ? -1 : 1;
     if (depth === 0) {
-      return `${markup.slice(0, opening.index)}${replacement}${markup.slice(divPattern.lastIndex)}`;
+      return { start: opening.index, end: divPattern.lastIndex };
     }
   }
 
-  return markup;
+  return null;
 };
+
+const replaceDivElement = (markup, openingPattern, replacement) => {
+  const range = findDivElement(markup, openingPattern);
+  return range ? markup.slice(0, range.start) + replacement + markup.slice(range.end) : markup;
+};
+
+const navbarPattern = /<div\b[^>]*class=(['"])[^'"]*\bnavbar-container\b[^'"]*\1[^>]*>/i;
+const homepageMarkup = await readFile(path.join(referenceDir, "index.html"), "utf8");
+const navbarRange = findDivElement(homepageMarkup, navbarPattern);
+if (!navbarRange) throw new Error("Missing shared homepage navigation");
+const sharedNavbar = homepageMarkup.slice(navbarRange.start, navbarRange.end);
 
 const normalizePrimaryNavigation = (markup, route) => {
   const navLink = (href, label) => {
@@ -216,6 +229,10 @@ const upsertMeta = (markup, route) => {
 
 const transformPage = async ({ source, output, route }) => {
   let markup = await readFile(path.join(referenceDir, source), "utf8");
+  markup = replaceDivElement(markup, navbarPattern, sharedNavbar);
+  // The shared runtime owns menu behavior on every page, including keyboard access.
+  markup = markup.replace(/<script>([\s\S]*?)<\/script>/gi, (full, script) =>
+    script.includes("const megaMenu = document.getElementById('industriesMegaMenu')") ? "" : full);
   markup = markup
     .replace(/\s+onclick=(['"])window\.location\.href=[\s\S]*?\1/gi, "")
     .replace(/<div\s+class=(['"])hamburger\1([^>]*)>([\s\S]*?)<\/div>/gi, '<button type="button" class="hamburger"$2 aria-label="Open menu" aria-expanded="false">$3</button>')
@@ -261,7 +278,7 @@ await cp(referenceDir, assetsDir, {
   },
 });
 await cp(path.join(siteDir, "site-runtime.js"), path.join(assetsDir, "site-runtime.js"));
-await writeFile(path.join(assetsDir, "responsive-overrides.css"), Buffer.concat([responsiveSource, Buffer.from("\n"), sharedMobileSource]));
+await writeFile(path.join(assetsDir, "responsive-overrides.css"), Buffer.concat([responsiveSource, Buffer.from("\n"), sharedMobileSource, Buffer.from("\n"), refinementSource]));
 
 const faviconPng = await readFile(path.join(referenceDir, "favicon.png"));
 const faviconHeader = Buffer.alloc(22);

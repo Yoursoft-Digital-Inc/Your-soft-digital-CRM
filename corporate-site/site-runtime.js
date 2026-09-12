@@ -839,18 +839,95 @@
     });
   };
 
+  const wireDesktopIndustries = () => {
+    const header = document.querySelector('.navbar-container');
+    const trigger = header?.querySelector('.nav-link--dropdown');
+    const menu = document.getElementById('industriesMegaMenu');
+    if (!header || !trigger || !menu) return;
+    let closeTimer;
+    const setOpen = (open) => {
+      clearTimeout(closeTimer);
+      open = open && window.matchMedia('(min-width: 769px)').matches;
+      header.classList.toggle('industries-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-hidden', String(!open));
+      menu.inert = !open;
+    };
+    setOpen(false);
+    const scheduleClose = () => { closeTimer = setTimeout(() => setOpen(false), 220); };
+    for (const element of [trigger, menu]) {
+      element.addEventListener('mouseenter', () => setOpen(true));
+      element.addEventListener('mouseleave', scheduleClose);
+    }
+    trigger.addEventListener('click', event => { event.preventDefault(); setOpen(true); });
+    trigger.addEventListener('keydown', event => {
+      if (['Enter', ' ', 'ArrowDown'].includes(event.key)) {
+        event.preventDefault(); setOpen(true); menu.querySelector('button, a[href]')?.focus();
+      }
+    });
+    menu.addEventListener('focusin', () => setOpen(true));
+    header.addEventListener('focusout', event => { if (!header.contains(event.relatedTarget)) setOpen(false); });
+    document.addEventListener('click', event => { if (!header.contains(event.target)) setOpen(false); });
+    header.addEventListener('keydown', event => { if (event.key === 'Escape') { setOpen(false); trigger.focus(); } });
+    menu.querySelectorAll('.industry-list-item').forEach(item => {
+      const activate = () => {
+        menu.querySelectorAll('.industry-list-item').forEach(button => button.classList.toggle('active', button === item));
+        menu.querySelectorAll('.industry-preview-panel').forEach(panel => panel.classList.toggle('active', panel.dataset.panel === item.dataset.industry));
+      };
+      item.addEventListener('mouseenter', activate);
+      item.addEventListener('focus', activate);
+      item.addEventListener('click', activate);
+    });
+    window.matchMedia('(min-width: 769px)').addEventListener('change', () => setOpen(false));
+  };
+
+  const wireLegalActiveSection = () => {
+    const sections = [...document.querySelectorAll('.terms-section, .privacy-section')];
+    const links = [...document.querySelectorAll('.terms-nav-link, .privacy-nav-link')];
+    if (!sections.length) return;
+    document.body.classList.add('zodo-legal-page');
+    const mobile = window.matchMedia('(max-width: 820px)');
+    const activate = id => {
+      sections.forEach(section => { section.dataset.active = String(section.id === id); });
+      links.forEach(link => {
+        const active = link.getAttribute('href') === '#' + id;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
+      });
+    };
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (mobile.matches) return;
+      const readingLine = Math.max(100, (document.querySelector('.navbar-container')?.getBoundingClientRect().bottom || 0) + 24);
+      let current = sections[0];
+      sections.forEach(section => { if (section.getBoundingClientRect().top <= readingLine + 1) current = section; });
+      activate(current.id);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    links.forEach(link => link.addEventListener('click', () => activate(link.hash.slice(1))));
+    document.addEventListener('click', event => {
+      const button = event.target.closest?.('.terms-accordion-button, .privacy-accordion-button');
+      if (button) activate(button.closest('section').id);
+    });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    activate(sections[0].id);
+    schedule();
+  };
+
   const wireGlobalActions = () => {
     document.addEventListener("click", (event) => {
       const origin = event.target instanceof Element ? event.target : null;
       const target = origin?.closest("button, a");
       if (!target) return;
 
-      if (target.matches(".btn-getdemo, .getfreedmobile, .bd-cta-btn")) {
+      if (target.matches(".btn-getdemo, .getfreedmobile, .bd-cta-btn, .cp-cta-btn")) {
         event.preventDefault();
         location.href = "/book-demo";
         return;
       }
-      if (target.matches(".btn-getstarted, .btn-start-trial, .cp-cta-btn")) {
+      if (target.matches(".btn-getstarted, .btn-start-trial")) {
         event.preventDefault();
         location.href = `${CRM_ORIGIN}/signup`;
         return;
@@ -914,6 +991,8 @@
   wireDemoForm();
   wireNewsletter();
   wireMobileNavigation();
+  wireDesktopIndustries();
+  wireLegalActiveSection();
   wireGlobalActions();
   improveImages();
 })();

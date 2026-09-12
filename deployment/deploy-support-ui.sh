@@ -4,7 +4,7 @@ release="$1"
 [[ "$release" =~ ^[a-f0-9]{40}$ ]] || exit 1
 cd /var/www/zodo-crm
 checkout=edb7c0261b56fcb7be16ee19bb11a35d63b87778
-base=01e3b985c34d0c6c11eb25db038cdab7957348be
+base=43cfb09f64a07901c650cee5d56e29ad9be06cfa
 test "$(git rev-parse HEAD)" = "$checkout"
 # The previous scoped release is applied without resetting the server checkout.
 # Verify its actual file hashes before extending it; never overwrite unknown edits.
@@ -25,6 +25,9 @@ frontend/src/pages/PrivacyPolicyPage.tsx
 frontend/src/pages/TermsOfServicePage.tsx
 frontend/src/components/public-v2/PublicLegalPage.tsx
 frontend/src/components/public-v2/public-legal.css
+frontend/src/components/public-v2/MarketingNavbar.tsx
+frontend/public/landing/blog-details.css
+frontend/public/landing/roofing-blog-details.html
 frontend/src/lib/roofing-legal-shell.ts
 corporate-site/reference/js/script.js
 corporate-site/reference/pages/terms-of-service.html
@@ -66,6 +69,8 @@ stage=$(mktemp -d /var/tmp/zodo-support-ui.XXXXXX)
 chmod 755 "$stage"
 git diff --binary "$base" "$release" -- \
   frontend/src/pages/StaticLandingPage.tsx \
+  frontend/src/pages/Support.tsx \
+  frontend/src/components/ai/GlobalAiFloatingButton.tsx \
   frontend/src/components/public-v2/StaticPublicEnhancements.tsx \
   frontend/src/components/public-v2/PublicLegalPage.tsx frontend/src/components/public-v2/public-legal.css \
   frontend/src/components/public-v2/MarketingNavbar.tsx \
@@ -74,6 +79,9 @@ git diff --binary "$base" "$release" -- \
   frontend/public/landing/support-mobile.css frontend/public/landing/about-us.html \
   frontend/public/landing/contact-us.html frontend/public/landing/product.html \
   corporate-site/build.mjs corporate-site/site-runtime.js corporate-site/responsive-overrides.css \
+  corporate-site/support-refinements.css corporate-site/reference/js/script.js \
+  corporate-site/reference/pages/product.html corporate-site/reference/pages/contact-us.html \
+  corporate-site/reference/pages/pricing.html \
   > "$backup/source.patch"
 git apply --check "$backup/source.patch"
 applied=false

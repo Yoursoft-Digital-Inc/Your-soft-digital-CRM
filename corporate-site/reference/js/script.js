@@ -194,6 +194,7 @@
         const target = document.querySelector(href);
         if (target) {
           e.preventDefault();
+          if (location.hash !== href) history.pushState(null, '', href);
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       } catch (err) {
@@ -585,22 +586,6 @@
     });
   });
 
-  if ('IntersectionObserver' in window && termsSections.length) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const id = entry.target.id;
-        termsNavLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-        });
-      });
-    }, {
-      rootMargin: '-25% 0px -55% 0px',
-      threshold: 0.1
-    });
-
-    termsSections.forEach(section => observer.observe(section));
-  }
 })();
 /* ============================================================
    PRIVACY POLICY PAGE INTERACTIONS
@@ -649,13 +634,13 @@
         button.appendChild(heading.firstChild);
       }
 
-      heading.replaceWith(button);
+      heading.appendChild(button);
 
       const panel = document.createElement('div');
       panel.className = 'privacy-section-content';
 
       Array.from(section.children).forEach(child => {
-        if (child !== button) {
+        if (child !== heading) {
           panel.appendChild(child);
         }
       });
@@ -726,20 +711,4 @@
     });
   });
 
-  if ('IntersectionObserver' in window && privacySections.length) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const id = entry.target.id;
-        privacyNavLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-        });
-      });
-    }, {
-      rootMargin: '-25% 0px -55% 0px',
-      threshold: 0.1
-    });
-
-    privacySections.forEach(section => observer.observe(section));
-  }
 })();

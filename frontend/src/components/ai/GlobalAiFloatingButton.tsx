@@ -46,6 +46,7 @@ export function GlobalAiFloatingButton() {
     const [isHovered, setIsHovered] = useState(false);
     const [showPulse, setShowPulse] = useState(true);
     const [hasPageAction, setHasPageAction] = useState(false);
+    const [hasModal, setHasModal] = useState(false);
     const location = useLocation();
     const { isMobile } = useIsMobile();
     const isRoofEstimatorRoute = location.pathname.startsWith("/roof-estimator");
@@ -74,7 +75,10 @@ export function GlobalAiFloatingButton() {
     }, [location.pathname]);
 
     useEffect(() => {
-        const updatePageAction = () => setHasPageAction(Boolean(document.querySelector(".mobile-create-fab")));
+        const updatePageAction = () => {
+            setHasPageAction(Boolean(document.querySelector(".mobile-create-fab")));
+            setHasModal(Boolean(document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')));
+        };
         updatePageAction();
         const observer = new MutationObserver(updatePageAction);
         observer.observe(document.body, { childList: true, subtree: true });
@@ -100,7 +104,7 @@ export function GlobalAiFloatingButton() {
         <>
             {/* Floating Action Button */}
             <AnimatePresence>
-                {!isOpen && (
+                {!isOpen && !hasModal && (
                     <motion.div
                         initial={{ scale: 0, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}

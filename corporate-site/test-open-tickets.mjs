@@ -35,7 +35,9 @@ try {
     for (const [site, base] of [['roofing', roofing], ['corporate', corporate]]) {
       await ready(base, '.section-hero');
       await decode('.section-hero');
-      if (width < 1200) {
+      // The latest corporate reference intentionally overlaps the corner artwork.
+      // Its positions are covered by test-support-round-three.mjs.
+      if (width < 1200 && (site === 'roofing' || width > 768)) {
         const positions = await page.locator('.section-hero').evaluate(hero => {
           const box = hero.getBoundingClientRect();
           const center = hero.querySelector('.hero-center').getBoundingClientRect();

@@ -446,7 +446,7 @@ const SupportPage = () => {
       const payload = {
         subject: trimmedSubject,
         description: trimmedDescription,
-        priority: formData.priority.toUpperCase(),
+        priority: formData.priority.toUpperCase() as ApiTicket["priority"],
         category: formData.category,
       };
 
@@ -911,47 +911,56 @@ const SupportPage = () => {
       {/* Create Ticket Dialog */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className={cn(
-          "p-0 overflow-hidden",
-          isMobile ? "h-[100dvh] w-screen max-w-none rounded-none border-0" : "sm:max-w-[500px] rounded-md",
+          "p-0 flex flex-col gap-0 overflow-hidden",
+          isMobile ? "h-[100dvh] max-h-[100dvh] w-screen max-w-none rounded-none border-0" : "max-h-[calc(100dvh-2rem)] sm:max-w-[500px] rounded-md",
         )}>
-          <div className="p-6 border-b border-[rgba(15,23,42,0.06)]">
+          <div className="shrink-0 p-6 pr-12 border-b border-[rgba(15,23,42,0.06)]">
             <DialogHeader><DialogTitle className="text-xl font-bold text-[#0F172A]">Create Support Ticket</DialogTitle>
-              <DialogDescription className="text-[#94A3B8]">Describe your issue and we'll get back to you.</DialogDescription></DialogHeader>
+              <DialogDescription className="text-[#475569]">Describe your issue and we'll get back to you.</DialogDescription></DialogHeader>
           </div>
-          <div className="p-6 space-y-4">
-            <div><Label className="text-xs text-[#475569]">Subject *</Label>
-              <Input value={formData.subject} onChange={e => setFormData(p => ({ ...p, subject: e.target.value }))} placeholder="Brief description of the issue" className="mt-1 rounded-md" required /></div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-6 space-y-4" data-testid="create-ticket-fields">
+            <div><Label htmlFor="ticket-subject" className="text-xs text-[#475569]">Subject *</Label>
+              <Input id="ticket-subject" value={formData.subject} onChange={e => setFormData(p => ({ ...p, subject: e.target.value }))} placeholder="Brief description of the issue" className="mt-1 rounded-md" required /></div>
             {formData.subject.length > 0 && trimmedSubject.length < 3 && (
               <p className="text-xs text-red-600">Subject must be at least 3 characters.</p>
             )}
-            <div><Label className="text-xs text-[#475569]">Description *</Label>
-              <Textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))} placeholder="Provide details about the issue..." className="mt-1 rounded-md h-24" required /></div>
+            <div><Label htmlFor="ticket-description" className="text-xs text-[#475569]">Description *</Label>
+              <Textarea id="ticket-description" value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))} placeholder="Provide details about the issue..." className="mt-1 rounded-md h-24" required /></div>
             {formData.description.length > 0 && trimmedDescription.length < 10 && (
               <p className="text-xs text-red-600">Description must be at least 10 characters.</p>
             )}
             <div className="grid grid-cols-2 gap-4">
-              <div><Label className="text-xs text-[#475569]">Priority</Label>
+              <div><Label htmlFor="ticket-priority" className="text-xs text-[#475569]">Priority</Label>
                 <Select value={formData.priority} onValueChange={v => setFormData(p => ({ ...p, priority: v as Ticket["priority"] }))}>
-                  <SelectTrigger className="mt-1 rounded-md"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="ticket-priority" className="mt-1 rounded-md"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="low">Low</SelectItem><SelectItem value="medium">Medium</SelectItem><SelectItem value="high">High</SelectItem><SelectItem value="urgent">Urgent</SelectItem></SelectContent>
                 </Select></div>
-              <div><Label className="text-xs text-[#475569]">Category</Label>
+              <div><Label htmlFor="ticket-category" className="text-xs text-[#475569]">Category</Label>
                 <Select value={formData.category} onValueChange={v => setFormData(p => ({ ...p, category: v }))}>
-                  <SelectTrigger className="mt-1 rounded-md"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="ticket-category" className="mt-1 rounded-md"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="Technical">Technical</SelectItem><SelectItem value="Billing">Billing</SelectItem><SelectItem value="Feature Request">Feature Request</SelectItem><SelectItem value="Integration">Integration</SelectItem><SelectItem value="Other">Other</SelectItem></SelectContent>
                 </Select></div>
             </div>
             <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-3">
               <p className="text-xs font-medium text-[#475569]">Submitting as</p>
               <p className="text-sm font-semibold text-[#0F172A] mt-1">{currentRequester.name}</p>
-              <p className="text-xs text-[#94A3B8]">{currentRequester.email || "Authenticated workspace user"}</p>
+              <p className="text-xs text-[#64748B]">{currentRequester.email || "Authenticated workspace user"}</p>
             </div>
             {/* Attachments Section */}
             <div>
               <Label className="text-xs text-[#475569]">Attachments</Label>
               <div
+                role="button"
+                tabIndex={0}
+                aria-label="Add ticket attachments"
                 className="mt-1 border-2 border-dashed border-[rgba(15,23,42,0.1)] rounded-md p-4 text-center cursor-pointer hover:border-[#0891B2]/40 hover:bg-[#0891B2]/5 transition-all"
                 onClick={() => document.getElementById('ticket-file-input')?.click()}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    document.getElementById('ticket-file-input')?.click();
+                  }
+                }}
                 onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('border-[#0891B2]', 'bg-[#0891B2]/5'); }}
                 onDragLeave={(e) => { e.preventDefault(); e.currentTarget.classList.remove('border-[#0891B2]', 'bg-[#0891B2]/5'); }}
                 onDrop={(e) => {
@@ -962,8 +971,8 @@ const SupportPage = () => {
                 }}
               >
                 <Paperclip size={20} className="text-[#94A3B8] mx-auto mb-2" />
-                <p className="text-xs text-[#94A3B8]">Drag & drop files here or <span className="text-[#0891B2] font-medium">click to browse</span></p>
-                <p className="text-[10px] text-[#CBD5E1] mt-1">Screenshots, videos, PDFs — up to 50MB each, max 10 files</p>
+                <p className="text-xs text-[#475569]">Drag & drop files here or <span className="text-[#0E7490] font-medium">click to browse</span></p>
+                <p className="text-[10px] text-[#475569] mt-1">Screenshots, videos, PDFs — up to 50MB each, max 10 files</p>
               </div>
               <input
                 id="ticket-file-input"
@@ -991,7 +1000,7 @@ const SupportPage = () => {
                           <p className="text-xs font-medium text-[#0F172A] truncate">{file.name}</p>
                           <p className="text-[10px] text-[#94A3B8]">{sizeStr}</p>
                         </div>
-                        <button onClick={() => setSelectedFiles(prev => prev.filter((_, i) => i !== idx))} className="p-1 rounded hover:bg-red-50 text-[#94A3B8] hover:text-red-500 transition-colors"><X size={14} /></button>
+                        <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setSelectedFiles(prev => prev.filter((_, i) => i !== idx))} className="p-1 rounded hover:bg-red-50 text-[#94A3B8] hover:text-red-500 transition-colors"><X size={14} /></button>
                       </div>
                     );
                   })}
@@ -999,7 +1008,7 @@ const SupportPage = () => {
               )}
             </div>
           </div>
-          <DialogFooter className="p-6 pt-0 gap-3">
+          <DialogFooter className="shrink-0 border-t bg-background p-4 gap-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <Button variant="outline" onClick={() => { setIsFormOpen(false); setSelectedFiles([]); }} className="rounded-md">Cancel</Button>
             <Button onClick={handleCreateTicket} disabled={!canSubmitTicket || isSubmitting} className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md">
               {isSubmitting ? <><RefreshCw size={16} className="mr-2 animate-spin" />Creating...</> : <><Plus size={16} className="mr-2" />Create Ticket</>}

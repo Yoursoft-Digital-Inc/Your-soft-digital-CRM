@@ -4,7 +4,7 @@ release="$1"
 [[ "$release" =~ ^[a-f0-9]{40}$ ]] || exit 1
 cd /var/www/zodo-crm
 checkout=edb7c0261b56fcb7be16ee19bb11a35d63b87778
-base=43cfb09f64a07901c650cee5d56e29ad9be06cfa
+base=28908a7573aed9bb132ef6e9940146fde8e8c265
 test "$(git rev-parse HEAD)" = "$checkout"
 # The previous scoped release is applied without resetting the server checkout.
 # Verify its actual file hashes before extending it; never overwrite unknown edits.
@@ -20,6 +20,12 @@ def tree(ref):
 expected_files = tree(sys.argv[1])
 previous_release = tree(sys.argv[2])
 previous_paths = '''frontend/index.html
+frontend/src/pages/Support.tsx
+frontend/src/components/ai/GlobalAiFloatingButton.tsx
+corporate-site/support-refinements.css
+corporate-site/reference/pages/product.html
+corporate-site/reference/pages/contact-us.html
+corporate-site/reference/pages/pricing.html
 frontend/src/pages/StaticLandingPage.tsx
 frontend/src/pages/PrivacyPolicyPage.tsx
 frontend/src/pages/TermsOfServicePage.tsx

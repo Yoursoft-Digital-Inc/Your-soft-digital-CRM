@@ -5,7 +5,7 @@ import { expect as baseExpect } from '../frontend/node_modules/@playwright/test/
 
 const expect = baseExpect.configure({ timeout: 15000 });
 const base = process.env.CORPORATE_URL || 'http://127.0.0.1:8772';
-const output = new URL('../output/support-round-three/', import.meta.url);
+const output = new URL(`../output/support-round-three/${base.startsWith('https:') ? 'live/' : ''}`, import.meta.url);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ reducedMotion: 'reduce' });
@@ -60,6 +60,13 @@ try {
       assert.ok(tasks.y > timeline.y && tasks.y < timeline.y + timeline.height, 'Task graphics do not overlap');
     }
     assert.equal(await page.locator('.solns').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(243, 244, 246)');
+    assert.ok(await page.locator('.solns').evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const parent = el.parentElement.getBoundingClientRect();
+      return Math.abs(rect.left + rect.width / 2 - parent.left - parent.width / 2) < 1;
+    }), 'Solutions label is not centered');
+    const pillStyle = el => { const css = getComputedStyle(el); return ['padding', 'fontWeight', 'fontSize', 'borderRadius', 'boxShadow'].map(key => css[key]); };
+    assert.deepEqual(await page.locator('.solns').evaluate(pillStyle), await page.locator('.section-features > .pill-btn').evaluate(pillStyle));
     await overflow();
     console.log(`PASS hero yellow badge, corners and feature references ${width}px`); checks++;
 

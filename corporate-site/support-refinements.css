@@ -1,11 +1,11 @@
 /* Corporate-only references: Roofing retains its own hero composition. */
 .industries-mega-menu .preview-card-badge--up { color: #047857; }
 .section-solutions .solns {
-  position: static; padding: 13px 18px; margin: 0 0 28px;
+  position: static; display: block; width: max-content; padding: 13px 18px; margin: 0 auto 28px;
   border: 1px solid #bcbcbc; border-radius: 999px;
   background: #f3f4f6; color: #6b7280;
-  box-shadow: 0 12px 20px -6px #00000026;
-  font-size: 18px; font-weight: 400; letter-spacing: 0;
+  box-shadow: 0 12px 20px -6px currentColor;
+  font-size: 18px; font-weight: 200; line-height: 1.5; letter-spacing: 0;
 }
 .pp-cta-inner { position: relative; overflow: hidden; isolation: isolate; }
 .pp-cta-inner::after {
@@ -43,6 +43,7 @@ body.zodo-legal-page { overflow-x: clip; overflow-y: visible; }
   .section-hero .hero-center-textai5 { position: static; transform: none; margin: 16px auto 0; }
 }
 @media (max-width: 768px) {
+  .section-solutions .solns { padding: 8px 12px; }
   .pricing-plan-switcher { padding-left: 16px !important; padding-right: 16px !important; gap: 12px; }
   .pricing-plan-switcher select { max-width: 55%; min-width: 0; }
   .section-hero .hero-wrapper { position: relative; grid-template-rows: 190px auto 154px 86px; gap: 12px; padding: 10px 8px; }

@@ -62,3 +62,14 @@ No test ticket or booking will be submitted to production. Resolve support reque
 - Fourteen public replies were saved and verified, followed by Resolved status: TK-0066 through TK-0079 inclusive.
 - After refreshing the support inbox: **87 total, 2 Open, 0 In progress, 0 Waiting, 48 Resolved, 37 Closed**.
 - TK-0047 and TK-0059 remain Open. The customer says the updated workflow file is in a WhatsApp group; its attachment or exact local path was requested. No WhatsApp access or missing design content was assumed.
+
+## Roofing Hamburger Follow-up
+
+- The Contact hamburger's bars stretched across a 44px touch target with `space-between`, making the icon oversized. Shared Roofing-only styles now center three 22x2px bars inside a 44x44px control with a light border, hover state and visible focus outline.
+- The About and Product pages also lacked working menu handlers. They now reuse the existing homepage navigation and drawer; old drawer markup is removed before import to avoid duplicate IDs. Existing content and backend behavior are preserved.
+- `corporate-site/test-roofing-hamburger.mjs`: 60 local checks passed across 10 public routes at 320, 390, 462, 768, 1024 and 1440px. Checks cover glyph geometry, hover stability, touch target size, viewport containment, click/Enter/Space opening, closing, and desktop navigation visibility. Zero browser runtime errors.
+- Scoped ESLint passed; frontend production build passed with 4,303 modules in 18.89s. Corporate build produced 11 pages; verifier passed for 29 HTML files and 23 required outputs. Three static-publisher safety tests passed.
+- Deployed source: `ca12811b79c30071a6dc1b9867f4a93e11de29ff`, successful workflow `34711690579`. VPS frontend build passed in 31.03s; 403 Roofing and 244 corporate static files published and verified. Previous source hashes were verified before deployment; no backend or authentication changes were deployed.
+- Manual browser verification covered the corrected local Contact header at 390px and 768px, live Contact appearance and menu opening/closing, live About/Product menu opening and Escape closing, and the live menu's Sign in link reaching the login form. Browser viewport overrides were reset afterward.
+- The same 60 responsive menu checks also passed against `https://roofing.zodo.ca` after deployment, with zero browser runtime errors. Production API requests were blocked by the test harness; no test mutations were sent.
+- No support tickets, contact messages or booking forms were submitted in this follow-up. The earlier support queue counts above are historical, not newly re-audited.

@@ -225,7 +225,7 @@ const rewriteStaticDocument = (document: Document) => {
   });
   const mobileStyles = document.createElement("link");
   mobileStyles.rel = "stylesheet";
-  mobileStyles.href = "/landing/support-mobile.css?v=20260912-menu";
+  mobileStyles.href = "/landing/support-mobile.css?v=20260913-hero-corners";
   document.head.append(mobileStyles);
   const footerRoutes = new Map([
     ["about us", "/about"], ["contact", "/contact"], ["what's new", "/whats-new"],

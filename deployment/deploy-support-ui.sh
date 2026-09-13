@@ -4,7 +4,7 @@ release="$1"
 [[ "$release" =~ ^[a-f0-9]{40}$ ]] || exit 1
 cd /var/www/zodo-crm
 checkout=edb7c0261b56fcb7be16ee19bb11a35d63b87778
-base=88a6f13f46ea6643bd7183f846dec32a31b29b22
+base=ca12811b79c30071a6dc1b9867f4a93e11de29ff
 test "$(git rev-parse HEAD)" = "$checkout"
 # The previous scoped release is applied without resetting the server checkout.
 # Verify its actual file hashes before extending it; never overwrite unknown edits.
@@ -82,6 +82,7 @@ git diff --binary "$base" "$release" -- \
   frontend/src/components/public-v2/MarketingNavbar.tsx \
   frontend/src/components/public-v2/LandingSections.tsx frontend/src/lib/roofing-public-content.ts \
   frontend/public/landing/blog-details.css frontend/public/landing/roofing-blog-details.html \
+  frontend/public/landing/index.html \
   frontend/public/landing/support-mobile.css frontend/public/landing/about-us.html \
   frontend/public/landing/contact-us.html frontend/public/landing/product.html \
   corporate-site/build.mjs corporate-site/site-runtime.js corporate-site/responsive-overrides.css \

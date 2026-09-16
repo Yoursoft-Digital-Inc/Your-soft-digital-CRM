@@ -4,7 +4,7 @@ release="$1"
 [[ "$release" =~ ^[a-f0-9]{40}$ ]] || exit 1
 cd /var/www/zodo-crm
 checkout=edb7c0261b56fcb7be16ee19bb11a35d63b87778
-base=f8e0b29a920465f8887bcabee4499bef2946869e
+base=96b5e7369356df306d0ebdab8e4f71f2e4d3d59c
 test "$(git rev-parse HEAD)" = "$checkout"
 # The previous scoped release is applied without resetting the server checkout.
 # Verify its actual file hashes before extending it; never overwrite unknown edits.

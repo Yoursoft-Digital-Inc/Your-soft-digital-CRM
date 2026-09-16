@@ -57,7 +57,10 @@ for name, expected in expected_files.items():
         raise SystemExit(f'Unexpected production source: {path}')
     actual = subprocess.check_output(['git', 'hash-object', '--', str(path)]).strip()
     if actual != expected:
-        raise SystemExit(f'Production source differs from the verified baseline: {path}')
+        raise SystemExit(
+            f'Production source differs from the verified baseline: {path} '
+            f'(actual {actual.decode()}, expected {expected.decode()})'
+        )
 print('Verified previous public UI release source hashes')
 PY
 git diff --cached --quiet -- frontend corporate-site

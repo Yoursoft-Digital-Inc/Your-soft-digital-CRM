@@ -75,6 +75,7 @@ install -d -m 700 "$backup"
 stage=$(mktemp -d /var/tmp/zodo-support-ui.XXXXXX)
 chmod 755 "$stage"
 git diff --binary "$base" "$release" -- \
+  frontend/src/App.tsx frontend/src/pages/DemoBookingRedirect.tsx \
   frontend/src/pages/StaticLandingPage.tsx \
   frontend/src/pages/Support.tsx \
   frontend/src/components/ai/GlobalAiFloatingButton.tsx \

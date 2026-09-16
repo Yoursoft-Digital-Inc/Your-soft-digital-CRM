@@ -2,7 +2,17 @@ import { expect, test } from "@playwright/test";
 
 test.use({ video: "off" });
 
+const mockDemoBookingDestination = async (page: import("@playwright/test").Page) => {
+  await page.route("https://www.zodo.ca/book-demo/**", (route) => route.fulfill({
+    status: 200,
+    contentType: "text/html",
+    body: "<main><h1>Tell us about your team</h1></main>",
+  }));
+};
+
 test.describe("Roofing article navigation and responsive regression", () => {
+  test.beforeEach(async ({ page }) => mockDemoBookingDestination(page));
+
   test("reuses the homepage navbar and keeps section, login and booking links working", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/");
@@ -24,11 +34,11 @@ test.describe("Roofing article navigation and responsive regression", () => {
       await page.goto("/blog/roofing-crm");
     }
     await page.locator(".navbar .btn-getdemo").click();
-    await expect(page).toHaveURL(/\/contact\?intent=demo$/);
-    await expect(page.locator(".cp-form")).toBeVisible();
+    await expect(page).toHaveURL("https://www.zodo.ca/book-demo/?interest=roofing");
+    await expect(page.getByRole("heading", { name: "Tell us about your team" })).toBeVisible();
     await page.goto("/blog/roofing-crm");
     await page.locator(".blog-cta-btn").click();
-    await expect(page).toHaveURL(/\/contact\?intent=demo$/);
+    await expect(page).toHaveURL("https://www.zodo.ca/book-demo/?interest=roofing");
   });
 
   for (const width of [320, 390, 768, 820, 1024, 1280, 1440]) {
@@ -71,7 +81,7 @@ test.describe("Roofing article navigation and responsive regression", () => {
         await trigger.click();
         await expect(menu).toBeVisible();
         await menu.getByRole("button", { name: "Get demo", exact: true }).click();
-        await expect(page).toHaveURL(/\/contact\?intent=demo$/);
+        await expect(page).toHaveURL("https://www.zodo.ca/book-demo/?interest=roofing");
         await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
       }
     });
@@ -99,6 +109,7 @@ const publicRoutes = [
 
 test.describe("public route and link integrity", () => {
   test.beforeEach(async ({ page }) => {
+    await mockDemoBookingDestination(page);
     await page.route("**/api/v1/auth/oauth/providers", (route) => route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -122,11 +133,9 @@ test.describe("public route and link integrity", () => {
   });
 
   test("booking, legal, product, login, and demo employee routes resolve correctly", async ({ page }) => {
-    await page.goto("/book-demo");
-    await expect(page).toHaveURL(/\/contact\?intent=demo$/);
-    await expect(page.locator(".cp-form")).toBeVisible();
-    await expect(page.locator(".cp-form-title")).toHaveText("Book your product demo");
-    await expect(page.locator('select[name="topic"]')).toHaveValue("sales");
+    await page.goto("/book-demo?utm_source=roofing-site");
+    await expect(page).toHaveURL("https://www.zodo.ca/book-demo/?utm_source=roofing-site&interest=roofing");
+    await expect(page.getByRole("heading", { name: "Tell us about your team" })).toBeVisible();
 
     await page.goto("/privacy-policy");
     await expect(page.getByRole("heading", { name: /Privacy Policy/i }).first()).toBeVisible();

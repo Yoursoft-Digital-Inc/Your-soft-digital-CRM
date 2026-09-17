@@ -25,6 +25,11 @@ jobs:
             # Reset any local changes (e.g. package-lock.json modified by npm ci)
             git fetch origin main
             git reset --hard origin/main
+            # Remove the obsolete untracked gateway left by an earlier scoped admin release.
+            # It is not part of main, but TypeScript still compiles stray source files on disk.
+            if ! git cat-file -e origin/main:backend/src/modules/super-admin/admin-sales-gateway.ts 2>/dev/null; then
+              rm -f backend/src/modules/super-admin/admin-sales-gateway.ts
+            fi
             
             echo "🔧 Installing backend dependencies..."
             cd /var/www/zodo-crm/backend

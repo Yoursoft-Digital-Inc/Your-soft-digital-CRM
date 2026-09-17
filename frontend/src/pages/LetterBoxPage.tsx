@@ -2265,6 +2265,7 @@ const LetterBoxPage = () => {
   const [mailboxSaving, setMailboxSaving] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState<DeleteConfirmationState>(null);
   const autoSyncAttemptedRef = useRef(false);
+  const mailboxRefreshInFlightRef = useRef(false);
 
   const refreshMailboxState = useCallback(async () => {
     if (demoMode) {
@@ -2378,12 +2379,30 @@ const LetterBoxPage = () => {
     void loadEmails();
   }, [loadEmails]);
 
-  // Auto-refresh every 30 seconds (silent — no loading spinner)
+  // Keep the visible mailbox current without interrupting reading or composing.
   useEffect(() => {
-    const interval = setInterval(() => {
-      void loadEmails(true);
-    }, 30000);
-    return () => clearInterval(interval);
+    const refresh = async () => {
+      if (document.visibilityState === "hidden" || mailboxRefreshInFlightRef.current) return;
+
+      mailboxRefreshInFlightRef.current = true;
+      try {
+        await loadEmails(true);
+      } finally {
+        mailboxRefreshInFlightRef.current = false;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+
+    const interval = window.setInterval(() => void refresh(), 3000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [loadEmails]);
 
   // If IMAP is configured but we have no imported emails yet, try one silent sync.

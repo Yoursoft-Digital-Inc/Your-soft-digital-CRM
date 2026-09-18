@@ -143,6 +143,7 @@ const currencies = ["CAD", "USD", "EUR", "GBP", "INR"];
 const dateFormats: DateFormatValue[] = ["YYYY-MM-DD", "DD-MM-YYYY", "MM-DD-YYYY", "DD/MM/YYYY", "MM/DD/YYYY"];
 const emailEncryptions = ["SSL/TLS", "STARTTLS", "NONE"] as const;
 const MAX_COMPANY_LOGO_SIZE_BYTES = 2 * 1024 * 1024;
+const SETTINGS_LOAD_TIMEOUT_MS = 12_000;
 
 const fieldClass =
   "w-full rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] outline-none transition focus:border-[#0891B2] focus:ring-4 focus:ring-[#22D3EE]/30";
@@ -180,6 +181,20 @@ function formatDateTime(value?: string | null): string {
 function formatPlanLimit(value: number | null, formatter?: (amount: number) => string): string {
   if (value === null) return "Unlimited";
   return formatter ? formatter(value) : String(value);
+}
+
+function withTimeout<T>(promise: Promise<T>, label: string): Promise<T> {
+  let timeoutId: ReturnType<typeof window.setTimeout> | undefined;
+
+  return new Promise<T>((resolve, reject) => {
+    timeoutId = window.setTimeout(() => {
+      reject(new Error(`${label} took too long to load.`));
+    }, SETTINGS_LOAD_TIMEOUT_MS);
+
+    promise.then(resolve, reject).finally(() => {
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    });
+  });
 }
 
 function formatBillingStatus(status: string): string {
@@ -391,6 +406,7 @@ export default function SettingsPage() {
   const userLocalization = useMemo(() => getUserLocalizationSnapshot(), []);
   const [activeTab, setActiveTab] = useState<SettingsTab>(routeMap[settingsPath] || "general");
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [savingSection, setSavingSection] = useState<string | null>(null);
 
   const [general, setGeneral] = useState<GeneralSettings | null>(null);
@@ -518,6 +534,7 @@ export default function SettingsPage() {
 
   const loadSettingsData = useCallback(async () => {
     setIsLoading(true);
+    setLoadError(null);
 
     const [
       generalResult,
@@ -532,17 +549,17 @@ export default function SettingsPage() {
       teamResult,
       rolesResult,
     ] = await Promise.allSettled([
-      getGeneralSettings(),
-      getCompanyProfile(),
-      getBillingSettings(),
-      getBillingInvoices(),
-      getEmailSettings(),
-      getSecuritySettings(),
-      getNotificationSettings(),
-      getSessions(),
-      getAuditLogs({ limit: 20 }),
-      getTeamMembers(),
-      getRoles(),
+      withTimeout(getGeneralSettings(), "General settings"),
+      withTimeout(getCompanyProfile(), "Company profile"),
+      withTimeout(getBillingSettings(), "Billing settings"),
+      withTimeout(getBillingInvoices(), "Billing invoices"),
+      withTimeout(getEmailSettings(), "Email settings"),
+      withTimeout(getSecuritySettings(), "Security settings"),
+      withTimeout(getNotificationSettings(), "Notification settings"),
+      withTimeout(getSessions(), "Sessions"),
+      withTimeout(getAuditLogs({ limit: 20 }), "Audit log"),
+      withTimeout(getTeamMembers(), "Team members"),
+      withTimeout(getRoles(), "Roles"),
     ]);
 
     if (generalResult.status === "fulfilled") {
@@ -571,6 +588,24 @@ export default function SettingsPage() {
         ...current,
         roleId: current.roleId || rolesResult.value.find((role) => role.isDefault)?.id || rolesResult.value[0]?.id || "",
       }));
+    }
+
+    const hasLoadedData = [
+      generalResult,
+      companyResult,
+      billingResult,
+      billingInvoicesResult,
+      emailResult,
+      securityResult,
+      notificationResult,
+      sessionsResult,
+      auditResult,
+      teamResult,
+      rolesResult,
+    ].some((result) => result.status === "fulfilled");
+
+    if (!hasLoadedData) {
+      setLoadError("We could not load workspace settings. Check your connection and try again.");
     }
 
     setIsLoading(false);
@@ -940,7 +975,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </header>
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 sm:px-6 xl:flex-row">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 sm:px-6 min-[1100px]:flex-row">
         {isMobile ? (
           showMobileSettingsIndex ? (
             <div className="space-y-5">
@@ -989,7 +1024,7 @@ export default function SettingsPage() {
         ) : null}
 
         {!isMobile && (
-        <aside className="settings-reference-sidebar xl:sticky xl:top-6 xl:h-[calc(100vh-3rem)] xl:w-[320px] xl:flex-shrink-0">
+        <aside className="settings-reference-sidebar min-[1100px]:sticky min-[1100px]:top-20 min-[1100px]:h-[calc(100vh-5rem)] min-[1100px]:w-[320px] min-[1100px]:flex-shrink-0">
           <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white/90 p-5 shadow-sm backdrop-blur">
             <div className="settings-reference-promo mb-6 text-white">
               <div className="settings-reference-promo-copy">
@@ -1029,6 +1064,19 @@ export default function SettingsPage() {
 
         {(!isMobile || !showMobileSettingsIndex) && (
         <main className="flex-1 space-y-6">
+          {loadError ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#FECACA] bg-[#FFF7F7] p-4 text-sm text-[#991B1B]" role="alert">
+              <span>{loadError}</span>
+              <button
+                type="button"
+                onClick={() => void loadSettingsData()}
+                className="inline-flex items-center gap-2 rounded-md border border-[#FCA5A5] bg-white px-3 py-2 font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]"
+              >
+                <RefreshCw size={15} />
+                Try again
+              </button>
+            </div>
+          ) : null}
           {isMobile && activeTabItem ? (
             <div className="sticky top-0 z-10 -mx-4 border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/95 px-4 pb-4 pt-1 backdrop-blur sm:hidden">
               <button

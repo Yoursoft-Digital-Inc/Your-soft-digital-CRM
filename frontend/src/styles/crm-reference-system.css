@@ -3439,6 +3439,17 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
   color: var(--st-copy);
 }
 
+/* The workspace command bar is the only desktop header for Settings. */
+@media (min-width: 768px) {
+  .settings-reference-page > .crm-module-header {
+    display: none;
+  }
+
+  .settings-reference-page > .flex {
+    padding-top: 0;
+  }
+}
+
 .settings-reference-sidebar > div {
   padding: 0;
   border: 0;

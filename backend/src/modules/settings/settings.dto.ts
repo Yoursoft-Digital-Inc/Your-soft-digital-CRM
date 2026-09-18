@@ -47,6 +47,7 @@ export interface NotificationSettingsDto {
   emailNotifications: boolean;
   pushNotifications: boolean;
   desktopNotifications: boolean;
+  notificationSound: boolean;
   weeklyDigest: boolean;
   productUpdates: boolean;
 }
@@ -234,6 +235,7 @@ function getNotificationSettings(settings: TenantSettings): NotificationSettings
     emailNotifications: Boolean(raw.emailNotifications ?? raw.email ?? DEFAULT_NOTIFICATION_SETTINGS.emailNotifications),
     pushNotifications: Boolean(raw.pushNotifications ?? raw.push ?? DEFAULT_NOTIFICATION_SETTINGS.pushNotifications),
     desktopNotifications: Boolean(raw.desktopNotifications ?? raw.desktop ?? DEFAULT_NOTIFICATION_SETTINGS.desktopNotifications),
+    notificationSound: Boolean(raw.notificationSound ?? DEFAULT_NOTIFICATION_SETTINGS.notificationSound),
     weeklyDigest: Boolean(raw.weeklyDigest ?? raw.weekly ?? DEFAULT_NOTIFICATION_SETTINGS.weeklyDigest),
     productUpdates: Boolean(raw.productUpdates ?? raw.marketing ?? DEFAULT_NOTIFICATION_SETTINGS.productUpdates),
   };

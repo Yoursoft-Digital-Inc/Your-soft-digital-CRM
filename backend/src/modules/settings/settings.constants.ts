@@ -47,6 +47,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS = {
   emailNotifications: true,
   pushNotifications: true,
   desktopNotifications: true,
+  notificationSound: true,
   weeklyDigest: true,
   productUpdates: false,
 };

@@ -7,6 +7,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationSettings = {
   emailNotifications: true,
   pushNotifications: true,
   desktopNotifications: true,
+  notificationSound: true,
   weeklyDigest: true,
   productUpdates: false,
 };
@@ -18,6 +19,7 @@ function normalizeNotificationPreferences(
     emailNotifications: value?.emailNotifications ?? DEFAULT_NOTIFICATION_PREFERENCES.emailNotifications,
     pushNotifications: value?.pushNotifications ?? DEFAULT_NOTIFICATION_PREFERENCES.pushNotifications,
     desktopNotifications: value?.desktopNotifications ?? DEFAULT_NOTIFICATION_PREFERENCES.desktopNotifications,
+    notificationSound: value?.notificationSound ?? DEFAULT_NOTIFICATION_PREFERENCES.notificationSound,
     weeklyDigest: value?.weeklyDigest ?? DEFAULT_NOTIFICATION_PREFERENCES.weeklyDigest,
     productUpdates: value?.productUpdates ?? DEFAULT_NOTIFICATION_PREFERENCES.productUpdates,
   };

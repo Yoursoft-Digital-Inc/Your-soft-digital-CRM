@@ -297,6 +297,7 @@ function demoReadData(rawUrl: string): unknown {
     emailNotifications: true,
     pushNotifications: true,
     desktopNotifications: false,
+    notificationSound: true,
     weeklyDigest: true,
     productUpdates: false,
   };

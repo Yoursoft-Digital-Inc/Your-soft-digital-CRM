@@ -1825,6 +1825,7 @@ export default function SettingsPage() {
                     { key: "emailNotifications", label: "Email notifications", description: "Receive task, lead, and workflow updates by email." },
                     { key: "pushNotifications", label: "Push notifications", description: "Send push notifications to connected devices." },
                     { key: "desktopNotifications", label: "Desktop notifications", description: "Show browser desktop notifications while signed in." },
+                    { key: "notificationSound", label: "Notification sound", description: "Play a sound when a new CRM notification arrives." },
                     { key: "weeklyDigest", label: "Weekly digest", description: "Send a weekly workspace summary." },
                     { key: "productUpdates", label: "Product updates", description: "Receive release notes and product announcements." },
                   ].map((item) => (

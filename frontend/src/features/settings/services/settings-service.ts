@@ -40,6 +40,7 @@ export interface NotificationSettings {
   emailNotifications: boolean;
   pushNotifications: boolean;
   desktopNotifications: boolean;
+  notificationSound: boolean;
   weeklyDigest: boolean;
   productUpdates: boolean;
 }

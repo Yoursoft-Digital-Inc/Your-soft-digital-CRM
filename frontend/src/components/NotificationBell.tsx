@@ -11,6 +11,8 @@ import {
   MessageSquare,
   Settings,
   Users,
+  Volume2,
+  VolumeX,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,6 +24,7 @@ import {
   type NotificationEntity,
 } from "@/features/notifications";
 import { resolveNotificationTarget } from "@/features/notifications/utils/notification-navigation";
+import { playNotificationSound } from "@/features/notifications/lib/notification-sound";
 import {
   NOTIFICATION_PREFERENCES_UPDATED_EVENT,
   readStoredNotificationPreferences,
@@ -29,6 +32,7 @@ import {
 } from "@/features/settings/lib/notification-preferences";
 import {
   getNotificationSettings,
+  updateNotificationSettings,
   type NotificationSettings,
 } from "@/features/settings/services/settings-service";
 import { cn } from "@/lib/utils";
@@ -271,6 +275,18 @@ export function NotificationBell({
     }
   }, [openTarget, preferences.desktopNotifications]);
 
+  const maybePlayNotificationSound = useCallback((items: BellNotification[]) => {
+    if (!preferences.notificationSound) return;
+
+    const hasNewUnreadNotification = items.some(
+      (item) => !item.read && !announcedIdsRef.current.has(item.id),
+    );
+
+    if (hasNewUnreadNotification) {
+      playNotificationSound();
+    }
+  }, [preferences.notificationSound]);
+
   const loadNotifications = useCallback(
     async (silent = false) => {
       if (!silent) {
@@ -283,7 +299,9 @@ export function NotificationBell({
         setNotifications(nextNotifications);
 
         if (hasLoadedRef.current) {
+          maybePlayNotificationSound(nextNotifications);
           maybeShowDesktopNotifications(nextNotifications);
+          nextNotifications.forEach((item) => announcedIdsRef.current.add(item.id));
         } else {
           nextNotifications.forEach((item) => announcedIdsRef.current.add(item.id));
           hasLoadedRef.current = true;
@@ -302,7 +320,7 @@ export function NotificationBell({
         }
       }
     },
-    [maybeShowDesktopNotifications, toast],
+    [maybePlayNotificationSound, maybeShowDesktopNotifications, toast],
   );
 
   useEffect(() => {
@@ -310,7 +328,7 @@ export function NotificationBell({
 
     const intervalId = window.setInterval(() => {
       void loadNotifications(true);
-    }, 60000);
+    }, 15000);
 
     return () => window.clearInterval(intervalId);
   }, [loadNotifications]);
@@ -361,6 +379,24 @@ export function NotificationBell({
     }
   }, [toast]);
 
+  const toggleNotificationSound = useCallback(async () => {
+    const nextPreferences = writeStoredNotificationPreferences({
+      ...preferences,
+      notificationSound: !preferences.notificationSound,
+    });
+    setPreferences(nextPreferences);
+
+    try {
+      const saved = await updateNotificationSettings(nextPreferences);
+      setPreferences(writeStoredNotificationPreferences(saved));
+    } catch {
+      toast({
+        title: "Sound preference saved on this device",
+        description: "We could not update the workspace preference right now.",
+      });
+    }
+  }, [preferences, toast]);
+
   return (
     <div ref={containerRef} className={cn("relative", className)}>
       <button
@@ -406,14 +442,25 @@ export function NotificationBell({
           >
             <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.06)] p-4">
               <h4 className="font-semibold text-[#0F172A]">Notifications</h4>
-              <button
-                type="button"
-                onClick={handleMarkAllRead}
-                className="text-xs font-medium text-[#0891B2] hover:underline disabled:cursor-not-allowed disabled:text-[#94A3B8]"
-                disabled={unreadCount === 0}
-              >
-                Mark all as read
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void toggleNotificationSound()}
+                  className="rounded p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0891B2]"
+                  title={preferences.notificationSound ? "Turn notification sound off" : "Turn notification sound on"}
+                  aria-label={preferences.notificationSound ? "Turn notification sound off" : "Turn notification sound on"}
+                >
+                  {preferences.notificationSound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleMarkAllRead}
+                  className="text-xs font-medium text-[#0891B2] hover:underline disabled:cursor-not-allowed disabled:text-[#94A3B8]"
+                  disabled={unreadCount === 0}
+                >
+                  Mark all as read
+                </button>
+              </div>
             </div>
 
             {isLoading ? (

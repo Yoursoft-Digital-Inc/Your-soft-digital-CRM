@@ -42,6 +42,7 @@ export const updateNotificationSettingsSchema = z.object({
     emailNotifications: z.boolean().optional(),
     pushNotifications: z.boolean().optional(),
     desktopNotifications: z.boolean().optional(),
+    notificationSound: z.boolean().optional(),
     weeklyDigest: z.boolean().optional(),
     productUpdates: z.boolean().optional(),
   }),

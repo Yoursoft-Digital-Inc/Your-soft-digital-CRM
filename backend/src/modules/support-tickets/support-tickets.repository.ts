@@ -247,13 +247,16 @@ export class SupportTicketsRepository {
 
       const normalizedComment = comment?.trim();
       const canRequesterCloseTicket = status === 'CLOSED' && existing.status !== 'CLOSED';
-      const canRequesterReopenClosedTicket = existing.status === 'CLOSED' && status === 'OPEN' && Boolean(normalizedComment);
+      const canRequesterReopenResolvedTicket =
+        (existing.status === 'CLOSED' || existing.status === 'RESOLVED') &&
+        status === 'OPEN' &&
+        Boolean(normalizedComment);
 
-      if (!canRequesterCloseTicket && !canRequesterReopenClosedTicket) {
+      if (!canRequesterCloseTicket && !canRequesterReopenResolvedTicket) {
         throw new BadRequestError(
-          existing.status === 'CLOSED' && status === 'OPEN'
+          (existing.status === 'CLOSED' || existing.status === 'RESOLVED') && status === 'OPEN'
             ? 'Please add a comment explaining why this ticket needs to be reopened.'
-            : 'You can close your ticket or reopen a closed ticket with a comment.'
+            : 'You can close your ticket or reopen a resolved ticket with a comment.'
         );
       }
 

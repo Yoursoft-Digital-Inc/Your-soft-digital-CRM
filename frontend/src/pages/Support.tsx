@@ -1,5 +1,5 @@
 // src/pages/Support.tsx
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, type DragEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
@@ -259,6 +259,9 @@ const SupportPage = () => {
   const [faqs] = useState(mockFAQs);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [ticketViewMode, setTicketViewMode] = useState<"list" | "kanban">("list");
+  const [draggedTicket, setDraggedTicket] = useState<Ticket | null>(null);
+  const [dropTarget, setDropTarget] = useState<Ticket["status"] | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [currentTicket, setCurrentTicket] = useState<Ticket | null>(null);
@@ -424,8 +427,45 @@ const SupportPage = () => {
   }, [faqs, faqCategory, searchQuery]);
 
   const canReopenTicket = useCallback((ticket: Ticket | null) => {
-    return Boolean(ticket && canUpdateTickets && ticket.status === "closed");
+    return Boolean(ticket && canUpdateTickets && (ticket.status === "closed" || ticket.status === "resolved"));
   }, [canUpdateTickets]);
+
+  const requestTicketMove = useCallback((ticket: Ticket, nextStatus: Ticket["status"]) => {
+    if (!canUpdateTickets) {
+      showPermissionDenied("You no longer have permission to update support tickets.");
+      return;
+    }
+
+    if (ticket.status === nextStatus) return;
+
+    if (nextStatus === "open" && (ticket.status === "closed" || ticket.status === "resolved")) {
+      setCurrentTicket(ticket);
+      setStatusComment("");
+      setStatusAction("reopen");
+      return;
+    }
+
+    if (nextStatus === "closed") {
+      setCurrentTicket(ticket);
+      setStatusComment("");
+      setStatusAction("close");
+      return;
+    }
+
+    toast({
+      title: "Status managed by support",
+      description: "You can close a ticket, or reopen a resolved ticket with a comment. Support manages the remaining workflow stages.",
+      variant: "destructive",
+    });
+  }, [canUpdateTickets, showPermissionDenied, toast]);
+
+  const handleTicketDrop = useCallback((event: DragEvent<HTMLDivElement>, nextStatus: Ticket["status"]) => {
+    event.preventDefault();
+    const ticket = draggedTicket;
+    setDraggedTicket(null);
+    setDropTarget(null);
+    if (ticket) requestTicketMove(ticket, nextStatus);
+  }, [draggedTicket, requestTicketMove]);
 
   // Handlers
   const handleCreateTicket = async () => {
@@ -740,11 +780,26 @@ const SupportPage = () => {
                     </button>
                   ))}
                 </div>
-                <span className="text-sm text-[#94A3B8]">List view</span>
+                <div className="inline-flex rounded-md border border-[rgba(15,23,42,0.10)] bg-white p-1">
+                  <button
+                    type="button"
+                    onClick={() => setTicketViewMode("list")}
+                    className={cn("rounded px-3 py-1.5 text-xs font-semibold transition-colors", ticketViewMode === "list" ? "bg-[#0891B2] text-white" : "text-[#64748B] hover:bg-[#F8FAFC]")}
+                  >
+                    List
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setTicketViewMode("kanban"); setStatusFilter("all"); }}
+                    className={cn("rounded px-3 py-1.5 text-xs font-semibold transition-colors", ticketViewMode === "kanban" ? "bg-[#0891B2] text-white" : "text-[#64748B] hover:bg-[#F8FAFC]")}
+                  >
+                    Kanban
+                  </button>
+                </div>
               </div>
 
               {/* LIST VIEW */}
-              <>
+              {ticketViewMode === "list" ? <>
               {filteredTickets.length === 0 ? (
                 <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-16 text-center">
                   <Headphones size={48} className="text-[#94A3B8] mx-auto mb-4" />
@@ -813,7 +868,79 @@ const SupportPage = () => {
                   })}
                 </AnimatePresence>
               )}
-              </>
+              </> : (
+                <div className="overflow-x-auto pb-3">
+                  <div className="grid min-w-[1060px] grid-cols-5 gap-3">
+                    {(["open", "in-progress", "waiting", "resolved", "closed"] as Ticket["status"][]).map((status) => {
+                      const config = statusConfig[status];
+                      const StatusIcon = config.icon;
+                      const columnTickets = filteredTickets.filter((ticket) => ticket.status === status);
+                      const isDropTarget = dropTarget === status;
+
+                      return (
+                        <div
+                          key={status}
+                          className={cn(
+                            "min-h-[420px] rounded-md border p-3 transition-colors",
+                            isDropTarget ? "border-[#0891B2] bg-[#0891B2]/5" : "border-[rgba(15,23,42,0.08)] bg-[#F1F5F9]/70"
+                          )}
+                          onDragOver={(event) => { event.preventDefault(); setDropTarget(status); }}
+                          onDragLeave={() => setDropTarget((current) => current === status ? null : current)}
+                          onDrop={(event) => handleTicketDrop(event, status)}
+                        >
+                          <div className="mb-3 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className={cn("flex h-7 w-7 items-center justify-center rounded-md", config.bg)}><StatusIcon size={14} className={config.color} /></span>
+                              <span className="text-sm font-semibold text-[#0F172A]">{config.label}</span>
+                            </div>
+                            <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#64748B]">{columnTickets.length}</span>
+                          </div>
+                          <div className="space-y-2">
+                            {columnTickets.map((ticket) => {
+                              const priority = priorityConfig[ticket.priority];
+                              return (
+                                <article
+                                  key={ticket.id}
+                                  draggable={!isMobile}
+                                  onDragStart={() => setDraggedTicket(ticket)}
+                                  onDragEnd={() => { setDraggedTicket(null); setDropTarget(null); }}
+                                  onClick={() => { void openTicketDetail(ticket); }}
+                                  className={cn("cursor-pointer rounded-md border border-[rgba(15,23,42,0.08)] bg-white p-3 shadow-sm transition-shadow hover:shadow-md", !isMobile && "cursor-grab active:cursor-grabbing")}
+                                >
+                                  <div className="mb-2 flex items-start justify-between gap-2">
+                                    <span className="font-mono text-[10px] text-[#94A3B8]">{ticket.ticketNumber}</span>
+                                    <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-semibold capitalize", priority.bg, priority.color)}>{ticket.priority}</span>
+                                  </div>
+                                  <h3 className="text-sm font-semibold leading-5 text-[#0F172A]">{ticket.subject}</h3>
+                                  <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">{ticket.description}</p>
+                                  <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#94A3B8]">
+                                    <span className="truncate">{ticket.requester}</span>
+                                    <span className="shrink-0">{timeAgo(ticket.updatedAt)}</span>
+                                  </div>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild onClick={(event) => event.stopPropagation()}>
+                                      <button type="button" className="mt-3 inline-flex w-full items-center justify-center rounded border border-[#E2E8F0] py-1.5 text-[11px] font-semibold text-[#475569] hover:bg-[#F8FAFC]">Move ticket</button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="start" className="w-44 rounded-md">
+                                      {(["open", "in-progress", "waiting", "resolved", "closed"] as Ticket["status"][]).filter((nextStatus) => nextStatus !== ticket.status).map((nextStatus) => (
+                                        <DropdownMenuItem key={nextStatus} onClick={() => requestTicketMove(ticket, nextStatus)} className="rounded-md capitalize">
+                                          Move to {statusConfig[nextStatus].label}
+                                        </DropdownMenuItem>
+                                      ))}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                </article>
+                              );
+                            })}
+                            {columnTickets.length === 0 ? <p className="rounded-md border border-dashed border-[#CBD5E1] px-3 py-8 text-center text-xs text-[#94A3B8]">Drop a ticket here</p> : null}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-3 text-xs text-[#64748B]">Drag tickets between columns. Reopening a resolved or closed ticket requires a comment; support manages all other workflow-stage changes.</p>
+                </div>
+              )}
             </div>
           )}
 
@@ -1077,7 +1204,7 @@ const SupportPage = () => {
                     <p className="text-sm font-semibold text-[#0F172A]">Status</p>
                     {canReopenTicket(currentTicket) ? (
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-[#94A3B8]">This ticket is closed. Reopen it with a comment if you still need help.</span>
+                        <span className="text-xs text-[#94A3B8]">This ticket is {currentTicket.status === "resolved" ? "resolved" : "closed"}. Reopen it with a comment if you still need help.</span>
                         <Button
                           size="sm"
                           className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"

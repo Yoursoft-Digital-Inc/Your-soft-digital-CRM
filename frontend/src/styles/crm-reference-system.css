@@ -103,9 +103,9 @@
 
 .workspace-command-search {
   min-width: 220px;
-  max-width: 460px;
+  max-width: none;
   height: 40px;
-  flex: 0 1 460px;
+  flex: 1 1 460px;
   display: flex;
   align-items: center;
   gap: 10px;

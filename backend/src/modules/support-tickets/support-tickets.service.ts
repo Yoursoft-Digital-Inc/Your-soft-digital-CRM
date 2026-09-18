@@ -242,9 +242,10 @@ export class SupportTicketsService {
     tenantId: string,
     requester: SupportTicketRequesterIdentity,
     status: TicketStatus,
-    actor: string
+    actor: string,
+    comment?: string
   ) {
-    const ticket = await supportTicketsRepository.updateStatusForRequester(id, tenantId, requester, status, actor);
+    const ticket = await supportTicketsRepository.updateStatusForRequester(id, tenantId, requester, status, actor, comment);
     await this.emitTicketEvent('ticket_updated', ticket);
 
     const supportTeam = await this.getSupportTeamDirectory();

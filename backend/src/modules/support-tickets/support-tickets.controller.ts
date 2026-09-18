@@ -115,7 +115,8 @@ export class SupportTicketsController {
         req.context.tenantId,
         getRequesterIdentity(req),
         req.body.status as TicketStatus,
-        getRequesterDisplayName(req)
+        getRequesterDisplayName(req),
+        req.body.comment
       );
       res.json({ success: true, data: ticket, message: `Ticket status updated to ${req.body.status}` });
     } catch (error) {

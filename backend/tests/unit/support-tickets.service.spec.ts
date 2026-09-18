@@ -5,6 +5,7 @@ jest.mock('fs/promises', () => ({
 jest.mock('../../src/modules/support-tickets/support-tickets.repository', () => ({
   supportTicketsRepository: {
     create: jest.fn(),
+    updateStatusForRequester: jest.fn(),
   },
 }));
 
@@ -50,6 +51,7 @@ const mockedPrisma = prisma as unknown as {
 describe('SupportTicketsService', () => {
   beforeEach(() => {
     mockedRepository.create.mockReset();
+    mockedRepository.updateStatusForRequester.mockReset();
     mockedMailerService.sendMailWithConfig.mockReset();
     mockedRealtimeService.publishTicketEvent.mockReset();
     mockedPrisma.user.findUnique.mockReset();
@@ -181,5 +183,60 @@ describe('SupportTicketsService', () => {
       workspaceId: 'tenant-1',
     });
     expect(result).not.toHaveProperty('tenant');
+  });
+
+  it('reopens a requester ticket with its explanatory comment and publishes the update', async () => {
+    const updatedAt = new Date('2026-09-18T10:00:00.000Z');
+    const ticket = {
+      id: 'ticket-1',
+      ticketNumber: 'TK-0001',
+      subject: 'Need help with sync',
+      description: 'My support ticket is not syncing to admin.',
+      status: 'OPEN',
+      priority: 'HIGH',
+      category: 'Technical',
+      requesterUserId: 'user-1',
+      requesterName: 'Jane Doe',
+      requesterEmail: 'jane@example.com',
+      assignee: null,
+      messagesCount: 2,
+      tags: [],
+      attachments: [],
+      tenantId: 'tenant-1',
+      tenant: { id: 'tenant-1', name: 'Acme Workspace', slug: 'acme-workspace' },
+      messages: [],
+      createdAt: updatedAt,
+      updatedAt,
+      resolvedAt: null,
+      deletedAt: null,
+    };
+    const comment = 'The issue is still happening after the proposed fix.';
+
+    mockedRepository.updateStatusForRequester.mockResolvedValue(ticket as any);
+    mockedPrisma.superAdmin.findMany.mockResolvedValue([]);
+
+    const result = await supportTicketsService.updateRequesterStatus(
+      'ticket-1',
+      'tenant-1',
+      { userId: 'user-1', email: 'jane@example.com' },
+      'OPEN',
+      'Jane Doe',
+      comment
+    );
+
+    expect(mockedRepository.updateStatusForRequester).toHaveBeenCalledWith(
+      'ticket-1',
+      'tenant-1',
+      { userId: 'user-1', email: 'jane@example.com' },
+      'OPEN',
+      'Jane Doe',
+      comment
+    );
+    expect(mockedRealtimeService.publishTicketEvent).toHaveBeenCalledWith(
+      'ticket_updated',
+      expect.objectContaining({ tenantId: 'tenant-1', requesterUserId: 'user-1' }),
+      expect.any(Object)
+    );
+    expect(result).toMatchObject({ ticketNumber: 'TK-0001', status: 'OPEN' });
   });
 });

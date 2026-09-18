@@ -92,8 +92,8 @@ export async function getTicketById(id: string): Promise<SupportTicket> {
   return response.data?.data || response.data;
 }
 
-export async function updateTicketStatus(id: string, status: SupportTicketStatus): Promise<SupportTicket> {
-  const response = await api.patch(`/support-tickets/${id}/status`, { status });
+export async function updateTicketStatus(id: string, status: SupportTicketStatus, comment?: string): Promise<SupportTicket> {
+  const response = await api.patch(`/support-tickets/${id}/status`, { status, ...(comment?.trim() ? { comment: comment.trim() } : {}) });
   return response.data?.data || response.data;
 }
 

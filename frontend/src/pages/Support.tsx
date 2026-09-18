@@ -266,6 +266,8 @@ const SupportPage = () => {
   const currentTicketId = currentTicket?.id ?? null;
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
+  const [statusAction, setStatusAction] = useState<"close" | "reopen" | null>(null);
+  const [statusComment, setStatusComment] = useState("");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
   const [faqCategory, setFaqCategory] = useState("all");
   const [streamState, setStreamState] = useState<"connecting" | "live" | "reconnecting">("connecting");
@@ -491,20 +493,38 @@ const SupportPage = () => {
     }
   };
 
-  const updateTicketStatus = async (id: string, status: Ticket["status"]) => {
+  const updateTicketStatus = async (id: string, status: Ticket["status"], comment?: string): Promise<boolean> => {
     if (!canUpdateTickets) {
       showPermissionDenied("You no longer have permission to update support tickets.");
-      return;
+      return false;
     }
 
     try {
-      const updated = await apiUpdateStatus(id, toApiStatus(status));
+      const updated = await apiUpdateStatus(id, toApiStatus(status), comment);
       const nextTicket = mapTicket(updated);
       setTickets(prev => upsertTicket(prev, nextTicket));
       setCurrentTicket(prev => (prev?.id === id ? nextTicket : prev));
       toast({ title: "Status Updated", description: `Ticket status changed to ${status}.` });
+      return true;
     } catch (err) {
       toast({ title: "Error", description: getApiErrorMessage(err, "Failed to update status."), variant: "destructive" });
+      return false;
+    }
+  };
+
+  const submitStatusAction = async () => {
+    if (!currentTicket || !statusAction) return;
+    const nextStatus = statusAction === "close" ? "closed" : "open";
+
+    if (statusAction === "reopen" && !statusComment.trim()) {
+      toast({ title: "Comment required", description: "Tell support why this ticket still needs attention.", variant: "destructive" });
+      return;
+    }
+
+    const didUpdate = await updateTicketStatus(currentTicket.id, nextStatus, statusComment);
+    if (didUpdate) {
+      setStatusAction(null);
+      setStatusComment("");
     }
   };
 
@@ -773,7 +793,7 @@ const SupportPage = () => {
                               {canReopenTicket(ticket) && (
                                 <>
                                   <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => updateTicketStatus(ticket.id, "open")} className="rounded-md">
+                                  <DropdownMenuItem onClick={() => { setCurrentTicket(ticket); setStatusComment(""); setStatusAction("reopen"); }} className="rounded-md">
                                     <RefreshCw size={14} className="mr-2" />
                                     Reopen Ticket
                                   </DropdownMenuItem>
@@ -1057,19 +1077,32 @@ const SupportPage = () => {
                     <p className="text-sm font-semibold text-[#0F172A]">Status</p>
                     {canReopenTicket(currentTicket) ? (
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-[#94A3B8]">This ticket is closed. You can reopen it if you still need help.</span>
+                        <span className="text-xs text-[#94A3B8]">This ticket is closed. Reopen it with a comment if you still need help.</span>
                         <Button
                           size="sm"
                           className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
-                          onClick={() => { updateTicketStatus(currentTicket.id, "open"); }}
+                          onClick={() => { setStatusComment(""); setStatusAction("reopen"); }}
                         >
                           <RefreshCw size={14} className="mr-1" />
                           Reopen Ticket
                         </Button>
                       </div>
+                    ) : canUpdateTickets ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-[#64748B]">Close this ticket when you no longer need help. You can reopen it later with a comment.</span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="rounded-md border-[#CBD5E1] text-[#334155] hover:bg-[#F8FAFC]"
+                          onClick={() => { setStatusComment(""); setStatusAction("close"); }}
+                        >
+                          <CheckCircle2 size={14} className="mr-1" />
+                          Close Ticket
+                        </Button>
+                      </div>
                     ) : (
                       <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-2 text-xs text-[#64748B]">
-                        Support manages ticket progress. You can reopen the ticket after it has been closed.
+                        You do not have permission to change this ticket.
                       </div>
                     )}
                   </div>
@@ -1170,6 +1203,46 @@ const SupportPage = () => {
               <p className="text-xs text-[#94A3B8]">Pick a ticket again to load its full conversation.</p>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={statusAction !== null} onOpenChange={(open) => {
+        if (!open) {
+          setStatusAction(null);
+          setStatusComment("");
+        }
+      }}>
+        <DialogContent className="rounded-md sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle>{statusAction === "close" ? "Close this ticket?" : "Reopen this ticket?"}</DialogTitle>
+            <DialogDescription>
+              {statusAction === "close"
+                ? "Support will be notified that this issue no longer needs attention."
+                : "Tell support what is still not working so they can continue from this ticket's history."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="ticket-status-comment">
+              {statusAction === "reopen" ? "What still needs to be fixed? *" : "Closing note (optional)"}
+            </Label>
+            <Textarea
+              id="ticket-status-comment"
+              value={statusComment}
+              onChange={(event) => setStatusComment(event.target.value)}
+              placeholder={statusAction === "reopen" ? "Describe what is still not resolved..." : "Add a note for support, if helpful..."}
+              className="min-h-24 rounded-md"
+            />
+          </div>
+          <DialogFooter className="gap-3">
+            <Button variant="outline" onClick={() => { setStatusAction(null); setStatusComment(""); }} className="rounded-md">Cancel</Button>
+            <Button
+              onClick={() => void submitStatusAction()}
+              disabled={statusAction === "reopen" && !statusComment.trim()}
+              className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
+            >
+              {statusAction === "close" ? "Close Ticket" : "Reopen Ticket"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

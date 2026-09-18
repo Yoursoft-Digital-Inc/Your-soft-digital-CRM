@@ -34,6 +34,7 @@ export const createSupportTicketSchema = z.object({
 export const updateSupportTicketStatusSchema = z.object({
   body: z.object({
     status: ticketStatusSchema,
+    comment: z.string().trim().min(1).max(10000).optional(),
   }),
 });
 

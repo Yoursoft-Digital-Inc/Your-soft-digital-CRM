@@ -232,7 +232,8 @@ export class SupportTicketsRepository {
     tenantId: string,
     requester: SupportTicketRequesterIdentity,
     status: TicketStatus,
-    actor: string
+    actor: string,
+    comment?: string
   ) {
     return prisma.$transaction(async (tx) => {
       const existing = await this.findExistingForRequester(tx, id, tenantId, requester);
@@ -244,18 +245,37 @@ export class SupportTicketsRepository {
         return existing;
       }
 
-      const canRequesterReopenClosedTicket = existing.status === 'CLOSED' && status === 'OPEN';
-      if (!canRequesterReopenClosedTicket) {
-        throw new BadRequestError('Support manages ticket status. You can reopen the ticket only after it has been closed.');
+      const normalizedComment = comment?.trim();
+      const canRequesterCloseTicket = status === 'CLOSED' && existing.status !== 'CLOSED';
+      const canRequesterReopenClosedTicket = existing.status === 'CLOSED' && status === 'OPEN' && Boolean(normalizedComment);
+
+      if (!canRequesterCloseTicket && !canRequesterReopenClosedTicket) {
+        throw new BadRequestError(
+          existing.status === 'CLOSED' && status === 'OPEN'
+            ? 'Please add a comment explaining why this ticket needs to be reopened.'
+            : 'You can close your ticket or reopen a closed ticket with a comment.'
+        );
       }
 
       await tx.supportTicket.update({
         where: { id },
         data: {
           status,
-          resolvedAt: null,
+          resolvedAt: status === 'CLOSED' ? new Date() : null,
+          ...(normalizedComment ? { messagesCount: { increment: 1 } } : {}),
         },
       });
+      if (normalizedComment) {
+        await tx.ticketMessage.create({
+          data: {
+            ticketId: id,
+            sender: actor,
+            message: normalizedComment,
+            isStaff: false,
+            isInternal: false,
+          },
+        });
+      }
       await createSystemNote(
         tx,
         id,

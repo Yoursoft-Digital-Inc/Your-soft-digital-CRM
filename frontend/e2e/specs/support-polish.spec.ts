@@ -24,6 +24,7 @@ for (const width of [320, 390, 518, 768, 1024]) {
   test(`TK-0118 menu controls align and work at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/"); await ready(page);
+    await expect(page.locator('link[href*="/landing/styles.css"]').first()).toHaveAttribute("href", /\?v=20260920$/);
     await page.getByRole("button", { name: "Open navigation menu" }).click();
     const menu = page.getByRole("dialog", { name: "Navigation menu" });
     await expect(menu).toBeVisible();
@@ -58,6 +59,8 @@ for (const width of [320, 390, 518, 768, 1440]) {
     const hero = page.locator(".section-hero");
     await expect(hero).toBeVisible();
     await expect(page.getByRole("img", { name: "Proudly Canadian", exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Proudly Canadian", exact: true })).toHaveAttribute("src", /\?v=20260920$/);
+    await expect(page.locator('link[href*="/landing/ticket-public-updates.css"]').first()).toHaveAttribute("href", /\?v=20260920$/);
     const geometry = await hero.evaluate(async section => {
       const rect = section.getBoundingClientRect();
       const images = [...section.querySelectorAll<HTMLImageElement>(".hero-notes-svg,.hero-reminder-svg,.hero-tasks-svg,.hero-integrations-svg")];

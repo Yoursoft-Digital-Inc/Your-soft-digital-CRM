@@ -20,6 +20,8 @@ permissions, billing, or production customer records are changed by these fixes.
 - Neutral surfaces, status icons, visible close buttons, safe-area bounds, focus preservation,
   and reduced-motion styling replace the oversized centered notice design.
 - Sonner retains its own absolute stacking and placement behavior.
+- Changed public CSS/SVG assets receive versioned URLs through the existing static-page
+  loader so returning visitors do not reuse the previous one-hour cached files.
 - Failed OTP delivery clears the successful-send state; the auto-send effect does not retry
   a failed request on its own. An in-flight ref also prevents duplicate sends.
 - All automated API calls are mocked on loopback. Remote APIs and WebSockets are blocked.
@@ -33,18 +35,21 @@ Design/accessibility references consulted:
 
 ## Checks executed
 
-- `npx playwright test --config playwright.support-polish.config.ts`: 17 passed, 47.7s.
+- `npx playwright test --config playwright.support-polish.config.ts`: final run
+  17 passed, 47.2s, including assertions on versioned asset URLs.
 - Final notification/OTP/support rerun after preserving Sonner stacking:
   `npx playwright test --config playwright.support-polish.config.ts --grep TK-0121`:
   5 passed, 19.1s.
 - `npx playwright test --config playwright.onboarding.config.ts`: 20 passed, 55.3s.
 - `node --test tests/*.test.mjs`: 104 passed, 0 failed, 914.818ms.
-- `npm run build`: PASS, 4311 modules, 12.67s.
+- `npm run build`: final run PASS, 4311 modules, 11.02s.
 - Scoped ESLint on changed toast components, signup hook/page: 0 errors;
   1 existing Fast Refresh export warning in `sonner.tsx`.
 - `git diff --check`: PASS.
 - Full frontend TypeScript check remains failing: 176 diagnostics on both HEAD and
-  current implementation. These pre-existing project-wide errors are not claimed as passing.
+  current implementation. Comparison found only a union-member ordering difference in
+  an existing Notifications.tsx diagnostic, not a new error. These pre-existing
+  project-wide errors are not claimed as passing.
 - Scoped axe checks on the rendered Radix notification container: no WCAG 2 A/AA
   violations for info/success/error at 320/390/1440px. This is not a full-site audit.
 

@@ -22,6 +22,12 @@ type StaticScript = {
 };
 
 const LANDING_BASE_PATH = "/landing/";
+// These public files have stable names and a one-hour production cache lifetime.
+const LANDING_ASSET_REVISIONS: Record<string, string> = {
+  "styles.css": "20260920",
+  "ticket-public-updates.css": "20260920",
+  "hero-graphics/proudly-canadian-company.svg": "20260920",
+};
 const LOCAL_STYLESHEET_TIMEOUT_MS = 10_000;
 const EXTERNAL_STYLESHEET_TIMEOUT_MS = 3_000;
 const CRITICAL_IMAGE_TIMEOUT_MS = 2_500;
@@ -116,11 +122,14 @@ const findRouteByKeywords = (value: string, routes: Map<string, string>) => {
 const isExternalUrl = (value: string) => /^(https?:|mailto:|tel:|data:|blob:)/i.test(value);
 
 const toLandingAssetUrl = (value: string) => {
-  if (!value || value.startsWith("/") || value.startsWith("#") || isExternalUrl(value)) {
+  if (!value || (value.startsWith("/") && !value.startsWith(LANDING_BASE_PATH)) || value.startsWith("#") || isExternalUrl(value)) {
     return value;
   }
 
-  return `${LANDING_BASE_PATH}${value.replace(/^\.\//, "")}`;
+  const assetUrl = new URL(value, `${window.location.origin}${LANDING_BASE_PATH}`);
+  const revision = LANDING_ASSET_REVISIONS[assetUrl.pathname.slice(LANDING_BASE_PATH.length)];
+  if (revision) assetUrl.searchParams.set("v", revision);
+  return `${assetUrl.pathname}${assetUrl.search}${assetUrl.hash}`;
 };
 
 const getRouteForHref = (href: string, label?: string) => {

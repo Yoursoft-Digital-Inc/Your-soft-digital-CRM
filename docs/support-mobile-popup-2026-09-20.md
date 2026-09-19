@@ -8,10 +8,10 @@ permissions, billing, or production customer records are changed by these fixes.
 
 | Ticket | Finding and implementation | Local verification | Live status |
 | --- | --- | --- | --- |
-| TK-0118 | Mobile menu Sign in was vertically misaligned. Shared header actions now center their content with 44px targets. | PASS, 320/390/518/768/1024px; sign-in navigation and close/focus return; Contact and blog menus | Pending deployment |
-| TK-0119 | New hero illustrations inherited negative offsets and transforms from the old stacked graphics. Mobile wrappers now anchor inside all four corners without clipping or covering central content. | PASS, 320/390/518/768/1440px; all assets decode; no document overflow | Pending deployment |
-| TK-0120 | Badge said A CANADIAN COMPANY. Retained original SVG artwork and font outlines, with PROUDLY and CANADIAN as the visible words. Updated accessible title/alt. | PASS; desktop/mobile screenshots reviewed | Pending deployment |
-| TK-0121 | Large centered error/success notices interrupted forms. Shared Radix/Sonner notices now use compact, dismissible, semantic status styling. OTP failure remains inline, does not claim a code was sent, and requires an explicit retry without overlapping requests. Ticket creation no longer falsely promises email delivery. | PASS; real local components, mocked support POST and OTP failure/retry/resend; scoped WCAG A/AA checks | Pending deployment |
+| TK-0118 | Mobile menu Sign in was vertically misaligned. Shared header actions now center their content with 44px targets. | PASS, 320/390/518/768/1024px; sign-in navigation and close/focus return; Contact and blog menus | Live; public reply verified; RESOLVED |
+| TK-0119 | New hero illustrations inherited negative offsets and transforms from the old stacked graphics. Mobile wrappers now anchor inside all four corners without clipping or covering central content. | PASS, 320/390/518/768/1440px; all assets decode; no document overflow | Live; public reply verified; RESOLVED |
+| TK-0120 | Badge said A CANADIAN COMPANY. Retained original SVG artwork and font outlines, with PROUDLY and CANADIAN as the visible words. Updated accessible title/alt. | PASS; desktop/mobile screenshots reviewed | Live; public reply verified; RESOLVED |
+| TK-0121 | Large centered error/success notices interrupted forms. Shared Radix/Sonner notices now use compact, dismissible, semantic status styling. OTP failure remains inline, does not claim a code was sent, and requires an explicit retry without overlapping requests. Ticket creation no longer falsely promises email delivery. | PASS; real local components, mocked support POST and OTP failure/retry/resend; scoped WCAG A/AA checks | Live; public reply verified; RESOLVED |
 | TK-0116 | Latest four WhatsApp graphics are unavailable. User confirmed they will attach newer files. | BLOCKED on user-supplied assets; existing AI panel preserved | Keep IN_PROGRESS |
 
 ## Architecture and safety
@@ -62,7 +62,23 @@ Design/accessibility references consulted:
 - Reviewed rendered 1440px hero and 390px notification screenshots.
 - Automated support creation and OTP tests use real UI with mocked responses, not live sends.
 
-## Release follow-up
+## Release and live verification
 
-Deployment, live browser checks, and public ticket replies/status transitions will be
-recorded here after successful release. Do not mark TK-0116 resolved without newer assets.
+- Main implementation commit: `0fb719f`; VPS run `35463857314` succeeded in 3m48s.
+- Cache follow-up/runtime commit: `d41eaff15f8f2e9755c79b5e0cf0e57759bd3f4d`.
+- VPS run `35464108170`: initial attempt timed out connecting to SSH before any server
+  mutation; retry succeeded in 2m39s. No authentication/security protections were changed.
+- Deployment ran both admin Sales gateway/routing suites: 30 passed, 2 suites passed.
+- Production health returned OK. Post-deployment probe confirmed Roofing, Sales,
+  shared authentication, and route isolation. SMTP connection verified without sending mail.
+- Live browser: returned to the homepage with previously cached assets, verified all three
+  changed asset URLs carry `v=20260920`, and confirmed the new badge/art positioning appears.
+- Live hero visually checked at 320px, 518px, and 1440px. At 320px all four assets loaded
+  and document horizontal overflow was zero.
+- Live 518px mobile menu visually checked; Sign in navigated to the actual login form.
+- Live demo: selector-close information notice and blocked-integration error notice checked;
+  390px error notice dismissed successfully. No integration connected.
+- Posted specific public replies to TK-0118/0119/0120/0121, changed each to RESOLVED,
+  then fetched each ticket to verify its status and exact public reply.
+- Posted the confirmed newer-assets dependency to TK-0116 without changing its status.
+  Final API IN_PROGRESS queue: one ticket, TK-0116. Do not resolve it without newer assets.

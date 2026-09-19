@@ -2258,6 +2258,33 @@ section.section-solutions {
   .section-how-it-works .hiw-flow-summary { min-width: 0; font-size: 13px; line-height: 1.5; }
 }
 
+/* Match Book Demo's banner without letting decoration intercept About's CTA. */
+.about-demo-cta .pp-cta-inner {
+  background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+}
+
+.about-demo-cta .pp-cta-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 220px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.25) 2px, transparent 3px);
+  background-size: 16px 16px;
+  pointer-events: none;
+}
+
+.about-demo-cta .pp-cta-btn {
+  position: relative;
+  min-height: 48px;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.about-demo-cta .pp-cta-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
 /* Keep the pricing assurances easy to scan without consuming a full phone screen. */
 @media (max-width: 768px) {
   .pricing-benefits-sec {

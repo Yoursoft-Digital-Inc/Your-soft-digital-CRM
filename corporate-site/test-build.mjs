@@ -8,6 +8,10 @@ const dist = path.join(siteDir, "dist");
 const expectedRoutes = [
   "index.html",
   "product/index.html",
+  "solutions/index.html",
+  "solution/index.html",
+  "solution.html",
+  "solutions.html",
   "whats-new/index.html",
   "contact/index.html",
   "about/index.html",
@@ -33,6 +37,7 @@ const expectedRoutes = [
 const primaryPageRoutes = [
   "index.html",
   "product/index.html",
+  "solutions/index.html",
   "whats-new/index.html",
   "contact/index.html",
   "about/index.html",
@@ -84,6 +89,8 @@ for (const route of primaryPageRoutes) {
   assert.match(navbar, />\s*Industries\s*<svg/i, `${route} is missing Industries`);
   assert.match(navbar, /class=["'][^"']*\bbtn-getdemo\b[^"']*["']/i, `${route} is missing Get demo`);
   assert.doesNotMatch(navbar, /\bnav-signin\b|>\s*(?:About Us|Blog(?: details?)?|Sign in|Pricing)\s*</i, `${route} contains an excluded navbar item`);
+  const footer = html.match(/<section\b[^>]*class="section-footer"[\s\S]*?<\/section>/i)?.[0];
+  assert.match(footer || "", /href="\/solutions"[^>]*>\s*→ Solutions<\/a>/, `${route} footer must link to the Solutions page`);
 }
 
 const primaryPagesHtml = (
@@ -124,6 +131,25 @@ assert.match(homepage, /class="hero-integration-roadmap-badge">Planned</i);
 assert.match(homepage, /\/assets\/site-runtime\.js/);
 assert.match(homepage, /\/assets\/site-runtime\.js\?v=[a-f0-9]{12}/);
 assert.doesNotMatch(homepage, /The Smart AI Platform for Roofing Contractors/i);
+assert.match(homepage, /class="hiw-automation-panel"/);
+assert.match(homepage, /<b>9<\/b> connected stages/);
+assert.doesNotMatch(homepage, /a roofing sales opportunity|Choose physical inspection/);
+assert.match(homepage, /\/assets\/automation-reference\.css/);
+
+const about = await readFile(path.join(dist, "about/index.html"), "utf8");
+assert.match(about, /<a href="\/book-demo" class="pp-cta-btn">Get Demo/);
+assert.match(about, /class="pp-cta about-demo-cta"/);
+
+const solutions = await readFile(path.join(dist, "solutions/index.html"), "utf8");
+assert.match(solutions, /Smart CRM solutions/);
+assert.match(solutions, /id="industry-solutions"/);
+assert.match(solutions, /\/assets\/solution-graphic-images\/solution-dashboard\.png/);
+assert.match(solutions, /\/assets\/solutions-reference\.css/);
+assert.match(solutions, /href="https:\/\/roofing\.zodo\.ca" class="sol-card-link"/);
+assert.match(solutions, /href="https:\/\/sales\.zodo\.ca" class="sol-card-link"/);
+assert.doesNotMatch(solutions, /http-equiv="refresh"|href="#" class="sol-card-link"/);
+assert.match(solutions, /<link rel="canonical" href="https:\/\/www\.zodo\.ca\/solutions">/);
+assert.match(await readFile(path.join(dist, "sitemap.xml"), "utf8"), /<loc>https:\/\/www\.zodo\.ca\/solutions<\/loc>/);
 
 const contact = await readFile(path.join(dist, "contact/index.html"), "utf8");
 assert.match(contact, /class="cp-form"/);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { markApplicationReady } from "@/lib/app-readiness";
+import { buildApiUrl } from "@/services/api/config";
 
 type StaticLandingPageProps = {
   fileName:
@@ -357,7 +358,7 @@ const rewriteStaticDocument = (document: Document) => {
   const contactForm = document.querySelector<HTMLFormElement>(".cp-form");
   if (contactForm) {
     contactForm.id = "publicContactForm";
-    contactForm.action = "/api/v1/public/contact";
+    contactForm.action = buildApiUrl("/public/contact");
     contactForm.method = "post";
 
     const fields = Array.from(contactForm.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea"));
@@ -375,6 +376,11 @@ const rewriteStaticDocument = (document: Document) => {
       if (field.name === "firstName") field.autocomplete = "given-name";
       if (field.name === "lastName") field.autocomplete = "family-name";
       if (field.name === "company") field.autocomplete = "organization";
+      const maxLengths: Record<string, number> = { firstName: 80, lastName: 80, email: 254, phone: 40, company: 160, message: 500 };
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+        if (maxLengths[field.name]) field.maxLength = maxLengths[field.name];
+        if (field.name === "message") field.minLength = 5;
+      }
     });
 
     const intent = new URLSearchParams(window.location.search).get("intent");
@@ -834,31 +840,56 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
     const handleInput = (event: Event) => {
       const target = event.target as HTMLInputElement | null;
       if (target?.classList.contains("wn-search-input")) applyUpdatesFilter();
+      if (target?.closest("#publicContactForm")) {
+        target.setCustomValidity("");
+        if (target.name === "message") {
+          const counter = container.querySelector(".cp-char-count");
+          if (counter) counter.textContent = `${target.value.length}/500`;
+        }
+      }
     };
 
     const handleSubmit = async (event: SubmitEvent) => {
       const form = event.target as HTMLFormElement | null;
       if (!form?.matches("#publicContactForm")) return;
       event.preventDefault();
+      if (form.dataset.submitting === "true") return;
+      for (const name of ["firstName", "lastName", "message"]) {
+        const field = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+        if (!field) continue;
+        const minimum = name === "message" ? 5 : 1;
+        field.setCustomValidity(field.value.trim().length < minimum
+          ? (name === "message" ? "Please enter a message of at least 5 characters." : "Please enter your name.")
+          : "");
+      }
       if (!form.reportValidity()) return;
 
       const submit = form.querySelector<HTMLButtonElement>("button[type='submit']");
-      const payload = Object.fromEntries(new FormData(form).entries());
+      const payload = Object.fromEntries(Array.from(new FormData(form).entries(), ([key, value]) => [key, typeof value === "string" ? value.trim() : value]));
+      form.dataset.submitting = "true";
       submit?.setAttribute("disabled", "");
       showInlineStatus("Sending your message...");
 
       try {
-        const response = await fetch("/api/v1/public/contact", {
+        const response = await fetch(buildApiUrl("/public/contact"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        if (!response.ok) throw new Error("Unable to send message");
+        if (!response.ok) {
+          const result = await response.json().catch(() => null);
+          throw new Error(result?.error?.message || result?.message || (response.status === 429
+            ? "Too many attempts. Please try again later or email support@zodo.ca."
+            : "We could not send your message. Please try again or email support@zodo.ca."));
+        }
         form.reset();
+        const counter = form.querySelector(".cp-char-count");
+        if (counter) counter.textContent = "0/500";
         showInlineStatus("Thanks. Our team will contact you shortly.");
-      } catch {
-        showInlineStatus("We could not send the form. Email support@zodo.ca instead.", true);
+      } catch (error) {
+        showInlineStatus(error instanceof Error ? error.message : "We could not send your message. Please try again or email support@zodo.ca.", true);
       } finally {
+        delete form.dataset.submitting;
         submit?.removeAttribute("disabled");
       }
     };

@@ -74,9 +74,9 @@
     ["what's new", "/whats-new"],
     ["blog", "/blog"],
     ["product", "/product"],
-    ["solutions", "/#solutions"],
-    ["view all solutions", "/#solutions"],
-    ["view all solutions we offer", "/#solutions"],
+    ["solutions", "/solutions"],
+    ["view all solutions", "/solutions"],
+    ["view all solutions we offer", "/solutions"],
     ["integrations", "/#integrations"],
     ["automation", "/#automation"],
     ["price", "/pricing"],
@@ -701,14 +701,14 @@
               <span>All Industries</span>
             </button>
             ${tabMarkup}
-            <a class="zodo-mobile-menu__view-all" href="/#solutions">View all solutions <span aria-hidden="true">&rsaquo;</span></a>
+            <a class="zodo-mobile-menu__view-all" href="/solutions">View all solutions <span aria-hidden="true">&rsaquo;</span></a>
           </div>
           <div class="zodo-mobile-menu__cards" aria-live="polite">
             ${cardMarkup}
             <p class="zodo-mobile-menu__empty" hidden>No industries match your search.</p>
           </div>
         </div>
-        <a class="zodo-mobile-menu__footer" href="/#solutions">
+        <a class="zodo-mobile-menu__footer" href="/solutions">
           <span class="zodo-mobile-menu__footer-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
           </span>

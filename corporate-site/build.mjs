@@ -19,6 +19,7 @@ const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
 const pages = [
   { source: "index.html", output: "index.html", route: "/" },
   { source: "pages/product.html", output: "product/index.html", route: "/product" },
+  { source: "pages/solution.html", output: "solutions/index.html", route: "/solutions" },
   { source: "pages/whats-new.html", output: "whats-new/index.html", route: "/whats-new" },
   { source: "pages/contact-us.html", output: "contact/index.html", route: "/contact" },
   { source: "pages/about-us.html", output: "about/index.html", route: "/about" },
@@ -33,6 +34,8 @@ const pages = [
 const routeByHtmlName = new Map([
   ["index.html", "/"],
   ["product.html", "/product"],
+  ["solution.html", "/solutions"],
+  ["solutions.html", "/solutions"],
   ["whats-new.html", "/whats-new"],
   ["contact-us.html", "/contact"],
   ["about-us.html", "/about"],
@@ -49,6 +52,7 @@ const routeByHtmlName = new Map([
 const pageMeta = new Map([
   ["/", ["ZODO - Think, plan, and track all in one place", "ZODO brings leads, projects, invoices, payments, and automation into one business operating system."]],
   ["/product", ["Product - ZODO", "Explore the ZODO business operating system for leads, projects, invoicing, automation, and collaboration."]],
+  ["/solutions", ["Smart CRM Solutions for Every Industry | ZODO CRM", "Explore ZODO CRM solutions for roofing, sales, service businesses, and operations, with connected workflows and automation."]],
   ["/whats-new", ["What's New - ZODO", "See the latest ZODO product updates, improvements, and releases."]],
   ["/contact", ["Contact Us - ZODO", "Talk with the ZODO team about your business, support needs, or partnership ideas."]],
   ["/about", ["About Us - ZODO", "Learn about ZODO and the team building practical operating software for growing businesses."]],
@@ -218,6 +222,7 @@ const transformPage = async ({ source, output, route }) => {
     .replace(/<div\s+class=(['"])hamburger\1([^>]*)>([\s\S]*?)<\/div>/gi, '<button type="button" class="hamburger"$2 aria-label="Open menu" aria-expanded="false">$3</button>')
     .replace(/<link\s+rel=(['"])script\1\s+href=(['"])(.*?)\2\s*\/?\s*>/gi, '<script defer src="$3"></script>');
   markup = normalizePrimaryNavigation(markup, route);
+  markup = markup.replace(/(<a\b[^>]*href=["'])#(["'][^>]*>\s*(?:→\s*)?Solutions\s*<\/a>)/gi, "$1/solutions$2");
   if (!whatsappEnabled) {
     markup = markup.replace(/\s*<label\b[^>]*data-whatsapp-opt-in[^>]*>[\s\S]*?<\/label>/gi, "");
   }
@@ -287,12 +292,14 @@ const redirects = [
   ["contact-us/index.html", "/contact", "Contact ZODO"],
   ["contact-us.html", "/contact", "Contact ZODO"],
   ["product.html", "/product", "ZODO Product"],
+  ["solution.html", "/solutions", "ZODO Solutions"],
+  ["solutions.html", "/solutions", "ZODO Solutions"],
+  ["solution/index.html", "/solutions", "ZODO Solutions"],
   ["pricing.html", "/pricing", "ZODO Pricing"],
   ["book-demo.html", "/book-demo", "Book a ZODO Demo"],
   ["signup/index.html", "https://roofing.zodo.ca/signup", "Start with ZODO"],
   ["demo/index.html", "https://roofing.zodo.ca/demo", "Explore ZODO"],
   ["features/index.html", "/#features", "ZODO Features"],
-  ["solutions/index.html", "/#solutions", "ZODO Solutions"],
   ["integrations/index.html", "/#integrations", "ZODO Integrations"],
   ["automation/index.html", "/#automation", "ZODO Automation"],
   ["security/index.html", "https://roofing.zodo.ca/security", "ZODO Security"],

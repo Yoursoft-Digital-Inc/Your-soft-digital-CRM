@@ -5,18 +5,18 @@ Unrelated open tickets and customer records are not modified by verification.
 
 | Ticket | Report | State |
 | --- | --- | --- |
-| TK-0093 | Onboarding timezone dropdown | Browser regression passed; release pending |
-| TK-0094 | Country/region tax fields and deposit clarity | Persistence and final invoice safety regressions passed; release pending |
-| TK-0097 | Task typing loses focus | Multi-character input/focus regression passed; release pending |
+| TK-0093 | Onboarding timezone dropdown | RESOLVED; browser/persistence regression verified, public reply saved |
+| TK-0094 | Country/region tax fields and deposit clarity | RESOLVED; persistence and invoice safety regressions passed, deployed, public reply saved |
+| TK-0097 | Task typing loses focus | RESOLVED; multi-character input/focus regression passed, public reply saved |
 | TK-0098 | Onboarding completion welcome | RESOLVED; live mobile Dashboard navigation and refresh passed; public reply saved |
-| TK-0099 | Selected onboarding plan missing from billing | Mismatch and stale renewal full-app desktop/mobile tests passed; release pending |
-| TK-0101 | Two-step verification | Explicit verified activation, login/social/refresh/tenant-switch protection tested; release pending |
-| TK-0103 | Confirm settings changes | Accessible confirmation, Cancel/Escape, duplicate acceptance and mailbox confirmation tests passed; release pending |
-| TK-0104 | Hardcoded Administrator profile | Shared identity display and bounded labels tested; release pending |
-| TK-0106 | Roles/permission dashboard counts | Complete counts and tenant-isolated permission endpoints tested; release pending |
+| TK-0099 | Selected onboarding plan missing from billing | RESOLVED; live desktop/mobile notice and renewal check passed, public reply saved |
+| TK-0101 | Two-step verification | RESOLVED; isolated activation/sign-in/session tests passed, deployed control verified inactive, public reply saved |
+| TK-0103 | Confirm settings changes | RESOLVED; mocked no-write/one-write checks and live mobile cancel verified, public reply saved |
+| TK-0104 | Hardcoded Administrator profile | RESOLVED; live mailbox/header identity and staff-role tests verified, public reply saved |
+| TK-0106 | Roles/permission dashboard counts | RESOLVED; live 4 roles/148 permissions/6 assigned staff/2 custom roles and 6-user list verified, public reply saved |
 | TK-0109 | Mailbox popup does not fit or scroll | RESOLVED; live mobile scrolling and controls verified, public reply saved |
-| TK-0116 | Wider yellow hero panel and latest four graphics | Panel/loaded artwork verified; latest asset confirmation requested |
-| TK-0117 | Signup spacing | First/OTP steps passed at 1920/1365/390; delayed OTP input race fixed; release pending |
+| TK-0116 | Wider yellow hero panel and latest four graphics | IN PROGRESS; panel/artwork checks passed, but latest WhatsApp asset versions require customer attachment; public request saved |
+| TK-0117 | Signup spacing | RESOLVED; first/OTP steps passed at 1920/1365/390, delayed OTP input race fixed and deployed, public reply saved |
 
 ## Evidence So Far
 
@@ -51,4 +51,19 @@ Unrelated open tickets and customer records are not modified by verification.
 - Tests use mocked APIs/persistence for mutations. Live checks are read-only except authorized support replies/status updates.
 - Browser automation encountered a blocking native settings confirmation. The temporary tab was closed without saving; the live welcome-to-dashboard mobile click and refresh then passed. Replacement in-app confirmations passed mocked Cancel/Escape/acceptance checks.
 - Keep existing untracked handoffs and deferred recovery files out of the commit.
-- Deployment and ticket closure remain pending until integrated tests/builds and live checks complete.
+- Eleven tickets resolved with verified public replies. TK-0116 remains in progress pending the requested artwork.
+
+## Deployment And Live Verification
+
+- Runtime commit: `8b3569174df39911dc0feb1331dbaeefeb09f7e8`, pushed to main.
+- [VPS deployment 35444764642](https://github.com/YoursoftDigitalCanada/Your-soft-digital-CRM/actions/runs/35444764642): success, 2m22s. The server fast-forwarded to the reviewed commit without discarding local files.
+- Migration `20260919140000_verified_two_step_activation` applied successfully.
+- Read-only activation audit: 18 settings records, 0 legacy true flags, 0 active markers and 0 incomplete markers. No tenant policy was enabled during deployment or verification.
+- `GLOBAL_MAIL_READY`: SMTP connection verified without sending email.
+- Post-deployment production health: HTTP 200. Unauthenticated settings/security and roles API requests: HTTP 401.
+- Live billing at 1440px and 390px shows Starter subscription, Enterprise onboarding selection, and the stale-renewal warning. No UPCOMING row for the past date. Mobile document width equals 390px.
+- Live general-settings confirmation fits mobile and Cancel closes it without saving. Live security page exposes the email two-step control, unchecked.
+- Live roles page loads all counts and all six User Assignments. Mobile document width equals 390px.
+- Live mailbox has Info Admin / Admin labels and zero SAdmin/Administrator placeholders. No message was opened or sent for this check.
+- The completed onboarding welcome-to-dashboard click and subsequent refresh passed live at mobile width. No onboarding settings were edited or saved during that check.
+- Existing unrelated untracked handoffs and deferred files were preserved and excluded from the release.

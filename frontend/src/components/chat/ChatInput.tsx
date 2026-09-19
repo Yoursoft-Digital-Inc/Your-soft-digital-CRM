@@ -24,13 +24,15 @@ import { useToast } from "@/components/ui/use-toast";
 import { Message, Attachment } from "./types";
 
 interface ChatInputProps {
-  onSendMessage: (content: string, attachments?: Attachment[]) => void;
+  onSendMessage: (content: string, attachments?: Attachment[]) => Promise<boolean> | void;
   replyingTo?: Message | null;
   onCancelReply?: () => void;
   disabled?: boolean;
 }
 
 export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }: ChatInputProps) {
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
   const [messageInput, setMessageInput] = useState("");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -38,10 +40,19 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
 
-  const handleSend = () => {
-    if (!messageInput.trim()) return;
-    onSendMessage(messageInput.trim());
-    setMessageInput("");
+  const handleSend = async () => {
+    if (!messageInput.trim() || disabled || sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    try {
+      if (await onSendMessage(messageInput.trim()) !== false) {
+        setMessageInput("");
+        onCancelReply?.();
+      }
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+    }
   };
 
   const readFileAsDataUrl = (file: File) =>
@@ -53,7 +64,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
     });
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSend();
     }
@@ -61,7 +72,9 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
-    if (!files) return;
+    if (!files || disabled || sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
 
     try {
       const attachments: Attachment[] = await Promise.all(
@@ -79,7 +92,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
         }),
       );
 
-      onSendMessage("", attachments);
+      await onSendMessage("", attachments);
     } catch (error) {
       toast({
         title: "Attachment failed",
@@ -87,6 +100,8 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
         variant: "destructive",
       });
     } finally {
+      sendingRef.current = false;
+      setSending(false);
       event.target.value = "";
     }
   };
@@ -190,7 +205,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
                 aria-label="Attach file or content"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                disabled={disabled}
+                disabled={disabled || sending}
                 className="p-2.5 hover:bg-white/10 rounded-md transition-all disabled:opacity-50"
               >
                 <Paperclip size={20} className="text-[#475569]" />
@@ -229,11 +244,13 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
           <div className="flex-1 relative">
             <Input
               type="text"
+              maxLength={5000}
+              aria-label="Message"
               placeholder="Type a message..."
               value={messageInput}
               onChange={(e) => setMessageInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              disabled={disabled}
+              disabled={disabled || sending}
               className="pr-12 py-3 bg-white/5 border-[rgba(15,23,42,0.06)] rounded-md focus:border-[#22D3EE] focus:ring-[#22D3EE]/20"
             />
 
@@ -269,7 +286,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={messageInput.trim() ? handleSend : handleVoiceInput}
-            disabled={disabled}
+            disabled={disabled || sending}
             className={messageInput.trim()
               ? "p-3 bg-[#0891B2] text-white rounded-md hover:bg-[#0891B2]/90 transition-all disabled:opacity-50"
               : "p-3 bg-white/5 text-[#475569] rounded-md hover:bg-gray-200 transition-all disabled:opacity-50"}

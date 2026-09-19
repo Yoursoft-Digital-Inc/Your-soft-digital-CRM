@@ -4148,6 +4148,15 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 }
 
 /* Chat reference layout. The chat feature keeps its existing polling and mutations. */
+[data-sonner-toaster][data-y-position="top"]:has(.chat-reference-toast) {
+  top: calc(80px + env(safe-area-inset-top, 0px));
+}
+
+[data-sonner-toast].chat-reference-toast {
+  max-height: min(240px, 40dvh);
+  overflow-y: auto;
+}
+
 .chat-reference-page {
   height: calc(100vh - 65px);
   min-height: 560px;
@@ -4369,32 +4378,56 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 }
 
 .chat-reference-message .w-8.h-8,
-.chat-reference-message .rounded-md {
+.chat-reference-message .w-8.h-8 .rounded-md {
   border-radius: 50%;
 }
 
 .chat-reference-message > div:last-child > div:last-child {
   border-color: #e5e7ee;
-  border-radius: 10px;
-  background: #fff;
-  color: #303347;
+  border-radius: 8px;
+  background: #fff !important;
   box-shadow: 0 3px 10px rgba(45, 55, 92, 0.04);
 }
 
+.chat-reference-message > div:last-child > div:last-child,
+.chat-reference-message > div:last-child > div:last-child :is(p, span, svg) {
+  color: #303347 !important;
+}
+
 .chat-reference-message[data-own="true"] > div:last-child > div:last-child {
-  border: 1px solid #bedfec;
-  background: #edf8fc;
-  color: #303347;
+  border: 1px solid #6c5ce7;
+  background: #6c5ce7 !important;
+}
+
+/* Keep message text and receipts legible despite workspace and dark-mode utility overrides. */
+.chat-reference-message[data-own="true"] > div:last-child > div:last-child,
+.chat-reference-message[data-own="true"] > div:last-child > div:last-child :is(p, span, svg) {
+  color: #fff !important;
 }
 
 .chat-reference-message p[class*="text-sm"] {
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .chat-reference-message [class*="text-\[10px\]"] {
-  font-size: 8px;
+  font-size: 11px;
+  color: #526075;
 }
+
+.chat-message-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #526075;
+}
+
+.chat-message-status[data-status="read"] { color: #08708a; }
+
+.chat-reference-message > div:last-child { min-width: 0; }
+
+.chat-reference-message [data-status] svg { flex-shrink: 0; }
 
 .chat-reference-message img {
   max-height: 170px;
@@ -4500,6 +4533,10 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 }
 
 @media (max-width: 767px) {
+  body:has(.chat-reference-page) [data-testid="global-ai-fab"] {
+    display: none;
+  }
+
   .chat-reference-page {
     height: calc(100svh - 64px - 4.25rem - var(--mobile-browser-bottom-offset, 0px));
     min-height: 0;

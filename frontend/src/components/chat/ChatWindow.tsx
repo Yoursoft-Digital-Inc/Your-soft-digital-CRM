@@ -20,7 +20,7 @@ interface ChatWindowProps {
   isTyping: boolean;
   showInfoPanel: boolean;
   onToggleInfoPanel: () => void;
-  onSendMessage: (content: string, attachments?: Attachment[]) => void;
+  onSendMessage: (content: string, attachments?: Attachment[]) => Promise<boolean> | void;
   onReactMessage?: (message: Message) => void;
   onForwardMessage?: (message: Message) => void;
   onStarMessage?: (message: Message) => void;
@@ -105,7 +105,7 @@ export function ChatWindow({
   const otherParticipant = getOtherParticipant(conversation, currentUser.id);
 
   return (
-    <div className="chat-reference-window flex-1 flex flex-col bg-white/5">
+    <div className="chat-reference-window min-h-0 flex-1 flex flex-col bg-white/5">
       {/* Header */}
       <ChatHeader
         conversation={conversation}
@@ -131,7 +131,7 @@ export function ChatWindow({
       </div>
 
       {/* Messages Area */}
-      <ScrollArea className={isMobile ? "flex-1 px-3 py-4" : "flex-1 p-6"}>
+      <ScrollArea className={isMobile ? "min-h-0 flex-1 px-3 py-4" : "min-h-0 flex-1 p-6"}>
         <div className={cn("mx-auto space-y-4", isMobile ? "max-w-full" : "max-w-3xl")}>
           {/* Date Separator */}
           <div className="flex items-center justify-center my-4">
@@ -191,6 +191,7 @@ export function ChatWindow({
 
       {/* Message Input */}
       <ChatInput
+        key={conversation.id}
         onSendMessage={onSendMessage}
         replyingTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}

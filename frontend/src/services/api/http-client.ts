@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { AxiosHeaders } from "axios";
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { getAccessToken, clearAuthSession } from "@/features/auth/lib/auth-storage";
 import { API_BASE_URL, normalizeApiEndpoint } from "@/services/api";
@@ -475,7 +475,7 @@ apiClient.interceptors.request.use(
       config.url = normalizeApiEndpoint(config.url);
     }
 
-    config.headers = config.headers || {};
+    config.headers = config.headers || new AxiosHeaders();
 
     const method = String(config.method || "get").toLowerCase();
     if (
@@ -519,9 +519,13 @@ apiClient.interceptors.response.use(
       normalizedUrl === "/auth/register" ||
       normalizedUrl === "/auth/signup" ||
       normalizedUrl === "/auth/signup/otp/send" ||
-      normalizedUrl === "/auth/signup/otp/verify";
+      normalizedUrl === "/auth/signup/otp/verify" ||
+      normalizedUrl === "/sessions/current-status" ||
+      normalizedUrl === "/sessions/activity";
 
-    if (error.response?.status === 401 && !skipRedirect401 && !isDemoPath(window.location.pathname)) {
+    const rejectedToken = error.config?.headers?.Authorization;
+    const isCurrentSession = rejectedToken === `Bearer ${getAccessToken()}`;
+    if (error.response?.status === 401 && !skipRedirect401 && isCurrentSession && !isDemoPath(window.location.pathname)) {
       clearAuthSession();
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";

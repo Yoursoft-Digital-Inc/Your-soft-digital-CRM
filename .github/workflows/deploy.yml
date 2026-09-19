@@ -66,6 +66,11 @@ jobs:
             npx prisma generate
             npx prisma migrate deploy
             npm run build
+
+            echo "Checking invitation email transport without sending mail..."
+            if ! node scripts/verify-global-mail.cjs; then
+              echo "Invitation email transport requires attention; other CRM updates will continue."
+            fi
             
             echo "🎨 Installing frontend dependencies..."
             cd /var/www/zodo-crm/frontend

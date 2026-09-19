@@ -39,6 +39,7 @@ type AddressAutocompleteInputProps = Omit<React.ComponentProps<typeof Input>, "v
   suggestionListClassName?: string;
   iconClassName?: string;
   minChars?: number;
+  fetchSuggestions?: typeof autocompleteAddress;
 };
 
 export default function AddressAutocompleteInput({
@@ -50,6 +51,7 @@ export default function AddressAutocompleteInput({
   iconClassName,
   className,
   minChars = 3,
+  fetchSuggestions = autocompleteAddress,
   disabled,
   autoComplete,
   ...inputProps
@@ -96,7 +98,7 @@ export default function AddressAutocompleteInput({
     setIsSearching(true);
     debounceRef.current = window.setTimeout(async () => {
       try {
-        const results = await autocompleteAddress(nextValue.trim());
+        const results = await fetchSuggestions(nextValue.trim());
         setSuggestions(results);
         setIsOpen(results.length > 0);
       } catch {
@@ -106,7 +108,7 @@ export default function AddressAutocompleteInput({
         setIsSearching(false);
       }
     }, 300);
-  }, [disabled, minChars, onValueChange]);
+  }, [disabled, minChars, onValueChange, fetchSuggestions]);
 
   const handleSelectSuggestion = useCallback(async (suggestion: AddressSuggestion) => {
     onValueChange(suggestion.description);

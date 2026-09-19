@@ -134,6 +134,7 @@ export interface TenantOnboardingDto {
 }
 
 export interface TenantOnboardingResponseDto {
+    invitationResults?: Array<{ email: string; role: OnboardingTeamRole; sent: boolean; message?: string }>;
     tenant: {
         id: string;
         name: string;

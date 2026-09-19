@@ -4,6 +4,11 @@ import { sessionsService } from './sessions.service';
 import { getRequestIp } from '../../common/utils/request-ip';
 
 export class SessionsController {
+  async recordActivity(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      sendSuccess(res, await sessionsService.recordActivity(req.user!.userId, req.user!.tenantId, req.user!.sessionId));
+    } catch (error) { next(error); }
+  }
   async getMany(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const sessions = await sessionsService.getUserSessions(req.user!.userId, {
@@ -21,7 +26,7 @@ export class SessionsController {
   async getCurrentStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const status = await sessionsService.getCurrentSessionStatus(req.user!.userId, req.user?.sessionId);
-      sendSuccess(res, status);
+      sendSuccess(res, { ...status, expiresAt: res.locals.sessionExpiresAt || null });
     } catch (error) {
       next(error);
     }

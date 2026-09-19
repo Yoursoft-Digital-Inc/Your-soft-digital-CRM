@@ -11,6 +11,8 @@ import {
   Clock3,
   CreditCard,
   Download,
+  Eye,
+  EyeOff,
   Globe2,
   Loader2,
   Mail,
@@ -80,6 +82,17 @@ import useIsMobile from "@/hooks/useIsMobile";
 import { isDemoPath } from "@/features/demo/DemoContext";
 
 type SettingsTab = "general" | "company" | "billing" | "email" | "security" | "notifications" | "team";
+
+function MailboxPassword({ value, onChange, protocol }: { value: string; onChange: (value: string) => void; protocol: string }) {
+  const [visible, setVisible] = useState(false);
+  const stored = value === "••••••••";
+  return <div className="relative">
+    <input className={cn(fieldClass, "pr-12")} aria-label={`${protocol} password`} autoComplete="new-password" type={visible && !stored ? "text" : "password"} value={value} onChange={(event) => onChange(event.target.value)} />
+    <button type="button" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#64748B] disabled:opacity-40" disabled={stored || !value} aria-label={`${visible ? "Hide" : "Show"} ${protocol} password`} aria-pressed={visible && !stored} title={stored ? "Saved passwords cannot be revealed. Enter a new password to preview it." : `${visible ? "Hide" : "Show"} password`} onClick={() => setVisible((current) => !current)}>
+      {visible && !stored ? <EyeOff size={18} /> : <Eye size={18} />}
+    </button>
+  </div>;
+}
 
 interface SettingsTabItem {
   id: SettingsTab;
@@ -184,7 +197,7 @@ function formatPlanLimit(value: number | null, formatter?: (amount: number) => s
 }
 
 function withTimeout<T>(promise: Promise<T>, label: string): Promise<T> {
-  let timeoutId: ReturnType<typeof window.setTimeout> | undefined;
+  let timeoutId: number | undefined;
 
   return new Promise<T>((resolve, reject) => {
     timeoutId = window.setTimeout(() => {
@@ -622,6 +635,7 @@ export default function SettingsPage() {
 
   const handleSaveGeneral = async () => {
     if (!general) return;
+    if (!window.confirm("Save changes to workspace preferences?")) return;
     setSavingSection("general");
     try {
       const next = await updateGeneralSettings(general);
@@ -638,6 +652,7 @@ export default function SettingsPage() {
 
   const handleSaveCompany = async () => {
     if (!company) return;
+    if (!window.confirm("Save changes to the company profile?")) return;
     setSavingSection("company");
     try {
       const next = await updateCompanyProfile({
@@ -674,6 +689,10 @@ export default function SettingsPage() {
       return;
     }
 
+    if (!window.confirm("Replace the workspace logo?")) {
+      if (logoInputRef.current) logoInputRef.current.value = "";
+      return;
+    }
     const localPreviewUrl = URL.createObjectURL(file);
     replaceLogoPreview(localPreviewUrl);
     setSavingSection("logo");
@@ -695,6 +714,7 @@ export default function SettingsPage() {
 
   const handleSaveBilling = async () => {
     if (!billingDraft) return;
+    if (!window.confirm("Save changes to your workspace plan and billing cycle?")) return;
     setSavingSection("billing");
     try {
       const next = await updateBillingSettings(billingDraft);
@@ -727,6 +747,7 @@ export default function SettingsPage() {
   };
 
   const handleReactivateBilling = async () => {
+    if (!window.confirm("Restore automatic subscription renewals for this workspace?")) return;
     setSavingSection("billing-reactivate");
     try {
       const next = await reactivateBillingSubscription();
@@ -742,6 +763,7 @@ export default function SettingsPage() {
 
   const handleSaveNotifications = async () => {
     if (!notifications) return;
+    if (!window.confirm("Save notification preferences?")) return;
     setSavingSection("notifications");
     try {
       if (
@@ -776,6 +798,7 @@ export default function SettingsPage() {
 
   const handleSaveSecurity = async () => {
     if (!security) return;
+    if (!window.confirm("Apply this security policy to the workspace? Shorter timeouts may end idle sessions.")) return;
     setSavingSection("security");
     try {
       const next = await updateSecuritySettings(security);
@@ -790,6 +813,7 @@ export default function SettingsPage() {
 
   const handleSaveSmtp = async () => {
     if (!emailSettings) return;
+    if (!window.confirm("Save your outgoing mailbox settings and test the connection?")) return;
     setSavingSection("smtp");
     try {
       const next = await updateSmtpSettings({
@@ -821,6 +845,7 @@ export default function SettingsPage() {
 
   const handleSaveImap = async () => {
     if (!emailSettings) return;
+    if (!window.confirm("Save your incoming mailbox settings?")) return;
     setSavingSection("imap");
     try {
       const next = await updateImapSettings({
@@ -841,6 +866,7 @@ export default function SettingsPage() {
 
   const handleSaveTemplate = async () => {
     if (!selectedTemplate) return;
+    if (!window.confirm("Save changes to this email template?")) return;
     setSavingSection("template");
     try {
       const next = await updateEmailTemplates([selectedTemplate]);
@@ -854,6 +880,7 @@ export default function SettingsPage() {
   };
 
   const handleSendTestEmail = async () => {
+    if (!window.confirm(`Send a test email to ${testEmailAddress}?`)) return;
     setSavingSection("test-email");
     try {
       await sendTestEmail(testEmailAddress);
@@ -866,6 +893,7 @@ export default function SettingsPage() {
   };
 
   const handleInviteUser = async () => {
+    if (!window.confirm(`Invite ${inviteForm.email} to this workspace?`)) return;
     setSavingSection("invite");
     try {
       const result = await inviteUser({
@@ -897,6 +925,7 @@ export default function SettingsPage() {
   };
 
   const handleRoleChange = async (userId: string, roleId: string) => {
+    if (!window.confirm("Change this team member's role and access permissions?")) return;
     try {
       const updated = await updateUserRole(userId, roleId);
       setTeamMembers((current) => current.map((member) => (member.id === userId ? updated : member)));
@@ -907,6 +936,7 @@ export default function SettingsPage() {
   };
 
   const handleRemoveUser = async (userId: string) => {
+    if (!window.confirm("Remove this user from the workspace?")) return;
     try {
       await removeUser(userId);
       setTeamMembers((current) => current.filter((member) => member.id !== userId));
@@ -917,6 +947,7 @@ export default function SettingsPage() {
   };
 
   const handleRevokeSession = async (sessionId: string) => {
+    if (!window.confirm("Revoke this session and sign out the device?")) return;
     try {
       await revokeSession(sessionId);
       setSessions((current) => current.filter((session) => session.id !== sessionId));
@@ -1542,7 +1573,7 @@ export default function SettingsPage() {
                       <input className={fieldClass} value={emailSettings.smtp.username} onChange={(event) => setEmailSettings({ ...emailSettings, smtp: { ...emailSettings.smtp, username: event.target.value } })} />
                     </Field>
                     <Field label="Password">
-                      <input className={fieldClass} type="password" value={emailSettings.smtp.passwordMasked} onChange={(event) => setEmailSettings({ ...emailSettings, smtp: { ...emailSettings.smtp, passwordMasked: event.target.value } })} />
+                      <MailboxPassword protocol="SMTP" value={emailSettings.smtp.passwordMasked} onChange={(value) => setEmailSettings({ ...emailSettings, smtp: { ...emailSettings.smtp, passwordMasked: value } })} />
                     </Field>
                     <Field label="Encryption">
                       <select className={fieldClass} value={emailSettings.smtp.encryption} onChange={(event) => setEmailSettings({ ...emailSettings, smtp: { ...emailSettings.smtp, encryption: event.target.value as typeof emailSettings.smtp.encryption } })}>
@@ -1585,7 +1616,7 @@ export default function SettingsPage() {
                       <input className={fieldClass} value={emailSettings.imap.username} onChange={(event) => setEmailSettings({ ...emailSettings, imap: { ...emailSettings.imap, username: event.target.value } })} />
                     </Field>
                     <Field label="Password">
-                      <input className={fieldClass} type="password" value={emailSettings.imap.passwordMasked} onChange={(event) => setEmailSettings({ ...emailSettings, imap: { ...emailSettings.imap, passwordMasked: event.target.value } })} />
+                      <MailboxPassword protocol="IMAP" value={emailSettings.imap.passwordMasked} onChange={(value) => setEmailSettings({ ...emailSettings, imap: { ...emailSettings.imap, passwordMasked: value } })} />
                     </Field>
                     <Field label="Encryption">
                       <select className={fieldClass} value={emailSettings.imap.encryption} onChange={(event) => setEmailSettings({ ...emailSettings, imap: { ...emailSettings.imap, encryption: event.target.value as typeof emailSettings.imap.encryption } })}>

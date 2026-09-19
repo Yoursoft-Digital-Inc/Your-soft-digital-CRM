@@ -116,8 +116,8 @@ export const COMPANY_TYPES: CompanyTypeCard[] = [
 export const PLAN_CARDS: PlanCard[] = [
   {
     key: "basic",
-    name: "Basic",
-    price: "$29",
+    name: "Starter",
+    price: "$149",
     description: "Core CRM and finance tools for lean teams.",
     features: [
       "Dashboard",
@@ -134,12 +134,12 @@ export const PLAN_CARDS: PlanCard[] = [
   },
   {
     key: "standard",
-    name: "Standard",
-    price: "$79",
+    name: "Professional",
+    price: "$249",
     badge: "Most Popular",
     description: "The best fit for scaling service and sales operations.",
     features: [
-      "All Basic Features",
+      "All Starter Features",
       "Chats",
       "All Projects",
       "Kanban Board",
@@ -152,11 +152,11 @@ export const PLAN_CARDS: PlanCard[] = [
   },
   {
     key: "premium",
-    name: "Premium",
-    price: "$149",
+    name: "Enterprise",
+    price: "$399",
     description: "Advanced intelligence, reporting, and AI-powered workflows.",
     features: [
-      "All Standard Features",
+      "All Professional Features",
       "AI Roof Estimator",
       "Advanced Analytics",
       "Reports",
@@ -217,7 +217,7 @@ function getStepFields(step: SignupStep): Array<keyof SignupFormState | "confirm
    HOOK
    ═══════════════════════════════════════════════ */
 
-export function useSignupWizard() {
+export function useSignupWizard(requireTrialChoice = false) {
   const navigate = useNavigate();
   const { toast } = useToast();
   const signupWhatsAppEnabled = (
@@ -247,6 +247,7 @@ export function useSignupWizard() {
   const [hasSentOtp, setHasSentOtp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [trialSelected, setTrialSelected] = useState(!requireTrialChoice);
 
   const selectedCountry = useMemo(
     () => COUNTRIES.find((c) => c.code === form.countryCode) || COUNTRIES[0],
@@ -287,7 +288,7 @@ export function useSignupWizard() {
     1: validations.name && validations.email && validations.password && validations.confirmPassword,
     2: validations.companyName && validations.companyType,
     3: validations.phone && validations.countryCode,
-    4: validations.plan,
+    4: validations.plan && trialSelected,
     5: hasSentOtp && otpCode.trim().length === 6,
   };
 
@@ -403,7 +404,7 @@ export function useSignupWizard() {
   }, [step, hasSentOtp]);
 
   const handleVerifyAndSignup = async () => {
-    if (!stepValid[5]) return;
+    if (!stepValid[5] || !trialSelected) return;
     setIsSubmitting(true);
     try {
       await verifySignupOtp({
@@ -488,6 +489,8 @@ export function useSignupWizard() {
     hasSentOtp,
     showPassword,
     showConfirmPassword,
+    trialSelected,
+    setTrialSelected,
 
     // Derived
     selectedCountry,

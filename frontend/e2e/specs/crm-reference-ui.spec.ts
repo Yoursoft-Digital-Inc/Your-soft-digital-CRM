@@ -982,3 +982,157 @@ test("permission guards remain enforced for non-admin users", async ({ page }) =
   await page.goto("/users", { waitUntil: "domcontentloaded" });
   await expect(page).not.toHaveURL(/\/users$/);
 });
+
+test("support regression: notification audio unlocks, announces once and respects local mute", async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const Original = window.AudioContext;
+    (window as any).notificationOscillators = 0;
+    window.AudioContext = class extends Original {
+      createOscillator() {
+        (window as any).notificationOscillators += 1;
+        return super.createOscillator();
+      }
+    };
+  });
+  const items = [{ id: "history", title: "Existing notification", message: "Old history stays silent", isRead: false, createdAt: new Date().toISOString(), type: "task" }];
+  let settingsWrites = 0;
+  await page.route("**/api/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/notifications")) return route.fulfill({ json: success(items) });
+    if (path.endsWith("/settings/notifications")) {
+      if (route.request().method() !== "GET") settingsWrites++;
+      return route.fulfill({ json: success({ notificationSound: true, desktopNotifications: false }) });
+    }
+    return route.fallback();
+  });
+  await page.goto("/tasks");
+  await page.getByRole("button", { name: "Open notifications", exact: true }).first().click();
+  await expect(page.getByText("Existing notification", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => (window as any).notificationOscillators)).toBe(0);
+  items.push({ ...items[0], id: "new-1", title: "New notification" });
+  await page.clock.fastForward(16000);
+  await expect.poll(() => page.evaluate(() => (window as any).notificationOscillators)).toBe(2);
+  await page.clock.fastForward(16000);
+  expect(await page.evaluate(() => (window as any).notificationOscillators)).toBe(2);
+  await page.getByRole("button", { name: "Turn notification sound off", exact: true }).click();
+  items.push({ ...items[0], id: "new-2", title: "Muted notification" });
+  await page.clock.fastForward(16000);
+  await expect(page.getByText("Muted notification", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => (window as any).notificationOscillators)).toBe(2);
+  await page.reload();
+  await page.getByRole("button", { name: "Open notifications", exact: true }).first().click();
+  await expect(page.getByRole("button", { name: "Turn notification sound on", exact: true })).toBeVisible();
+  expect(settingsWrites).toBe(0);
+});
+
+test("support regression: server idle expiry clears the session and redirects to sign in", async ({ page }) => {
+  await page.clock.install();
+  let active = true;
+  let polls = 0;
+  await page.route("**/api/v1/sessions/current-status", async (route) => {
+    polls++;
+    await route.fulfill({ json: success({ active, warning: false, logoutAt: null, expiresAt: new Date(Date.now() + 2000).toISOString() }) });
+  });
+  await page.goto("/tasks");
+  await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem("disable-reference-ui-seed", "true"));
+  active = false;
+  await page.clock.fastForward(6000);
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
+  expect(await page.evaluate(() => localStorage.getItem("accessToken"))).toBeNull();
+  expect(polls).toBeGreaterThanOrEqual(2);
+});
+
+test("support regression: chat retains failed drafts and sends once with readable receipts", async ({ page }, testInfo) => {
+  const participant = (id: string, name: string) => ({ id, employeeId: id, userId: id, name, email: `${id}@example.test`, status: "online", role: "Staff" });
+  const conversation = { id: "support-chat", name: null, isGroup: false, participants: [participant("ui-admin", "UI Admin"), participant("crew", "Roofing Crew")], unreadCount: 0, createdAt: "2026-09-19T08:00:00Z", updatedAt: "2026-09-19T08:00:00Z" };
+  const messages = [{ id: "message-1", roomId: "support-chat", senderId: "crew", senderName: "Roofing Crew", content: "The inspection is ready for review.", status: "read", attachments: [], createdAt: "2026-09-19T08:00:00Z" }];
+  let sends = 0;
+  await page.route("**/api/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/employees/me")) return route.fulfill({ json: success({ id: "ui-admin", user: { id: "ui-admin", firstName: "UI", lastName: "Admin", email: "ui-admin@example.test" } }) });
+    if (path.endsWith("/chat/directory")) return route.fulfill({ json: success([]) });
+    if (path.endsWith("/employees")) return route.fulfill({ status: 403, json: { success: false, message: "Employee administration is restricted" } });
+    if (path.endsWith("/chat/conversations")) return route.fulfill({ json: success([conversation]) });
+    if (path.endsWith("/chat/conversations/support-chat")) return route.fulfill({ json: success(conversation) });
+    if (path.endsWith("/support-chat/messages")) {
+      if (route.request().method() === "POST") {
+        sends += 1;
+        if (sends === 1) return route.fulfill({ status: 503, json: { success: false, message: "Temporary test failure" } });
+        const message = { ...messages[0], id: "message-2", senderId: "ui-admin", senderName: "UI Admin", content: route.request().postDataJSON().content, status: "sent" };
+        messages.push(message);
+        return route.fulfill({ json: success(message) });
+      }
+      return route.fulfill({ json: success(messages) });
+    }
+    return route.fallback();
+  });
+  await page.goto("/chats?conversationId=support-chat");
+  const message = page.getByLabel("Message", { exact: true });
+  await expect(message).toBeEnabled();
+  await expect(page.getByText("The inspection is ready for review.", { exact: true })).toBeVisible();
+  await message.fill("Mock reply for the support regression");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await expect(page.getByText("Temporary test failure", { exact: true })).toBeVisible();
+  await expect(message).toHaveValue("Mock reply for the support regression");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await expect(message).toHaveValue("");
+  await expect(page.getByText("Sent", { exact: true })).toBeVisible();
+  expect(sends).toBe(2);
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.getByText("Mock reply for the support regression", { exact: true })).toBeVisible();
+    await expect(page.getByText("Mock reply for the support regression", { exact: true })).toHaveCSS("color", "rgb(255, 255, 255)");
+    const text = page.getByText("The inspection is ready for review.", { exact: true });
+    await expect(text).toHaveCSS("font-size", "14px");
+    await message.click({ trial: true });
+    await message.fill("Unsent mobile layout check");
+    await page.getByRole("button", { name: "Send message", exact: true }).click({ trial: true });
+    await message.fill("");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);
+    await page.screenshot({ path: testInfo.outputPath(`chat-${width}.png`) });
+  }
+});
+
+for (const width of [390, 768, 1366]) {
+  test(`support regression: mailbox controls fit ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 768 });
+    const mailbox = { smtp: { configured: true, host: "smtp.example.test", username: "test@example.test", port: 587, senderEmail: "test@example.test", passwordMasked: "********" }, imap: { configured: true, host: "imap.example.test", port: 993, username: "test@example.test", passwordMasked: "********" } };
+    const email = { id: "support-email", fromName: "Roofing Customer", fromAddress: "customer@example.test", toAddresses: ["test@example.test"], subject: "Inspection schedule", bodyText: "Please confirm the inspection schedule.", direction: "INBOUND", status: "RECEIVED", folder: "INBOX", isRead: true, createdAt: "2026-09-19T08:00:00Z", receivedAt: "2026-09-19T08:00:00Z", attachments: [], labels: [] };
+    await page.route("**/api/v1/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/emails/config-status")) return route.fulfill({ json: success({ smtpConfigured: true, imapConfigured: true, mailboxAddress: "test@example.test" }) });
+      if (path.endsWith("/mailbox/settings")) return route.fulfill({ json: success(mailbox) });
+      if (path.endsWith("/emails")) return route.fulfill({ json: success([email]) });
+      if (path.endsWith("/emails/support-email")) return route.fulfill({ json: success(email) });
+      return route.fallback();
+    });
+    await page.goto("/letterbox");
+    await page.getByText("Inspection schedule", { exact: true }).first().click();
+    for (const name of ["Reply", "Reply All", "Forward"]) {
+      const button = page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
+      await expect(button).toBeVisible();
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(32);
+    }
+    await page.screenshot({ path: testInfo.outputPath(`mail-reader-${width}.png`) });
+    await page.goto("/letterbox");
+    const settings = page.getByRole("button", { name: "Open mailbox settings", exact: true });
+    if (await settings.isVisible()) await settings.click();
+    else await page.getByRole("button", { name: /My Mailbox|Mailbox Settings/i }).first().click();
+    const dialog = page.getByRole("dialog", { name: "My Mailbox" });
+    await expect(dialog).toBeVisible();
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(768);
+    await expect(dialog.getByRole("button", { name: "Save Mailbox" })).toBeInViewport();
+    await expect(page.getByTestId("global-ai-fab")).not.toBeVisible();
+    await dialog.getByRole("button", { name: "Save Mailbox" }).click({ trial: true });
+    await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeInViewport();
+    await page.screenshot({ path: testInfo.outputPath(`mailbox-dialog-${width}.png`) });
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+  });
+}

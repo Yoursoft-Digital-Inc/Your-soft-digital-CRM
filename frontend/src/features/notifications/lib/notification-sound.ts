@@ -6,20 +6,25 @@ function getAudioContext(): AudioContext | null {
   const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextConstructor) return null;
 
-  audioContext ??= new AudioContextConstructor();
+  if (!audioContext || audioContext.state === "closed") audioContext = new AudioContextConstructor();
   return audioContext;
 }
 
-/** Plays a short in-app notification chime without downloading an external media file. */
-export function playNotificationSound(): void {
+/** Resume inside a gesture. Never queue old chimes behind autoplay blocking. */
+export async function unlockNotificationAudio(): Promise<void> {
   try {
     const context = getAudioContext();
-    if (!context) return;
+    if (context?.state === "suspended") await context.resume();
+  } catch {
+    // Retry on the next gesture without interrupting notification delivery.
+  }
+}
 
-    if (context.state === "suspended") {
-      void context.resume();
-    }
-
+/** Plays only after gesture unlock, without downloading an external media file. */
+export function playNotificationSound(): boolean {
+  try {
+    const context = audioContext;
+    if (!context || context.state !== "running") return false;
     const startAt = context.currentTime;
     const gain = context.createGain();
     gain.gain.setValueAtTime(0.0001, startAt);
@@ -27,16 +32,22 @@ export function playNotificationSound(): void {
     gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.28);
     gain.connect(context.destination);
 
+    let remaining = 2;
     [740, 988].forEach((frequency, index) => {
       const oscillator = context.createOscillator();
       oscillator.type = "sine";
       oscillator.frequency.setValueAtTime(frequency, startAt + index * 0.09);
       oscillator.connect(gain);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        if (--remaining === 0) gain.disconnect();
+      };
       oscillator.start(startAt + index * 0.09);
       oscillator.stop(startAt + 0.3);
     });
+    return true;
   } catch {
-    // Browsers may block audio until a user gesture. Notifications still arrive normally.
+    return false;
   }
 }
 

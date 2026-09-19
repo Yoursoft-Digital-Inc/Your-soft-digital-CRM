@@ -27,19 +27,15 @@ function normalizeNotificationPreferences(
 
 export function readStoredNotificationPreferences(): NotificationSettings {
   if (typeof window === "undefined") {
-    return DEFAULT_NOTIFICATION_PREFERENCES;
-  }
-
-  const rawValue = localStorage.getItem(NOTIFICATION_PREFERENCES_STORAGE_KEY);
-
-  if (!rawValue) {
-    return DEFAULT_NOTIFICATION_PREFERENCES;
+    return { ...DEFAULT_NOTIFICATION_PREFERENCES };
   }
 
   try {
+    const rawValue = localStorage.getItem(NOTIFICATION_PREFERENCES_STORAGE_KEY);
+    if (!rawValue) return { ...DEFAULT_NOTIFICATION_PREFERENCES };
     return normalizeNotificationPreferences(JSON.parse(rawValue) as Partial<NotificationSettings>);
   } catch {
-    return DEFAULT_NOTIFICATION_PREFERENCES;
+    return { ...DEFAULT_NOTIFICATION_PREFERENCES };
   }
 }
 
@@ -49,7 +45,9 @@ export function writeStoredNotificationPreferences(
   const nextValue = normalizeNotificationPreferences(value);
 
   if (typeof window !== "undefined") {
-    localStorage.setItem(NOTIFICATION_PREFERENCES_STORAGE_KEY, JSON.stringify(nextValue));
+    try {
+      localStorage.setItem(NOTIFICATION_PREFERENCES_STORAGE_KEY, JSON.stringify(nextValue));
+    } catch { /* Preferences still update for this session when storage is unavailable. */ }
     window.dispatchEvent(
       new CustomEvent(NOTIFICATION_PREFERENCES_UPDATED_EVENT, {
         detail: nextValue,

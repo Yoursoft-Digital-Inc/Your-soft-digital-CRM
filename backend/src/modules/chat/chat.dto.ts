@@ -58,6 +58,7 @@ export interface ParticipantResponseDto {
 }
 
 export interface MessageResponseDto {
+    status: 'sent' | 'delivered' | 'read';
     id: string;
     roomId: string;
     senderId: string | null;
@@ -73,7 +74,21 @@ export interface MessageResponseDto {
 
 export type MessageWithSender = ChatMessage & {
     senderParticipant?: ParticipantWithEmployee | null;
+    recipients?: Pick<ChatParticipant, 'employeeId' | 'lastReadAt' | 'lastDeliveredAt' | 'joinedAt'>[];
 };
+
+export function getMessageStatus(message: MessageWithSender): MessageResponseDto['status'] {
+    const recipients = (message.recipients || []).filter((participant) =>
+        participant.employeeId !== message.senderId && participant.joinedAt <= message.createdAt,
+    );
+    if (recipients.length === 0) return 'sent';
+    if (recipients.every((participant) => participant.lastReadAt && participant.lastReadAt >= message.createdAt)) return 'read';
+    if (recipients.every((participant) =>
+        (participant.lastDeliveredAt && participant.lastDeliveredAt >= message.createdAt)
+        || (participant.lastReadAt && participant.lastReadAt >= message.createdAt),
+    )) return 'delivered';
+    return 'sent';
+}
 
 export interface ConversationResponseDto {
     id: string;
@@ -160,6 +175,7 @@ export function toMessageResponseDto(
 
     return {
         id: message.id,
+        status: getMessageStatus(message),
         roomId: message.roomId,
         senderId: message.senderId,
         senderName: senderName || (resolvedSender
@@ -191,7 +207,7 @@ export function toConversationResponseDto(
         isGroup: room.isGroup,
         lastMessageAt: room.lastMessageAt,
         lastMessagePreview: room.lastMessagePreview || null,
-        lastMessage: lastMessage ? toMessageResponseDto(lastMessage, lastMessageSender) : null,
+        lastMessage: lastMessage ? toMessageResponseDto({ ...lastMessage, recipients: room.participants }, lastMessageSender) : null,
         unreadCount: currentParticipant?.unreadCount || 0,
         isPinned: currentParticipant?.isPinned || false,
         isMuted: currentParticipant?.isMuted || false,

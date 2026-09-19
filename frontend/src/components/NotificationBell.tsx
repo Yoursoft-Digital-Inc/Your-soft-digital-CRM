@@ -17,24 +17,9 @@ import {
 } from "lucide-react";
 
 import { useToast } from "@/components/ui/use-toast";
-import {
-  getNotifications,
-  markAllAsRead as markAllNotificationsAsRead,
-  markNotificationAsRead,
-  type NotificationEntity,
-} from "@/features/notifications";
+import { type NotificationEntity } from "@/features/notifications";
 import { resolveNotificationTarget } from "@/features/notifications/utils/notification-navigation";
-import { playNotificationSound } from "@/features/notifications/lib/notification-sound";
-import {
-  NOTIFICATION_PREFERENCES_UPDATED_EVENT,
-  readStoredNotificationPreferences,
-  writeStoredNotificationPreferences,
-} from "@/features/settings/lib/notification-preferences";
-import {
-  getNotificationSettings,
-  updateNotificationSettings,
-  type NotificationSettings,
-} from "@/features/settings/services/settings-service";
+import { useNotifications } from "@/features/notifications/context/notification-provider";
 import { cn } from "@/lib/utils";
 
 interface NotificationBellProps {
@@ -162,51 +147,9 @@ export function NotificationBell({
   const navigate = useNavigate();
   const { toast } = useToast();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const hasLoadedRef = useRef(false);
-  const announcedIdsRef = useRef<Set<string>>(new Set());
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [notifications, setNotifications] = useState<BellNotification[]>([]);
-  const [preferences, setPreferences] = useState<NotificationSettings>(() => readStoredNotificationPreferences());
-
-  useEffect(() => {
-    let isActive = true;
-
-    const loadPreferences = async () => {
-      try {
-        const nextPreferences = await getNotificationSettings();
-
-        if (!isActive) {
-          return;
-        }
-
-        const stored = writeStoredNotificationPreferences(nextPreferences);
-        setPreferences(stored);
-      } catch {
-        // Some users may not have permission to read workspace notification settings directly.
-      }
-    };
-
-    void loadPreferences();
-
-    const handlePreferencesUpdate = (event: Event) => {
-      const detail = (event as CustomEvent<NotificationSettings>).detail;
-
-      if (detail) {
-        setPreferences(detail);
-        return;
-      }
-
-      setPreferences(readStoredNotificationPreferences());
-    };
-
-    window.addEventListener(NOTIFICATION_PREFERENCES_UPDATED_EVENT, handlePreferencesUpdate as EventListener);
-
-    return () => {
-      isActive = false;
-      window.removeEventListener(NOTIFICATION_PREFERENCES_UPDATED_EVENT, handlePreferencesUpdate as EventListener);
-    };
-  }, []);
+  const { notifications: entities, isLoading, preferences, refresh: loadNotifications, markRead, markAllRead, toggleSound: toggleNotificationSound } = useNotifications();
+  const notifications = useMemo(() => entities.map(normalizeNotification), [entities]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -218,9 +161,13 @@ export function NotificationBell({
         setIsOpen(false);
       }
     };
-
+    const handleEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setIsOpen(false); };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [isOpen]);
 
   const unreadCount = useMemo(
@@ -245,131 +192,25 @@ export function NotificationBell({
     [navigate],
   );
 
-  const maybeShowDesktopNotifications = useCallback((items: BellNotification[]) => {
-    if (
-      typeof window === "undefined"
-      || !("Notification" in window)
-      || Notification.permission !== "granted"
-      || !preferences.desktopNotifications
-    ) {
-      return;
-    }
-
-    for (const item of items) {
-      if (item.read || announcedIdsRef.current.has(item.id)) {
-        continue;
-      }
-
-      announcedIdsRef.current.add(item.id);
-
-      const browserNotification = new Notification(item.title, {
-        body: item.message,
-        tag: item.id,
-      });
-
-      browserNotification.onclick = () => {
-        window.focus();
-        openTarget(item.target);
-        browserNotification.close();
-      };
-    }
-  }, [openTarget, preferences.desktopNotifications]);
-
-  const maybePlayNotificationSound = useCallback((items: BellNotification[]) => {
-    if (!preferences.notificationSound) return;
-
-    const hasNewUnreadNotification = items.some(
-      (item) => !item.read && !announcedIdsRef.current.has(item.id),
-    );
-
-    if (hasNewUnreadNotification) {
-      playNotificationSound();
-    }
-  }, [preferences.notificationSound]);
-
-  const loadNotifications = useCallback(
-    async (silent = false) => {
-      if (!silent) {
-        setIsLoading(true);
-      }
-
-      try {
-        const data = await getNotifications({ limit: 10 });
-        const nextNotifications = data.map(normalizeNotification);
-        setNotifications(nextNotifications);
-
-        if (hasLoadedRef.current) {
-          maybePlayNotificationSound(nextNotifications);
-          maybeShowDesktopNotifications(nextNotifications);
-          nextNotifications.forEach((item) => announcedIdsRef.current.add(item.id));
-        } else {
-          nextNotifications.forEach((item) => announcedIdsRef.current.add(item.id));
-          hasLoadedRef.current = true;
-        }
-      } catch (error) {
-        if (!silent) {
-          toast({
-            title: "Notifications unavailable",
-            description: "Could not load notifications right now.",
-            variant: "destructive",
-          });
-        }
-      } finally {
-        if (!silent) {
-          setIsLoading(false);
-        }
-      }
-    },
-    [maybePlayNotificationSound, maybeShowDesktopNotifications, toast],
-  );
-
-  useEffect(() => {
-    void loadNotifications(true);
-
-    const intervalId = window.setInterval(() => {
-      void loadNotifications(true);
-    }, 15000);
-
-    return () => window.clearInterval(intervalId);
-  }, [loadNotifications]);
-
   const handleNotificationClick = useCallback(
     async (notification: BellNotification) => {
-      setNotifications((current) =>
-        current.map((item) =>
-          item.id === notification.id
-            ? {
-                ...item,
-                read: true,
-              }
-            : item,
-        ),
-      );
-
       try {
         if (!notification.read) {
-          await markNotificationAsRead(notification.id);
+          await markRead(notification.id);
         }
       } catch {
-        // Keep the optimistic UI state.
+        toast({ title: "Could not mark notification as read", variant: "destructive" });
       }
 
       setIsOpen(false);
       openTarget(notification.target);
     },
-    [openTarget],
+    [openTarget, markRead, toast],
   );
 
   const handleMarkAllRead = useCallback(async () => {
-    setNotifications((current) =>
-      current.map((notification) => ({
-        ...notification,
-        read: true,
-      })),
-    );
-
     try {
-      await markAllNotificationsAsRead();
+      await markAllRead();
     } catch {
       toast({
         title: "Could not update notifications",
@@ -377,31 +218,14 @@ export function NotificationBell({
         variant: "destructive",
       });
     }
-  }, [toast]);
-
-  const toggleNotificationSound = useCallback(async () => {
-    const nextPreferences = writeStoredNotificationPreferences({
-      ...preferences,
-      notificationSound: !preferences.notificationSound,
-    });
-    setPreferences(nextPreferences);
-
-    try {
-      const saved = await updateNotificationSettings(nextPreferences);
-      setPreferences(writeStoredNotificationPreferences(saved));
-    } catch {
-      toast({
-        title: "Sound preference saved on this device",
-        description: "We could not update the workspace preference right now.",
-      });
-    }
-  }, [preferences, toast]);
+  }, [markAllRead, toast]);
 
   return (
     <div ref={containerRef} className={cn("relative", className)}>
       <button
         type="button"
         aria-label="Open notifications"
+        aria-expanded={isOpen}
         onClick={() => {
           const nextOpen = !isOpen;
           setIsOpen(nextOpen);
@@ -436,11 +260,11 @@ export function NotificationBell({
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={{ duration: 0.15 }}
             className={cn(
-              "absolute right-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-80 overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white card-shadow sm:w-80",
+              "absolute right-0 z-50 mt-2 flex max-h-[calc(100dvh-6rem)] w-[calc(100vw-2rem)] max-w-80 flex-col overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white card-shadow sm:w-80",
               dropdownClassName,
             )}
           >
-            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.06)] p-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-[rgba(15,23,42,0.06)] p-4">
               <h4 className="font-semibold text-[#0F172A]">Notifications</h4>
               <div className="flex items-center gap-3">
                 <button
@@ -471,7 +295,7 @@ export function NotificationBell({
                 <p className="mt-1 text-xs text-[#94A3B8]">You&apos;re all caught up.</p>
               </div>
             ) : (
-              <div className="max-h-80 overflow-y-auto">
+              <div className="min-h-0 max-h-80 overflow-y-auto">
                 {notifications.map((notification) => {
                   const Icon = notification.icon;
 

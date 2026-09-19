@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import {
   Check,
   CheckCheck,
+  Clock,
   Reply,
   Smile,
   MoreHorizontal,
@@ -48,9 +49,11 @@ interface MessageBubbleProps {
 
 // Message Status Icon Component
 function MessageStatus({ status }: { status: Message["status"] }) {
-  if (status === "sent") return <Check size={14} className="text-[#94A3B8]" />;
-  if (status === "delivered") return <CheckCheck size={14} className="text-[#94A3B8]" />;
-  return <CheckCheck size={14} className="text-[#0891B2]" />;
+  const label = status.charAt(0).toUpperCase() + status.slice(1);
+  const Icon = status === "sending" ? Clock : status === "sent" ? Check : CheckCheck;
+  return <span className="chat-message-status" data-status={status} aria-label={label} title={label}>
+    <Icon size={14} aria-hidden="true" /><span>{label}</span>
+  </span>;
 }
 
 export function MessageBubble({
@@ -268,7 +271,7 @@ export function MessageBubble({
           )}
 
           {/* Message Text */}
-          {message.content && <p className="text-sm leading-relaxed">{message.content}</p>}
+          {message.content && <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-relaxed">{message.content}</p>}
 
           {/* Timestamp & Status */}
           <div className={cn("flex items-center gap-1 mt-1", isOwn ? "justify-end" : "justify-start")}>

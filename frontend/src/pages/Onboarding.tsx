@@ -30,6 +30,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import AddressAutocompleteInput from "@/components/address/AddressAutocompleteInput";
+import { OnboardingNumberInput } from "@/components/onboarding/OnboardingNumberInput";
+import { OnboardingTimezoneSelect } from "@/components/onboarding/OnboardingTimezoneSelect";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -73,6 +76,7 @@ import { cn } from "@/lib/utils";
 import {
   completeTenantOnboarding,
   getTenantOnboarding,
+  getOnboardingAddressSuggestions,
 } from "@/features/onboarding/services/onboarding-service";
 import { uploadCompanyLogo } from "@/features/settings/services/settings-service";
 import { pushWorkspaceBranding } from "@/features/settings/context/workspace-branding";
@@ -137,17 +141,17 @@ const STEP_META: Record<Exclude<StepId, "complete" | LegacyStepId>, WizardStep> 
 
 const PLAN_ACCENTS: Record<PlanKey, { badge: string; tone: string; highlight: string }> = {
   basic: {
-    badge: "Basic Plan",
+    badge: "Starter Plan",
     tone: "text-cyan-700",
     highlight: "from-cyan-500/15 via-sky-500/10 to-white",
   },
   standard: {
-    badge: "Standard Plan",
+    badge: "Professional Plan",
     tone: "text-emerald-700",
     highlight: "from-emerald-500/15 via-cyan-500/10 to-white",
   },
   premium: {
-    badge: "Premium Plan",
+    badge: "Enterprise Plan",
     tone: "text-fuchsia-700",
     highlight: "from-fuchsia-500/15 via-cyan-500/10 to-white",
   },
@@ -247,8 +251,8 @@ function sanitizePayload(plan: PlanKey, payload: OnboardingPayload): OnboardingP
     },
     invoiceSettings: {
       invoicePrefix: payload.invoiceSettings?.invoicePrefix?.trim() || "INV-",
-      paymentTermsDays: Number(payload.invoiceSettings?.paymentTermsDays) || 14,
-      defaultDepositPercent: Number(payload.invoiceSettings?.defaultDepositPercent) || 30,
+      paymentTermsDays: payload.invoiceSettings?.paymentTermsDays ?? 14,
+      defaultDepositPercent: payload.invoiceSettings?.defaultDepositPercent ?? 30,
       gstRate: Number(payload.invoiceSettings?.gstRate) || 0,
       pstRate: Number(payload.invoiceSettings?.pstRate) || 0,
       enablePst: payload.invoiceSettings?.enablePst !== false,
@@ -408,7 +412,8 @@ function getStepError(stepId: StepId, payload: OnboardingPayload): string | null
       return null;
     case "invoice":
       if (!payload.invoiceSettings?.invoicePrefix?.trim()) return "Invoice prefix is required.";
-      if (Number(payload.invoiceSettings?.paymentTermsDays) < 0) return "Payment terms must be 0 days or more.";
+      if (!Number.isInteger(payload.invoiceSettings?.paymentTermsDays) || Number(payload.invoiceSettings?.paymentTermsDays) < 0 || Number(payload.invoiceSettings?.paymentTermsDays) > 120) return "Payment terms must be a whole number from 0 to 120 days.";
+      if ([payload.invoiceSettings?.defaultDepositPercent, payload.invoiceSettings?.gstRate, payload.invoiceSettings?.pstRate].some((value) => !Number.isFinite(value) || Number(value) < 0 || Number(value) > 100)) return "Deposit and tax percentages must be from 0 to 100.";
       return null;
     case "team": {
       const invalidInvite = payload.teamInvites.some((invite) => {
@@ -442,6 +447,7 @@ export default function OnboardingPage() {
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [showValidation, setShowValidation] = useState(false);
+  const [invitationResults, setInvitationResults] = useState<TenantOnboardingApiResponse["invitationResults"]>([]);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
 
   const plan = tenant?.plan || "standard";
@@ -493,6 +499,7 @@ export default function OnboardingPage() {
 
         setTenant(data.tenant);
         setPayload(incomingPayload);
+        setInvitationResults(data.invitationResults || []);
         setAvailableFeatures(normalizeEnabledFeatures(data.tenant.availableFeatures));
         setOnboardingCompleted(data.tenant.onboardingCompleted === true);
 
@@ -554,6 +561,7 @@ export default function OnboardingPage() {
 
         setTenant(data.tenant);
         setPayload(mergeIncomingPayload(data.tenant.plan, data.onboarding));
+        setInvitationResults(data.invitationResults || []);
         setAvailableFeatures(normalizeEnabledFeatures(data.tenant.availableFeatures));
         setEnabledFeatures(normalizeEnabledFeatures(data.tenant.enabledFeatures));
         clearOnboardingData();
@@ -870,8 +878,8 @@ export default function OnboardingPage() {
                       </div>
                     </div>
                     {[
-                      ["companyName", "Company Name", "JJ Roofing Services Ltd."],
-                      ["domain", "Website / Domain", "jjroofing.ca"],
+                      ["companyName", "Company Name", "Company name"],
+                      ["domain", "Website / Domain", "Your website or domain"],
                       ["email", "Company Email", "office@company.com"],
                       ["phone", "Company Phone", "+1 (000) 000-0000"],
                       ["taxId", "GST/HST Number", "123456789RT0001"],
@@ -905,9 +913,11 @@ export default function OnboardingPage() {
                     ))}
                     <div className="space-y-2 md:col-span-2">
                       <Label>Business Address</Label>
-                      <Input
+                      <AddressAutocompleteInput
+                        aria-label="Business Address"
+                        fetchSuggestions={getOnboardingAddressSuggestions}
                         value={payload.companyProfile?.address || ""}
-                        onChange={(event) =>
+                        onValueChange={(address) =>
                           setPayload((current) =>
                             current
                               ? {
@@ -917,7 +927,7 @@ export default function OnboardingPage() {
                                     domain: current.companyProfile?.domain || "",
                                     email: current.companyProfile?.email || "",
                                     phone: current.companyProfile?.phone || "",
-                                    address: event.target.value,
+                                    address,
                                     taxId: current.companyProfile?.taxId || "",
                                   },
                                 }
@@ -1137,7 +1147,7 @@ export default function OnboardingPage() {
                       </div>
                       <div className="space-y-2">
                         <Label>Timezone</Label>
-                        <Input value={payload.settings.timezone} onChange={(event) => setPayload((current) => current ? { ...current, settings: { ...current.settings, timezone: event.target.value } } : current)} className="h-10 rounded-xl" />
+                        <OnboardingTimezoneSelect value={payload.settings.timezone} onValueChange={(timezone) => setPayload((current) => current ? { ...current, settings: { ...current.settings, timezone } } : current)} />
                       </div>
                       <div className="space-y-2">
                         <Label>Date Format</Label>
@@ -1156,13 +1166,16 @@ export default function OnboardingPage() {
                       ["invoicePrefix", "Invoice Prefix", "INV-"],
                       ["paymentTermsDays", "Payment Terms Days", "14"],
                       ["defaultDepositPercent", "Default Deposit %", "30"],
-                      ["gstRate", "GST %", "5"],
-                      ["pstRate", "PST %", "7"],
+                      ["gstRate", "GST %", "0"],
+                      ["pstRate", "PST %", "0"],
                     ].map(([field, label, placeholder]) => (
                       <div key={field} className="space-y-2">
                         <Label>{label}</Label>
                         <Input
+                          aria-label={label}
                           type={field === "invoicePrefix" ? "text" : "number"}
+                          min={field === "invoicePrefix" ? undefined : 0}
+                          max={field === "invoicePrefix" ? undefined : field === "paymentTermsDays" ? 120 : 100}
                           value={String(payload.invoiceSettings?.[field as keyof NonNullable<OnboardingPayload["invoiceSettings"]>] ?? "")}
                           placeholder={placeholder}
                           onChange={(event) =>
@@ -1172,8 +1185,8 @@ export default function OnboardingPage() {
                                     ...current,
                                     invoiceSettings: {
                                       invoicePrefix: current.invoiceSettings?.invoicePrefix || "INV-",
-                                      paymentTermsDays: current.invoiceSettings?.paymentTermsDays || 14,
-                                      defaultDepositPercent: current.invoiceSettings?.defaultDepositPercent || 30,
+                                      paymentTermsDays: current.invoiceSettings?.paymentTermsDays ?? 14,
+                                      defaultDepositPercent: current.invoiceSettings?.defaultDepositPercent ?? 30,
                                       gstRate: current.invoiceSettings?.gstRate || 0,
                                       pstRate: current.invoiceSettings?.pstRate || 0,
                                       enablePst: current.invoiceSettings?.enablePst !== false,
@@ -1198,8 +1211,8 @@ export default function OnboardingPage() {
                                   ...current,
                                   invoiceSettings: {
                                     invoicePrefix: current.invoiceSettings?.invoicePrefix || "INV-",
-                                    paymentTermsDays: current.invoiceSettings?.paymentTermsDays || 14,
-                                    defaultDepositPercent: current.invoiceSettings?.defaultDepositPercent || 30,
+                                    paymentTermsDays: current.invoiceSettings?.paymentTermsDays ?? 14,
+                                    defaultDepositPercent: current.invoiceSettings?.defaultDepositPercent ?? 30,
                                     gstRate: current.invoiceSettings?.gstRate || 0,
                                     pstRate: current.invoiceSettings?.pstRate || 0,
                                     enablePst: checked,
@@ -1210,6 +1223,7 @@ export default function OnboardingPage() {
                         }
                       />
                     </label>
+                    <p className="text-sm text-slate-600 md:col-span-3">Default deposit is the percentage requested upfront on a job, not an additional tax or charge. Set 0 for no deposit.</p>
                   </div>
                 ) : null}
 
@@ -1346,20 +1360,18 @@ export default function OnboardingPage() {
 
                     <div className="space-y-2">
                       <Label>Timezone</Label>
-                      <Input
+                      <OnboardingTimezoneSelect
                         value={payload.settings.timezone}
-                        onChange={(event) =>
+                        onValueChange={(timezone) =>
                           setPayload((current) =>
                             current
                               ? {
                                   ...current,
-                                  settings: { ...current.settings, timezone: event.target.value },
+                                  settings: { ...current.settings, timezone },
                                 }
                               : current
                           )
                         }
-                        placeholder="e.g. America/New_York"
-                        className="h-10 rounded-xl"
                       />
                     </div>
 
@@ -1403,7 +1415,7 @@ export default function OnboardingPage() {
 
                       return (
                         <div
-                          key={`${index}-${invite.role}`}
+                          key={index}
                           className="grid gap-3 rounded-3xl border border-slate-200/80 bg-slate-50/70 p-4 md:grid-cols-[minmax(0,1fr)_200px_auto]"
                         >
                           <div className="space-y-2">
@@ -1747,11 +1759,11 @@ export default function OnboardingPage() {
                 {currentStep.id === "templates" ? (
                   <div className="space-y-5">
                     {(payload.jobTemplates || []).map((template, templateIndex) => (
-                      <div key={`${template.name}-${templateIndex}`} className="space-y-2 rounded-3xl border border-slate-200 bg-slate-50/70 p-4">
+                      <div key={templateIndex} className="space-y-2 rounded-3xl border border-slate-200 bg-slate-50/70 p-4">
                         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_180px_140px_120px_auto]">
                           <div className="space-y-2">
                             <Label>Template Name</Label>
-                            <Input value={template.name} onChange={(event) => updateTemplate(templateIndex, { name: event.target.value })} className="h-10 rounded-xl bg-white" />
+                            <Input aria-label="Template Name" value={template.name} onChange={(event) => updateTemplate(templateIndex, { name: event.target.value })} className="h-10 rounded-xl bg-white" />
                           </div>
                           <div className="space-y-2">
                             <Label>Job Type</Label>
@@ -1766,11 +1778,11 @@ export default function OnboardingPage() {
                           </div>
                           <div className="space-y-2">
                             <Label>Days</Label>
-                            <Input type="number" min={1} value={template.defaultTimeline} onChange={(event) => updateTemplate(templateIndex, { defaultTimeline: Number(event.target.value) || 5 })} className="h-10 rounded-xl bg-white" />
+                            <OnboardingNumberInput aria-label="Template days" min={1} max={30} value={template.defaultTimeline} onValueChange={(defaultTimeline) => updateTemplate(templateIndex, { defaultTimeline })} className="h-10 rounded-xl bg-white" />
                           </div>
                           <div className="space-y-2">
                             <Label>Crew</Label>
-                            <Input type="number" min={1} value={template.crewSize} onChange={(event) => updateTemplate(templateIndex, { crewSize: Number(event.target.value) || 4 })} className="h-10 rounded-xl bg-white" />
+                            <OnboardingNumberInput aria-label="Crew size" min={1} max={20} value={template.crewSize} onValueChange={(crewSize) => updateTemplate(templateIndex, { crewSize })} className="h-10 rounded-xl bg-white" />
                           </div>
                           <div className="flex items-end">
                             <Button
@@ -1803,10 +1815,10 @@ export default function OnboardingPage() {
                             </Button>
                           </div>
                           {template.tasks.map((task, taskIndex) => (
-                            <div key={`${task.title}-${taskIndex}`} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_110px_140px_auto]">
+                            <div key={taskIndex} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_110px_140px_auto]">
                               <Input value={task.title} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { title: event.target.value })} placeholder="Task title" className="h-11 rounded-xl bg-white" />
-                              <Input type="number" min={0} value={task.offsetDays} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { offsetDays: Number(event.target.value) || 0 })} className="h-11 rounded-xl bg-white" />
-                              <Input type="number" min={0} value={task.estimatedMinutes || ""} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { estimatedMinutes: Number(event.target.value) || undefined })} placeholder="Minutes" className="h-11 rounded-xl bg-white" />
+                              <OnboardingNumberInput aria-label="Days after job start" min={0} max={30} value={task.offsetDays} onValueChange={(offsetDays) => updateTemplateTask(templateIndex, taskIndex, { offsetDays })} className="h-11 rounded-xl bg-white" />
+                              <OnboardingNumberInput aria-label="Estimated minutes" min={0} max={1440} value={task.estimatedMinutes} onValueChange={(estimatedMinutes) => updateTemplateTask(templateIndex, taskIndex, { estimatedMinutes })} placeholder="Minutes" className="h-11 rounded-xl bg-white" />
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -1863,7 +1875,7 @@ export default function OnboardingPage() {
                             Workspace Ready
                           </p>
                           <h4 className="text-xl font-semibold text-slate-950">
-                            Your workspace is ready
+                            Welcome to {tenant?.name || "Zodo"}
                           </h4>
                         </div>
                       </div>
@@ -1877,8 +1889,8 @@ export default function OnboardingPage() {
                         { label: "Modules", value: payload.modules.length },
                         { label: "Features", value: selectedFeatures.length },
                         {
-                          label: "Invites",
-                          value: payload.teamInvites.filter((invite) => invite.email.trim()).length,
+                          label: "Invitations sent",
+                          value: invitationResults?.filter((invite) => invite.sent).length || 0,
                         },
                         {
                           label: "Metrics",
@@ -1892,6 +1904,14 @@ export default function OnboardingPage() {
                       ))}
                     </div>
 
+                    {invitationResults?.some((invite) => !invite.sent) ? (
+                      <div role="alert" className="space-y-2 border-l-4 border-amber-500 bg-amber-50 p-4 text-sm text-amber-950">
+                        <p className="font-semibold">Some invitations need attention</p>
+                        {invitationResults.filter((invite) => !invite.sent).map((invite) => (
+                          <p key={invite.email}>{invite.email}: {invite.message}</p>
+                        ))}
+                      </div>
+                    ) : null}
                     <Button
                       type="button"
                       onClick={() => navigate("/dashboard", { replace: true })}

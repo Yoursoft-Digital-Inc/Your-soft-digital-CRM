@@ -81,8 +81,8 @@ const invoiceSettingsSchema = z.object({
     invoicePrefix: z.string().trim().min(1).max(20).default('INV-'),
     paymentTermsDays: z.coerce.number().int().min(0).max(120).default(14),
     defaultDepositPercent: z.coerce.number().min(0).max(100).default(30),
-    gstRate: z.coerce.number().min(0).max(100).default(5),
-    pstRate: z.coerce.number().min(0).max(100).default(7),
+    gstRate: z.coerce.number().min(0).max(100).default(0),
+    pstRate: z.coerce.number().min(0).max(100).default(0),
     enablePst: z.boolean().default(true),
 });
 
@@ -118,7 +118,10 @@ export const tenantOnboardingSchema = z.object({
         modules: z.array(onboardingModuleSchema).min(1),
         settings: z.object({
             currency: z.enum(['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'INR', 'JPY', 'CNY']),
-            timezone: z.string().trim().min(1).max(100),
+            timezone: z.string().trim().min(1).max(100).refine((value) => {
+                try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; }
+                catch { return false; }
+            }, 'Choose a valid timezone'),
             dateFormat: z.enum(['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD']),
         }),
         companyProfile: companyProfileSchema.optional(),

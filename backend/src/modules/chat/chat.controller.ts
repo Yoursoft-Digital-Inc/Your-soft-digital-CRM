@@ -3,6 +3,14 @@ import { chatService } from './chat.service';
 import { sendCreated, sendNoContent, sendSuccess } from '../../common/utils/responseFormatter';
 
 export class ChatController {
+    async getDirectory(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            sendSuccess(res, await chatService.getDirectory(req.context.tenantId));
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async createConversation(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
             const conversation = await chatService.createConversation(

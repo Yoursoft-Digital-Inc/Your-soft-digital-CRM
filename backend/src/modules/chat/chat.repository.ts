@@ -13,6 +13,7 @@ import {
     UpdateMessageDto,
 } from './chat.dto';
 import { notificationManager } from '../notifications/notifications.manager';
+import { logger } from '../../common/utils/logger';
 
 const participantInclude = {
     employee: {
@@ -61,6 +62,7 @@ type ConversationRecord = Prisma.ChatRoomGetPayload<{
 
 type MessageRecord = Prisma.ChatMessageGetPayload<{}> & {
     senderParticipant?: ParticipantWithEmployee | null;
+    recipients?: ParticipantWithEmployee[];
 };
 
 function normalizeConversationName(name?: string | null): string | null {
@@ -121,6 +123,18 @@ function resolveParticipantName(participant: ParticipantWithEmployee | null | un
 }
 
 export class ChatRepository {
+    async findDirectory(tenantId: string) {
+        return prisma.employee.findMany({
+            where: { tenantId, isActive: true },
+            select: {
+                id: true, department: true, position: true, isActive: true,
+                user: { select: { firstName: true, lastName: true, email: true, avatar: true, lastLoginAt: true } },
+            },
+            orderBy: { id: 'asc' },
+            take: 200,
+        });
+    }
+
     private async ensureTenantEmployees(tenantId: string, employeeIds: string[]) {
         const uniqueEmployeeIds = Array.from(new Set(employeeIds));
         const employees = await prisma.employee.findMany({
@@ -293,6 +307,17 @@ export class ChatRepository {
             prisma.chatRoom.count({ where }),
         ]);
 
+        // Only acknowledge the messages in the fetched snapshot, never a later arrival.
+        await Promise.all(data.filter((room) => room.lastMessageAt).map((room) =>
+            prisma.chatParticipant.updateMany({
+                where: {
+                    roomId: room.id, employeeId, leftAt: null,
+                    OR: [{ lastDeliveredAt: null }, { lastDeliveredAt: { lt: room.lastMessageAt! } }],
+                },
+                data: { lastDeliveredAt: room.lastMessageAt },
+            }),
+        ));
+
         return {
             data,
             total,
@@ -399,8 +424,8 @@ export class ChatRepository {
         });
 
         const senderName = resolveParticipantName(result.senderParticipant);
-        await Promise.all(
-            result.recipients.map((recipient) =>
+        const notifications = await Promise.allSettled(
+            result.recipients.map(async (recipient) =>
                 notificationManager.notifyNewChatMessage(
                     recipient.employee.user.id,
                     tenantId,
@@ -410,6 +435,9 @@ export class ChatRepository {
                 ),
             ),
         );
+        if (notifications.some((result) => result.status === 'rejected')) {
+            logger.warn('Chat message saved but notification delivery failed', { roomId });
+        }
 
         return {
             ...result.message,
@@ -449,15 +477,25 @@ export class ChatRepository {
             }),
         ]);
 
-        await prisma.chatParticipant.update({
-            where: {
-                id: participant.id,
-            },
-            data: {
-                unreadCount: 0,
-                lastReadAt: new Date(),
-            },
-        });
+        const readThrough = messages[0]?.createdAt;
+        if (readThrough) {
+            await prisma.$transaction(async (tx) => {
+                // The conditional update locks the participant and prevents stale reads
+                // from moving receipts backwards or clearing a concurrently arriving message.
+                const updated = await tx.chatParticipant.updateMany({
+                    where: {
+                        id: participant.id,
+                        OR: [{ lastReadAt: null }, { lastReadAt: { lt: readThrough } }],
+                    },
+                    data: { lastReadAt: readThrough },
+                });
+                if (!updated.count) return;
+                const unreadCount = await tx.chatMessage.count({
+                    where: { roomId, deletedAt: null, senderId: { not: employeeId }, createdAt: { gt: readThrough } },
+                });
+                await tx.chatParticipant.update({ where: { id: participant.id }, data: { unreadCount } });
+            });
+        }
 
         const participantMap = new Map(
             participants.map((entry) => [entry.employeeId, entry as ParticipantWithEmployee]),
@@ -469,6 +507,7 @@ export class ChatRepository {
                 .reverse()
                 .map((message) => ({
                     ...message,
+                    recipients: participants,
                     senderParticipant: message.senderId
                         ? participantMap.get(message.senderId) || null
                         : null,
@@ -598,6 +637,7 @@ export class ChatRepository {
         return {
             ...message,
             senderParticipant,
+            recipients: room?.participants || [],
         };
     }
 

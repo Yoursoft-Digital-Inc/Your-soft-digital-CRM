@@ -1,5 +1,7 @@
 import { prisma } from '../../config/database';
-import { BadRequestError } from '../../common/errors/HttpErrors';
+import { BadRequestError, ServiceUnavailableError, UnauthorizedError } from '../../common/errors/HttpErrors';
+import { getSecurityPolicy, sessionDeadline } from '../settings/security-policy';
+import { verifyRefreshToken } from '../../common/utils/jwt';
 import { authManager } from '../auth/auth.manager';
 import { type CurrentSessionStatusDto, type SessionResponseDto } from './sessions.dto';
 
@@ -29,6 +31,29 @@ function parseDevice(userAgent?: string | null): string {
 }
 
 export class SessionsService {
+  async recordActivity(userId: string, tenantId: string, sessionId?: string): Promise<{ expiresAt: Date }> {
+    const policy = await getSecurityPolicy(tenantId);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const session = sessionId ? await prisma.refreshToken.findFirst({ where: { id: sessionId, userId } }) : null;
+      const now = new Date();
+      if (!session || session.revokedAt || sessionDeadline(session, policy.sessionTimeoutMinutes) <= now || (session.forceLogoutAt && session.forceLogoutAt <= now)) {
+        throw new UnauthorizedError('Your session has expired. Please log in again.');
+      }
+      let token;
+      try { token = verifyRefreshToken(session.token); } catch { throw new UnauthorizedError('Your session has expired.'); }
+      if (token.type !== 'refresh' || token.sessionId !== session.id || token.userId !== userId || token.tenantId !== tenantId || !token.exp) {
+        throw new UnauthorizedError('Session context does not match.');
+      }
+      const expiresAt = new Date(Math.min(now.getTime() + policy.sessionTimeoutMinutes * 60_000, token.exp * 1000));
+      const updated = await prisma.refreshToken.updateMany({
+        where: { id: session.id, userId, revokedAt: null, expiresAt: session.expiresAt, lastSeenAt: session.lastSeenAt, forceLogoutAt: session.forceLogoutAt },
+        data: { lastSeenAt: now, expiresAt },
+      });
+      if (updated.count === 1) return { expiresAt };
+    }
+    throw new ServiceUnavailableError('Session changed while recording activity. Please retry.');
+  }
+
   async getUserSessions(
     userId: string,
     context: { userAgent?: string; ipAddress?: string; sessionId?: string },

@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AlertTriangle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   getCurrentSessionStatus,
+  recordSessionActivity,
   type CurrentSessionStatus,
 } from "@/features/settings/services/settings-service";
-import { clearAuthSession, getAccessToken } from "@/features/auth/lib/auth-storage";
+import { AUTH_ACCESS_UPDATED_EVENT, clearAuthSession, getAccessToken } from "@/features/auth/lib/auth-storage";
 import { isDemoPath } from "@/features/demo/DemoContext";
-
-const SESSION_STATUS_POLL_MS = 5000;
+import { SessionMonitor } from "@/features/auth/lib/session-monitor";
 
 function getRemainingSeconds(logoutAt: string | null): number | null {
   if (!logoutAt) return null;
@@ -20,8 +21,25 @@ function getRemainingSeconds(logoutAt: string | null): number | null {
 export function SessionTakeoverGuard() {
   const [status, setStatus] = useState<CurrentSessionStatus | null>(null);
   const [secondsRemaining, setSecondsRemaining] = useState<number | null>(null);
-  const hasAccessToken = Boolean(getAccessToken());
-  const demoMode = typeof window !== "undefined" && isDemoPath(window.location.pathname);
+  const [accessToken, setAccessToken] = useState(getAccessToken);
+  const [sessionLocked, setSessionLocked] = useState(false);
+  const location = useLocation();
+  useEffect(() => {
+    const sync = (event: Event) => {
+      const token = getAccessToken();
+      setAccessToken(token);
+      if (event.type === "storage" && !token && !isDemoPath(window.location.pathname) && accessToken) {
+        window.location.href = "/login";
+      }
+    };
+    window.addEventListener(AUTH_ACCESS_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(AUTH_ACCESS_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [accessToken]);
+  const demoMode = isDemoPath(location.pathname);
 
   const performForcedLogout = useCallback(() => {
     if (isDemoPath(window.location.pathname)) {
@@ -33,54 +51,34 @@ export function SessionTakeoverGuard() {
     }
   }, []);
 
-  const syncSessionStatus = useCallback(async () => {
-    if (!getAccessToken() || isDemoPath(window.location.pathname)) {
-      setStatus(null);
-      setSecondsRemaining(null);
-      return;
-    }
-
-    try {
-      const nextStatus = await getCurrentSessionStatus();
-      setStatus(nextStatus);
-      setSecondsRemaining(getRemainingSeconds(nextStatus.logoutAt));
-
-      if (!nextStatus.active) {
-        performForcedLogout();
-      }
-    } catch {
-      // Let the shared API client handle real 401 logout redirects.
-    }
-  }, [performForcedLogout]);
-
   useEffect(() => {
-    if (!hasAccessToken || demoMode) {
-      setStatus(null);
-      setSecondsRemaining(null);
-      return;
-    }
-
-    void syncSessionStatus();
-
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void syncSessionStatus();
-      }
-    }, SESSION_STATUS_POLL_MS);
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        void syncSessionStatus();
-      }
+    setStatus(null);
+    setSecondsRemaining(null);
+    setSessionLocked(false);
+    if (!accessToken || demoMode) return;
+    const monitor = new SessionMonitor<CurrentSessionStatus>({
+      token: accessToken, currentToken: getAccessToken, now: Date.now,
+      readStatus: getCurrentSessionStatus, renewActivity: recordSessionActivity,
+      onStatus: setStatus, onLocked: setSessionLocked, onLogout: performForcedLogout,
+    });
+    void monitor.check();
+    const activity = (event: Event) => {
+      if (event.isTrusted && document.visibilityState === "visible") void monitor.activity();
     };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
+    const recheck = () => { if (document.visibilityState === "visible") void monitor.check(); };
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"];
+    events.forEach((name) => window.addEventListener(name, activity, { passive: true }));
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("online", recheck);
+    const timer = window.setInterval(() => void monitor.tick(document.visibilityState === "visible"), 1000);
     return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      monitor.stop();
+      events.forEach((name) => window.removeEventListener(name, activity));
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("online", recheck);
+      window.clearInterval(timer);
     };
-  }, [demoMode, hasAccessToken, syncSessionStatus]);
+  }, [demoMode, accessToken, performForcedLogout]);
 
   useEffect(() => {
     if (!status?.warning || !status.logoutAt) {
@@ -94,10 +92,7 @@ export function SessionTakeoverGuard() {
       const nextRemaining = getRemainingSeconds(status.logoutAt);
       setSecondsRemaining(nextRemaining);
 
-      if (nextRemaining !== null && nextRemaining <= 0) {
-        window.clearInterval(countdownId);
-        performForcedLogout();
-      }
+      // The monitor confirms expiry, including takeover, against the current server session.
     }, 1000);
 
     return () => window.clearInterval(countdownId);
@@ -106,6 +101,16 @@ export function SessionTakeoverGuard() {
   const shouldShowWarning = useMemo(
     () => Boolean(status?.warning && status.logoutAt),
     [status],
+  );
+
+  if (sessionLocked && !demoMode) return (
+    <div role="alertdialog" aria-modal="true" aria-labelledby="session-check-title" className="fixed inset-0 z-[120] flex items-center justify-center bg-white px-4 dark:bg-[#0F172A]">
+      <div className="max-w-md text-center">
+        <h2 id="session-check-title" className="text-lg font-semibold">Session check required</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Waiting for a secure connection to verify your session.</p>
+        <Button type="button" className="mt-6" onClick={performForcedLogout}>Sign out</Button>
+      </div>
+    </div>
   );
 
   if (!shouldShowWarning) {

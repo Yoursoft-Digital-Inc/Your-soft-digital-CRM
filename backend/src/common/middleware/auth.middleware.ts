@@ -1,11 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyAccessToken, DecodedToken } from '../utils/jwt';
-import { UnauthorizedError } from '../errors/HttpErrors';
+import { ServiceUnavailableError, UnauthorizedError } from '../errors/HttpErrors';
 import { ErrorCodes } from '../errors/errorCodes';
 import { prisma } from '../../config/database';
 import { logger } from '../utils/logger';
 import { authManager } from '../../modules/auth/auth.manager';
-import { settingsManager } from '../../modules/settings/settings.manager';
+import { getSecurityPolicy, sessionDeadline } from '../../modules/settings/security-policy';
 
 /**
  * Authentication middleware
@@ -66,48 +66,48 @@ export async function authenticate(
       );
     }
 
+    const policy = decoded.tenantId ? await getSecurityPolicy(decoded.tenantId) : null;
+    if (decoded.tenantId && !decoded.sessionId) {
+      throw new UnauthorizedError('Please sign in again to start a secure session.');
+    }
+
     if (decoded.sessionId) {
-      const session = await authManager.getSessionById(decoded.sessionId);
+      let validated = false;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const session = await authManager.getSessionById(decoded.sessionId);
 
-      if (!session || session.userId !== decoded.userId) {
-        throw new UnauthorizedError(
-          'Session not found. Please log in again.',
-          ErrorCodes.AUTH_TOKEN_INVALID
-        );
-      }
-
-      if (session.revokedAt) {
-        throw new UnauthorizedError(
-          'Your session has been revoked. Please log in again.',
-          ErrorCodes.AUTH_TOKEN_INVALID
-        );
-      }
-
-      if (session.expiresAt <= new Date()) {
-        await authRepositorySafeRevoke(decoded.sessionId, 'SESSION_TIMEOUT');
-        throw new UnauthorizedError(
-          'Your session has expired. Please log in again.',
-          ErrorCodes.AUTH_TOKEN_EXPIRED
-        );
-      }
-
-      if (session.forceLogoutAt && session.forceLogoutAt <= new Date()) {
-        await authRepositorySafeRevoke(decoded.sessionId, session.revokedReason || 'REPLACED_BY_NEW_LOGIN');
-        throw new UnauthorizedError(
-          'This device was signed out because your account was used on another device.',
-          ErrorCodes.AUTH_TOKEN_INVALID
-        );
-      }
-
-      if (decoded.tenantId) {
-        const timeoutMinutes = await settingsManager.getSessionTimeoutMinutes(decoded.tenantId);
-        const shouldTouch = !session.lastSeenAt || Date.now() - session.lastSeenAt.getTime() > 60 * 1000;
-
-        if (shouldTouch) {
-          const nextExpiry = new Date(Date.now() + timeoutMinutes * 60 * 1000);
-          await authManager.touchSession(decoded.sessionId, nextExpiry);
+        if (!session || session.userId !== decoded.userId) {
+          throw new UnauthorizedError('Session not found. Please log in again.', ErrorCodes.AUTH_TOKEN_INVALID);
         }
+        if (session.revokedAt) {
+          throw new UnauthorizedError('Your session has been revoked. Please log in again.', ErrorCodes.AUTH_TOKEN_INVALID);
+        }
+
+        const deadline = policy ? sessionDeadline(session, policy.sessionTimeoutMinutes) : session.expiresAt;
+        const timedOut = deadline <= new Date();
+        const replaced = session.forceLogoutAt && session.forceLogoutAt <= new Date();
+        if (timedOut || replaced) {
+          // A concurrent activity update may have made this snapshot obsolete.
+          const revoked = await prisma.refreshToken.updateMany({
+            where: {
+              id: session.id, userId: decoded.userId, revokedAt: null,
+              lastSeenAt: session.lastSeenAt, expiresAt: session.expiresAt, forceLogoutAt: session.forceLogoutAt,
+            },
+            data: { revokedAt: new Date(), revokedReason: timedOut ? 'SESSION_TIMEOUT' : session.revokedReason || 'REPLACED_BY_NEW_LOGIN' },
+          });
+          if (revoked.count === 0) continue;
+          throw new UnauthorizedError(timedOut
+            ? 'Your session has expired. Please log in again.'
+            : 'This device was signed out because your account was used on another device.',
+          timedOut ? ErrorCodes.AUTH_TOKEN_EXPIRED : ErrorCodes.AUTH_TOKEN_INVALID);
+        }
+
+        // Polling and ordinary API reads must never renew an idle browser session.
+        res.locals.sessionExpiresAt = deadline;
+        validated = true;
+        break;
       }
+      if (!validated) throw new ServiceUnavailableError('Session changed while being checked. Please retry.');
     }
 
     // Attach user context to request
@@ -143,57 +143,15 @@ export async function optionalAuthenticate(
       return next();
     }
 
-    const parts = authHeader.split(' ');
-
-    if (parts.length !== 2 || parts[0] !== 'Bearer') {
-      return next();
-    }
-
-    const token = parts[1];
-
-    try {
-      const decoded = verifyAccessToken(token);
-
-      if (decoded.type === 'access') {
-        req.user = {
-          userId: decoded.userId,
-          email: decoded.email,
-          tenantId: decoded.tenantId ?? '',
-          employeeId: decoded.employeeId,
-          sessionId: decoded.sessionId,
-          role: decoded.role,
-          requestId: req.requestId || '',
-        };
+    await authenticate(req, res, (error) => {
+      if (error) {
+        delete req.user;
+        logger.debug('Optional authentication rejected', { error });
       }
-    } catch (error) {
-      // Token invalid but optional, continue without user
-      logger.debug('Optional auth token invalid', { error });
-    }
-
-    next();
+      next();
+    });
   } catch (error) {
     next(error);
-  }
-}
-
-async function authRepositorySafeRevoke(sessionId: string, reason: string): Promise<void> {
-  try {
-    const session = await authManager.getSessionById(sessionId);
-    if (session && !session.revokedAt) {
-      await prisma.refreshToken.update({
-        where: { id: sessionId },
-        data: {
-          revokedAt: new Date(),
-          revokedReason: reason,
-        },
-      });
-    }
-  } catch (error) {
-    logger.warn('Failed to revoke expired session during auth check', {
-      sessionId,
-      reason,
-      error,
-    });
   }
 }
 

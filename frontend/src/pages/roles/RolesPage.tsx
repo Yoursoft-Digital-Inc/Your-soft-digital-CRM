@@ -113,6 +113,12 @@ export default function RolesPage() {
     useEffect(() => { loadData(); }, [loadData]);
 
     useEffect(() => {
+        const create = () => { setActiveTab("roles"); setShowRoleForm(true); };
+        window.addEventListener("zodo:roles-create", create);
+        return () => window.removeEventListener("zodo:roles-create", create);
+    }, []);
+
+    useEffect(() => {
         const exportRoles = () => handleExport();
         window.addEventListener("zodo:roles-export", exportRoles);
         return () => window.removeEventListener("zodo:roles-export", exportRoles);
@@ -249,14 +255,16 @@ export default function RolesPage() {
     });
     const assignedUsers = roles.reduce((total, role) => total + (role.employeesCount || 0), 0);
     const customRoles = roles.filter((role) => !role.isSystemRole).length;
-    const permissionGroups = Object.entries(moduleGroups)
+    const sortedPermissionGroups = Object.entries(moduleGroups)
         .map(([module, permissions], index) => ({
             module,
             count: permissions.length,
             color: ["#6c5ce7", "#4a90e2", "#f28c28", "#f5c542", "#58b87a"][index % 5],
         }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 5);
+        .sort((a, b) => b.count - a.count);
+    const permissionGroups = sortedPermissionGroups.slice(0, 5);
+    const otherCount = sortedPermissionGroups.slice(5).reduce((total, group) => total + group.count, 0);
+    if (otherCount) permissionGroups.push({ module: "Other", count: otherCount, color: "#94A3B8" });
     let permissionCursor = 0;
     const permissionGradient = permissionGroups.length
         ? `conic-gradient(${permissionGroups.map((group) => {

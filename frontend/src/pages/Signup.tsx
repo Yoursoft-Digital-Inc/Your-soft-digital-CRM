@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 
 import { OtpInput } from "@/components/signup/OtpInput";
 import {
@@ -11,6 +12,31 @@ import {
 import { loginPageCss } from "./Login";
 
 const signupCss = `
+  .zodo-signup-page .zodo-signin-main {
+    height: auto;
+    min-height: calc(100svh - 104px);
+  }
+  .zodo-signup-page .zodo-promo-panel { height: auto; }
+  .zodo-signup-page .zodo-illus-wrap { min-height: 0; padding: 16px 36px 24px; }
+  .zodo-signup-page .zodo-start-card {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: min(276px, 100%);
+  }
+  .zodo-signup-page .zodo-feat-row { padding-right: 0; }
+  .zodo-signup-password { position: relative; }
+  .zodo-signup-password input { padding-right: 44px; }
+  .zodo-signup-password button {
+    position: absolute; right: 0; top: 0; width: 42px; height: 42px;
+    display: grid; place-items: center; color: #475569;
+  }
+  .zodo-signup-hint { color: #475569; font-size: 12px; line-height: 1.5; }
+  .zodo-signup-trial { display: flex; align-items: start; gap: 8px; font-size: 13px; }
+  .zodo-signup-trial input { margin-top: 3px; }
+  @media (max-width: 480px) {
+    .zodo-signup-header { flex-wrap: wrap; }
+  }
   .zodo-signup-card {
     max-width: 460px;
   }
@@ -230,14 +256,14 @@ const stepSubtitle: Record<number, string> = {
 };
 
 export default function SignupPage() {
-  const wizard = useSignupWizard();
+  const wizard = useSignupWizard(true);
   const selectedCountry = COUNTRIES.find((country) => country.code === wizard.form.countryCode) || COUNTRIES[0];
 
   const next = () => wizard.goNext();
   const back = () => wizard.goBack();
 
   return (
-    <div className="zodo-signin-page">
+    <div className="zodo-signin-page zodo-signup-page">
       <style>{loginPageCss}</style>
       <style>{signupCss}</style>
 
@@ -322,10 +348,21 @@ export default function SignupPage() {
                   <input className="zodo-field-input" type="email" value={wizard.form.email} onBlur={() => wizard.markTouched(["email"])} onChange={(event) => wizard.setField("email", event.target.value)} placeholder="alex@company.com" />
                 </Field>
                 <Field label="Password" error={wizard.fieldError("password")}>
+                  <div className="zodo-signup-password">
                   <input className="zodo-field-input" type={wizard.showPassword ? "text" : "password"} value={wizard.form.password} onBlur={() => wizard.markTouched(["password"])} onChange={(event) => wizard.setField("password", event.target.value)} placeholder="Minimum 6 characters" />
+                    <button type="button" aria-label={wizard.showPassword ? "Hide password" : "Show password"} aria-pressed={wizard.showPassword} onClick={() => wizard.setShowPassword(!wizard.showPassword)}>
+                      {wizard.showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                  <p className="zodo-signup-hint">At least 6 characters. Both passwords must match.</p>
                 </Field>
                 <Field label="Confirm password" error={wizard.fieldError("confirmPassword")}>
+                  <div className="zodo-signup-password">
                   <input className="zodo-field-input" type={wizard.showConfirmPassword ? "text" : "password"} value={wizard.form.confirmPassword} onBlur={() => wizard.markTouched(["confirmPassword"])} onChange={(event) => wizard.setField("confirmPassword", event.target.value)} placeholder="Re-enter password" />
+                    <button type="button" aria-label={wizard.showConfirmPassword ? "Hide confirm password" : "Show confirm password"} aria-pressed={wizard.showConfirmPassword} onClick={() => wizard.setShowConfirmPassword(!wizard.showConfirmPassword)}>
+                      {wizard.showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </Field>
                 <button className="zodo-btn-login" type="button" onClick={next}>Continue</button>
                 <p className="zodo-auth-switch">Already have an account? <Link to="/sign-in.html">Sign in</Link></p>
@@ -391,13 +428,18 @@ export default function SignupPage() {
               <div className="zodo-signup-form">
                 <div className="zodo-signup-grid">
                   {PLAN_CARDS.map((plan) => (
-                    <button key={plan.key} className={`zodo-plan-card ${wizard.form.plan === plan.key ? "selected" : ""}`} type="button" onClick={() => wizard.setField("plan", plan.key)}>
+                    <button key={plan.key} aria-pressed={wizard.form.plan === plan.key} className={`zodo-plan-card ${wizard.form.plan === plan.key ? "selected" : ""}`} type="button" onClick={() => wizard.setField("plan", plan.key)}>
                       <div className="zodo-plan-title">{plan.name}</div>
                       <div className="zodo-plan-price">{plan.price}<span style={{ fontSize: 11, color: "#6B7280" }}>/mo</span></div>
                       <div className="zodo-plan-desc">{plan.description}</div>
                     </button>
                   ))}
                 </div>
+                <label className="zodo-signup-trial">
+                  <input type="checkbox" checked={wizard.trialSelected} onChange={(event) => wizard.setTrialSelected(event.target.checked)} />
+                  Start my 14-day free trial of {PLAN_CARDS.find((plan) => plan.key === wizard.form.plan)?.name}
+                </label>
+                {wizard.touched.plan && !wizard.trialSelected ? <p role="alert" className="zodo-signup-error">Choose the free trial to continue.</p> : null}
                 <Actions onBack={back} onNext={next} />
               </div>
             ) : null}

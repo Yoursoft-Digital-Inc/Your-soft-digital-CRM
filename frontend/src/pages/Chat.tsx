@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
   deleteConversation as deleteConversationApi,
   deleteMessage as deleteMessageApi,
   getConversationById,
+  getChatDirectory,
   getConversations,
   getMessages,
   sendMessage as sendMessageApi,
@@ -29,7 +30,6 @@ import {
   type MessageEntity,
 } from "@/features/chat";
 import {
-  getEmployees,
   getMyEmployeeProfile,
   type EmployeeProfileEntity,
 } from "@/features/users/services/users-service";
@@ -38,6 +38,7 @@ import { isDemoPath, showDemoBlockedToast } from "@/features/demo/demo-safety";
 
 const CONVERSATION_POLL_INTERVAL_MS = 8000;
 const MESSAGE_POLL_INTERVAL_MS = 5000;
+const CHAT_TOAST_OPTIONS = { position: "top-right" as const, className: "chat-reference-toast" };
 
 function sanitizePhone(phone?: string | null): string | null {
   if (!phone) return null;
@@ -126,7 +127,7 @@ function toMessage(entity: MessageEntity, isStarred: boolean): Message {
     senderAvatar: entity.senderAvatar || undefined,
     content: entity.content || "",
     timestamp: new Date(entity.createdAt),
-    status: "delivered",
+    status: entity.status || "sent",
     attachments: (entity.attachments || []).map(toAttachment),
     isEdited: entity.isEdited,
     isStarred,
@@ -239,6 +240,13 @@ export default function ChatPage() {
   const [chatSearchTerm, setChatSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [starredMessageIds, setStarredMessageIds] = useState<Record<string, string[]>>({});
+  const selectedIdRef = useRef(selectedConversationId);
+  selectedIdRef.current = selectedConversationId;
+  const messageRevisionRef = useRef(0);
+
+  useEffect(() => {
+    if (isMobile) setShowInfoPanel(false);
+  }, [isMobile]);
 
   const blockDemoMutation = useCallback((title: string) => {
     if (!demoMode) return false;
@@ -282,13 +290,15 @@ export default function ChatPage() {
   }, []);
 
   const loadDirectory = useCallback(async () => {
-    const [profile, employees] = await Promise.all([
-      getMyEmployeeProfile(),
-      getEmployees({ limit: 200 }),
-    ]);
-
+    const profile = await getMyEmployeeProfile();
     const me = toChatUserFromEmployee(profile);
     setCurrentUser(me);
+    setStarredMessageIds(readStarredMessages(me.id));
+    // Directory access is separate from participation in an existing conversation.
+    const employees = await getChatDirectory().catch(() => {
+      toast.error("Chat directory unavailable. Existing conversations are still available.", CHAT_TOAST_OPTIONS);
+      return [];
+    });
     setDirectoryUsers(
       (employees as any[])
         .filter((employee) => employee?.isActive !== false)
@@ -296,7 +306,6 @@ export default function ChatPage() {
         .filter((employee) => String(employee.id) !== me.id)
         .map(toChatUserFromEmployee),
     );
-    setStarredMessageIds(readStarredMessages(me.id));
   }, []);
 
   const fetchConversationsList = useCallback(async () => {
@@ -307,11 +316,6 @@ export default function ChatPage() {
 
     setConversations(normalized);
 
-    if (selectedConversationId && !normalized.some((conversation) => conversation.id === selectedConversationId)) {
-      if (!showArchived) {
-        setSelectedConversationId(null);
-      }
-    }
   }, [currentUser, selectedConversationId, showArchived, starredMessageIds]);
 
   const ensureConversationLoaded = useCallback(async (conversationId: string) => {
@@ -324,14 +328,19 @@ export default function ChatPage() {
       }
       upsertConversation(normalized);
     } catch {
-      toast.error("Unable to open that conversation.");
+      toast.error("Unable to open that conversation.", CHAT_TOAST_OPTIONS);
     }
   }, [currentUser, showArchived, starredMessageIds, upsertConversation]);
 
   const fetchConversationMessages = useCallback(async (conversationId: string) => {
+    const revision = messageRevisionRef.current;
     const data = await getMessages(conversationId, { limit: 200 });
+    if (selectedIdRef.current !== conversationId || revision !== messageRevisionRef.current) return;
     const starredIds = new Set(starredMessageIds[conversationId] || []);
-    setMessages(data.map((message) => toMessage(message, starredIds.has(message.id))));
+    setMessages((current) => [
+      ...data.map((message) => toMessage(message, starredIds.has(message.id))),
+      ...current.filter((message) => message.status === "sending"),
+    ]);
     setConversations((prev) =>
       prev.map((conversation) =>
         conversation.id === conversationId ? { ...conversation, unreadCount: 0 } : conversation,
@@ -344,7 +353,7 @@ export default function ChatPage() {
     setLoading(true);
     loadDirectory()
       .catch(() => {
-        toast.error("Failed to load your employee chat directory.");
+        toast.error("Failed to load your employee chat directory.", CHAT_TOAST_OPTIONS);
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -357,7 +366,7 @@ export default function ChatPage() {
   useEffect(() => {
     if (!currentUser) return;
     fetchConversationsList().catch(() => {
-      toast.error("Failed to load conversations.");
+      toast.error("Failed to load conversations.", CHAT_TOAST_OPTIONS);
     });
     const interval = window.setInterval(() => {
       fetchConversationsList().catch(() => undefined);
@@ -376,22 +385,22 @@ export default function ChatPage() {
       return;
     }
 
-    if (!conversations.some((conversation) => conversation.id === selectedConversationId)) {
-      ensureConversationLoaded(selectedConversationId).catch(() => undefined);
-    }
+    setMessages([]);
+    ensureConversationLoaded(selectedConversationId).catch(() => undefined);
 
+    let active = true;
     fetchConversationMessages(selectedConversationId).catch(() => {
+      if (!active) return;
       setMessages([]);
-      toast.error("Failed to load messages for this conversation.");
+      toast.error("Failed to load messages for this conversation.", CHAT_TOAST_OPTIONS);
     });
 
     const interval = window.setInterval(() => {
       fetchConversationMessages(selectedConversationId).catch(() => undefined);
     }, MESSAGE_POLL_INTERVAL_MS);
 
-    return () => window.clearInterval(interval);
+    return () => { active = false; window.clearInterval(interval); };
   }, [
-    conversations,
     currentUser,
     ensureConversationLoaded,
     fetchConversationMessages,
@@ -423,7 +432,7 @@ export default function ChatPage() {
       handleSelectConversation(normalized);
       setShowNewChatDialog(false);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Failed to start a direct chat."));
+      toast.error(getApiErrorMessage(error, "Failed to start a direct chat."), CHAT_TOAST_OPTIONS);
     }
   }, [blockDemoMutation, handleSelectConversation, starredMessageIds, upsertConversation]);
 
@@ -441,23 +450,24 @@ export default function ChatPage() {
       handleSelectConversation(normalized);
       setShowNewChatDialog(false);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Failed to create the group chat."));
+      toast.error(getApiErrorMessage(error, "Failed to create the group chat."), CHAT_TOAST_OPTIONS);
     }
   }, [blockDemoMutation, handleSelectConversation, starredMessageIds, upsertConversation]);
 
   const handleSendMessage = useCallback(async (content: string, attachments?: Attachment[]) => {
-    if (!selectedConversationId || !currentUser) return;
-    if (!content.trim() && !(attachments || []).length) return;
-    if (blockDemoMutation("Message sending disabled")) return;
+    if (!selectedConversationId || !currentUser) return false;
+    if (!content.trim() && !(attachments || []).length) return false;
+    if (blockDemoMutation("Message sending disabled")) return false;
+    messageRevisionRef.current += 1;
 
     const optimisticMessage: Message = {
-      id: `temp-${Date.now()}`,
+      id: `temp-${crypto.randomUUID()}`,
       senderId: currentUser.id,
       senderName: currentUser.name,
       senderAvatar: currentUser.avatar,
       content: content.trim(),
       timestamp: new Date(),
-      status: "sent",
+      status: "sending",
       attachments,
     };
 
@@ -484,10 +494,10 @@ export default function ChatPage() {
 
       const isStarred = (starredMessageIds[selectedConversationId] || []).includes(sent.id);
       const savedMessage = toMessage(sent, isStarred);
-
-      setMessages((prev) =>
-        prev.map((message) => (message.id === optimisticMessage.id ? savedMessage : message)),
-      );
+      messageRevisionRef.current += 1;
+      if (selectedIdRef.current === selectedConversationId) {
+        setMessages((prev) => [...prev.filter((message) => message.id !== optimisticMessage.id && message.id !== savedMessage.id), savedMessage]);
+      }
       setConversations((prev) =>
         prev.map((conversation) =>
           conversation.id === selectedConversationId
@@ -496,9 +506,16 @@ export default function ChatPage() {
         ),
       );
       fetchConversationsList().catch(() => undefined);
-    } catch {
+      return true;
+    } catch (error) {
+      messageRevisionRef.current += 1;
       setMessages((prev) => prev.filter((message) => message.id !== optimisticMessage.id));
-      toast.error("Failed to send your message.");
+      fetchConversationsList().catch(() => undefined);
+      toast.error(getApiErrorMessage(error, "Failed to send your message. Your draft has been kept."), {
+        ...CHAT_TOAST_OPTIONS,
+        id: "chat-send-error",
+      });
+      return false;
     }
   }, [blockDemoMutation, currentUser, fetchConversationsList, selectedConversationId, starredMessageIds]);
 
@@ -512,7 +529,7 @@ export default function ChatPage() {
       fetchConversationsList().catch(() => undefined);
     } catch {
       setMessages(existingMessages);
-      toast.error("Failed to delete that message.");
+      toast.error("Failed to delete that message.", CHAT_TOAST_OPTIONS);
     }
   }, [blockDemoMutation, fetchConversationsList, messages, selectedConversationId]);
 
@@ -525,7 +542,7 @@ export default function ChatPage() {
     const nextContent = window.prompt("Edit your message", existing.content);
     if (nextContent === null) return;
     if (!nextContent.trim()) {
-      toast.error("Message content cannot be empty.");
+      toast.error("Message content cannot be empty.", CHAT_TOAST_OPTIONS);
       return;
     }
 
@@ -536,7 +553,7 @@ export default function ChatPage() {
       setMessages((prev) => prev.map((message) => (message.id === messageId ? normalized : message)));
       fetchConversationsList().catch(() => undefined);
     } catch {
-      toast.error("Failed to update that message.");
+      toast.error("Failed to update that message.", CHAT_TOAST_OPTIONS);
     }
   }, [blockDemoMutation, messages, fetchConversationsList, selectedConversationId, starredMessageIds]);
 
@@ -562,7 +579,7 @@ export default function ChatPage() {
   const handleReactMessage = useCallback((message: Message) => {
     const emoji = window.prompt("Add a quick reaction emoji", "👍");
     if (!emoji?.trim()) return;
-    toast.success(`Reaction ${emoji.trim()} added for ${message.senderName || "this message"}.`);
+    toast.success(`Reaction ${emoji.trim()} added for ${message.senderName || "this message"}.`, CHAT_TOAST_OPTIONS);
   }, []);
 
   const handleForwardMessage = useCallback(async (message: Message) => {
@@ -576,7 +593,7 @@ export default function ChatPage() {
     });
 
     if (!user) {
-      toast.error("No matching employee was found in your company directory.");
+      toast.error("No matching employee was found in your company directory.", CHAT_TOAST_OPTIONS);
       return;
     }
 
@@ -597,10 +614,10 @@ export default function ChatPage() {
         })),
       });
 
-      toast.success(`Message forwarded to ${user.name}.`);
+      toast.success(`Message forwarded to ${user.name}.`, CHAT_TOAST_OPTIONS);
       fetchConversationsList().catch(() => undefined);
     } catch {
-      toast.error("Failed to forward that message.");
+      toast.error("Failed to forward that message.", CHAT_TOAST_OPTIONS);
     }
   }, [blockDemoMutation, directoryUsers, fetchConversationsList]);
 
@@ -610,7 +627,7 @@ export default function ChatPage() {
       .find((entry) => entry.id === attachmentId);
 
     if (!attachment) {
-      toast.error("Attachment not found.");
+      toast.error("Attachment not found.", CHAT_TOAST_OPTIONS);
       return;
     }
 
@@ -640,10 +657,10 @@ export default function ChatPage() {
       }
 
       if (successMessage) {
-        toast.success(successMessage);
+        toast.success(successMessage, CHAT_TOAST_OPTIONS);
       }
     } catch {
-      toast.error("Could not update that chat.");
+      toast.error("Could not update that chat.", CHAT_TOAST_OPTIONS);
     }
   }, [blockDemoMutation, searchParams, selectedConversationId, setSearchParams, showArchived, starredMessageIds, upsertConversation]);
 
@@ -681,9 +698,9 @@ export default function ChatPage() {
         setMessages([]);
         removeConversationParam(searchParams, setSearchParams);
       }
-      toast.success("Chat removed from your list.");
+      toast.success("Chat removed from your list.", CHAT_TOAST_OPTIONS);
     } catch {
-      toast.error("Could not remove that chat.");
+      toast.error("Could not remove that chat.", CHAT_TOAST_OPTIONS);
     }
   }, [blockDemoMutation, searchParams, selectedConversationId, setSearchParams]);
 
@@ -692,7 +709,7 @@ export default function ChatPage() {
     if (input === null) return;
     setChatSearchTerm(input.trim());
     if (input.trim()) {
-      toast.success(`Filtering messages for "${input.trim()}".`);
+      toast.success(`Filtering messages for "${input.trim()}".`, CHAT_TOAST_OPTIONS);
     }
   }, [chatSearchTerm]);
 
@@ -710,7 +727,7 @@ export default function ChatPage() {
 
   const handleOpenSidebarSettings = useCallback(() => {
     if (!selectedConversation) {
-      toast.info("Open a conversation first to view its chat settings.");
+      toast.info("Open a conversation first to view its chat settings.", CHAT_TOAST_OPTIONS);
       return;
     }
     setShowInfoPanel(true);
@@ -719,7 +736,7 @@ export default function ChatPage() {
   const handleVoiceCall = useCallback((user: User | undefined | null) => {
     const phone = sanitizePhone(user?.phone);
     if (!phone) {
-      toast.info("This employee does not have a phone number on file.");
+      toast.info("This employee does not have a phone number on file.", CHAT_TOAST_OPTIONS);
       return;
     }
     window.location.href = `tel:${phone}`;
@@ -728,13 +745,13 @@ export default function ChatPage() {
   const handleVideoCall = useCallback((user: User | undefined | null) => {
     window.open("https://meet.google.com/new", "_blank", "noopener,noreferrer");
     if (user?.email) {
-      toast.success(`Opened a video call room for ${user.name}. Invite them at ${user.email}.`);
+      toast.success(`Opened a video call room for ${user.name}. Invite them at ${user.email}.`, CHAT_TOAST_OPTIONS);
     }
   }, []);
 
   const handleEmailUser = useCallback((user: User | undefined | null) => {
     if (!user?.email) {
-      toast.info("This employee does not have an email address on file.");
+      toast.info("This employee does not have an email address on file.", CHAT_TOAST_OPTIONS);
       return;
     }
     window.location.href = `mailto:${encodeURIComponent(user.email)}`;

@@ -162,6 +162,7 @@ export interface SessionInfo {
 }
 
 export interface CurrentSessionStatus {
+  expiresAt?: string | null;
   active: boolean;
   current: boolean;
   warning: boolean;
@@ -389,6 +390,11 @@ export async function revokeSession(id: string): Promise<void> {
 export async function getCurrentSessionStatus(): Promise<CurrentSessionStatus> {
   const response = await api.get("/sessions/current-status");
   return extractData<CurrentSessionStatus>(response.data);
+}
+
+export async function recordSessionActivity(): Promise<{ expiresAt: string }> {
+  const response = await api.post("/sessions/activity");
+  return extractData<{ expiresAt: string }>(response.data);
 }
 
 export async function getAuditLogs(params?: Record<string, unknown>): Promise<AuditLogItem[]> {

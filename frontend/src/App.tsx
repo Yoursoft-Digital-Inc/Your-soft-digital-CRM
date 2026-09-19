@@ -11,6 +11,7 @@ import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { SessionTakeoverGuard } from "@/components/SessionTakeoverGuard";
 import { WorkspaceCommandBar } from "@/components/WorkspaceCommandBar";
+import { NotificationProvider } from "@/features/notifications/context/notification-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { ThemeProvider, useTheme } from "next-themes";
@@ -1406,7 +1407,7 @@ const App = () => (
           <WorkspaceBrandingProvider>
             <CopilotContextProvider>
               <WorkspaceThemeSync />
-              <AppRoutes />
+              <NotificationProvider><AppRoutes /></NotificationProvider>
             </CopilotContextProvider>
           </WorkspaceBrandingProvider>
         </BrowserRouter>

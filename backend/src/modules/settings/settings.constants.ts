@@ -139,8 +139,8 @@ export function normalizePlanKey(planType?: string | null): BillingPlanKey {
     .trim()
     .toUpperCase();
 
-  if (normalized === 'ENTERPRISE') return 'ENTERPRISE';
-  if (normalized === 'PROFESSIONAL' || normalized === 'PRO') return 'PROFESSIONAL';
+  if (normalized === 'ENTERPRISE' || normalized === 'PREMIUM') return 'ENTERPRISE';
+  if (normalized === 'PROFESSIONAL' || normalized === 'PRO' || normalized === 'STANDARD') return 'PROFESSIONAL';
 
   return 'STARTER';
 }

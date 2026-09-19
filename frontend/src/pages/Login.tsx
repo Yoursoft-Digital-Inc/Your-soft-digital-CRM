@@ -1,5 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { parseAuthSessionResponse } from "@/features/auth/lib/auth-session-response";
+import type { AuthApiResponse } from "@/features/auth/services/auth-service";
 
 import { useToast } from "@/components/ui/use-toast";
 import {
@@ -870,6 +872,18 @@ export default function LoginPage() {
     window.location.assign(getSocialProviderStartUrl(provider));
   };
 
+  const completeLogin = (response: AuthApiResponse) => {
+    const data = response?.data as Record<string, any> | undefined;
+    if (!response?.success) throw new Error(response?.message || "Invalid sign-in response.");
+    setAuthSession(parseAuthSessionResponse(response));
+    const availableFeatures = getFeatureAccessFromTenant(data?.tenant) ?? [...APP_FEATURE_IDS];
+    const enabledFeatures = normalizeEnabledFeatures(data?.tenant?.enabledFeatures);
+    setAvailableFeatures(availableFeatures);
+    setEnabledFeatures(enabledFeatures.length > 0 ? enabledFeatures : availableFeatures);
+    setOnboardingCompleted(data?.tenant?.onboardingCompleted === true);
+    navigate(isOnboardingRequired() ? "/onboarding" : "/dashboard", { replace: true });
+  };
+
   const handleSignIn = async (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault();
 
@@ -889,29 +903,7 @@ export default function LoginPage() {
         password,
       });
 
-      const data = response?.data as Record<string, any> | undefined;
-      const accessToken = data?.tokens?.accessToken;
-
-      if (!response?.success || !accessToken) {
-        throw new Error(response?.message || "Invalid credentials.");
-      }
-
-      setAuthSession({
-        accessToken,
-        refreshToken: data?.tokens?.refreshToken,
-        user: data?.user,
-        employee: data?.employee,
-        tenant: data?.tenant,
-        permissions: data?.permissions,
-      });
-
-      const availableFeatures = getFeatureAccessFromTenant(data?.tenant) ?? [...APP_FEATURE_IDS];
-      const enabledFeatures = normalizeEnabledFeatures((data?.tenant as any)?.enabledFeatures);
-      setAvailableFeatures(availableFeatures);
-      setEnabledFeatures(enabledFeatures.length > 0 ? enabledFeatures : availableFeatures);
-      setOnboardingCompleted((data?.tenant as any)?.onboardingCompleted === true);
-
-      navigate(isOnboardingRequired() ? "/onboarding" : "/dashboard", { replace: true });
+      completeLogin(response);
     } catch (error: any) {
       toast({
         title: "Login failed",

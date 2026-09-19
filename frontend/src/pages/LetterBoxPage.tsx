@@ -2120,14 +2120,14 @@ const MailboxSettingsDialog = ({
   saving,
 }: MailboxSettingsDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="sm:max-w-2xl">
-      <DialogHeader>
+    <DialogContent className="mailbox-settings-dialog flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-hidden p-0 sm:max-w-2xl">
+      <DialogHeader className="shrink-0 px-6 pt-6 pr-12">
         <DialogTitle>My Mailbox</DialogTitle>
         <DialogDescription>
           Configure the mailbox this employee will use inside Zodo Mail.
         </DialogDescription>
       </DialogHeader>
-      <div className="grid gap-6 py-2 md:grid-cols-2">
+      <div className="mailbox-settings-fields grid min-h-0 flex-1 gap-6 overflow-y-auto overscroll-contain px-6 py-2 sm:grid-cols-2">
         <div className="space-y-4">
           <div>
             <h3 className="text-sm font-semibold text-[#0F172A]">SMTP</h3>
@@ -2223,7 +2223,7 @@ const MailboxSettingsDialog = ({
           </div>
         </div>
       </div>
-      <DialogFooter>
+      <DialogFooter className="shrink-0 border-t px-6 py-4">
         <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
         <Button type="button" onClick={onSave} disabled={saving}>
           {saving ? "Saving..." : "Save Mailbox"}
@@ -3826,10 +3826,11 @@ const LetterBoxPage = () => {
                 <button
                   type="button"
                   className="zm-bot-grid-btn"
-                  onClick={() => toast({ title: "ZodoBot", description: "AI email assistance is ready." })}
+                  onClick={() => window.dispatchEvent(new CustomEvent("zodo:shortcut-open-ai"))}
                   aria-label="Ask ZodoBot"
+                  title="Ask ZodoBot"
                 >
-                  <SlidersHorizontal size={12} />
+                  <Bot size={18} />
                 </button>
                 <div className="zm-zodobot-left">
                   <div className="zm-bot-speech-bubble"><Bot size={13} /> Need Help?</div>

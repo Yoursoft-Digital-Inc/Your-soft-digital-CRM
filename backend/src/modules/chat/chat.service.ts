@@ -13,6 +13,10 @@ import { NotFoundError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 
 export class ChatService {
+    getDirectory(tenantId: string) {
+        return chatRepository.findDirectory(tenantId);
+    }
+
     async createConversation(tenantId: string, employeeId: string, data: CreateConversationDto) {
         const conversation = await chatRepository.createConversation(tenantId, data, employeeId);
         return toConversationResponseDto(conversation, employeeId);

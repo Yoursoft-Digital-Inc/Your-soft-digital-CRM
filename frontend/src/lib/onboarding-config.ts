@@ -240,6 +240,7 @@ export interface TenantAccessPayload {
 export interface TenantOnboardingApiResponse {
   tenant: TenantAccessPayload;
   onboarding: OnboardingPayload;
+  invitationResults?: Array<{ email: string; role: TeamRoleValue; sent: boolean; message?: string }>;
 }
 
 export function getAllowedOnboardingModules(plan: PlanKey): OnboardingModuleId[] {
@@ -279,8 +280,8 @@ export function getDefaultOnboardingPayload(plan: PlanKey): OnboardingPayload {
       invoicePrefix: "INV-",
       paymentTermsDays: 14,
       defaultDepositPercent: 30,
-      gstRate: 5,
-      pstRate: 7,
+      gstRate: 0,
+      pstRate: 0,
       enablePst: true,
     },
     teamInvites: [{ email: "", role: "manager" }],

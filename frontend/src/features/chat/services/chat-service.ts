@@ -1,5 +1,11 @@
 import api from "@/lib/axios";
 import { extractApiArray, extractApiData } from "@/types/api";
+import type { UserEntity } from "@/features/users/services/users-service";
+
+export async function getChatDirectory(): Promise<UserEntity[]> {
+    const response = await api.get("/chat/directory");
+    return extractApiArray<UserEntity>(response.data);
+}
 
 export interface ChatParticipantEntity {
     id: string;
@@ -25,6 +31,7 @@ export interface MessageAttachmentEntity {
 }
 
 export interface MessageEntity {
+    status?: "sent" | "delivered" | "read";
     id: string;
     roomId: string;
     senderId: string | null;

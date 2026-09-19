@@ -13,6 +13,7 @@ router.use(loadEmployee);
 
 router.get('/', requirePermission(PERMISSIONS.SETTINGS_VIEW), sessionsController.getMany.bind(sessionsController));
 router.get('/current-status', sessionsController.getCurrentStatus.bind(sessionsController));
+router.post('/activity', sessionsController.recordActivity.bind(sessionsController));
 router.delete('/:id', requirePermission(PERMISSIONS.SETTINGS_UPDATE), validate(sessionIdSchema), sessionsController.revoke.bind(sessionsController));
 
 export default router;

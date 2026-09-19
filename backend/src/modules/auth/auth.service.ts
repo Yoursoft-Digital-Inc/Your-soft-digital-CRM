@@ -41,6 +41,7 @@ import {
 import { signupOtpService } from './signup-otp.service';
 import { authManager } from './auth.manager';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
+import { getSecurityPolicy, sessionDeadline } from '../settings/security-policy';
 
 export class AuthService {
   async sendSignupOtp(input: SignupOtpSendInput): Promise<{
@@ -502,7 +503,7 @@ export class AuthService {
     }
 
     // Check if token is expired
-    if (storedToken.expiresAt < new Date()) {
+    if (storedToken.expiresAt <= new Date() || storedToken.forceLogoutAt) {
       throw new UnauthorizedError(
         'Refresh token has expired',
         ErrorCodes.AUTH_REFRESH_TOKEN_EXPIRED
@@ -510,8 +511,12 @@ export class AuthService {
     }
 
     // Verify the JWT
+    let decoded;
     try {
-      verifyRefreshToken(refreshToken);
+      decoded = verifyRefreshToken(refreshToken);
+      if (decoded.type !== 'refresh' || decoded.userId !== storedToken.userId || decoded.sessionId !== storedToken.id) {
+        throw new Error('Token context mismatch');
+      }
     } catch (error) {
       throw new UnauthorizedError(
         'Invalid refresh token',
@@ -520,9 +525,9 @@ export class AuthService {
     }
 
     const user = storedToken.user;
-    const employee = user.employees[0];
+    const employee = user.employees.find((entry) => entry.tenantId === decoded.tenantId && entry.isActive);
 
-    if (!employee) {
+    if (!employee || user.status !== 'ACTIVE' || employee.tenant.status === 'SUSPENDED') {
       throw new UnauthorizedError(
         'You are not associated with any organization',
         ErrorCodes.TENANT_ACCESS_DENIED
@@ -530,6 +535,9 @@ export class AuthService {
     }
 
     await settingsManager.assertIpAllowed(employee.tenantId, metadata.ipAddress);
+    const policy = await getSecurityPolicy(employee.tenantId);
+    const deadline = sessionDeadline(storedToken, policy.sessionTimeoutMinutes);
+    if (deadline <= new Date()) throw new UnauthorizedError('Your session has expired. Please log in again.');
 
     // Generate new tokens (token rotation — tenantId + role from DB)
     const newTokens = await this.generateTokens(
@@ -538,7 +546,8 @@ export class AuthService {
       employee.tenantId,
       employee.id,
       employee.role?.name || '',
-      metadata
+      metadata,
+      { lastSeenAt: storedToken.lastSeenAt, expiresAt: deadline }
     );
 
     // Revoke old refresh token
@@ -749,6 +758,9 @@ export class AuthService {
       );
     }
 
+    await settingsManager.assertIpAllowed(targetTenantId, metadata.ipAddress);
+    if (user.status !== 'ACTIVE') throw new UnauthorizedError('This account is not active');
+
     // Generate new tokens for the target tenant (role from DB)
     const tokens = await this.generateTokens(
       user.id,
@@ -927,8 +939,10 @@ export class AuthService {
     tenantId: string,
     employeeId: string,
     role: string,
-    metadata: { userAgent?: string; ipAddress?: string }
+    metadata: { userAgent?: string; ipAddress?: string },
+    sessionLimits: { lastSeenAt?: Date; expiresAt?: Date } = {},
   ): Promise<TokenResponse> {
+    const policy = await getSecurityPolicy(tenantId);
     const sessionId = uuidv4();
     const tokenPayload = {
       userId,
@@ -944,14 +958,14 @@ export class AuthService {
 
     // Calculate expiry
     const expiresAt = getTokenExpiry(refreshToken);
-    const sessionTimeoutMinutes = await settingsManager.getSessionTimeoutMinutes(tenantId);
+    const sessionTimeoutMinutes = policy.sessionTimeoutMinutes;
 
     if (!expiresAt) {
       throw new Error('Failed to generate token expiry');
     }
 
     const sessionExpiry = new Date(Date.now() + sessionTimeoutMinutes * 60 * 1000);
-    const effectiveExpiry = expiresAt < sessionExpiry ? expiresAt : sessionExpiry;
+    const effectiveExpiry = new Date(Math.min(expiresAt.getTime(), sessionExpiry.getTime(), sessionLimits.expiresAt?.getTime() ?? Infinity));
 
     // Store refresh token
     await authRepository.createRefreshToken({
@@ -959,7 +973,7 @@ export class AuthService {
       token: refreshToken,
       userId,
       expiresAt: effectiveExpiry,
-      lastSeenAt: new Date(),
+      lastSeenAt: sessionLimits.lastSeenAt || new Date(),
       userAgent: metadata.userAgent,
       ipAddress: metadata.ipAddress,
     });

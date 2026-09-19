@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import { prisma } from '../../config/database';
+import { config } from '../../config';
 import { UserStatus } from '@prisma/client';
 import { BadRequestError, NotFoundError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
@@ -57,7 +59,7 @@ export class UsersService {
     return toUserResponseDto(user);
   }
 
-  async invite(data: InviteUserDto, tenantId: string): Promise<InviteUserResponseDto> {
+  async invite(data: InviteUserDto, tenantId: string, options: { accountSetup?: boolean } = {}): Promise<InviteUserResponseDto> {
     await settingsManager.assertUsageWithinPlan(tenantId, 'users');
 
     const existing = await usersRepository.findByEmail(data.email);
@@ -85,6 +87,34 @@ export class UsersService {
       },
       tenantId
     );
+
+    if (options.accountSetup) {
+      let inviteEmailSent = false;
+      try {
+        const token = crypto.randomBytes(32).toString('base64url');
+        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        await prisma.passwordResetToken.create({
+          data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + 60 * 60 * 1000) },
+        });
+        const tenant = await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { name: true } });
+        const setupUrl = new URL('/reset-password', config.frontend.url);
+        setupUrl.searchParams.set('token', token);
+        setupUrl.searchParams.set('setup', '1');
+        const escapeHtml = (value: string) => value.replace(/[<>&"']/g, (character) => ({
+          '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;',
+        }[character]!));
+        const delivery = await tenantMailerService.sendSignupEmail({
+          to: data.email,
+          subject: `You are invited to join ${tenant.name}`,
+          text: `Hello ${firstName},\n\nYou are invited to join ${tenant.name} as ${role.name}. Set your password to finish account setup:\n${setupUrl.toString()}\n\nThis one-use link expires in 60 minutes. If it expires, request a new link from Forgot password on the sign-in page.`,
+          html: `<p>Hello ${escapeHtml(firstName)},</p><p>You are invited to join <strong>${escapeHtml(tenant.name)}</strong> as ${escapeHtml(role.name)}.</p><p><a href="${escapeHtml(setupUrl.toString())}">Set up your account</a></p><p>This one-use link expires in 60 minutes. If it expires, request a new link from Forgot password on the sign-in page.</p>`,
+        });
+        inviteEmailSent = delivery.sent;
+      } catch {
+        inviteEmailSent = false;
+      }
+      return { user: toUserResponseDto(user), inviteEmailSent };
+    }
 
     const settings = await settingsRepository.ensure(tenantId);
     let inviteEmailSent = false;

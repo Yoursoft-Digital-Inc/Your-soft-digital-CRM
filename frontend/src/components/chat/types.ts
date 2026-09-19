@@ -29,7 +29,7 @@ export interface Message {
   senderAvatar?: string;
   content: string;
   timestamp: Date;
-  status: "sent" | "delivered" | "read";
+  status: "sending" | "sent" | "delivered" | "read";
   attachments?: Attachment[];
   replyTo?: Message;
   isEdited?: boolean;

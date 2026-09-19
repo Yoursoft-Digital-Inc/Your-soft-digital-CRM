@@ -381,9 +381,12 @@ export class TenantsService {
             return refreshedTenant;
         });
 
-        await this.processTeamInvites(tenantId, teamInvites);
-
-        return this.buildOnboardingResponse(updatedTenant);
+        const invitationResults = await this.processTeamInvites(tenantId, teamInvites);
+        await prisma.tenant.update({
+            where: { id: tenantId },
+            data: { settings: { ...mergedSettings, onboardingInvitationResults: invitationResults } as any },
+        });
+        return { ...this.buildOnboardingResponse(updatedTenant), invitationResults };
     }
 
     private getTenantPlan(tenant: {
@@ -457,8 +460,8 @@ export class TenantsService {
         const invoice = asRecord(input);
         return {
             invoicePrefix: String(invoice.invoicePrefix || 'INV-').trim().slice(0, 20) || 'INV-',
-            paymentTermsDays: Math.min(120, Math.max(0, Number(invoice.paymentTermsDays) || 14)),
-            defaultDepositPercent: Math.min(100, Math.max(0, Number(invoice.defaultDepositPercent) || 30)),
+            paymentTermsDays: Math.min(120, Math.max(0, Number(invoice.paymentTermsDays ?? 14))),
+            defaultDepositPercent: Math.min(100, Math.max(0, Number(invoice.defaultDepositPercent ?? 30))),
             gstRate: Math.min(100, Math.max(0, Number(invoice.gstRate) || 0)),
             pstRate: Math.min(100, Math.max(0, Number(invoice.pstRate) || 0)),
             enablePst: invoice.enablePst !== false,
@@ -490,7 +493,7 @@ export class TenantsService {
                 const tasks = (Array.isArray(template.tasks) ? template.tasks : [])
                     .map((task, index) => ({
                         title: String(task.title || '').trim(),
-                        offsetDays: Math.min(30, Math.max(0, Number(task.offsetDays) || index)),
+                        offsetDays: Math.min(30, Math.max(0, Number(task.offsetDays ?? index))),
                         ...(Number.isFinite(Number(task.estimatedMinutes)) && Number(task.estimatedMinutes) > 0
                             ? { estimatedMinutes: Number(task.estimatedMinutes) }
                             : {}),
@@ -528,9 +531,10 @@ export class TenantsService {
         });
     }
 
-    private async processTeamInvites(tenantId: string, teamInvites: TenantOnboardingDto['teamInvites']): Promise<void> {
+    private async processTeamInvites(tenantId: string, teamInvites: TenantOnboardingDto['teamInvites']): Promise<NonNullable<TenantOnboardingResponseDto['invitationResults']>> {
+        const results: NonNullable<TenantOnboardingResponseDto['invitationResults']> = [];
         if (!teamInvites.length) {
-            return;
+            return results;
         }
 
         const roles = await prisma.role.findMany({
@@ -539,31 +543,33 @@ export class TenantsService {
         });
         const roleByName = new Map(roles.map((role) => [role.name.toLowerCase(), role.id]));
         const roleMap: Record<OnboardingTeamRole, string | undefined> = {
-            admin: roleByName.get('admin') || roleByName.get('owner'),
-            manager: roleByName.get('manager') || roleByName.get('admin'),
-            employee: roleByName.get('staff') || roleByName.get('employee') || roleByName.get('manager'),
+            admin: roleByName.get('admin'),
+            manager: roleByName.get('manager'),
+            employee: roleByName.get('staff') || roleByName.get('employee'),
         };
 
         for (const invite of teamInvites) {
-            const roleId = roleMap[invite.role] || roleMap.employee;
+            const roleId = roleMap[invite.role];
             if (!roleId) {
+                results.push({ ...invite, sent: false, message: 'The selected role is unavailable. Invite this teammate from Settings after creating the role.' });
                 continue;
             }
 
             try {
-                await usersService.invite({
+                const result = await usersService.invite({
                     email: invite.email,
                     roleId,
                     firstName: invite.email.split('@')[0],
                     lastName: '',
-                }, tenantId);
+                }, tenantId, { accountSetup: true });
+                results.push({ ...invite, sent: result.inviteEmailSent, ...(!result.inviteEmailSent ? {
+                    message: 'Account created, but the setup email could not be sent. The teammate can request a setup link using Forgot password on the sign-in page.',
+                } : {}) });
             } catch (error) {
-                if (error instanceof Error && /exists/i.test(error.message)) {
-                    continue;
-                }
-                continue;
+                results.push({ ...invite, sent: false, message: error instanceof Error ? error.message : 'Invitation failed. Review this teammate in Settings.' });
             }
         }
+        return results;
     }
 
     private normalizeProjectSettings(input: TenantOnboardingDto['projectSettings']) {
@@ -680,6 +686,9 @@ export class TenantsService {
         );
 
         return {
+            invitationResults: Array.isArray(settings.onboardingInvitationResults)
+                ? settings.onboardingInvitationResults
+                : [],
             tenant: {
                 id: tenant.id,
                 name: tenant.name,

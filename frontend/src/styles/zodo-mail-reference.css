@@ -1,5 +1,9 @@
 /* Desktop visual source: zodo-crm (1).zip / zodo-mail.html. */
 /* ===== ZODO MAIL SPECIFIC STYLES ===== */
+body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fab"] {
+  display: none;
+}
+
     .zodo-mail-reference {
       --zm-purple: #6c5ce7;
       --zm-purple-hover: #5845eb;
@@ -912,6 +916,7 @@
 
     .zm-reader-bottom-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -940,12 +945,28 @@
       cursor: pointer;
     }
 
+    .zm-reader-bottom-actions > button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      height: 36px;
+      padding: 0 12px;
+      white-space: nowrap;
+      line-height: 1;
+      gap: 6px;
+    }
+
+    .zm-reader-bottom-actions > button svg { flex-shrink: 0; }
+
     /* Card 2: ZodoBot Card */
     .zm-zodobot-card {
-      background: linear-gradient(135deg, #ede9fe 0%, #e0e7ff 100%);
-      border: 1px solid #c4b5fd;
-      border-radius: var(--zm-radius);
+      background: #eef8fc;
+      border: 1px solid #b9dce8;
+      border-radius: 8px;
       padding: 14px 16px;
+      min-height: 104px;
+      gap: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -959,13 +980,15 @@
       flex-direction: column;
       gap: 2px;
       z-index: 2;
+      min-width: 0;
+      flex: 1;
     }
 
     .zm-bot-speech-bubble {
-      background: #6c5ce7;
+      background: #08758c;
       color: #ffffff;
       padding: 6px 12px;
-      border-radius: 12px;
+      border-radius: 6px;
       border-bottom-left-radius: 2px;
       font-size: 12px;
       font-weight: 800;
@@ -978,22 +1001,21 @@
     .zm-bot-sub {
       font-size: 11px;
       font-weight: 700;
-      color: #4f46e5;
+      color: #15566b;
       margin-top: 4px;
     }
 
     .zm-bot-robot-art {
-      width: 100px;
+      width: 64px;
       height: 80px;
-      position: absolute;
-      right: 0;
-      bottom: -6px;
+      flex: 0 0 64px;
+      position: relative;
       z-index: 1;
     }
 
     .zm-bot-grid-btn {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
       background: #ffffff;
       color: var(--zm-purple);
@@ -1002,9 +1024,9 @@
       justify-content: center;
       font-size: 12px;
       cursor: pointer;
-      position: absolute;
-      top: 10px;
-      right: 10px;
+      position: relative;
+      flex: 0 0 32px;
+      order: 3;
       z-index: 3;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     }

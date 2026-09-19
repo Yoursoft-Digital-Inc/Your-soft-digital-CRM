@@ -71,8 +71,8 @@ export class SettingsService {
     return toWorkspaceSettingsResponseDto(settings);
   }
 
-  async update(tenantId: string, data: UpdateSettingsDto) {
-    const settings = await settingsRepository.update(tenantId, data);
+  async update(tenantId: string, data: UpdateSettingsDto, proof?: import('./security-activation').SecurityProof) {
+    const settings = await settingsRepository.update(tenantId, data, proof);
     return toWorkspaceSettingsResponseDto(settings);
   }
 
@@ -128,7 +128,7 @@ export class SettingsService {
       });
     }
 
-    if (subscription.nextBillingDate && billing.currentRate > 0 && billing.status !== 'CANCELLED') {
+    if (billing.nextBillingDate && billing.currentRate > 0 && billing.status !== 'CANCELLED') {
       invoices.push({
         id: `${subscription.id}-upcoming`,
         label: billing.status === 'TRIAL'
@@ -139,7 +139,7 @@ export class SettingsService {
         amount: billing.currentRate,
         status: 'UPCOMING',
         billedAt: null,
-        dueAt: subscription.nextBillingDate,
+        dueAt: billing.nextBillingDate,
       });
     }
 
@@ -358,8 +358,8 @@ export class SettingsService {
     return toWorkspaceSettingsResponseDto(settings).security;
   }
 
-  async updateSecurity(tenantId: string, data: UpdateSecuritySettingsDto) {
-    const settings = await settingsRepository.update(tenantId, { security: data });
+  async updateSecurity(tenantId: string, data: UpdateSecuritySettingsDto, proof?: import('./security-activation').SecurityProof) {
+    const settings = await settingsRepository.update(tenantId, { security: data }, proof);
     return toWorkspaceSettingsResponseDto(settings).security;
   }
 }

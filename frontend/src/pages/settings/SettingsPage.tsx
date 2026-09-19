@@ -80,6 +80,12 @@ import { getUserLocalizationSnapshot } from "@/lib/user-localization";
 import { syncLegacyThemeStorage } from "@/lib/workspace-theme";
 import useIsMobile from "@/hooks/useIsMobile";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import api from "@/lib/axios";
+import { setAuthSession } from "@/features/auth";
+import { parseAuthSessionResponse } from "@/features/auth/lib/auth-session-response";
+import { TwoStepDialog, parseTwoStepChallenge, type TwoStepChallenge } from "@/features/auth/components/TwoStepDialog";
+import { useSettingsConfirmation } from "@/features/settings/components/useSettingsConfirmation";
+import { BillingPlanSelectionNotice } from "@/components/billing/BillingPlanSelectionNotice";
 
 type SettingsTab = "general" | "company" | "billing" | "email" | "security" | "notifications" | "team";
 
@@ -266,13 +272,18 @@ function SaveButton({
 function Toggle({
   checked,
   onChange,
+  label,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
+  label?: string;
 }) {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-7 w-12 items-center rounded-full transition",
@@ -410,6 +421,7 @@ interface BillingDraftState {
 export default function SettingsPage() {
   const { isMobile } = useIsMobile();
   const location = useLocation();
+  const { confirm, confirmationDialog } = useSettingsConfirmation(location.pathname);
   const navigate = useNavigate();
   const demoMode = isDemoPath(location.pathname);
   const settingsPath = demoMode ? location.pathname.replace(/^\/demo/, "") : location.pathname;
@@ -429,6 +441,9 @@ export default function SettingsPage() {
   const [billingInvoices, setBillingInvoices] = useState<BillingInvoice[]>([]);
   const [emailSettings, setEmailSettings] = useState<EmailSettings | null>(null);
   const [security, setSecurity] = useState<SecuritySettings | null>(null);
+  const savedMfaEnabled = useRef(false);
+  const securitySaving = useRef(false);
+  const [activation, setActivation] = useState<{ challenge: TwoStepChallenge; draft: SecuritySettings } | null>(null);
   const [notifications, setNotifications] = useState<NotificationSettings | null>(null);
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
@@ -587,7 +602,10 @@ export default function SettingsPage() {
       setEmailSettings(emailResult.value);
       setTestEmailAddress(emailResult.value.smtp.senderEmail || emailResult.value.smtp.username || emailResult.value.mailboxAddress || "");
     }
-    if (securityResult.status === "fulfilled") setSecurity(securityResult.value);
+    if (securityResult.status === "fulfilled") {
+      setSecurity(securityResult.value);
+      savedMfaEnabled.current = securityResult.value.enforce2FA;
+    }
     if (notificationResult.status === "fulfilled") {
       setNotifications(notificationResult.value);
       writeStoredNotificationPreferences(notificationResult.value);
@@ -635,7 +653,7 @@ export default function SettingsPage() {
 
   const handleSaveGeneral = async () => {
     if (!general) return;
-    if (!window.confirm("Save changes to workspace preferences?")) return;
+    if (!await confirm("Save changes to workspace preferences?")) return;
     setSavingSection("general");
     try {
       const next = await updateGeneralSettings(general);
@@ -652,7 +670,7 @@ export default function SettingsPage() {
 
   const handleSaveCompany = async () => {
     if (!company) return;
-    if (!window.confirm("Save changes to the company profile?")) return;
+    if (!await confirm("Save changes to the company profile?")) return;
     setSavingSection("company");
     try {
       const next = await updateCompanyProfile({
@@ -689,7 +707,7 @@ export default function SettingsPage() {
       return;
     }
 
-    if (!window.confirm("Replace the workspace logo?")) {
+    if (!await confirm("Replace the workspace logo?")) {
       if (logoInputRef.current) logoInputRef.current.value = "";
       return;
     }
@@ -714,7 +732,7 @@ export default function SettingsPage() {
 
   const handleSaveBilling = async () => {
     if (!billingDraft) return;
-    if (!window.confirm("Save changes to your workspace plan and billing cycle?")) return;
+    if (!await confirm("Save changes to your workspace plan and billing cycle?")) return;
     setSavingSection("billing");
     try {
       const next = await updateBillingSettings(billingDraft);
@@ -730,7 +748,7 @@ export default function SettingsPage() {
 
   const handleCancelBilling = async () => {
     if (!billing) return;
-    const confirmed = window.confirm("Cancel future subscription renewals for this workspace?");
+    const confirmed = await confirm("Cancel future subscription renewals for this workspace?");
     if (!confirmed) return;
 
     setSavingSection("billing-cancel");
@@ -747,7 +765,7 @@ export default function SettingsPage() {
   };
 
   const handleReactivateBilling = async () => {
-    if (!window.confirm("Restore automatic subscription renewals for this workspace?")) return;
+    if (!await confirm("Restore automatic subscription renewals for this workspace?")) return;
     setSavingSection("billing-reactivate");
     try {
       const next = await reactivateBillingSubscription();
@@ -763,7 +781,7 @@ export default function SettingsPage() {
 
   const handleSaveNotifications = async () => {
     if (!notifications) return;
-    if (!window.confirm("Save notification preferences?")) return;
+    if (!await confirm("Save notification preferences?")) return;
     setSavingSection("notifications");
     try {
       if (
@@ -797,23 +815,35 @@ export default function SettingsPage() {
   };
 
   const handleSaveSecurity = async () => {
-    if (!security) return;
-    if (!window.confirm("Apply this security policy to the workspace? Shorter timeouts may end idle sessions.")) return;
+    if (!security || securitySaving.current || activation) return;
+    if (!await confirm(security.enforce2FA && !savedMfaEnabled.current
+      ? "Enable email two-step verification for everyone in this workspace? You must verify email delivery first. Existing sessions will need to sign in again."
+      : "Apply this security policy to the workspace? Shorter timeouts may end idle sessions.")) return;
+    securitySaving.current = true;
     setSavingSection("security");
     try {
+      if (security.enforce2FA && !savedMfaEnabled.current) {
+        const response = await api.post("/settings/security/two-step/start");
+        const challenge = response.data.success && parseTwoStepChallenge(response.data.data);
+        if (!challenge) throw new Error("Unable to start email verification. No security settings were changed.");
+        setActivation({ challenge, draft: { ...security } });
+        return;
+      }
       const next = await updateSecuritySettings(security);
       setSecurity(next);
+      savedMfaEnabled.current = next.enforce2FA;
       toast({ title: "Security policy updated", description: "Security settings were saved for this workspace." });
     } catch (error) {
       toast({ title: "Save failed", description: getErrorMessage(error), variant: "destructive" });
     } finally {
+      securitySaving.current = false;
       setSavingSection(null);
     }
   };
 
   const handleSaveSmtp = async () => {
     if (!emailSettings) return;
-    if (!window.confirm("Save your outgoing mailbox settings and test the connection?")) return;
+    if (!await confirm("Save your outgoing mailbox settings and test the connection?")) return;
     setSavingSection("smtp");
     try {
       const next = await updateSmtpSettings({
@@ -845,7 +875,7 @@ export default function SettingsPage() {
 
   const handleSaveImap = async () => {
     if (!emailSettings) return;
-    if (!window.confirm("Save your incoming mailbox settings?")) return;
+    if (!await confirm("Save your incoming mailbox settings?")) return;
     setSavingSection("imap");
     try {
       const next = await updateImapSettings({
@@ -866,7 +896,7 @@ export default function SettingsPage() {
 
   const handleSaveTemplate = async () => {
     if (!selectedTemplate) return;
-    if (!window.confirm("Save changes to this email template?")) return;
+    if (!await confirm("Save changes to this email template?")) return;
     setSavingSection("template");
     try {
       const next = await updateEmailTemplates([selectedTemplate]);
@@ -880,7 +910,7 @@ export default function SettingsPage() {
   };
 
   const handleSendTestEmail = async () => {
-    if (!window.confirm(`Send a test email to ${testEmailAddress}?`)) return;
+    if (!await confirm(`Send a test email to ${testEmailAddress}?`)) return;
     setSavingSection("test-email");
     try {
       await sendTestEmail(testEmailAddress);
@@ -893,7 +923,7 @@ export default function SettingsPage() {
   };
 
   const handleInviteUser = async () => {
-    if (!window.confirm(`Invite ${inviteForm.email} to this workspace?`)) return;
+    if (!await confirm(`Invite ${inviteForm.email} to this workspace?`)) return;
     setSavingSection("invite");
     try {
       const result = await inviteUser({
@@ -925,7 +955,7 @@ export default function SettingsPage() {
   };
 
   const handleRoleChange = async (userId: string, roleId: string) => {
-    if (!window.confirm("Change this team member's role and access permissions?")) return;
+    if (!await confirm("Change this team member's role and access permissions?")) return;
     try {
       const updated = await updateUserRole(userId, roleId);
       setTeamMembers((current) => current.map((member) => (member.id === userId ? updated : member)));
@@ -936,7 +966,7 @@ export default function SettingsPage() {
   };
 
   const handleRemoveUser = async (userId: string) => {
-    if (!window.confirm("Remove this user from the workspace?")) return;
+    if (!await confirm("Remove this user from the workspace?")) return;
     try {
       await removeUser(userId);
       setTeamMembers((current) => current.filter((member) => member.id !== userId));
@@ -947,7 +977,7 @@ export default function SettingsPage() {
   };
 
   const handleRevokeSession = async (sessionId: string) => {
-    if (!window.confirm("Revoke this session and sign out the device?")) return;
+    if (!await confirm("Revoke this session and sign out the device?")) return;
     try {
       await revokeSession(sessionId);
       setSessions((current) => current.filter((session) => session.id !== sessionId));
@@ -984,6 +1014,25 @@ export default function SettingsPage() {
 
   return (
     <div className={`settings-reference-page settings-reference-${activeTab} min-h-screen bg-[#F8FAFC]`}>
+      {confirmationDialog}
+      {activation && <TwoStepDialog key={activation.challenge.challengeId} challenge={activation.challenge} activation
+        onCancel={() => setActivation(null)} onComplete={async (response) => {
+          setAuthSession(parseAuthSessionResponse(response));
+          setActivation(null);
+          securitySaving.current = true;
+          setSavingSection("security");
+          try {
+            const next = await updateSecuritySettings(activation.draft);
+            setSecurity(next);
+            savedMfaEnabled.current = next.enforce2FA;
+            toast({ title: "Security policy updated", description: "Email two-step verification is now active for this workspace." });
+          } catch (error) {
+            toast({ title: "Security settings not saved", description: getErrorMessage(error), variant: "destructive" });
+          } finally {
+            securitySaving.current = false;
+            setSavingSection(null);
+          }
+        }} />}
       <header className="crm-module-header sticky top-0 z-20">
         <div className="mx-auto max-w-[1500px] px-4 sm:px-6">
           <div className="crm-toolbar-row">
@@ -1292,6 +1341,7 @@ export default function SettingsPage() {
           {activeTab === "billing" && (
             billing ? (
               <div className="space-y-6">
+                <BillingPlanSelectionNotice billing={billing} />
                 <div className={cardClass}>
                   <SectionHeader
                     title={`${billing.name} Plan`}
@@ -1330,7 +1380,7 @@ export default function SettingsPage() {
                     <div className="mt-5 grid gap-4 xl:grid-cols-3">
                       {billing.availablePlans.map((plan: BillingPlanOption) => {
                         const selected = billingDraft?.planType === plan.key;
-                        const isCurrentPlan = billing.key === plan.key && billing.billingCycle === billingDraft?.billingCycle;
+                        const isCurrentPlan = billing.hasSubscription !== false && billing.key === plan.key && billing.billingCycle === billingDraft?.billingCycle;
                         const displayPrice = billingDraft?.billingCycle === "YEARLY" ? plan.yearlyRate : plan.monthlyRate;
                         const originalYearlyPrice = plan.monthlyRate * 12;
 
@@ -1382,7 +1432,7 @@ export default function SettingsPage() {
 
                             {billingDraft?.billingCycle === "YEARLY" ? (
                               <p className="mt-2 text-xs font-medium text-[#0891B2]">
-                                {formatMoney(plan.monthlyRate)} per month when billed yearly
+                                {formatMoney(plan.yearlyRate / 12)} per month when billed yearly
                               </p>
                             ) : (
                               <p className="mt-2 text-xs text-[#64748B]">
@@ -1464,9 +1514,9 @@ export default function SettingsPage() {
 
                   <div className="mt-6 grid gap-4 lg:grid-cols-4">
                     <div className="rounded-md bg-[#0F172A] p-5 text-white">
-                      <p className="text-xs uppercase tracking-[0.18em] text-white/65">Current rate</p>
+                      <p className="text-xs uppercase tracking-[0.18em] text-white/65">{billing.rateSource === "catalog" ? "Catalog rate" : "Current rate"}</p>
                       <p className="mt-3 text-3xl font-semibold">{formatMoney(billing.currentRate)}</p>
-                      <p className="mt-2 text-sm text-white/70">{billing.billingCycle === "YEARLY" ? "Billed yearly" : "Billed monthly"}</p>
+                      <p className="mt-2 text-sm text-white/70">{billing.hasSubscription === false ? "No active subscription" : billing.rateSource === "catalog" ? `${billing.billingCycle === "YEARLY" ? "Yearly" : "Monthly"} catalog price, not a payment record` : billing.billingCycle === "YEARLY" ? "Billed yearly" : "Billed monthly"}</p>
                     </div>
                     <div className="rounded-md bg-[#F8FAFC] p-5">
                       <p className="text-xs uppercase tracking-[0.18em] text-[#64748B]">Total paid</p>
@@ -1479,7 +1529,7 @@ export default function SettingsPage() {
                         {formatMoney(billingDraft?.billingCycle === "YEARLY" ? selectedBillingPlan?.yearlyRate || billing.yearlyRate : selectedBillingPlan?.monthlyRate || billing.monthlyRate)}
                       </p>
                       <p className="mt-2 text-sm text-[#64748B]">
-                        {billingDraft?.billingCycle === "YEARLY" ? "Yearly charge for the selected plan" : "Monthly charge for the selected plan"}
+                        {billingDraft?.billingCycle === "YEARLY" ? "Yearly catalog price for the selected plan" : "Monthly catalog price for the selected plan"}
                       </p>
                     </div>
                     <div className="rounded-md bg-[#F8FAFC] p-5">
@@ -1739,10 +1789,10 @@ export default function SettingsPage() {
                     <div className="rounded-md bg-[#F8FAFC] p-5">
                       <div className="flex items-center justify-between gap-4">
                         <div>
-                          <p className="font-medium text-[#0F172A]">Require two-factor authentication</p>
-                          <p className="mt-1 text-sm text-[#64748B]">Owners and admins can require 2FA for every member.</p>
+                          <p className="font-medium text-[#0F172A]">Require email two-step verification</p>
+                          <p className="mt-1 text-sm text-[#64748B]">Email verification at sign-in for every workspace member.</p>
                         </div>
-                        <Toggle checked={security.enforce2FA} onChange={(next) => setSecurity({ ...security, enforce2FA: next })} />
+                        <Toggle label="Require email two-step verification" checked={security.enforce2FA} onChange={(next) => setSecurity({ ...security, enforce2FA: next })} />
                       </div>
                     </div>
                     <Field label="Password minimum length">

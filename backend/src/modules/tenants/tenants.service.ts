@@ -459,6 +459,9 @@ export class TenantsService {
     private normalizeInvoiceSettings(input: TenantOnboardingDto['invoiceSettings']) {
         const invoice = asRecord(input);
         return {
+            taxCountry: String(invoice.taxCountry || '').trim().toUpperCase(),
+            taxRegion: String(invoice.taxRegion || '').trim().slice(0, 100),
+            hstRate: Math.min(100, Math.max(0, Number(invoice.hstRate) || 0)),
             invoicePrefix: String(invoice.invoicePrefix || 'INV-').trim().slice(0, 20) || 'INV-',
             paymentTermsDays: Math.min(120, Math.max(0, Number(invoice.paymentTermsDays ?? 14))),
             defaultDepositPercent: Math.min(100, Math.max(0, Number(invoice.defaultDepositPercent ?? 30))),

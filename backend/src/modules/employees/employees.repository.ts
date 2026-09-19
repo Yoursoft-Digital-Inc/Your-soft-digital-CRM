@@ -76,7 +76,7 @@ export class EmployeesRepository {
             }),
         };
         const [data, total] = await Promise.all([
-            prisma.employee.findMany({ where, include: employeeInclude, orderBy: { [sortBy]: sortOrder }, skip: (page - 1) * limit, take: limit }),
+            prisma.employee.findMany({ where, include: employeeInclude, orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }], skip: (page - 1) * limit, take: limit }),
             prisma.employee.count({ where }),
         ]);
         return { data, total };

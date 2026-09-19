@@ -34,6 +34,9 @@ export interface CompanyProfileDto {
   address: string;
   logoUrl: string | null;
   invoiceSettings?: {
+    taxCountry?: string;
+    taxRegion?: string;
+    hstRate?: number;
     invoicePrefix?: string;
     paymentTermsDays?: number;
     defaultDepositPercent?: number;
@@ -125,6 +128,13 @@ export interface BillingPlanOptionDto {
 }
 
 export interface BillingPlanResponseDto {
+  onboardingPlan: BillingPlanOptionDto | null;
+  hasPlanMismatch: boolean;
+  hasSubscription: boolean;
+  recordedMonthlyRate: number | null;
+  rateSource: 'catalog';
+  recordedNextBillingDate: Date | null;
+  renewalScheduleStatus: 'scheduled' | 'stale' | 'none';
   key: BillingPlanKey;
   name: string;
   description: string;
@@ -246,7 +256,7 @@ function getSecuritySettings(settings: TenantSettings): SecuritySettingsDto {
   const raw = asObject(integrations.securitySettings);
 
   return {
-    enforce2FA: Boolean(raw.enforce2FA ?? raw.requireMfa ?? DEFAULT_SECURITY_SETTINGS.enforce2FA),
+    enforce2FA: Boolean(settings.mfaActivationId && settings.mfaActivatedAt && settings.mfaActivatedBy),
     passwordMinLength: Number(raw.passwordMinLength ?? DEFAULT_SECURITY_SETTINGS.passwordMinLength),
     sessionTimeoutMinutes: Number(raw.sessionTimeoutMinutes ?? DEFAULT_SECURITY_SETTINGS.sessionTimeoutMinutes),
     ipWhitelist: asStringArray(raw.ipWhitelist ?? DEFAULT_SECURITY_SETTINGS.ipWhitelist),
@@ -414,24 +424,40 @@ export function toBillingResponseDto(args: {
   usersCount: number;
   contactsCount: number;
   apiCallsCount: number;
-  tenant: Pick<Tenant, 'fileStorageQuota' | 'fileStorageUsed'>;
+  tenant: Pick<Tenant, 'fileStorageQuota' | 'fileStorageUsed'> & Partial<Pick<Tenant, 'settings'>>;
 }): BillingPlanResponseDto {
-  const planKey = normalizePlanKey(args.subscription?.planType);
+  const selection = String(asObject(args.tenant.settings).plan || '').trim().toUpperCase();
+  const knownSelection = ['BASIC', 'STARTER', 'STANDARD', 'PRO', 'PROFESSIONAL', 'PREMIUM', 'ENTERPRISE'].includes(selection);
+  const onboardingPlan = knownSelection ? toBillingPlanOptionDto(normalizePlanKey(selection)) : null;
+  // A workspace selection is not authorization to replace an existing subscription.
+  const planKey = normalizePlanKey(args.subscription?.planType || onboardingPlan?.key);
   const plan = BILLING_PLANS[planKey];
   const billingCycle = normalizeBillingCycle(args.subscription?.billingCycle);
   const currentRate = billingCycle === 'YEARLY' ? plan.yearlyPrice : plan.monthlyPrice;
+  const recordedNextBillingDate = args.subscription?.nextBillingDate || null;
+  const renewalTime = recordedNextBillingDate ? new Date(recordedNextBillingDate).getTime() : NaN;
+  const renewalScheduleStatus = String(args.subscription?.status).toUpperCase() === 'CANCELLED' || !Number.isFinite(renewalTime)
+    ? 'none' : renewalTime > Date.now() ? 'scheduled' : 'stale';
 
   return {
+    onboardingPlan,
+    hasPlanMismatch: Boolean(args.subscription && onboardingPlan && onboardingPlan.key !== planKey),
+    hasSubscription: Boolean(args.subscription),
+    recordedMonthlyRate: args.subscription?.monthlyRate != null && Number.isFinite(Number(args.subscription.monthlyRate))
+      ? Number(args.subscription.monthlyRate) : null,
+    rateSource: 'catalog',
+    recordedNextBillingDate,
+    renewalScheduleStatus,
     key: plan.key,
     name: plan.name,
     description: plan.description,
     billingCycle,
-    status: String(args.subscription?.status || 'ACTIVE'),
+    status: String(args.subscription?.status || 'NOT_SUBSCRIBED'),
     monthlyRate: plan.monthlyPrice,
     yearlyRate: plan.yearlyPrice,
-    currentRate,
+    currentRate: args.subscription ? currentRate : 0,
     totalPaid: Number(args.subscription?.totalPaid || 0),
-    nextBillingDate: args.subscription?.nextBillingDate || null,
+    nextBillingDate: renewalScheduleStatus === 'scheduled' ? recordedNextBillingDate : null,
     subscribedSince: args.subscription?.startDate || null,
     cancelledAt: args.subscription?.cancelledAt || null,
     features: plan.features,

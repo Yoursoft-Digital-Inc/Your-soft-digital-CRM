@@ -49,6 +49,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { AddDepartmentDialog } from "@/components/employees/AddDepartmentDialog";
 import type {
   Department as DepartmentDialogEntity,
@@ -2280,6 +2281,7 @@ const UserQuickActionsArt = () => (
 );
 
 export default function UsersPage() {
+  const profile = useWorkspaceProfile();
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
 
@@ -3015,11 +3017,11 @@ export default function UsersPage() {
 
                 <div className="flex items-center gap-3 border-l border-[rgba(15,23,42,0.06)] pl-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#F1F5F9] font-bold text-[#0F172A]">
-                    SA
+                    {profile.initials}
                   </div>
                   <div className="hidden sm:block">
-                    <p className="text-sm font-semibold text-[#0F172A]">SAdmin</p>
-                    <p className="text-xs text-[#94A3B8]">Administrator</p>
+                    <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>{profile.name}</p>
+                    <p className="max-w-40 truncate text-xs text-[#94A3B8]" title={profile.role}>{profile.role}</p>
                   </div>
                   <ChevronDown size={16} className="text-[#475569]" />
                 </div>

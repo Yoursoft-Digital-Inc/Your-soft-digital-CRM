@@ -7,9 +7,17 @@ export async function getSecurityPolicy(tenantId: string) {
   const raw = (integrations?.securitySettings || {}) as Record<string, unknown>;
   const minutes = Number(raw.sessionTimeoutMinutes);
   return {
+    enforce2FA: Boolean(settings.mfaActivationId && settings.mfaActivatedAt && settings.mfaActivatedBy),
+    mfaVersion: settings.mfaActivationId || undefined,
     sessionTimeoutMinutes: Number.isInteger(minutes) && minutes >= 5 && minutes <= 1440
       ? minutes : DEFAULT_SECURITY_SETTINGS.sessionTimeoutMinutes,
   };
+}
+
+export function hasMfaProof(policy: { enforce2FA: boolean; mfaVersion?: string }, token: { mfaVersion?: string; twoStepVerifiedAt?: number }) {
+  return !policy.enforce2FA || (token.mfaVersion === policy.mfaVersion &&
+    typeof token.twoStepVerifiedAt === 'number' && Number.isFinite(token.twoStepVerifiedAt) &&
+    token.twoStepVerifiedAt > 0 && token.twoStepVerifiedAt <= Date.now());
 }
 
 export function sessionDeadline(session: { expiresAt: Date; lastSeenAt?: Date | null; createdAt: Date }, minutes: number): Date {

@@ -8,6 +8,9 @@ export interface TokenPayload {
   employeeId?: string;
   sessionId?: string;
   role?: string;
+  mfaVersion?: string;
+  twoStepVerifiedAt?: number;
+  mfaActivationProof?: boolean;
   type: 'access' | 'refresh';
 }
 

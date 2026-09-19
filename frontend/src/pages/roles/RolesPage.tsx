@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useToast } from "@/hooks/use-toast";
+import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/lib/auth-storage";
 import {
     Shield, Plus, Search, CheckCircle2, XCircle, Clock,
     Copy, Trash2, Lock, Users,
@@ -14,7 +15,7 @@ import {
 import {
     fetchRoles, createRole, updateRole, deleteRole,
     fetchAllPermissions, assignPermissionsToRole,
-    fetchEmployees, updateEmployee,
+    fetchEmployees, updateEmployee, rolesAccessContext,
     type ApiRole, type ApiPermission, type ApiEmployee,
 } from "./roles-api";
 
@@ -24,7 +25,7 @@ import {
 
 /** Group permissions by module */
 function groupByModule(permissions: ApiPermission[]): Record<string, ApiPermission[]> {
-    const map: Record<string, ApiPermission[]> = {};
+    const map: Record<string, ApiPermission[]> = Object.create(null);
     for (const p of permissions) {
         if (!map[p.module]) map[p.module] = [];
         map[p.module].push(p);
@@ -65,6 +66,9 @@ export default function RolesPage() {
     const { isMobile } = useIsMobile();
     const [activeTab, setActiveTab] = useState<RolesTab>("roles");
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [employeesError, setEmployeesError] = useState("");
+    const activeRequest = useRef<AbortController | null>(null);
 
     // Data from backend
     const [roles, setRoles] = useState<ApiRole[]>([]);
@@ -89,28 +93,61 @@ export default function RolesPage() {
     // ============================================
 
     const loadData = useCallback(async () => {
+        activeRequest.current?.abort();
+        const request = new AbortController();
+        activeRequest.current = request;
+        const context = rolesAccessContext();
+        const isCurrent = () => !request.signal.aborted && context === rolesAccessContext();
         setLoading(true);
+        setLoadError(false);
+        setEmployeesError("");
+        setRoles([]);
+        setAllPermissions([]);
+        setEmployees([]);
         try {
-            const [rolesData, permsData, empsData] = await Promise.all([
-                fetchRoles(),
-                fetchAllPermissions(),
-                fetchEmployees().catch(() => []),
+            const [rolesData, permsData, employeeResult] = await Promise.all([
+                fetchRoles(request.signal),
+                fetchAllPermissions(request.signal),
+                fetchEmployees(request.signal).then(
+                    (data) => ({ data, error: "" }),
+                    (error) => ({ data: [], error: error?.response?.status === 403
+                        ? "You do not have permission to view users."
+                        : "Users could not be loaded. Refresh to try again." }),
+                ),
             ]);
+            if (!isCurrent()) return;
             setRoles(rolesData);
             setAllPermissions(permsData);
-            setEmployees(empsData);
-            if (rolesData.length > 0 && !matrixRole) {
-                setMatrixRole(rolesData[0].id);
-            }
+            setEmployees(employeeResult.data);
+            setEmployeesError(employeeResult.error);
+            setMatrixRole((current) => rolesData.some((role) => role.id === current) ? current : rolesData[0]?.id || "");
         } catch (err) {
-            console.error("Failed to load roles data:", err);
+            if (!isCurrent()) return;
+            setLoadError(true);
             toast({ title: "Error", description: "Failed to load roles data.", variant: "destructive" });
         } finally {
-            setLoading(false);
+            if (isCurrent()) setLoading(false);
         }
     }, [toast]);
 
-    useEffect(() => { loadData(); }, [loadData]);
+    useEffect(() => {
+        const refresh = () => {
+            setShowRoleForm(false);
+            setEditedPerms({});
+            void loadData();
+        };
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === null || Object.values(AUTH_STORAGE_KEYS).some((key) => key === event.key)) refresh();
+        };
+        void loadData();
+        window.addEventListener(AUTH_ACCESS_UPDATED_EVENT, refresh);
+        window.addEventListener("storage", onStorage);
+        return () => {
+            activeRequest.current?.abort();
+            window.removeEventListener(AUTH_ACCESS_UPDATED_EVENT, refresh);
+            window.removeEventListener("storage", onStorage);
+        };
+    }, [loadData]);
 
     useEffect(() => {
         const create = () => { setActiveTab("roles"); setShowRoleForm(true); };
@@ -268,9 +305,9 @@ export default function RolesPage() {
     let permissionCursor = 0;
     const permissionGradient = permissionGroups.length
         ? `conic-gradient(${permissionGroups.map((group) => {
-            const start = permissionCursor;
-            const end = start + (group.count / Math.max(allPermissions.length, 1)) * 100;
-            permissionCursor = end;
+            const start = (permissionCursor / allPermissions.length) * 100;
+            permissionCursor += group.count;
+            const end = (permissionCursor / allPermissions.length) * 100;
             return `${group.color} ${start}% ${end}%`;
         }).join(", ")})`
         : "#e7e5f4";
@@ -299,6 +336,15 @@ export default function RolesPage() {
                 </div>
             </div>
         );
+    }
+
+    if (loadError) {
+        return <div className="p-6" role="alert">
+            <p>Roles and permission totals could not be loaded.</p>
+            <button type="button" className="crm-toolbar-button mt-3" onClick={() => void loadData()}>
+                <Loader2 size={14} /> Retry
+            </button>
+        </div>;
     }
 
     return (
@@ -350,7 +396,7 @@ export default function RolesPage() {
                             {[
                                 { label: "Total Roles", value: roles.length, detail: "Roles created", icon: Shield, tone: "purple" },
                                 { label: "Total Permissions", value: allPermissions.length, detail: "System permissions", icon: Lock, tone: "green" },
-                                { label: "Users Assigned", value: assignedUsers, detail: "Across all roles", icon: Users, tone: "blue" },
+                                { label: "Users Assigned", value: assignedUsers, detail: "Staff with roles", icon: Users, tone: "blue" },
                                 { label: "Custom Roles", value: customRoles, detail: "Custom created", icon: CheckCircle2, tone: "gold" },
                             ].map((stat) => {
                                 const StatIcon = stat.icon;
@@ -601,7 +647,13 @@ export default function RolesPage() {
                         )}
 
                         {/* ====================== USER ASSIGNMENTS ====================== */}
-                        {activeTab === "users" && (
+                        {activeTab === "users" && employeesError && (
+                            <div role="alert">
+                                <p>{employeesError}</p>
+                                <button type="button" className="crm-toolbar-button mt-3" onClick={() => void loadData()}><Loader2 size={14} /> Refresh users</button>
+                            </div>
+                        )}
+                        {activeTab === "users" && !employeesError && (
                             <>
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -609,6 +661,7 @@ export default function RolesPage() {
                                         <p className="text-xs text-[#94A3B8] mt-0.5">Manage role assignments and user access</p>
                                     </div>
                                     <div className="flex items-center gap-2">
+                                        <span className="text-xs text-[#475569]">{filteredEmployees.length} of {employees.length} users</span>
                                         <div className="relative">
                                             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                                             <input className="h-9 pl-9 pr-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0891B2]/20 w-52" placeholder="Search users…" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
@@ -792,7 +845,7 @@ export default function RolesPage() {
 
                         <section className="roles-reference-status-card">
                             <span><CheckCircle2 size={20} /></span>
-                            <div><h3>System Status</h3><p>All permission services are operational.</p></div>
+                            <div><h3>Data Status</h3><p>{employeesError ? "User list unavailable. Role totals loaded." : "Roles, permissions and users loaded."}</p></div>
                         </section>
                       </aside>
                     </div>

@@ -1,6 +1,7 @@
 import api from "@/lib/axios";
 import { API_ORIGIN } from "@/services/api/config";
 import { extractApiArray } from "@/types/api";
+import type { InvoiceTaxSettings } from "@/lib/invoice-tax";
 
 export type WorkspaceTheme = "light" | "dark";
 export type DateFormatValue = "YYYY-MM-DD" | "DD-MM-YYYY" | "MM-DD-YYYY" | "DD/MM/YYYY" | "MM/DD/YYYY";
@@ -26,7 +27,7 @@ export interface CompanyProfile {
   taxId: string;
   address: string;
   logoUrl: string | null;
-  invoiceSettings?: {
+  invoiceSettings?: InvoiceTaxSettings & {
     invoicePrefix?: string;
     paymentTermsDays?: number;
     defaultDepositPercent?: number;
@@ -118,6 +119,13 @@ export interface BillingPlanOption {
 }
 
 export interface BillingSettings {
+  onboardingPlan?: BillingPlanOption | null;
+  hasPlanMismatch?: boolean;
+  hasSubscription?: boolean;
+  recordedMonthlyRate?: number | null;
+  rateSource?: "catalog";
+  recordedNextBillingDate?: string | null;
+  renewalScheduleStatus?: "scheduled" | "stale" | "none";
   key: BillingPlanKey;
   name: string;
   description: string;

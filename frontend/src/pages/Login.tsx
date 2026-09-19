@@ -1,6 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { parseAuthSessionResponse } from "@/features/auth/lib/auth-session-response";
+import { TwoStepDialog, parseTwoStepChallenge, type TwoStepChallenge } from "@/features/auth/components/TwoStepDialog";
+import { useLocation } from "react-router-dom";
 import type { AuthApiResponse } from "@/features/auth/services/auth-service";
 
 import { useToast } from "@/components/ui/use-toast";
@@ -842,6 +844,8 @@ export const loginPageCss = `
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [challenge, setChallenge] = useState<TwoStepChallenge | null>(() => parseTwoStepChallenge(location.state?.twoStep));
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
@@ -903,7 +907,9 @@ export default function LoginPage() {
         password,
       });
 
-      completeLogin(response);
+      const pending = response.success ? parseTwoStepChallenge(response.data) : null;
+      if (pending) { setPassword(""); setChallenge(pending); }
+      else completeLogin(response);
     } catch (error: any) {
       toast({
         title: "Login failed",
@@ -917,6 +923,7 @@ export default function LoginPage() {
 
   return (
     <div className="zodo-signin-page">
+      {challenge && <TwoStepDialog key={challenge.challengeId} challenge={challenge} onComplete={completeLogin} onCancel={() => { setChallenge(null); navigate("/login", { replace: true, state: null }); }} />}
       <style>{loginPageCss}</style>
 
       <header className="zodo-util-bar">

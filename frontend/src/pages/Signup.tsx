@@ -451,7 +451,7 @@ export default function SignupPage() {
                     {wizard.isSendingOtp ? "Sending code..." : <>Sent by {wizard.otpChannel === "whatsapp" ? "WhatsApp" : "text message"} to {wizard.otpSentTo || wizard.form.phone}. Expires {formatTimer(wizard.otpExpiresIn || 0)}.</>}
                   </p>
                   {wizard.otpDebugCode ? <p className="zodo-debug-otp">Debug OTP: {wizard.otpDebugCode}</p> : null}
-                  <OtpInput disabled={wizard.isSubmitting} onChange={wizard.setOtpCode} value={wizard.otpCode} variant="friendly" />
+                  <OtpInput disabled={wizard.isSubmitting || wizard.isSendingOtp || !wizard.hasSentOtp} onChange={wizard.setOtpCode} value={wizard.otpCode} variant="friendly" />
                   <button className="zodo-resend" type="button" onClick={() => void wizard.requestOtp()}>Resend code</button>
                 </div>
                 <div className="zodo-signup-actions">

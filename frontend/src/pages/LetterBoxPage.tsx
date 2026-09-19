@@ -81,6 +81,7 @@ import { printEmailDocument } from "@/features/emails/utils/email-print";
 import { isEditableElement } from "@/lib/app-shortcuts";
 import { API_ORIGIN } from "@/services/api";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { BLOCKED_MESSAGE } from "@/features/demo/demo-safety";
 import {
   Bell,
@@ -2234,6 +2235,7 @@ const MailboxSettingsDialog = ({
 );
 
 const LetterBoxPage = () => {
+  const profile = useWorkspaceProfile();
   const { isMobile, width } = useIsMobile();
   const { toast } = useToast();
   const location = useLocation();
@@ -3314,11 +3316,11 @@ const LetterBoxPage = () => {
 
                 <div className={cn("flex items-center gap-3 pl-3 border-l border-[rgba(15,23,42,0.06)]", isMobile && "gap-2 pl-2")}>
                   <div className="h-10 w-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold ">
-                    SA
+                    {profile.initials}
                   </div>
                   <div className="hidden sm:block">
-                    <p className="text-sm font-semibold text-[#0F172A]">SAdmin</p>
-                    <p className="text-xs text-[#94A3B8]">Administrator</p>
+                    <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>{profile.name}</p>
+                    <p className="max-w-40 truncate text-xs text-[#94A3B8]" title={profile.role}>{profile.role}</p>
                   </div>
                   <ChevronDown size={16} className="text-[#475569]" />
                 </div>
@@ -3372,10 +3374,10 @@ const LetterBoxPage = () => {
                 iconSize={18}
               />
               <button type="button" className="fm-profile" onClick={() => setShowMailboxSettings(true)} aria-label="Open mailbox settings">
-                <span className="header-avatar fm-avatar">SA</span>
+                <span className="header-avatar fm-avatar">{profile.initials}</span>
                 <span className="fm-profile-info">
-                  <span className="fm-profile-name">SAdmin</span>
-                  <span className="fm-profile-role">Administrator</span>
+                  <span className="fm-profile-name max-w-40 truncate" title={profile.name}>{profile.name}</span>
+                  <span className="fm-profile-role max-w-40 truncate" title={profile.role}>{profile.role}</span>
                 </span>
               </button>
             </div>
@@ -3656,7 +3658,7 @@ const LetterBoxPage = () => {
               <div className="zm-dashboard-banner">
                 <div className="zm-dash-left">
                   <div className="zm-greeting-text">
-                    <h2>Good Morning, SAdmin! <span aria-hidden="true">👋</span></h2>
+                    <h2 className="break-words">Good Morning, {profile.firstName || profile.name}! <span aria-hidden="true">👋</span></h2>
                     <p>You have {unreadCount} unread emails and {emails.filter((email) => email.important).length} important messages today.</p>
                   </div>
                   <div className="zm-stats-grid">

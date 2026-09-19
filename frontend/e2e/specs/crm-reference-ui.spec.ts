@@ -1249,16 +1249,11 @@ test.describe("TK-0100 mailbox password controls", () => {
     test(`${protocol} saves unchanged configuration without submitting the masked password`, async ({ page }) => {
       const writes = await openMailboxSettings(page);
       const save = saveButton(page, protocol);
-      let confirmations = 0;
-      page.once("dialog", async (dialog) => {
-        confirmations++;
-        expect(dialog.type()).toBe("confirm");
-        expect(dialog.message()).toBe(confirmation);
-        expect(writes).toEqual([]);
-        await dialog.accept();
-      });
       await save.click();
-      expect(confirmations).toBe(1);
+      const confirmationDialog = page.getByRole("alertdialog", { name: "Are you sure?" });
+      await expect(confirmationDialog).toContainText(confirmation);
+      expect(writes).toEqual([]);
+      await confirmationDialog.getByRole("button", { name: "Confirm changes" }).click();
       await expect.poll(() => writes.length).toBe(1);
       await expect(page.getByText(`${protocol} settings updated`, { exact: true })).toBeVisible();
       expect(writes[0]).toMatchObject({
@@ -1283,30 +1278,20 @@ test.describe("TK-0100 mailbox password controls", () => {
       await input.fill(newSecret);
       await page.getByRole("button", { name: `Show ${protocol} password`, exact: true }).click();
       const save = saveButton(page, protocol);
-      let confirmations = 0;
-      page.once("dialog", async (dialog) => {
-        confirmations++;
-        expect(dialog.type()).toBe("confirm");
-        expect(dialog.message()).toBe(confirmation);
-        expect(writes).toEqual([]);
-        await dialog.dismiss();
-      });
       await save.click();
-      expect(confirmations).toBe(1);
+      const confirmationDialog = page.getByRole("alertdialog", { name: "Are you sure?" });
+      await expect(confirmationDialog).toContainText(confirmation);
+      expect(writes).toEqual([]);
+      await confirmationDialog.getByRole("button", { name: "Cancel", exact: true }).click();
       await expect(save).toBeEnabled();
       await expect(input).toHaveValue(newSecret);
       await expect(input).toHaveAttribute("type", "text");
       expect(writes).toEqual([]);
 
-      page.once("dialog", async (dialog) => {
-        confirmations++;
-        expect(dialog.type()).toBe("confirm");
-        expect(dialog.message()).toBe(confirmation);
-        expect(writes).toEqual([]);
-        await dialog.accept();
-      });
       await save.click();
-      expect(confirmations).toBe(2);
+      await expect(confirmationDialog).toContainText(confirmation);
+      expect(writes).toEqual([]);
+      await confirmationDialog.getByRole("button", { name: "Confirm changes" }).click();
       await expect.poll(() => writes.length).toBe(1);
       await expect(page.getByText(`${protocol} settings updated`, { exact: true })).toBeVisible();
       expect(writes[0]).toMatchObject({ path: `/api/v1/settings/email/${protocol.toLowerCase()}`, method: "POST", body: { password: newSecret } });

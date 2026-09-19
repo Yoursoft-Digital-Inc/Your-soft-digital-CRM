@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
+import { ConflictError, ForbiddenError } from '../../common/errors/HttpErrors';
+import { assertSecurityChange, type SecurityProof } from './security-activation';
 import { normalizeImapTransportConfig, normalizeSmtpTransportConfig } from '../../common/utils/email-transport';
 import { decryptSecret, encryptSecret, isMaskedSecret } from '../../common/utils/secret-crypto';
 import {
@@ -81,8 +83,9 @@ export class SettingsRepository {
     return settings;
   }
 
-  async update(tenantId: string, data: UpdateSettingsDto): Promise<WorkspaceSettingsRecord> {
+  async update(tenantId: string, data: UpdateSettingsDto, proof?: SecurityProof): Promise<WorkspaceSettingsRecord> {
     const existing = await this.ensure(tenantId);
+    assertSecurityChange(existing.mfaActivationId, data.security?.enforce2FA, proof);
     const existingIntegrations = toObject(existing.integrations);
     const existingSecuritySettings = toObject(existingIntegrations.securitySettings);
     const existingEmailTemplates = toObject(existingIntegrations.emailTemplates);
@@ -190,6 +193,31 @@ export class SettingsRepository {
       : existingNotificationSettings;
 
     await prisma.$transaction(async (tx) => {
+      const enable = data.security?.enforce2FA;
+      if (enable !== undefined) {
+        const activating = enable && !existing.mfaActivationId;
+        const deactivating = !enable && Boolean(existing.mfaActivationId);
+        if (activating) {
+          const claimed = await tx.twoStepChallenge.updateMany({
+            where: { id: proof!.mfaVersion, userId: proof!.userId, tenantId, purpose: 'activation',
+              deliveredAt: { not: null }, consumedAt: { not: null }, activatedAt: null, expiresAt: { gt: new Date() } },
+            data: { activatedAt: new Date() },
+          });
+          if (claimed.count !== 1) throw new ForbiddenError('Activation proof expired or was already used. Verify a new code.');
+        }
+        const updated = await tx.tenantSettings.updateMany({
+          where: { tenantId, mfaActivationId: existing.mfaActivationId || null },
+          data: enable ? (activating ? { mfaActivationId: proof!.mfaVersion, mfaActivatedAt: new Date(), mfaActivatedBy: proof!.userId } : { mfaActivationId: existing.mfaActivationId })
+            : { mfaActivationId: null, mfaActivatedAt: null, mfaActivatedBy: null },
+        });
+        if (updated.count !== 1) throw new ConflictError('Security policy changed. Reload settings and try again.');
+        if (activating || deactivating) await tx.auditLog.create({ data: {
+          tenantId, userId: proof!.userId, action: 'UPDATE', module: 'settings', entityType: 'TenantSettings', entityId: existing.id,
+          description: activating ? 'Activated email two-step verification after verified delivery' : 'Disabled two-step verification',
+          oldValues: { enforce2FA: Boolean(existing.mfaActivationId) },
+          newValues: { enforce2FA: enable, activationId: activating ? proof!.mfaVersion! : null },
+        } });
+      }
       await tx.tenantSettings.update({
         where: { tenantId },
         data: {

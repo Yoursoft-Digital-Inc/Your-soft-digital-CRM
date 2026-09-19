@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { parseTwoStepChallenge } from "@/features/auth/components/TwoStepDialog";
+import { parseAuthSessionResponse } from "@/features/auth/lib/auth-session-response";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { exchangeSocialAuthCode, setAuthSession } from "@/features/auth";
@@ -8,18 +10,22 @@ export default function AuthCallbackPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const exchange = useRef<{ code: string; request: ReturnType<typeof exchangeSocialAuthCode> } | null>(null);
 
   useEffect(() => {
     const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const code = fragment.get("code") || searchParams.get("code") || "";
+    const code = fragment.get("code") || searchParams.get("code") || exchange.current?.code || "";
     if (fragment.has("code")) window.history.replaceState(null, "", window.location.pathname);
     if (!code) { setError("The social sign-in response is missing its one-time code."); return; }
     let cancelled = false;
-    void exchangeSocialAuthCode(code).then((response) => {
+    if (exchange.current?.code !== code) exchange.current = { code, request: exchangeSocialAuthCode(code) };
+    void exchange.current.request.then((response) => {
       if (cancelled) return;
       const data = response.data as Record<string, any> | undefined;
+      const challenge = response.success ? parseTwoStepChallenge(data) : null;
+      if (challenge) { navigate("/login", { replace: true, state: { twoStep: challenge } }); return; }
       if (!response.success || !data?.tokens?.accessToken) throw new Error(response.message || "Social sign-in failed");
-      setAuthSession({ accessToken: data.tokens.accessToken, refreshToken: data.tokens.refreshToken, user: data.user, employee: data.employee, tenant: data.tenant, permissions: data.permissions });
+      setAuthSession(parseAuthSessionResponse(response));
       const availableFeatures = getFeatureAccessFromTenant(data.tenant) ?? [...APP_FEATURE_IDS];
       const enabledFeatures = normalizeEnabledFeatures(data.tenant?.enabledFeatures);
       setAvailableFeatures(availableFeatures);

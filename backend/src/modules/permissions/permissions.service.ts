@@ -18,12 +18,13 @@ export class PermissionsService {
         return permissionsRepository.getAllModules();
     }
 
-    async getRolePermissions(roleId: string) {
-        const permissions = await permissionsRepository.findRolePermissions(roleId);
+    async getRolePermissions(roleId: string, tenantId: string) {
+        const permissions = await permissionsRepository.findRolePermissions(roleId, tenantId);
         return permissions.map(toPermissionResponseDto);
     }
 
-    async assignPermissionsToRole(roleId: string, permissionIds: string[]) {
+    async assignPermissionsToRole(roleId: string, tenantId: string, permissionIds: string[]) {
+        await permissionsRepository.assertRoleOwnership(roleId, tenantId);
         // Validate all permission IDs exist
         if (permissionIds.length > 0) {
             const found = await permissionsRepository.findByIds(permissionIds);
@@ -32,7 +33,7 @@ export class PermissionsService {
             }
         }
 
-        const permissions = await permissionsRepository.syncRolePermissions(roleId, permissionIds);
+        const permissions = await permissionsRepository.syncRolePermissions(roleId, tenantId, permissionIds);
         return permissions.map(toPermissionResponseDto);
     }
 }

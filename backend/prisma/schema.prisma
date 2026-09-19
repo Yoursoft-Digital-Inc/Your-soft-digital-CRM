@@ -4171,6 +4171,26 @@ model Tag {
 // SETTINGS (TENANT & USER PREFERENCES)
 // ============================================================================
 
+model TwoStepChallenge {
+  id            String   @id @default(uuid())
+  userId        String
+  tenantId      String
+  email         String
+  purpose       String
+  sessionId     String?
+  policyVersion String?
+  codeHash      String
+  attempts      Int      @default(0)
+  deliveredAt   DateTime?
+  activatedAt   DateTime?
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+}
+
 model TenantSettings {
   id              String      @id @default(uuid())
   
@@ -4201,6 +4221,11 @@ model TenantSettings {
   
   // Integration Flags (for future integrations)
   integrations    Json        @default("{}")
+
+  // Null for all legacy policies; only verified activation may populate these.
+  mfaActivationId String?
+  mfaActivatedAt  DateTime?
+  mfaActivatedBy  String?
   
   // Timestamps
   createdAt       DateTime    @default(now())

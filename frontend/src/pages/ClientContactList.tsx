@@ -38,6 +38,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -153,11 +154,6 @@ interface ColumnConfig {
   label: string;
   visible: boolean;
   sortable: boolean;
-}
-
-interface User {
-  firstName: string;
-  lastName: string;
 }
 
 // ============================================
@@ -1231,6 +1227,7 @@ const ContactDialog = ({
 // ============================================
 
 const ClientContactListPage = () => {
+  const profile = useWorkspaceProfile();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isMobile, isTablet } = useIsMobile();
@@ -1247,7 +1244,6 @@ const ClientContactListPage = () => {
   const [filterType, setFilterType] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [user, setUser] = useState<User | null>(null);
 
   // Dialogs
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
@@ -1265,17 +1261,6 @@ const ClientContactListPage = () => {
   // ============================================
   // EFFECTS
   // ============================================
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error("Failed to parse user data");
-      }
-    }
-  }, []);
 
   useEffect(() => {
     fetchContacts();
@@ -1636,13 +1621,13 @@ const ClientContactListPage = () => {
 
               <div className="flex items-center gap-3 pl-3 ml-3 border-l border-[rgba(15,23,42,0.06)]">
                 <div className="text-right hidden sm:block">
-                  <p className="text-sm font-semibold text-[#0F172A]">
-                    {user ? `${user.firstName} ${user.lastName}` : "Guest User"}
+                  <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>
+                    {profile.name}
                   </p>
-                  <p className="text-xs text-[#475569]">Administrator</p>
+                  <p className="max-w-40 truncate text-xs text-[#475569]" title={profile.role}>{profile.role}</p>
                 </div>
                 <div className="h-11 w-11 rounded-md bg-[#0891B2] flex items-center justify-center text-[#0F172A] font-bold card-shadow">
-                  {user ? (user.firstName[0] + user.lastName[0]).toUpperCase() : "GU"}
+                  {profile.initials}
                 </div>
               </div>
             </div>

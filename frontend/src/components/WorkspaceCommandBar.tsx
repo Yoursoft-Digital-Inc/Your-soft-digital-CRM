@@ -1,20 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Bell, ChevronDown, ChevronRight, Download, Grid3X3, MailPlus, MessageCircle, Plus, RefreshCw, Search, SlidersHorizontal, Zap } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { WorkspaceThemeToggle } from "@/components/WorkspaceThemeToggle";
 import { NotificationBell } from "@/components/NotificationBell";
-import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS, getStoredEmployee, getStoredEmployeeRoleName } from "@/features/auth/lib/auth-storage";
-
-function readProfileLabel() {
-  try {
-    const user = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEYS.user) || "{}");
-    const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email || "My account";
-    return { name, role: getStoredEmployeeRoleName(getStoredEmployee()) || "Member", initials: name.split(/\s+/).slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() };
-  } catch {
-    return { name: "My account", role: "Member", initials: "ME" };
-  }
-}
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 
 interface WorkspaceCommandBarProps {
   onOpenSearch: () => void;
@@ -180,16 +170,7 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
   const demoMode = isDemoPath(location.pathname);
   const copy = useMemo(() => routeCopy(location.pathname), [location.pathname]);
   const [priority, setPriority] = useState("all");
-  const [profile, setProfile] = useState(readProfileLabel);
-  useEffect(() => {
-    const refresh = () => setProfile(readProfileLabel());
-    window.addEventListener(AUTH_ACCESS_UPDATED_EVENT, refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener(AUTH_ACCESS_UPDATED_EVENT, refresh);
-      window.removeEventListener("storage", refresh);
-    };
-  }, []);
+  const profile = useWorkspaceProfile();
   const prefix = demoMode ? "/demo" : "";
   const hasContext = "context" in copy;
   const hasHeadline = "headline" in copy;
@@ -315,11 +296,11 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
 
       <Link to={`${prefix}/profile`} className="workspace-command-user" aria-label="Open profile">
         <span className="workspace-command-user-copy">
-          <strong className="max-w-40 truncate" title={demoMode ? "Demo Admin" : profile.name}>{demoMode ? "Demo Admin" : profile.name}</strong>
-          <small className="max-w-40 truncate">{demoMode ? "Demo Admin" : profile.role}</small>
+          <strong className="max-w-40 truncate" title={profile.name}>{profile.name}</strong>
+          <small className="max-w-40 truncate" title={profile.role}>{profile.role}</small>
         </span>
         <span className="workspace-command-avatar">
-          {demoMode ? "DA" : profile.initials}
+          {profile.initials}
           <i aria-hidden />
         </span>
       </Link>

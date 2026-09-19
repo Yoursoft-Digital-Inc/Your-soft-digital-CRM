@@ -12,6 +12,15 @@ import {
 } from './auth.types';
 
 export class AuthController {
+  async verifyTwoStep(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const result = await authService.verifyTwoStep(req.body.challengeId, req.body.code, {
+        userAgent: req.headers['user-agent'], ipAddress: req.ip,
+      });
+      sendSuccess(res, result);
+    } catch (error) { next(error); }
+  }
+
   /**
    * POST /auth/login
    */

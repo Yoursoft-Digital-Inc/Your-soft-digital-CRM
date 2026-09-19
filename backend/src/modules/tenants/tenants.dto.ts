@@ -77,6 +77,9 @@ export interface TenantOnboardingWorkflowSettingsDto {
 }
 
 export interface TenantOnboardingInvoiceSettingsDto {
+    taxCountry?: string;
+    taxRegion?: string;
+    hstRate?: number;
     invoicePrefix?: string;
     paymentTermsDays?: number;
     defaultDepositPercent?: number;

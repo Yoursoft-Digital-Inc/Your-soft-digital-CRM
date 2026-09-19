@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import {
@@ -1803,6 +1804,7 @@ const FilePreviewDialog = ({
 // ============================================
 
 const FileManagerPage = () => {
+  const profile = useWorkspaceProfile();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchParams] = useSearchParams();
@@ -2474,11 +2476,11 @@ const FileManagerPage = () => {
 
                 <div className="hidden sm:flex items-center gap-3 pl-3 border-l border-[rgba(15,23,42,0.06)]">
                   <div className="h-10 w-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold ">
-                    SA
+                    {profile.initials}
                   </div>
                   <div className="hidden lg:block">
-                    <p className="text-sm font-semibold text-[#0F172A]">SAdmin</p>
-                    <p className="text-xs text-[#94A3B8]">Administrator</p>
+                    <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>{profile.name}</p>
+                    <p className="max-w-40 truncate text-xs text-[#94A3B8]" title={profile.role}>{profile.role}</p>
                   </div>
                   <ChevronDown size={16} className="text-[#475569]" />
                 </div>

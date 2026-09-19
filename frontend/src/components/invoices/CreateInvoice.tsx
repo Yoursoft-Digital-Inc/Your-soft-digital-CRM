@@ -4,6 +4,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useForm, FormProvider, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { canadianProvinces, getInvoiceTaxDefaults, getRecordedInvoiceTaxRate } from "@/lib/invoice-tax";
 import { motion, AnimatePresence } from "framer-motion";
 // // import { Sidebar } from "@/components/Sidebar"; // Removed // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
@@ -218,26 +219,6 @@ interface LineItem {
   hst: number;
   total: number;
 }
-
-// ============================================
-// CONSTANTS - Canadian Tax Rates by Province
-// ============================================
-
-const canadianProvinces = [
-  { code: "AB", name: "Alberta", gst: 5, pst: 0, hst: 0, taxType: "GST" },
-  { code: "BC", name: "British Columbia", gst: 5, pst: 7, hst: 0, taxType: "GST+PST" },
-  { code: "MB", name: "Manitoba", gst: 5, pst: 7, hst: 0, taxType: "GST+PST" },
-  { code: "NB", name: "New Brunswick", gst: 0, pst: 0, hst: 15, taxType: "HST" },
-  { code: "NL", name: "Newfoundland and Labrador", gst: 0, pst: 0, hst: 15, taxType: "HST" },
-  { code: "NS", name: "Nova Scotia", gst: 0, pst: 0, hst: 15, taxType: "HST" },
-  { code: "NT", name: "Northwest Territories", gst: 5, pst: 0, hst: 0, taxType: "GST" },
-  { code: "NU", name: "Nunavut", gst: 5, pst: 0, hst: 0, taxType: "GST" },
-  { code: "ON", name: "Ontario", gst: 0, pst: 0, hst: 13, taxType: "HST" },
-  { code: "PE", name: "Prince Edward Island", gst: 0, pst: 0, hst: 15, taxType: "HST" },
-  { code: "QC", name: "Quebec", gst: 5, pst: 9.975, hst: 0, taxType: "GST+QST" },
-  { code: "SK", name: "Saskatchewan", gst: 5, pst: 6, hst: 0, taxType: "GST+PST" },
-  { code: "YT", name: "Yukon", gst: 5, pst: 0, hst: 0, taxType: "GST" },
-];
 
 const paymentTermsOptions = [
   { value: "due_on_receipt", label: "Due on Receipt", days: 0 },
@@ -1176,7 +1157,7 @@ const LineItemsTable = ({
                 Amount
               </th>
               <th className="py-3 px-2 text-right text-xs font-semibold text-[#94A3B8] uppercase tracking-wider w-28">
-                {taxRates.hst > 0 ? "HST" : taxRates.pst > 0 ? "Tax" : "GST"}
+                {taxRates.taxType === "Tax" ? "Tax" : taxRates.hst > 0 ? "HST" : taxRates.pst > 0 ? "Tax" : "GST"}
               </th>
               <th className="py-3 px-2 text-right text-xs font-semibold text-[#94A3B8] uppercase tracking-wider w-32">
                 Total
@@ -1353,7 +1334,7 @@ const InvoicePreview = ({
             <>
               {taxRates.gst > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-[#94A3B8]">GST ({taxRates.gst}%)</span>
+                  <span className="text-[#94A3B8]">{taxRates.taxType === "Tax" ? "Tax" : "GST"} ({taxRates.gst}%)</span>
                   <span className="text-slate-200">{formatCurrency(totals.gst)}</span>
                 </div>
               )}
@@ -1477,6 +1458,8 @@ const CreateInvoicePage = () => {
   const [newClientForm, setNewClientForm] = useState<NewClientForm>(initialNewClientForm);
   const [newClientErrors, setNewClientErrors] = useState<NewClientErrors>({});
   const selectedClientIdRef = React.useRef<string | null>(null);
+  const [usesRecordedTax, setUsesRecordedTax] = useState(false);
+  const [invoiceTaxNeedsReview, setInvoiceTaxNeedsReview] = useState(false);
 
   // Form
   const methods = useForm<InvoiceFormData>({
@@ -1492,8 +1475,8 @@ const CreateInvoicePage = () => {
       gstRate: 0,
       pstEnabled: false,
       pstRate: 0,
-      hstEnabled: true,
-      hstRate: 13,
+      hstEnabled: false,
+      hstRate: 0,
       billedBy: {
         businessName: "",
         email: "",
@@ -1548,6 +1531,7 @@ const CreateInvoicePage = () => {
     watch,
     setValue,
     getValues,
+    getFieldState,
     reset,
     formState: { errors },
   } = methods;
@@ -1572,7 +1556,7 @@ const CreateInvoicePage = () => {
   const hstEnabled = useWatch({ control, name: "hstEnabled" });
   const hstRate = useWatch({ control, name: "hstRate" });
 
-  // Get tax rates for selected province
+  // Rates come from saved settings, the invoice record, or explicit edits, never the province.
   const taxRates = useMemo(() => {
     const resolvedGst = gstEnabled ? toNumber(gstRate) : 0;
     const resolvedPst = pstEnabled ? toNumber(pstRate) : 0;
@@ -1581,7 +1565,7 @@ const CreateInvoicePage = () => {
       gst: resolvedHst > 0 ? 0 : resolvedGst,
       pst: resolvedHst > 0 ? 0 : resolvedPst,
       hst: resolvedHst,
-      taxType: getTaxTypeLabel(
+      taxType: usesRecordedTax && !resolvedPst && !resolvedHst ? "Tax" : getTaxTypeLabel(
         {
           gst: resolvedHst > 0 ? 0 : resolvedGst,
           pst: resolvedHst > 0 ? 0 : resolvedPst,
@@ -1590,7 +1574,7 @@ const CreateInvoicePage = () => {
         clientProvince,
       ),
     };
-  }, [clientProvince, gstEnabled, gstRate, hstEnabled, hstRate, pstEnabled, pstRate]);
+  }, [clientProvince, gstEnabled, gstRate, hstEnabled, hstRate, pstEnabled, pstRate, usesRecordedTax]);
 
   // Calculate totals
   const totals = useMemo(() => {
@@ -1631,7 +1615,7 @@ const CreateInvoicePage = () => {
   }, []);
 
   useEffect(() => {
-    if (!companyProfile || isEditMode) {
+    if (!companyProfile || isEditMode || isProjectReviewMode) {
       return;
     }
 
@@ -1639,9 +1623,7 @@ const CreateInvoicePage = () => {
     const currentValues = getValues("billedBy");
     const invoiceSettings = companyProfile.invoiceSettings;
     const paymentTermDays = Number(invoiceSettings?.paymentTermsDays);
-    const gst = Number(invoiceSettings?.gstRate);
-    const pst = Number(invoiceSettings?.pstRate);
-    const usePst = invoiceSettings?.enablePst !== false && Number.isFinite(pst) && pst > 0;
+    const taxDefaults = getInvoiceTaxDefaults(invoiceSettings || {});
 
     setValue("billedBy.businessName", companyProfile.companyName || currentValues.businessName || "");
     setValue("billedBy.email", companyProfile.email || currentValues.email || "");
@@ -1656,15 +1638,17 @@ const CreateInvoicePage = () => {
       setValue("paymentTerms", inferPaymentTerms(new Date().toISOString().split("T")[0], calculateDueDate(new Date().toISOString().split("T")[0], paymentTermDays)));
       setValue("dueDate", calculateDueDate(getValues("invoiceDate"), paymentTermDays));
     }
-    if (Number.isFinite(gst) || Number.isFinite(pst)) {
-      setValue("hstEnabled", false);
-      setValue("hstRate", 0);
-      setValue("gstEnabled", Number.isFinite(gst) && gst > 0);
-      setValue("gstRate", Number.isFinite(gst) ? gst : 0);
-      setValue("pstEnabled", usePst);
-      setValue("pstRate", usePst ? pst : 0);
+    const hasManualTaxEdits = (["gstRate", "pstRate", "hstRate", "gstEnabled", "pstEnabled", "hstEnabled"] as const)
+      .some((field) => getFieldState(field).isDirty);
+    if (invoiceSettings && !hasManualTaxEdits) {
+      setValue("hstEnabled", taxDefaults.hst > 0);
+      setValue("hstRate", taxDefaults.hst);
+      setValue("gstEnabled", taxDefaults.gst > 0);
+      setValue("gstRate", taxDefaults.gst);
+      setValue("pstEnabled", taxDefaults.pst > 0);
+      setValue("pstRate", taxDefaults.pst);
     }
-  }, [companyProfile, getValues, isEditMode, setValue]);
+  }, [companyProfile, getFieldState, getValues, isEditMode, isProjectReviewMode, setValue]);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -1701,12 +1685,14 @@ const CreateInvoicePage = () => {
 
         const invoice = getProjectInvoice(project, requestedInvoiceId);
         const provinceCode = getProvinceCode(project.client?.province || project.jobSiteState);
-        const provinceTax = canadianProvinces.find((entry) => entry.code === provinceCode) || canadianProvinces.find((entry) => entry.code === "ON")!;
+        const recordedTaxRate = invoice ? getRecordedInvoiceTaxRate(invoice) : 0;
+        setUsesRecordedTax(Boolean(invoice));
+        setInvoiceTaxNeedsReview(recordedTaxRate === null);
         const invoiceDateValue = invoice ? toDateInputValue(invoice.issueDate) : new Date().toISOString().split("T")[0];
         const dueDateValue = invoice ? toDateInputValue(invoice.dueDate) : calculateDueDate(invoiceDateValue, 30);
         const reviewItems = mapInvoiceItemsToFormItems(
           Array.isArray(invoice?.items) ? (invoice.items as Array<Record<string, unknown>>) : [],
-          { gst: provinceTax.gst, pst: provinceTax.pst, hst: provinceTax.hst },
+          { gst: recordedTaxRate ?? 0, pst: 0, hst: 0 },
         );
 
         selectedClientIdRef.current = readText(project.client?.id) || null;
@@ -1726,6 +1712,12 @@ const CreateInvoicePage = () => {
             readText(project.quote?.currency) ||
             currentValues.currency,
           clientProvince: provinceCode,
+          gstEnabled: Number(recordedTaxRate) > 0,
+          gstRate: recordedTaxRate ?? 0,
+          pstEnabled: false,
+          pstRate: 0,
+          hstEnabled: false,
+          hstRate: 0,
           billedBy: {
             ...currentValues.billedBy,
             province: getProvinceCode(currentValues.billedBy.province),
@@ -1788,10 +1780,12 @@ const CreateInvoicePage = () => {
         const invoiceDateValue = toDateInputValue(invoice?.issueDate || invoice?.invoiceDate);
         const dueDateValue = toDateInputValue(invoice?.dueDate);
         const provinceCode = getProvinceCode(client?.province || currentValues.billedTo.province);
-        const provinceTax = canadianProvinces.find((entry) => entry.code === provinceCode) || canadianProvinces.find((entry) => entry.code === "ON")!;
+        const recordedTaxRate = getRecordedInvoiceTaxRate(invoice);
+        setUsesRecordedTax(true);
+        setInvoiceTaxNeedsReview(recordedTaxRate === null);
         const reviewItems = mapInvoiceItemsToFormItems(
           Array.isArray(invoice?.items) ? invoice.items : [],
-          { gst: provinceTax.gst, pst: provinceTax.pst, hst: provinceTax.hst },
+          { gst: recordedTaxRate ?? 0, pst: 0, hst: 0 },
         );
 
         selectedClientIdRef.current = readText(client?.id) || null;
@@ -1805,6 +1799,12 @@ const CreateInvoicePage = () => {
           paymentTerms: inferPaymentTerms(invoiceDateValue, dueDateValue),
           currency: readText(invoice?.currency) || currentValues.currency,
           clientProvince: provinceCode,
+          gstEnabled: Number(recordedTaxRate) > 0,
+          gstRate: recordedTaxRate ?? 0,
+          pstEnabled: false,
+          pstRate: 0,
+          hstEnabled: false,
+          hstRate: 0,
           billedBy: {
             businessName: readText(invoice?.businessName) || currentValues.billedBy.businessName,
             email: readText(invoice?.businessEmail) || currentValues.billedBy.email,
@@ -1904,18 +1904,6 @@ const CreateInvoicePage = () => {
       setValue("dueDate", calculateDueDate(invoiceDate, term.days));
     }
   }, [paymentTerms, invoiceDate, setValue]);
-
-  useEffect(() => {
-    const province = canadianProvinces.find((p) => p.code === clientProvince);
-    if (!province) return;
-
-    setValue("gstEnabled", province.gst > 0);
-    setValue("gstRate", province.gst || 0);
-    setValue("pstEnabled", province.pst > 0);
-    setValue("pstRate", province.pst || 0);
-    setValue("hstEnabled", province.hst > 0);
-    setValue("hstRate", province.hst || 0);
-  }, [clientProvince, setValue]);
 
   // Handlers
   const handleSelectClient = (client: Client) => {
@@ -2094,6 +2082,10 @@ const CreateInvoicePage = () => {
   };
 
   const persistInvoice = async (data: InvoiceFormData, options?: { send?: boolean }) => {
+    if (invoiceTaxNeedsReview) {
+      toast({ title: "Invoice tax needs review", description: "This invoice has a recorded tax amount but no usable tax rate. No invoice changes were saved.", variant: "destructive" });
+      return;
+    }
     setIsSaving(true);
     try {
       const matchedClient = selectedClientIdRef.current ? null : findMatchingClient(clients, data.billedTo);
@@ -2196,7 +2188,7 @@ const CreateInvoicePage = () => {
         ...(taxRates.hst > 0
           ? [{ label: `HST (${taxRates.hst}%)`, amount: totals.hst }]
           : [
-              ...(taxRates.gst > 0 ? [{ label: `GST (${taxRates.gst}%)`, amount: totals.gst }] : []),
+              ...(taxRates.gst > 0 ? [{ label: `${taxRates.taxType === "Tax" ? "Tax" : "GST"} (${taxRates.gst}%)`, amount: totals.gst }] : []),
               ...(taxRates.pst > 0 ? [{ label: `PST (${taxRates.pst}%)`, amount: totals.pst }] : []),
             ]),
       ];
@@ -2502,7 +2494,7 @@ const CreateInvoicePage = () => {
                           <span className="relative group">
                             <HelpCircle size={12} className="text-[#475569] cursor-help" />
                             <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 text-[#0F172A] text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                              Province used for tax calculation
+                              Tax jurisdiction; rates remain unchanged
                             </span>
                           </span>
                         </Label>
@@ -2511,7 +2503,7 @@ const CreateInvoicePage = () => {
                           control={control}
                           render={({ field }) => (
                             <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger className="h-10 rounded-md border-[rgba(15,23,42,0.06)] text-sm">
+                              <SelectTrigger aria-label="Tax Province" className="h-10 rounded-md border-[rgba(15,23,42,0.06)] text-sm">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent className="rounded-md max-h-60">
@@ -2540,12 +2532,12 @@ const CreateInvoicePage = () => {
                         <div className="grid gap-3 md:grid-cols-3">
                           <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-3">
                             <div className="mb-2 flex items-center justify-between">
-                              <Label className="text-xs font-medium text-[#0F172A]">GST</Label>
+                              <Label className="text-xs font-medium text-[#0F172A]">{usesRecordedTax ? "Recorded Tax" : "GST"}</Label>
                               <Controller
                                 name="gstEnabled"
                                 control={control}
                                 render={({ field }) => (
-                                  <Checkbox
+                                  <Checkbox aria-label={usesRecordedTax ? "Enable recorded tax" : "Enable GST"}
                                     checked={Boolean(field.value)}
                                     onCheckedChange={(checked) => {
                                       const nextChecked = Boolean(checked);
@@ -2576,7 +2568,7 @@ const CreateInvoicePage = () => {
                                 name="pstEnabled"
                                 control={control}
                                 render={({ field }) => (
-                                  <Checkbox
+                                  <Checkbox aria-label="Enable provincial tax"
                                     checked={Boolean(field.value)}
                                     onCheckedChange={(checked) => {
                                       const nextChecked = Boolean(checked);
@@ -2607,7 +2599,7 @@ const CreateInvoicePage = () => {
                                 name="hstEnabled"
                                 control={control}
                                 render={({ field }) => (
-                                  <Checkbox
+                                  <Checkbox aria-label="Enable HST"
                                     checked={Boolean(field.value)}
                                     onCheckedChange={(checked) => {
                                       const nextChecked = Boolean(checked);
@@ -2634,7 +2626,8 @@ const CreateInvoicePage = () => {
                           </div>
                         </div>
                         <p className="mt-3 text-xs text-[#64748B]">
-                          Pick a province to preload tax defaults, then adjust or disable GST, {clientProvince === "QC" ? "QST" : "PST"}, and HST manually.
+                          Tax rates are entered manually; changing the client or province does not change them.
+                          {invoiceTaxNeedsReview ? <span role="alert" className="mt-2 block text-red-700">The recorded tax rate is unavailable. Saving is blocked to protect this invoice's existing tax amount.</span> : null}
                         </p>
                       </div>
                     </div>
@@ -2784,7 +2777,7 @@ const CreateInvoicePage = () => {
                             <>
                               {taxRates.gst > 0 && (
                                 <div className="flex justify-between text-sm">
-                                  <span className="text-[#94A3B8]">GST ({taxRates.gst}%)</span>
+                                  <span className="text-[#94A3B8]">{taxRates.taxType === "Tax" ? "Tax" : "GST"} ({taxRates.gst}%)</span>
                                   <span className="font-medium text-slate-200">{formatCurrency(totals.gst)}</span>
                                 </div>
                               )}

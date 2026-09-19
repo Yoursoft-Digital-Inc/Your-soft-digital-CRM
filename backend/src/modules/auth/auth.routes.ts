@@ -6,6 +6,7 @@ import { rateLimiter } from '../../common/middleware/rateLimiter.middleware';
 import { tenantMembershipGuard } from '../../common/middleware/tenant-membership.guard';
 import { config } from '../../config';
 import socialAuthRoutes from './social-auth.routes';
+import { twoStepSchema } from './two-step.service';
 import {
   loginSchema,
   registerSchema,
@@ -21,6 +22,7 @@ import {
 const router = Router();
 
 router.use('/oauth', socialAuthRoutes);
+router.post('/two-step/verify', rateLimiter({ windowMs: 15 * 60 * 1000, max: 30 }), validate(twoStepSchema), authController.verifyTwoStep.bind(authController));
 
 const loginRateLimiter = rateLimiter({
   windowMs: 15 * 60 * 1000,

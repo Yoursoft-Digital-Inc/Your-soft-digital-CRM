@@ -41,7 +41,8 @@ import {
 import { signupOtpService } from './signup-otp.service';
 import { authManager } from './auth.manager';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
-import { getSecurityPolicy, sessionDeadline } from '../settings/security-policy';
+import { getSecurityPolicy, hasMfaProof, sessionDeadline } from '../settings/security-policy';
+import { twoStepService, type TwoStepRequired } from './two-step.service';
 
 export class AuthService {
   async sendSignupOtp(input: SignupOtpSendInput): Promise<{
@@ -75,7 +76,7 @@ export class AuthService {
   async login(
     input: LoginInput,
     metadata: { userAgent?: string; ipAddress?: string }
-  ): Promise<AuthResponse> {
+  ): Promise<AuthResponse | TwoStepRequired> {
     const user = await authRepository.findUserByEmail(input.email.toLowerCase());
 
     if (!user) {
@@ -137,6 +138,9 @@ export class AuthService {
 
     await settingsManager.assertIpAllowed(employee.tenantId, metadata.ipAddress);
 
+    const policy = await getSecurityPolicy(employee.tenantId);
+    if (policy.enforce2FA) return twoStepService.start(user, employee.tenantId, { purpose: 'login', policyVersion: policy.mfaVersion! });
+
     // Generate tokens (tenantId + role from DB, not frontend)
     const tokens = await this.generateTokens(
       user.id,
@@ -174,7 +178,7 @@ export class AuthService {
   async loginWithSocialEmail(
     email: string,
     metadata: { userAgent?: string; ipAddress?: string },
-  ): Promise<AuthResponse> {
+  ): Promise<AuthResponse | TwoStepRequired> {
     const user = await authRepository.findUserByEmail(email.toLowerCase());
     if (!user) {
       throw new UnauthorizedError('No ZODO account exists for this email. Create an account first.');
@@ -200,6 +204,8 @@ export class AuthService {
     }
 
     await settingsManager.assertIpAllowed(employee.tenantId, metadata.ipAddress);
+    const policy = await getSecurityPolicy(employee.tenantId);
+    if (policy.enforce2FA) return twoStepService.start(user, employee.tenantId, { purpose: 'login', policyVersion: policy.mfaVersion! });
     const tokens = await this.generateTokens(
       user.id,
       user.email,
@@ -214,6 +220,27 @@ export class AuthService {
 
     logger.info('User logged in with a social identity provider', { userId: user.id, tenantId: employee.tenantId });
     return this.buildAuthResponse({ user, employee, tokens, permissions, sidebarModules });
+  }
+
+  async verifyTwoStep(challengeId: string, code: string, metadata: { userAgent?: string; ipAddress?: string }, activation?: { userId: string; tenantId: string; sessionId: string }): Promise<AuthResponse> {
+    const challenge = await twoStepService.consume(challengeId, code, activation
+      ? { purpose: 'activation', ...activation } : { purpose: 'login' });
+    const user = await authRepository.findUserById(challenge.userId);
+    const employee = user?.employees.find((entry) => entry.tenantId === challenge.tenantId && entry.isActive);
+    if (!user || user.status !== 'ACTIVE' || user.email !== challenge.email || !employee || employee.tenant.status === 'SUSPENDED') {
+      throw new UnauthorizedError('Your account or workspace access has changed. Please sign in again.');
+    }
+    await settingsManager.assertIpAllowed(employee.tenantId, metadata.ipAddress);
+    const policy = await getSecurityPolicy(employee.tenantId);
+    if (activation ? policy.enforce2FA : (!policy.enforce2FA || policy.mfaVersion !== challenge.policyVersion)) {
+      throw new UnauthorizedError('The security policy changed. Please start verification again.');
+    }
+    const tokens = await this.generateTokens(user.id, user.email, employee.tenantId, employee.id, employee.role.name, metadata, {
+      mfaVersion: activation ? challenge.id : challenge.policyVersion!, twoStepVerifiedAt: Date.now(), mfaActivationProof: Boolean(activation),
+    });
+    await authRepository.updateUser(user.id, { lastLoginAt: new Date() });
+    const permissions = employee.role.permissions.map((rp) => rp.permission.code);
+    return this.buildAuthResponse({ user, employee, tokens, permissions, sidebarModules: getModulesForPermissions(permissions) });
   }
 
   /**
@@ -547,7 +574,8 @@ export class AuthService {
       employee.id,
       employee.role?.name || '',
       metadata,
-      { lastSeenAt: storedToken.lastSeenAt, expiresAt: deadline }
+      { mfaVersion: decoded.mfaVersion, twoStepVerifiedAt: decoded.twoStepVerifiedAt,
+        lastSeenAt: storedToken.lastSeenAt, expiresAt: deadline }
     );
 
     // Revoke old refresh token
@@ -713,7 +741,7 @@ export class AuthService {
     userId: string,
     targetTenantId: string,
     metadata: { userAgent?: string; ipAddress?: string; sourceTenantId?: string }
-  ): Promise<AuthResponse> {
+  ): Promise<AuthResponse | TwoStepRequired> {
     const user = await authRepository.findUserById(userId);
 
     if (!user) {
@@ -760,6 +788,9 @@ export class AuthService {
 
     await settingsManager.assertIpAllowed(targetTenantId, metadata.ipAddress);
     if (user.status !== 'ACTIVE') throw new UnauthorizedError('This account is not active');
+
+    const policy = await getSecurityPolicy(targetTenantId);
+    if (policy.enforce2FA) return twoStepService.start(user, targetTenantId, { purpose: 'login', policyVersion: policy.mfaVersion! });
 
     // Generate new tokens for the target tenant (role from DB)
     const tokens = await this.generateTokens(
@@ -940,9 +971,10 @@ export class AuthService {
     employeeId: string,
     role: string,
     metadata: { userAgent?: string; ipAddress?: string },
-    sessionLimits: { lastSeenAt?: Date; expiresAt?: Date } = {},
+    sessionLimits: { lastSeenAt?: Date; expiresAt?: Date; mfaVersion?: string; twoStepVerifiedAt?: number; mfaActivationProof?: boolean } = {},
   ): Promise<TokenResponse> {
     const policy = await getSecurityPolicy(tenantId);
+    if (!hasMfaProof(policy, sessionLimits)) throw new UnauthorizedError('Two-step verification is required. Please sign in again.', 'TWO_STEP_REQUIRED');
     const sessionId = uuidv4();
     const tokenPayload = {
       userId,
@@ -951,6 +983,9 @@ export class AuthService {
       employeeId,
       sessionId,
       role,
+      mfaVersion: sessionLimits.mfaVersion,
+      twoStepVerifiedAt: sessionLimits.twoStepVerifiedAt,
+      mfaActivationProof: sessionLimits.mfaActivationProof === true,
     };
 
     const accessToken = generateAccessToken(tokenPayload);

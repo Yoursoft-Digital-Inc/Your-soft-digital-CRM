@@ -10,7 +10,7 @@ import { TenantsService } from '../../src/modules/tenants/tenants.service';
 import { usersService } from '../../src/modules/users/users.service';
 import { tenantOnboardingSchema } from '../../src/modules/tenants/tenants.validators';
 import { normalizePlanKey } from '../../src/modules/settings/settings.constants';
-import { toBillingResponseDto } from '../../src/modules/settings/settings.dto';
+import { toBillingResponseDto, toCompanyProfileDto } from '../../src/modules/settings/settings.dto';
 
 describe('onboarding support regressions', () => {
   const service = new TenantsService();
@@ -58,7 +58,30 @@ describe('onboarding support regressions', () => {
   it('TK-0094 does not supply unconfigured tax rates', () => {
     const body = input();
     const parsed = tenantOnboardingSchema.parse({ body: { ...body, invoiceSettings: {} } });
-    expect(parsed.body.invoiceSettings).toMatchObject({ gstRate: 0, pstRate: 0 });
+    expect(parsed.body.invoiceSettings).toMatchObject({ gstRate: 0, pstRate: 0, hstRate: 0 });
+  });
+
+  it.each([
+    { taxCountry: 'CA', taxRegion: 'BC', gstRate: 5, pstRate: 7, hstRate: 0, enablePst: true },
+    { taxCountry: 'CA', taxRegion: 'QC', gstRate: 5, pstRate: 9.975, hstRate: 0, enablePst: true },
+    { taxCountry: 'CA', taxRegion: 'NS', gstRate: 0, pstRate: 0, hstRate: 14, enablePst: false },
+    { taxCountry: 'US', taxRegion: 'Oregon', gstRate: 0, pstRate: 0, hstRate: 0, enablePst: false },
+  ])('TK-0094 persists $taxCountry/$taxRegion components through onboarding and company invoice defaults', async (tax) => {
+    const body = input();
+    body.invoiceSettings = { ...body.invoiceSettings!, ...tax };
+    await service.completeOnboarding(tenant.id, tenantOnboardingSchema.parse({ body }).body);
+    expect((await service.getOnboarding(tenant.id)).onboarding.invoiceSettings).toMatchObject(tax);
+    expect(toCompanyProfileDto(tenant.tenantSettings).invoiceSettings).toMatchObject(tax);
+    expect(tenant.settings.onboarding.invoiceSettings).toMatchObject(tax);
+  });
+
+  it.each([
+    { hstRate: -1 }, { hstRate: 101 }, { hstRate: 13, gstRate: 5 },
+    { hstRate: 13, gstRate: 0, pstRate: 7, enablePst: true },
+    { taxCountry: 'CA', taxRegion: 'invalid' }, { taxCountry: 'Canada' },
+  ])('TK-0094 rejects invalid or overlapping tax components %j', (tax) => {
+    const body = input();
+    expect(tenantOnboardingSchema.safeParse({ body: { ...body, invoiceSettings: { ...body.invoiceSettings, ...tax } } }).success).toBe(false);
   });
 
   it('TK-0093 rejects unknown timezones and accepts UTC', () => {
@@ -95,7 +118,34 @@ describe('onboarding support regressions', () => {
     await service.completeOnboarding(tenant.id, input());
     expect((await service.getOnboarding(tenant.id)).tenant.plan).toBe(String(signupPlan).toLowerCase());
     expect(normalizePlanKey(signupPlan)).toBe(billingPlan);
-    const result = toBillingResponseDto({ subscription: { ...tenant.subscription, status: 'TRIAL', billingCycle: 'MONTHLY' } as any, tenant: { fileStorageQuota: 0, fileStorageUsed: 0 } as any, usersCount: 1, contactsCount: 0, apiCallsCount: 0 });
-    expect(result).toMatchObject({ key: billingPlan, status: 'TRIAL', billingCycle: 'MONTHLY', monthlyRate, currentRate: monthlyRate });
+    const result = toBillingResponseDto({ subscription: { ...tenant.subscription, status: 'TRIAL', billingCycle: 'MONTHLY' } as any, tenant: { ...tenant, fileStorageQuota: 0, fileStorageUsed: 0 } as any, usersCount: 1, contactsCount: 0, apiCallsCount: 0 });
+    expect(result).toMatchObject({ key: billingPlan, status: 'TRIAL', billingCycle: 'MONTHLY', monthlyRate, currentRate: monthlyRate, hasPlanMismatch: false, onboardingPlan: { key: billingPlan, monthlyRate } });
+  });
+
+  it('TK-0099 keeps the reported premium onboarding / active Starter subscription mismatch without rewriting billing', async () => {
+    tenant.settings.plan = 'premium';
+    tenant.subscription = Object.freeze({ planType: 'STARTER', billingCycle: 'MONTHLY', status: 'ACTIVE', monthlyRate: 99, totalPaid: 0, startDate: new Date('2026-03-24'), nextBillingDate: new Date('2026-05-18') });
+    const before = { ...tenant.subscription };
+    await service.completeOnboarding(tenant.id, input());
+    expect((await service.getOnboarding(tenant.id)).tenant.plan).toBe('premium');
+    const result = toBillingResponseDto({ subscription: tenant.subscription, tenant, usersCount: 1, contactsCount: 0, apiCallsCount: 0 });
+    expect(result).toMatchObject({
+      key: 'STARTER', name: 'Starter', status: 'ACTIVE', currentRate: 149,
+      recordedMonthlyRate: 99, rateSource: 'catalog', hasSubscription: true,
+      hasPlanMismatch: true, onboardingPlan: { key: 'ENTERPRISE', monthlyRate: 399 },
+      subscribedSince: before.startDate, recordedNextBillingDate: before.nextBillingDate, nextBillingDate: null, renewalScheduleStatus: 'stale', totalPaid: 0,
+    });
+    expect(tenant.subscription).toEqual(before);
+    expect(tx.tenant.update.mock.calls.every(([args]: any[]) => !('subscription' in args.data))).toBe(true);
+  });
+
+  it('TK-0099 does not fabricate an active Starter subscription when only an onboarding choice exists', () => {
+    const result = toBillingResponseDto({ subscription: null, tenant: { settings: { plan: 'premium' }, fileStorageQuota: 0, fileStorageUsed: 0 } as any, usersCount: 0, contactsCount: 0, apiCallsCount: 0 });
+    expect(result).toMatchObject({ key: 'ENTERPRISE', status: 'NOT_SUBSCRIBED', currentRate: 0, recordedMonthlyRate: null, hasSubscription: false, hasPlanMismatch: false, onboardingPlan: { key: 'ENTERPRISE', monthlyRate: 399 } });
+  });
+
+  it('TK-0099 leaves legacy/unknown workspace selections unasserted', () => {
+    const result = toBillingResponseDto({ subscription: { planType: 'PROFESSIONAL', monthlyRate: 0, status: 'CANCELLED' } as any, tenant: { settings: { plan: 'legacy' }, fileStorageQuota: 0, fileStorageUsed: 0 } as any, usersCount: 0, contactsCount: 0, apiCallsCount: 0 });
+    expect(result).toMatchObject({ key: 'PROFESSIONAL', status: 'CANCELLED', hasPlanMismatch: false, onboardingPlan: null, recordedMonthlyRate: 0 });
   });
 });

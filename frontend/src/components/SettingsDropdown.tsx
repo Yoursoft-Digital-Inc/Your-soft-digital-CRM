@@ -1,6 +1,7 @@
 // src/components/SettingsDropdown.tsx
 
 import React from "react";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
@@ -40,14 +41,9 @@ interface SettingsDropdownProps {
   };
 }
 
-export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
-  user = {
-    name: "John Smith",
-    email: "john@techcorp.com",
-    avatar: "https://randomuser.me/api/portraits/men/1.jpg",
-    role: "Administrator",
-  },
-}) => {
+export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppliedUser }) => {
+  const profile = useWorkspaceProfile();
+  const user = suppliedUser || profile;
   const navigate = useNavigate();
 
   const getInitials = (name: string): string => {
@@ -125,7 +121,7 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-[#0F172A] truncate">{user.name}</p>
             <p className="text-sm text-[#94A3B8] truncate">{user.email}</p>
-            <p className="text-xs text-[#0891B2] font-medium">{user.role}</p>
+            <p className="truncate text-xs text-[#0891B2] font-medium" title={user.role}>{user.role}</p>
           </div>
         </div>
 

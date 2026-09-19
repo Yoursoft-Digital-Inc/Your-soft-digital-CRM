@@ -4,6 +4,7 @@ import { motion, AnimatePresence, Reorder } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -92,11 +93,6 @@ interface KanbanColumn {
   tasks: KanbanTask[];
   color: "teal" | "gold" | "purple" | "green";
   icon: React.ElementType;
-}
-
-interface User {
-  firstName: string;
-  lastName: string;
 }
 
 // ============================================
@@ -857,6 +853,7 @@ const TaskDialog = ({
 // ============================================
 
 const KanbanPage: React.FC = () => {
+  const profile = useWorkspaceProfile();
   const { isMobile } = useIsMobile();
   const location = useLocation();
   const demoMode = isDemoPath(location.pathname);
@@ -866,24 +863,11 @@ const KanbanPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterPriority, setFilterPriority] = useState<string>("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
 
   // Dialog State
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<KanbanTask | null>(null);
   const [defaultStatus, setDefaultStatus] = useState<string>("todo");
-
-  // Load user
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error("Failed to parse user data");
-      }
-    }
-  }, []);
 
   // Load kanban data
   const loadKanban = async () => {
@@ -1238,15 +1222,13 @@ const KanbanPage: React.FC = () => {
               {/* User Avatar */}
               <div className="flex items-center gap-3 pl-3 ml-3 border-l border-[rgba(15,23,42,0.06)]">
                 <div className="text-right hidden sm:block">
-                  <p className="text-sm font-semibold text-[#0F172A]">
-                    {user ? `${user.firstName} ${user.lastName}` : "Guest User"}
+                  <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>
+                    {profile.name}
                   </p>
-                  <p className="text-xs text-[#475569]">Administrator</p>
+                  <p className="max-w-40 truncate text-xs text-[#475569]" title={profile.role}>{profile.role}</p>
                 </div>
                 <div className="h-11 w-11 rounded-md bg-[#0891B2] flex items-center justify-center text-[#0F172A] font-bold card-shadow">
-                  {user
-                    ? (user.firstName[0] + user.lastName[0]).toUpperCase()
-                    : "GU"}
+                  {profile.initials}
                 </div>
               </div>
             </div>

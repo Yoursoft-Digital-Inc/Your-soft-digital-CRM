@@ -5,6 +5,12 @@ import { validate } from '../../common/middleware/validate.middleware';
 import { PERMISSIONS } from '../../common/constants/permissions';
 import { settingsController } from './settings.controller';
 import { uploadCompanyLogo } from './settings-upload.middleware';
+import { rateLimiter } from '../../common/middleware/rateLimiter.middleware';
+import { twoStepService, twoStepSchema } from '../auth/two-step.service';
+import { authService } from '../auth/auth.service';
+import { sendSuccess } from '../../common/utils/responseFormatter';
+import { getSecurityPolicy } from './security-policy';
+import { BadRequestError } from '../../common/errors/HttpErrors';
 import {
   sendTestEmailSchema,
   updateBillingSchema,
@@ -69,6 +75,21 @@ router.get('/notifications', requirePermission(PERMISSIONS.NOTIFICATIONS_VIEW), 
 router.put('/notifications', requirePermission(PERMISSIONS.NOTIFICATIONS_MANAGE), validate(updateNotificationSettingsSchema), settingsController.updateNotifications.bind(settingsController));
 
 router.get('/security', requirePermission(PERMISSIONS.SETTINGS_VIEW), settingsController.getSecurity.bind(settingsController));
+router.post('/security/two-step/start', requirePermission(PERMISSIONS.SETTINGS_UPDATE), rateLimiter({ windowMs: 15 * 60 * 1000, max: 5 }), async (req, res, next) => {
+  try {
+    if ((await getSecurityPolicy(req.user!.tenantId)).enforce2FA) throw new BadRequestError('Two-step verification is already active.');
+    const user = req.employee!.user;
+    if (!user || user.status !== 'ACTIVE' || user.id !== req.user!.userId || !req.user!.sessionId) throw new BadRequestError('An active account and session are required.');
+    sendSuccess(res, await twoStepService.start(user, req.user!.tenantId, { purpose: 'activation', sessionId: req.user!.sessionId }));
+  } catch (error) { next(error); }
+});
+router.post('/security/two-step/verify', requirePermission(PERMISSIONS.SETTINGS_UPDATE), rateLimiter({ windowMs: 15 * 60 * 1000, max: 15 }), validate(twoStepSchema), async (req, res, next) => {
+  try {
+    sendSuccess(res, await authService.verifyTwoStep(req.body.challengeId, req.body.code, {
+      userAgent: req.headers['user-agent'], ipAddress: req.ip,
+    }, { userId: req.user!.userId, tenantId: req.user!.tenantId, sessionId: req.user!.sessionId! }));
+  } catch (error) { next(error); }
+});
 router.put('/security', requirePermission(PERMISSIONS.SETTINGS_UPDATE), validate(updateSecuritySettingsSchema), settingsController.updateSecurity.bind(settingsController));
 
 export default router;

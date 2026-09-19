@@ -23,6 +23,36 @@ async function assertNoOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 }
 
+for (const width of [320, 390, 768, 1440, 1920]) {
+  test(`TK-0116 Roofing hero panel and artwork at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 1080 });
+    await page.goto(roofing);
+    await expect(page.locator("#app-bootstrap-loader")).toHaveCount(0);
+    const panel = page.locator(".section-hero .centertext4");
+    await expect(panel).toBeVisible();
+    const layout = await panel.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return {
+        width: rect.width,
+        inside: rect.left >= 0 && rect.right <= innerWidth,
+        background: getComputedStyle(element).backgroundColor,
+        clipped: [...element.querySelectorAll("div")].some(child => child.scrollWidth > child.clientWidth + 1),
+      };
+    });
+    expect(layout.inside).toBe(true);
+    expect(layout.clipped).toBe(false);
+    expect(layout.background).toBe("rgb(255, 247, 204)");
+    if (width >= 1440) expect(layout.width).toBeGreaterThanOrEqual(680);
+    for (const name of ["Proudly Canadian company", "Canadian roofing project", "AI roof inspection", "Roofing analytics dashboard"]) {
+      const artwork = page.getByRole("img", { name, exact: true });
+      await expect(artwork).toBeVisible();
+      await expect.poll(() => artwork.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+    }
+    await assertNoOverflow(page);
+    await page.locator(".section-hero").screenshot({ path: testInfo.outputPath(`hero-${width}.png`) });
+  });
+}
+
 for (const width of [390, 1440]) {
   test(`TK-0082/0083 corporate About CTA and real Solutions footer at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });

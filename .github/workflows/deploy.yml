@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: roofing-crm-release
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -18,18 +22,17 @@ jobs:
           script_stop: true
           command_timeout: 30m
           script: |
-            set -e
-            echo "📦 Pulling latest code..."
+            set -eu
+            echo "Preparing the reviewed release..."
             cd /var/www/zodo-crm
-            
-            # Reset any local changes (e.g. package-lock.json modified by npm ci)
+            exec 9>/tmp/zodo-roofing-deploy.lock
+            flock -w 900 9
+            RELEASE_SHA="${{ github.sha }}"
             git fetch origin main
-            git reset --hard origin/main
-            # Remove the obsolete untracked gateway left by an earlier scoped admin release.
-            # It is not part of main, but TypeScript still compiles stray source files on disk.
-            if ! git cat-file -e origin/main:backend/src/modules/super-admin/admin-sales-gateway.ts 2>/dev/null; then
-              rm -f backend/src/modules/super-admin/admin-sales-gateway.ts
-            fi
+            PREPARE_SCRIPT="$(mktemp /tmp/zodo-release.XXXXXX)"
+            trap 'rm -f "$PREPARE_SCRIPT"' EXIT
+            git show "$RELEASE_SHA:deployment/prepare-release.sh" > "$PREPARE_SCRIPT"
+            bash "$PREPARE_SCRIPT" /var/www/zodo-crm "$RELEASE_SHA"
             
             echo "🔧 Installing backend dependencies..."
             cd /var/www/zodo-crm/backend
@@ -66,6 +69,9 @@ jobs:
             npx prisma generate
             npx prisma migrate deploy
             npm run build
+
+            echo "Auditing two-step policy activation without changing tenant settings..."
+            node scripts/audit-two-step-policies.cjs
 
             echo "Checking invitation email transport without sending mail..."
             if ! node scripts/verify-global-mail.cjs; then
@@ -112,5 +118,6 @@ jobs:
             
             echo "🔄 Restarting backend..."
             pm2 restart zodo-crm-api
+            curl --fail --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors https://api.zodo.ca/health
             
             echo "✅ Deployment complete!"

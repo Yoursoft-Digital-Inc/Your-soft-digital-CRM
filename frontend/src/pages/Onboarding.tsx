@@ -33,6 +33,8 @@ import { Input } from "@/components/ui/input";
 import AddressAutocompleteInput from "@/components/address/AddressAutocompleteInput";
 import { OnboardingNumberInput } from "@/components/onboarding/OnboardingNumberInput";
 import { OnboardingTimezoneSelect } from "@/components/onboarding/OnboardingTimezoneSelect";
+import { OnboardingTaxSettings } from "@/components/onboarding/OnboardingTaxSettings";
+import { COUNTRIES } from "@/hooks/useSignupWizard";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -250,6 +252,9 @@ function sanitizePayload(plan: PlanKey, payload: OnboardingPayload): OnboardingP
       defaultProjectPipeline: "roofing_repair_replacement",
     },
     invoiceSettings: {
+      taxCountry: payload.invoiceSettings?.taxCountry?.trim() || "",
+      taxRegion: payload.invoiceSettings?.taxRegion?.trim() || "",
+      hstRate: Number(payload.invoiceSettings?.hstRate) || 0,
       invoicePrefix: payload.invoiceSettings?.invoicePrefix?.trim() || "INV-",
       paymentTermsDays: payload.invoiceSettings?.paymentTermsDays ?? 14,
       defaultDepositPercent: payload.invoiceSettings?.defaultDepositPercent ?? 30,
@@ -413,7 +418,8 @@ function getStepError(stepId: StepId, payload: OnboardingPayload): string | null
     case "invoice":
       if (!payload.invoiceSettings?.invoicePrefix?.trim()) return "Invoice prefix is required.";
       if (!Number.isInteger(payload.invoiceSettings?.paymentTermsDays) || Number(payload.invoiceSettings?.paymentTermsDays) < 0 || Number(payload.invoiceSettings?.paymentTermsDays) > 120) return "Payment terms must be a whole number from 0 to 120 days.";
-      if ([payload.invoiceSettings?.defaultDepositPercent, payload.invoiceSettings?.gstRate, payload.invoiceSettings?.pstRate].some((value) => !Number.isFinite(value) || Number(value) < 0 || Number(value) > 100)) return "Deposit and tax percentages must be from 0 to 100.";
+      if ([payload.invoiceSettings?.defaultDepositPercent, payload.invoiceSettings?.gstRate, payload.invoiceSettings?.pstRate, payload.invoiceSettings?.hstRate ?? 0].some((value) => !Number.isFinite(value) || Number(value) < 0 || Number(value) > 100)) return "Deposit and tax percentages must be from 0 to 100.";
+      if (Number(payload.invoiceSettings?.hstRate) > 0 && (Number(payload.invoiceSettings?.gstRate) > 0 || (payload.invoiceSettings?.enablePst !== false && Number(payload.invoiceSettings?.pstRate) > 0))) return "HST cannot be combined with GST or enabled PST.";
       return null;
     case "team": {
       const invalidInvite = payload.teamInvites.some((invite) => {
@@ -483,6 +489,10 @@ export default function OnboardingPage() {
         }
 
         const incomingPayload = mergeIncomingPayload(data.tenant.plan, data.onboarding);
+        if (incomingPayload.invoiceSettings && !incomingPayload.invoiceSettings.taxCountry) {
+          incomingPayload.invoiceSettings.taxCountry = COUNTRIES.find((country) =>
+            country.code === data.tenant.country || country.name === data.tenant.country)?.code || "";
+        }
         if (!incomingPayload.companyProfile?.companyName?.trim()) {
           incomingPayload.companyProfile = {
             ...(incomingPayload.companyProfile || {
@@ -1166,8 +1176,6 @@ export default function OnboardingPage() {
                       ["invoicePrefix", "Invoice Prefix", "INV-"],
                       ["paymentTermsDays", "Payment Terms Days", "14"],
                       ["defaultDepositPercent", "Default Deposit %", "30"],
-                      ["gstRate", "GST %", "0"],
-                      ["pstRate", "PST %", "0"],
                     ].map(([field, label, placeholder]) => (
                       <div key={field} className="space-y-2">
                         <Label>{label}</Label>
@@ -1190,6 +1198,7 @@ export default function OnboardingPage() {
                                       gstRate: current.invoiceSettings?.gstRate || 0,
                                       pstRate: current.invoiceSettings?.pstRate || 0,
                                       enablePst: current.invoiceSettings?.enablePst !== false,
+                                      ...current.invoiceSettings,
                                       [field]: field === "invoicePrefix" ? event.target.value : Number(event.target.value),
                                     },
                                   }
@@ -1200,30 +1209,13 @@ export default function OnboardingPage() {
                         />
                       </div>
                     ))}
-                    <label className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 md:col-span-3">
-                      <span className="text-sm font-medium text-slate-700">Enable PST on new invoices by default</span>
-                      <Switch
-                        checked={payload.invoiceSettings?.enablePst !== false}
-                        onCheckedChange={(checked) =>
-                          setPayload((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  invoiceSettings: {
-                                    invoicePrefix: current.invoiceSettings?.invoicePrefix || "INV-",
-                                    paymentTermsDays: current.invoiceSettings?.paymentTermsDays ?? 14,
-                                    defaultDepositPercent: current.invoiceSettings?.defaultDepositPercent ?? 30,
-                                    gstRate: current.invoiceSettings?.gstRate || 0,
-                                    pstRate: current.invoiceSettings?.pstRate || 0,
-                                    enablePst: checked,
-                                  },
-                                }
-                              : current
-                          )
-                        }
-                      />
-                    </label>
                     <p className="text-sm text-slate-600 md:col-span-3">Default deposit is the percentage requested upfront on a job, not an additional tax or charge. Set 0 for no deposit.</p>
+                    <OnboardingTaxSettings value={payload.invoiceSettings || {}} onChange={(patch) =>
+                      setPayload((current) => current ? {
+                        ...current,
+                        invoiceSettings: { ...getDefaultOnboardingPayload(plan).invoiceSettings!, ...current.invoiceSettings, ...patch },
+                      } : current)
+                    } />
                   </div>
                 ) : null}
 
@@ -1249,7 +1241,7 @@ export default function OnboardingPage() {
                               enabled
                                 ? "border-slate-950 bg-slate-950 text-white shadow-lg shadow-slate-950/10"
                                 : "border-slate-200 bg-white hover:border-slate-300",
-                              module.highlight && enabled
+                              "highlight" in module && module.highlight && enabled
                                 ? "bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_35%),linear-gradient(145deg,#0f172a,#111827)]"
                                 : ""
                             )}
@@ -1261,7 +1253,7 @@ export default function OnboardingPage() {
                                     <p className="text-base font-semibold">
                                       {module.label}
                                     </p>
-                                    {module.highlight ? (
+                                    {"highlight" in module && module.highlight ? (
                                       <Badge
                                         className={cn(
                                           "border-0",

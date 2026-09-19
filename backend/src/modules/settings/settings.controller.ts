@@ -18,7 +18,7 @@ export class SettingsController {
 
   async update(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const settings = await settingsService.update(req.context.tenantId, sanitizeBody(req.body));
+      const settings = await settingsService.update(req.context.tenantId, sanitizeBody(req.body), res.locals.securityProof);
       await auditService.logWithContext(req, AuditAction.UPDATE, 'settings', 'Updated workspace settings');
       sendSuccess(res, settings, 'Settings updated');
     } catch (error) {
@@ -216,7 +216,7 @@ export class SettingsController {
 
   async updateSecurity(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const security = await settingsService.updateSecurity(req.context.tenantId, sanitizeBody(req.body));
+      const security = await settingsService.updateSecurity(req.context.tenantId, sanitizeBody(req.body), res.locals.securityProof);
       await auditService.logWithContext(req, AuditAction.UPDATE, 'settings', 'Updated security settings');
       sendSuccess(res, security, 'Security settings updated');
     } catch (error) {

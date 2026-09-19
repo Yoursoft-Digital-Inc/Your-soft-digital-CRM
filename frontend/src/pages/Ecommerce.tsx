@@ -33,6 +33,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import {
   Table,
   TableBody,
@@ -1891,6 +1892,7 @@ const OrderDetailsDialog = ({
 // ============================================
 
 const EcommercePage = () => {
+  const profile = useWorkspaceProfile();
   const { toast } = useToast();
 
   // State
@@ -2099,11 +2101,11 @@ const EcommercePage = () => {
 
                 <div className="flex items-center gap-3 pl-3 border-l border-[rgba(15,23,42,0.06)]">
                   <div className="h-10 w-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold ">
-                    SA
+                    {profile.initials}
                   </div>
                   <div className="hidden sm:block">
-                    <p className="text-sm font-semibold text-[#0F172A]">SAdmin</p>
-                    <p className="text-xs text-[#94A3B8]">Administrator</p>
+                    <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>{profile.name}</p>
+                    <p className="max-w-40 truncate text-xs text-[#94A3B8]" title={profile.role}>{profile.role}</p>
                   </div>
                   <ChevronDown size={16} className="text-[#475569]" />
                 </div>

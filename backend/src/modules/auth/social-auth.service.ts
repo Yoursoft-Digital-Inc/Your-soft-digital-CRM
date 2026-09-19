@@ -122,7 +122,7 @@ class SocialAuthService {
     return oneTimeCode;
   }
 
-  async exchangeOneTimeCode(code: string): Promise<AuthResponse> {
+  async exchangeOneTimeCode(code: string): Promise<AuthResponse | import('./two-step.service').TwoStepRequired> {
     const codeHash = createHash('sha256').update(code).digest('hex');
     const loginContext = await prisma.$transaction(async (tx) => {
       const record = await tx.oAuthLoginCode.findUnique({ where: { codeHash } });

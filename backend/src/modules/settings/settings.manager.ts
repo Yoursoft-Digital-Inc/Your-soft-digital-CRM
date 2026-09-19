@@ -12,6 +12,7 @@ export class SettingsManager {
         where: { id: tenantId },
         select: {
           id: true,
+          settings: true,
           fileStorageQuota: true,
           fileStorageUsed: true,
         },

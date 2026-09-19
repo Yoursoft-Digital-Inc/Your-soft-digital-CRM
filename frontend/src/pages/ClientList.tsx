@@ -39,6 +39,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1032,6 +1033,7 @@ const MobileClientCard = ({
 // ============================================
 
 const ClientListPage = () => {
+  const profile = useWorkspaceProfile();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isMobile, isTablet } = useIsMobile();
@@ -1086,23 +1088,9 @@ const ClientListPage = () => {
   // Quick View
   const [quickViewClient, setQuickViewClient] = useState<Client | null>(null);
 
-  // User
-  const [user, setUser] = useState<{ firstName: string; lastName: string } | null>(null);
-
   // ============================================
   // EFFECTS
   // ============================================
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error("Failed to parse user data");
-      }
-    }
-  }, []);
 
   useEffect(() => {
     fetchClients();
@@ -1432,13 +1420,13 @@ const ClientListPage = () => {
               {/* User */}
               <div className="flex items-center gap-3 pl-3 ml-3 border-l border-[rgba(15,23,42,0.06)]">
                 <div className="text-right hidden sm:block">
-                  <p className="text-sm font-semibold text-[#0F172A]">
-                    {user ? `${user.firstName} ${user.lastName}` : "Guest User"}
+                  <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>
+                    {profile.name}
                   </p>
-                  <p className="text-xs text-[#475569]">Administrator</p>
+                  <p className="max-w-40 truncate text-xs text-[#475569]" title={profile.role}>{profile.role}</p>
                 </div>
                 <div className="h-11 w-11 rounded-md bg-[#0891B2] flex items-center justify-center text-[#0F172A] font-bold card-shadow">
-                  {user ? (user.firstName[0] + user.lastName[0]).toUpperCase() : "GU"}
+                  {profile.initials}
                 </div>
               </div>
             </div>

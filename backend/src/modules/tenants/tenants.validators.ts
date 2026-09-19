@@ -78,12 +78,22 @@ const workflowSettingsSchema = z.object({
 });
 
 const invoiceSettingsSchema = z.object({
+    taxCountry: z.string().trim().toUpperCase().regex(/^([A-Z]{2})?$/).optional(),
+    taxRegion: z.string().trim().max(100).optional(),
+    hstRate: z.coerce.number().min(0).max(100).default(0),
     invoicePrefix: z.string().trim().min(1).max(20).default('INV-'),
     paymentTermsDays: z.coerce.number().int().min(0).max(120).default(14),
     defaultDepositPercent: z.coerce.number().min(0).max(100).default(30),
     gstRate: z.coerce.number().min(0).max(100).default(0),
     pstRate: z.coerce.number().min(0).max(100).default(0),
     enablePst: z.boolean().default(true),
+}).refine((invoice) => !invoice.hstRate || (!invoice.gstRate && (!invoice.enablePst || !invoice.pstRate)), {
+    message: 'HST cannot be combined with GST or enabled PST',
+    path: ['hstRate'],
+}).refine((invoice) => invoice.taxCountry !== 'CA' || !invoice.taxRegion ||
+    ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'].includes(invoice.taxRegion), {
+    message: 'Choose a valid Canadian province or territory',
+    path: ['taxRegion'],
 });
 
 const jobTemplateSchema = z.object({

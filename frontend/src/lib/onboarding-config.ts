@@ -1,4 +1,5 @@
 import type { FeatureId, PlanKey } from "@/lib/enabled-features";
+import type { InvoiceTaxSettings } from "@/lib/invoice-tax";
 
 export const ONBOARDING_MODULES = {
   leads: {
@@ -199,7 +200,7 @@ export interface OnboardingPayload {
     requireInspectionBeforeEstimate: boolean;
     defaultProjectPipeline: "roofing_repair_replacement";
   };
-  invoiceSettings?: {
+  invoiceSettings?: InvoiceTaxSettings & {
     invoicePrefix: string;
     paymentTermsDays: number;
     defaultDepositPercent: number;
@@ -282,6 +283,7 @@ export function getDefaultOnboardingPayload(plan: PlanKey): OnboardingPayload {
       defaultDepositPercent: 30,
       gstRate: 0,
       pstRate: 0,
+      hstRate: 0,
       enablePst: true,
     },
     teamInvites: [{ email: "", role: "manager" }],

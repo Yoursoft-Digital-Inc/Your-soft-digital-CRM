@@ -16,6 +16,8 @@ export default defineConfig({
     channel: "chrome",
     serviceWorkers: "block",
     video: "off",
+    trace: "off",
+    screenshot: "off",
   },
   projects: [{ name: "chromium-onboarding-mocked", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

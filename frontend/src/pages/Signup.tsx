@@ -448,11 +448,12 @@ export default function SignupPage() {
               <div className="zodo-signup-form">
                 <div className="zodo-otp-wrap">
                   <p className="zodo-otp-note">
-                    {wizard.isSendingOtp ? "Sending code..." : <>Sent by {wizard.otpChannel === "whatsapp" ? "WhatsApp" : "text message"} to {wizard.otpSentTo || wizard.form.phone}. Expires {formatTimer(wizard.otpExpiresIn || 0)}.</>}
+                    {wizard.isSendingOtp ? "Sending code..." : wizard.hasSentOtp ? <>Sent by {wizard.otpChannel === "whatsapp" ? "WhatsApp" : "text message"} to {wizard.otpSentTo || wizard.form.phone}. Expires {formatTimer(wizard.otpExpiresIn || 0)}.</> : "A verification code has not been sent. Check your phone number or try again."}
                   </p>
+                  {wizard.otpSendError ? <p className="zodo-signup-error" id="otp-send-error">{wizard.otpSendError}</p> : null}
                   {wizard.otpDebugCode ? <p className="zodo-debug-otp">Debug OTP: {wizard.otpDebugCode}</p> : null}
                   <OtpInput disabled={wizard.isSubmitting || wizard.isSendingOtp || !wizard.hasSentOtp} onChange={wizard.setOtpCode} value={wizard.otpCode} variant="friendly" />
-                  <button className="zodo-resend" type="button" onClick={() => void wizard.requestOtp()}>Resend code</button>
+                  <button className="zodo-resend" type="button" disabled={wizard.isSendingOtp || wizard.isSubmitting} aria-describedby={wizard.otpSendError ? "otp-send-error" : undefined} onClick={() => void wizard.requestOtp()}>{wizard.isSendingOtp ? "Sending code..." : wizard.hasSentOtp ? "Resend code" : "Try sending again"}</button>
                 </div>
                 <div className="zodo-signup-actions">
                   <button className="zodo-btn-secondary" type="button" disabled={wizard.isSubmitting} onClick={back}>Back</button>

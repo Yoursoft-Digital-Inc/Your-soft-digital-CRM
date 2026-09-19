@@ -1,0 +1,102 @@
+.zodo-toast-viewport {
+  position: fixed;
+  z-index: 11000;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+  pointer-events: none;
+}
+
+.zodo-toast,
+[data-sonner-toast].zodo-notice {
+  --notice-accent: #5264c5;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 48px 16px 16px;
+  border: 1px solid hsl(var(--border));
+  border-left: 3px solid var(--notice-accent);
+  border-radius: 8px;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 6px 24px rgb(15 23 42 / 12%);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.zodo-toast { position: relative; }
+
+.zodo-toast--error,
+[data-sonner-toast].zodo-notice[data-type="error"] { --notice-accent: #c43434; }
+.zodo-toast--success,
+[data-sonner-toast].zodo-notice[data-type="success"] { --notice-accent: #188354; }
+[data-sonner-toast].zodo-notice[data-type="warning"] { --notice-accent: #996b08; }
+
+.zodo-toast-icon,
+[data-sonner-toast].zodo-notice [data-icon] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--notice-accent);
+}
+
+.zodo-toast-content,
+[data-sonner-toast].zodo-notice [data-content] {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  max-height: min(340px, 50dvh);
+  overflow-y: auto;
+}
+
+.zodo-toast-description,
+[data-sonner-toast].zodo-notice [data-description] {
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 1;
+}
+
+.zodo-toast-close,
+[data-sonner-toast].zodo-notice [data-close-button] {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  left: auto;
+  transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+  cursor: pointer;
+}
+
+.zodo-toast-close:hover,
+[data-sonner-toast].zodo-notice [data-close-button]:hover { background: hsl(var(--muted)); }
+.zodo-toast-close:focus-visible,
+[data-sonner-toast].zodo-notice [data-close-button]:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zodo-toast { animation: none !important; transition: none !important; }
+}

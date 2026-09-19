@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { setAuthSession } from "@/features/auth";
@@ -245,6 +245,8 @@ export function useSignupWizard(requireTrialChoice = false) {
   const [otpChannel, setOtpChannel] = useState<SignupOtpChannel>("sms");
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [hasSentOtp, setHasSentOtp] = useState(false);
+  const [otpSendError, setOtpSendError] = useState<string | null>(null);
+  const otpSending = useRef(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [trialSelected, setTrialSelected] = useState(!requireTrialChoice);
@@ -302,6 +304,7 @@ export function useSignupWizard(requireTrialChoice = false) {
   }, [otpExpiresIn]);
 
   const clearOtpChallenge = () => {
+    setOtpSendError(null);
     setHasSentOtp(false);
     setOtpCode("");
     setOtpSentTo("");
@@ -359,7 +362,10 @@ export function useSignupWizard(requireTrialChoice = false) {
   };
 
   const requestOtp = async () => {
+    if (otpSending.current) return;
+    otpSending.current = true;
     setIsSendingOtp(true);
+    setOtpSendError(null);
     setOtpDebugCode(null);
     try {
       const response = await sendSignupOtp({
@@ -380,28 +386,34 @@ export function useSignupWizard(requireTrialChoice = false) {
 
       toast({
         title: otpChannel === "whatsapp" ? "WhatsApp OTP sent" : "SMS OTP sent",
+        variant: "success",
         description:
           debugCode
             ? `Dev OTP: ${debugCode}`
             : `We sent a 6-digit code to ${destination}.`,
       });
     } catch (error: any) {
+      const message = error?.response?.data?.message || error?.message || "Unable to send OTP right now.";
+      setOtpSendError(message);
+      setHasSentOtp(false);
+      setOtpExpiresIn(0);
       toast({
         title: "Could not send OTP",
-        description: error?.response?.data?.message || error?.message || "Unable to send OTP right now.",
+        description: message,
         variant: "destructive",
       });
     } finally {
+      otpSending.current = false;
       setIsSendingOtp(false);
     }
   };
 
   // Auto-send OTP when reaching step 5
   useEffect(() => {
-    if (step !== 5 || hasSentOtp) return;
+    if (step !== 5 || hasSentOtp || otpSendError) return;
     void requestOtp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, hasSentOtp]);
+  }, [step, hasSentOtp, otpSendError]);
 
   const handleVerifyAndSignup = async () => {
     if (!stepValid[5] || !trialSelected) return;
@@ -487,6 +499,7 @@ export function useSignupWizard(requireTrialChoice = false) {
     signupWhatsAppEnabled,
     isSendingOtp,
     hasSentOtp,
+    otpSendError,
     showPassword,
     showConfirmPassword,
     trialSelected,

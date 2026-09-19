@@ -35,6 +35,57 @@
 }
 
 @media (max-width: 767px) {
+  /* The replacement illustrations are complete assets, not overlapping card stacks. */
+  .section-hero .sticky-group,
+  .section-hero .reminders-group {
+    top: 0 !important;
+    bottom: auto !important;
+    width: 28cqw !important;
+    height: 28cqw !important;
+    transform: none !important;
+  }
+
+  .section-hero .sticky-group {
+    left: 0 !important;
+  }
+
+  .section-hero .reminders-group {
+    right: 0 !important;
+  }
+
+  .section-hero .tasks-group-svg,
+  .section-hero .integrations-svg-group {
+    top: auto !important;
+    bottom: 0 !important;
+    width: 40cqw !important;
+    height: 32cqw !important;
+    transform: none !important;
+  }
+
+  .section-hero .tasks-group-svg {
+    left: 0 !important;
+  }
+
+  .section-hero .integrations-svg-group {
+    right: 0 !important;
+  }
+
+  .section-hero .hero-notes-svg,
+  .section-hero .hero-reminder-svg,
+  .section-hero .hero-tasks-svg,
+  .section-hero .hero-integrations-svg {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0;
+    box-shadow: none;
+    object-position: top;
+  }
+
+  .section-hero .hero-tasks-svg,
+  .section-hero .hero-integrations-svg {
+    object-position: bottom;
+  }
+
   .section-hero .centertext4 {
     width: min(100%, 340px);
     padding: 10px;

@@ -502,7 +502,7 @@ const SupportPage = () => {
       setIsFormOpen(false);
       setFormData({ subject: "", description: "", priority: "medium", category: "Technical" });
       setSelectedFiles([]);
-      toast({ title: "Ticket Created", description: `${result.ticketNumber} has been created. A notification email has been sent.` });
+      toast({ title: "Ticket created", description: `${result.ticketNumber} is now in your support inbox. You can follow its progress and reply there.`, variant: "success" });
     } catch (err) {
       toast({
         title: "Error",

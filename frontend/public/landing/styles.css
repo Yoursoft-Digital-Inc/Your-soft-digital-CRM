@@ -5273,6 +5273,7 @@ img.clock {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   border-bottom: 1px solid #F3F4F6;
   padding-bottom: 14px;
   margin-bottom: 20px;
@@ -5299,10 +5300,17 @@ img.clock {
 .mobile-nav-header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .mobile-nav-signin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 52px;
+  white-space: nowrap;
   color: #4B5563;
   font-size: 14px;
   font-weight: 600;
@@ -5315,6 +5323,11 @@ img.clock {
 }
 
 .mobile-nav-getdemo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  white-space: nowrap;
   background: #2563EB;
   color: #fff;
   border: none;

@@ -43,7 +43,7 @@ for (const width of [320, 390, 768, 1440, 1920]) {
     expect(layout.clipped).toBe(false);
     expect(layout.background).toBe("rgb(255, 247, 204)");
     if (width >= 1440) expect(layout.width).toBeGreaterThanOrEqual(680);
-    for (const name of ["Proudly Canadian company", "Canadian roofing project", "AI roof inspection", "Roofing analytics dashboard"]) {
+    for (const name of ["Proudly Canadian", "Canadian roofing project", "AI roof inspection", "Roofing analytics dashboard"]) {
       const artwork = page.getByRole("img", { name, exact: true });
       await expect(artwork).toBeVisible();
       await expect.poll(() => artwork.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);

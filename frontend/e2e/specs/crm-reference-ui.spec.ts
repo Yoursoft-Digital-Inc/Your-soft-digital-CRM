@@ -1136,3 +1136,189 @@ for (const width of [390, 768, 1366]) {
     await expect(dialog).not.toBeVisible();
   });
 }
+
+test.describe("TK-0100 mailbox password controls", () => {
+  const masked = "\u2022".repeat(8);
+  const protocols = ["SMTP", "IMAP"] as const;
+
+  async function openMailboxSettings(page: Page) {
+    const settings = {
+      mailboxAddress: "mailbox@example.test",
+      smtp: {
+        configured: true, host: "smtp.example.test", port: 587,
+        username: "mailbox@example.test", passwordMasked: masked, encryption: "TLS",
+        senderName: "Mock Mailbox", senderEmail: "mailbox@example.test", signature: "",
+      },
+      imap: {
+        configured: true, host: "imap.example.test", port: 993,
+        username: "mailbox@example.test", passwordMasked: masked, encryption: "SSL",
+      },
+      templates: [],
+    };
+    const writes: Array<{ path: string; method: string; body: Record<string, unknown> }> = [];
+    await page.route("**/api/v1/**", async (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      if (path.includes("/settings/") && !["GET", "HEAD", "OPTIONS"].includes(request.method())) {
+        writes.push({ path, method: request.method(), body: request.postDataJSON() });
+      }
+      if (["/settings/email", "/settings/email/smtp", "/settings/email/imap"].some((suffix) => path.endsWith(suffix))) {
+        return route.fulfill({ json: success(settings) });
+      }
+      return route.fallback();
+    });
+    await page.goto("/settings/email");
+    for (const protocol of protocols) {
+      await expect(page.getByLabel(`${protocol} password`, { exact: true })).toHaveValue(masked);
+    }
+    return writes;
+  }
+
+  function saveButton(page: Page, protocol: typeof protocols[number]) {
+    return page.locator("div.rounded-md.border.bg-white.p-6")
+      .filter({ has: page.getByRole("heading", { name: `Personal ${protocol} Configuration`, exact: true }) })
+      .getByRole("button", { name: "Save changes", exact: true });
+  }
+
+  test.beforeEach(async ({ context, baseURL }) => {
+    const origin = new URL(baseURL!).origin;
+    expect(["127.0.0.1", "localhost"]).toContain(new URL(origin).hostname);
+    await context.route("**/*", (route) => {
+      if (new URL(route.request().url()).origin !== origin) return route.abort("blockedbyclient");
+      return route.fallback();
+    });
+  });
+
+  for (const width of [1440, 390]) {
+    test(`new SMTP and IMAP secrets reveal independently at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const writes = await openMailboxSettings(page);
+      const smtp = page.getByLabel("SMTP password", { exact: true });
+      const imap = page.getByLabel("IMAP password", { exact: true });
+      await smtp.fill("Mock-only-SMTP-secret-100!");
+      await imap.fill("Mock-only-IMAP-secret-100!");
+      await expect(smtp).toHaveAttribute("type", "password");
+      await expect(imap).toHaveAttribute("type", "password");
+
+      await page.getByRole("button", { name: "Show SMTP password", exact: true }).click();
+      await expect(smtp).toHaveAttribute("type", "text");
+      await expect(page.getByRole("button", { name: "Hide SMTP password", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(imap).toHaveAttribute("type", "password");
+
+      await page.getByRole("button", { name: "Show IMAP password", exact: true }).click();
+      await expect(imap).toHaveAttribute("type", "text");
+      await expect(smtp).toHaveAttribute("type", "text");
+      await expect(page.getByRole("button", { name: "Hide IMAP password", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+      await page.getByRole("button", { name: "Hide SMTP password", exact: true }).click();
+      await expect(smtp).toHaveAttribute("type", "password");
+      await expect(imap).toHaveAttribute("type", "text");
+      await page.getByRole("button", { name: "Hide IMAP password", exact: true }).click();
+      await expect(imap).toHaveAttribute("type", "password");
+      await expect(smtp).toHaveValue("Mock-only-SMTP-secret-100!");
+      await expect(imap).toHaveValue("Mock-only-IMAP-secret-100!");
+      for (const protocol of protocols) {
+        await expect(page.getByRole("button", { name: `Show ${protocol} password`, exact: true })).toHaveAttribute("aria-pressed", "false");
+      }
+      expect(writes).toEqual([]);
+    });
+
+    test(`stored masks and empty passwords cannot be revealed at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const writes = await openMailboxSettings(page);
+      for (const protocol of protocols) {
+        const input = page.getByLabel(`${protocol} password`, { exact: true });
+        const reveal = page.getByRole("button", { name: `Show ${protocol} password`, exact: true });
+        await expect(input).toHaveAttribute("type", "password");
+        await expect(reveal).toBeDisabled();
+        await expect(reveal).toHaveAttribute("aria-pressed", "false");
+        await expect(reveal).toHaveAttribute("title", "Saved passwords cannot be revealed. Enter a new password to preview it.");
+        await input.fill("");
+        await expect(reveal).toBeDisabled();
+        await expect(input).toHaveAttribute("type", "password");
+      }
+      expect(writes).toEqual([]);
+    });
+  }
+
+  for (const protocol of protocols) {
+    const confirmation = protocol === "SMTP"
+      ? "Save your outgoing mailbox settings and test the connection?"
+      : "Save your incoming mailbox settings?";
+
+    test(`${protocol} saves unchanged configuration without submitting the masked password`, async ({ page }) => {
+      const writes = await openMailboxSettings(page);
+      const save = saveButton(page, protocol);
+      let confirmations = 0;
+      page.once("dialog", async (dialog) => {
+        confirmations++;
+        expect(dialog.type()).toBe("confirm");
+        expect(dialog.message()).toBe(confirmation);
+        expect(writes).toEqual([]);
+        await dialog.accept();
+      });
+      await save.click();
+      expect(confirmations).toBe(1);
+      await expect.poll(() => writes.length).toBe(1);
+      await expect(page.getByText(`${protocol} settings updated`, { exact: true })).toBeVisible();
+      expect(writes[0]).toMatchObject({
+        path: `/api/v1/settings/email/${protocol.toLowerCase()}`, method: "POST",
+        body: { host: `${protocol.toLowerCase()}.example.test`, username: "mailbox@example.test" },
+      });
+      expect(writes[0].body).not.toHaveProperty("password");
+      expect(writes[0].body).not.toHaveProperty("passwordMasked");
+      expect(JSON.stringify(writes[0].body)).not.toContain(masked);
+      for (const field of protocols) {
+        await expect(page.getByLabel(`${field} password`, { exact: true })).toHaveValue(masked);
+        await expect(page.getByRole("button", { name: `Show ${field} password`, exact: true })).toBeDisabled();
+      }
+      expect(writes).toHaveLength(1);
+    });
+
+    test(`${protocol} cancellation sends nothing; accepting sends only the new secret once`, async ({ page }) => {
+      const writes = await openMailboxSettings(page);
+      const input = page.getByLabel(`${protocol} password`, { exact: true });
+      const otherProtocol = protocol === "SMTP" ? "IMAP" : "SMTP";
+      const newSecret = `Mock-only-${protocol}-replacement-100!`;
+      await input.fill(newSecret);
+      await page.getByRole("button", { name: `Show ${protocol} password`, exact: true }).click();
+      const save = saveButton(page, protocol);
+      let confirmations = 0;
+      page.once("dialog", async (dialog) => {
+        confirmations++;
+        expect(dialog.type()).toBe("confirm");
+        expect(dialog.message()).toBe(confirmation);
+        expect(writes).toEqual([]);
+        await dialog.dismiss();
+      });
+      await save.click();
+      expect(confirmations).toBe(1);
+      await expect(save).toBeEnabled();
+      await expect(input).toHaveValue(newSecret);
+      await expect(input).toHaveAttribute("type", "text");
+      expect(writes).toEqual([]);
+
+      page.once("dialog", async (dialog) => {
+        confirmations++;
+        expect(dialog.type()).toBe("confirm");
+        expect(dialog.message()).toBe(confirmation);
+        expect(writes).toEqual([]);
+        await dialog.accept();
+      });
+      await save.click();
+      expect(confirmations).toBe(2);
+      await expect.poll(() => writes.length).toBe(1);
+      await expect(page.getByText(`${protocol} settings updated`, { exact: true })).toBeVisible();
+      expect(writes[0]).toMatchObject({ path: `/api/v1/settings/email/${protocol.toLowerCase()}`, method: "POST", body: { password: newSecret } });
+      expect(writes[0].body).not.toHaveProperty("passwordMasked");
+      expect(JSON.stringify(writes[0].body)).not.toContain(masked);
+      await expect(input).toHaveValue(masked);
+      await expect(input).toHaveAttribute("type", "password");
+      await expect(page.getByRole("button", { name: `${protocol} password`, exact: false })).toBeDisabled();
+      await expect(page.getByRole("button", { name: `${protocol} password`, exact: false })).toHaveAttribute("aria-pressed", "false");
+      await expect(page.getByLabel(`${otherProtocol} password`, { exact: true })).toHaveValue(masked);
+      await expect(page.getByRole("button", { name: `Show ${otherProtocol} password`, exact: true })).toBeDisabled();
+      expect(writes).toHaveLength(1);
+    });
+  }
+});

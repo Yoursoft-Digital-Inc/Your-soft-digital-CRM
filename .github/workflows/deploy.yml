@@ -64,6 +64,7 @@ jobs:
             } >> .env
             rm -rf node_modules
             npm ci --include=dev
+            npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts tests/unit/admin-sales-routing.spec.ts
             
             echo "🏗️ Building backend..."
             npx prisma generate
@@ -119,5 +120,7 @@ jobs:
             echo "🔄 Restarting backend..."
             pm2 restart zodo-crm-api
             curl --fail --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors https://api.zodo.ca/health
+            cd /var/www/zodo-crm/backend
+            node scripts/verify-admin-workspaces.cjs
             
             echo "✅ Deployment complete!"

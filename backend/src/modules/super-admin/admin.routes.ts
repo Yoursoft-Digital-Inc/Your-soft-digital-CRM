@@ -4,6 +4,7 @@ import { adminAuthService } from './admin-auth.service';
 import { adminDashboardService } from './admin-dashboard.service';
 import { adminTenantsService } from './admin-tenants.service';
 import { adminSystemService } from './admin-system.service';
+import { adminSalesGateway } from './admin-sales-gateway';
 import { validate } from '../../common/middleware/validate.middleware';
 import { supportTicketsRealtimeService } from '../support-tickets/support-tickets.realtime';
 import { supportTicketsService } from '../support-tickets/support-tickets.service';
@@ -143,6 +144,7 @@ router.post('/auth/login', adminLoginLimiter, async (req: Request, res: Response
 // ========================================================================
 
 router.use(adminAuthenticate);
+router.use('/crm/sales', adminSalesGateway.handle);
 
 // ── Auth ────────────────────────────────────────────────────────────────
 
@@ -369,5 +371,10 @@ router.post(
 
 router.delete('/support-tickets/:id', validate(supportTicketIdSchema), deleteSupportTicket);
 router.delete('/tickets/:id', validate(supportTicketIdSchema), deleteSupportTicket);
+
+// Admin requests must never fall through to the separate tenant auth router.
+router.use((_req, res) => {
+    res.status(404).json({ success: false, message: 'Admin route not found' });
+});
 
 export default router;

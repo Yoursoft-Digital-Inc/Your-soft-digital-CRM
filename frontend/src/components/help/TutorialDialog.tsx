@@ -23,7 +23,7 @@ const guides: Record<string, { title: string; route: string; steps: { title: str
     { title: "Review the answer", body: "Verify names, amounts and suggested actions against the CRM. AI output may be inaccurate and does not replace your approval of customer communications." },
     { title: "Continue your work", body: "Close the panel to return to the page. Use the relevant CRM form for changes and check its success or error feedback." },
   ] },
-  vid4: { title: "Professional Invoicing", route: "/invoices", steps: [
+  vid4: { title: "Professional Invoicing", route: "/invoice", steps: [
     { title: "Choose the customer", body: "Open Finance > Invoices and choose New Invoice. Select the correct customer and job before entering line items." },
     { title: "Review the amounts", body: "Enter descriptions, quantities and rates. Check tax, discounts, currency and the calculated total. Required fields must be completed before saving." },
     { title: "Preview before sending", body: "Save the invoice, then open its preview. Confirm the billing contact, payment terms and due date before using Send." },

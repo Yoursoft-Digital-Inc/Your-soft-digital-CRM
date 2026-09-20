@@ -130,7 +130,8 @@ test("all six tutorials have usable steps, back, completion and close", async ({
     await dialog.getByRole("button", { name: "Next" }).click();
     await dialog.getByRole("button", { name: "Previous" }).click();
     for (let step = 0; step < 3; step++) await dialog.getByRole("button", { name: "Next" }).click();
-    await expect(dialog.getByRole("link", { name: "Open module" })).toHaveAttribute("href", /^\//);
+    const routes = ["/settings/general", "/leads/pipeline", "/dashboard", "/invoice", "/employees", "/reports"];
+    await expect(dialog.getByRole("link", { name: "Open module" })).toHaveAttribute("href", routes[index]);
     const box = await dialog.boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0); expect(box!.x + box!.width).toBeLessThanOrEqual(390);
     await page.keyboard.press("Escape");

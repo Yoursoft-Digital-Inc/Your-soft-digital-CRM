@@ -57,6 +57,7 @@ function findInteractiveElements(root: ParentNode = document): HTMLElement[] {
     isVisible(element)
     && !isDisabled(element)
     && !element.closest("[data-shortcut-ignore='true']")
+    && !element.closest("aside, nav, [role='navigation']")
   ));
 }
 
@@ -64,12 +65,10 @@ function findClickableByPatterns(patterns: string[], root: ParentNode = document
   const normalizedPatterns = patterns.map((pattern) => normalizeText(pattern));
   const elements = findInteractiveElements(root);
 
-  for (const element of elements) {
-    const label = getElementLabel(element);
-    if (!label) continue;
-    if (normalizedPatterns.some((pattern) => label.includes(pattern))) {
-      return element;
-    }
+  // Specific commands take precedence over generic words such as a NEW badge.
+  for (const pattern of normalizedPatterns) {
+    const match = elements.find((element) => getElementLabel(element).includes(pattern));
+    if (match) return match;
   }
 
   return null;

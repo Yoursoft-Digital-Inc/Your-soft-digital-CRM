@@ -243,6 +243,11 @@ test("TK-0092/0093/0094/0095/0096/0097/0098 onboarding edit, completion and invi
   await ready(page);
   await expect(page.getByPlaceholder("Company name", { exact: true })).toHaveValue("Mock Roofing");
   await expect(page.getByPlaceholder("Your website or domain")).toHaveValue("");
+  await expect(page.getByLabel("Company Email", { exact: true })).toHaveValue("owner@example.test");
+  await expect(page.getByLabel("Company Email", { exact: true })).toHaveAttribute("placeholder", "Your business email address");
+  await expect(page.getByLabel("Company Phone", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("GST/HST Number", { exact: true })).toHaveValue("");
+  await expect(page.getByPlaceholder(/office@company|000.*000|123456789/)).toHaveCount(0);
   await expect(page.getByPlaceholder(/JJ Roofing|jjroofing\.ca/)).toHaveCount(0);
   const address = page.getByRole("textbox", { name: "Business Address" });
   await address.fill("123 Test");

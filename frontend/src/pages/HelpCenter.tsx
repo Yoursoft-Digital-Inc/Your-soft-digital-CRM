@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation, useNavigate } from "react-router-dom";
+import { TutorialDialog } from "@/components/help/TutorialDialog";
 import {
     Search,
     BookOpen,
@@ -163,12 +165,12 @@ const faqItems: FAQItem[] = [
 ];
 
 const videoTutorials: VideoTutorial[] = [
-    { id: "vid1", title: "Getting Started with ZODO CRM", duration: "8:30", description: "Complete onboarding walkthrough", icon: Zap, category: "Basics" },
-    { id: "vid2", title: "Mastering Pipeline Management", duration: "12:15", description: "Drag-and-drop pipeline and automation", icon: Target, category: "CRM" },
-    { id: "vid3", title: "Using the AI Assistant", duration: "6:45", description: "Ask Zodo AI and AI-powered insights", icon: Sparkles, category: "AI" },
-    { id: "vid4", title: "Professional Invoicing", duration: "10:20", description: "Create, send, and track invoices", icon: Receipt, category: "Finance" },
-    { id: "vid5", title: "Employee Management", duration: "9:10", description: "Departments, attendance, and leave", icon: UserCog, category: "Team" },
-    { id: "vid6", title: "Reports & Analytics", duration: "11:40", description: "Build custom dashboards and reports", icon: BarChart3, category: "Analytics" },
+    { id: "vid1", title: "Getting Started with ZODO CRM", duration: "4 steps", description: "Complete onboarding walkthrough", icon: Zap, category: "Basics" },
+    { id: "vid2", title: "Mastering Pipeline Management", duration: "4 steps", description: "Review leads and update their stages", icon: Target, category: "CRM" },
+    { id: "vid3", title: "Using the AI Assistant", duration: "4 steps", description: "Ask Zodo AI and AI-powered insights", icon: Sparkles, category: "AI" },
+    { id: "vid4", title: "Professional Invoicing", duration: "4 steps", description: "Create, send, and track invoices", icon: Receipt, category: "Finance" },
+    { id: "vid5", title: "Employee Management", duration: "4 steps", description: "Departments, attendance, and leave", icon: UserCog, category: "Team" },
+    { id: "vid6", title: "Reports & Analytics", duration: "4 steps", description: "Review reports, filters and exports", icon: BarChart3, category: "Analytics" },
 ];
 
 const systemServices: SystemService[] = [
@@ -280,8 +282,11 @@ export default function HelpCenterPage() {
     const [showVideoModal, setShowVideoModal] = useState<string | null>(null);
     const [feedbackRating, setFeedbackRating] = useState<"up" | "down" | null>(null);
     const [feedbackText, setFeedbackText] = useState("");
-    const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
+const feedbackSubmitted = false;
     const { toast } = useToast();
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const supportRoute = pathname.startsWith("/demo/") ? "/demo/support/tickets" : "/support/tickets";
 
     // Refs for scrolling
     const kbRef = useRef<HTMLDivElement>(null);
@@ -326,13 +331,11 @@ export default function HelpCenterPage() {
     };
 
     const handleContactAction = (method: string) => {
-        if (method === "chat") {
-            toast({ title: "Live Chat", description: "Connecting you to a support agent... Our average response time is under 2 minutes." });
-        } else if (method === "email") {
-            toast({ title: "Email Sent", description: "A support ticket has been created. You'll receive a confirmation at your registered email." });
-        } else if (method === "phone") {
-            toast({ title: "Phone Support", description: "Call us at +1 (888) 555-ZODO. Business hours: Mon–Fri, 9 AM – 6 PM EST." });
+        if (method === "email") {
+            window.location.href = "mailto:support@zodo.ca";
+            return;
         }
+        navigate(`${supportRoute}?contact=${method === "phone" ? "callback" : "message"}`);
     };
 
     const handleFeedbackSubmit = () => {
@@ -340,8 +343,8 @@ export default function HelpCenterPage() {
             toast({ title: "Please rate first", description: "Click thumbs up or thumbs down before submitting." });
             return;
         }
-        setFeedbackSubmitted(true);
-        toast({ title: "Thank you!", description: "Your feedback has been submitted. We appreciate your input!" });
+        const feedback = `Help Center rating: ${feedbackRating === "up" ? "Helpful" : "Needs improvement"}\n\n${feedbackText.trim()}`;
+        navigate(`${supportRoute}?contact=feedback&feedback=${encodeURIComponent(feedback)}`);
     };
 
     const handleVideoPlay = (videoId: string) => {
@@ -496,7 +499,7 @@ export default function HelpCenterPage() {
 
                                                     {searchResults.videos.length > 0 && (
                                                         <>
-                                                            <p className="px-3 py-1.5 text-[10px] font-semibold text-[#0891B2] uppercase tracking-wider mt-1">Video Tutorials</p>
+                                                            <p className="px-3 py-1.5 text-[10px] font-semibold text-[#0891B2] uppercase tracking-wider mt-1">Tutorials</p>
                                                             {searchResults.videos.slice(0, 2).map((video) => (
                                                                 <button
                                                                     key={video.id}
@@ -509,7 +512,7 @@ export default function HelpCenterPage() {
                                                                     <Play size={14} className="text-[#0891B2]" />
                                                                     <div>
                                                                         <p className="text-sm font-medium text-[#0F172A]">{video.title}</p>
-                                                                        <p className="text-xs text-[#94A3B8]">{video.duration}</p>
+                                                                        <p className="text-xs text-[#94A3B8]">Step-by-step guide</p>
                                                                     </div>
                                                                 </button>
                                                             ))}
@@ -700,7 +703,7 @@ export default function HelpCenterPage() {
                         <div ref={videosRef} className="scroll-mt-6">
                             <div className="flex items-center gap-2 mb-4">
                                 <Play size={18} className="text-[#0891B2]" />
-                                <h3 className="text-lg font-semibold text-[#0F172A]">Video Tutorials</h3>
+                                <h3 className="text-lg font-semibold text-[#0F172A]">Tutorials</h3>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -713,8 +716,10 @@ export default function HelpCenterPage() {
                                         className="bg-white rounded-lg card-shadow overflow-hidden group"
                                     >
                                         {/* Video Thumbnail */}
-                                        <div
-                                            className="relative h-36 bg-gradient-to-br from-[#0F172A] to-[#1E293B] flex items-center justify-center cursor-pointer"
+                                        <button
+                                            type="button"
+                                            aria-label={`Open tutorial: ${video.title}`}
+                                            className="relative w-full h-36 bg-gradient-to-br from-[#0F172A] to-[#1E293B] flex items-center justify-center cursor-pointer"
                                             onClick={() => handleVideoPlay(video.id)}
                                         >
                                             <div className="absolute inset-0 bg-[#0891B2]/5" />
@@ -726,9 +731,9 @@ export default function HelpCenterPage() {
                                                 <Play size={24} className="text-white ml-1" />
                                             </motion.div>
                                             <span className="absolute bottom-3 right-3 px-2 py-1 rounded-md bg-black/60 text-white text-xs font-mono">
-                                                {video.duration}
+                                                Step-by-step guide
                                             </span>
-                                        </div>
+                                        </button>
 
                                         {/* Video Info */}
                                         <div className="p-4">
@@ -759,13 +764,13 @@ export default function HelpCenterPage() {
                                     <div className="w-14 h-14 rounded-xl bg-[#0891B2]/10 flex items-center justify-center mx-auto mb-4">
                                         <MessageSquare size={24} className="text-[#0891B2]" />
                                     </div>
-                                    <h4 className="font-semibold text-[#0F172A] mb-1">Live Chat</h4>
-                                    <p className="text-xs text-[#475569] mb-4">Average response time: ~2 min</p>
+                                    <h4 className="font-semibold text-[#0F172A] mb-1">Support Conversation</h4>
+                                    <p className="text-xs text-[#475569] mb-4">Follow replies in your support inbox</p>
                                     <button
                                         onClick={() => handleContactAction("chat")}
                                         className="w-full px-4 py-2.5 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90 transition-colors"
                                     >
-                                        Start Chat
+                                        Message Support
                                     </button>
                                 </motion.div>
 
@@ -778,13 +783,13 @@ export default function HelpCenterPage() {
                                         <Mail size={24} className="text-[#16A34A]" />
                                     </div>
                                     <h4 className="font-semibold text-[#0F172A] mb-1">Email Support</h4>
-                                    <p className="text-xs text-[#475569] mb-4">We reply within 4 business hours</p>
-                                    <button
-                                        onClick={() => handleContactAction("email")}
-                                        className="w-full px-4 py-2.5 bg-white border border-[rgba(15,23,42,0.12)] text-[#0F172A] rounded-lg text-sm font-medium hover:bg-[#F8FAFC] transition-colors"
+                                    <p className="text-xs text-[#475569] mb-4">support@zodo.ca</p>
+                                    <a
+                                        href="mailto:support@zodo.ca"
+                                        className="block w-full px-4 py-2.5 bg-white border border-[rgba(15,23,42,0.12)] text-[#0F172A] rounded-lg text-sm font-medium hover:bg-[#F8FAFC] transition-colors"
                                     >
                                         Send Email
-                                    </button>
+                                    </a>
                                 </motion.div>
 
                                 {/* Phone Support */}
@@ -796,12 +801,12 @@ export default function HelpCenterPage() {
                                         <Phone size={24} className="text-[#7C3AED]" />
                                     </div>
                                     <h4 className="font-semibold text-[#0F172A] mb-1">Phone Support</h4>
-                                    <p className="text-xs text-[#475569] mb-4">Mon–Fri, 9 AM – 6 PM EST</p>
+                                    <p className="text-xs text-[#475569] mb-4">Include your number and a suitable time</p>
                                     <button
                                         onClick={() => handleContactAction("phone")}
                                         className="w-full px-4 py-2.5 bg-white border border-[rgba(15,23,42,0.12)] text-[#0F172A] rounded-lg text-sm font-medium hover:bg-[#F8FAFC] transition-colors"
                                     >
-                                        Call Us
+                                        Request a Callback
                                     </button>
                                 </motion.div>
                             </div>
@@ -971,70 +976,7 @@ export default function HelpCenterPage() {
             {/* ============================================ */}
             {/* VIDEO MODAL */}
             {/* ============================================ */}
-            <AnimatePresence>
-                {showVideoModal && (
-                    <>
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
-                            onClick={() => setShowVideoModal(null)}
-                        />
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl bg-white rounded-xl shadow-2xl z-50 overflow-hidden"
-                        >
-                            {(() => {
-                                const video = videoTutorials.find((v) => v.id === showVideoModal);
-                                if (!video) return null;
-                                return (
-                                    <>
-                                        <div className="flex items-center justify-between px-5 py-4 border-b border-[rgba(15,23,42,0.06)]">
-                                            <div>
-                                                <h3 className="font-semibold text-[#0F172A]">{video.title}</h3>
-                                                <p className="text-xs text-[#475569] mt-0.5">{video.description} · {video.duration}</p>
-                                            </div>
-                                            <button
-                                                onClick={() => setShowVideoModal(null)}
-                                                className="p-2 rounded-lg hover:bg-[#F8FAFC] text-[#475569] transition-colors"
-                                            >
-                                                <X size={18} />
-                                            </button>
-                                        </div>
-
-                                        {/* Placeholder video area */}
-                                        <div className="relative bg-gradient-to-br from-[#0F172A] to-[#1E293B] aspect-video flex flex-col items-center justify-center">
-                                            <div className="absolute inset-0 bg-[#0891B2]/5" />
-                                            <video.icon size={48} className="text-[#0891B2]/30 mb-4" />
-                                            <div className="w-20 h-20 rounded-full bg-[#0891B2]/90 flex items-center justify-center shadow-xl cursor-pointer hover:bg-[#0891B2] transition-colors">
-                                                <Play size={32} className="text-white ml-1" />
-                                            </div>
-                                            <p className="text-white/60 text-sm mt-4 font-medium">{video.title}</p>
-                                            <p className="text-white/40 text-xs mt-1">Video tutorial coming soon</p>
-                                        </div>
-
-                                        <div className="px-5 py-4 flex items-center justify-between bg-[#F8FAFC]">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-[10px] font-semibold text-[#0891B2] uppercase tracking-wider bg-[#0891B2]/10 px-2 py-0.5 rounded-full">{video.category}</span>
-                                                <span className="text-xs text-[#94A3B8] font-mono">{video.duration}</span>
-                                            </div>
-                                            <button
-                                                onClick={() => setShowVideoModal(null)}
-                                                className="px-4 py-2 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90 transition-colors"
-                                            >
-                                                Close
-                                            </button>
-                                        </div>
-                                    </>
-                                );
-                            })()}
-                        </motion.div>
-                    </>
-                )}
-            </AnimatePresence>
+            {showVideoModal && <TutorialDialog key={showVideoModal} id={showVideoModal} onClose={() => setShowVideoModal(null)} />}
         </div>
     );
 }

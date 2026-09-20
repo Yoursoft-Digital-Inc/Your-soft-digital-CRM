@@ -890,13 +890,14 @@ export default function OnboardingPage() {
                     {[
                       ["companyName", "Company Name", "Company name"],
                       ["domain", "Website / Domain", "Your website or domain"],
-                      ["email", "Company Email", "office@company.com"],
-                      ["phone", "Company Phone", "+1 (000) 000-0000"],
-                      ["taxId", "GST/HST Number", "123456789RT0001"],
+                      ["email", "Company Email", "Your business email address"],
+                      ["phone", "Company Phone", "Your business phone number"],
+                      ["taxId", "GST/HST Number", "Your registered GST/HST number"],
                     ].map(([field, label, placeholder]) => (
                       <div key={field} className="space-y-2">
-                        <Label>{label}{field === "companyName" ? " *" : ""}</Label>
+                        <Label htmlFor={`company-${field}`}>{label}{field === "companyName" ? " *" : ""}</Label>
                         <Input
+                          id={`company-${field}`}
                           value={String(payload.companyProfile?.[field as keyof NonNullable<OnboardingPayload["companyProfile"]>] || "")}
                           onChange={(event) =>
                             setPayload((current) =>

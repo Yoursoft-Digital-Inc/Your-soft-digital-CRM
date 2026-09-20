@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useToast } from "@/hooks/use-toast";
+import { canPerformAction } from "@/lib/access-control";
 import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/lib/auth-storage";
 import {
     Shield, Plus, Search, CheckCircle2, XCircle, Clock,
@@ -150,10 +151,17 @@ export default function RolesPage() {
     }, [loadData]);
 
     useEffect(() => {
-        const create = () => { setActiveTab("roles"); setShowRoleForm(true); };
+        const create = () => {
+            if (!canPerformAction("roles", "create")) {
+                toast({ title: "Permission denied", description: "You do not have permission to create roles.", variant: "destructive" });
+                return;
+            }
+            setActiveTab("roles");
+            setShowRoleForm(true);
+        };
         window.addEventListener("zodo:roles-create", create);
         return () => window.removeEventListener("zodo:roles-create", create);
-    }, []);
+    }, [toast]);
 
     useEffect(() => {
         const exportRoles = () => handleExport();
@@ -174,6 +182,10 @@ export default function RolesPage() {
     // ============================================
 
     const handleCreateRole = async () => {
+        if (!canPerformAction("roles", "create")) {
+            toast({ title: "Permission denied", description: "You do not have permission to create roles.", variant: "destructive" });
+            return;
+        }
         if (!newRoleName.trim()) {
             toast({ title: "Error", description: "Role name is required.", variant: "destructive" });
             return;
@@ -348,7 +360,7 @@ export default function RolesPage() {
     }
 
     return (
-        <div className="roles-reference-page flex min-h-screen bg-[#F8FAFC]">
+        <div className="roles-reference-page flex min-h-screen bg-[#F8FAFC]" data-workspace-create-event="zodo:roles-create">
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Header */}
                 <header className="roles-reference-mobile-header crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
@@ -366,7 +378,7 @@ export default function RolesPage() {
                             <button onClick={handleExport} className="crm-toolbar-button crm-toolbar-button-secondary">
                                 <Download size={14} /> Export
                             </button>
-                            <button onClick={() => { setShowRoleForm(true); setActiveTab("roles"); }} className="crm-toolbar-button crm-toolbar-button-primary">
+                            <button onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} className="crm-toolbar-button crm-toolbar-button-primary">
                                 <Plus size={14} /> New Role
                             </button>
                         </div>
@@ -453,7 +465,7 @@ export default function RolesPage() {
                                         />
                                     </div>
                                     <button type="button">All Status</button>
-                                    <button type="button" onClick={() => setShowRoleForm(true)} aria-label="Grid view"><Shield size={16} /></button>
+                                    <button type="button" onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} aria-label="Add role"><Plus size={16} /></button>
                                     <button type="button" onClick={() => void loadData()} aria-label="Refresh roles"><Loader2 size={16} className={loading ? "animate-spin" : ""} /></button>
                                     <span>Sort by: Recently Created</span>
                                 </div>
@@ -837,7 +849,7 @@ export default function RolesPage() {
 
                         <section className="roles-reference-rail-card roles-reference-quick-actions">
                             <h3>Quick Actions</h3>
-                            <button type="button" onClick={() => { setShowRoleForm(true); setActiveTab("roles"); }}><Plus size={15} /> New Role</button>
+                            <button type="button" onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))}><Plus size={15} /> New Role</button>
                             <button type="button" onClick={() => setActiveTab("permissions")}><Lock size={15} /> Edit Permissions</button>
                             <button type="button" onClick={() => setActiveTab("users")}><Users size={15} /> Assign Users</button>
                             <button type="button" onClick={handleExport}><Download size={15} /> Export Roles</button>

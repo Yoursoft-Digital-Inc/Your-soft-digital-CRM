@@ -3824,7 +3824,7 @@ const LetterBoxPage = () => {
                 </AnimatePresence>
               </div>
 
-              <div className="zm-zodobot-card">
+              <div className="zm-zodobot-card" data-inline-ai-launcher>
                 <button
                   type="button"
                   className="zm-bot-grid-btn"

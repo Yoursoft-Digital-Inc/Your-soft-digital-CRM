@@ -226,9 +226,17 @@ test('workspace switch ignores late old results and clears cached employee detai
   assert.doesNotMatch(text(renderer.toJSON()), /Role 0/);
 });
 test('New Role header event opens the role form without generic navigation', async () => {
+  localStorage.setItem('permissions', JSON.stringify(['roles.view', 'roles.create']));
   await render();
   await act(async () => window.dispatchEvent(new Event('zodo:roles-create')));
   assert.match(text(renderer.toJSON()), /Create New Role/);
+});
+test('New Role event does not grant creation to a read-only member', async () => {
+  localStorage.setItem('permissions', JSON.stringify(['roles.view']));
+  await render();
+  await act(async () => window.dispatchEvent(new Event('zodo:roles-create')));
+  assert.doesNotMatch(text(renderer.toJSON()), /Create New Role/);
+  assert.equal(rolesTest.errors.at(-1).title, 'Permission denied');
 });
 for (const roleName of ['Staff', 'Admin', 'Administrator']) {
   test(`header displays the actual ${roleName} role and name`, async () => {

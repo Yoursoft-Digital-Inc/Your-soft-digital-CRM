@@ -597,7 +597,8 @@
 
       if (anchor.getAttribute("href") !== "#") return;
 
-      const route = labelRoutes.get(label);
+      const route = labelRoutes.get(label) || (label === "get demo" ? "/book-demo" :
+        label === "explore features" && document.getElementById("pp-features") ? "#pp-features" : null);
       if (route) {
         anchor.href = route;
         return;
@@ -873,6 +874,13 @@
   prepareSections();
   markComingSoon();
   prepareLinks();
+  const comparePlan = document.getElementById("compare-plan");
+  const comparisonTable = document.querySelector(".pricing-compare-table");
+  if (comparePlan && comparisonTable) {
+    const selectPlan = () => { comparisonTable.dataset.selectedPlan = comparePlan.value; };
+    comparePlan.addEventListener("change", selectPlan);
+    selectPlan();
+  }
   wireContactForm();
   wireDemoForm();
   wireNewsletter();

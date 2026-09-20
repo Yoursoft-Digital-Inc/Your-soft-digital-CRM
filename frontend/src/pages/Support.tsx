@@ -1,6 +1,6 @@
 // src/pages/Support.tsx
 import { useState, useMemo, useEffect, useCallback, type DragEvent } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
@@ -250,6 +250,7 @@ function SupportFaqArt({ side }: { side: "left" | "right" }) {
 const SupportPage = () => {
   const { isMobile } = useIsMobile();
   const location = useLocation();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const initialTab = location.pathname.includes("knowledge-base") ? "kb" : location.pathname.includes("faq") ? "faq" : "tickets";
   const [activeTab, setActiveTab] = useState<"tickets" | "kb" | "faq">(initialTab);
@@ -285,6 +286,27 @@ const SupportPage = () => {
   const trimmedSubject = formData.subject.trim();
   const trimmedDescription = formData.description.trim();
   const canSubmitTicket = trimmedSubject.length >= 3 && trimmedDescription.length >= 10;
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const contact = params.get("contact");
+    if (!contact || !["message", "callback", "feedback"].includes(contact)) return;
+    if (canCreateTickets) {
+      setActiveTab("tickets");
+      setFormData({
+        subject: contact === "callback" ? "Support callback request" : contact === "feedback" ? "Help Center feedback" : "",
+        description: contact === "feedback" ? params.get("feedback") || "" : "",
+        priority: "medium",
+        category: "General",
+      });
+      setIsFormOpen(true);
+    } else {
+      toast({ title: "Permission denied", description: "Contact your workspace administrator or email support@zodo.ca.", variant: "destructive" });
+    }
+    params.delete("contact");
+    params.delete("feedback");
+    navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
+  }, [location.search, location.pathname, canCreateTickets, navigate, toast]);
 
   const showPermissionDenied = useCallback((description: string) => {
     toast({
@@ -741,11 +763,20 @@ const SupportPage = () => {
           )}
 
           {/* Tabs */}
-          <div className={cn("support-reference-module-tabs mb-6 bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-1", isMobile ? "overflow-x-auto" : "flex items-center gap-1")}>
-            <div className={cn("flex items-center gap-1", isMobile && "min-w-max")}>
+          <div className="support-reference-module-tabs mb-6 bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-1 overflow-x-auto" role="tablist" aria-label="Support sections">
+            <div className="flex items-stretch gap-1 min-w-max">
             {tabs.map(tab => (
-              <button key={tab.id} onClick={() => { setActiveTab(tab.id); setSearchQuery(""); setStatusFilter("all"); }}
-                className={cn("flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-all flex-1 justify-center",
+              <button key={tab.id} id={`support-tab-${tab.id}`} role="tab" aria-selected={activeTab === tab.id} aria-controls={`support-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1}
+                onKeyDown={(event) => {
+                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                  event.preventDefault();
+                  const index = tabs.findIndex((item) => item.id === tab.id);
+                  const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+                  setActiveTab(tabs[next].id); setSearchQuery(""); setStatusFilter("all");
+                  document.getElementById(`support-tab-${tabs[next].id}`)?.focus();
+                }}
+                onClick={() => { setActiveTab(tab.id); setSearchQuery(""); setStatusFilter("all"); }}
+                className={cn("flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-md text-sm font-medium transition-all justify-center whitespace-nowrap shrink-0 min-h-11",
                   activeTab === tab.id ? "bg-[#0891B2] text-white shadow-sm" : "text-[#475569] hover:bg-[#F8FAFC]")}>
                 <tab.icon size={16} />{tab.label}
                 <span className={cn("px-1.5 py-0.5 rounded-full text-[10px] font-bold",
@@ -768,7 +799,7 @@ const SupportPage = () => {
 
           {/* TICKETS TAB */}
           {activeTab === "tickets" && (
-            <div className="space-y-3">
+            <div className="space-y-3" id="support-panel-tickets" role="tabpanel" aria-labelledby="support-tab-tickets">
               {/* Toolbar: Status filter pills */}
               <div className={cn("mb-4", isMobile ? "space-y-3" : "flex items-center justify-between")}>
                 <div className={cn("flex items-center gap-2", isMobile && "overflow-x-auto pb-1")}>
@@ -946,7 +977,7 @@ const SupportPage = () => {
 
           {/* KNOWLEDGE BASE TAB */}
           {activeTab === "kb" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="support-panel-kb" role="tabpanel" aria-labelledby="support-tab-kb">
               {filteredArticles.map(article => (
                 <motion.div key={article.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                   whileHover={{ y: -4 }}
@@ -974,7 +1005,7 @@ const SupportPage = () => {
 
           {/* FAQ TAB */}
           {activeTab === "faq" && (
-            <div className="support-reference-faq-columns">
+            <div className="support-reference-faq-columns" id="support-panel-faq" role="tabpanel" aria-labelledby="support-tab-faq">
               <aside className="support-reference-faq-side">
                 <section className="support-reference-faq-card">
                   <header><span className="support-reference-card-icon orange"><TrendingUp size={16} /></span><strong>Popular Topics</strong><button type="button" onClick={() => setFaqCategory("all")}>View All <ChevronRight size={12} /></button></header>
@@ -1036,8 +1067,8 @@ const SupportPage = () => {
                 <section className="support-reference-faq-card">
                   <header><strong>Quick Help</strong></header>
                   <div className="support-reference-quick-list">
-                    <button type="button" onClick={() => toast({ title: "Live Chat", description: "Available 9 AM - 6 PM (EST)." })}><span className="purple"><MessageSquare size={15} /></span><span><strong>Live Chat</strong><small>Available 9 AM - 6 PM (EST)</small></span><em>Online</em></button>
-                    <button type="button" onClick={() => toast({ title: "Email Support", description: "support@zodo.ca" })}><span className="blue"><Mail size={15} /></span><span><strong>Email Support</strong><small>support@zodo.ca</small></span></button>
+                    <button type="button" onClick={() => navigate(`${location.pathname}?contact=message`)}><span className="purple"><MessageSquare size={15} /></span><span><strong>Message Support</strong><small>Start a support conversation</small></span></button>
+                    <button type="button" onClick={() => { window.location.href = "mailto:support@zodo.ca"; }}><span className="blue"><Mail size={15} /></span><span><strong>Email Support</strong><small>support@zodo.ca</small></span></button>
                     <button type="button" onClick={() => toast({ title: "Phone Support", description: "+1 (888) 123-4567" })}><span className="green"><Headphones size={15} /></span><span><strong>Phone Support</strong><small>+1 (888) 123-4567</small></span></button>
                   </div>
                 </section>

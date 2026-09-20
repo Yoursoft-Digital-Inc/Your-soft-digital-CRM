@@ -2364,3 +2364,38 @@ section.section-solutions {
     font-size: 22px;
   }
 }
+
+.pricing-mobile-plan-selector { display: none; }
+
+@media (max-width: 767px) {
+  .pricing-compare-sec { padding: 24px 16px; }
+  .pricing-compare-container { width: 100%; padding: 0; }
+  .pricing-mobile-plan-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .pricing-mobile-plan-selector select {
+    min-height: 44px;
+    min-width: 130px;
+    max-width: 58%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #0f172a;
+    font: inherit;
+  }
+  .pricing-compare-table { min-width: 0; width: 100%; table-layout: fixed; }
+  .pricing-compare-table th, .pricing-compare-table td { padding: 14px 8px; white-space: normal; overflow-wrap: anywhere; }
+  .pricing-compare-table th:first-child, .pricing-compare-table td:first-child { width: 58%; }
+  .pricing-compare-table th:not(:first-child), .pricing-compare-table td:not(:first-child) { display: none; }
+  .pricing-compare-table[data-selected-plan="starter"] tr > :nth-child(2),
+  .pricing-compare-table[data-selected-plan="growth"] tr > :nth-child(3),
+  .pricing-compare-table[data-selected-plan="pro"] tr > :nth-child(4) { display: table-cell; width: 42%; }
+  .pricing-th-popular-badge { position: static; transform: none; white-space: normal; margin-bottom: 8px; }
+}

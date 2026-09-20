@@ -181,4 +181,14 @@ assert.match(runtime, /data-mobile-industry-search-input/);
 assert.match(runtime, /data-mobile-industry-card/);
 assert.match(runtime, /window\.matchMedia\("\(min-width: 769px\)"\)/);
 
+const productPage = await readFile(path.join(dist, "product/index.html"), "utf8");
+assert.match(productPage, /href="\/book-demo" class="pp-btn-primary"/);
+assert.match(productPage, /href="#pp-features" class="pp-btn-secondary"/);
+assert.doesNotMatch(productPage, /href="#" class="pp-(?:btn-primary|btn-secondary|cta-btn)"/);
+const pricingPage = await readFile(path.join(dist, "pricing/index.html"), "utf8");
+assert.match(pricingPage, /id="compare-plan" aria-label="Compare plan"/);
+assert.match(pricingPage, /option value="starter" selected/);
+assert.match(pricingPage, /data-selected-plan="starter"/);
+assert.match(pricingPage, /aria-label="Included"/);
+
 console.log(`Verified ${htmlFiles.length} generated HTML files and ${expectedRoutes.length} required outputs.`);

@@ -292,8 +292,15 @@
     <!-- ==================== COMPARE PLANS SECTION ==================== -->
     <section class="pricing-compare-sec">
       <div class="pricing-compare-container">
+        <label class="pricing-mobile-plan-selector" for="compare-plan">Compare plan
+          <select id="compare-plan" aria-label="Compare plan">
+            <option value="starter" selected>Starter</option>
+            <option value="growth">Growth</option>
+            <option value="pro">Pro</option>
+          </select>
+        </label>
         <div class="pricing-table-responsive-wrapper">
-          <table class="pricing-compare-table">
+          <table class="pricing-compare-table" data-selected-plan="starter">
             <thead>
               <tr>
                 <th>Compare plans</th>
@@ -321,57 +328,57 @@
               </tr>
               <tr>
                 <td><i class="fa-regular fa-folder-open pricing-table-row-icon"></i> Lead Management</td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
               </tr>
               <tr>
                 <td><i class="fa-regular fa-file-lines pricing-table-row-icon"></i> Estimates & Proposals</td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
               </tr>
               <tr>
                 <td><i class="fa-regular fa-bell pricing-table-row-icon"></i> Automated Follow-ups</td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
               </tr>
               <tr>
                 <td><i class="fa-regular fa-credit-card pricing-table-row-icon"></i> Invoicing & Payments</td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
               </tr>
               <tr>
                 <td><i class="fa-regular fa-chart-simple pricing-table-row-icon"></i> Advanced Reports</td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
               </tr>
               <tr>
                 <td><i class="fa-regular fa-gears pricing-table-row-icon"></i> Workflow Automation</td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
               </tr>
               <tr>
                 <td><i class="fa-regular fa-puzzle-piece pricing-table-row-icon"></i> Custom Integrations</td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><span class="pricing-table-dash">—</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
               </tr>
               <tr>
                 <td><i class="fa-regular fa-user-tie pricing-table-row-icon"></i> Dedicated Account Manager</td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><i class="fa-solid fa-circle-check pricing-table-check"></i></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
               </tr>
               <tr>
                 <td><i class="fa-regular fa-shield-halved pricing-table-row-icon"></i> SSO & Advanced Security</td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><span class="pricing-table-dash">—</span></td>
-                <td><span class="pricing-table-dash">—</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
               </tr>
             </tbody>
           </table>

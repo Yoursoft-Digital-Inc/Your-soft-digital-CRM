@@ -25,6 +25,10 @@
   flex: 0 0 36px;
 }
 
+.zodo-reference-sidebar .zodo-sidebar-logo-custom {
+  flex-basis: 64px;
+}
+
 .zodo-reference-sidebar .zodo-sidebar-brand-name {
   color: #fff !important;
 }

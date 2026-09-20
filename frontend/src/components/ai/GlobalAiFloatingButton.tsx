@@ -46,6 +46,7 @@ export function GlobalAiFloatingButton() {
     const [isHovered, setIsHovered] = useState(false);
     const [showPulse, setShowPulse] = useState(true);
     const [hasPageAction, setHasPageAction] = useState(false);
+    const [hasInlineLauncher, setHasInlineLauncher] = useState(false);
     const location = useLocation();
     const { isMobile } = useIsMobile();
     const isRoofEstimatorRoute = location.pathname.startsWith("/roof-estimator");
@@ -74,11 +75,22 @@ export function GlobalAiFloatingButton() {
     }, [location.pathname]);
 
     useEffect(() => {
-        const updatePageAction = () => setHasPageAction(Boolean(document.querySelector(".mobile-create-fab")));
+        const updatePageAction = () => {
+            setHasPageAction(Boolean(document.querySelector(".mobile-create-fab")));
+            const inline = document.querySelector<HTMLElement>("[data-inline-ai-launcher]");
+            const rect = inline?.getBoundingClientRect();
+            setHasInlineLauncher(Boolean(rect && rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight));
+        };
         updatePageAction();
         const observer = new MutationObserver(updatePageAction);
         observer.observe(document.body, { childList: true, subtree: true });
-        return () => observer.disconnect();
+        window.addEventListener("resize", updatePageAction);
+        window.addEventListener("scroll", updatePageAction, true);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", updatePageAction);
+            window.removeEventListener("scroll", updatePageAction, true);
+        };
     }, [location.pathname]);
 
     useEffect(() => {
@@ -100,7 +112,7 @@ export function GlobalAiFloatingButton() {
         <>
             {/* Floating Action Button */}
             <AnimatePresence>
-                {!isOpen && (
+                {!isOpen && !hasInlineLauncher && (
                     <motion.div
                         initial={{ scale: 0, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}

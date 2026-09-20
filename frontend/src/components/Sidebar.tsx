@@ -966,12 +966,12 @@ export function Sidebar({
                 className="flex flex-1 items-center"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="zodo-sidebar-logo-mark flex h-9 w-9 items-center justify-center overflow-hidden">
+                  <div className={cn("zodo-sidebar-logo-mark flex h-9 shrink-0 items-center justify-center overflow-hidden", brandLogoUrl ? "zodo-sidebar-logo-custom w-16" : "w-9")}>
                     {brandLogoUrl ? (
                       <img
                         src={brandLogoUrl}
                         alt={brandName}
-                        className="h-full w-full object-contain p-1.5"
+                        className="h-full w-full object-contain"
                       />
                     ) : <img src="/assets/zodo-crm-mark.svg" alt="ZODO" className="h-full w-full object-contain" />}
                   </div>

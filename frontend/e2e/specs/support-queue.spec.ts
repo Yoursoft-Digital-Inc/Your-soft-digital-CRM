@@ -149,6 +149,27 @@ test("read-only role access cannot open or submit role creation", async ({ page 
   expect(writes.filter(item => item.path.endsWith("/roles"))).toHaveLength(0);
 });
 
+test("role drafts survive unchanged access checks but close when permissions change", async ({ page }) => {
+  await mockWorkspace(page);
+  await page.goto("/roles"); await ready(page);
+  await page.getByRole("button", { name: "Add role", exact: true }).click();
+  const name = page.getByPlaceholder("e.g. Account Executive");
+  await name.fill("Unsaved role draft");
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("zodo:auth-access-updated"));
+    window.dispatchEvent(new StorageEvent("storage", { key: "permissions" }));
+  });
+  await expect(name).toHaveValue("Unsaved role draft");
+  await page.evaluate(() => {
+    localStorage.setItem("employee", JSON.stringify({ id: "test-employee", role: { name: "Custom Viewer" } }));
+    localStorage.setItem("permissions", JSON.stringify(["roles.view"]));
+    window.dispatchEvent(new Event("zodo:auth-access-updated"));
+  });
+  await expect(page.getByRole("heading", { name: "Create New Role" })).toBeHidden();
+  await page.evaluate(() => window.dispatchEvent(new Event("zodo:roles-create")));
+  await expect(page.getByText("You do not have permission to create roles.")).toBeVisible();
+});
+
 test("mail uses one AI launcher and retains the mobile fallback", async ({ page }, info) => {
   await mockWorkspace(page);
   await page.setViewportSize({ width: 1440, height: 1080 });

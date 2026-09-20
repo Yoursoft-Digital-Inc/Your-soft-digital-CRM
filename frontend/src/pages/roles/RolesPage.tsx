@@ -132,7 +132,12 @@ export default function RolesPage() {
     }, [toast]);
 
     useEffect(() => {
+        let accessContext = rolesAccessContext();
         const refresh = () => {
+            const nextContext = rolesAccessContext();
+            // Periodic access checks must not discard a draft when access is unchanged.
+            if (nextContext === accessContext) return;
+            accessContext = nextContext;
             setShowRoleForm(false);
             setEditedPerms({});
             void loadData();

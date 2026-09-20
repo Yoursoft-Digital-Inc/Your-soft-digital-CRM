@@ -204,7 +204,7 @@ test('refresh failure hides previously loaded totals and retry restores the curr
   await render();
   const get = rolesTest.get;
   rolesTest.get = async () => { throw denied(); };
-  await act(async () => window.dispatchEvent(new Event('zodo:auth-access-updated')));
+  await act(async () => renderer.root.findByProps({ 'aria-label': 'Refresh roles' }).props.onClick());
   assert.equal(renderer.root.findAllByType('article').length, 0);
   rolesTest.get = get; rolesTest.roles = [role(0)];
   await act(async () => button('Retry').props.onClick());
@@ -215,7 +215,7 @@ test('workspace switch ignores late old results and clears cached employee detai
   const old = deferred();
   const get = rolesTest.get.bind(rolesTest);
   rolesTest.get = () => old.promise;
-  await act(async () => window.dispatchEvent(new Event('zodo:auth-access-updated')));
+  await act(async () => renderer.root.findByProps({ 'aria-label': 'Refresh roles' }).props.onClick());
   assert.doesNotMatch(text(renderer.toJSON()), /Role 0/);
   rolesTest.get = get; rolesTest.roles = [role(900)]; rolesTest.employees = [];
   localStorage.setItem('tenant', '{"id":"tenant-b"}');

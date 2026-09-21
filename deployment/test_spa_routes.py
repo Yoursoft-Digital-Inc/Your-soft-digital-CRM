@@ -1,12 +1,34 @@
 import re
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 ROUTE_MAP = Path(__file__).parent / "nginx" / "zodo-spa-routes.conf"
 
 
 class SpaRouteMapTest(unittest.TestCase):
+    def test_frontend_favicon_is_allowed_and_exists(self) -> None:
+        class IconParser(HTMLParser):
+            icons = []
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "link" and attrs.get("rel") == "icon":
+                    self.icons.append(attrs["href"])
+
+        frontend = Path(__file__).parent.parent / "frontend"
+        parser = IconParser()
+        parser.feed((frontend / "index.html").read_text())
+        self.assertEqual(len(parser.icons), 1)
+        icon_path = urlsplit(parser.icons[0]).path
+        patterns = [line.strip().split()[0][1:] for line in ROUTE_MAP.read_text().splitlines()
+                    if line.strip().startswith("~^")]
+        self.assertTrue(any(re.search(pattern, icon_path) for pattern in patterns),
+                        f"Nginx rejects the frontend favicon: {icon_path}")
+        self.assertTrue((frontend / "public" / icon_path.lstrip("/")).is_file())
+
     def test_production_workspace_routes_include_insurance_claims(self) -> None:
         route_map = ROUTE_MAP.read_text()
         workspace_rule = next(

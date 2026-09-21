@@ -87,7 +87,7 @@ for (const width of [320, 390, 768, 1440]) {
 }
 
 test("Roofing uses one compact Z favicon across public and auth pages", async ({ page, request }) => {
-  const icon = await request.get("/zodo-icon.png");
+  const icon = await request.get("/favicon.png?v=zodo-mark-20260921");
   expect(icon.ok()).toBe(true);
   const bytes = await icon.body();
   expect(bytes.readUInt32BE(16)).toBe(256);
@@ -96,7 +96,7 @@ test("Roofing uses one compact Z favicon across public and auth pages", async ({
     await page.goto(route);
     await expect(page.locator("#app-bootstrap-loader")).toHaveCount(0);
     await expect(page.locator('head link[rel="icon"]')).toHaveCount(1);
-    await expect(page.locator('head link[rel="icon"]')).toHaveAttribute("href", "/zodo-icon.png");
+    await expect(page.locator('head link[rel="icon"]')).toHaveAttribute("href", "/favicon.png?v=zodo-mark-20260921");
   }
 });
 

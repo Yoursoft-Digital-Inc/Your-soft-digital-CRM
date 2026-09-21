@@ -32,5 +32,6 @@ No API contracts, authentication, tenant logic, or legal policy text change.
 - Both marketing homepages use the same scoped workflow stylesheet. The build test enforces equality to prevent design drift. Existing copy and assets are unchanged.
 - Expanded browser suite: 42 passed (1.6m). Final alignment adjustment rechecked: all 8 corporate/Roofing workflow cases passed (50.6s).
 - Final production build: 4312 modules, passed in 27.98s. Corporate build assertions and scoped lint passed.
-- Initial release fdabf9c deployed successfully via run 35625958813; live menu, mobile accordion, label styling, 16px pricing padding and Roofing favicon verified after reload.
+- Initial release fdabf9c deployed successfully via run 35625958813; live menu, mobile accordion, label styling and 16px pricing padding verified after reload.
+- Production asset verification caught the route allowlist rejecting the new favicon filename. The final icon uses the existing allowed /favicon.png path with a new cache revision; its live HTTP 200 response matches the reviewed 256x256 compact Z asset byte-for-byte.
 - Workflow redesign deployment and final ticket replies/statuses pending.

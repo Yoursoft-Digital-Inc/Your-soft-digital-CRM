@@ -139,6 +139,13 @@ assert.match(homepage, /class="hiw-automation-panel"/);
 assert.match(homepage, /<b>9<\/b> connected stages/);
 assert.doesNotMatch(homepage, /a roofing sales opportunity|Choose physical inspection/);
 assert.match(homepage, /\/assets\/automation-reference\.css/);
+assert.match(homepage, /\/assets\/workflow-redesign\.css/);
+assert.match(homepage, /section-how-it-works hiw-layout-connected/);
+assert.equal(
+  await readFile(path.join(siteDir, "reference/workflow-redesign.css"), "utf8"),
+  await readFile(path.join(siteDir, "../frontend/public/landing/workflow-redesign.css"), "utf8"),
+  "Roofing and corporate must keep the same refreshed workflow design",
+);
 
 const about = await readFile(path.join(dist, "about/index.html"), "utf8");
 assert.match(about, /<a href="\/book-demo" class="pp-cta-btn">Get Demo/);

@@ -34,10 +34,10 @@ try {
     assert.ok(layout.overflow <= 1, `Page overflow at ${width}px`);
     if (width <= 600) {
       assert.deepEqual(layout.rows, ["grid", "grid", "grid"]);
-      const heightBudget = width === 320 ? 460 : 440;
+      const heightBudget = 1050;
       assert.ok(layout.height <= heightBudget, `Workflow too tall at ${width}px: ${layout.height}`);
     } else {
-      assert.deepEqual(layout.rows, ["flex", "flex", "flex"], "Desktop/tablet layout must remain unchanged");
+      assert.deepEqual(layout.rows, ["grid", "grid", "grid"], "Refreshed workflow must retain all three ordered rows");
     }
     console.log(`PASS ${width}px: ${Math.round(layout.height)}px high, all 9 steps and graphics visible, no horizontal overflow`);
   }

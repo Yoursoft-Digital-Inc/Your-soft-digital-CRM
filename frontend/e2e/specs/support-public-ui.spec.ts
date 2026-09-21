@@ -99,3 +99,30 @@ test("Roofing uses one compact Z favicon across public and auth pages", async ({
     await expect(page.locator('head link[rel="icon"]')).toHaveAttribute("href", "/zodo-icon.png");
   }
 });
+
+for (const site of ["corporate", "roofing"]) {
+  for (const width of [320, 390, 768, 1440]) {
+    test(`${site} refreshed workflow preserves content at ${width}`, async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(site === "corporate" ? corporate : "/");
+      const section = page.locator(".section-how-it-works.hiw-layout-connected");
+      await expect(section).toBeVisible();
+      const labels = ["Lead created", "Lead qualified", site === "corporate" ? "Scope / estimate" : "Inspection / AI estimate", "Reports ready", "Proposal generated", "Proposal sent", "Accepted / declined", "Project", "Invoice"];
+      await expect(section.locator(".hiw-step-box > span:last-child")).toHaveText(labels);
+      await expect(section.locator(".hiw-stage-copy h3")).toHaveText(["Lead intake", "Qualification", "Estimation", "Proposal", "Acceptance", "Execution", "completion"]);
+      await section.scrollIntoViewIfNeeded();
+      await expect.poll(async () => section.locator("img").evaluateAll(nodes => nodes.every(node => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0))).toBe(true);
+      const layout = await section.evaluate(el => ({
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        clipped: [...el.querySelectorAll(".hiw-step-box, .hiw-stage-copy, .hiw-automation-node")].some(node => node.scrollWidth > node.clientWidth + 1),
+        rows: [...el.querySelectorAll(".hiw-flow-row")].map(node => getComputedStyle(node).display),
+        flowHeight: el.querySelector(".hiw-flow-card")!.getBoundingClientRect().height,
+      }));
+      expect(layout.overflow).toBeLessThanOrEqual(1);
+      expect(layout.clipped).toBe(false);
+      expect(layout.rows).toEqual(["grid", "grid", "grid"]);
+      if (width <= 768) expect(layout.flowHeight).toBeLessThan(1050);
+      await section.screenshot({ path: info.outputPath(`${site}-workflow-${width}.png`) });
+    });
+  }
+}

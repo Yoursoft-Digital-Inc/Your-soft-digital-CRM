@@ -26,6 +26,7 @@ const LANDING_BASE_PATH = "/landing/";
 const LANDING_ASSET_REVISIONS: Record<string, string> = {
   "styles.css": "20260920",
   "ticket-public-updates.css": "20260920",
+  "workflow-redesign.css": "20260921",
   "hero-graphics/proudly-canadian-company.svg": "20260920",
 };
 const LOCAL_STYLESHEET_TIMEOUT_MS = 10_000;

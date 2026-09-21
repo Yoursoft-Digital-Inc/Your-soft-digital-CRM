@@ -10,7 +10,7 @@ Interaction thesis: reliable hover and keyboard mega menu, synchronized policy n
 | TK-0072 | Use the same pill class as Features; remove conflicting Solutions override | Local verification passed |
 | TK-0075 | Add inner padding to the mobile plan selector without restoring wide-table scrolling | Local verification passed |
 | TK-0122 / TK-0128 | Reuse compact Z favicon with a fresh URL; prevent landing pages overriding it | Local verification passed |
-| TK-0047 | Confirm newer Sales 15-stage source versus older local Roofing nine-stage source | Awaiting source confirmation |
+| TK-0047 | User confirmed: redesign with the same content. Refreshed workflow grid, numbered stages and automation panel preserve all nine steps, seven descriptions, copy and graphics on both sites | Local verification passed |
 | TK-0116 | New hero assets promised by requester, still not attached | Blocked on assets |
 
 No API contracts, authentication, tenant logic, or legal policy text change.
@@ -26,4 +26,11 @@ No API contracts, authentication, tenant logic, or legal policy text change.
 - Frontend production build passed (4312 modules, 12.48s).
 - Browser visual inspection: desktop policy mega menu; 390px mobile menu, homepage Solutions label and pricing comparison; 320px pricing selector screenshot.
 
-Deployment and public-domain verification pending. Ticket statuses will change only after live verification.
+## Follow-up redesign
+
+- User approved redesigning TK-0047 with the existing content, not a 15-stage conversion.
+- Both marketing homepages use the same scoped workflow stylesheet. The build test enforces equality to prevent design drift. Existing copy and assets are unchanged.
+- Expanded browser suite: 42 passed (1.6m). Final alignment adjustment rechecked: all 8 corporate/Roofing workflow cases passed (50.6s).
+- Final production build: 4312 modules, passed in 27.98s. Corporate build assertions and scoped lint passed.
+- Initial release fdabf9c deployed successfully via run 35625958813; live menu, mobile accordion, label styling, 16px pricing padding and Roofing favicon verified after reload.
+- Workflow redesign deployment and final ticket replies/statuses pending.

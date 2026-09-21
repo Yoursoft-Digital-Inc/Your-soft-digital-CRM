@@ -10,10 +10,12 @@ const assetsDir = path.join(outputDir, "assets");
 const runtimeSource = await readFile(path.join(siteDir, "site-runtime.js"));
 const responsiveSource = await readFile(path.join(siteDir, "responsive-overrides.css"));
 const interactionsSource = await readFile(path.join(referenceDir, "js/script.js"));
+const workflowSource = await readFile(path.join(referenceDir, "workflow-redesign.css"));
 const sharedAssetVersion = createHash("sha256")
   .update(runtimeSource)
   .update(responsiveSource)
   .update(interactionsSource)
+  .update(workflowSource)
   .digest("hex")
   .slice(0, 12);
 const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
@@ -242,6 +244,7 @@ const transformPage = async ({ source, output, route }) => {
   }
   markup = await rewriteAttributes(markup, source);
   markup = upsertMeta(markup, route);
+  markup = markup.replace('href="/assets/workflow-redesign.css"', `href="/assets/workflow-redesign.css?v=${sharedAssetVersion}"`);
 
   if (!markup.includes('/assets/js/script.js')) {
     markup = markup.replace(/<\/body>/i, '  <script defer src="/assets/js/script.js"></script>\n</body>');

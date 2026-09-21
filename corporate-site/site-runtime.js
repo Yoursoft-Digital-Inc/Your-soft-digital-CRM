@@ -840,6 +840,69 @@
     });
   };
 
+  const wireDesktopNavigation = () => {
+    const header = document.querySelector(".navbar-container");
+    const trigger = header?.querySelector(".nav-link--dropdown");
+    const menu = header?.querySelector("#industriesMegaMenu");
+    if (!header || !trigger || !menu) return;
+    const desktop = window.matchMedia("(min-width: 769px)");
+    const items = menu.querySelectorAll(".industry-list-item");
+    const panels = menu.querySelectorAll(".industry-preview-panel");
+    let closeTimer;
+    const setOpen = (open) => {
+      clearTimeout(closeTimer);
+      open = open && desktop.matches;
+      header.classList.toggle("industries-open", open);
+      trigger.setAttribute("aria-expanded", String(open));
+      menu.setAttribute("aria-hidden", String(!open));
+      menu.inert = !open;
+    };
+    const scheduleClose = () => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        if (!menu.matches(":hover") && !trigger.matches(":hover") &&
+            !menu.contains(document.activeElement) && document.activeElement !== trigger) setOpen(false);
+      }, 180);
+    };
+    const activate = (item) => {
+      items.forEach((entry) => entry.classList.toggle("active", entry === item));
+      panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === item.dataset.industry));
+    };
+    trigger.setAttribute("aria-controls", menu.id);
+    trigger.addEventListener("mouseenter", () => setOpen(true));
+    trigger.addEventListener("mouseleave", scheduleClose);
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      setOpen(trigger.getAttribute("aria-expanded") !== "true");
+    });
+    trigger.addEventListener("keydown", (event) => {
+      if (["Enter", " ", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+        setOpen(true);
+        items[0]?.focus();
+      }
+    });
+    menu.addEventListener("mouseenter", () => setOpen(true));
+    menu.addEventListener("mouseleave", scheduleClose);
+    header.addEventListener("focusout", scheduleClose);
+    items.forEach((item) => {
+      item.addEventListener("mouseenter", () => activate(item));
+      item.addEventListener("focus", () => activate(item));
+      item.addEventListener("click", () => activate(item));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && trigger.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!menu.contains(event.target) && !trigger.contains(event.target)) setOpen(false);
+    });
+    desktop.addEventListener("change", () => setOpen(false));
+    setOpen(false);
+  };
+
   const wireGlobalActions = () => {
     document.addEventListener("click", (event) => {
       const origin = event.target instanceof Element ? event.target : null;
@@ -885,6 +948,7 @@
   wireDemoForm();
   wireNewsletter();
   wireMobileNavigation();
+  wireDesktopNavigation();
   wireGlobalActions();
   improveImages();
 })();

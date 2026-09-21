@@ -618,23 +618,40 @@
     .filter(section => section);
   const mobilePrivacyQuery = window.matchMedia('(max-width: 820px)');
 
+  function setActivePrivacySection(id) {
+    privacyNavLinks.forEach(link => {
+      const active = link.getAttribute('href') === `#${id}`;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    privacySections.forEach(section => section.classList.toggle('privacy-section--active', section.id === id));
+  }
+
   function closeAllPrivacySections() {
     privacySections.forEach(section => {
       section.classList.remove('privacy-section--open');
       const button = section.querySelector('.privacy-accordion-button');
       if (button) button.setAttribute('aria-expanded', 'false');
       const panel = section.querySelector('.privacy-section-content');
-      if (panel) panel.style.maxHeight = '0px';
+      if (panel) {
+        panel.style.maxHeight = '0px';
+        panel.inert = mobilePrivacyQuery.matches;
+      }
     });
   }
 
   function openPrivacySection(section) {
     if (!section) return;
+    setActivePrivacySection(section.id);
     section.classList.add('privacy-section--open');
     const button = section.querySelector('.privacy-accordion-button');
     if (button) button.setAttribute('aria-expanded', 'true');
     const panel = section.querySelector('.privacy-section-content');
-    if (panel) panel.style.maxHeight = `${panel.scrollHeight}px`;
+    if (panel) {
+      panel.inert = false;
+      panel.style.maxHeight = `${panel.scrollHeight}px`;
+    }
   }
 
   function buildPrivacyAccordion() {
@@ -657,6 +674,9 @@
 
       const panel = document.createElement('div');
       panel.className = 'privacy-section-content';
+      panel.id = `${section.id}-content`;
+      panel.inert = true;
+      button.setAttribute('aria-controls', panel.id);
 
       Array.from(section.children).forEach(child => {
         if (child !== button) {
@@ -667,6 +687,7 @@
       section.appendChild(panel);
 
       button.addEventListener('click', () => {
+        if (!mobilePrivacyQuery.matches) return;
         const isOpen = section.classList.contains('privacy-section--open');
         closeAllPrivacySections();
         if (!isOpen) {
@@ -682,6 +703,10 @@
     if (event.matches) {
       buildPrivacyAccordion();
     }
+    privacySections.forEach(section => {
+      const panel = section.querySelector('.privacy-section-content');
+      if (panel) panel.inert = event.matches && !section.classList.contains('privacy-section--open');
+    });
   }
 
   if (mobilePrivacyQuery.matches) {
@@ -709,8 +734,7 @@
       const target = document.querySelector(targetId);
       if (!target) return;
 
-      privacyNavLinks.forEach(item => item.classList.remove('active'));
-      link.classList.add('active');
+      setActivePrivacySection(target.id);
       privacyNav.classList.remove('privacy-sidebar-nav--open');
       privacyNavToggle && privacyNavToggle.setAttribute('aria-expanded', 'false');
 
@@ -730,20 +754,19 @@
     });
   });
 
-  if ('IntersectionObserver' in window && privacySections.length) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const id = entry.target.id;
-        privacyNavLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-        });
-      });
-    }, {
-      rootMargin: '-25% 0px -55% 0px',
-      threshold: 0.1
-    });
-
-    privacySections.forEach(section => observer.observe(section));
+  if (privacySections.length) {
+    let scheduled = false;
+    const syncActiveSection = () => {
+      scheduled = false;
+      if (mobilePrivacyQuery.matches) return;
+      const current = privacySections.filter(section => section.getBoundingClientRect().top <= 150).at(-1) || privacySections[0];
+      setActivePrivacySection(current.id);
+    };
+    window.addEventListener('scroll', () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(syncActiveSection);
+    }, { passive: true });
+    syncActiveSection();
   }
 })();

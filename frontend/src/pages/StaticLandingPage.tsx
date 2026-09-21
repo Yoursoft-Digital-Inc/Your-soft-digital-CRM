@@ -427,7 +427,6 @@ const collectHeadElements = (document: Document) => {
   const selectors = [
     'link[rel="stylesheet"]',
     'link[rel="preconnect"]',
-    'link[rel="icon"]',
   ];
 
   return selectors.flatMap((selector) =>

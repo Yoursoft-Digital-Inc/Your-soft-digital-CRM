@@ -1,0 +1,29 @@
+# Support UI follow-up: September 21
+
+Visual thesis: preserve the existing ZODO visual system and fix specific inconsistencies, not redesign it.
+Content plan: retain the current header, page content and footer; share the homepage header across corporate routes.
+Interaction thesis: reliable hover and keyboard mega menu, synchronized policy navigation, and the existing responsive menu and native plan selector.
+
+| Ticket | Implementation map | Status |
+| --- | --- | --- |
+| TK-0067 | Corporate build shares homepage header; shared runtime owns desktop navigation; policy script synchronizes active heading/navigation | Local verification passed |
+| TK-0072 | Use the same pill class as Features; remove conflicting Solutions override | Local verification passed |
+| TK-0075 | Add inner padding to the mobile plan selector without restoring wide-table scrolling | Local verification passed |
+| TK-0122 / TK-0128 | Reuse compact Z favicon with a fresh URL; prevent landing pages overriding it | Local verification passed |
+| TK-0047 | Confirm newer Sales 15-stage source versus older local Roofing nine-stage source | Awaiting source confirmation |
+| TK-0116 | New hero assets promised by requester, still not attached | Blocked on assets |
+
+No API contracts, authentication, tenant logic, or legal policy text change.
+## Verification
+
+- Corporate build: 12 pages; build assertions passed for 32 generated HTML files and 27 required outputs.
+- Browser regression suite: 34 passed (1.1m), including the existing 17 support workflow regressions. Local API requests are mocked; no production test mutations.
+- Desktop hover, keyboard open, preview switching and Escape tested on all 12 corporate routes.
+- Public-page layout checks at 320, 390, 768 and 1440px: matching pill styles, working plan selection, no page overflow, policy highlighting, and mobile menu/accordion behavior.
+- Compact favicon: 256x256 asset and one shared icon on Roofing login, homepage and policy routes.
+- Frontend unit tests: 105 passed, 0 failed.
+- Scoped ESLint and git diff whitespace checks passed.
+- Frontend production build passed (4312 modules, 12.48s).
+- Browser visual inspection: desktop policy mega menu; 390px mobile menu, homepage Solutions label and pricing comparison; 320px pricing selector screenshot.
+
+Deployment and public-domain verification pending. Ticket statuses will change only after live verification.

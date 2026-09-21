@@ -9,9 +9,11 @@ const outputDir = path.join(siteDir, "dist");
 const assetsDir = path.join(outputDir, "assets");
 const runtimeSource = await readFile(path.join(siteDir, "site-runtime.js"));
 const responsiveSource = await readFile(path.join(siteDir, "responsive-overrides.css"));
+const interactionsSource = await readFile(path.join(referenceDir, "js/script.js"));
 const sharedAssetVersion = createHash("sha256")
   .update(runtimeSource)
   .update(responsiveSource)
+  .update(interactionsSource)
   .digest("hex")
   .slice(0, 12);
 const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
@@ -136,9 +138,9 @@ const rewriteAttributes = async (markup, sourceFile) => {
   return result + markup.slice(cursor);
 };
 
-const replaceDivElement = (markup, openingPattern, replacement) => {
+const findDivElement = (markup, openingPattern) => {
   const opening = openingPattern.exec(markup);
-  if (!opening || opening.index === undefined) return markup;
+  if (!opening || opening.index === undefined) return null;
 
   const divPattern = /<\/?div\b[^>]*>/gi;
   divPattern.lastIndex = opening.index + opening[0].length;
@@ -148,12 +150,23 @@ const replaceDivElement = (markup, openingPattern, replacement) => {
   while ((match = divPattern.exec(markup))) {
     depth += /^<\/div/i.test(match[0]) ? -1 : 1;
     if (depth === 0) {
-      return `${markup.slice(0, opening.index)}${replacement}${markup.slice(divPattern.lastIndex)}`;
+      return { start: opening.index, end: divPattern.lastIndex, html: markup.slice(opening.index, divPattern.lastIndex) };
     }
   }
 
-  return markup;
+  return null;
 };
+
+const replaceDivElement = (markup, openingPattern, replacement) => {
+  const element = findDivElement(markup, openingPattern);
+  return element ? `${markup.slice(0, element.start)}${replacement}${markup.slice(element.end)}` : markup;
+};
+
+const headerPattern = /<div\b[^>]*class=(["'])navbar-container\1[^>]*>/i;
+const homepageSource = await readFile(path.join(referenceDir, "index.html"), "utf8");
+const homepageHeader = findDivElement(homepageSource, headerPattern);
+if (!homepageHeader) throw new Error("The shared ZODO header is missing.");
+const sharedHeader = await rewriteAttributes(homepageHeader.html, "index.html");
 
 const normalizePrimaryNavigation = (markup, route) => {
   const navLink = (href, label) => {
@@ -217,6 +230,7 @@ const upsertMeta = (markup, route) => {
 
 const transformPage = async ({ source, output, route }) => {
   let markup = await readFile(path.join(referenceDir, source), "utf8");
+  markup = replaceDivElement(markup, headerPattern, sharedHeader);
   markup = markup
     .replace(/\s+onclick=(['"])window\.location\.href=[\s\S]*?\1/gi, "")
     .replace(/<div\s+class=(['"])hamburger\1([^>]*)>([\s\S]*?)<\/div>/gi, '<button type="button" class="hamburger"$2 aria-label="Open menu" aria-expanded="false">$3</button>')
@@ -232,6 +246,7 @@ const transformPage = async ({ source, output, route }) => {
   if (!markup.includes('/assets/js/script.js')) {
     markup = markup.replace(/<\/body>/i, '  <script defer src="/assets/js/script.js"></script>\n</body>');
   }
+  markup = markup.replace(/src="\/assets\/js\/script\.js"/g, `src="/assets/js/script.js?v=${sharedAssetVersion}"`);
   markup = markup.replace(/<\/body>/i, `  <script defer src="/assets/site-runtime.js?v=${sharedAssetVersion}"></script>\n</body>`);
 
   const outputPath = path.join(outputDir, output);

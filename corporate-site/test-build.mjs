@@ -83,6 +83,8 @@ for (const route of primaryPageRoutes) {
   const html = await readFile(path.join(dist, route), "utf8");
   const navbar = html.match(/<nav\b[^>]*class=["'][^"']*\bnavbar\b[^"']*["'][^>]*>[\s\S]*?<\/nav>/i)?.[0];
   assert.ok(navbar, `${route} is missing the primary navbar`);
+  assert.equal((html.match(/id="industriesMegaMenu"/g) || []).length, 1, `${route} must share the homepage mega menu`);
+  assert.match(html, /\/assets\/js\/script\.js\?v=[a-f0-9]{12}/, `${route} must invalidate stale policy interactions`);
   assert.match(navbar, /href=["']\/product["'][^>]*>Product<\/a>/i, `${route} is missing Product`);
   assert.match(navbar, /href=["']\/whats-new["'][^>]*>What's New<\/a>/i, `${route} is missing What's New`);
   assert.match(navbar, /href=["']\/contact["'][^>]*>Contact Us<\/a>/i, `${route} is missing Contact Us`);
@@ -126,6 +128,8 @@ assert.match(primaryPagesHtml, /Reduce repetitive admin/i);
 
 const homepage = await readFile(path.join(dist, "index.html"), "utf8");
 assert.match(homepage, /Think, Plan, and Track/i);
+assert.match(homepage, /class="pill-btn">Solutions<\/span>/);
+assert.doesNotMatch(homepage, /function setActiveIndustry/);
 assert.match(homepage, /alt="100\+ integrations planned"/i);
 assert.match(homepage, /class="hero-integration-roadmap-badge">Planned</i);
 assert.match(homepage, /\/assets\/site-runtime\.js/);

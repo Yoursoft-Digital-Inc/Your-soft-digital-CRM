@@ -2057,22 +2057,6 @@ section.section-solutions {
   text-align: center;
 }
 
-.section-solutions .solns {
-  display: inline-block;
-  margin: 0 0 16px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #2563eb;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0;
-  cursor: default;
-}
-
 .section-solutions .solutions-top > h2 {
   max-width: 640px;
   margin: 0 auto;
@@ -2367,6 +2351,28 @@ section.section-solutions {
 
 .pricing-mobile-plan-selector { display: none; }
 
+.privacy-breadcrumb a,
+.privacy-breadcrumb li,
+.privacy-section--active > h2,
+.privacy-section--active > .privacy-accordion-button {
+  color: #2563eb;
+}
+
+@media (min-width: 821px) {
+  .privacy-accordion-button {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: default;
+  }
+  .privacy-section-content { display: grid; gap: 16px; max-height: none !important; }
+}
+
 @media (max-width: 767px) {
   .pricing-compare-sec { padding: 24px 16px; }
   .pricing-compare-container { width: 100%; padding: 0; }
@@ -2375,7 +2381,8 @@ section.section-solutions {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 16px;
+    margin: 0;
+    padding: 16px;
     font-size: 16px;
     font-weight: 600;
   }

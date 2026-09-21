@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  testDir: "./e2e", testMatch: /specs\/support-queue\.spec\.ts/,
+  testDir: "./e2e", testMatch: /specs\/support-(queue|public-ui)\.spec\.ts/,
   workers: 1, fullyParallel: false, timeout: 45_000, expect: { timeout: 12_000 }, retries: 0,
   reporter: "list", outputDir: "test-results/support-queue",
   use: { baseURL: "http://127.0.0.1:4290", channel: "chrome", serviceWorkers: "block", trace: "off", video: "off", screenshot: "only-on-failure" },

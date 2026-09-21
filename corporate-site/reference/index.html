@@ -509,7 +509,7 @@
   <!-- ==================== SECTION 2: SOLUTIONS ==================== -->
   <section class="section-solutions">
     <div class="solutions-top">
-      <span class="pill-btn solns">Solutions</span>
+        <span class="pill-btn">Solutions</span>
       <h2 class="section-heading">Solve your team's biggest challenges</h2>
       <div class="solutions-features">
         <div class="sol-feature">
@@ -1088,101 +1088,6 @@
       </div>
     </div>
   </section>
-  <script>
-    (function () {
-      const navbarContainer = document.querySelector('.navbar-container');
-      const navItem = document.querySelector('.nav-item--industries');
-      const industryItems = document.querySelectorAll('.industry-list-item');
-      const previewPanels = document.querySelectorAll('.industry-preview-panel');
-      const industriesLink = document.querySelector('.nav-link--dropdown');
-      const megaMenu = document.getElementById('industriesMegaMenu');
-      const isDesktop = () => window.matchMedia('(min-width: 769px)').matches;
-
-      let overTrigger = false;
-      let overMenu = false;
-      let closeTimer;
-
-      function setActiveIndustry(industryId) {
-        industryItems.forEach((item) => {
-          item.classList.toggle('active', item.dataset.industry === industryId);
-        });
-        previewPanels.forEach((panel) => {
-          panel.classList.toggle('active', panel.dataset.panel === industryId);
-        });
-      }
-
-      function setMenuOpen(isOpen) {
-        if (!navbarContainer || !megaMenu || !industriesLink) return;
-        navbarContainer.classList.toggle('industries-open', isOpen);
-        megaMenu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-        industriesLink.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      }
-
-      function syncMenuState() {
-        if (!isDesktop()) {
-          setMenuOpen(false);
-          return;
-        }
-        setMenuOpen(overTrigger || overMenu);
-      }
-
-      function openMenu() {
-        if (!isDesktop()) return;
-        clearTimeout(closeTimer);
-        syncMenuState();
-      }
-
-      function scheduleClose() {
-        if (!isDesktop()) return;
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(syncMenuState, 220);
-      }
-
-      industryItems.forEach((item) => {
-        item.addEventListener('mouseenter', () => {
-          if (isDesktop()) {
-            overMenu = true;
-            clearTimeout(closeTimer);
-            setActiveIndustry(item.dataset.industry);
-            syncMenuState();
-          }
-        });
-      });
-
-      if (industriesLink) {
-        industriesLink.addEventListener('click', (e) => e.preventDefault());
-      }
-
-      if (navItem && megaMenu && navbarContainer) {
-        navItem.addEventListener('mouseenter', () => {
-          overTrigger = true;
-          openMenu();
-        });
-
-        megaMenu.addEventListener('mouseenter', () => {
-          overMenu = true;
-          openMenu();
-        });
-
-        navItem.addEventListener('mouseleave', () => {
-          overTrigger = false;
-          scheduleClose();
-        });
-
-        megaMenu.addEventListener('mouseleave', () => {
-          overMenu = false;
-          scheduleClose();
-        });
-
-        navbarContainer.addEventListener('mouseleave', () => {
-          overTrigger = false;
-          overMenu = false;
-          clearTimeout(closeTimer);
-          setMenuOpen(false);
-        });
-      }
-    })();
-  </script>
 
   <!-- 
   <script>

@@ -120,11 +120,11 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
+import { SuspendUsersDialog } from "@/features/users/components/SuspendUsersDialog";
 import {
   createDepartment,
   createUser as createUserApi,
   deleteDepartment as deleteDepartmentApi,
-  deleteUser as deleteUserApi,
   getDepartments,
   getEmployees,
   getUsers,
@@ -157,7 +157,7 @@ import {
 } from "@/pages/roles/roles-api";
 
 type UserStatus = "active" | "inactive" | "pending" | "suspended";
-type BulkAction = "delete" | "activate" | "deactivate" | "suspend";
+type BulkAction = "activate" | "deactivate" | "suspend";
 type DeleteTarget =
   | { type: "user"; id: string; name: string }
   | { type: "role"; id: string; name: string }
@@ -625,8 +625,8 @@ const UserCard = ({
             </DropdownMenuSub>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
-              <Trash2 size={14} className="mr-2" />
-              Delete User
+              <ShieldOff size={14} className="mr-2" />
+              Suspend User
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -835,8 +835,8 @@ const UserRow = ({
               </DropdownMenuSub>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
-                <Trash2 size={14} className="mr-2" />
-                Delete User
+                <ShieldOff size={14} className="mr-2" />
+                Suspend User
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -2312,6 +2312,7 @@ export default function UsersPage() {
   const [showDepartmentDialog, setShowDepartmentDialog] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<DepartmentEntity | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
+  const [suspendTargets, setSuspendTargets] = useState<Array<{ id: string; name: string }>>([]);
 
   const loadPageData = async () => {
     setLoading(true);
@@ -2596,6 +2597,7 @@ export default function UsersPage() {
   };
 
   const openDeleteDialog = (target: DeleteTarget) => {
+    if (target?.type === "user") { setSuspendTargets([{ id: target.id, name: target.name }]); return; }
     setDeleteTarget(target);
   };
 
@@ -2621,6 +2623,7 @@ export default function UsersPage() {
   };
 
   const handleStatusChange = async (userId: string, status: UserStatus) => {
+    if (status === "suspended" || status === "inactive") { setSuspendTargets([{ id: userId, name: users.find(user => user.id === userId)?.fullName || "User" }]); return; }
     try {
       await updateUserStatusApi(userId, toApiStatus(status));
       await loadPageData();
@@ -2649,11 +2652,18 @@ export default function UsersPage() {
           phone: values.phone || null,
           department: values.department || null,
           position: values.position || null,
-          status: toApiStatus(values.status),
         });
 
         if (values.roleId && values.roleId !== editingUser.roleId) {
           await updateUserRoleApi(editingUser.id, values.roleId);
+        }
+
+        if (values.status !== editingUser.status) {
+          if (values.status === "suspended" || values.status === "inactive") {
+            setSuspendTargets([{ id: editingUser.id, name: values.fullName }]);
+          } else {
+            await updateUserStatusApi(editingUser.id, toApiStatus(values.status));
+          }
         }
 
         toast({
@@ -2743,19 +2753,11 @@ export default function UsersPage() {
       return;
     }
 
-    const tasks =
-      action === "delete"
-        ? selectedUsers.map((userId) => deleteUserApi(userId))
-        : selectedUsers.map((userId) =>
-            updateUserStatusApi(
-              userId,
-              action === "activate"
-                ? "ACTIVE"
-                : action === "deactivate"
-                  ? "INACTIVE"
-                  : "SUSPENDED",
-            ),
-          );
+    if (action === "suspend" || action === "deactivate") {
+      setSuspendTargets(selectedUsers.map(id => ({ id, name: users.find(user => user.id === id)?.fullName || "User" })));
+      return;
+    }
+    const tasks = selectedUsers.map((userId) => updateUserStatusApi(userId, "ACTIVE"));
 
     const results = await Promise.allSettled(tasks);
     const successCount = results.filter((result) => result.status === "fulfilled").length;
@@ -2925,14 +2927,6 @@ export default function UsersPage() {
     }
 
     try {
-      if (deleteTarget.type === "user") {
-        await deleteUserApi(deleteTarget.id);
-        toast({
-          title: "User Deleted",
-          description: `${deleteTarget.name} was removed from the workspace.`,
-        });
-      }
-
       if (deleteTarget.type === "role") {
         await deleteRoleApi(deleteTarget.id);
         toast({
@@ -2969,6 +2963,7 @@ export default function UsersPage() {
 
   return (
     <div className="user-management-reference-page min-h-screen bg-[#F8FAFC]">
+      {suspendTargets.length > 0 && <SuspendUsersDialog users={suspendTargets} onClose={() => setSuspendTargets([])} onSuspended={async () => { setSelectedUsers([]); await loadPageData(); }} />}
       <main className="flex-1 transition-all duration-300">
         <header className="user-management-reference-header crm-module-header sticky top-0 z-30 border-b border-[rgba(15,23,42,0.06)] bg-white/80 backdrop-blur-md">
           <div className="px-6 py-4">
@@ -3098,6 +3093,7 @@ export default function UsersPage() {
                   <Checkbox
                     checked={allVisibleSelected}
                     onCheckedChange={handleSelectAll}
+                    aria-label="Select all visible users"
                     className="border-[#22D3EE] data-[state=checked]:border-[#22D3EE] data-[state=checked]:bg-[#0891B2]"
                   />
 
@@ -3139,11 +3135,6 @@ export default function UsersPage() {
                             <DropdownMenuItem onClick={() => handleBulkAction("suspend")} className="rounded-md">
                               <ShieldOff size={14} className="mr-2" />
                               Suspend
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => handleBulkAction("delete")} className="rounded-md text-red-600 focus:text-red-600">
-                              <Trash2 size={14} className="mr-2" />
-                              Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

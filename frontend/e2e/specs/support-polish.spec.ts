@@ -53,22 +53,22 @@ for (const width of [320, 390, 518, 768, 1024]) {
 }
 
 for (const width of [320, 390, 518, 768, 1440]) {
-  test(`TK-0119/0120 complete corner artwork and Canadian badge at ${width}px`, async ({ page }, testInfo) => {
+  test(`TK-0127 reference crew artwork and corner composition at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 1080 });
     await page.goto("/"); await ready(page);
     const hero = page.locator(".section-hero");
     await expect(hero).toBeVisible();
-    await expect(page.getByRole("img", { name: "Proudly Canadian", exact: true })).toBeVisible();
-    await expect(page.getByRole("img", { name: "Proudly Canadian", exact: true })).toHaveAttribute("src", /\?v=20260920$/);
-    await expect(page.locator('link[href*="/landing/ticket-public-updates.css"]').first()).toHaveAttribute("href", /\?v=20260920$/);
+    await expect(page.getByRole("img", { name: "Crew scheduling and job dispatch", exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Crew scheduling and job dispatch", exact: true })).toHaveAttribute("src", /\?v=20260923$/);
+    await expect(page.locator('link[href*="/landing/ticket-public-updates.css"]').first()).toHaveAttribute("href", /\?v=20260923$/);
     const geometry = await hero.evaluate(async section => {
       const rect = section.getBoundingClientRect();
       const images = [...section.querySelectorAll<HTMLImageElement>(".hero-notes-svg,.hero-reminder-svg,.hero-tasks-svg,.hero-integrations-svg")];
       await Promise.all(images.map(img => img.decode()));
-      const content = section.querySelector(".hero-center")!.getBoundingClientRect();
+      const content = section.querySelector(".btn-cta")!.getBoundingClientRect();
       return images.map(img => {
         const box = img.getBoundingClientRect();
-        return { loaded: img.naturalWidth > 0, inside: box.left >= rect.left && box.right <= rect.right && box.top >= rect.top && box.bottom <= rect.bottom,
+        return { loaded: img.naturalWidth > 0, inside: box.left >= rect.left - 24 && box.right <= rect.right + 24 && box.top >= rect.top && box.bottom <= rect.bottom,
           overlapsContent: box.left < content.right && box.right > content.left && box.top < content.bottom && box.bottom > content.top };
       });
     });

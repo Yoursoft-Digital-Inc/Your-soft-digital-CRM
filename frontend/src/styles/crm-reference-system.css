@@ -4213,8 +4213,8 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
   max-width: 150px;
   margin-top: 3px;
   overflow: hidden;
-  color: #9a9dac;
-  font-size: 9px;
+  color: #526075;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4224,11 +4224,11 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 }
 
 .chat-reference-sidebar input {
-  height: 36px;
+  height: 44px;
   border-color: #e8eaf1;
   border-radius: 10px;
   background: #f8f9fc;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .chat-reference-sidebar input:focus {
@@ -4239,7 +4239,7 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 .chat-reference-sidebar > div:first-child > div:last-child button {
   border-radius: 999px;
   color: #6f7285;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .chat-reference-sidebar > div:first-child > div:last-child button[class*="bg-\[\#0891B2\]"] {
@@ -4281,17 +4281,17 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 
 .chat-reference-sidebar [data-radix-scroll-area-viewport] span[class*="font-semibold"] {
   color: #303347;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .chat-reference-sidebar [data-radix-scroll-area-viewport] p[class*="text-sm"] {
-  color: #85889b;
-  font-size: 9px;
+  color: #526075;
+  font-size: 13px;
 }
 
 .chat-reference-sidebar [data-radix-scroll-area-viewport] span[class*="text-xs"] {
-  color: #a1a4b3;
-  font-size: 8px;
+  color: #526075;
+  font-size: 12px;
 }
 
 .chat-reference-window {
@@ -4318,12 +4318,13 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 
 .chat-reference-header h2 {
   color: #262a3e;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .chat-reference-header p {
-  font-size: 9px;
+  font-size: 12px;
+  color: #526075;
 }
 
 .chat-reference-header button {
@@ -4353,8 +4354,8 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 
 .chat-reference-greeting p {
   margin-top: 2px;
-  color: #818497;
-  font-size: 9px;
+  color: #526075;
+  font-size: 13px;
 }
 
 .chat-reference-greeting > div:last-child {
@@ -4405,13 +4406,13 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
   color: #fff !important;
 }
 
-.chat-reference-message p[class*="text-sm"] {
-  font-size: 14px;
+.chat-reference-page .chat-reference-message .chat-message-text {
+  font-size: 15px !important;
   line-height: 1.5;
 }
 
 .chat-reference-message [class*="text-\[10px\]"] {
-  font-size: 11px;
+  font-size: 12px;
   color: #526075;
 }
 
@@ -4419,7 +4420,7 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11px;
+  font-size: 12px;
   color: #526075;
 }
 
@@ -4444,11 +4445,11 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 }
 
 .chat-reference-input input {
-  height: 38px;
+  height: 44px;
   border-color: #e4e7ef;
   border-radius: 999px;
   background: #fafbfc;
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .chat-reference-input button[class*="bg-\[\#0891B2\]"] {
@@ -4495,12 +4496,14 @@ body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; 
 }
 
 .chat-reference-info p {
-  font-size: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #526075;
 }
 
 .chat-reference-info h5 {
   color: #303347;
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
 }

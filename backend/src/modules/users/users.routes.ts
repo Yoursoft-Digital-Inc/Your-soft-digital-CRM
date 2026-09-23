@@ -12,6 +12,7 @@ import {
   updateUserSchema,
   userIdSchema,
   userQuerySchema,
+  suspendUserSchema,
 } from './users.validators';
 
 const router = Router();
@@ -26,6 +27,8 @@ router.get('/:id', requirePermission(PERMISSIONS.USERS_VIEW), validate(userIdSch
 router.put('/:id', requirePermission(PERMISSIONS.USERS_UPDATE), validate(userIdSchema), validate(updateUserSchema), usersController.update.bind(usersController));
 router.put('/:id/role', requirePermission(PERMISSIONS.USERS_UPDATE), validate(userIdSchema), validate(updateUserRoleSchema), usersController.updateRole.bind(usersController));
 router.patch('/:id/status', requirePermission(PERMISSIONS.USERS_MANAGE_STATUS), validate(userIdSchema), validate(updateUserStatusSchema), usersController.updateStatus.bind(usersController));
-router.delete('/:id', requirePermission(PERMISSIONS.USERS_DELETE), validate(userIdSchema), usersController.delete.bind(usersController));
+router.post('/:id/suspend', requirePermission(PERMISSIONS.USERS_MANAGE_STATUS), validate(userIdSchema), validate(suspendUserSchema), usersController.suspend.bind(usersController));
+// Legacy clients may still call DELETE; it now requires the same audited suspension flow.
+router.delete('/:id', requirePermission(PERMISSIONS.USERS_MANAGE_STATUS), validate(userIdSchema), validate(suspendUserSchema), usersController.suspend.bind(usersController));
 
 export default router;

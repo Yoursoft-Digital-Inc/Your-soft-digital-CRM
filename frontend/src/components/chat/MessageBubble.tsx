@@ -271,7 +271,7 @@ export function MessageBubble({
           )}
 
           {/* Message Text */}
-          {message.content && <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-relaxed">{message.content}</p>}
+          {message.content && <p className="chat-message-text whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-relaxed">{message.content}</p>}
 
           {/* Timestamp & Status */}
           <div className={cn("flex items-center gap-1 mt-1", isOwn ? "justify-end" : "justify-start")}>

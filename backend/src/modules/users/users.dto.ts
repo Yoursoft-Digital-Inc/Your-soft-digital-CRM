@@ -118,7 +118,7 @@ export function toUserResponseDto(user: UserMembershipRecord): UserResponseDto {
     fullName: `${user.firstName} ${user.lastName}`.trim(),
     phone: user.phone,
     avatar: user.avatar,
-    status: user.status,
+    status: membership && !membership.isActive ? 'SUSPENDED' : user.status,
     emailVerified: user.emailVerified,
     lastLoginAt: user.lastLoginAt,
     employeeId: membership?.id || null,

@@ -28,6 +28,14 @@ function interpolateTemplate(template: string, variables: Record<string, string>
 }
 
 export class UsersService {
+  async suspend(id: string, tenantId: string, actorId: string, reason: string): Promise<UserResponseDto> {
+    const trimmed = typeof reason === 'string' ? reason.trim() : '';
+    if (trimmed.length < 3 || trimmed.length > 1000) throw new BadRequestError('Enter a suspension reason between 3 and 1000 characters');
+    if (id === actorId) throw new BadRequestError('You cannot suspend your own workspace access');
+    await usersRepository.suspendMembership(id, tenantId, actorId, trimmed);
+    return this.getById(id, tenantId);
+  }
+
   private createTemporaryPassword(): string {
     return `Temp-${crypto.randomBytes(6).toString('hex')}!`;
   }
@@ -189,14 +197,20 @@ export class UsersService {
       throw new NotFoundError('User not found', ErrorCodes.RESOURCE_NOT_FOUND);
     }
 
-    const user = await usersRepository.update(id, tenantId, data);
+    if (data.status !== undefined && data.status !== toUserResponseDto(existing).status) {
+      throw new BadRequestError('Use the workspace status action to change access; suspension requires a reason');
+    }
+    const { status: _status, ...profile } = data;
+
+    const user = await usersRepository.update(id, tenantId, profile);
     if (!user) {
       throw new NotFoundError('User not found', ErrorCodes.RESOURCE_NOT_FOUND);
     }
     return toUserResponseDto(user);
   }
 
-  async updateStatus(id: string, tenantId: string, status: UserStatus): Promise<UserResponseDto> {
+  async updateStatus(id: string, tenantId: string, status: UserStatus, actorId: string, reason?: string): Promise<UserResponseDto> {
+    if (status === 'SUSPENDED' || status === 'INACTIVE') return this.suspend(id, tenantId, actorId, reason || '');
     const existing = await usersRepository.findById(id, tenantId);
     if (!existing) {
       throw new NotFoundError('User not found', ErrorCodes.RESOURCE_NOT_FOUND);
@@ -227,14 +241,6 @@ export class UsersService {
     return toUserResponseDto(user);
   }
 
-  async delete(id: string, tenantId: string): Promise<void> {
-    const existing = await usersRepository.findById(id, tenantId);
-    if (!existing) {
-      throw new NotFoundError('User not found', ErrorCodes.RESOURCE_NOT_FOUND);
-    }
-
-    await usersRepository.deactivateMembership(id, tenantId);
-  }
 }
 
 export const usersService = new UsersService();

@@ -48,9 +48,16 @@ export const updateUserRoleSchema = z.object({
   }),
 });
 
+export const suspendUserSchema = z.object({
+  body: z.object({ reason: z.string().trim().min(3, 'Enter a suspension reason').max(1000) }),
+});
+
 export const updateUserStatusSchema = z.object({
   body: z.object({
     status: z.enum(['ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING_VERIFICATION']),
+    reason: z.string().trim().min(3).max(1000).optional(),
+  }).refine(body => !['INACTIVE', 'SUSPENDED'].includes(body.status) || !!body.reason, {
+    message: 'Enter a suspension reason', path: ['reason'],
   }),
 });
 

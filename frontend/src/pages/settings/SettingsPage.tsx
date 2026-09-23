@@ -43,7 +43,6 @@ import {
   getTeamMembers,
   inviteUser,
   reactivateBillingSubscription,
-  removeUser,
   revokeSession,
   sendTestEmail,
   updateCompanyProfile,
@@ -86,17 +85,26 @@ import { parseAuthSessionResponse } from "@/features/auth/lib/auth-session-respo
 import { TwoStepDialog, parseTwoStepChallenge, type TwoStepChallenge } from "@/features/auth/components/TwoStepDialog";
 import { useSettingsConfirmation } from "@/features/settings/components/useSettingsConfirmation";
 import { BillingPlanSelectionNotice } from "@/components/billing/BillingPlanSelectionNotice";
+import { SuspendUsersDialog } from "@/features/users/components/SuspendUsersDialog";
+import { useHasPermission } from "@/hooks/usePermissionAccess";
 
 type SettingsTab = "general" | "company" | "billing" | "email" | "security" | "notifications" | "team";
 
 function MailboxPassword({ value, onChange, protocol }: { value: string; onChange: (value: string) => void; protocol: string }) {
   const [visible, setVisible] = useState(false);
+  const [showSavedNotice, setShowSavedNotice] = useState(false);
   const stored = value === "••••••••";
-  return <div className="relative">
-    <input className={cn(fieldClass, "pr-12")} aria-label={`${protocol} password`} autoComplete="new-password" type={visible && !stored ? "text" : "password"} value={value} onChange={(event) => onChange(event.target.value)} />
-    <button type="button" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#64748B] disabled:opacity-40" disabled={stored || !value} aria-label={`${visible ? "Hide" : "Show"} ${protocol} password`} aria-pressed={visible && !stored} title={stored ? "Saved passwords cannot be revealed. Enter a new password to preview it." : `${visible ? "Hide" : "Show"} password`} onClick={() => setVisible((current) => !current)}>
+  return <div>
+    <div className="relative">
+    <input className={cn(fieldClass, "pr-12")} aria-label={`${protocol} password`} autoComplete="new-password" type={visible && !stored ? "text" : "password"} value={value} onChange={(event) => { setShowSavedNotice(false); onChange(event.target.value); }} />
+    <button type="button" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#64748B] disabled:opacity-40" disabled={!value} aria-label={`${visible && !stored ? "Hide" : "Show"} ${protocol} password`} aria-pressed={visible && !stored} title={stored ? "Saved password protection" : `${visible ? "Hide" : "Show"} password`} onClick={() => { if (stored) setShowSavedNotice(true); else setVisible((current) => !current); }}>
       {visible && !stored ? <EyeOff size={18} /> : <Eye size={18} />}
     </button>
+    </div>
+    {stored && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
+      <span>Saved securely</span><button type="button" className="font-medium text-[#2563EB] underline" onClick={() => { onChange(""); setVisible(false); setShowSavedNotice(false); }}>Replace {protocol} password</button>
+    </div>}
+    {stored && showSavedNotice && <p role="status" className="mt-2 text-sm text-[#475569]">Saved passwords are not returned by the server. Replace the password to enter and preview a new value.</p>}
   </div>;
 }
 
@@ -448,6 +456,8 @@ export default function SettingsPage() {
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
   const [teamMembers, setTeamMembers] = useState<UserTeamMember[]>([]);
+  const [suspendMember, setSuspendMember] = useState<UserTeamMember | null>(null);
+  const canSuspendUsers = useHasPermission("users.manage-status");
   const [roles, setRoles] = useState<RoleOption[]>([]);
   const [testEmailAddress, setTestEmailAddress] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState<EmailTemplateId>("TEAM_INVITE");
@@ -965,17 +975,6 @@ export default function SettingsPage() {
     }
   };
 
-  const handleRemoveUser = async (userId: string) => {
-    if (!await confirm("Remove this user from the workspace?")) return;
-    try {
-      await removeUser(userId);
-      setTeamMembers((current) => current.filter((member) => member.id !== userId));
-      toast({ title: "User removed", description: "The user was removed from this workspace." });
-    } catch (error) {
-      toast({ title: "Remove failed", description: getErrorMessage(error), variant: "destructive" });
-    }
-  };
-
   const handleRevokeSession = async (sessionId: string) => {
     if (!await confirm("Revoke this session and sign out the device?")) return;
     try {
@@ -1015,6 +1014,11 @@ export default function SettingsPage() {
   return (
     <div className={`settings-reference-page settings-reference-${activeTab} min-h-screen bg-[#F8FAFC]`}>
       {confirmationDialog}
+      {suspendMember && canSuspendUsers && <SuspendUsersDialog users={[{ id: suspendMember.id, name: suspendMember.fullName || suspendMember.email }]}
+        onClose={() => setSuspendMember(null)} onSuspended={async () => {
+          setTeamMembers(await getTeamMembers());
+          toast({ title: "Access suspended", description: "The user and their records remain in the workspace." });
+        }} />}
       {activation && <TwoStepDialog key={activation.challenge.challengeId} challenge={activation.challenge} activation
         onCancel={() => setActivation(null)} onComplete={async (response) => {
           setAuthSession(parseAuthSessionResponse(response));
@@ -2029,10 +2033,11 @@ export default function SettingsPage() {
                           </select>
                           <button
                             type="button"
-                            onClick={() => void handleRemoveUser(member.id)}
+                            onClick={() => setSuspendMember(member)}
+                            disabled={!canSuspendUsers || member.membershipStatus === "suspended"}
                             className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-2.5 text-sm font-medium text-[#0F172A] transition hover:border-[#DC2626] hover:text-[#DC2626]"
                           >
-                            Remove
+                            {member.membershipStatus === "suspended" ? "Suspended" : "Suspend"}
                           </button>
                         </div>
                       </div>

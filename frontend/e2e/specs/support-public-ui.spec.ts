@@ -1,6 +1,55 @@
 import { test, expect } from "@playwright/test";
 
 const corporate = "http://127.0.0.1:4384";
+
+for (const site of ["corporate", "roofing"]) {
+  for (const width of [320, 390, 768, 1440]) {
+    test(`reopened hero composition ${site} ${width}`, async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(site === "corporate" ? corporate : "/");
+      const hero = page.locator(".section-hero");
+      await expect(hero.locator(".hero-center-textai5")).toBeVisible();
+      await expect(hero.locator(".centertext4")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+      for (const selector of [".hero-notes-svg", ".hero-reminder-svg", ".hero-tasks-svg", ".hero-integrations-svg", ".clock", ".bluetick img", ".leftoverlaycard img", ".rightoverlaycard img"]) {
+        await expect(hero.locator(selector)).toBeVisible();
+      }
+      await expect.poll(() => hero.locator("img").evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+      if (site === "roofing") await expect(page.getByTestId("app-bootstrap-loader")).toHaveCount(0);
+      const layout = await hero.evaluate(element => {
+        const box = (selector: string) => element.querySelector(selector)!.getBoundingClientRect().toJSON();
+        return { hero: element.getBoundingClientRect().toJSON(), panel: box(".centertext4"), cta: box(".btn-cta"), overflow: document.documentElement.scrollWidth - innerWidth };
+      });
+      expect(layout.panel.x).toBeGreaterThanOrEqual(layout.hero.x);
+      expect(layout.panel.right).toBeLessThanOrEqual(layout.hero.right + 1);
+      expect(layout.panel.bottom).toBeLessThanOrEqual(layout.hero.bottom + 1);
+      expect(layout.panel.top).toBeGreaterThan(layout.cta.bottom);
+      expect(layout.overflow).toBeLessThanOrEqual(1);
+      await hero.screenshot({ path: info.outputPath(`${site}-hero-${width}.png`) });
+      if (site === "corporate" && width <= 768) {
+        const artwork = page.locator(".features-row-1 .feat-card-images").first();
+        await artwork.scrollIntoViewIfNeeded();
+        const positions = await artwork.evaluate(el => {
+          const a = el.querySelector(".feat-img-workspace")!.getBoundingClientRect();
+          const b = el.querySelector(".feat-img-marketing")!.getBoundingClientRect();
+          return { a: a.toJSON(), b: b.toJSON(), parent: el.getBoundingClientRect().toJSON() };
+        });
+        expect(positions.b.x).toBeGreaterThan(positions.a.x);
+        expect(positions.b.x).toBeLessThan(positions.a.right);
+        expect(positions.b.y).toBeGreaterThan(positions.a.y);
+        expect(positions.b.y).toBeLessThan(positions.a.bottom);
+        expect(positions.b.bottom).toBeLessThanOrEqual(positions.parent.bottom + 1);
+        const charts = await page.locator(".feat-time-images").evaluate(el => {
+          const parent = el.getBoundingClientRect(), left = el.querySelector(".feat-img-weekly")!.getBoundingClientRect(), right = el.querySelector(".feat-img-percent")!.getBoundingClientRect();
+          return { leftEdge: left.x + left.width * 16 / 249 - parent.x, rightEdge: right.x + right.width * 235 / 249 - parent.right };
+        });
+        expect(Math.abs(charts.leftEdge)).toBeLessThan(2);
+        expect(Math.abs(charts.rightEdge)).toBeLessThan(2);
+        await page.locator(".features-row-1").screenshot({ path: info.outputPath(`feature-art-${width}.png`) });
+      }
+    });
+  }
+}
+
 test.beforeEach(async ({ context }) => {
   await context.route("**/*", route => {
     const url = new URL(route.request().url());

@@ -42,7 +42,51 @@ canvas {
 }
 
 .hero-center-textai5 {
-  display: none !important;
+  display: block !important;
+  position: absolute;
+  top: auto;
+  left: 50%;
+  bottom: 18px;
+  height: auto;
+  width: min(54%, 850px);
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  z-index: 12;
+}
+
+.section-hero .centertext4 {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid #d7d9dd;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.section-hero .centertext3555 {
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 56px;
+  border-radius: 18px 24px 16px 20px;
+  background: #ffe51b;
+  transform: rotate(-4deg);
+}
+
+.section-hero .ai-icon { width: 44px; height: 44px; transform: rotate(4deg); }
+.section-hero .hero-center-textai2 { color: #2f6bff; font-size: 12px; font-weight: 800; letter-spacing: 0; margin-bottom: 6px; }
+.section-hero .hero-center-textai { color: #111827; font-size: 14px; line-height: 1.5; }
+.section-hero .hero-center-textai strong { font-size: inherit; }
+.section-hero :is(.sticky-group, .reminders-group, .tasks-group-svg, .integrations-svg-group, .leftoverlaycard, .rightoverlaycard, .bluetick) img {
+  filter: none !important;
+  box-shadow: none !important;
 }
 
 @media (min-width: 1200px) {
@@ -94,7 +138,7 @@ canvas {
 
   .hero-center {
     position: absolute;
-    top: 48%;
+    top: 42%;
     left: 50%;
     width: min(calc(100% - 48px), 1100px);
     padding: 0;
@@ -122,14 +166,14 @@ canvas {
   }
 
   .hero-title-dark {
-    font-size: clamp(68px, 5.9vw, 88px) !important;
-    letter-spacing: -.025em !important;
+    font-size: 72px !important;
+    letter-spacing: 0 !important;
   }
 
   .hero-title-light {
     margin-top: 4px !important;
-    font-size: clamp(64px, 5.65vw, 84px) !important;
-    letter-spacing: -.035em;
+    font-size: 68px !important;
+    letter-spacing: 0;
   }
 
   .hero-sub {
@@ -251,7 +295,7 @@ canvas {
 
   .hero-title-dark,
   .hero-title-light {
-    font-size: clamp(52px, 4.4vw, 66px) !important;
+    font-size: 52px !important;
   }
 
   .hero-title { margin-bottom: 18px; }
@@ -608,27 +652,27 @@ canvas {
 
   .section-hero .hero-center {
     position: absolute;
-    top: 50%;
+    top: 100px;
     left: 50%;
     width: calc(100% - 32px);
     max-width: 520px;
     margin: 0;
     padding: 0;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
     z-index: 10;
   }
 
   .section-hero .hero-center-logo-card {
     position: static;
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 16px;
-    border-radius: 8px;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 32px;
+    border-radius: 14px;
   }
 
   .section-hero .zodo-center-icon {
-    width: 52px;
-    height: 52px;
+    width: 72px;
+    height: 72px;
   }
 
   .section-hero .hero-title {
@@ -684,74 +728,79 @@ canvas {
   }
 
   .section-hero .sticky-group {
-    top: -16px !important;
-    left: -12px !important;
-    width: clamp(120px, 24%, 200px) !important;
+    top: 34px !important;
+    left: -6px !important;
+    width: clamp(130px, 34%, 200px) !important;
   }
 
   .section-hero .leftoverlaycard {
-    top: 60px !important;
-    left: -16px !important;
-    width: clamp(72px, 14%, 120px) !important;
+    top: 102px !important;
+    left: -14px !important;
+    width: clamp(94px, 26%, 140px) !important;
   }
 
   .section-hero .bluetick {
-    top: 92px !important;
-    left: 4px !important;
-    width: 48px !important;
+    top: 188px !important;
+    left: 12px !important;
+    width: 42px !important;
     z-index: 5;
   }
 
   .section-hero .reminders-group {
-    top: -18px !important;
-    right: -12px !important;
-    width: clamp(120px, 24%, 190px) !important;
+    top: 58px !important;
+    right: -14px !important;
+    width: clamp(130px, 34%, 200px) !important;
   }
 
   .section-hero .reminders-group > .clock {
     position: absolute !important;
-    top: 40px !important;
-    left: -18px !important;
+    top: 36px !important;
+    left: -28px !important;
     width: 48px !important;
     z-index: 5;
   }
 
   .section-hero .rightoverlaycard {
-    top: 75px !important;
+    top: 96px !important;
     right: -18px !important;
-    width: clamp(64px, 50%, 90px) !important;
+    width: clamp(80px, 70%, 125px) !important;
   }
 
   .section-hero .tasks-group-svg,
   .section-hero .integrations-svg-group {
-    bottom: -8px !important;
-    width: clamp(140px, 36%, 240px) !important;
+    bottom: 85px !important;
+    width: min(48%, 280px) !important;
   }
 
   .section-hero .tasks-group-svg {
-    left: -8px !important;
+    left: 4px !important;
   }
 
   .section-hero .integrations-svg-group {
-    right: -8px !important;
+    right: 4px !important;
   }
+
+  .section-hero .hero-center-textai5 { width: calc(100% - 16px); max-width: 580px; bottom: 6px; }
+  .section-hero .centertext4 { padding: 12px 14px; gap: 12px; }
+  .section-hero .hero-center-textai { font-size: 12px; }
+  .section-hero .hero-center-textai2 { font-size: 10px; }
 }
 
 @media (max-width: 480px) {
   section.section-hero {
-    height: 560px;
+    height: 650px;
     margin-inline: 8px;
   }
 
   .section-hero .hero-center-logo-card {
-    width: 48px;
-    height: 48px;
-    margin-bottom: 12px;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 26px;
   }
 
   .section-hero .zodo-center-icon {
-    width: 44px;
-    height: 44px;
+    width: 72px;
+    height: 72px;
   }
 
   .section-hero .hero-title-dark,
@@ -759,10 +808,59 @@ canvas {
     font-size: 28px;
   }
 
+  .section-hero .hero-title-dark { font-weight: 700; }
+  .section-hero .hero-center { top: 80px; width: calc(100% - 20px); }
+
   .section-hero .hero-sub {
-    max-width: 270px;
+    max-width: 340px;
     font-size: 14px;
   }
+}
+
+@media (max-width: 359px) {
+  .section-hero .hero-title-dark, .section-hero .hero-title-light { font-size: 24px; }
+  .section-hero .hero-center-logo-card { width: 64px; height: 64px; }
+  .section-hero .zodo-center-icon { width: 60px; height: 60px; }
+  .section-hero .centertext3555 { flex-basis: 42px; width: 42px; height: 48px; }
+}
+
+/* Mobile artwork follows the supplied overlapping and edge-cropped compositions. */
+@media (max-width: 768px) {
+  .section-features .features-row-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .section-features .features-row-1 :is(.feat-card, .feat-card2) { padding: 0 !important; overflow: hidden; }
+  .section-features .features-row-1 .feat-card-images {
+    position: relative;
+    display: block !important;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1.14;
+    margin: 0;
+    overflow: hidden;
+  }
+  .section-features .features-row-1 .feat-card-images > img {
+    position: absolute !important;
+    width: 62% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    filter: none;
+    box-shadow: none;
+  }
+  .section-features .feat-card-images .feat-img-workspace { top: 9% !important; left: 10% !important; right: auto !important; }
+  .section-features .feat-card-images .feat-img-marketing { top: 31% !important; right: 4% !important; left: auto !important; z-index: 1; }
+  .section-features .features-row-1 .feat-time-images { aspect-ratio: 1.5; }
+  .section-features .features-row-1 .feat-time-images > img { width: 52% !important; top: 8% !important; }
+  /* SVG artwork starts at x=16 (left) and ends at x=235 (right) in a 249px viewBox. */
+  .section-features .feat-time-images .feat-img-weekly { left: -3.342% !important; right: auto !important; }
+  .section-features .feat-time-images .feat-img-percent { right: -2.924% !important; left: auto !important; }
+  .section-features .feat-time-images .feat-img-meetings { display: none !important; }
+  .section-features .features-row-1 :is(.feat-card-text, .feat-card-text2) { padding: 10px 20px 24px !important; }
+  .section-features .features-row-1 .feat-card-title { margin: 0 0 12px; padding: 0; font-size: 22px; line-height: 1.3; }
+  .section-features .features-row-1 .feat-card-desc { margin: 0; font-size: 14px; line-height: 1.65; }
+  .section-features .features-row-1 .feat-card-desc br { display: none; }
 }
 
 .zodo-menu-open,

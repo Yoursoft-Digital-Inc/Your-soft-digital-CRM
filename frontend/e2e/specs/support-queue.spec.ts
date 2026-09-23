@@ -144,7 +144,7 @@ test("read-only role access cannot open or submit role creation", async ({ page 
   await page.goto("/roles"); await ready(page);
   await expect(page.locator(".roles-reference-page")).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("zodo:roles-create")));
-  await expect(page.getByText("You do not have permission to create roles.")).toBeVisible();
+  await expect(page.getByText("You do not have permission to create roles.", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Create New Role" })).toBeHidden();
   expect(writes.filter(item => item.path.endsWith("/roles"))).toHaveLength(0);
 });

@@ -1044,7 +1044,9 @@ test("support regression: server idle expiry clears the session and redirects to
   expect(polls).toBeGreaterThanOrEqual(2);
 });
 
-test("support regression: chat retains failed drafts and sends once with readable receipts", async ({ page }, testInfo) => {
+test("support regression: chat retains failed drafts and sends once with readable receipts", async ({ page, context, baseURL }, testInfo) => {
+  await context.route("**/*", route => new URL(route.request().url()).origin === baseURL ? route.fallback() : route.abort());
+  await context.routeWebSocket("**/*", socket => socket.close());
   const participant = (id: string, name: string) => ({ id, employeeId: id, userId: id, name, email: `${id}@example.test`, status: "online", role: "Staff" });
   const conversation = { id: "support-chat", name: null, isGroup: false, participants: [participant("ui-admin", "UI Admin"), participant("crew", "Roofing Crew")], unreadCount: 0, createdAt: "2026-09-19T08:00:00Z", updatedAt: "2026-09-19T08:00:00Z" };
   const messages = [{ id: "message-1", roomId: "support-chat", senderId: "crew", senderName: "Roofing Crew", content: "The inspection is ready for review.", status: "read", attachments: [], createdAt: "2026-09-19T08:00:00Z" }];
@@ -1085,7 +1087,8 @@ test("support regression: chat retains failed drafts and sends once with readabl
     await expect(page.getByText("Mock reply for the support regression", { exact: true })).toBeVisible();
     await expect(page.getByText("Mock reply for the support regression", { exact: true })).toHaveCSS("color", "rgb(255, 255, 255)");
     const text = page.getByText("The inspection is ready for review.", { exact: true });
-    await expect(text).toHaveCSS("font-size", "14px");
+    await expect(text).toHaveCSS("font-size", "15px");
+    await expect(message).toHaveCSS("font-size", "16px");
     await message.click({ trial: true });
     await message.fill("Unsent mobile layout check");
     await page.getByRole("button", { name: "Send message", exact: true }).click({ trial: true });
@@ -1136,6 +1139,71 @@ for (const width of [390, 768, 1366]) {
     await expect(dialog).not.toBeVisible();
   });
 }
+
+for (const width of [390, 1440]) {
+  test(`TK-0107 suspension requires reason and retains the directory record at ${width}`, async ({ page, context, baseURL }) => {
+    await context.route("**/*", route => new URL(route.request().url()).origin === baseURL ? route.fallback() : route.abort());
+    await context.routeWebSocket("**/*", socket => socket.close());
+    const writes: { method: string; path: string; body: any }[] = [];
+    let suspended = false;
+    const user = { id: "target-user", firstName: "Test", lastName: "Member", fullName: "Test Member", email: "member@example.test", status: "ACTIVE", membershipStatus: "active", role: { id: "staff", name: "Staff" } };
+    await page.route("**/api/v1/users**", async route => {
+      const request = route.request(), path = new URL(request.url()).pathname;
+      if (request.method() !== "GET") {
+        writes.push({ method: request.method(), path, body: request.postDataJSON() });
+        suspended = true;
+      }
+      const row = { ...user, status: suspended ? "SUSPENDED" : "ACTIVE", membershipStatus: suspended ? "suspended" : "active" };
+      return route.fulfill({ json: success(request.method() === "GET" ? [row] : row) });
+    });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/settings/team");
+    await expect(page.getByText("Test Member", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove", exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Suspend", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Suspend Test Member?" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Suspend access" })).toBeDisabled();
+    await dialog.getByLabel("Reason for suspension").fill("  ");
+    await expect(dialog.getByRole("button", { name: "Suspend access" })).toBeDisabled();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    expect(writes).toEqual([]);
+    await page.getByRole("button", { name: "Suspend", exact: true }).click();
+    await dialog.getByLabel("Reason for suspension").fill("Contract ended");
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
+    await dialog.getByRole("button", { name: "Suspend access" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Test Member", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Suspended", exact: true })).toBeDisabled();
+    expect(writes).toEqual([{ method: "POST", path: "/api/v1/users/target-user/suspend", body: { reason: "Contract ended" } }]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
+test("TK-0107 bulk deactivation uses reasoned suspension, never DELETE", async ({ page, context, baseURL }) => {
+  await context.route("**/*", route => new URL(route.request().url()).origin === baseURL ? route.fallback() : route.abort());
+  await context.routeWebSocket("**/*", socket => socket.close());
+  const writes: Array<{ method: string; path: string; body: unknown }> = [];
+  const user = { id: "target-user", firstName: "Test", lastName: "Member", fullName: "Test Member", email: "member@example.test", status: "ACTIVE", membershipStatus: "active", role: { id: "staff", name: "Staff" }, createdAt: "2026-09-01T12:00:00Z" };
+  await page.route("**/api/v1/users**", route => {
+    const request = route.request();
+    if (request.method() !== "GET") writes.push({ method: request.method(), path: new URL(request.url()).pathname, body: request.postDataJSON() });
+    return route.fulfill({ json: success(request.method() === "GET" ? [user] : user) });
+  });
+  await page.goto("/users");
+  await expect(page.getByText("Test Member", { exact: true })).toBeVisible();
+  await page.getByRole("checkbox", { name: "Select all visible users" }).check();
+  await page.getByRole("button", { name: "Actions", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Deactivate", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Suspend Test Member?" });
+  await expect(dialog.getByRole("button", { name: "Suspend access" })).toBeDisabled();
+  expect(writes).toEqual([]);
+  await dialog.getByLabel("Reason for suspension").fill("Contract ended");
+  await dialog.getByRole("button", { name: "Suspend access" }).click();
+  await expect(dialog).toBeHidden();
+  expect(writes).toEqual([{ method: "POST", path: "/api/v1/users/target-user/suspend", body: { reason: "Contract ended" } }]);
+});
 
 test.describe("TK-0100 mailbox password controls", () => {
   const masked = "\u2022".repeat(8);
@@ -1230,10 +1298,13 @@ test.describe("TK-0100 mailbox password controls", () => {
         const input = page.getByLabel(`${protocol} password`, { exact: true });
         const reveal = page.getByRole("button", { name: `Show ${protocol} password`, exact: true });
         await expect(input).toHaveAttribute("type", "password");
-        await expect(reveal).toBeDisabled();
+        await expect(reveal).toBeEnabled();
         await expect(reveal).toHaveAttribute("aria-pressed", "false");
-        await expect(reveal).toHaveAttribute("title", "Saved passwords cannot be revealed. Enter a new password to preview it.");
-        await input.fill("");
+        await reveal.click();
+        await expect(page.getByRole("status").filter({ hasText: "Saved passwords are not returned by the server." })).toBeVisible();
+        await expect(input).toHaveValue(masked);
+        await page.getByRole("button", { name: `Replace ${protocol} password`, exact: true }).click();
+        await expect(input).toHaveValue("");
         await expect(reveal).toBeDisabled();
         await expect(input).toHaveAttribute("type", "password");
       }
@@ -1265,7 +1336,7 @@ test.describe("TK-0100 mailbox password controls", () => {
       expect(JSON.stringify(writes[0].body)).not.toContain(masked);
       for (const field of protocols) {
         await expect(page.getByLabel(`${field} password`, { exact: true })).toHaveValue(masked);
-        await expect(page.getByRole("button", { name: `Show ${field} password`, exact: true })).toBeDisabled();
+        await expect(page.getByRole("button", { name: `Show ${field} password`, exact: true })).toBeEnabled();
       }
       expect(writes).toHaveLength(1);
     });
@@ -1299,10 +1370,10 @@ test.describe("TK-0100 mailbox password controls", () => {
       expect(JSON.stringify(writes[0].body)).not.toContain(masked);
       await expect(input).toHaveValue(masked);
       await expect(input).toHaveAttribute("type", "password");
-      await expect(page.getByRole("button", { name: `${protocol} password`, exact: false })).toBeDisabled();
-      await expect(page.getByRole("button", { name: `${protocol} password`, exact: false })).toHaveAttribute("aria-pressed", "false");
+      await expect(page.getByRole("button", { name: `Show ${protocol} password`, exact: true })).toBeEnabled();
+      await expect(page.getByRole("button", { name: `Show ${protocol} password`, exact: true })).toHaveAttribute("aria-pressed", "false");
       await expect(page.getByLabel(`${otherProtocol} password`, { exact: true })).toHaveValue(masked);
-      await expect(page.getByRole("button", { name: `Show ${otherProtocol} password`, exact: true })).toBeDisabled();
+      await expect(page.getByRole("button", { name: `Show ${otherProtocol} password`, exact: true })).toBeEnabled();
       expect(writes).toHaveLength(1);
     });
   }

@@ -25,9 +25,10 @@ const LANDING_BASE_PATH = "/landing/";
 // These public files have stable names and a one-hour production cache lifetime.
 const LANDING_ASSET_REVISIONS: Record<string, string> = {
   "styles.css": "20260920",
-  "ticket-public-updates.css": "20260920",
+  "ticket-public-updates.css": "20260923",
   "workflow-redesign.css": "20260921",
   "hero-graphics/proudly-canadian-company.svg": "20260920",
+  "hero-graphics/work-in-progress.svg": "20260923",
 };
 const LOCAL_STYLESHEET_TIMEOUT_MS = 10_000;
 const EXTERNAL_STYLESHEET_TIMEOUT_MS = 3_000;

@@ -1,11 +1,20 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuditAction } from '@prisma/client';
-import { sendCreated, sendNoContent, sendSuccess } from '../../common/utils/responseFormatter';
+import { sendCreated, sendSuccess } from '../../common/utils/responseFormatter';
 import { sanitizeBody } from '../../common/utils/sanitize-body';
 import { auditService } from '../audit/audit.service';
 import { usersService } from './users.service';
 
 export class UsersController {
+  async suspend(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const user = await usersService.suspend(req.params.id, req.context.tenantId, req.user!.userId, req.body.reason);
+      sendSuccess(res, user, 'Workspace access suspended; records retained');
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async create(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const user = await usersService.create(sanitizeBody(req.body), req.context.tenantId);
@@ -56,7 +65,7 @@ export class UsersController {
 
   async updateStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const user = await usersService.updateStatus(req.params.id, req.context.tenantId, req.body.status);
+      const user = await usersService.updateStatus(req.params.id, req.context.tenantId, req.body.status, req.user!.userId, req.body.reason);
       await auditService.logWithContext(req, AuditAction.UPDATE, 'users', `Updated user status for ${user.email}`);
       sendSuccess(res, user, 'User status updated');
     } catch (error) {
@@ -74,15 +83,6 @@ export class UsersController {
     }
   }
 
-  async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-      await usersService.delete(req.params.id, req.context.tenantId);
-      await auditService.logWithContext(req, AuditAction.DELETE, 'users', `Removed user ${req.params.id} from workspace`);
-      sendNoContent(res);
-    } catch (error) {
-      next(error);
-    }
-  }
 }
 
 export const usersController = new UsersController();

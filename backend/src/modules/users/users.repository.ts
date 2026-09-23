@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { Prisma, UserStatus } from '@prisma/client';
 import { prisma } from '../../config/database';
+import { BadRequestError, NotFoundError } from '../../common/errors/HttpErrors';
 import { type CreateUserDto, type UpdateUserDto, type UserQueryDto } from './users.dto';
 
 const tenantMembershipInclude = (tenantId: string) => ({
@@ -107,9 +108,9 @@ export class UsersRepository {
 
     const where: Prisma.UserWhereInput = {
       employees: {
-        some: { tenantId },
+        some: { tenantId, ...(status === 'SUSPENDED' || status === 'INACTIVE' ? { isActive: false } : status ? { isActive: true } : {}) },
       },
-      ...(status ? { status } : {}),
+      ...(status && status !== 'SUSPENDED' && status !== 'INACTIVE' ? { status } : {}),
       ...(search
         ? {
             OR: [
@@ -149,7 +150,6 @@ export class UsersRepository {
           ...(data.lastName !== undefined ? { lastName: data.lastName } : {}),
           ...(data.phone !== undefined ? { phone: data.phone } : {}),
           ...(data.avatar !== undefined ? { avatar: data.avatar } : {}),
-          ...(data.status !== undefined ? { status: data.status } : {}),
         },
       });
       if (result.count === 0) {
@@ -175,19 +175,10 @@ export class UsersRepository {
 
   async updateStatus(id: string, tenantId: string, status: UserStatus) {
     await prisma.$transaction(async (tx) => {
-      const result = await tx.user.updateMany({
-        where: {
-          id,
-          employees: {
-            some: { tenantId },
-          },
-        },
-        data: { status },
-      });
-      if (result.count === 0) {
-        throw new Error('User not found or access denied');
-      }
-
+      if (status !== 'ACTIVE' && status !== 'PENDING_VERIFICATION') throw new BadRequestError('Suspension requires a reason');
+      const member = await tx.employee.findFirst({ where: { tenantId, userId: id }, include: { user: true } });
+      if (!member) throw new NotFoundError('User not found');
+      if (!['ACTIVE', 'PENDING_VERIFICATION'].includes(member.user.status)) throw new BadRequestError('This account is disabled. Contact the platform administrator.');
       await tx.employee.updateMany({
         where: {
           tenantId,
@@ -214,42 +205,18 @@ export class UsersRepository {
     return this.findById(id, tenantId);
   }
 
-  async deactivateMembership(id: string, tenantId: string) {
+  async suspendMembership(id: string, tenantId: string, actorId: string, reason: string) {
     await prisma.$transaction(async (tx) => {
-      await tx.employee.updateMany({
-        where: {
-          tenantId,
-          userId: id,
-        },
-        data: {
-          isActive: false,
-        },
-      });
-
-      const result = await tx.user.updateMany({
-        where: {
-          id,
-          employees: {
-            some: { tenantId },
-          },
-        },
-        data: {
-          status: 'INACTIVE',
-        },
-      });
-      if (result.count === 0) {
-        throw new Error('User not found or access denied');
-      }
-
-      await tx.refreshToken.updateMany({
-        where: {
-          userId: id,
-          revokedAt: null,
-        },
-        data: {
-          revokedAt: new Date(),
-        },
-      });
+      const member = await tx.employee.findFirst({ where: { tenantId, userId: id }, include: { role: true } });
+      if (!member) throw new NotFoundError('User not found');
+      if (member.role.name.toLowerCase() === 'owner') throw new BadRequestError('The workspace owner cannot be suspended');
+      // Suspend only this membership; retain the user, history and access to other workspaces.
+      await tx.employee.update({ where: { id: member.id }, data: { isActive: false } });
+      await tx.auditLog.create({ data: {
+        tenantId, userId: actorId, action: 'UPDATE', module: 'users', entityType: 'User', entityId: id,
+        description: `Workspace access suspended: ${reason}`,
+        oldValues: { isActive: member.isActive }, newValues: { isActive: false, reason },
+      } });
     });
   }
 }

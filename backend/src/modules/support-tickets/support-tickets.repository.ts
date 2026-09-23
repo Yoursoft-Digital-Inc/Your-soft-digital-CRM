@@ -1,11 +1,12 @@
 import { Prisma, TicketPriority, TicketStatus } from '@prisma/client';
 import { prisma } from '../../config/database';
-import { BadRequestError } from '../../common/errors/HttpErrors';
+import { BadRequestError, NotFoundError } from '../../common/errors/HttpErrors';
 import type {
   AddSupportTicketMessageDto,
   CreateSupportTicketDto,
   SupportTicketQueryDto,
   SupportTicketRequesterIdentity,
+  ReopenSupportTicketDetails,
 } from './support-tickets.dto';
 
 const ticketInclude = {
@@ -150,13 +151,20 @@ export class SupportTicketsRepository {
           ticketNumber,
           subject: data.subject,
           description: data.description,
+          pageUrl: data.pageUrl || null,
           priority: data.priority || 'MEDIUM',
           category: data.category || 'Technical',
           requesterUserId: requester.userId || null,
           requesterName: requester.requesterName,
           requesterEmail: requester.requesterEmail.toLowerCase(),
           status: 'OPEN',
-          messagesCount: 0,
+          messagesCount: data.pageUrl ? 1 : 0,
+          ...(data.pageUrl ? { messages: { create: {
+            sender: requester.requesterName,
+            message: `Page URL: ${data.pageUrl}`,
+            isStaff: false,
+            isInternal: false,
+          } } } : {}),
           attachments: (data.attachments || []) as Prisma.InputJsonValue,
         },
         include: ticketInclude,
@@ -233,16 +241,22 @@ export class SupportTicketsRepository {
     requester: SupportTicketRequesterIdentity,
     status: TicketStatus,
     actor: string,
-    comment?: string
+    comment?: string,
+    details: ReopenSupportTicketDetails = {}
   ) {
     return prisma.$transaction(async (tx) => {
       const existing = await this.findExistingForRequester(tx, id, tenantId, requester);
       if (!existing) {
-        throw new Error('Ticket not found');
+        throw new NotFoundError('Ticket not found');
       }
 
       if (existing.status === status) {
+        if (details.attachments?.length) throw new BadRequestError('The ticket status changed. Refresh the ticket before reopening it.');
         return existing;
+      }
+
+      if (status !== 'OPEN' && (details.pageUrl || details.attachments?.length)) {
+        throw new BadRequestError('Page URL and attachments can only be added when reopening a ticket.');
       }
 
       const normalizedComment = comment?.trim();
@@ -260,20 +274,29 @@ export class SupportTicketsRepository {
         );
       }
 
-      await tx.supportTicket.update({
-        where: { id },
+      // Compare the version as well as status so concurrent reopen requests cannot overwrite attachments.
+      const updated = await tx.supportTicket.updateMany({
+        where: { id, status: existing.status, updatedAt: existing.updatedAt },
         data: {
           status,
           resolvedAt: status === 'CLOSED' ? new Date() : null,
+          ...(details.pageUrl ? { pageUrl: details.pageUrl } : {}),
+          ...(details.attachments?.length ? { attachments: [
+            ...(Array.isArray(existing.attachments) ? existing.attachments : []),
+            ...details.attachments,
+          ] as Prisma.InputJsonValue } : {}),
           ...(normalizedComment ? { messagesCount: { increment: 1 } } : {}),
         },
       });
+      if (!updated.count) throw new BadRequestError('The ticket changed. Refresh it before trying again.');
       if (normalizedComment) {
         await tx.ticketMessage.create({
           data: {
             ticketId: id,
             sender: actor,
-            message: normalizedComment,
+            message: [normalizedComment, details.pageUrl ? `Page URL: ${details.pageUrl}` : '',
+              details.attachments?.length ? `Attached ${details.attachments.length} file(s) when reopening.` : '',
+            ].filter(Boolean).join('\n\n'),
             isStaff: false,
             isInternal: false,
           },

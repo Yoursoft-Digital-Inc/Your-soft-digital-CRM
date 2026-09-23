@@ -58,6 +58,7 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(dialog.getByRole("button", { name: /Create Ticket/ })).toBeDisabled();
     await dialog.getByPlaceholder("Brief description of the issue").fill("Local support regression");
     await dialog.getByPlaceholder("Provide details about the issue...").fill("This is a local mocked support message, not a production request.");
+    await dialog.getByLabel("Page URL").fill("https://roofing.zodo.ca/dashboard");
     await dialog.getByRole("button", { name: /Create Ticket/ }).click();
     await expect(dialog).toBeHidden();
     expect(writes.some(item => item.path.endsWith("/support-tickets") && item.body.subject === "Local support regression")).toBe(true);

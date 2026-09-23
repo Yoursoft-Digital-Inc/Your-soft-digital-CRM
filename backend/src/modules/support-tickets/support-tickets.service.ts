@@ -9,6 +9,7 @@ import {
   type SupportTeamMemberDto,
   type SupportTicketQueryDto,
   type SupportTicketRequesterIdentity,
+  type ReopenSupportTicketDetails,
   toSupportTicketDto,
 } from './support-tickets.dto';
 import { supportTicketsRealtimeService } from './support-tickets.realtime';
@@ -135,7 +136,8 @@ export class SupportTicketsService {
   async createTicket(
     tenantId: string,
     requester: SupportTicketRequesterIdentity,
-    data: CreateSupportTicketDto
+    data: CreateSupportTicketDto,
+    onSaved?: () => void
   ) {
     const requesterProfile = await this.getRequesterProfile(requester);
     const ticket = await supportTicketsRepository.create(tenantId, {
@@ -143,6 +145,7 @@ export class SupportTicketsService {
       requesterName: requesterProfile.requesterName,
       requesterEmail: requesterProfile.requesterEmail,
     }, data);
+    onSaved?.();
 
     try {
       const emailAttachments = await this.buildSupportEmailAttachments(
@@ -243,9 +246,12 @@ export class SupportTicketsService {
     requester: SupportTicketRequesterIdentity,
     status: TicketStatus,
     actor: string,
-    comment?: string
+    comment?: string,
+    details?: ReopenSupportTicketDetails,
+    onSaved?: () => void
   ) {
-    const ticket = await supportTicketsRepository.updateStatusForRequester(id, tenantId, requester, status, actor, comment);
+    const ticket = await supportTicketsRepository.updateStatusForRequester(id, tenantId, requester, status, actor, comment, details);
+    onSaved?.();
     await this.emitTicketEvent('ticket_updated', ticket);
 
     const supportTeam = await this.getSupportTeamDirectory();

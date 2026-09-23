@@ -56,3 +56,20 @@ export const uploadMultiple = multer({
     fileFilter,
     limits: { fileSize: MAX_FILE_SIZE },
 }).array('files', 10);
+
+const SUPPORT_EXTENSIONS = new Set([
+    '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.heic', '.heif',
+    '.mp4', '.webm', '.mov', '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.txt', '.csv', '.zip',
+]);
+
+export const uploadSupportAttachments = multer({
+    storage,
+    fileFilter: (_req, file, cb) => {
+        if (!SUPPORT_EXTENSIONS.has(path.extname(file.originalname).toLowerCase())) {
+            cb(new Error('Unsupported attachment type. Use a screenshot, video, PDF, document or ZIP.'));
+            return;
+        }
+        cb(null, true);
+    },
+    limits: { fileSize: MAX_FILE_SIZE, files: 10, fields: 10, fieldSize: 50000 },
+}).array('files', 10);

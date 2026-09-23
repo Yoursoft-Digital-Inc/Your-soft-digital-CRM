@@ -18,6 +18,18 @@ function getRequesterIdentity(req: Request) {
   };
 }
 
+function getAttachments(req: Request) {
+  const files = Array.isArray(req.files) ? req.files : [];
+  const baseUrl = `${req.protocol}://${req.get('host')}`;
+  return files.map(file => ({
+    name: file.originalname,
+    url: `${baseUrl}/uploads/${req.context.tenantId}/${file.filename}`,
+    type: file.mimetype,
+    size: formatFileSize(file.size),
+    storedName: file.filename,
+  }));
+}
+
 function getRequesterDisplayName(req: Request): string {
   const firstName = req.employee?.user?.firstName;
   const lastName = req.employee?.user?.lastName;
@@ -68,26 +80,18 @@ export class SupportTicketsController {
 
   async createTicketWithAttachments(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const files = ((req as any).files as Express.Multer.File[] | undefined) || [];
-      const baseUrl = `${req.protocol}://${req.get('host')}`;
-      const attachments = files.map((file) => ({
-        name: file.originalname,
-        url: `${baseUrl}/uploads/${req.context.tenantId}/${file.filename}`,
-        type: file.mimetype,
-        size: formatFileSize(file.size),
-        storedName: file.filename,
-      }));
-
       const ticket = await supportTicketsService.createTicket(
         req.context.tenantId,
         getRequesterIdentity(req),
         {
           subject: req.body.subject,
           description: req.body.description,
+          pageUrl: req.body.pageUrl,
           priority: req.body.priority,
           category: req.body.category,
-          attachments,
-        }
+          attachments: getAttachments(req),
+        },
+        () => { res.locals.supportUploadsCommitted = true; }
       );
       res.status(201).json({ success: true, data: ticket, message: 'Ticket created with attachments' });
     } catch (error) {
@@ -116,12 +120,21 @@ export class SupportTicketsController {
         getRequesterIdentity(req),
         req.body.status as TicketStatus,
         getRequesterDisplayName(req),
-        req.body.comment
+        req.body.comment,
+        { pageUrl: req.body.pageUrl, attachments: getAttachments(req) },
+        () => { res.locals.supportUploadsCommitted = true; }
       );
       res.json({ success: true, data: ticket, message: `Ticket status updated to ${req.body.status}` });
     } catch (error) {
       next(error);
     }
+  }
+
+  async authorizeUpload(req: Request, _res: Response, next: NextFunction): Promise<void> {
+    try {
+      await supportTicketsService.getRequesterTicketById(req.params.id, req.context.tenantId, getRequesterIdentity(req));
+      next();
+    } catch (error) { next(error); }
   }
 
   async addMessage(req: Request, res: Response, next: NextFunction): Promise<void> {

@@ -25,6 +25,8 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import useIsMobile from "@/hooks/useIsMobile";
+import { TicketAttachments } from "@/components/support/TicketAttachments";
+import { isValidTicketPageUrl } from "@/lib/support-ticket-url";
 import {
   Headphones, Search, Plus, X, Eye, Pencil, Trash2, MoreVertical, RefreshCw,
   Sparkles, CheckCircle2, Clock, AlertTriangle, XCircle, MessageSquare,
@@ -32,7 +34,7 @@ import {
   BookOpen, HelpCircle, FileText, FolderOpen, Star, Zap,
   TrendingUp, ArrowUp, ArrowDown, Filter, Tag, CreditCard, Rocket,
   ThumbsUp, ThumbsDown, ExternalLink, Copy, Lightbulb,
-  Paperclip, Image, FileText as FileIcon, Film,
+  Paperclip,
   type LucideIcon,
 } from "lucide-react";
 
@@ -41,6 +43,7 @@ import {
 // ============================================
 interface Ticket {
   id: string; ticketNumber: string; subject: string; description: string;
+  pageUrl?: string | null;
   status: "open" | "in-progress" | "waiting" | "resolved" | "closed";
   priority: "low" | "medium" | "high" | "urgent";
   category: string; requester: string; requesterEmail: string; assignee?: string;
@@ -90,6 +93,7 @@ const mapTicket = (t: ApiTicket): Ticket => ({
   ticketNumber: t.ticketNumber,
   subject: t.subject,
   description: t.description,
+  pageUrl: t.pageUrl,
   status: t.status.toLowerCase().replace('_', '-') as Ticket["status"],
   priority: t.priority.toLowerCase() as Ticket["priority"],
   category: t.category,
@@ -272,6 +276,9 @@ const SupportPage = () => {
   const [replyText, setReplyText] = useState("");
   const [statusAction, setStatusAction] = useState<"close" | "reopen" | null>(null);
   const [statusComment, setStatusComment] = useState("");
+  const [statusPageUrl, setStatusPageUrl] = useState("");
+  const [statusFiles, setStatusFiles] = useState<File[]>([]);
+  const [isStatusSubmitting, setIsStatusSubmitting] = useState(false);
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
   const [faqCategory, setFaqCategory] = useState("all");
   const [streamState, setStreamState] = useState<"connecting" | "live" | "reconnecting">("connecting");
@@ -280,12 +287,12 @@ const SupportPage = () => {
   const canCreateTickets = useCanPerformAction("support", "create");
   const canUpdateTickets = useCanPerformAction("support", "update");
   const canDeleteTickets = useCanPerformAction("support", "delete");
-  const [formData, setFormData] = useState({ subject: "", description: "", priority: "medium" as Ticket["priority"], category: "Technical" });
+  const [formData, setFormData] = useState({ subject: "", description: "", pageUrl: "", priority: "medium" as Ticket["priority"], category: "Technical" });
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const trimmedSubject = formData.subject.trim();
   const trimmedDescription = formData.description.trim();
-  const canSubmitTicket = trimmedSubject.length >= 3 && trimmedDescription.length >= 10;
+  const canSubmitTicket = trimmedSubject.length >= 3 && trimmedDescription.length >= 10 && isValidTicketPageUrl(formData.pageUrl);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -296,6 +303,7 @@ const SupportPage = () => {
       setFormData({
         subject: contact === "callback" ? "Support callback request" : contact === "feedback" ? "Help Center feedback" : "",
         description: contact === "feedback" ? params.get("feedback") || "" : "",
+        pageUrl: "",
         priority: "medium",
         category: "General",
       });
@@ -452,6 +460,14 @@ const SupportPage = () => {
     return Boolean(ticket && canUpdateTickets && (ticket.status === "closed" || ticket.status === "resolved"));
   }, [canUpdateTickets]);
 
+  const beginStatusAction = (ticket: Ticket, action: "close" | "reopen") => {
+    setCurrentTicket(ticket);
+    setStatusComment("");
+    setStatusPageUrl(ticket.pageUrl || "");
+    setStatusFiles([]);
+    setStatusAction(action);
+  };
+
   const requestTicketMove = useCallback((ticket: Ticket, nextStatus: Ticket["status"]) => {
     if (!canUpdateTickets) {
       showPermissionDenied("You no longer have permission to update support tickets.");
@@ -463,6 +479,8 @@ const SupportPage = () => {
     if (nextStatus === "open" && (ticket.status === "closed" || ticket.status === "resolved")) {
       setCurrentTicket(ticket);
       setStatusComment("");
+      setStatusPageUrl(ticket.pageUrl || "");
+      setStatusFiles([]);
       setStatusAction("reopen");
       return;
     }
@@ -491,6 +509,7 @@ const SupportPage = () => {
 
   // Handlers
   const handleCreateTicket = async () => {
+    if (isSubmitting) return;
     if (!canCreateTickets) {
       showPermissionDenied("You no longer have permission to create support tickets.");
       return;
@@ -499,7 +518,7 @@ const SupportPage = () => {
     if (!canSubmitTicket) {
       toast({
         title: "Validation Error",
-        description: trimmedSubject.length < 3 ? "Subject must be at least 3 characters." : "Description must be at least 10 characters.",
+        description: trimmedSubject.length < 3 ? "Subject must be at least 3 characters." : trimmedDescription.length < 10 ? "Description must be at least 10 characters." : "Enter the affected page's http:// or https:// URL.",
         variant: "destructive",
       });
       return;
@@ -510,7 +529,8 @@ const SupportPage = () => {
       const payload = {
         subject: trimmedSubject,
         description: trimmedDescription,
-        priority: formData.priority.toUpperCase(),
+        pageUrl: formData.pageUrl.trim(),
+        priority: formData.priority.toUpperCase() as ApiTicket["priority"],
         category: formData.category,
       };
 
@@ -522,7 +542,7 @@ const SupportPage = () => {
       }
       setTickets(prev => upsertTicket(prev, mapTicket(result)));
       setIsFormOpen(false);
-      setFormData({ subject: "", description: "", priority: "medium", category: "Technical" });
+      setFormData({ subject: "", description: "", pageUrl: "", priority: "medium", category: "Technical" });
       setSelectedFiles([]);
       toast({ title: "Ticket created", description: `${result.ticketNumber} is now in your support inbox. You can follow its progress and reply there.`, variant: "success" });
     } catch (err) {
@@ -555,14 +575,14 @@ const SupportPage = () => {
     }
   };
 
-  const updateTicketStatus = async (id: string, status: Ticket["status"], comment?: string): Promise<boolean> => {
+  const updateTicketStatus = async (id: string, status: Ticket["status"], comment?: string, details?: { pageUrl?: string; files?: File[] }): Promise<boolean> => {
     if (!canUpdateTickets) {
       showPermissionDenied("You no longer have permission to update support tickets.");
       return false;
     }
 
     try {
-      const updated = await apiUpdateStatus(id, toApiStatus(status), comment);
+      const updated = await apiUpdateStatus(id, toApiStatus(status), comment, details);
       const nextTicket = mapTicket(updated);
       setTickets(prev => upsertTicket(prev, nextTicket));
       setCurrentTicket(prev => (prev?.id === id ? nextTicket : prev));
@@ -575,19 +595,25 @@ const SupportPage = () => {
   };
 
   const submitStatusAction = async () => {
-    if (!currentTicket || !statusAction) return;
+    if (!currentTicket || !statusAction || isStatusSubmitting) return;
     const nextStatus = statusAction === "close" ? "closed" : "open";
 
     if (statusAction === "reopen" && !statusComment.trim()) {
       toast({ title: "Comment required", description: "Tell support why this ticket still needs attention.", variant: "destructive" });
       return;
     }
-
-    const didUpdate = await updateTicketStatus(currentTicket.id, nextStatus, statusComment);
-    if (didUpdate) {
-      setStatusAction(null);
-      setStatusComment("");
+    if (statusAction === "reopen" && !isValidTicketPageUrl(statusPageUrl)) {
+      toast({ title: "Page URL required", description: "Enter the affected page's http:// or https:// URL.", variant: "destructive" });
+      return;
     }
+    setIsStatusSubmitting(true);
+    try {
+      const didUpdate = await updateTicketStatus(currentTicket.id, nextStatus, statusComment,
+        statusAction === "reopen" ? { pageUrl: statusPageUrl.trim(), files: statusFiles } : undefined);
+      if (didUpdate) {
+        setStatusAction(null); setStatusComment(""); setStatusFiles([]); setStatusPageUrl("");
+      }
+    } finally { setIsStatusSubmitting(false); }
   };
 
   const handleDelete = async () => {
@@ -879,7 +905,7 @@ const SupportPage = () => {
                               {canReopenTicket(ticket) && (
                                 <>
                                   <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => { setCurrentTicket(ticket); setStatusComment(""); setStatusAction("reopen"); }} className="rounded-md">
+                                  <DropdownMenuItem onClick={() => beginStatusAction(ticket, "reopen")} className="rounded-md">
                                     <RefreshCw size={14} className="mr-2" />
                                     Reopen Ticket
                                   </DropdownMenuItem>
@@ -952,7 +978,7 @@ const SupportPage = () => {
                                     <DropdownMenuTrigger asChild onClick={(event) => event.stopPropagation()}>
                                       <button type="button" className="mt-3 inline-flex w-full items-center justify-center rounded border border-[#E2E8F0] py-1.5 text-[11px] font-semibold text-[#475569] hover:bg-[#F8FAFC]">Move ticket</button>
                                     </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="start" className="w-44 rounded-md">
+                                    <DropdownMenuContent align="start" className="w-44 rounded-md" onClick={event => event.stopPropagation()}>
                                       {(["open", "in-progress", "waiting", "resolved", "closed"] as Ticket["status"][]).filter((nextStatus) => nextStatus !== ticket.status).map((nextStatus) => (
                                         <DropdownMenuItem key={nextStatus} onClick={() => requestTicketMove(ticket, nextStatus)} className="rounded-md capitalize">
                                           Move to {statusConfig[nextStatus].label}
@@ -1087,9 +1113,9 @@ const SupportPage = () => {
       </div>
 
       {/* Create Ticket Dialog */}
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className={cn(
-          "p-0 overflow-hidden",
+      <Dialog open={isFormOpen} onOpenChange={open => { if (!isSubmitting) setIsFormOpen(open); }}>
+        <DialogContent data-support-dialog className={cn(
+          "p-0 max-h-[100dvh] overflow-y-auto",
           isMobile ? "h-[100dvh] w-screen max-w-none rounded-none border-0" : "sm:max-w-[500px] rounded-md",
         )}>
           <div className="p-6 border-b border-[rgba(15,23,42,0.06)]">
@@ -1107,6 +1133,14 @@ const SupportPage = () => {
             {formData.description.length > 0 && trimmedDescription.length < 10 && (
               <p className="text-xs text-red-600">Description must be at least 10 characters.</p>
             )}
+            <div>
+              <Label htmlFor="ticket-page-url">Page URL *</Label>
+              <Input id="ticket-page-url" type="url" inputMode="url" autoCapitalize="none" maxLength={2048} required
+                value={formData.pageUrl} onChange={event => setFormData(p => ({ ...p, pageUrl: event.target.value }))}
+                placeholder="https://roofing.zodo.ca/page-with-issue" className="mt-1 rounded-md"
+                aria-invalid={Boolean(formData.pageUrl && !isValidTicketPageUrl(formData.pageUrl))} />
+              {formData.pageUrl && !isValidTicketPageUrl(formData.pageUrl) && <p className="mt-1 text-xs text-red-600">Enter a valid http:// or https:// page URL.</p>}
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div><Label className="text-xs text-[#475569]">Priority</Label>
                 <Select value={formData.priority} onValueChange={v => setFormData(p => ({ ...p, priority: v as Ticket["priority"] }))}>
@@ -1124,61 +1158,10 @@ const SupportPage = () => {
               <p className="text-sm font-semibold text-[#0F172A] mt-1">{currentRequester.name}</p>
               <p className="text-xs text-[#94A3B8]">{currentRequester.email || "Authenticated workspace user"}</p>
             </div>
-            {/* Attachments Section */}
-            <div>
-              <Label className="text-xs text-[#475569]">Attachments</Label>
-              <div
-                className="mt-1 border-2 border-dashed border-[rgba(15,23,42,0.1)] rounded-md p-4 text-center cursor-pointer hover:border-[#0891B2]/40 hover:bg-[#0891B2]/5 transition-all"
-                onClick={() => document.getElementById('ticket-file-input')?.click()}
-                onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('border-[#0891B2]', 'bg-[#0891B2]/5'); }}
-                onDragLeave={(e) => { e.preventDefault(); e.currentTarget.classList.remove('border-[#0891B2]', 'bg-[#0891B2]/5'); }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  e.currentTarget.classList.remove('border-[#0891B2]', 'bg-[#0891B2]/5');
-                  const files = Array.from(e.dataTransfer.files);
-                  setSelectedFiles(prev => [...prev, ...files]);
-                }}
-              >
-                <Paperclip size={20} className="text-[#94A3B8] mx-auto mb-2" />
-                <p className="text-xs text-[#94A3B8]">Drag & drop files here or <span className="text-[#0891B2] font-medium">click to browse</span></p>
-                <p className="text-[10px] text-[#CBD5E1] mt-1">Screenshots, videos, PDFs — up to 50MB each, max 10 files</p>
-              </div>
-              <input
-                id="ticket-file-input"
-                type="file"
-                multiple
-                accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip"
-                className="hidden"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files || []);
-                  setSelectedFiles(prev => [...prev, ...files]);
-                  e.target.value = '';
-                }}
-              />
-              {selectedFiles.length > 0 && (
-                <div className="mt-2 space-y-1.5">
-                  {selectedFiles.map((file, idx) => {
-                    const isImage = file.type.startsWith('image/');
-                    const isVideo = file.type.startsWith('video/');
-                    const FileTypeIcon = isImage ? Image : isVideo ? Film : FileIcon;
-                    const sizeStr = file.size < 1024 * 1024 ? `${(file.size / 1024).toFixed(0)} KB` : `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
-                    return (
-                      <div key={`${file.name}-${idx}`} className="flex items-center gap-2 p-2 bg-[#F8FAFC] rounded-md border border-[rgba(15,23,42,0.06)]">
-                        <div className="w-7 h-7 rounded bg-[#0891B2]/10 flex items-center justify-center shrink-0"><FileTypeIcon size={14} className="text-[#0891B2]" /></div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-[#0F172A] truncate">{file.name}</p>
-                          <p className="text-[10px] text-[#94A3B8]">{sizeStr}</p>
-                        </div>
-                        <button onClick={() => setSelectedFiles(prev => prev.filter((_, i) => i !== idx))} className="p-1 rounded hover:bg-red-50 text-[#94A3B8] hover:text-red-500 transition-colors"><X size={14} /></button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <TicketAttachments files={selectedFiles} onChange={setSelectedFiles} disabled={isSubmitting} />
           </div>
           <DialogFooter className="p-6 pt-0 gap-3">
-            <Button variant="outline" onClick={() => { setIsFormOpen(false); setSelectedFiles([]); }} className="rounded-md">Cancel</Button>
+            <Button variant="outline" disabled={isSubmitting} onClick={() => { setIsFormOpen(false); setSelectedFiles([]); }} className="rounded-md">Cancel</Button>
             <Button onClick={handleCreateTicket} disabled={!canSubmitTicket || isSubmitting} className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md">
               {isSubmitting ? <><RefreshCw size={16} className="mr-2 animate-spin" />Creating...</> : <><Plus size={16} className="mr-2" />Create Ticket</>}
             </Button>
@@ -1194,7 +1177,7 @@ const SupportPage = () => {
           setIsDetailLoading(false);
         }
       }}>
-        <DialogContent className={cn(
+        <DialogContent data-support-dialog className={cn(
           "p-0 overflow-hidden overflow-y-auto",
           isMobile ? "h-[100dvh] w-screen max-w-none rounded-none border-0" : "sm:max-w-[600px] rounded-md max-h-[90vh]",
         )}>
@@ -1239,7 +1222,7 @@ const SupportPage = () => {
                         <Button
                           size="sm"
                           className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
-                          onClick={() => { setStatusComment(""); setStatusAction("reopen"); }}
+                          onClick={() => beginStatusAction(currentTicket, "reopen")}
                         >
                           <RefreshCw size={14} className="mr-1" />
                           Reopen Ticket
@@ -1265,6 +1248,10 @@ const SupportPage = () => {
                     )}
                   </div>
 
+                  {currentTicket.pageUrl && isValidTicketPageUrl(currentTicket.pageUrl) && <div className="mb-4 min-w-0">
+                    <p className="text-sm font-semibold text-[#0F172A]">Page URL</p>
+                    <a href={currentTicket.pageUrl} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-cyan-700 underline">{currentTicket.pageUrl}</a>
+                  </div>}
                   {currentTicket.attachments.length > 0 ? (
                     <div className="space-y-3">
                       <p className="text-sm font-semibold text-[#0F172A]">Attachments ({currentTicket.attachments.length})</p>
@@ -1365,12 +1352,14 @@ const SupportPage = () => {
       </Dialog>
 
       <Dialog open={statusAction !== null} onOpenChange={(open) => {
-        if (!open) {
+        if (!open && !isStatusSubmitting) {
           setStatusAction(null);
           setStatusComment("");
+          setStatusFiles([]);
+          setStatusPageUrl("");
         }
       }}>
-        <DialogContent className="rounded-md sm:max-w-[480px]">
+        <DialogContent data-support-dialog className="max-h-[90dvh] overflow-y-auto rounded-md sm:max-w-[480px]">
           <DialogHeader>
             <DialogTitle>{statusAction === "close" ? "Close this ticket?" : "Reopen this ticket?"}</DialogTitle>
             <DialogDescription>
@@ -1386,19 +1375,32 @@ const SupportPage = () => {
             <Textarea
               id="ticket-status-comment"
               value={statusComment}
+              disabled={isStatusSubmitting}
+              maxLength={10000}
               onChange={(event) => setStatusComment(event.target.value)}
               placeholder={statusAction === "reopen" ? "Describe what is still not resolved..." : "Add a note for support, if helpful..."}
               className="min-h-24 rounded-md"
             />
           </div>
+          {statusAction === "reopen" && <>
+            <div className="space-y-2">
+              <Label htmlFor="reopen-page-url">Page URL *</Label>
+              <Input id="reopen-page-url" type="url" inputMode="url" autoCapitalize="none" maxLength={2048} required
+                value={statusPageUrl} disabled={isStatusSubmitting} onChange={event => setStatusPageUrl(event.target.value)}
+                placeholder="https://roofing.zodo.ca/page-with-issue"
+                aria-invalid={Boolean(statusPageUrl && !isValidTicketPageUrl(statusPageUrl))} />
+              {statusPageUrl && !isValidTicketPageUrl(statusPageUrl) && <p className="text-xs text-red-600">Enter a valid http:// or https:// page URL.</p>}
+            </div>
+            <TicketAttachments files={statusFiles} onChange={setStatusFiles} disabled={isStatusSubmitting} />
+          </>}
           <DialogFooter className="gap-3">
-            <Button variant="outline" onClick={() => { setStatusAction(null); setStatusComment(""); }} className="rounded-md">Cancel</Button>
+            <Button variant="outline" disabled={isStatusSubmitting} onClick={() => { setStatusAction(null); setStatusComment(""); setStatusFiles([]); }} className="rounded-md">Cancel</Button>
             <Button
               onClick={() => void submitStatusAction()}
-              disabled={statusAction === "reopen" && !statusComment.trim()}
+              disabled={isStatusSubmitting || (statusAction === "reopen" && (!statusComment.trim() || !isValidTicketPageUrl(statusPageUrl)))}
               className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
             >
-              {statusAction === "close" ? "Close Ticket" : "Reopen Ticket"}
+              {isStatusSubmitting ? "Saving..." : statusAction === "close" ? "Close Ticket" : "Reopen Ticket"}
             </Button>
           </DialogFooter>
         </DialogContent>

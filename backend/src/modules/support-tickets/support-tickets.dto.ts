@@ -30,6 +30,7 @@ export interface SupportTicketResponseDto {
   ticketNumber: string;
   subject: string;
   description: string;
+  pageUrl?: string | null;
   priority: TicketPriority;
   status: TicketStatus;
   userId: string | null;
@@ -79,8 +80,14 @@ export interface SupportTicketQueryDto {
 export interface CreateSupportTicketDto {
   subject: string;
   description: string;
+  pageUrl?: string;
   priority?: TicketPriority;
   category?: string;
+  attachments?: unknown[];
+}
+
+export interface ReopenSupportTicketDetails {
+  pageUrl?: string;
   attachments?: unknown[];
 }
 
@@ -164,6 +171,7 @@ export function toSupportTicketDto(
     ticketNumber: ticket.ticketNumber,
     subject: ticket.subject,
     description: ticket.description,
+    pageUrl: ticket.pageUrl || null,
     priority: ticket.priority,
     status: ticket.status,
     userId: ticket.requesterUserId || null,

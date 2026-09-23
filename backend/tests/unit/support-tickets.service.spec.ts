@@ -211,6 +211,7 @@ describe('SupportTicketsService', () => {
       deletedAt: null,
     };
     const comment = 'The issue is still happening after the proposed fix.';
+    const details = { pageUrl: 'https://roofing.zodo.ca/tasks', attachments: [{ name: 'issue.png' }] };
 
     mockedRepository.updateStatusForRequester.mockResolvedValue(ticket as any);
     mockedPrisma.superAdmin.findMany.mockResolvedValue([]);
@@ -221,7 +222,8 @@ describe('SupportTicketsService', () => {
       { userId: 'user-1', email: 'jane@example.com' },
       'OPEN',
       'Jane Doe',
-      comment
+      comment,
+      details
     );
 
     expect(mockedRepository.updateStatusForRequester).toHaveBeenCalledWith(
@@ -230,7 +232,8 @@ describe('SupportTicketsService', () => {
       { userId: 'user-1', email: 'jane@example.com' },
       'OPEN',
       'Jane Doe',
-      comment
+      comment,
+      details
     );
     expect(mockedRealtimeService.publishTicketEvent).toHaveBeenCalledWith(
       'ticket_updated',

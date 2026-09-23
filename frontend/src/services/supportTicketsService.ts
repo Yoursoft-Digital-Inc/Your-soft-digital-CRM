@@ -34,6 +34,7 @@ export interface SupportTicket {
   ticketNumber: string;
   subject: string;
   description: string;
+  pageUrl?: string | null;
   status: SupportTicketStatus;
   priority: SupportTicketPriority;
   category: string;
@@ -57,6 +58,7 @@ export interface SupportTicket {
 export interface CreateTicketPayload {
   subject: string;
   description: string;
+  pageUrl?: string;
   priority?: SupportTicketPriority;
   category?: string;
 }
@@ -76,6 +78,7 @@ export async function createTicketWithAttachments(payload: CreateTicketPayload, 
   const formData = new FormData();
   formData.append("subject", payload.subject);
   formData.append("description", payload.description);
+  if (payload.pageUrl) formData.append("pageUrl", payload.pageUrl);
   if (payload.priority) formData.append("priority", payload.priority);
   if (payload.category) formData.append("category", payload.category);
   files.forEach((file) => formData.append("files", file));
@@ -92,8 +95,15 @@ export async function getTicketById(id: string): Promise<SupportTicket> {
   return response.data?.data || response.data;
 }
 
-export async function updateTicketStatus(id: string, status: SupportTicketStatus, comment?: string): Promise<SupportTicket> {
-  const response = await api.patch(`/support-tickets/${id}/status`, { status, ...(comment?.trim() ? { comment: comment.trim() } : {}) });
+export async function updateTicketStatus(id: string, status: SupportTicketStatus, comment?: string, details?: { pageUrl?: string; files?: File[] }): Promise<SupportTicket> {
+  const payload = { status, ...(comment?.trim() ? { comment: comment.trim() } : {}), ...(details?.pageUrl ? { pageUrl: details.pageUrl.trim() } : {}) };
+  const formData = new FormData();
+  if (details?.files?.length) {
+    Object.entries(payload).forEach(([key, value]) => formData.append(key, value));
+    details.files.forEach(file => formData.append("files", file));
+  }
+  const response = await api.patch(`/support-tickets/${id}/status`, details?.files?.length ? formData : payload,
+    details?.files?.length ? { headers: { "Content-Type": "multipart/form-data" } } : undefined);
   return response.data?.data || response.data;
 }
 

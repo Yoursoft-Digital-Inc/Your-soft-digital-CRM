@@ -2040,6 +2040,7 @@ html.dark .workspace-theme-toggle:hover {
   .all-employees-reference-page .mobile-create-fab { left: 16px; right: auto; }
 }
 body:has([data-employee-dialog]) [data-testid="global-ai-fab"] { display: none; }
+body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
 
 @media (max-width: 1023px) {
   .workspace-command-bar {

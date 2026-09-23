@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authenticate, loadEmployee } from '../../common/middleware/auth.middleware';
-import { uploadMultiple } from '../../common/middleware/multer.config';
+import { supportTicketUpload } from './support-tickets.upload';
 import { requirePermission } from '../../common/middleware/permission.middleware';
 import { validate } from '../../common/middleware/validate.middleware';
 import { supportTicketsController } from './support-tickets.controller';
@@ -25,7 +25,7 @@ router.post('/', requirePermission(PERMISSIONS.SUPPORT_CREATE), validate(createS
 router.post(
   '/with-attachments',
   requirePermission(PERMISSIONS.SUPPORT_CREATE),
-  uploadMultiple,
+  supportTicketUpload,
   validate(createSupportTicketSchema),
   supportTicketsController.createTicketWithAttachments.bind(supportTicketsController)
 );
@@ -34,6 +34,8 @@ router.patch(
   '/:id/status',
   requirePermission(PERMISSIONS.SUPPORT_UPDATE),
   validate(supportTicketIdSchema),
+  supportTicketsController.authorizeUpload.bind(supportTicketsController),
+  supportTicketUpload,
   validate(updateSupportTicketStatusSchema),
   supportTicketsController.updateStatus.bind(supportTicketsController)
 );

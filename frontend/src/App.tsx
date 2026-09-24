@@ -72,7 +72,7 @@ const CompareJobProgressPage = lazy(() => import("./pages/CompareJobProgressPage
 const CompareLeapPage = lazy(() => import("./pages/CompareLeapPage"));
 const PublicQuoteView = lazy(() => import("./pages/PublicQuoteView"));
 const StaticLandingPage = lazy(() => import("./pages/StaticLandingPage"));
-const DemoBookingRedirect = lazy(() => import("./pages/DemoBookingRedirect"));
+const DemoBookingRedirect = lazy(() => import("./pages/RoofingDemoBookingRedirect"));
 const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const TasksPage = lazy(() => import("./pages/Tasks"));

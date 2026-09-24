@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 
-export default function DemoBookingRedirect() {
+export default function RoofingDemoBookingRedirect() {
   const { search } = useLocation();
   useEffect(() => {
     const destination = new URL("https://www.zodo.ca/book-demo/");

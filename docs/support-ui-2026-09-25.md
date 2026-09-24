@@ -29,7 +29,8 @@ Interaction thesis: consistent mobile menu, synchronized policy navigation and h
 - Corporate generated-site checks passed: 32 HTML files and 27 required outputs.
 - Nginx route tests: 5 passed.
 - Focused ESLint: passed.
-- Full-project TypeScript: 174 existing errors; no diagnostics in App, StaticLandingPage, PrivacyPolicyPage or DemoBookingRedirect. Not reported as a passing full type check.
+- Full-project TypeScript: 174 existing errors; no diagnostics in App, StaticLandingPage, PrivacyPolicyPage or the booking redirect. Not reported as a passing full type check.
 - Focused browser suite: 10 passed at 320, 390, 768, 1440 and 1920px, including menu/accordion interactions, exact active colors, local booking redirects, asset loading and overflow checks.
 - Existing hero, favicon and workflow regression suite: 9 passed.
 - Local browser inspection completed for desktop hero/product/policy and mobile policy menu; final production verification and ticket updates pending deployment.
+- Initial release was safely stopped by an untracked VPS draft named DemoBookingRedirect.tsx. The new component uses RoofingDemoBookingRedirect.tsx to preserve that unrelated draft without overwriting or deleting it.

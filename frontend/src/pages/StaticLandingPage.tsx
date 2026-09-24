@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { markApplicationReady } from "@/lib/app-readiness";
 import { buildApiUrl } from "@/services/api/config";
 
 type StaticLandingPageProps = {
+  children?: ReactNode;
   fileName:
     | "index.html"
     | "product.html"
@@ -25,7 +28,8 @@ const LANDING_BASE_PATH = "/landing/";
 // These public files have stable names and a one-hour production cache lifetime.
 const LANDING_ASSET_REVISIONS: Record<string, string> = {
   "styles.css": "20260920",
-  "ticket-public-updates.css": "20260923",
+  "ticket-public-updates.css": "20260925",
+  "product.css": "20260925",
   "workflow-redesign.css": "20260921",
   "hero-graphics/proudly-canadian-company.svg": "20260920",
   "hero-graphics/work-in-progress.svg": "20260923",
@@ -168,6 +172,7 @@ const getRouteForHref = (href: string, label?: string) => {
 
 const inferStaticAnchorRoute = (anchor: HTMLAnchorElement): string | null => {
   const label = normalizeLabel(anchor.textContent || "");
+  if (["get demo", "book a demo", "book live demo", "schedule a demo"].includes(label)) return "/roofing/get-demo";
   const existing = getRouteForHref(anchor.getAttribute("href") || "", label);
   if (existing) return existing;
 
@@ -354,7 +359,7 @@ const rewriteStaticDocument = (document: Document) => {
   document.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
     const label = normalizeLabel(button.textContent || "");
     if (["get demo", "book a demo"].includes(label)) {
-      button.dataset.staticRoute = "/book-demo";
+      button.dataset.staticRoute = "/roofing/get-demo";
     } else if (label === "get started" || label.includes("try free")) {
       button.dataset.staticRoute = "/signup";
     } else if (label.includes("subscribe")) {
@@ -437,7 +442,7 @@ const collectHeadElements = (document: Document) => {
 };
 
 // The Roofing homepage owns the shared navigation, including its mobile menu.
-const reuseRoofingNavigation = async (page: Document) => {
+const reuseRoofingNavigation = async (page: Document, includeFooter = false) => {
   const response = await fetch(`${LANDING_BASE_PATH}index.html`, { cache: "no-cache" });
   if (!response.ok) throw new Error("Unable to load Roofing navigation.");
   const homepage = new DOMParser().parseFromString(await response.text(), "text/html");
@@ -447,11 +452,17 @@ const reuseRoofingNavigation = async (page: Document) => {
   if (!header || !mobileMenu || !oldHeader) throw new Error("Roofing navigation is incomplete.");
 
   // Section links must go home instead of looking for sections in the article.
-  header.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([href="#"])').forEach((link) => {
-    link.setAttribute("href", `/${link.getAttribute("href")}`);
-  });
+  for (const navigation of [header, mobileMenu]) {
+    navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([href="#"])').forEach((link) => {
+      link.setAttribute("href", `/${link.getAttribute("href")}`);
+    });
+  }
   oldHeader.replaceWith(page.importNode(header, true));
   page.body.prepend(page.importNode(mobileMenu, true));
+  if (includeFooter) {
+    const footer = homepage.querySelector(".section-footer");
+    if (footer) page.querySelector(".section-footer")?.replaceWith(page.importNode(footer, true));
+  }
   homepage.querySelectorAll("script[data-landing-navigation]").forEach((script) => {
     page.body.appendChild(page.importNode(script, true));
   });
@@ -564,10 +575,12 @@ const executeScripts = async (container: HTMLDivElement, scripts: StaticScript[]
   }
 };
 
-export default function StaticLandingPage({ fileName }: StaticLandingPageProps) {
+export default function StaticLandingPage({ fileName, children }: StaticLandingPageProps) {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [html, setHtml] = useState("");
+  const [contentSlot, setContentSlot] = useState<HTMLElement | null>(null);
+  const hasContent = children !== undefined;
   const [scripts, setScripts] = useState<StaticScript[]>([]);
   const [bodyClass, setBodyClass] = useState("");
   const [loadedFileName, setLoadedFileName] = useState<StaticLandingPageProps["fileName"] | null>(null);
@@ -581,6 +594,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       setLoadedFileName(null);
       setLoadError(null);
       setHtml("");
+      setContentSlot(null);
       setScripts([]);
       setBodyClass("");
 
@@ -592,8 +606,23 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
         const markup = await response.text();
         const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
-        if (fileName === "roofing-blog-details.html") {
-          await reuseRoofingNavigation(parsedDocument);
+        if (hasContent) {
+          // Use the real homepage chrome while keeping page content in React.
+          const header = parsedDocument.querySelector(".navbar-container");
+          const menu = parsedDocument.querySelector("#mobileNavOverlay");
+          const footer = parsedDocument.querySelector(".section-footer");
+          if (!header || !menu || !footer) throw new Error("Unable to load public navigation.");
+          const navigationScripts = Array.from(parsedDocument.querySelectorAll("script[data-landing-navigation]"));
+          const slot = parsedDocument.createElement("div");
+          slot.setAttribute("data-static-content", "");
+          parsedDocument.body.replaceChildren(header, menu, slot, footer, ...navigationScripts);
+          parsedDocument.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
+            const href = anchor.getAttribute("href");
+            if (href && href !== "#") anchor.setAttribute("href", `/${href}`);
+          });
+        }
+        if (fileName === "roofing-blog-details.html" || fileName === "product.html") {
+          await reuseRoofingNavigation(parsedDocument, fileName === "product.html");
         }
         rewriteStaticDocument(parsedDocument);
 
@@ -641,7 +670,11 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
       injectedHeadElements.forEach((element) => element.remove());
       window.document.body.style.overflow = "";
     };
-  }, [fileName]);
+  }, [fileName, hasContent]);
+
+  useEffect(() => {
+    setContentSlot(containerRef.current?.querySelector<HTMLElement>("[data-static-content]") ?? null);
+  }, [html]);
 
   useEffect(() => {
     if (!bodyClass) return;
@@ -746,6 +779,7 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
     const handleClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented || target?.closest("[data-static-content]")) return;
       const staticRouteButton = target?.closest<HTMLElement>("[data-static-route]");
       if (staticRouteButton?.dataset.staticRoute) {
         event.preventDefault();
@@ -800,9 +834,9 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
 
       const demoButton = target?.closest(".btn-getdemo");
 
-      if (demoButton) {
+      if (demoButton && /demo/i.test(demoButton.textContent || "")) {
         event.preventDefault();
-        navigate("/book-demo");
+        navigate("/roofing/get-demo");
         return;
       }
 
@@ -941,10 +975,13 @@ export default function StaticLandingPage({ fileName }: StaticLandingPageProps) 
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={`static-landing-page ${bodyClass}`}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <>
+      <div
+        ref={containerRef}
+        className={`static-landing-page ${bodyClass}`}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      {contentSlot && createPortal(children, contentSlot)}
+    </>
   );
 }

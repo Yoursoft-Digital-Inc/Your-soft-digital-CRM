@@ -49,8 +49,25 @@
 .section-hero .sticky-group, .section-hero .reminders-group { z-index: 4; }
 .section-hero .bluetick { z-index: 5; }
 
+@media (min-width: 1200px) {
+  .section-hero { aspect-ratio: auto; height: min(800px, calc(100svh - 110px)); min-height: 620px; }
+  .section-hero .hero-center { top: 15%; }
+  .section-hero .hero-center-logo-card { width: 96px; height: 96px; margin-bottom: 30px; }
+  .section-hero .hero-title { margin-bottom: 26px; }
+  .section-hero .hero-sub { margin-bottom: 28px; }
+  .section-hero .sticky-group { top: 6%; left: 1.8%; width: 16%; }
+  .section-hero .leftoverlaycard { top: 20%; left: -1%; width: 14%; }
+  .section-hero .bluetick { top: 32%; left: 2%; width: 6%; }
+  .section-hero .reminders-group { top: 4%; right: 1%; width: 17%; }
+  .section-hero .hero-reminder-svg { position: relative; z-index: 2; }
+  .section-hero .clock { top: 60%; left: -8%; width: 34%; z-index: 3; }
+  .section-hero .rightoverlaycard { top: 65%; left: 55%; z-index: 1; }
+  .section-hero .tasks-group-svg { top: auto; bottom: 0; left: 1%; width: 19%; }
+  .section-hero .integrations-svg-group { bottom: 0; right: 1%; width: 19%; }
+}
+
 @media (min-width: 1600px) {
-  .section-hero .hero-title-dark, .section-hero .hero-title-light { font-size: 88px; }
+  .section-hero .hero-title-dark, .section-hero .hero-title-light { font-size: 76px; }
 }
 @media (min-width: 768px) and (max-width: 1199px) {
   .section-hero { aspect-ratio: auto; height: 660px; }
@@ -69,7 +86,7 @@
   .section-hero .btn-cta { padding: 12px 20px; }
   .section-hero .sticky-group { top: 20px !important; left: -6px !important; width: 32% !important; transform: none !important; }
   .section-hero .leftoverlaycard { top: 94px !important; left: -14px !important; width: 26% !important; }
-  .section-hero .bluetick { top: 188px !important; left: 12px !important; width: 42px !important; }
+  .section-hero .bluetick { top: 126px !important; left: 12px !important; width: 36px !important; }
   .section-hero .reminders-group { top: 30px !important; right: -6px !important; width: 32% !important; }
   .section-hero .clock { top: 70% !important; left: 0 !important; width: 42px !important; }
   .section-hero .rightoverlaycard { top: 65% !important; left: auto; right: -18px !important; width: 70% !important; }

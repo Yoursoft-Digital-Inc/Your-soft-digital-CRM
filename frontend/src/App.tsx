@@ -72,6 +72,7 @@ const CompareJobProgressPage = lazy(() => import("./pages/CompareJobProgressPage
 const CompareLeapPage = lazy(() => import("./pages/CompareLeapPage"));
 const PublicQuoteView = lazy(() => import("./pages/PublicQuoteView"));
 const StaticLandingPage = lazy(() => import("./pages/StaticLandingPage"));
+const DemoBookingRedirect = lazy(() => import("./pages/DemoBookingRedirect"));
 const BlogArticlePage = lazy(() => import("./pages/BlogArticlePage"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const TasksPage = lazy(() => import("./pages/Tasks"));
@@ -243,6 +244,7 @@ const PUBLIC_SITE_PATHS = new Set([
   "/contact",
   "/contact-us",
   "/book-demo",
+  "/roofing/get-demo",
   "/about",
   "/about-us",
   "/about-us.html",
@@ -262,6 +264,7 @@ const STATIC_LANDING_PATHS = new Set([
   "/contact",
   "/contact-us",
   "/book-demo",
+  "/roofing/get-demo",
   "/about",
   "/about-us",
   "/about-us.html",
@@ -649,7 +652,8 @@ const AppRoutes = () => {
         <Route path="/pricing" element={<StaticLandingPage fileName="pricing.html" />} />
         <Route path="/contact" element={<StaticLandingPage fileName="contact-us.html" />} />
         <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
-        <Route path="/book-demo" element={<Navigate to="/contact?intent=demo" replace />} />
+        <Route path="/book-demo" element={<DemoBookingRedirect />} />
+        <Route path="/roofing/get-demo" element={<DemoBookingRedirect />} />
         <Route path="/about" element={<StaticLandingPage fileName="about-us.html" />} />
         <Route path="/about-us" element={<Navigate to="/about" replace />} />
         <Route path="/about-us.html" element={<StaticLandingPage fileName="about-us.html" />} />

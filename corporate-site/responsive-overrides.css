@@ -2472,7 +2472,7 @@ section.section-solutions {
 }
 
 @media (max-width: 767px) {
-  .pricing-compare-sec { padding: 24px 16px; }
+  .pricing-compare-sec { padding: 24px 0; }
   .pricing-compare-container { width: 100%; padding: 0; }
   .pricing-mobile-plan-selector {
     display: flex;

@@ -9,6 +9,9 @@ ROUTE_MAP = Path(__file__).parent / "nginx" / "zodo-spa-routes.conf"
 
 
 class SpaRouteMapTest(unittest.TestCase):
+    def test_roofing_booking_alias_is_publicly_routable(self) -> None:
+        self.assertIn(r"~^/roofing/get-demo/?$ 1;", ROUTE_MAP.read_text())
+
     def test_frontend_favicon_is_allowed_and_exists(self) -> None:
         class IconParser(HTMLParser):
             icons = []

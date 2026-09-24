@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import StaticLandingPage from "./StaticLandingPage";
 
 type PrivacySection = {
   id: string;
@@ -395,14 +396,14 @@ const privacyCss = `
   .privacy-sidebar-nav a.active {
     background: #EFF6FF;
     color: #2563EB;
-    border-left-color: #2563EB;
+    border-left-color: currentColor;
   }
 
   .privacy-nav-index {
     display: inline-flex;
     min-width: 28px;
     justify-content: flex-end;
-    color: #2563EB;
+    color: inherit;
     font-weight: 700;
   }
 
@@ -475,6 +476,14 @@ const privacyCss = `
   .privacy-section {
     display: grid;
     gap: 16px;
+    scroll-margin-top: 100px;
+  }
+
+  .zodo-privacy-shell .privacy-breadcrumb [aria-current="page"],
+  .privacy-section--active h2,
+  .privacy-section--active .privacy-accordion-button,
+  .zodo-privacy-shell .privacy-nav-link.active {
+    color: #0172ff;
   }
 
   .privacy-section h2 {
@@ -761,6 +770,7 @@ const privacyCss = `
     }
 
     .privacy-sidebar-nav {
+      display: none;
       max-height: 0;
       overflow: hidden;
       transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
@@ -769,6 +779,7 @@ const privacyCss = `
     }
 
     .privacy-sidebar-nav--open {
+      display: grid;
       max-height: 1400px;
       padding: 10px;
       opacity: 1;
@@ -825,6 +836,8 @@ const privacyCss = `
       cursor: pointer;
     }
 
+    .privacy-section h2 { display: none; }
+
     .privacy-accordion-button::after {
       content: "+";
       color: #2563EB;
@@ -839,13 +852,15 @@ const privacyCss = `
     }
 
     .privacy-section-content {
+      display: none;
       max-height: 0;
       overflow: hidden;
       transition: max-height 0.3s ease;
     }
 
     .privacy-section--open .privacy-section-content {
-      max-height: 1000px;
+      display: block;
+      max-height: none;
     }
 
     .privacy-section-content > * {
@@ -1035,6 +1050,10 @@ function CheckItem({ children }: { children: React.ReactNode }) {
 }
 
 export default function PrivacyPolicyPage() {
+  return <StaticLandingPage fileName="index.html"><PrivacyPolicyContent /></StaticLandingPage>;
+}
+
+function PrivacyPolicyContent() {
   const [activeSection, setActiveSection] = useState(sections[0].id);
   const [navOpen, setNavOpen] = useState(false);
   const [openSection, setOpenSection] = useState(sections[0].id);
@@ -1044,25 +1063,25 @@ export default function PrivacyPolicyPage() {
   useEffect(() => {
     document.title = "ZODO Privacy Policy";
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-        if (visible?.target.id) {
-          setActiveSection(visible.target.id);
+    let frame = 0;
+    const updateActiveSection = () => {
+      if (window.matchMedia("(max-width: 820px)").matches) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        let current = sections[0].id;
+        for (const section of sections) {
+          if ((document.getElementById(section.id)?.getBoundingClientRect().top ?? Infinity) <= 150) current = section.id;
         }
-      },
-      { rootMargin: "-20% 0px -65% 0px", threshold: [0.1, 0.25, 0.5] },
-    );
-
-    sections.forEach((section) => {
-      const element = document.getElementById(section.id);
-      if (element) observer.observe(element);
-    });
-
-    return () => observer.disconnect();
+        setActiveSection(current);
+      });
+    };
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
   }, []);
 
   const scrollToSection = (id: string) => {
@@ -1077,25 +1096,6 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="zodo-privacy-shell">
       <style>{privacyCss}</style>
-
-      <div className="zodo-privacy-navbar-container">
-        <nav className="zodo-privacy-navbar" aria-label="Primary navigation">
-          <Link className="zodo-privacy-logo" to="/">
-            <img src="/landing/zodofavicon512by512.svg" alt="Zodo Logo" width="150" height="30" />
-          </Link>
-          <div className="zodo-privacy-nav-links">
-            <Link to="/product">Product</Link>
-            <Link to="/whats-new">What's New</Link>
-            <Link to="/contact">Contact Us</Link>
-            <Link to="/about">About Us</Link>
-            <a href="#industries">Industries</a>
-          </div>
-          <div className="zodo-privacy-nav-actions">
-            <Link to="/sign-in.html" className="zodo-privacy-signin">Sign in</Link>
-            <Link to="/contact" className="zodo-privacy-demo-btn">Get demo</Link>
-          </div>
-        </nav>
-      </div>
 
       <main className="privacy-page">
         <div className="privacy-container">
@@ -1170,13 +1170,14 @@ export default function PrivacyPolicyPage() {
                     key={item.id}
                     href={`#${item.id}`}
                     className={`privacy-nav-link ${activeSection === item.id ? "active" : ""}`}
+                    aria-current={activeSection === item.id ? "location" : undefined}
                     onClick={(event) => {
                       event.preventDefault();
                       scrollToSection(item.id);
                     }}
                   >
                     <span className="privacy-nav-index">{item.title.split(".")[0]}.</span>
-                    {item.title.replace(/^\\d+\\.\\s*/, "")}
+                    {item.title.replace(/^\d+\.\s*/, "")}
                   </a>
                 ))}
               </nav>
@@ -1203,12 +1204,15 @@ export default function PrivacyPolicyPage() {
               {sections.map((section) => {
                 const isOpen = openSection === section.id;
                 return (
-                  <section key={section.id} id={section.id} className={`privacy-section ${isOpen ? "privacy-section--open" : ""}`}>
+                  <section key={section.id} id={section.id} className={`privacy-section ${isOpen ? "privacy-section--open" : ""} ${activeSection === section.id ? "privacy-section--active" : ""}`}>
                     <button
                       type="button"
                       className="privacy-accordion-button"
                       aria-expanded={isOpen}
-                      onClick={() => setOpenSection((current) => current === section.id ? "" : section.id)}
+                      onClick={() => {
+                        setActiveSection(section.id);
+                        setOpenSection((current) => current === section.id ? "" : section.id);
+                      }}
                     >
                       {section.title}
                     </button>
@@ -1235,40 +1239,6 @@ export default function PrivacyPolicyPage() {
         </div>
       </main>
 
-      <footer className="zodo-privacy-footer">
-        <div className="zodo-privacy-footer-inner">
-          <div className="zodo-privacy-footer-top">
-            <div>
-              <div className="zodo-privacy-footer-logo">
-                <img src="/landing/zodofavicon512by512gg.svg" alt="Zodo Icon" />
-                <span>Zodo</span>
-              </div>
-              <h3 className="zodo-privacy-footer-heading">Stay organized and boost your productivity</h3>
-            </div>
-            <div className="zodo-privacy-footer-nav">
-              <div className="zodo-privacy-footer-col">
-                <Link to="/about">→ About Us</Link>
-                <Link to="/contact">→ Contact</Link>
-                <Link to="/whats-new">→ What's New</Link>
-                <a href="#careers">→ Careers</a>
-              </div>
-              <div className="zodo-privacy-footer-col">
-                <Link to="/product">→ Product</Link>
-                <Link to="/solutions">→ Solutions</Link>
-                <Link to="/integrations">→ Integrations</Link>
-                <Link to="/pricing">→ Price</Link>
-              </div>
-            </div>
-          </div>
-          <div className="zodo-privacy-footer-bottom">
-            <span>© 2026. All rights reserved.</span>
-            <div className="zodo-privacy-footer-legal">
-              <Link to="/privacy-policy">Privacy Policy</Link>
-              <Link to="/terms-of-service">Terms of Service</Link>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

@@ -28,7 +28,7 @@ const LANDING_BASE_PATH = "/landing/";
 // These public files have stable names and a one-hour production cache lifetime.
 const LANDING_ASSET_REVISIONS: Record<string, string> = {
   "styles.css": "20260920",
-  "ticket-public-updates.css": "20260925",
+  "ticket-public-updates.css": "20260926c",
   "product.css": "20260925",
   "product-layout.css": "20260926b",
   "contact-dialog.css": "20260926b",

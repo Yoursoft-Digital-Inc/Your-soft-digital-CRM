@@ -217,5 +217,12 @@ assert.match(pricingPage, /id="compare-plan" aria-label="Compare plan"/);
 assert.match(pricingPage, /option value="starter" selected/);
 assert.match(pricingPage, /data-selected-plan="starter"/);
 assert.match(pricingPage, /aria-label="Included"/);
+assert.doesNotMatch(pricingPage, /href="#" class="pricing-(?:btn|footer-link)/);
+assert.equal((pricingPage.match(/href="https:\/\/roofing\.zodo\.ca\/signup"/g) || []).length, 6);
+assert.equal((pricingPage.match(/href="\/book-demo\?crm=roofing"/g) || []).length, 2);
+const heroPage = await readFile(path.join(dist, 'index.html'), 'utf8');
+assert.match(heroPage, /class="hero-brand-pair"/);
+assert.match(heroPage, /proudly-canadian-90px\.svg" alt="Proudly a Canadian company"/);
+assert.match(await readFile(path.join(dist, 'about/index.html'), 'utf8'), /roofing-dashboard-20260926\.jpg/);
 
 console.log(`Verified ${htmlFiles.length} generated HTML files and ${expectedRoutes.length} required outputs.`);

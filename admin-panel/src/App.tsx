@@ -13,6 +13,7 @@ const RevenuePage = lazy(() => import('./Revenue'));
 const SubscriptionsPage = lazy(() => import('./Subscriptions'));
 const SystemHealthPage = lazy(() => import('./SystemHealth'));
 const SupportTicketsPage = lazy(() => import('./SupportTickets'));
+const WebsiteChatsPage = lazy(() => import('./WebsiteChats'));
 
 class RouteErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -26,6 +27,7 @@ const NAV = [
   { to: '/', label: 'Overview', description: 'Platform activity and account health', icon: LayoutDashboard, tone: 'blue', group: 'Workspace' },
   { to: '/tenants', label: 'Accounts', description: 'Companies, people and account access', icon: Building2, tone: 'green', group: 'Workspace' },
   { to: '/support-tickets', label: 'Support inbox', description: 'Customer requests and conversations', icon: Headphones, tone: 'orange', group: 'Workspace' },
+  { to: '/website-chats', label: 'Website chats', description: 'Live conversations from public websites', icon: Headphones, tone: 'blue', group: 'Workspace' },
   { to: '/revenue', label: 'Revenue', description: 'Revenue, recurring income and plans', icon: ChartNoAxesCombined, tone: 'blue', group: 'Business' },
   { to: '/subscriptions', label: 'Subscriptions', description: 'Billing cycles, renewals and plans', icon: CreditCard, tone: 'yellow', group: 'Business' },
   { to: '/system', label: 'System health', description: 'Infrastructure and service status', icon: Server, tone: 'green', group: 'Platform' },
@@ -145,5 +147,5 @@ function Layout() {
 }
 
 export default function App() {
-  return <BrowserRouter><Routes><Route path="/login" element={<LoginPage />} /><Route element={<ProtectedRoute />}><Route index element={<Dashboard />} /><Route path="tenants" element={<TenantsPage />} /><Route path="tenants/:id" element={<TenantDetailPage />} /><Route path="revenue" element={<RevenuePage />} /><Route path="subscriptions" element={<SubscriptionsPage />} /><Route path="support-tickets" element={<SupportTicketsPage />} /><Route path="system" element={<SystemHealthPage />} /><Route path="*" element={<div className="empty-state"><h1>Page not found</h1><p>This page may have moved. Return to your workspace to continue.</p><Link to="/" className="btn btn-primary"><ChevronLeft size={16} /> Back to overview</Link></div>} /></Route></Routes></BrowserRouter>;
+  return <BrowserRouter><Routes><Route path="/login" element={<LoginPage />} /><Route element={<ProtectedRoute />}><Route index element={<Dashboard />} /><Route path="tenants" element={<TenantsPage />} /><Route path="tenants/:id" element={<TenantDetailPage />} /><Route path="revenue" element={<RevenuePage />} /><Route path="subscriptions" element={<SubscriptionsPage />} /><Route path="support-tickets" element={<SupportTicketsPage />} /><Route path="website-chats" element={<WebsiteChatsPage />} /><Route path="system" element={<SystemHealthPage />} /><Route path="*" element={<div className="empty-state"><h1>Page not found</h1><p>This page may have moved. Return to your workspace to continue.</p><Link to="/" className="btn btn-primary"><ChevronLeft size={16} /> Back to overview</Link></div>} /></Route></Routes></BrowserRouter>;
 }

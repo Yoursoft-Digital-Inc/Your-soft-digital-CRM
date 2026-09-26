@@ -11,17 +11,17 @@ entrances, menu transitions and hover/focus feedback with reduced-motion support
 
 | Ticket | Scope / existing files | Status |
 | --- | --- | --- |
-| TK-0136 | Corporate pricing icons, reference/pages/pricing.html | Fixed; local checks pass |
-| TK-0069 | Corporate mobile hero, responsive-overrides.css | Repositioned; local visual/overlap checks pass |
-| TK-0133 | Shared product spacing/type/rocket, landing/product-layout.css | Fixed; five viewport checks pass |
-| TK-0142 | Corporate product dashboard asset | Exact supplied asset; render check passes |
-| TK-0143 | CRM sidebar brand alignment, Sidebar.tsx | Fixed; long-name and collapse checks pass |
-| TK-0144 | Chat presence derived from session activity | Fixed; backend and refresh checks pass |
-| TK-0145 | Login checkbox/footer mobile alignment | Fixed; 320/393/768px checks pass |
-| TK-0146 | Contact email/location and publicly approved phone | Email/location corrected; awaiting phone |
-| TK-0147 | Start Chat incorrectly opens email application | On-page email-response form tested; awaiting live-chat decision |
-| TK-0148 | Six corporate product detail routes | Implemented; navigation, content, metadata checks pass |
-| TK-0149 | Careers route and working enquiry path | Implemented; mocked delivery/error checks pass |
+| TK-0136 | Corporate pricing icons, reference/pages/pricing.html | Deployed, production verified, replied and resolved |
+| TK-0069 | Corporate mobile hero, responsive-overrides.css | Deployed, production verified, replied and resolved |
+| TK-0133 | Shared product spacing/type/rocket, landing/product-layout.css | Deployed, production verified, replied and resolved |
+| TK-0142 | Corporate product dashboard asset | Supplied asset deployed, production verified, replied and resolved |
+| TK-0143 | CRM sidebar brand alignment, Sidebar.tsx | Deployed, production verified, replied and resolved |
+| TK-0144 | Chat presence derived from session activity | Deployed, production verified, replied and resolved |
+| TK-0145 | Login checkbox/footer mobile alignment | Deployed, production verified, replied and resolved |
+| TK-0146 | Contact email/location and publicly approved phone | Partial fix deployed and replied; awaiting approved phone number |
+| TK-0147 | Start Chat incorrectly opens email application | Email-response form deployed and replied; awaiting live-chat decision |
+| TK-0148 | Six corporate product detail routes | Deployed, production verified, replied and resolved |
+| TK-0149 | Careers route and working enquiry path | Deployed, production verified, mocked delivery/error checks pass; replied and resolved |
 | TK-0098 | Missing WhatsApp onboarding reference | Pending files; existing request comment retained |
 | TK-0101 | Security test | Leave untouched per user |
 | TK-0116 | Replacement artwork | Leave untouched per user |
@@ -57,5 +57,25 @@ entrances, menu transitions and hover/focus feedback with reduced-motion support
 - All six detail pages opened at 393/768/1440px without horizontal overflow.
 - New corporate routes return 200; missing route and corporate-only Roofing path return 404.
 - Production verification found stale corporate HTML caching; revalidation policy deployed.
-- Final desktop workflow-row and dialog-centering polish is awaiting deployment.
+- Final desktop workflow-row and dialog-centering polish deployed in
+  `2afa14f3f833ad23f9109624c7811ebbbbf8a85a`.
+- GitHub deployment run `36254718543` succeeded (2m31s):
+  https://github.com/YoursoftDigitalCanada/Your-soft-digital-CRM/actions/runs/36254718543
+- Production verification confirmed all five desktop workflow labels share one row
+  on both product pages, 1280px aligned content widths at 1440px, and centered
+  support dialogs on both sites at 393px.
+- Corporate HTML now returns `Cache-Control: no-cache, must-revalidate`; immutable
+  asset caching and existing security headers remain in place.
 - No production contact forms or chat messages submitted during testing.
+
+### Final ticket state
+
+- Nine resolution comments and their RESOLVED statuses were read back from the
+  production support API and verified.
+- TK-0146 and TK-0147 received accurate partial-progress comments and remain
+  IN_PROGRESS. No unapproved personal phone number was published and no live-agent
+  chat capability was claimed.
+- TK-0098 still has zero attachments; its existing design-file request comments
+  were retained without posting another duplicate.
+- TK-0101 and TK-0116 were not commented on or changed, per the user's explicit
+  instruction to handle those tickets themselves.

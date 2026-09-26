@@ -68,4 +68,51 @@ button, not a GET request, to avoid email scanners changing subscription state.
 No campaign emails or real booking/signup emails were sent during local tests.
 RSS is a real XML feed of published changes, not a placeholder link.
 
-Live deployment and ticket updates are pending verification.
+## Production verification and ticket outcomes
+
+All three releases completed successfully:
+
+- Roofing/backend/corporate `ff9a1e0`, Actions run `36272461957`.
+- Unified admin UI `a187c7d`, admin-only Actions run `36272525768`.
+- Sales public site `d950d79`, Actions run `36272273029`.
+
+The new migration applied successfully. Production reran all 62 backend tests,
+verified SMTP connectivity without sending mail, and passed Roofing/Sales shared
+admin authentication and route-isolation checks.
+
+Manual production checks:
+
+- Clicked Sales, corporate and Roofing header logos back to their homepages.
+- About: shortened heading, first-viewport buttons, six rendered icons, and exact
+  attached dashboard image confirmed. Deployed SHA-256 matches the attachment.
+- Careers: exact supplied image renders at 1671x941; blue ZODO title and 390px
+  mobile layout checked. Pricing badge fully visible at 390px with zero overflow.
+- Contact: expanded FAQs and clicked the real booking link to the form without
+  submitting a booking. Both update subscription buttons opened on mobile.
+- RSS returns HTTP 200 with text/xml and valid RSS markup.
+- Roofing Workflow label centered at 1440px and 390px, with zero page overflow.
+- Created one labelled QA website conversation with no email/customer data,
+  replied from the real admin inbox, sent a visitor reply, then closed it.
+  All three messages persisted, and the visitor saw the closed state.
+- Invalid conversation token returns 404; admin without token returns 401;
+  invalid newsletter input returns 400 without sending mail.
+- Roofing chat dialog fits 390px (354px wide, within viewport). No real newsletter
+  email delivery was attempted; its success/failure and confirmation workflows
+  were tested with mocked transport, plus live SMTP connection verification.
+
+Final local browser runs: current-ticket suite **10/10**, prior public/support
+suite **16/16**, onboarding suite **20/20**. Backend **62/62**.
+
+Posted a specific verification reply and re-read the final RESOLVED status for
+**TK-0147 and TK-0150 through TK-0159: 11 tickets resolved**.
+
+Re-read the queue after updates. Four tickets remain unchanged and in progress:
+
+- **TK-0098:** no newer onboarding design is attached. Existing completion and
+  invitation-error workflows pass; the unseen WhatsApp design cannot be matched.
+- **TK-0116:** only the old hero screenshot is attached. The promised four newer
+  graphics are absent; no logos or artwork were invented/substituted.
+- **TK-0146:** exact approved public phone number is not supplied. The previously
+  fixed Surrey location and contact@zodo.ca remain live.
+- **TK-0101:** user explicitly reserved the real two-step-security test. No
+  production security settings or comments were changed.

@@ -963,9 +963,9 @@ export function Sidebar({
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="flex flex-1 items-center"
+                className="flex min-w-0 flex-1 items-center"
               >
-                <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex min-w-0 w-full items-center gap-2.5">
                   <div className={cn("zodo-sidebar-logo-mark flex h-9 shrink-0 items-center justify-center overflow-hidden", brandLogoUrl ? "zodo-sidebar-logo-custom w-16" : "w-9")}>
                     {brandLogoUrl ? (
                       <img
@@ -976,7 +976,7 @@ export function Sidebar({
                     ) : <img src="/assets/zodo-crm-mark.svg" alt="ZODO" className="h-full w-full object-contain" />}
                   </div>
                   <div className="min-w-0">
-                    <p className="zodo-sidebar-brand-name truncate text-[16px] font-bold">ZODO CRM</p>
+                    <p className="zodo-sidebar-brand-name truncate text-[16px] font-bold" title={brandName}>{brandName}</p>
                     <p className="zodo-sidebar-brand-sub truncate text-[11px]">{demoMode ? "Sample data only" : "Workspace CRM"}</p>
                   </div>
                 </div>
@@ -1012,7 +1012,7 @@ export function Sidebar({
             }}
             aria-label={isMobile ? "Close navigation" : collapsed ? "Expand navigation" : "Collapse navigation"}
             className={cn(
-              "zodo-sidebar-collapse p-2 rounded-md transition-all",
+              "zodo-sidebar-collapse shrink-0 p-2 rounded-md transition-all",
               collapsed && "mx-auto"
             )}
           >

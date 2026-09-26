@@ -9,6 +9,17 @@ ROUTE_MAP = Path(__file__).parent / "nginx" / "zodo-spa-routes.conf"
 
 
 class SpaRouteMapTest(unittest.TestCase):
+    def test_new_detail_pages_are_corporate_only(self) -> None:
+        rule = next(line.strip().split()[0][1:] for line in ROUTE_MAP.read_text().splitlines()
+                    if line.strip().startswith('~^0:'))
+        for route in ('careers', 'product/crm-leads', 'product/jobs-projects',
+                      'product/estimates-proposals', 'product/invoices-payments',
+                      'product/calendar-scheduling', 'product/reports-analytics'):
+            self.assertRegex(f'0:www.zodo.ca:/{route}', rule)
+            self.assertRegex(f'0:zodo.ca:/{route}/', rule)
+            self.assertNotRegex(f'0:roofing.zodo.ca:/{route}', rule)
+        self.assertNotRegex('0:www.zodo.ca:/product/missing', rule)
+
     def test_roofing_booking_alias_is_publicly_routable(self) -> None:
         self.assertIn(r"~^/roofing/get-demo/?$ 1;", ROUTE_MAP.read_text())
 

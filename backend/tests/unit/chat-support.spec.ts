@@ -18,6 +18,7 @@ import { notificationManager } from '../../src/modules/notifications/notificatio
 import { ChatRepository } from '../../src/modules/chat/chat.repository';
 import { ChatController } from '../../src/modules/chat/chat.controller';
 import { ChatService } from '../../src/modules/chat/chat.service';
+import { presenceSessionsSelect } from '../../src/modules/chat/chat-presence';
 import { requirePermission } from '../../src/common/middleware/permission.middleware';
 import { getRoleDefinition } from '../../src/common/constants/roles';
 import { getMessageStatus, toConversationResponseDto, toMessageResponseDto, type MessageWithSender, type ParticipantWithEmployee, type ChatRoomWithRelations } from '../../src/modules/chat/chat.dto';
@@ -106,7 +107,7 @@ describe('TK-0114 staff directory and tenant isolation', () => {
   });
 
   it.each(['tenant-a', 'tenant-b'])('uses only the authenticated tenant %s and projects chat-safe fields', async (tenantId) => {
-    db.employee.findMany.mockResolvedValue([{ id: 'staff-1' }]);
+    db.employee.findMany.mockResolvedValue([{ id: 'staff-1', isActive: true, user: { email: 'staff@example.test', refreshTokens: [] } }]);
     const req = { context: { tenantId }, query: { tenantId: 'attacker-tenant' }, body: { tenantId: 'attacker-tenant' } } as unknown as Request;
     const res = response();
     const next = jest.fn();
@@ -114,10 +115,11 @@ describe('TK-0114 staff directory and tenant isolation', () => {
     expect(next).not.toHaveBeenCalled();
     expect(db.employee.findMany).toHaveBeenCalledWith({
       where: { tenantId, isActive: true },
-      select: { id: true, department: true, position: true, isActive: true, user: { select: { firstName: true, lastName: true, email: true, avatar: true, lastLoginAt: true } } },
+      select: { id: true, department: true, position: true, isActive: true, user: { select: { firstName: true, lastName: true, email: true, avatar: true, refreshTokens: presenceSessionsSelect } } },
       orderBy: { id: 'asc' }, take: 200,
     });
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ data: [{ id: 'staff-1' }] }));
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ data: [{ id: 'staff-1', isActive: true, user: { email: 'staff@example.test' }, status: 'offline', lastSeen: null }] }));
+    expect(JSON.stringify(res.json.mock.calls)).not.toContain('refreshTokens');
   });
 
   it('rejects cross-tenant participants before creating a room', async () => {

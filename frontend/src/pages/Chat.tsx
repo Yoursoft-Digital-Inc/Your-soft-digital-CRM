@@ -74,7 +74,7 @@ function buildLocation(profile?: EmployeeProfileEntity["address"]): string | und
 }
 
 function toChatUserFromEmployee(employee: any): User {
-  const lastSeen = employee?.user?.lastLoginAt || null;
+  const lastSeen = employee?.lastSeen || null;
   return {
     id: String(employee.id),
     name: formatEmployeeName(
@@ -88,7 +88,7 @@ function toChatUserFromEmployee(employee: any): User {
     company: employee?.department || undefined,
     role: employee?.position || employee?.role?.name || "Employee",
     location: buildLocation(employee?.address),
-    status: resolveStatus(lastSeen, employee?.isActive !== false),
+    status: employee?.status || resolveStatus(lastSeen, employee?.isActive !== false),
     lastSeen: lastSeen ? new Date(lastSeen) : undefined,
   };
 }

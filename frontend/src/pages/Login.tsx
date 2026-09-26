@@ -497,11 +497,14 @@ export const loginPageCss = `
     color: #374151;
     cursor: pointer;
     user-select: none;
+    min-height: 44px;
   }
 
   .zodo-remember-checkbox {
     width: 15px;
     height: 15px;
+    min-width: 15px !important;
+    min-height: 15px !important;
     border-radius: 4px;
     border: 1.5px solid #D1D5DB;
     appearance: none;
@@ -838,7 +841,10 @@ export const loginPageCss = `
     .zodo-site-footer { padding: 12px 8px 16px; }
     .zodo-footer-copy,
     .zodo-footer-link { font-size: 11px; }
-    .zodo-footer-nav { gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .zodo-footer-nav { gap: 8px 16px; flex-wrap: wrap; justify-content: center; }
+    .zodo-footer-nav .zodo-footer-dot { display: none; }
+    .zodo-remember-label { flex-shrink: 0; }
+    .zodo-forgot-link { min-height: 44px; display: inline-flex; align-items: center; }
   }
 `;
 
@@ -1244,7 +1250,7 @@ export default function LoginPage() {
       </main>
 
       <footer className="zodo-site-footer">
-        <p className="zodo-footer-copy">© 2024 ZODO CRM. All rights reserved.</p>
+        <p className="zodo-footer-copy">© {new Date().getFullYear()} ZODO CRM. All rights reserved.</p>
         <nav className="zodo-footer-nav" aria-label="Legal links">
           <Link to="/privacy-policy" className="zodo-footer-link">Privacy Policy</Link>
           <span className="zodo-footer-dot">•</span>

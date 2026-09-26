@@ -1,6 +1,11 @@
 (() => {
   "use strict";
 
+  if (/^\/contact\/?$/.test(location.pathname) && new URLSearchParams(location.search).get("intent") === "careers") {
+    location.replace("/careers");
+    return;
+  }
+
   const CRM_ORIGIN = "https://roofing.zodo.ca";
   const API_ORIGIN = "https://api.zodo.ca";
   const disabledIndustries = new Set(["real estate crm", "clinic crm", "automotive crm", "interior design crm", "education crm"]);
@@ -83,7 +88,7 @@
     ["pricing", "/pricing"],
     ["privacy policy", "/privacy-policy"],
     ["terms of service", "/terms-of-service"],
-    ["careers", "/contact?intent=careers"],
+    ["careers", "/careers"],
     ["view all industries", "/#solutions"],
     ["all industries", "/#solutions"],
   ]);

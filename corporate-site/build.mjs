@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { access, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { productDetails, renderProductDetail, renderCareers } from "./product-pages.mjs";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const referenceDir = path.join(siteDir, "reference");
@@ -11,11 +12,16 @@ const runtimeSource = await readFile(path.join(siteDir, "site-runtime.js"));
 const responsiveSource = await readFile(path.join(siteDir, "responsive-overrides.css"));
 const interactionsSource = await readFile(path.join(referenceDir, "js/script.js"));
 const workflowSource = await readFile(path.join(referenceDir, "workflow-redesign.css"));
+const productLayoutSource = await readFile(path.join(siteDir, "../frontend/public/landing/product-layout.css"));
+const contactDialogSource = await readFile(path.join(siteDir, "../frontend/public/landing/contact-dialog.js"));
+const contactDialogStyle = await readFile(path.join(siteDir, "../frontend/public/landing/contact-dialog.css"));
 const sharedAssetVersion = createHash("sha256")
   .update(runtimeSource)
   .update(responsiveSource)
   .update(interactionsSource)
   .update(workflowSource)
+  .update(productLayoutSource)
+  .update(contactDialogSource).update(contactDialogStyle)
   .digest("hex")
   .slice(0, 12);
 const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
@@ -33,6 +39,8 @@ const pages = [
   { source: "pages/book-demo.html", output: "book-demo/index.html", route: "/book-demo" },
   { source: "pages/privacy-policy.html", output: "privacy-policy/index.html", route: "/privacy-policy" },
   { source: "pages/terms-of-service.html", output: "terms-of-service/index.html", route: "/terms-of-service" },
+  ...productDetails.map((detail) => ({ source: "pages/product.html", output: `product/${detail.slug}/index.html`, route: `/product/${detail.slug}`, detail })),
+  { source: "pages/product.html", output: "careers/index.html", route: "/careers" },
 ];
 
 const routeByHtmlName = new Map([
@@ -66,6 +74,8 @@ const pageMeta = new Map([
   ["/book-demo", ["Book a Demo - ZODO", "Book a personalized ZODO product demonstration with our team."]],
   ["/privacy-policy", ["Privacy Policy - ZODO", "Read how ZODO collects, uses, stores, and protects information."]],
   ["/terms-of-service", ["Terms of Service - ZODO", "Review the terms that apply when using ZODO products and services."]],
+  ...productDetails.map((detail) => [`/product/${detail.slug}`, [`${detail.title} - ZODO`, detail.summary]]),
+  ["/careers", ["Careers at ZODO", "Learn about working on ZODO CRM products and introduce yourself to the team."]],
 ]);
 
 const exists = async (filePath) => {
@@ -230,8 +240,16 @@ const upsertMeta = (markup, route) => {
   return updated.replace(/<\/head>/i, `  ${meta}\n  <link rel="icon" type="image/png" href="/favicon.png">\n  <link rel="stylesheet" href="/assets/responsive-overrides.css?v=${sharedAssetVersion}">\n</head>`);
 };
 
-const transformPage = async ({ source, output, route }) => {
+const transformPage = async ({ source, output, route, detail }) => {
   let markup = await readFile(path.join(referenceDir, source), "utf8");
+  if (detail || route === "/careers") {
+    markup = markup.replace(/<main\b[^>]*>[\s\S]*?<\/main>/i, detail ? renderProductDetail(detail) : renderCareers());
+  }
+  if (route === "/product") {
+    let featureIndex = 0;
+    markup = markup.replace(/href="#" class="pp-feature-link"/g, () => `href="/product/${productDetails[featureIndex++].slug}" class="pp-feature-link"`);
+  }
+  markup = markup.replace(/href="(?:#|\/contact\?intent=careers)"([^>]*>\s*(?:→\s*)?Careers\s*<\/a>)/gi, 'href="/careers"$1');
   markup = replaceDivElement(markup, headerPattern, sharedHeader);
   markup = markup
     .replace(/\s+onclick=(['"])window\.location\.href=[\s\S]*?\1/gi, "")
@@ -244,6 +262,11 @@ const transformPage = async ({ source, output, route }) => {
   }
   markup = await rewriteAttributes(markup, source);
   markup = upsertMeta(markup, route);
+  if (route === "/contact") {
+    markup = markup.replace("</head>", `<link rel="stylesheet" href="/assets/contact-dialog.css?v=${sharedAssetVersion}"></head>`);
+    markup = markup.replace("</body>", `<script defer src="/assets/contact-dialog.js?v=${sharedAssetVersion}"></script></body>`);
+  }
+  if (route === "/product") markup = markup.replace("</head>", `<link rel="stylesheet" href="/assets/product-layout.css?v=${sharedAssetVersion}"></head>`);
   markup = markup.replace('href="/assets/workflow-redesign.css"', `href="/assets/workflow-redesign.css?v=${sharedAssetVersion}"`);
 
   if (!markup.includes('/assets/js/script.js')) {
@@ -282,6 +305,9 @@ await cp(referenceDir, assetsDir, {
 });
 await cp(path.join(siteDir, "site-runtime.js"), path.join(assetsDir, "site-runtime.js"));
 await cp(path.join(siteDir, "responsive-overrides.css"), path.join(assetsDir, "responsive-overrides.css"));
+await writeFile(path.join(assetsDir, "product-layout.css"), productLayoutSource);
+await writeFile(path.join(assetsDir, "contact-dialog.js"), contactDialogSource);
+await writeFile(path.join(assetsDir, "contact-dialog.css"), contactDialogStyle);
 
 const faviconPng = await readFile(path.join(referenceDir, "favicon.png"));
 const faviconHeader = Buffer.alloc(22);

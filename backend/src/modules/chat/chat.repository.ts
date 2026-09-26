@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, type ChatMessage } from '@prisma/client';
 import { prisma } from '../../config/database';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
@@ -14,6 +14,7 @@ import {
 } from './chat.dto';
 import { notificationManager } from '../notifications/notifications.manager';
 import { logger } from '../../common/utils/logger';
+import { getChatPresence, presenceSessionsSelect } from './chat-presence';
 
 const participantInclude = {
     employee: {
@@ -27,6 +28,7 @@ const participantInclude = {
                     avatar: true,
                     phone: true,
                     lastLoginAt: true,
+                    refreshTokens: presenceSessionsSelect,
                 },
             },
             role: {
@@ -60,7 +62,7 @@ type ConversationRecord = Prisma.ChatRoomGetPayload<{
     include: typeof conversationInclude;
 }>;
 
-type MessageRecord = Prisma.ChatMessageGetPayload<{}> & {
+type MessageRecord = ChatMessage & {
     senderParticipant?: ParticipantWithEmployee | null;
     recipients?: ParticipantWithEmployee[];
 };
@@ -124,15 +126,18 @@ function resolveParticipantName(participant: ParticipantWithEmployee | null | un
 
 export class ChatRepository {
     async findDirectory(tenantId: string) {
-        return prisma.employee.findMany({
+        const employees = await prisma.employee.findMany({
             where: { tenantId, isActive: true },
             select: {
                 id: true, department: true, position: true, isActive: true,
-                user: { select: { firstName: true, lastName: true, email: true, avatar: true, lastLoginAt: true } },
+                user: { select: { firstName: true, lastName: true, email: true, avatar: true, refreshTokens: presenceSessionsSelect } },
             },
             orderBy: { id: 'asc' },
             take: 200,
         });
+        return employees.map(({ user: { refreshTokens, ...user }, ...employee }) => ({
+            ...employee, user, ...getChatPresence(refreshTokens, employee.isActive),
+        }));
     }
 
     private async ensureTenantEmployees(tenantId: string, employeeIds: string[]) {

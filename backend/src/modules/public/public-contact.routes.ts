@@ -13,7 +13,7 @@ const contactSchema = z.object({
   email: z.string().trim().email().max(254),
   phone: z.string().trim().max(40).optional().default(''),
   company: z.string().trim().max(160).optional().default(''),
-  topic: z.enum(['sales', 'support', 'partnership', 'other']),
+  topic: z.enum(['sales', 'support', 'partnership', 'careers', 'other']),
   message: z.string().trim().min(5).max(500),
   consent: z.union([z.literal('on'), z.literal('true'), z.literal(true)]),
   website: z.string().max(0).optional().default(''),

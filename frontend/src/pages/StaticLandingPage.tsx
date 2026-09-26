@@ -30,6 +30,9 @@ const LANDING_ASSET_REVISIONS: Record<string, string> = {
   "styles.css": "20260920",
   "ticket-public-updates.css": "20260925",
   "product.css": "20260925",
+  "product-layout.css": "20260926",
+  "contact-dialog.css": "20260926",
+  "contact-dialog.js": "20260926",
   "workflow-redesign.css": "20260921",
   "hero-graphics/proudly-canadian-company.svg": "20260920",
   "hero-graphics/work-in-progress.svg": "20260923",
@@ -88,7 +91,7 @@ const routeByLabel = new Map([
   ["education crm", "/contact?intent=industry&industry=education"],
   ["integrations", "/integrations"],
   ["view all faqs", "/contact#faq"],
-  ["careers", "/contact?intent=careers"],
+  ["careers", "https://www.zodo.ca/careers"],
 ]);
 
 const blogRoutes = new Map([
@@ -201,7 +204,7 @@ const inferStaticAnchorRoute = (anchor: HTMLAnchorElement): string | null => {
   }
 
   if (anchor.classList.contains("cp-map-card-link")) {
-    return "https://www.google.com/maps/search/?api=1&query=100+University+Ave+Toronto+ON+M5J+1V6";
+    return "https://www.google.com/maps/search/?api=1&query=Surrey%2C%20BC%2C%20Canada";
   }
 
   if (anchor.classList.contains("cp-method-link") && label.includes("chat")) {

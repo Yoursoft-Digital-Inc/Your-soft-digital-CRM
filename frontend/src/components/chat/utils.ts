@@ -18,15 +18,15 @@ export const formatMessageTime = (date: Date): string => {
 };
 
 export const formatLastSeen = (date?: Date): string => {
-  if (!date) return "";
+  if (!date || !Number.isFinite(date.getTime())) return "Last seen unavailable";
   const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
+  const diffMs = Math.max(0, now.getTime() - date.getTime());
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMs / 3600000);
 
-  if (diffMins < 1) return "Active now";
-  if (diffMins < 60) return `Active ${diffMins}m ago`;
-  if (diffHours < 24) return `Active ${diffHours}h ago`;
+  if (diffMins < 1) return "Last active just now";
+  if (diffMins < 60) return `Last active ${diffMins}m ago`;
+  if (diffHours < 24) return `Last active ${diffHours}h ago`;
 
   return `Last seen ${date.toLocaleDateString()}`;
 };

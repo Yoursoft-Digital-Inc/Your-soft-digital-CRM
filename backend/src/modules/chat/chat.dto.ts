@@ -1,4 +1,5 @@
 import { ChatMessage, ChatParticipant, ChatRoom, Employee, User } from '@prisma/client';
+import { getChatPresence, PresenceSession } from './chat-presence';
 
 export interface ChatAttachmentDto {
     id?: string;
@@ -108,7 +109,7 @@ export interface ConversationResponseDto {
 
 export type ParticipantWithEmployee = ChatParticipant & {
     employee: Employee & {
-        user: Pick<User, 'id' | 'firstName' | 'lastName' | 'email' | 'avatar' | 'phone' | 'lastLoginAt'>;
+        user: Pick<User, 'id' | 'firstName' | 'lastName' | 'email' | 'avatar' | 'phone' | 'lastLoginAt'> & { refreshTokens?: PresenceSession[] };
         role?: { name: string } | null;
     };
 };
@@ -117,31 +118,6 @@ export type ChatRoomWithRelations = ChatRoom & {
     participants: ParticipantWithEmployee[];
     messages?: ChatMessage[];
 };
-
-const ONLINE_WINDOW_MS = 5 * 60 * 1000;
-const AWAY_WINDOW_MS = 60 * 60 * 1000;
-
-function resolveParticipantStatus(
-    participant: ParticipantWithEmployee,
-): 'online' | 'offline' | 'away' | 'busy' {
-    if (!participant.employee.isActive) {
-        return 'offline';
-    }
-
-    const lastSeen = participant.employee.user.lastLoginAt;
-    if (!lastSeen) {
-        return 'offline';
-    }
-
-    const delta = Date.now() - new Date(lastSeen).getTime();
-    if (delta <= ONLINE_WINDOW_MS) {
-        return 'online';
-    }
-    if (delta <= AWAY_WINDOW_MS) {
-        return 'away';
-    }
-    return 'offline';
-}
 
 export function toParticipantResponseDto(participant: ParticipantWithEmployee): ParticipantResponseDto {
     const firstName = participant.employee.user.firstName || '';
@@ -159,8 +135,7 @@ export function toParticipantResponseDto(participant: ParticipantWithEmployee): 
         position: participant.employee.position || null,
         department: participant.employee.department || null,
         role: participant.employee.role?.name || null,
-        status: resolveParticipantStatus(participant),
-        lastSeen: participant.employee.user.lastLoginAt || null,
+        ...getChatPresence(participant.employee.user.refreshTokens, participant.employee.isActive),
     };
 }
 

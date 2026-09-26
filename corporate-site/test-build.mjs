@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { productDetails } from "./product-pages.mjs";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(siteDir, "dist");
 const expectedRoutes = [
+  "careers/index.html",
+  ...productDetails.map(({slug}) => `product/${slug}/index.html`),
   "index.html",
   "product/index.html",
   "solutions/index.html",
@@ -35,6 +38,8 @@ const expectedRoutes = [
   "sitemap.xml",
 ];
 const primaryPageRoutes = [
+  "careers/index.html",
+  ...productDetails.map(({slug}) => `product/${slug}/index.html`),
   "index.html",
   "product/index.html",
   "solutions/index.html",
@@ -193,6 +198,16 @@ assert.match(runtime, /data-mobile-industry-card/);
 assert.match(runtime, /window\.matchMedia\("\(min-width: 769px\)"\)/);
 
 const productPage = await readFile(path.join(dist, "product/index.html"), "utf8");
+for (const {slug, title} of productDetails) {
+  assert.ok(productPage.includes(`href="/product/${slug}"`));
+  const detail = await readFile(path.join(dist, `product/${slug}/index.html`), "utf8");
+  assert.ok(detail.includes(title.replaceAll('&', '&amp;')) || detail.includes(title));
+  assert.ok(detail.includes(`href="https://www.zodo.ca/product/${slug}"`));
+  assert.ok(detail.includes('class="detail-capabilities"'));
+}
+assert.match(contact, /data-contact-dialog/);
+assert.match(contact, /\/assets\/contact-dialog.js\?v=/);
+assert.doesNotMatch(contact, /100 University Ave|647.123.4567/);
 assert.match(productPage, /href="\/book-demo" class="pp-btn-primary"/);
 assert.match(productPage, /href="#pp-features" class="pp-btn-secondary"/);
 assert.doesNotMatch(productPage, /href="#" class="pp-(?:btn-primary|btn-secondary|cta-btn)"/);

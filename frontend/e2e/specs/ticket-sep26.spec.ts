@@ -20,6 +20,11 @@ for (const width of [320, 393, 768, 1440, 1920]) {
       await expect(page.locator(".pp-cta-icon")).toHaveCSS("background-color", "rgb(255, 255, 255)");
       metrics.push(await page.locator(".pp-features-grid, .pp-hero-inner, .pp-built-inner, .pp-cta-inner").evaluateAll(nodes => nodes.map(el=>Math.round(el.getBoundingClientRect().width))));
       await noOverflow(page);
+      if (width > 1024) {
+        const rows=await page.locator('.pp-logo-item').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)));
+        expect(rows).toHaveLength(5);
+        expect(new Set(rows).size).toBe(1);
+      }
       await page.locator(".pp-cta").screenshot({ path: info.outputPath(`cta-${url.startsWith(corporate) ? 'corporate' : 'roofing'}-${width}.png`) });
     }
     if (width > 1024) expect(metrics[0]).toEqual(metrics[1]);
@@ -150,7 +155,9 @@ test('on-page support validates, sends through the contact API, retains failed m
     await expect(dialog.getByRole('status')).toContainText('could not be sent');
     await expect(dialog.getByLabel('Email',{exact:true})).toHaveValue('local@example.test');
     const bounds=await dialog.boundingBox();
-    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x).toBeGreaterThanOrEqual(15);
+    expect(bounds!.y).toBeGreaterThanOrEqual(15);
+    expect(Math.abs(bounds!.x*2+bounds!.width-393)).toBeLessThanOrEqual(2);
     expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(393);
     expect(bounds!.height).toBeLessThanOrEqual(852);
     await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();

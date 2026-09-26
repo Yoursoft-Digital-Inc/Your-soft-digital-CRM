@@ -114,6 +114,7 @@ const unsupportedProof = [
   /CLEARVIEW(?:\s|<)[\s\S]{0,80}EXTERIORS/i,
   /NORTHERN PEAK/i,
   /Happy Clients/i,
+  /Join thousands of mid-sized businesses/i,
   /Projects Delivered/i,
   /Countries Served/i,
   /Client Rating/i,

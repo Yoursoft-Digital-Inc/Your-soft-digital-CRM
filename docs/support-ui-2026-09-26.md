@@ -38,13 +38,24 @@ entrances, menu transitions and hover/focus feedback with reduced-motion support
 
 ### Local results
 
-- New Playwright suite: 16 passed (55.6s).
-- Backend presence/contact/chat suite: 41 tests across 3 suites passed (7.248s).
-- Deployment route/hardening tests: 11 passed.
+- New Playwright suite: 16 passed (48.3s), including centered support dialogs and desktop workflow row.
+- Backend presence/contact/chat suite: 41 tests across 3 suites passed (6.928s).
+- Deployment route/hardening tests: 12 passed; release-safety tests: 8 passed.
+- Existing chat access/interaction tests: 9 passed.
 - Corporate build: 19 pages; 39 HTML files and 34 required outputs verified.
 - Frontend and backend production builds pass.
 - Focused frontend lint: no errors, two existing warnings.
+- Focused backend lint: passed.
 - Frontend type check: 174 diagnostics, identical to HEAD baseline; zero new diagnostics.
 - Regression Playwright suite: 50 passed (2.5m), including custom-logo readability.
 - Local browser inspection: mobile hero, desktop product detail and mobile Careers.
-- Deployment and production verification pending. No production form/email/chat test writes.
+- Initial deployment f5c3142 and HTML-cache follow-up 3a121c4 succeeded.
+- SMTP connection verified during deployment; no test email sent.
+- Production browser: pricing icons/plan switching; hero; supplied dashboard image;
+  product widths; login checkbox; authenticated sidebar collapse/mobile drawer;
+  existing chat activity label; on-page support open/close; Careers required fields.
+- All six detail pages opened at 393/768/1440px without horizontal overflow.
+- New corporate routes return 200; missing route and corporate-only Roofing path return 404.
+- Production verification found stale corporate HTML caching; revalidation policy deployed.
+- Final desktop workflow-row and dialog-centering polish is awaiting deployment.
+- No production contact forms or chat messages submitted during testing.

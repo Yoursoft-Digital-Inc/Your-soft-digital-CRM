@@ -12,6 +12,10 @@
 .pp-dashboard-wrapper { width: 100%; padding: 0; transform: none; border-radius: 12px; overflow: hidden; }
 .pp-dashboard-img { display: block; width: 100%; height: auto; border-radius: 0; }
 .pp-trusted-logos { width: 100%; max-width: 1280px; margin-inline: auto; }
+@media (min-width: 1025px) {
+  .pp-trusted-logos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; align-items: center; }
+  .pp-logo-item { min-width: 0; justify-content: center; }
+}
 .pp-features, .pp-built, .pp-integrations, .pp-cta { padding: 80px 24px; }
 .pp-features-header { margin-bottom: 64px; }
 .pp-features-title, .pp-built-title, .pp-integrations-title, .pp-cta-title { font-size: 40px !important; line-height: 1.15 !important; letter-spacing: 0 !important; }

@@ -827,11 +827,11 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
         return;
       }
 
-      const publicDemoButton = target?.closest(".getfreedmobile, [data-testid='landing-demo-cta']");
+      const heroDemoButton = target?.closest(".getfreedmobile, [data-testid='landing-demo-cta']");
 
-      if (publicDemoButton) {
+      if (heroDemoButton) {
         event.preventDefault();
-        navigate("/demo");
+        navigate("/roofing/get-demo");
         return;
       }
 

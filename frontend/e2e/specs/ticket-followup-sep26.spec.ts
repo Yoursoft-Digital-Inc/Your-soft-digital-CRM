@@ -102,3 +102,20 @@ test('supplied dashboard and existing workflow graphic are used without changing
   await expect(page.locator('.dashboard-mockup-img')).toHaveAttribute('src',/roofing-dashboard-20260926\.jpg/);
   await expect.poll(()=>page.locator('.dashboard-mockup-img').evaluate((n:HTMLImageElement)=>n.naturalWidth)).toBe(3658);
 });
+
+for (const width of [393, 1440]) {
+  test(`both Roofing demo CTAs book a meeting while public demo stays accessible at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route('https://www.zodo.ca/book-demo/**', route => route.fulfill({
+      contentType: 'text/html', body: '<h1>Scheduling destination</h1>',
+    }));
+    for (const selector of ['.navbar-container .btn-getdemo', '[data-testid="landing-demo-cta"]']) {
+      await page.goto('/');
+      await page.locator(selector).click();
+      await expect(page).toHaveURL('https://www.zodo.ca/book-demo/?interest=roofing');
+    }
+    await page.goto('/demo');
+    await expect(page.getByTestId('demo-experience-modal')).toBeVisible();
+    await expect(page).toHaveURL(/\/demo$/);
+  });
+}

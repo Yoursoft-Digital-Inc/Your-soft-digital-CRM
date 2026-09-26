@@ -4,8 +4,7 @@ const BLOCKED_MESSAGE = "This action is disabled in demo mode. Start a free tria
 
 test.describe("public CRM demo", () => {
   test("renders the backend-connected reference dashboard on desktop and mobile", async ({ page }) => {
-    await page.goto("/");
-    await page.getByTestId("landing-demo-cta").click();
+    await page.goto("/demo");
     await expect(page).toHaveURL(/\/demo$/);
     await page.getByTestId("demo-experience-jobs").click();
     await page.getByTestId("demo-tour-skip").click();
@@ -76,8 +75,7 @@ test.describe("public CRM demo", () => {
       }
     });
 
-    await page.goto("/");
-    await page.getByTestId("landing-demo-cta").click();
+    await page.goto("/demo");
     await expect(page).toHaveURL(/\/demo$/);
     await expect(page.getByTestId("demo-experience-modal")).toBeVisible();
     await expect(page.getByText("Recommended")).toBeVisible();

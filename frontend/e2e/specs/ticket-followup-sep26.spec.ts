@@ -77,10 +77,10 @@ test('all pricing CTAs are visible, keyboard accessible and navigate', async ({p
     await expect(link).not.toHaveAttribute('aria-disabled','true');
     await expect(link).toHaveCSS('opacity','1');
     const href=await link.getAttribute('href');
-    expect(href).toMatch(/roofing\.zodo\.ca\/signup|\/book-demo\?crm=roofing/);
+    expect(href).toMatch(/roofing\.zodo\.ca\/signup|\/book-demo\?interest=roofing/);
     await page.route('https://roofing.zodo.ca/signup',route=>route.fulfill({contentType:'text/html',body:'<h1>Signup destination</h1>'}));
     await link.press('Enter');
-    await expect(page).toHaveURL(/\/signup$|\/book-demo\/?\?crm=roofing$/);
+    await expect(page).toHaveURL(/\/signup$|\/book-demo\/?\?interest=roofing$/);
   }
 });
 

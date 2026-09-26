@@ -219,7 +219,7 @@ assert.match(pricingPage, /data-selected-plan="starter"/);
 assert.match(pricingPage, /aria-label="Included"/);
 assert.doesNotMatch(pricingPage, /href="#" class="pricing-(?:btn|footer-link)/);
 assert.equal((pricingPage.match(/href="https:\/\/roofing\.zodo\.ca\/signup"/g) || []).length, 6);
-assert.equal((pricingPage.match(/href="\/book-demo\?crm=roofing"/g) || []).length, 2);
+assert.equal((pricingPage.match(/href="\/book-demo\?interest=roofing"/g) || []).length, 2);
 const heroPage = await readFile(path.join(dist, 'index.html'), 'utf8');
 assert.match(heroPage, /class="hero-brand-pair"/);
 assert.match(heroPage, /proudly-canadian-90px\.svg" alt="Proudly a Canadian company"/);

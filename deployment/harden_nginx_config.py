@@ -66,6 +66,21 @@ def harden_location_headers(block: str) -> str:
     return block
 
 
+def revalidate_html_documents(block: str) -> str:
+    match = re.search(r"\blocation\s+(?:\^~\s+)?/\s*\{", block)
+    if not match:
+        return block
+    opening = block.find("{", match.start())
+    closing = matching_brace(block, opening)
+    location = block[opening + 1:closing]
+    if "zodo-html-revalidate" in location:
+        return block
+    location = re.sub(r'\badd_header\s+Cache-Control\s+[^;]+;', '', location)
+    location = re.sub(r'\bexpires\s+[^;]+;', '', location)
+    policy = '\n        # zodo-html-revalidate: do not keep an obsolete page between releases.\n        expires off;\n        add_header Cache-Control "no-cache, must-revalidate" always;'
+    return block[:opening + 1] + policy + location + block[closing:]
+
+
 def remove_legacy_asset_locations(block: str) -> str:
     location_pattern = re.compile(
         r"\blocation\s+~\*\s+[^{}\n]+\{",
@@ -147,6 +162,8 @@ def harden_server(block: str) -> str:
     if insertions:
         block = block[:server_name.end()] + "\n" + "\n".join(insertions) + block[server_name.end():]
 
+    if serves_spa:
+        block = revalidate_html_documents(block)
     return harden_location_headers(block)
 
 

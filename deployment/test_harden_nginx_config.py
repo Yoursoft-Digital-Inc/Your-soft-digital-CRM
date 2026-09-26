@@ -11,6 +11,22 @@ SPEC.loader.exec_module(MODULE)
 
 
 class HardenNginxConfigTest(unittest.TestCase):
+    def test_corporate_html_revalidates_while_assets_remain_cached(self) -> None:
+        original = '''server {
+            server_name zodo.ca www.zodo.ca;
+            root /var/www/zodo-site;
+            location /api/ { proxy_pass http://127.0.0.1:3000; }
+            location / { expires 1d; add_header Cache-Control "public, max-age=86400"; try_files $uri $uri/ /index.html; }
+        }'''
+        hardened = MODULE.harden_config(original)
+        self.assertIn('add_header Cache-Control "no-cache, must-revalidate" always;', hardened)
+        self.assertIn('expires off;', hardened)
+        self.assertNotIn('expires 1d;', hardened)
+        self.assertNotIn('max-age=86400', hardened)
+        self.assertIn('max-age=31536000, immutable', hardened)
+        self.assertIn('location /api/ { proxy_pass http://127.0.0.1:3000; }', hardened)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
     def test_only_hardens_zodo_spa_server_blocks_and_is_idempotent(self) -> None:
         original = """
 server {
@@ -83,7 +99,7 @@ server {
 """
 
         hardened = MODULE.harden_config(original)
-        self.assertEqual(hardened.count("zodo-security-headers.conf"), 4)
+        self.assertEqual(hardened.count("zodo-security-headers.conf"), 5)
         self.assertIn('add_header Cache-Control "no-cache, no-store, must-revalidate";', hardened)
         self.assertIn('max-age=31536000, immutable', hardened)
         self.assertNotIn('add_header Cache-Control "public, immutable";', hardened)

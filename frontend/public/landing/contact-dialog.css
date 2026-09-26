@@ -14,4 +14,11 @@ button.cp-method-link { border: 0; background: transparent; padding: 0; font: in
 .zodo-contact-submit:disabled { opacity: .65; cursor: wait; }
 .zodo-contact-dialog [role="status"] { margin-top: 16px; margin-bottom: 0; }
 .zodo-contact-dialog :focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.zodo-contact-dialog [hidden] { display: none !important; }
+.zodo-chat-log { max-height: min(320px, 35dvh); overflow-y: auto; margin-bottom: 20px; border-block: 1px solid #e5e7eb; padding: 12px 0; overscroll-behavior: contain; }
+.zodo-chat-message { margin: 0 0 12px 24px; padding: 10px 12px; border-radius: 6px; background: #eff6ff; overflow-wrap: anywhere; }
+.zodo-chat-message.staff { margin: 0 24px 12px 0; background: #f3f4f6; }
+.zodo-chat-message strong { font-size: 12px; }
+.zodo-chat-message p { margin: 6px 0; color: #111827; white-space: pre-wrap; }
+.zodo-chat-message time { font-size: 11px; color: #4b5563; }
 @media (max-width: 359px) { .zodo-contact-dialog { padding: 20px; } .zodo-contact-names { grid-template-columns: minmax(0, 1fr); gap: 0; } }

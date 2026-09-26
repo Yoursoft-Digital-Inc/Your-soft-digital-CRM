@@ -3,12 +3,14 @@ import { access, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { productDetails, renderProductDetail, renderCareers } from "./product-pages.mjs";
+import { renderFeed } from './updates-feed.mjs';
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const referenceDir = path.join(siteDir, "reference");
 const outputDir = path.join(siteDir, "dist");
 const assetsDir = path.join(outputDir, "assets");
 const runtimeSource = await readFile(path.join(siteDir, "site-runtime.js"));
+const updatesRuntime = await readFile(path.join(siteDir, "updates-runtime.js"));
 const responsiveSource = await readFile(path.join(siteDir, "responsive-overrides.css"));
 const interactionsSource = await readFile(path.join(referenceDir, "js/script.js"));
 const workflowSource = await readFile(path.join(referenceDir, "workflow-redesign.css"));
@@ -17,6 +19,7 @@ const contactDialogSource = await readFile(path.join(siteDir, "../frontend/publi
 const contactDialogStyle = await readFile(path.join(siteDir, "../frontend/public/landing/contact-dialog.css"));
 const sharedAssetVersion = createHash("sha256")
   .update(runtimeSource)
+  .update(updatesRuntime)
   .update(responsiveSource)
   .update(interactionsSource)
   .update(workflowSource)
@@ -275,6 +278,10 @@ const transformPage = async ({ source, output, route, detail }) => {
   markup = markup.replace(/src="\/assets\/js\/script\.js"/g, `src="/assets/js/script.js?v=${sharedAssetVersion}"`);
   markup = markup.replace(/<\/body>/i, `  <script defer src="/assets/site-runtime.js?v=${sharedAssetVersion}"></script>\n</body>`);
 
+  if (route === '/whats-new') {
+    markup = markup.replace(/<\/head>/i, `<link rel="alternate" type="application/rss+xml" title="ZODO updates" href="https://www.zodo.ca/rss.xml"><link rel="stylesheet" href="/assets/contact-dialog.css?v=${sharedAssetVersion}"></head>`);
+    markup = markup.replace(/<\/body>/i, `<script defer src="/assets/updates-runtime.js?v=${sharedAssetVersion}"></script></body>`);
+  }
   const outputPath = path.join(outputDir, output);
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, markup);
@@ -308,6 +315,7 @@ await cp(path.join(siteDir, "responsive-overrides.css"), path.join(assetsDir, "r
 await writeFile(path.join(assetsDir, "product-layout.css"), productLayoutSource);
 await writeFile(path.join(assetsDir, "contact-dialog.js"), contactDialogSource);
 await writeFile(path.join(assetsDir, "contact-dialog.css"), contactDialogStyle);
+await writeFile(path.join(assetsDir, "updates-runtime.js"), updatesRuntime);
 
 const faviconPng = await readFile(path.join(referenceDir, "favicon.png"));
 const faviconHeader = Buffer.alloc(22);
@@ -326,6 +334,7 @@ await cp(path.join(referenceDir, "favicon.png"), path.join(outputDir, "favicon.p
 await writeFile(path.join(outputDir, "favicon.ico"), Buffer.concat([faviconHeader, faviconPng]));
 
 for (const page of pages) await transformPage(page);
+await writeFile(path.join(outputDir, 'rss.xml'), renderFeed());
 
 const redirects = [
   ["login/index.html", "https://roofing.zodo.ca/login", "Sign in to ZODO"],

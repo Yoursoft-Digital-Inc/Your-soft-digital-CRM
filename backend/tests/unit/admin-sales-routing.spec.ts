@@ -12,6 +12,7 @@ jest.mock('../../src/modules/super-admin/admin-tenants.service', () => ({ adminT
 jest.mock('../../src/modules/super-admin/admin-system.service', () => ({ adminSystemService: {} }));
 jest.mock('../../src/modules/support-tickets/support-tickets.realtime', () => ({ supportTicketsRealtimeService: {} }));
 jest.mock('../../src/modules/support-tickets/support-tickets.service', () => ({ supportTicketsService: {} }));
+jest.mock('../../src/modules/public/website-chat.service', () => ({ websiteChatService: { list: jest.fn().mockResolvedValue({data:[],total:0}) } }));
 jest.mock('axios', () => ({ __esModule: true, default: { post: jest.fn(), request: jest.fn() } }));
 
 import express from 'express';
@@ -65,13 +66,18 @@ describe('mounted platform admin routing', () => {
       headers: { Authorization: 'Bearer sales-service-token', Accept: 'application/json' },
     }));
   });
-  it.each(['/auth/profile', '/dashboard-metrics', '/crm/sales/dashboard-metrics'])('requires admin authentication for %s', async path => {
+  it.each(['/auth/profile', '/dashboard-metrics', '/crm/sales/dashboard-metrics', '/website-chat'])('requires admin authentication for %s', async path => {
     expect((await get(path, null)).status).toBe(401);
     expect(axios.request).not.toHaveBeenCalled();
   });
   it('rejects an invalid platform token before reaching Sales', async () => {
     expect((await get('/crm/sales/dashboard-metrics', 'invalid')).status).toBe(401);
     expect(axios.request).not.toHaveBeenCalled();
+  });
+  it('serves website chat only to an active platform administrator', async () => {
+    expect((await get('/website-chat')).status).toBe(200);
+    (adminAuthService.getProfile as jest.Mock).mockResolvedValue({id:'platform-admin',isActive:false,role:'SUPER_ADMIN'});
+    expect((await get('/website-chat')).status).toBe(403);
   });
   it('returns 404 for unknown admin endpoints instead of invoking tenant auth', async () => {
     expect((await get('/missing-route')).status).toBe(404);

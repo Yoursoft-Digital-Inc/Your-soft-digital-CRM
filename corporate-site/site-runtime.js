@@ -942,6 +942,14 @@
   prepareSections();
   markComingSoon();
   prepareLinks();
+  document.querySelector('[data-expand-faqs]')?.addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    const content = document.getElementById(button.getAttribute('aria-controls'));
+    if (!content) return;
+    content.hidden = !content.hidden;
+    button.setAttribute('aria-expanded', String(!content.hidden));
+    button.textContent = content.hidden ? 'View all FAQs' : 'Show fewer FAQs';
+  });
   const comparePlan = document.getElementById("compare-plan");
   const comparisonTable = document.querySelector(".pricing-compare-table");
   if (comparePlan && comparisonTable) {

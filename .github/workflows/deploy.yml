@@ -68,6 +68,7 @@ jobs:
             
             echo "🏗️ Building backend..."
             npx prisma generate
+            npm test -- --runInBand tests/unit/website-chat.spec.ts tests/unit/update-subscriptions.spec.ts tests/unit/public-contact.spec.ts
             npx prisma migrate deploy
             npm run build
 

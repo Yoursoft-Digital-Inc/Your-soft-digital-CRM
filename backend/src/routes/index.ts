@@ -90,6 +90,8 @@ import timelineRoutes from '../modules/timeline/timeline.routes';
 // Super Admin module
 import adminRoutes from '../modules/super-admin/admin.routes';
 import { adminAuthService } from '../modules/super-admin/admin-auth.service';
+import { websiteChatPublic } from '../modules/public/website-chat.routes';
+import updateSubscriptions from '../modules/public/update-subscriptions.routes';
 
 // Crew Portal module
 import crewRoutes from '../modules/crew/crew.routes';
@@ -121,6 +123,8 @@ export function registerRoutes(app: Application): void {
   apiRouter.use('/public', quotesPublicRoutes);
   apiRouter.use('/public', proposalsPublicRoutes);
   apiRouter.use('/public', publicContactRoutes);
+  apiRouter.use('/public/website-chat', websiteChatPublic);
+  apiRouter.use('/public/update-subscriptions', updateSubscriptions);
   apiRouter.use('/public', publicDemoRequestRoutes);
   apiRouter.use('/webhooks/leads', leadSourceWebhooksRoutes);
   apiRouter.use('/webhooks', eagleViewWebhookRouter);

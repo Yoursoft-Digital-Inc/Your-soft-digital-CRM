@@ -16,6 +16,7 @@ import {
     updateSupportTicketStatusSchema,
 } from '../support-tickets/support-tickets.validators';
 import rateLimit from 'express-rate-limit';
+import { websiteChatAdmin } from '../public/website-chat.routes';
 
 const router = Router();
 
@@ -144,6 +145,7 @@ router.post('/auth/login', adminLoginLimiter, async (req: Request, res: Response
 // ========================================================================
 
 router.use(adminAuthenticate);
+router.use('/website-chat', websiteChatAdmin);
 router.use('/crm/sales', adminSalesGateway.handle);
 
 // ── Auth ────────────────────────────────────────────────────────────────

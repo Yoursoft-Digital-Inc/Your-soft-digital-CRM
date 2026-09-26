@@ -31,9 +31,9 @@ const LANDING_ASSET_REVISIONS: Record<string, string> = {
   "ticket-public-updates.css": "20260926c",
   "product.css": "20260925",
   "product-layout.css": "20260926b",
-  "contact-dialog.css": "20260926b",
-  "contact-dialog.js": "20260926",
-  "workflow-redesign.css": "20260921",
+  "contact-dialog.css": "20260927",
+  "contact-dialog.js": "20260927",
+  "workflow-redesign.css": "20260927",
   "hero-graphics/proudly-canadian-company.svg": "20260920",
   "hero-graphics/work-in-progress.svg": "20260923",
 };
@@ -276,6 +276,17 @@ const rewriteStaticDocument = (document: Document) => {
         })
         .join(", "),
     );
+  });
+
+  document.querySelectorAll<HTMLElement>(".nav-logo").forEach((logo) => {
+    let home = logo.querySelector<HTMLAnchorElement>("a");
+    if (!home) {
+      home = document.createElement("a");
+      home.append(...Array.from(logo.childNodes));
+      logo.append(home);
+    }
+    home.href = "/";
+    home.setAttribute("aria-label", "ZODO Roofing home");
   });
 
   document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {

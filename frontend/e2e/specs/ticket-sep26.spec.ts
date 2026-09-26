@@ -126,34 +126,34 @@ test('contact pages contain only the approved location and email',async({page})=
   }
 });
 
-test('on-page support validates, sends through the contact API, retains failed messages and closes accessibly', async ({page}) => {
+test('on-page chat validates, retains failed messages and closes accessibly', async ({page}) => {
   await page.setViewportSize({width:393,height:852});
   for (const url of ['/contact', `${corporate}/contact/`]) {
     const sent: any[] = []; let fail = false;
-    await page.route('**/api/v1/public/contact', route => {
+    await page.route('**/api/v1/public/website-chat/**', route => {
+      if(route.request().method()==='GET') return route.fulfill({json:{success:true,data:{online:false,status:'OPEN',messages:[]}}});
       sent.push(route.request().postDataJSON());
-      return route.fulfill({status:fail?503:202,json:{success:!fail}});
+      return route.fulfill({status:fail?503:201,json:{success:!fail,message:fail?'Chat unavailable. Please try again.':'OK',data:{id:'chat',token:'a'.repeat(64),status:'OPEN',messages:[]}}});
     });
     await page.goto(url);
-    await page.getByRole('button',{name:'Message Support',exact:true}).click();
+    await page.getByRole('button',{name:'Chat with us',exact:true}).click();
     const dialog=page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('not a live-agent chat');
-    await dialog.getByRole('button',{name:'Send message',exact:true}).click();
+    await expect(dialog).toContainText('Chat with ZODO');
+    await dialog.getByRole('button',{name:'Start chat',exact:true}).click();
     expect(sent).toHaveLength(0);
     const fill=async()=>{
-      await dialog.getByLabel('First name',{exact:true}).fill('Local');
-      await dialog.getByLabel('Last name',{exact:true}).fill('Test');
-      await dialog.getByLabel('Email',{exact:true}).fill('local@example.test');
-      await dialog.getByLabel('Message',{exact:true}).fill('Mocked support question, no real message.');
+      await dialog.getByLabel('Your name',{exact:true}).fill('Local Test');
+      await dialog.getByLabel('Email (optional)',{exact:true}).fill('local@example.test');
+      await dialog.getByLabel('How can we help?',{exact:true}).fill('Mocked support question, no real message.');
       await dialog.getByRole('checkbox').check();
     };
-    await fill(); await dialog.getByRole('button',{name:'Send message',exact:true}).click();
-    await expect(dialog.getByRole('status')).toContainText('was sent');
-    expect(sent[0]).toMatchObject({topic:'support',email:'local@example.test',consent:'on'});
-    fail=true; await fill(); await dialog.getByRole('button',{name:'Send message',exact:true}).click();
-    await expect(dialog.getByRole('status')).toContainText('could not be sent');
-    await expect(dialog.getByLabel('Email',{exact:true})).toHaveValue('local@example.test');
+    fail=true; await fill(); await dialog.getByRole('button',{name:'Start chat',exact:true}).click();
+    await expect(dialog.getByRole('status')).toContainText('Chat unavailable');
+    await expect(dialog.getByLabel('Email (optional)',{exact:true})).toHaveValue('local@example.test');
+    fail=false; await dialog.getByRole('button',{name:'Start chat',exact:true}).click();
+    await expect(dialog.getByRole('status')).toContainText('Message received');
+    expect(sent[0]).toMatchObject({email:'local@example.test',consent:true});
     const bounds=await dialog.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(15);
     expect(bounds!.y).toBeGreaterThanOrEqual(15);
@@ -161,7 +161,7 @@ test('on-page support validates, sends through the contact API, retains failed m
     expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(393);
     expect(bounds!.height).toBeLessThanOrEqual(852);
     await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
-    await expect(page.getByRole('button',{name:'Message Support',exact:true})).toBeFocused();
+    await expect(page.getByRole('button',{name:'Chat with us',exact:true})).toBeFocused();
     await noOverflow(page);
   }
 });

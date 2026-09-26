@@ -2546,6 +2546,25 @@ section.section-solutions {
 }
 
 /* Keep both supplied brand marks together without crowding the corner clock. */
+.nav-logo a { display: block; border-radius: 4px; }
+.nav-logo a:focus-visible { outline: 2px solid #2563eb; outline-offset: 6px; }
+.about-hero .abb-hero-title { font-size: 40px; line-height: 1.16; letter-spacing: 0; }
+.about-hero .abb-hero-desc { font-size: 17px; line-height: 1.65; }
+.about-hero .hero-grid { align-items: center; }
+.career-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.career-brand { color: #2563eb; }
+.career-hero-image { display: block; width: 100%; height: auto; border-radius: 8px; }
+.additional-contact-faqs details { padding: 18px 0; border-top: 1px solid #e5e7eb; }
+.additional-contact-faqs summary { cursor: pointer; font-weight: 600; }
+.additional-contact-faqs p { margin: 14px 0 0; line-height: 1.65; }
+button.cp-view-all { border: 0; background: none; font: inherit; cursor: pointer; padding: 12px 0; }
+@media (max-width: 900px) {
+  .career-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .about-hero .abb-hero-title { font-size: 30px; line-height: 1.2; }
+  .about-hero .abb-hero-desc { font-size: 16px; }
+  .pricing-hero-right { padding-left: 24px; }
+  .pricing-floating-home-badge { left: -20px; }
+}
 .section-hero .hero-brand-pair {
   display: flex;
   align-items: center;

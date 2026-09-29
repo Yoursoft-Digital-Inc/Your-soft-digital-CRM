@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { GlobalAiFloatingButton } from "@/components/ai/GlobalAiFloatingButton";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { PublicRouteMeta } from "@/components/PublicRouteMeta";
+import { LandingAnalyticsBoundary } from "@/components/LandingAnalyticsBoundary";
 import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { SessionTakeoverGuard } from "@/components/SessionTakeoverGuard";
@@ -1408,12 +1409,14 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <WorkspaceBrandingProvider>
-            <CopilotContextProvider>
-              <WorkspaceThemeSync />
-              <NotificationProvider><AppRoutes /></NotificationProvider>
-            </CopilotContextProvider>
-          </WorkspaceBrandingProvider>
+          <LandingAnalyticsBoundary>
+            <WorkspaceBrandingProvider>
+              <CopilotContextProvider>
+                <WorkspaceThemeSync />
+                <NotificationProvider><AppRoutes /></NotificationProvider>
+              </CopilotContextProvider>
+            </WorkspaceBrandingProvider>
+          </LandingAnalyticsBoundary>
         </BrowserRouter>
       </TooltipProvider>
     </ThemeProvider>

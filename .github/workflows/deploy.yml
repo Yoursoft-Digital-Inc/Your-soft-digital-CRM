@@ -116,7 +116,18 @@ jobs:
             echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete /var/www/zodo-crm/corporate-site/dist/ "$WWW_ROOT/"
 
             echo "🛡️ Applying Nginx security headers and real SPA 404 handling..."
+            node --test /var/www/zodo-crm/deployment/install-nginx-hardening.test.mjs
             echo "${{ secrets.VPS_PASSWORD }}" | sudo -S bash /var/www/zodo-crm/deployment/install-nginx-hardening.sh /var/www/zodo-crm
+            for attempt in $(seq 1 10); do
+              if curl --fail --silent --show-error --head https://roofing.zodo.ca/ | grep -F 'https://salesapi.zodo.ca/api/v1/public/website-analytics/'; then
+                break
+              fi
+              if [ "$attempt" -eq 10 ]; then
+                echo "The live Roofing analytics security policy was not activated." >&2
+                exit 1
+              fi
+              sleep 1
+            done
             
             echo "🔄 Restarting backend..."
             pm2 restart zodo-crm-api

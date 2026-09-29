@@ -2,13 +2,18 @@
 set -euo pipefail
 
 REPO_ROOT="${1:-/var/www/zodo-crm}"
-NGINX_DIR="/etc/nginx"
+NGINX_DIR="${ZODO_NGINX_DIR:-/etc/nginx}"
 BACKUPS=()
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "Run this deployment helper as root." >&2
   exit 1
 fi
+
+# Never put backups under sites-enabled: Nginx's wildcard includes them, and
+# reload is asynchronous, so deleting one can make the master reject a reload.
+BACKUP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/zodo-nginx-backups.XXXXXX")"
+trap 'rm -rf "$BACKUP_DIR"' EXIT
 
 install -m 0644 "$REPO_ROOT/deployment/nginx/zodo-security-headers.conf" "$NGINX_DIR/snippets/zodo-security-headers.conf"
 install -m 0644 "$REPO_ROOT/deployment/nginx/zodo-spa-routes.conf" "$NGINX_DIR/conf.d/zodo-spa-routes.conf"
@@ -33,7 +38,7 @@ for site_link in "${SITE_LINKS[@]}"; do
   SEEN_SITE_FILES[$site_file]=1
 
   echo "Hardening ZODO virtual host: $site_file"
-  backup="${site_file}.zodo-backup"
+  backup="$BACKUP_DIR/${#BACKUPS[@]}.conf"
   cp "$site_file" "$backup"
   BACKUPS+=("$site_file:$backup")
 

@@ -1,0 +1,58 @@
+name: Inspect production launch readiness
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roofing-crm-release
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read-only database and provider readiness
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          command_timeout: 5m
+          script: |
+            set -eu
+            cd /var/www/zodo-crm
+            exec 9>/tmp/zodo-roofing-deploy.lock
+            flock -w 180 9
+            git rev-parse HEAD
+            git status --porcelain --untracked-files=no
+            command -v pg_dump || true
+            command -v pg_restore || true
+            cd backend
+            node <<'NODE'
+            require('dotenv').config();
+            const { PrismaClient } = require('@prisma/client');
+            const prisma = new PrismaClient();
+            const configured = name => Boolean(process.env[name]?.trim());
+            const keys = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM', 'TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_PHONE_NUMBER', 'TWILIO_MESSAGING_SERVICE_SID', 'TWILIO_VERIFY_SERVICE_SID', 'OPENAI_API_KEY', 'GOOGLE_SOLAR_API_KEY', 'GOOGLE_STATIC_MAPS_API_KEY', 'EAGLEVIEW_CLIENT_ID', 'EAGLEVIEW_CLIENT_SECRET', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'REDIS_URL', 'SETTINGS_ENCRYPTION_KEY'];
+            console.log('PROVIDER_CONFIGURATION', JSON.stringify(Object.fromEntries(keys.map(key => [key, configured(key)]))));
+            console.log('PAYMENT_KEY_MODE', !configured('STRIPE_SECRET_KEY') ? 'absent' : process.env.STRIPE_SECRET_KEY.startsWith('sk_test_') ? 'test' : 'not-test');
+            (async () => {
+              await prisma.$transaction(async tx => {
+                await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+                const tables = await tx.$queryRawUnsafe("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('_prisma_migrations', 'SupportTicket', 'Quote', 'Wallet') ORDER BY table_name");
+                console.log('SCHEMA_TABLES', JSON.stringify(tables));
+                if (tables.some(row => row.table_name === '_prisma_migrations')) {
+                  const migrations = await tx.$queryRawUnsafe('SELECT migration_name, finished_at IS NOT NULL AS finished, rolled_back_at IS NOT NULL AS rolled_back FROM "_prisma_migrations" ORDER BY started_at');
+                  console.log('MIGRATION_HISTORY', JSON.stringify(migrations));
+                }
+                const columns = await tx.$queryRawUnsafe("SELECT table_name, column_name, column_default FROM information_schema.columns WHERE table_schema = 'public' AND ((table_name = 'Quote' AND column_name IN ('title', 'projectName')) OR (table_name = 'Wallet' AND column_name = 'balance'))");
+                console.log('RELEASE_COLUMNS', JSON.stringify(columns));
+              });
+            })().catch(() => { console.error('READINESS_DATABASE_CHECK_FAILED'); process.exitCode = 1; }).finally(() => prisma.$disconnect());
+            NODE
+            node scripts/verify-global-mail.cjs || true
+            curl --fail --silent --show-error --max-time 30 https://api.zodo.ca/health

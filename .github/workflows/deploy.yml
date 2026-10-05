@@ -73,6 +73,7 @@ jobs:
             chmod 600 .env
             umask 022
             npm ci --include=dev
+            npm audit --omit=dev --audit-level=high
             npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts tests/unit/admin-sales-routing.spec.ts
             
             echo "🏗️ Building backend..."
@@ -86,13 +87,14 @@ jobs:
             node scripts/audit-two-step-policies.cjs
 
             echo "Checking invitation email transport without sending mail..."
-            if ! node scripts/verify-global-mail.cjs; then
+            if ! node scripts/verify-global-mail.cjs --staged; then
               echo "Invitation email transport requires attention; other CRM updates will continue."
             fi
             
             echo "🎨 Installing frontend dependencies..."
             cd "$BUILD_DIR/frontend"
-            npm ci
+            npm ci --include=dev
+            npm audit --omit=dev --audit-level=high
             
             echo "🏗️ Building frontend..."
             export VITE_SIGNUP_WHATSAPP_ENABLED="${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
@@ -106,7 +108,7 @@ jobs:
             node corporate-site/build.mjs
 
             echo "Verifying a private database backup before schema changes..."
-            node --test deployment/prepare-release.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs
+            node --test deployment/prepare-release.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
             node deployment/backup-database.cjs "$RELEASE_SHA"
             cd "$BUILD_DIR/backend"
             npx prisma migrate deploy

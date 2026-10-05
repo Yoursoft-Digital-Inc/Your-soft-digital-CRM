@@ -152,6 +152,7 @@ export const DepartmentStats: React.FC<DepartmentStatsProps> = ({
         style: 'currency',
         currency: 'CAD',
         notation: 'compact',
+        minimumFractionDigits: 0,
         maximumFractionDigits: 2,
       }).format(totalBudget),
       subtitle: 'CAD',

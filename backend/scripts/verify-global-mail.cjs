@@ -1,7 +1,8 @@
 // Verify the invitation transport without creating an account or sending email.
 const nodemailer = require('nodemailer');
-const { config } = require('../dist/backend/src/config');
-const { normalizeSmtpTransportConfig } = require('../dist/backend/src/common/utils/email-transport');
+const buildDirectory = process.argv.includes('--staged') ? 'dist.next' : 'dist';
+const { config } = require(`../${buildDirectory}/backend/src/config`);
+const { normalizeSmtpTransportConfig } = require(`../${buildDirectory}/backend/src/common/utils/email-transport`);
 
 async function main() {
   if (!config.email.host || !config.email.user || !config.email.pass) {

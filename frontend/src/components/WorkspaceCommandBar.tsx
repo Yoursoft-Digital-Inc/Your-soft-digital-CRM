@@ -71,6 +71,7 @@ const routeCopy = (pathname: string) => {
     placeholder: "Search by name, email or role...",
     action: "Add User",
     intent: "create" as const,
+    primaryEvent: "zodo:users-create",
     headline: "User Management",
     subheadline: "Manage your team members, roles, departments and access permissions",
     secondaryAction: "Invite Users",
@@ -245,6 +246,8 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
         <button
           type="button"
           className="workspace-command-secondary"
+          aria-label={copy.secondaryAction}
+          title={copy.secondaryAction}
           data-shortcut-ignore="true"
           onClick={() => window.dispatchEvent(new Event(copy.secondaryEvent))}
         >

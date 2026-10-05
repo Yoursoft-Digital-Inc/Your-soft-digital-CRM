@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity,
@@ -120,6 +121,8 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
+import { canPerformAction } from "@/lib/access-control";
+import { isDemoPath } from "@/features/demo/DemoContext";
 import { SuspendUsersDialog } from "@/features/users/components/SuspendUsersDialog";
 import {
   createDepartment,
@@ -855,7 +858,7 @@ const UserFormDialog = ({
   user: UserRecord | null;
   roles: ApiRole[];
   departments: DepartmentEntity[];
-  onSubmit: (values: UserFormValues) => Promise<void>;
+  onSubmit: (values: UserFormValues) => Promise<boolean>;
 }) => {
   const { isMobile } = useIsMobile();
   const [formData, setFormData] = useState<UserFormValues>({
@@ -905,8 +908,7 @@ const UserFormDialog = ({
 
     setSaving(true);
     try {
-      await onSubmit(formData);
-      onClose();
+      if (await onSubmit(formData)) onClose();
     } finally {
       setSaving(false);
     }
@@ -914,7 +916,7 @@ const UserFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={isMobile ? "left-0 top-auto bottom-0 max-h-[92vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0" : "max-h-[90vh] overflow-y-auto rounded-md p-0 sm:max-w-[600px]"}>
+      <DialogContent className={cn("[&>button]:z-20", isMobile ? "left-0 top-auto bottom-0 max-h-[92vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0" : "max-h-[90vh] overflow-y-auto rounded-md p-0 sm:max-w-[600px]")}>
         <div className="sticky top-0 z-10 border-b border-[rgba(15,23,42,0.06)] bg-white p-6">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-[#0F172A]">
@@ -2280,6 +2282,7 @@ export default function UsersPage() {
   const profile = useWorkspaceProfile();
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
+  const demoMode = isDemoPath(useLocation().pathname);
 
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [roles, setRoles] = useState<ApiRole[]>([]);
@@ -2375,12 +2378,6 @@ export default function UsersPage() {
 
   useEffect(() => {
     void loadPageData();
-  }, []);
-
-  useEffect(() => {
-    const openInviteDialog = () => setShowInviteDialog(true);
-    window.addEventListener("zodo:users-invite", openInviteDialog);
-    return () => window.removeEventListener("zodo:users-invite", openInviteDialog);
   }, []);
 
   const userMetricsById = useMemo(() => {
@@ -2572,12 +2569,38 @@ export default function UsersPage() {
     setSelectedUsers(allVisibleSelected ? [] : filteredUsers.map((user) => user.id));
   };
 
-  const handleCreateUser = () => {
+  const checkUserPermission = useCallback((action: "create" | "update") => {
+    if (demoMode || canPerformAction("users", action)) return true;
+    toast({
+      title: "Access denied",
+      description: `You do not have permission to ${action === "create" ? "add or invite" : "edit"} users.`,
+      variant: "destructive",
+    });
+    return false;
+  }, [demoMode, toast]);
+
+  const handleCreateUser = useCallback(() => {
+    if (!checkUserPermission("create")) return;
     setEditingUser(null);
     setShowUserForm(true);
-  };
+  }, [checkUserPermission]);
+
+  const handleOpenInvite = useCallback(() => {
+    if (!checkUserPermission("create")) return;
+    setShowInviteDialog(true);
+  }, [checkUserPermission]);
+
+  useEffect(() => {
+    window.addEventListener("zodo:users-create", handleCreateUser);
+    window.addEventListener("zodo:users-invite", handleOpenInvite);
+    return () => {
+      window.removeEventListener("zodo:users-create", handleCreateUser);
+      window.removeEventListener("zodo:users-invite", handleOpenInvite);
+    };
+  }, [handleCreateUser, handleOpenInvite]);
 
   const handleEditUser = (user: UserRecord) => {
+    if (!checkUserPermission("update")) return;
     setEditingUser(user);
     setShowUserForm(true);
   };
@@ -2633,6 +2656,7 @@ export default function UsersPage() {
   };
 
   const handleSubmitUser = async (values: UserFormValues) => {
+    if (!checkUserPermission(editingUser ? "update" : "create")) return false;
     const { firstName, lastName } = splitFullName(values.fullName);
 
     try {
@@ -2675,17 +2699,14 @@ export default function UsersPage() {
 
           const inviteDetails = response as InviteWorkspaceUserResponse;
           toast({
-            title: "Invitation Sent",
+            title: inviteDetails.inviteEmailSent ? "Invitation Sent" : "User Created - Email Not Sent",
             description: inviteDetails.inviteEmailSent
               ? `${values.email} was invited successfully.`
-              : inviteDetails.temporaryPassword
-                ? `User created. Temporary password: ${inviteDetails.temporaryPassword}`
-                : `${values.email} was invited successfully.`,
+              : "The account was created, but the invitation email could not be sent. Use Reset Password after checking email delivery.",
           });
         } else {
           await createUserApi({
             email: values.email.trim(),
-            password: "ChangeMe123!",
             firstName,
             lastName,
             phone: values.phone || null,
@@ -2696,12 +2717,13 @@ export default function UsersPage() {
 
           toast({
             title: "User Created",
-            description: `${values.fullName} was added successfully.`,
+            description: `${values.fullName} was added. Use Reset Password to send a secure account setup link when ready.`,
           });
         }
       }
 
       await loadPageData();
+      return true;
     } catch (error) {
       console.error("Failed to save user", error);
       toast({
@@ -2709,10 +2731,12 @@ export default function UsersPage() {
         description: "The user could not be saved.",
         variant: "destructive",
       });
+      return false;
     }
   };
 
   const handleInviteUsers = async (emails: string[], roleId: string) => {
+    if (!checkUserPermission("create")) return;
     const results = await Promise.allSettled(
       emails.map((email) => {
         const { firstName, lastName } = splitFullName(email.split("@")[0].replace(/[._-]/g, " "));
@@ -2953,7 +2977,7 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="user-management-reference-page min-h-screen bg-[#F8FAFC]">
+    <div className="user-management-reference-page min-h-screen bg-[#F8FAFC]" data-workspace-create-event="zodo:users-create">
       {suspendTargets.length > 0 && <SuspendUsersDialog users={suspendTargets} onClose={() => setSuspendTargets([])} onSuspended={async () => { setSelectedUsers([]); await loadPageData(); }} />}
       <main className="flex-1 transition-all duration-300">
         <header className="user-management-reference-header crm-module-header sticky top-0 z-30 border-b border-[rgba(15,23,42,0.06)] bg-white/80 backdrop-blur-md">
@@ -2984,7 +3008,7 @@ export default function UsersPage() {
               <div className="crm-toolbar-actions hidden sm:flex">
                 <Button
                   variant="outline"
-                  onClick={() => setShowInviteDialog(true)}
+                  onClick={handleOpenInvite}
                   className="crm-toolbar-button crm-toolbar-button-secondary"
                 >
                   <MailPlus size={16} className="mr-2" />
@@ -3351,7 +3375,7 @@ export default function UsersPage() {
                 <button type="button" onClick={handleCreateUser}>
                   <UserPlus size={15} /> Add New User <ChevronRight size={14} />
                 </button>
-                <button type="button" onClick={() => setShowInviteDialog(true)}>
+                <button type="button" onClick={handleOpenInvite}>
                   <MailPlus size={15} /> Invite Users <ChevronRight size={14} />
                 </button>
                 <button type="button" onClick={() => setActiveTab("roles")}>

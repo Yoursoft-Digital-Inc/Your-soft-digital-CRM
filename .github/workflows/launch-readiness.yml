@@ -51,7 +51,7 @@ jobs:
                 const tables = await tx.$queryRawUnsafe("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('_prisma_migrations', 'SupportTicket', 'Quote', 'Wallet') ORDER BY table_name");
                 console.log('SCHEMA_TABLES', JSON.stringify(tables));
                 if (tables.some(row => row.table_name === '_prisma_migrations')) {
-                  const migrations = await tx.$queryRawUnsafe('SELECT migration_name, finished_at IS NOT NULL AS finished, rolled_back_at IS NOT NULL AS rolled_back FROM "_prisma_migrations" ORDER BY started_at');
+                  const migrations = await tx.$queryRawUnsafe('SELECT migration_name, checksum, finished_at IS NOT NULL AS finished, rolled_back_at IS NOT NULL AS rolled_back FROM "_prisma_migrations" ORDER BY started_at');
                   console.log('MIGRATION_HISTORY', JSON.stringify(migrations));
                 }
                 const columns = await tx.$queryRawUnsafe("SELECT table_name, column_name, column_default FROM information_schema.columns WHERE table_schema = 'public' AND ((table_name = 'Quote' AND column_name IN ('title', 'projectName')) OR (table_name = 'Wallet' AND column_name = 'balance'))");

@@ -90,6 +90,8 @@ export class UsersService {
         firstName,
         lastName,
         phone: data.phone || null,
+        department: data.department,
+        position: data.position,
         password: temporaryPassword,
         roleId: role.id,
       },

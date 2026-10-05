@@ -41,6 +41,7 @@ export interface LeadSourceStatDto {
     sourceId: string | null;
     sourceName: string;
     count: number;
+    converted: number;
 }
 
 // ── Revenue Trends ────────────────────────────────────────────────────

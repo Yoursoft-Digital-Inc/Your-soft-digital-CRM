@@ -127,7 +127,10 @@ const toAttendanceRecord = (record: AttendanceEntity): AttendanceRecord => ({
   checkOut: record.checkOut ? new Date(record.checkOut) : undefined,
   status: record.status,
   workHours: Number(record.workHours || 0),
+  workMinutes: Number(record.workMinutes || 0),
   overtime: Number(record.overtime || 0),
+  overtimeMinutes: Number(record.overtimeMinutes || 0),
+  breakMinutes: Number(record.breakMinutes || 0),
   notes: record.notes || undefined,
   location: record.location,
   isRemote: record.isRemote,
@@ -170,6 +173,12 @@ const LeaveRequestsPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [activeTab, setActiveTab] = useState('all');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const openCreateLeaveRequest = useCallback(() => setIsAddDialogOpen(true), []);
+
+  useEffect(() => {
+    window.addEventListener('zodo:leave-requests-create', openCreateLeaveRequest);
+    return () => window.removeEventListener('zodo:leave-requests-create', openCreateLeaveRequest);
+  }, [openCreateLeaveRequest]);
   const [isLoading, setIsLoading] = useState(true);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(new Date());
@@ -390,7 +399,7 @@ const LeaveRequestsPage: React.FC = () => {
   ), [leaveRequests]);
 
   return (
-    <div className="leave-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6">
+    <div className="leave-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" data-workspace-create-event="zodo:leave-requests-create">
       <div className="leave-reference-page-head flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Leave Requests</h1>
@@ -404,7 +413,7 @@ const LeaveRequestsPage: React.FC = () => {
             Export
           </Button>
           <Button
-            onClick={() => setIsAddDialogOpen(true)}
+            onClick={openCreateLeaveRequest}
             className="gap-2 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white "
           >
             <Plus className="w-4 h-4" />
@@ -603,7 +612,7 @@ const LeaveRequestsPage: React.FC = () => {
               <Button
                 variant="outline"
                 className="w-full justify-start gap-2"
-                onClick={() => setIsAddDialogOpen(true)}
+                onClick={openCreateLeaveRequest}
               >
                 <Plus className="w-4 h-4" />
                 Request Time Off
@@ -674,7 +683,7 @@ const LeaveRequestsPage: React.FC = () => {
 
       {isMobile && (
         <Button
-          onClick={() => setIsAddDialogOpen(true)}
+          onClick={openCreateLeaveRequest}
           size="icon"
           className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90 sm:hidden"
           aria-label="Request Leave"

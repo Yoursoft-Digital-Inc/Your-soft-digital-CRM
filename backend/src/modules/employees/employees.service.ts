@@ -1,4 +1,9 @@
 import { employeesRepository } from './employees.repository';
+import { validateAttendanceLocation } from './attendance-location';
+import {
+    addAttendanceDays, attendanceDateKey, attendanceDayStart, attendanceDayEnd,
+    attendanceMinutesSinceMidnight, attendanceTimeZone, isAttendanceWeekend,
+} from '../../../../packages/contracts/attendance-time';
 import {
     CreateEmployeeDto,
     UpdateEmployeeDto,
@@ -87,6 +92,7 @@ type DailyAttendanceAggregate = {
     workedMinutes: number;
     totalBreakMinutes: number;
     hasCompletedEntry: boolean;
+    hasActiveEntry: boolean;
 };
 
 type LeaveRequestRow = {
@@ -141,7 +147,6 @@ const ATTENDANCE_META_PREFIX = '__attendance_meta__:';
 const LATE_THRESHOLD_MINUTES = 9 * 60 + 15;
 const HALF_DAY_MINUTES = 4 * 60;
 const FULL_DAY_MINUTES = 8 * 60;
-const ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS = 35;
 
 function asRecord(value: unknown): Record<string, unknown> {
     return value && typeof value === 'object' && !Array.isArray(value)
@@ -236,26 +241,14 @@ function normalizeIsoDateString(value: unknown): string | null {
     return normalized ? normalized.toISOString() : null;
 }
 
-function getDayKey(value: Date): string {
-    return value.toISOString().slice(0, 10);
-}
-
-function getMinutesSinceMidnight(value: Date): number {
-    return value.getHours() * 60 + value.getMinutes();
-}
-
 function roundHours(minutes: number): number {
     return Math.round((Math.max(0, minutes) / 60) * 10) / 10;
 }
 
-function isWeekend(value: Date): boolean {
-    const day = value.getDay();
-    return day === 0 || day === 6;
-}
-
 function formatAverageCheckIn(minutes: number): string {
-    const hours24 = Math.floor(minutes / 60);
-    const mins = Math.round(minutes % 60);
+    const roundedMinutes = Math.round(minutes) % (24 * 60);
+    const hours24 = Math.floor(roundedMinutes / 60);
+    const mins = roundedMinutes % 60;
     const period = hours24 >= 12 ? 'PM' : 'AM';
     const hours12 = hours24 % 12 || 12;
     return `${hours12}:${String(mins).padStart(2, '0')} ${period}`;
@@ -360,19 +353,20 @@ function getAttendanceStatus(
     checkIn: Date,
     workedMinutes: number,
     hasCompletedEntry: boolean,
+    timeZone: string,
 ): AttendanceRecordDto['status'] {
     if (hasCompletedEntry && workedMinutes > 0 && workedMinutes < HALF_DAY_MINUTES) {
         return 'half-day';
     }
 
-    if (getMinutesSinceMidnight(checkIn) > LATE_THRESHOLD_MINUTES) {
+    if (attendanceMinutesSinceMidnight(checkIn, timeZone) > LATE_THRESHOLD_MINUTES) {
         return 'late';
     }
 
     return 'present';
 }
 
-function mapTimeEntryToAttendanceRecord(entry: AttendanceTimeEntryRow): AttendanceRecordDto {
+function mapTimeEntryToAttendanceRecord(entry: AttendanceTimeEntryRow, timeZone: string): AttendanceRecordDto {
     const meta = parseAttendanceMeta(entry.description);
     const workedMinutes = getEffectiveDurationMinutes(entry, meta);
     const workHours = roundHours(workedMinutes);
@@ -385,7 +379,7 @@ function mapTimeEntryToAttendanceRecord(entry: AttendanceTimeEntryRow): Attendan
         date: entry.startTime,
         checkIn: entry.startTime,
         checkOut: entry.endTime || undefined,
-        status: getAttendanceStatus(entry.startTime, workedMinutes, Boolean(entry.endTime)),
+        status: getAttendanceStatus(entry.startTime, workedMinutes, Boolean(entry.endTime), timeZone),
         workHours,
         workMinutes: workedMinutes,
         overtime: roundHours(Math.max(0, workedMinutes - FULL_DAY_MINUTES)),
@@ -411,21 +405,6 @@ function mapTimeEntryToAttendanceRecord(entry: AttendanceTimeEntryRow): Attendan
 
 function isRemoteAttendance(phase?: string | null): boolean {
     return phase?.trim().toUpperCase() === 'REMOTE';
-}
-
-function hasValidCoordinates(lat?: number | null, lng?: number | null): boolean {
-    return typeof lat === 'number'
-        && Number.isFinite(lat)
-        && typeof lng === 'number'
-        && Number.isFinite(lng)
-        && lat >= -90
-        && lat <= 90
-        && lng >= -180
-        && lng <= 180;
-}
-
-function hasValidAccuracy(value?: number | null): value is number {
-    return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
 function mapLeaveTypeToDto(value: LeaveRequestRow['type']): LeaveRequestDto['leaveType'] {
@@ -945,8 +924,14 @@ export class EmployeesService {
         return this.getAccess(employeeId, tenantId);
     }
 
+    async getAttendanceTimeZone(tenantId: string): Promise<string> {
+        const settings = await prisma.tenantSettings.findUnique({ where: { tenantId }, select: { timezone: true } });
+        return attendanceTimeZone(settings?.timezone);
+    }
+
     async getAttendance(tenantId: string, query: AttendanceQueryDto): Promise<AttendanceRecordDto[]> {
-        const { dateFrom, dateTo, employeeId } = this.resolveAttendanceRange(query);
+        const timeZone = await this.getAttendanceTimeZone(tenantId);
+        const { dateFrom, dateTo, employeeId } = this.resolveAttendanceRange(query, timeZone);
         const [entries, leaveRequests] = await Promise.all([
             prisma.timeEntry.findMany({
                 where: {
@@ -979,8 +964,8 @@ export class EmployeesService {
                     tenantId,
                     ...(employeeId ? { employeeId } : {}),
                     status: 'APPROVED',
-                    startDate: { lte: dateTo },
-                    endDate: { gte: dateFrom },
+                    startDate: { lte: new Date(`${attendanceDateKey(dateTo, timeZone)}T00:00:00Z`) },
+                    endDate: { gte: new Date(`${attendanceDateKey(dateFrom, timeZone)}T00:00:00Z`) },
                 },
                 select: {
                     id: true,
@@ -1006,8 +991,8 @@ export class EmployeesService {
             }),
         ]);
 
-        const attendanceRecords = entries.map(mapTimeEntryToAttendanceRecord);
-        const leaveRecords = this.buildApprovedLeaveAttendanceRecords(leaveRequests, entries, dateFrom, dateTo);
+        const attendanceRecords = entries.map(entry => mapTimeEntryToAttendanceRecord(entry, timeZone));
+        const leaveRecords = this.buildApprovedLeaveAttendanceRecords(leaveRequests, entries, dateFrom, dateTo, timeZone);
 
         return [...attendanceRecords, ...leaveRecords].sort(
             (a, b) => b.date.getTime() - a.date.getTime() || a.employeeName.localeCompare(b.employeeName),
@@ -1015,7 +1000,8 @@ export class EmployeesService {
     }
 
     async getAttendanceSummary(tenantId: string, query: AttendanceQueryDto): Promise<AttendanceSummaryDto> {
-        const { dateFrom, dateTo, employeeId } = this.resolveAttendanceRange(query);
+        const timeZone = await this.getAttendanceTimeZone(tenantId);
+        const { dateFrom, dateTo, employeeId } = this.resolveAttendanceRange(query, timeZone);
         const [entries, activeEmployees, leaveRequests] = await Promise.all([
             prisma.timeEntry.findMany({
                 where: {
@@ -1062,8 +1048,8 @@ export class EmployeesService {
                     tenantId,
                     ...(employeeId ? { employeeId } : {}),
                     status: 'APPROVED',
-                    startDate: { lte: dateTo },
-                    endDate: { gte: dateFrom },
+                    startDate: { lte: new Date(`${attendanceDateKey(dateTo, timeZone)}T00:00:00Z`) },
+                    endDate: { gte: new Date(`${attendanceDateKey(dateFrom, timeZone)}T00:00:00Z`) },
                 },
                 select: {
                     employeeId: true,
@@ -1073,8 +1059,9 @@ export class EmployeesService {
             }),
         ]);
 
-        const dailyAttendance = this.buildDailyAttendance(entries, dateFrom, dateTo);
-        const leaveDayKeys = this.buildLeaveDayKeys(leaveRequests, dateFrom, dateTo);
+        const dailyAttendance = this.buildDailyAttendance(entries, dateFrom, dateTo, timeZone);
+        const leaveDayKeys = this.buildLeaveDayKeys(leaveRequests, dateFrom, dateTo, timeZone);
+        for (const key of dailyAttendance.keys()) leaveDayKeys.delete(key);
         const totalEmployees = employeeId ? Math.min(activeEmployees, 1) : activeEmployees;
 
         let presentCount = 0;
@@ -1086,19 +1073,20 @@ export class EmployeesService {
         let workedDayCount = 0;
 
         for (const attendance of dailyAttendance.values()) {
-            if (attendance.workedMinutes <= 0) {
+            if (attendance.workedMinutes <= 0 && !attendance.hasActiveEntry) {
                 continue;
             }
 
             workedDayCount += 1;
             totalWorkedMinutes += attendance.workedMinutes;
             totalOvertimeMinutes += Math.max(0, attendance.workedMinutes - FULL_DAY_MINUTES);
-            totalCheckInMinutes += getMinutesSinceMidnight(attendance.checkIn);
+            totalCheckInMinutes += attendanceMinutesSinceMidnight(attendance.checkIn, timeZone);
 
             const status = getAttendanceStatus(
                 attendance.checkIn,
                 attendance.workedMinutes,
-                attendance.hasCompletedEntry,
+                attendance.hasCompletedEntry && !attendance.hasActiveEntry,
+                timeZone,
             );
 
             if (status === 'half-day') {
@@ -1114,7 +1102,7 @@ export class EmployeesService {
             presentCount += 1;
         }
 
-        const businessDays = this.countBusinessDays(dateFrom, dateTo);
+        const businessDays = this.countBusinessDays(dateFrom, dateTo, timeZone);
         const leaveDayCount = leaveDayKeys.size;
         const totalWorkingDays = Math.max(
             0,
@@ -1126,6 +1114,7 @@ export class EmployeesService {
         );
 
         return {
+            timeZone,
             totalEmployees,
             presentCount,
             absentCount,
@@ -1142,6 +1131,7 @@ export class EmployeesService {
     }
 
     async getCurrentAttendanceStatus(employeeId: string, tenantId: string): Promise<AttendanceCurrentStatusDto> {
+        const timeZone = await this.getAttendanceTimeZone(tenantId);
         const activeEntry = await prisma.timeEntry.findFirst({
             where: {
                 employeeId,
@@ -1168,6 +1158,7 @@ export class EmployeesService {
 
         if (!activeEntry) {
             return {
+                timeZone,
                 isCheckedIn: false,
                 isOnBreak: false,
                 breakMinutes: 0,
@@ -1177,10 +1168,11 @@ export class EmployeesService {
 
         const meta = parseAttendanceMeta(activeEntry.description);
         return {
+            timeZone,
             isCheckedIn: true,
             isOnBreak: meta.isOnBreak === true,
             breakMinutes: getBreakMinutes(meta),
-            activeEntry: mapTimeEntryToAttendanceRecord(activeEntry),
+            activeEntry: mapTimeEntryToAttendanceRecord(activeEntry, timeZone),
         };
     }
 
@@ -1189,57 +1181,52 @@ export class EmployeesService {
         tenantId: string,
         data: AttendanceCheckInDto,
     ): Promise<AttendanceCurrentStatusDto> {
-        const existing = await prisma.timeEntry.findFirst({
-            where: {
-                employeeId,
-                tenantId,
-                status: 'CLOCKED_IN',
-            },
-        });
+        const { capturedAt } = validateAttendanceLocation(data);
+        try {
+            // Serializable isolation makes competing check-ins conflict instead of creating two open sessions.
+            await prisma.$transaction(async (transaction) => {
+                const existing = await transaction.timeEntry.findFirst({
+                    where: {
+                        employeeId,
+                        tenantId,
+                        status: 'CLOCKED_IN',
+                    },
+                });
 
-        if (existing) {
-            throw new ConflictError('Already checked in. Please check out first.', ErrorCodes.RESOURCE_ALREADY_EXISTS);
+                if (existing) {
+                    throw new ConflictError('Already checked in. Please check out first.', ErrorCodes.RESOURCE_ALREADY_EXISTS);
+                }
+
+                await transaction.timeEntry.create({
+                    data: {
+                        employeeId,
+                        tenantId,
+                        startTime: new Date(),
+                        status: 'CLOCKED_IN',
+                        phase: data.isRemote ? 'REMOTE' : 'OFFICE',
+                        clockInLat: data.lat,
+                        clockInLng: data.lng,
+                        description: serializeAttendanceMeta({
+                            isOnBreak: false,
+                            breakStartedAt: null,
+                            breakMinutes: 0,
+                            text: null,
+                            clockInAccuracy: normalizeFiniteNumber(data.accuracy),
+                            clockInCapturedAt: capturedAt,
+                            lastSeenLat: data.lat,
+                            lastSeenLng: data.lng,
+                            lastSeenAccuracy: normalizeFiniteNumber(data.accuracy),
+                            lastSeenAt: capturedAt,
+                        }),
+                    },
+                });
+            }, { isolationLevel: 'Serializable' });
+        } catch (error) {
+            if (error && typeof error === 'object' && 'code' in error && error.code === 'P2034') {
+                throw new ConflictError('Attendance changed. Refresh and retry check-in.');
+            }
+            throw error;
         }
-
-        if (!hasValidCoordinates(data.lat, data.lng)) {
-            throw new BadRequestError('Live location is required to check in.');
-        }
-
-        if (!hasValidAccuracy(data.accuracy)) {
-            throw new BadRequestError('A precise live GPS accuracy reading is required to check in.');
-        }
-
-        if (data.accuracy > ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS) {
-            throw new BadRequestError(
-                `Location accuracy is too weak to check in. Please retry when accuracy is under ${ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS} meters.`,
-            );
-        }
-
-        const capturedAt = normalizeIsoDateString(data.capturedAt) || new Date().toISOString();
-
-        await prisma.timeEntry.create({
-            data: {
-                employeeId,
-                tenantId,
-                startTime: new Date(),
-                status: 'CLOCKED_IN',
-                phase: data.isRemote ? 'REMOTE' : 'OFFICE',
-                clockInLat: data.lat,
-                clockInLng: data.lng,
-                description: serializeAttendanceMeta({
-                    isOnBreak: false,
-                    breakStartedAt: null,
-                    breakMinutes: 0,
-                    text: null,
-                    clockInAccuracy: normalizeFiniteNumber(data.accuracy),
-                    clockInCapturedAt: capturedAt,
-                    lastSeenLat: data.lat,
-                    lastSeenLng: data.lng,
-                    lastSeenAccuracy: normalizeFiniteNumber(data.accuracy),
-                    lastSeenAt: capturedAt,
-                }),
-            },
-        });
 
         activityLogger.log({
             tenantId,
@@ -1277,17 +1264,19 @@ export class EmployeesService {
         const endTime = new Date();
         const meta = parseAttendanceMeta(entry.description);
         const breakMinutes = getBreakMinutes(meta, endTime);
-        const hasClockOutCoordinates = hasValidCoordinates(data.lat, data.lng);
-        const capturedAt = normalizeIsoDateString(data.capturedAt) || endTime.toISOString();
+        const hasClockOutCoordinates = [data.lat, data.lng, data.accuracy, data.capturedAt]
+            .some((value) => value !== undefined);
+        const location = hasClockOutCoordinates ? validateAttendanceLocation(data, endTime) : null;
+        const capturedAt = location?.capturedAt;
 
-        await prisma.timeEntry.update({
-            where: { id: entry.id },
+        const updated = await prisma.timeEntry.updateMany({
+            where: { id: entry.id, employeeId, tenantId, status: 'CLOCKED_IN', description: entry.description },
             data: {
                 endTime,
                 duration: Math.max(0, Math.round((endTime.getTime() - entry.startTime.getTime()) / 60000)),
                 status: 'COMPLETED',
-                clockOutLat: data.lat ?? null,
-                clockOutLng: data.lng ?? null,
+                clockOutLat: location?.lat ?? null,
+                clockOutLng: location?.lng ?? null,
                 notes: data.notes !== undefined ? data.notes : entry.notes,
                 description: serializeAttendanceMeta({
                     ...meta,
@@ -1303,6 +1292,9 @@ export class EmployeesService {
                 }),
             },
         });
+        if (updated.count !== 1) {
+            throw new ConflictError('Attendance changed. Refresh and retry check-out.');
+        }
 
         activityLogger.log({
             tenantId,
@@ -1336,23 +1328,26 @@ export class EmployeesService {
             throw new NotFoundError('No active attendance entry found', ErrorCodes.RESOURCE_NOT_FOUND);
         }
 
-        if (!hasValidCoordinates(data.lat, data.lng)) {
-            throw new BadRequestError('A valid live location is required to sync attendance.');
-        }
-
+        const location = validateAttendanceLocation(data);
         const meta = parseAttendanceMeta(entry.description);
-        await prisma.timeEntry.update({
-            where: { id: entry.id },
+        if (meta.lastSeenAt && Date.parse(location.capturedAt) <= Date.parse(meta.lastSeenAt)) {
+            return this.getCurrentAttendanceStatus(employeeId, tenantId);
+        }
+        const updated = await prisma.timeEntry.updateMany({
+            where: { id: entry.id, employeeId, tenantId, status: 'CLOCKED_IN', description: entry.description },
             data: {
                 description: serializeAttendanceMeta({
                     ...meta,
                     lastSeenLat: data.lat,
                     lastSeenLng: data.lng,
                     lastSeenAccuracy: normalizeFiniteNumber(data.accuracy),
-                    lastSeenAt: normalizeIsoDateString(data.capturedAt) || new Date().toISOString(),
+                    lastSeenAt: location.capturedAt,
                 }),
             },
         });
+        if (updated.count !== 1) {
+            throw new ConflictError('Attendance changed. Refresh before syncing location.');
+        }
 
         return this.getCurrentAttendanceStatus(employeeId, tenantId);
     }
@@ -1378,8 +1373,8 @@ export class EmployeesService {
             throw new ConflictError('Break is already active', ErrorCodes.RESOURCE_ALREADY_EXISTS);
         }
 
-        await prisma.timeEntry.update({
-            where: { id: entry.id },
+        const updated = await prisma.timeEntry.updateMany({
+            where: { id: entry.id, employeeId, tenantId, status: 'CLOCKED_IN', description: entry.description },
             data: {
                 description: serializeAttendanceMeta({
                     ...meta,
@@ -1388,6 +1383,9 @@ export class EmployeesService {
                 }),
             },
         });
+        if (updated.count !== 1) {
+            throw new ConflictError('Attendance changed. Refresh and retry starting the break.');
+        }
 
         return this.getCurrentAttendanceStatus(employeeId, tenantId);
     }
@@ -1413,8 +1411,8 @@ export class EmployeesService {
             throw new BadRequestError('Break is not currently active', ErrorCodes.INVALID_INPUT);
         }
 
-        await prisma.timeEntry.update({
-            where: { id: entry.id },
+        const updated = await prisma.timeEntry.updateMany({
+            where: { id: entry.id, employeeId, tenantId, status: 'CLOCKED_IN', description: entry.description },
             data: {
                 description: serializeAttendanceMeta({
                     ...meta,
@@ -1424,6 +1422,9 @@ export class EmployeesService {
                 }),
             },
         });
+        if (updated.count !== 1) {
+            throw new ConflictError('Attendance changed. Refresh and retry ending the break.');
+        }
 
         return this.getCurrentAttendanceStatus(employeeId, tenantId);
     }
@@ -1494,6 +1495,7 @@ export class EmployeesService {
                     ...meta,
                     isOnBreak: endTime ? false : meta.isOnBreak,
                     breakStartedAt: endTime ? null : meta.breakStartedAt,
+                    breakMinutes: endTime ? getBreakMinutes(meta, endTime) : meta.breakMinutes,
                 }),
             },
             include: {
@@ -1521,7 +1523,7 @@ export class EmployeesService {
             metadata: { updatedFields: Object.keys(data) },
         });
 
-        return mapTimeEntryToAttendanceRecord(updated);
+        return mapTimeEntryToAttendanceRecord(updated, await this.getAttendanceTimeZone(tenantId));
     }
 
     async getAttendanceOwnerId(attendanceId: string, tenantId: string): Promise<string | null> {
@@ -1951,10 +1953,22 @@ export class EmployeesService {
         });
     }
 
-    private resolveAttendanceRange(query: AttendanceQueryDto): { dateFrom: Date; dateTo: Date; employeeId?: string } {
-        const now = new Date();
-        const dateFrom = normalizeDate(query.dateFrom) || new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const dateTo = normalizeDate(query.dateTo) || new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    private resolveAttendanceRange(query: AttendanceQueryDto, timeZone: string): { dateFrom: Date; dateTo: Date; employeeId?: string } {
+        const today = attendanceDateKey(new Date(), timeZone);
+        if ((query.dayFrom || query.dayTo) && (query.dateFrom || query.dateTo)) {
+            throw new BadRequestError('Use calendar days or timestamps, not both');
+        }
+        let dateFrom: Date;
+        let dateTo: Date;
+        try {
+            dateFrom = query.dateFrom ? new Date(query.dateFrom) : attendanceDayStart(query.dayFrom || today, timeZone);
+            dateTo = query.dateTo ? new Date(query.dateTo) : attendanceDayEnd(query.dayTo || today, timeZone);
+        } catch {
+            throw new BadRequestError('Invalid attendance calendar date');
+        }
+        if (!Number.isFinite(dateFrom.getTime()) || !Number.isFinite(dateTo.getTime())) {
+            throw new BadRequestError('Invalid attendance date range');
+        }
 
         if (dateTo.getTime() < dateFrom.getTime()) {
             throw new BadRequestError('dateTo must be after dateFrom');
@@ -1971,6 +1985,7 @@ export class EmployeesService {
         entries: AttendanceTimeEntryRow[],
         dateFrom: Date,
         dateTo: Date,
+        timeZone: string,
     ): Map<string, DailyAttendanceAggregate> {
         const dailyAttendance = new Map<string, DailyAttendanceAggregate>();
 
@@ -1980,7 +1995,7 @@ export class EmployeesService {
             }
 
             const meta = parseAttendanceMeta(entry.description);
-            const key = `${entry.employeeId}:${getDayKey(entry.startTime)}`;
+            const key = `${entry.employeeId}:${attendanceDateKey(entry.startTime, timeZone)}`;
             const existing = dailyAttendance.get(key);
             const workedMinutes = getEffectiveDurationMinutes(entry, meta);
             const breakMinutes = getBreakMinutes(meta);
@@ -1988,11 +2003,12 @@ export class EmployeesService {
             if (!existing) {
                 dailyAttendance.set(key, {
                     employeeId: entry.employeeId,
-                    dayKey: getDayKey(entry.startTime),
+                    dayKey: attendanceDateKey(entry.startTime, timeZone),
                     checkIn: entry.startTime,
                     workedMinutes,
                     totalBreakMinutes: breakMinutes,
                     hasCompletedEntry: Boolean(entry.endTime),
+                    hasActiveEntry: !entry.endTime,
                 });
                 continue;
             }
@@ -2003,6 +2019,7 @@ export class EmployeesService {
             existing.workedMinutes += workedMinutes;
             existing.totalBreakMinutes += breakMinutes;
             existing.hasCompletedEntry = existing.hasCompletedEntry || Boolean(entry.endTime);
+            existing.hasActiveEntry = existing.hasActiveEntry || !entry.endTime;
         }
 
         return dailyAttendance;
@@ -2012,20 +2029,19 @@ export class EmployeesService {
         leaveRequests: Array<{ employeeId: string; startDate: Date; endDate: Date }>,
         dateFrom: Date,
         dateTo: Date,
+        timeZone: string,
     ): Set<string> {
         const leaveDayKeys = new Set<string>();
 
         for (const leaveRequest of leaveRequests) {
-            const current = new Date(Math.max(leaveRequest.startDate.getTime(), dateFrom.getTime()));
-            const end = new Date(Math.min(leaveRequest.endDate.getTime(), dateTo.getTime()));
-            current.setHours(0, 0, 0, 0);
-            end.setHours(0, 0, 0, 0);
-
-            while (current.getTime() <= end.getTime()) {
-                if (!isWeekend(current)) {
-                    leaveDayKeys.add(`${leaveRequest.employeeId}:${getDayKey(current)}`);
+            // Leave dates are date-only values persisted at UTC midnight, not event instants.
+            let current = [leaveRequest.startDate.toISOString().slice(0, 10), attendanceDateKey(dateFrom, timeZone)].sort()[1];
+            const end = [leaveRequest.endDate.toISOString().slice(0, 10), attendanceDateKey(dateTo, timeZone)].sort()[0];
+            while (current <= end) {
+                if (!isAttendanceWeekend(current)) {
+                    leaveDayKeys.add(`${leaveRequest.employeeId}:${current}`);
                 }
-                current.setDate(current.getDate() + 1);
+                current = addAttendanceDays(current, 1);
             }
         }
 
@@ -2037,31 +2053,30 @@ export class EmployeesService {
         entries: AttendanceTimeEntryRow[],
         dateFrom: Date,
         dateTo: Date,
+        timeZone: string,
     ): AttendanceRecordDto[] {
         const existingAttendanceKeys = new Set(
-            entries.map((entry) => `${entry.employeeId}:${getDayKey(entry.startTime)}`),
+            entries.map((entry) => `${entry.employeeId}:${attendanceDateKey(entry.startTime, timeZone)}`),
         );
         const leaveRecords: AttendanceRecordDto[] = [];
 
         for (const leaveRequest of leaveRequests) {
-            const current = new Date(Math.max(leaveRequest.startDate.getTime(), dateFrom.getTime()));
-            const end = new Date(Math.min(leaveRequest.endDate.getTime(), dateTo.getTime()));
-            current.setHours(0, 0, 0, 0);
-            end.setHours(0, 0, 0, 0);
+            let current = [leaveRequest.startDate.toISOString().slice(0, 10), attendanceDateKey(dateFrom, timeZone)].sort()[1];
+            const end = [leaveRequest.endDate.toISOString().slice(0, 10), attendanceDateKey(dateTo, timeZone)].sort()[0];
 
-            while (current.getTime() <= end.getTime()) {
-                const dayKey = `${leaveRequest.employeeId}:${getDayKey(current)}`;
-                if (!isWeekend(current) && !existingAttendanceKeys.has(dayKey)) {
+            while (current <= end) {
+                const dayKey = `${leaveRequest.employeeId}:${current}`;
+                if (!isAttendanceWeekend(current) && !existingAttendanceKeys.has(dayKey)) {
                     const leaveTypeLabel = mapLeaveTypeToDto(leaveRequest.type)
                         .replace(/(^\w)|-\w/g, (segment) => segment.replace('-', ' ').toUpperCase())
                         .replace(/\b\w/g, (char) => char.toUpperCase());
 
                     leaveRecords.push({
-                        id: `leave-${leaveRequest.id}-${getDayKey(current)}`,
+                        id: `leave-${leaveRequest.id}-${current}`,
                         employeeId: leaveRequest.employeeId,
                         employeeName: `${leaveRequest.employee.user.firstName} ${leaveRequest.employee.user.lastName}`.trim(),
                         employeeAvatar: leaveRequest.employee.user.avatar,
-                        date: new Date(current),
+                        date: attendanceDayStart(current, timeZone),
                         status: 'on-leave',
                         workHours: 0,
                         workMinutes: 0,
@@ -2080,25 +2095,23 @@ export class EmployeesService {
                     });
                 }
 
-                current.setDate(current.getDate() + 1);
+                current = addAttendanceDays(current, 1);
             }
         }
 
         return leaveRecords;
     }
 
-    private countBusinessDays(start: Date, end: Date): number {
-        const cursor = new Date(start);
-        const finish = new Date(end);
-        cursor.setHours(0, 0, 0, 0);
-        finish.setHours(0, 0, 0, 0);
+    private countBusinessDays(start: Date, end: Date, timeZone = 'UTC'): number {
+        let cursor = attendanceDateKey(start, timeZone);
+        const finish = attendanceDateKey(end, timeZone);
 
         let total = 0;
-        while (cursor.getTime() <= finish.getTime()) {
-            if (!isWeekend(cursor)) {
+        while (cursor <= finish) {
+            if (!isAttendanceWeekend(cursor)) {
                 total += 1;
             }
-            cursor.setDate(cursor.getDate() + 1);
+            cursor = addAttendanceDays(cursor, 1);
         }
 
         return total;

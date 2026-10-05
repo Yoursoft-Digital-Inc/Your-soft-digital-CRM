@@ -1,4 +1,5 @@
 import { quotesRepository } from './quotes.repository';
+import { DataAccessContext } from '../../common/access/data-access';
 import { CreateQuoteDto, UpdateQuoteDto, QuoteQueryDto, toQuoteResponseDto } from './quotes.dto';
 import { NotFoundError, BadRequestError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
@@ -229,8 +230,8 @@ export class QuotesService {
 
         return {
             name: client?.clientName || leadName || lead?.companyName || overrideName || snapshotClient?.name || 'Client',
-            email: client?.primaryEmail || lead?.email || overrideEmail || snapshotClient?.email || undefined,
-            phone: client?.primaryPhone || lead?.phone || overridePhone || snapshotClient?.phone || undefined,
+            email: client?.primaryEmail?.trim() || client?.contacts?.[0]?.email?.trim() || lead?.email?.trim() || overrideEmail || snapshotClient?.email || undefined,
+            phone: client?.primaryPhone || client?.contacts?.[0]?.mobilePhone || lead?.phone || overridePhone || snapshotClient?.phone || undefined,
             company: client?.companyName || lead?.companyName || overrideCompany || snapshotClient?.company || undefined,
             address: quote.roofEstimate?.address
                 || lead?.propertyAddress
@@ -373,6 +374,10 @@ export class QuotesService {
                     clientName: true,
                     companyName: true,
                     primaryEmail: true,
+                    contacts: {
+                        where: { isPrimaryContact: true }, take: 1, orderBy: { createdAt: 'asc' as const },
+                        select: { contactName: true, email: true, mobilePhone: true },
+                    },
                     primaryPhone: true,
                     streetAddress: true,
                     city: true,
@@ -565,8 +570,8 @@ export class QuotesService {
         return toQuoteResponseDto(quote);
     }
 
-    async getMany(tenantId: string, query: QuoteQueryDto) {
-        const { data, total } = await quotesRepository.findMany(tenantId, query);
+    async getMany(tenantId: string, query: QuoteQueryDto, dataAccess?: DataAccessContext) {
+        const { data, total } = await quotesRepository.findMany(tenantId, query, dataAccess);
         const page = query.page || 1, limit = query.limit || 20;
         return {
             data: data.map(toQuoteResponseDto),

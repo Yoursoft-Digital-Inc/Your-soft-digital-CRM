@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useId } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import {
@@ -19,8 +19,8 @@ import {
     Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { getLeadById, updateLead, convertLead, getInspectionsByLeadId, deleteInspection, getInsuranceClaimsByLeadId, createInsuranceClaim, updateInsuranceClaim, deleteInsuranceClaim } from "@/features/leads";
-import { getFiles, getDownloadUrl } from "@/features/files/services/files-service";
+import { getLeadById, updateLead, convertLead, getInspectionsByLeadId, deleteInspection, getInsuranceClaimsByLeadId, createInsuranceClaim, updateInsuranceClaim, deleteInsuranceClaim, type LeadEntity } from "@/features/leads";
+import { getFiles, downloadFile, type FileResponse } from "@/features/files/services/files-service";
 import { getProjects } from "@/features/projects/services/projects-service";
 import { getTasks } from "@/features/tasks/services/tasks-service";
 import { getQuotes } from "@/features/quotes/services/quotes-service";
@@ -45,99 +45,46 @@ import {
 
 // ── Interfaces ──────────────────────────────────────────────────────────
 
-interface LeadData {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string | null;
-    phone: string | null;
-    location: string | null;
-    companyName: string | null;
-    jobTitle: string | null;
-    website: string | null;
-    status: string;
-    temperature: string;
-    potentialValue: number | string | null;
-    notes: string | null;
-    convertedAt: string | null;
-    convertedToClientId: string | null;
-    createdAt: string;
-    updatedAt: string;
-    leadSource: { id: string; name: string } | null;
-    assignedTo: {
-        id: string;
-        user: { id: string; firstName: string; lastName: string; email: string; avatar: string | null };
-    } | null;
-    createdBy: {
-        id: string;
-        user: { id: string; firstName: string; lastName: string };
-    } | null;
-    tags: Array<{ tag: { id: string; name: string; color?: string } }>;
-    activities?: Array<{
-        id: string;
-        type: string;
-        description: string;
-        createdAt: string;
-        createdBy?: { user: { firstName: string; lastName: string } };
-    }>;
-    // Stage 1: Property
-    propertyAddress?: string | null;
-    city?: string | null;
-    state?: string | null;
-    zipCode?: string | null;
-    propertyType?: string | null;
-    // Stage 1: Service
-    serviceType?: string | null;
-    isInsuranceClaim?: string | null;
-    urgencyLevel?: string | null;
-    preferredContactMethod?: string | null;
-    bestTimeToContact?: string | null;
-    issueDescription?: string | null;
-    // Stage 2: Verification
-    confirmedName?: boolean | null;
-    confirmedPhone?: boolean | null;
-    confirmedEmail?: boolean | null;
-    confirmedAddress?: boolean | null;
-    secondaryPhone?: string | null;
-    spouseCoOwnerName?: string | null;
-    // Stage 2: Ownership
-    isHomeowner?: string | null;
-    isDecisionMaker?: string | null;
-    ownershipType?: string | null;
-    // Stage 2: Roof
-    roofAge?: string | null;
-    currentRoofMaterial?: string | null;
-    numberOfStories?: string | null;
-    knownDamageType?: string[] | null;
-    damageOccurrenceDate?: string | null;
-    previousRoofWork?: string | null;
-    previousRoofWorkDetails?: string | null;
-    // Stage 2: Insurance
-    insuranceCompanyName?: string | null;
-    hasClaimBeenFiled?: string | null;
-    claimNumber?: string | null;
-    adjusterAssigned?: string | null;
-    adjusterName?: string | null;
-    adjusterPhone?: string | null;
-    adjusterEmail?: string | null;
-    adjusterMeetingDate?: string | null;
-    // Stage 2: Budget
-    budgetRange?: string | null;
-    workTimeline?: string | null;
-    financingNeeded?: string | null;
-    gettingOtherQuotes?: string | null;
-    numberOfOtherQuotes?: number | null;
-    topPriority?: string | null;
-    // Stage 2: HOA
-    isHOA?: string | null;
-    hoaRestrictions?: string | null;
-    // Stage 2: Assessment
-    leadScore?: number | null;
-    disqualifiedReason?: string | null;
-    nextStep?: string | null;
-    followUpDateTime?: string | null;
-    inspectionAppointmentDate?: string | null;
-    qualificationCallNotes?: string | null;
+type LeadData = LeadEntity & { convertedToClientId?: string | null };
+
+function LeadDocumentDownloadButton({ file }: { file: Pick<FileResponse, "id" | "name" | "originalName"> }) {
+    const [isDownloading, setIsDownloading] = useState(false);
+    const { toast } = useToast();
+    const fileName = file.originalName || file.name || "document";
+
+    const handleDownload = async () => {
+        if (isDownloading) return;
+        setIsDownloading(true);
+        try {
+            await downloadFile(file.id, fileName);
+        } catch {
+            toast({
+                title: "Download failed",
+                description: `Unable to download "${fileName}". Please try again.`,
+                variant: "destructive",
+            });
+        } finally {
+            setIsDownloading(false);
+        }
+    };
+
+    return (
+        <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0 text-[#14B8A6] hover:text-[#0D9488]"
+            onClick={handleDownload}
+            disabled={isDownloading}
+            aria-label={`Download ${fileName}`}
+            aria-busy={isDownloading}
+            title={`Download ${fileName}`}
+        >
+            {isDownloading
+                ? <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                : <Download size={14} aria-hidden="true" />}
+        </Button>
+    );
 }
 
 interface NoteEntry {
@@ -485,7 +432,7 @@ const LeadDetailPage = () => {
     const [claimsLoading, setClaimsLoading] = useState(false);
     const [showClaimDialog, setShowClaimDialog] = useState(false);
     const [editingClaim, setEditingClaim] = useState<any | null>(null);
-    const [documents, setDocuments] = useState<any[]>([]);
+    const [documents, setDocuments] = useState<FileResponse[]>([]);
     const [loadingDocs, setLoadingDocs] = useState(false);
     const [relatedProjects, setRelatedProjects] = useState<any[]>([]);
     const [loadingProjects, setLoadingProjects] = useState(false);
@@ -540,7 +487,7 @@ const LeadDetailPage = () => {
         try {
             setIsLoading(true);
             const data = await getLeadById(id!);
-            applyLeadState(data as LeadData);
+            applyLeadState(data);
         } catch (err) {
             toast({ title: "Error", description: "Failed to load lead details.", variant: "destructive" });
             console.error("Failed to fetch lead:", err);
@@ -740,7 +687,7 @@ const LeadDetailPage = () => {
             const updatedLead = await updateLead(id, {
                 notes: serializeLeadNotes(nextNotes),
             });
-            applyLeadState(updatedLead as LeadData);
+            applyLeadState(updatedLead);
             setNewNote("");
             toast({ title: "Note saved" });
         } catch (err) {
@@ -847,7 +794,7 @@ const LeadDetailPage = () => {
                             className="hidden sm:inline-flex h-auto px-3 py-2"
                         />
                         {isConverted && <Link to={`/client-list/${lead.convertedToClientId}`}><Button variant="outline" size="sm" className="gap-1.5 text-green-600 border-green-200 hover:bg-green-50 text-xs"><ExternalLink size={14} />View Client</Button></Link>}
-                        {canConvert && <Button size="sm" onClick={() => setShowConvertDialog(true)} className="bg-green-600 hover:bg-green-700 text-white gap-1.5 text-xs shadow-sm"><ArrowRightLeft size={14} />Convert</Button>}
+                        {canConvert && <Button data-guidance="convert-lead" size="sm" onClick={() => setShowConvertDialog(true)} className="bg-green-600 hover:bg-green-700 text-white gap-1.5 text-xs shadow-sm"><ArrowRightLeft size={14} />Convert</Button>}
                     </div>
                 </div>
                 {/* Pipeline Progress Bar */}
@@ -1150,7 +1097,7 @@ const LeadDetailPage = () => {
                         </div>
                         {loadingDocs ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div> :
                             documents.length === 0 ? <div className="text-center py-8"><FolderOpen size={24} className="text-[#D1D5DB] mx-auto mb-2" /><p className="text-xs text-[#9CA3AF]">No documents linked to this lead yet</p></div> :
-                                <div className="space-y-2">{documents.slice(0, 4).map((doc: any) => {
+                                <div className="space-y-2">{documents.slice(0, 4).map((doc) => {
                                     const ext = doc.extension || doc.name?.split('.').pop() || '';
                                     const sizeKb = doc.size ? (Number(doc.size) / 1024).toFixed(1) : '—';
                                     return (
@@ -1162,7 +1109,7 @@ const LeadDetailPage = () => {
                                                 <p className="text-sm font-medium text-[#111827] truncate">{doc.originalName || doc.name}</p>
                                                 <p className="text-[10px] text-[#9CA3AF]">{sizeKb} KB · {String(ext).toUpperCase()} · {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString() : ''}</p>
                                             </div>
-                                            <a href={getDownloadUrl(doc.id)} target="_blank" rel="noreferrer" className="text-[#14B8A6] hover:text-[#0D9488] p-1"><Download size={14} /></a>
+                                            <LeadDocumentDownloadButton file={doc} />
                                         </div>
                                     );
                                 })}</div>}
@@ -1195,7 +1142,7 @@ const LeadDetailPage = () => {
                     {lead.tags && lead.tags.length > 0 && (
                         <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] lg:col-span-2" style={{ animation: 'fadeSlideUp 0.4s ease 840ms both' }}>
                             <div className="flex items-center gap-2 mb-3"><div className="w-7 h-7 rounded-lg bg-[#CCFBF1] flex items-center justify-center"><Tag size={14} className="text-[#0D9488]" /></div><h3 className="text-sm font-semibold text-[#111827]">Tags</h3></div>
-                            <div className="flex flex-wrap gap-2">{lead.tags.map((t, i) => <span key={i} className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#14B8A6]/10 text-[#0D9488]"><Tag size={10} className="mr-1" />{t.tag.name}</span>)}</div>
+                            <div className="flex flex-wrap gap-2">{lead.tags.map((tag) => <span key={tag.id} className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#14B8A6]/10 text-[#0D9488]"><Tag size={10} className="mr-1" />{tag.name}</span>)}</div>
                         </div>
                     )}
                 </div>
@@ -1545,6 +1492,7 @@ interface InsuranceClaimFormDialogProps {
 }
 
 const InsuranceClaimFormDialog = ({ open, onClose, onSave, claim }: InsuranceClaimFormDialogProps) => {
+    const formId = useId();
     const [saving, setSaving] = useState(false);
     const [form, setForm] = useState<Record<string, any>>(() => claim || {});
 
@@ -1572,56 +1520,57 @@ const InsuranceClaimFormDialog = ({ open, onClose, onSave, claim }: InsuranceCla
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Claim Number</Label>
-                        <Input value={form.claimNumber || ''} onChange={e => set('claimNumber', e.target.value)} className="text-sm" />
+                        <Label htmlFor={`${formId}-claimNumber`} className="text-xs text-[#475569]">Claim Number</Label>
+                        <Input id={`${formId}-claimNumber`} value={form.claimNumber || ''} onChange={e => set('claimNumber', e.target.value)} className="text-sm" />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Claim Status</Label>
-                        <select value={form.claimStatus || ''} onChange={e => set('claimStatus', e.target.value || undefined)}
+                        <Label htmlFor={`${formId}-claimStatus`} className="text-xs text-[#475569]">Claim Status</Label>
+                        <select id={`${formId}-claimStatus`} value={form.claimStatus || ''} onChange={e => set('claimStatus', e.target.value || undefined)}
                             className="flex h-9 w-full rounded-md border bg-background px-3 py-1 text-sm shadow-sm">
                             <option value="">Select...</option>
                             {['Open', 'In Review', 'Approved', 'Denied', 'Supplement'].map(o => <option key={o} value={o}>{o}</option>)}
                         </select>
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Insurance Estimate (ACV) $</Label>
-                        <Input type="number" value={form.insuranceEstimateACV ?? ''} onChange={e => set('insuranceEstimateACV', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
+                        <Label htmlFor={`${formId}-insuranceEstimateACV`} className="text-xs text-[#475569]">Insurance Estimate (ACV) $</Label>
+                        <Input id={`${formId}-insuranceEstimateACV`} type="number" value={form.insuranceEstimateACV ?? ''} onChange={e => set('insuranceEstimateACV', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Recoverable Depreciation $</Label>
-                        <Input type="number" value={form.recoverableDepreciation ?? ''} onChange={e => set('recoverableDepreciation', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
+                        <Label htmlFor={`${formId}-recoverableDepreciation`} className="text-xs text-[#475569]">Recoverable Depreciation $</Label>
+                        <Input id={`${formId}-recoverableDepreciation`} type="number" value={form.recoverableDepreciation ?? ''} onChange={e => set('recoverableDepreciation', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Full RCV Amount $</Label>
-                        <Input type="number" value={form.fullRCVAmount ?? ''} onChange={e => set('fullRCVAmount', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
+                        <Label htmlFor={`${formId}-fullRCVAmount`} className="text-xs text-[#475569]">Full RCV Amount $</Label>
+                        <Input id={`${formId}-fullRCVAmount`} type="number" value={form.fullRCVAmount ?? ''} onChange={e => set('fullRCVAmount', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Deductible Amount $</Label>
-                        <Input type="number" value={form.deductibleAmount ?? ''} onChange={e => set('deductibleAmount', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
+                        <Label htmlFor={`${formId}-deductibleAmount`} className="text-xs text-[#475569]">Deductible Amount $</Label>
+                        <Input id={`${formId}-deductibleAmount`} type="number" value={form.deductibleAmount ?? ''} onChange={e => set('deductibleAmount', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
                     </div>
                     <div className="flex items-center justify-between py-1">
-                        <Label className="text-xs text-[#475569]">Supplement Needed</Label>
-                        <Switch checked={!!form.supplementNeeded} onCheckedChange={v => set('supplementNeeded', v)} />
+                        <Label htmlFor={`${formId}-supplementNeeded`} className="text-xs text-[#475569]">Supplement Needed</Label>
+                        <Switch id={`${formId}-supplementNeeded`} checked={!!form.supplementNeeded} onCheckedChange={v => set('supplementNeeded', v)} />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Supplement Amount $</Label>
-                        <Input type="number" value={form.supplementAmount ?? ''} onChange={e => set('supplementAmount', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
+                        <Label htmlFor={`${formId}-supplementAmount`} className="text-xs text-[#475569]">Supplement Amount $</Label>
+                        <Input id={`${formId}-supplementAmount`} type="number" value={form.supplementAmount ?? ''} onChange={e => set('supplementAmount', e.target.value ? Number(e.target.value) : undefined)} className="text-sm" />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Supplement Status</Label>
-                        <select value={form.supplementStatus || ''} onChange={e => set('supplementStatus', e.target.value || undefined)}
+                        <Label htmlFor={`${formId}-supplementStatus`} className="text-xs text-[#475569]">Supplement Status</Label>
+                        <select id={`${formId}-supplementStatus`} value={form.supplementStatus || ''} onChange={e => set('supplementStatus', e.target.value || undefined)}
                             className="flex h-9 w-full rounded-md border bg-background px-3 py-1 text-sm shadow-sm">
                             <option value="">Select...</option>
                             {['Pending', 'Submitted', 'Approved', 'Denied'].map(o => <option key={o} value={o}>{o}</option>)}
                         </select>
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Mortgage Company</Label>
-                        <Input value={form.mortgageCompanyName || ''} onChange={e => set('mortgageCompanyName', e.target.value)} className="text-sm" />
+                        <Label htmlFor={`${formId}-mortgageCompanyName`} className="text-xs text-[#475569]">Mortgage Company</Label>
+                        <Input id={`${formId}-mortgageCompanyName`} value={form.mortgageCompanyName || ''} onChange={e => set('mortgageCompanyName', e.target.value)} className="text-sm" />
                     </div>
                     <div className="space-y-1 col-span-full">
-                        <Label className="text-xs text-[#475569]">Mortgage Company Address</Label>
+                        <Label htmlFor={`${formId}-mortgageCompanyAddress`} className="text-xs text-[#475569]">Mortgage Company Address</Label>
                         <AddressAutocompleteInput
+                            id={`${formId}-mortgageCompanyAddress`}
                             value={form.mortgageCompanyAddress || ''}
                             onValueChange={(value) => set('mortgageCompanyAddress', value)}
                             onSelectAddress={(details) => set('mortgageCompanyAddress', details.formattedAddress || details.addressLine1 || '')}
@@ -1629,12 +1578,12 @@ const InsuranceClaimFormDialog = ({ open, onClose, onSave, claim }: InsuranceCla
                         />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-xs text-[#475569]">Mortgage Loan Number</Label>
-                        <Input value={form.mortgageLoanNumber || ''} onChange={e => set('mortgageLoanNumber', e.target.value)} className="text-sm" />
+                        <Label htmlFor={`${formId}-mortgageLoanNumber`} className="text-xs text-[#475569]">Mortgage Loan Number</Label>
+                        <Input id={`${formId}-mortgageLoanNumber`} value={form.mortgageLoanNumber || ''} onChange={e => set('mortgageLoanNumber', e.target.value)} className="text-sm" />
                     </div>
                     <div className="space-y-1 col-span-full">
-                        <Label className="text-xs text-[#475569]">Claim Notes</Label>
-                        <Textarea value={form.claimNotes || ''} onChange={e => set('claimNotes', e.target.value)} className="resize-none min-h-[60px] text-sm" />
+                        <Label htmlFor={`${formId}-claimNotes`} className="text-xs text-[#475569]">Claim Notes</Label>
+                        <Textarea id={`${formId}-claimNotes`} value={form.claimNotes || ''} onChange={e => set('claimNotes', e.target.value)} className="resize-none min-h-[60px] text-sm" />
                     </div>
                 </div>
 

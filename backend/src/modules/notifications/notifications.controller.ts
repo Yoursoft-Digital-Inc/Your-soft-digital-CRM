@@ -1,8 +1,21 @@
 import { Request, Response, NextFunction } from 'express';
 import { notificationsService } from './notifications.service';
 import { sendSuccess, sendNoContent } from '../../common/utils/responseFormatter';
+import { NotificationQueryDto } from './notifications.dto';
 
 export class NotificationsController {
+  async updateState(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { notificationIds, starred, archived, isRead } = req.body;
+      const notifications = await notificationsService.updateState(
+        notificationIds, req.user!.userId, req.context.tenantId, { starred, archived, isRead }
+      );
+      sendSuccess(res, notifications);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   /**
    * GET /notifications
    */
@@ -11,12 +24,7 @@ export class NotificationsController {
       const userId = req.user!.userId;
       const tenantId = req.context.tenantId;
 
-      const result = await notificationsService.getNotifications(userId, tenantId, {
-        page: req.query.page ? parseInt(req.query.page as string, 10) : undefined,
-        limit: req.query.limit ? parseInt(req.query.limit as string, 10) : undefined,
-        isRead: req.query.isRead === 'true' ? true : req.query.isRead === 'false' ? false : undefined,
-        type: req.query.type as any,
-      });
+      const result = await notificationsService.getNotifications(userId, tenantId, req.query as unknown as NotificationQueryDto);
 
       sendSuccess(res, result.data, undefined, 200, result.meta);
     } catch (error) {

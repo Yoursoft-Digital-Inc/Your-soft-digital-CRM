@@ -159,4 +159,55 @@ describe('SignupOtpService', () => {
     ).rejects.toMatchObject({ statusCode: 400 });
     expect(verify.sendVerification).not.toHaveBeenCalled();
   });
+
+  it.each(['false', 'throw'])('invalidates an email challenge when delivery returns %s without exposing provider diagnostics', async failure => {
+    const email = `delivery-${failure}@example.invalid`;
+    if (failure === 'throw') mailer.sendSignupEmail.mockRejectedValue(new Error('Synthetic internal diagnostics'));
+    else mailer.sendSignupEmail.mockResolvedValue({ sent: false, error: 'Synthetic internal diagnostics', senderEmail: 'private@example.invalid', senderName: 'Private' });
+    await expect(signupOtpService.sendOtp({ email, channel: 'email' })).rejects.toMatchObject({
+      statusCode: 503, message: 'Verification email could not be sent right now. Please try again later.',
+    });
+    const code = mailer.sendSignupEmail.mock.calls[0][0].text!.match(/\d{6}/)![0];
+    await expect(signupOtpService.verifyOtp({ email, channel: 'email', otp: code })).rejects.toMatchObject({ code: ErrorCodes.AUTH_OTP_EXPIRED });
+  });
+
+  it('does not allow verification while an email send is still pending', async () => {
+    let finish!: (value: any) => void;
+    mailer.sendSignupEmail.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    const email = 'pending@example.invalid';
+    const pending = signupOtpService.sendOtp({ email, channel: 'email' });
+    const code = mailer.sendSignupEmail.mock.calls[0][0].text!.match(/\d{6}/)![0];
+    await expect(signupOtpService.verifyOtp({ email, channel: 'email', otp: code })).rejects.toMatchObject({ code: ErrorCodes.AUTH_OTP_EXPIRED });
+    finish({ sent: true, senderEmail: 'sender@example.invalid', senderName: 'QA' });
+    await pending;
+    await expect(signupOtpService.verifyOtp({ email, channel: 'email', otp: code })).resolves.toMatchObject({ verified: true });
+  });
+
+  it.each(['email', 'sms'] as const)('a failed older %s send cannot delete a newer delivered challenge', async channel => {
+    let reject!: (error: Error) => void;
+    const provider = channel === 'email' ? mailer.sendSignupEmail : verify.sendVerification;
+    provider.mockImplementationOnce(() => new Promise((_resolve, fail) => { reject = fail; }) as never);
+    const params = { email: `send-race-${channel}@example.invalid`, phone: '+14165550106', channel };
+    const older = signupOtpService.sendOtp(params);
+    const handledOlder = expect(older).rejects.toMatchObject({ statusCode: 503 });
+    const newer = await signupOtpService.sendOtp(params);
+    reject(new Error('Synthetic delayed failure'));
+    await handledOlder;
+    await expect(signupOtpService.verifyOtp({ ...params, otp: newer.debugCode || '123456' })).resolves.toMatchObject({ verified: true });
+  });
+
+  it.each(['approved', 'expired'])('a delayed %s provider check cannot overwrite or delete a replacement challenge', async outcome => {
+    const params = { email: `check-race-${outcome}@example.invalid`, phone: '+14165550107', channel: 'sms' as const };
+    await signupOtpService.sendOtp(params);
+    let finish!: (value: any) => void, fail!: (error: Error) => void;
+    verify.checkVerification.mockImplementationOnce(() => new Promise((resolve, reject) => { finish = resolve; fail = reject; }));
+    const checking = signupOtpService.verifyOtp({ ...params, otp: '123456' });
+    const handled = expect(checking).rejects.toMatchObject({ code: ErrorCodes.AUTH_OTP_EXPIRED });
+    await signupOtpService.sendOtp(params);
+    if (outcome === 'approved') finish({ approved: true, status: 'approved' });
+    else fail(Object.assign(new Error('Synthetic expiry'), { code: 20404 }));
+    await handled;
+    expect(() => signupOtpService.assertVerified(params.email, params.phone)).toThrow();
+    await expect(signupOtpService.verifyOtp({ ...params, otp: '654321' })).resolves.toMatchObject({ verified: true });
+  });
 });

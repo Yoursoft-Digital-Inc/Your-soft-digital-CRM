@@ -1,3 +1,4 @@
+import { offerGuidanceAfterSetup } from "@/features/guidance/storage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -577,6 +578,7 @@ export default function OnboardingPage() {
         clearOnboardingData();
         setOnboardingCompleted(true);
         updateStoredTenant(data.tenant);
+        offerGuidanceAfterSetup();
         setShowValidation(false);
         setStepIndex(steps.length - 1);
 

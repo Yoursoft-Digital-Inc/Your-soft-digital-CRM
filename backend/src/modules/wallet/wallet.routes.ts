@@ -10,6 +10,7 @@ import { PERMISSIONS } from '../../common/constants/permissions';
 import {
     addFundsSchema,
     checkBalanceSchema,
+    chargeEstimateSchema,
     transactionQuerySchema,
 } from './wallet.validators';
 
@@ -45,6 +46,7 @@ router.post(
 router.post(
     '/charge-estimate',
     requirePermission(PERMISSIONS.ROOF_ESTIMATOR_CREATE),
+    validate(chargeEstimateSchema),
     walletController.chargeEstimate.bind(walletController)
 );
 

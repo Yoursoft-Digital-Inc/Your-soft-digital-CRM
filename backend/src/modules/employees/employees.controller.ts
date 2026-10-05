@@ -191,6 +191,7 @@ export class EmployeesController {
             const employeeId = req.context.employeeId || req.user?.employeeId;
             if (!employeeId) {
                 sendSuccess(res, {
+                    timeZone: await employeesService.getAttendanceTimeZone(req.context.tenantId),
                     totalEmployees: 0,
                     presentCount: 0,
                     absentCount: 0,
@@ -218,6 +219,7 @@ export class EmployeesController {
             const employeeId = req.context.employeeId || req.user?.employeeId;
             if (!employeeId) {
                 sendSuccess(res, {
+                    timeZone: await employeesService.getAttendanceTimeZone(req.context.tenantId),
                     isCheckedIn: false,
                     isOnBreak: false,
                     breakMinutes: 0,

@@ -21,6 +21,9 @@ import { DataAccessContext } from '../../common/access/data-access';
 
 export class TasksService {
     async create(tenantId: string, data: CreateTaskDto, createdById?: string): Promise<TaskResponseDto> {
+        if (data.clientId && !(await tasksRepository.clientExists(data.clientId, tenantId))) {
+            throw new BadRequestError('Client not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        }
         if (data.assignedToId) {
             const exists = await tasksRepository.employeeExists(data.assignedToId, tenantId);
             if (!exists) {
@@ -42,7 +45,7 @@ export class TasksService {
             tenantId, entityType: 'Task', entityId: dto.id,
             action: 'CREATE', module: 'tasks',
             description: `Created task "${(task as any).title || dto.id}"`,
-            userId: createdById,
+            // createdById is an Employee ID; the audit actor comes from request context.
             metadata: { title: (task as any).title, projectId: data.projectId, assignedToId: data.assignedToId },
         });
 
@@ -80,6 +83,10 @@ export class TasksService {
         const existing = await tasksRepository.findById(id, tenantId);
         if (!existing) {
             throw new NotFoundError('Task not found', ErrorCodes.RESOURCE_NOT_FOUND);
+        }
+
+        if (data.clientId && !(await tasksRepository.clientExists(data.clientId, tenantId))) {
+            throw new BadRequestError('Client not found', ErrorCodes.RESOURCE_NOT_FOUND);
         }
 
         if (data.assignedToId) {
@@ -134,7 +141,7 @@ export class TasksService {
         const dto = toTaskResponseDto(task);
 
         // Domain event: task completed
-        if (status === 'DONE') {
+        if (['DONE', 'COMPLETED'].includes(status) && !['DONE', 'COMPLETED'].includes(oldStatus)) {
             eventBus.emit('task.completed', {
                 tenantId,
                 taskId: id,

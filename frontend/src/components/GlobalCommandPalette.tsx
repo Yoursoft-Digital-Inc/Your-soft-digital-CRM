@@ -238,7 +238,7 @@ export function GlobalCommandPalette({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="overflow-hidden border border-[rgba(15,23,42,0.06)] bg-white p-0 card-shadow sm:max-w-2xl">
+      <DialogContent data-guidance="search-dialog" className="overflow-hidden border border-[rgba(15,23,42,0.06)] bg-white p-0 card-shadow sm:max-w-2xl">
         <DialogTitle className="sr-only">Global search and command palette</DialogTitle>
         <DialogDescription className="sr-only">
           Search pages, create items, and run global CRM actions with the keyboard.

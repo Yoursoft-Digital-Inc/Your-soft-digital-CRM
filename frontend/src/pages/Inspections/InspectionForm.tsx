@@ -1,15 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { ArrowLeft, Check, ClipboardCheck, ClipboardList, Eye, Save } from "lucide-react";
-import InspectionEditor from "@/components/inspections/InspectionEditor";
+import InspectionEditor, { type InspectionFormSummary } from "@/components/inspections/InspectionEditor";
 import { ensureInspectionReportFile } from "@/features/leads/utils/ensure-inspection-report-file";
 import { getCompanyProfile } from "@/features/settings/services/settings-service";
 
 const InspectionForm = () => {
     const navigate = useNavigate();
     const { toast } = useToast();
+    const [summary, setSummary] = useState<InspectionFormSummary | null>(null);
+    const completedBasics = summary?.completedBasics ?? 0;
+    const totalBasics = summary?.totalBasics ?? 4;
 
     return (
         <div className="inspection-report-form-page min-h-screen bg-[#F8FAFC]">
@@ -53,6 +56,7 @@ const InspectionForm = () => {
                 <div className="inspection-report-grid">
                     <div className="inspection-report-editor rounded-3xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm sm:p-6">
                         <InspectionEditor
+                            onSummaryChange={setSummary}
                             onSuccess={async (inspection) => {
                                 try {
                                     const companyProfile = await getCompanyProfile();
@@ -78,18 +82,25 @@ const InspectionForm = () => {
                     <aside className="inspection-report-summary hidden xl:flex">
                         <section>
                             <h2>Report Progress</h2>
-                            <strong>20% Complete</strong>
-                            <div className="inspection-report-progress"><span /></div>
+                            <strong>{completedBasics} of {totalBasics} basics filled</strong>
+                            <div
+                                className="inspection-report-progress"
+                                role="progressbar"
+                                aria-label="Basic inspection details"
+                                aria-valuemin={0}
+                                aria-valuemax={totalBasics}
+                                aria-valuenow={completedBasics}
+                            ><span style={{ width: `${completedBasics / totalBasics * 100}%` }} /></div>
                         </section>
                         <section>
                             <h2>Report Summary</h2>
                             <dl>
                                 <div><dt>Inspection ID</dt><dd>DRAFT</dd></div>
-                                <div><dt>Client</dt><dd>Not selected</dd></div>
-                                <div><dt>Inspection Date</dt><dd>Today</dd></div>
-                                <div><dt>Type</dt><dd>Initial</dd></div>
-                                <div><dt>Inspector</dt><dd>Demo Admin</dd></div>
-                                <div><dt>Photos Attached</dt><dd>0 files</dd></div>
+                                <div><dt>{summary?.sourceType === "lead" ? "Lead" : "Client"}</dt><dd>{summary?.recipientName || "Not selected"}</dd></div>
+                                <div><dt>Inspection Date</dt><dd>{summary?.inspectionDate || "Not set"}</dd></div>
+                                <div><dt>Type</dt><dd>{summary?.inspectionType || "Not set"}</dd></div>
+                                <div><dt>Inspector</dt><dd>{summary?.inspectorName || "Not set"}</dd></div>
+                                <div><dt>Photos Attached</dt><dd>{summary?.photoCount ?? 0} {(summary?.photoCount ?? 0) === 1 ? "file" : "files"}</dd></div>
                             </dl>
                         </section>
                         <section className="inspection-report-status">

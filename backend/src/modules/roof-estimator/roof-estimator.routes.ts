@@ -7,9 +7,11 @@ import {
 import { requireAnyPermission, requirePermission } from '../../common/middleware/permission.middleware';
 import { validate } from '../../common/middleware/validate.middleware';
 import { PERMISSIONS } from '../../common/constants/permissions';
+import { requirePaidEstimatorUsage } from './paid-provider-access';
 import {
     satelliteRequestSchema,
     detectRoofSchema,
+    segmentRoofSchema,
     createEstimateSchema,
     updateEstimateSchema,
     estimateIdSchema,
@@ -52,6 +54,7 @@ router.use(loadEmployee);
 router.get(
     '/autocomplete',
     requireAnyPermission([PERMISSIONS.ROOF_ESTIMATOR_VIEW, PERMISSIONS.ROOF_ESTIMATOR_CREATE]),
+    requirePaidEstimatorUsage,
     roofEstimatorController.autocomplete.bind(roofEstimatorController)
 );
 
@@ -59,6 +62,7 @@ router.get(
 router.post(
     '/place-details',
     requireAnyPermission([PERMISSIONS.ROOF_ESTIMATOR_VIEW, PERMISSIONS.ROOF_ESTIMATOR_CREATE]),
+    requirePaidEstimatorUsage,
     validate(placeDetailsSchema),
     roofEstimatorController.getPlaceDetails.bind(roofEstimatorController)
 );
@@ -67,6 +71,7 @@ router.post(
 router.post(
     '/satellite',
     requirePermission(PERMISSIONS.ROOF_ESTIMATOR_CREATE),
+    requirePaidEstimatorUsage,
     validate(satelliteRequestSchema),
     roofEstimatorController.getSatellite.bind(roofEstimatorController)
 );
@@ -75,6 +80,7 @@ router.post(
 router.post(
     '/parcel-boundary',
     requireAnyPermission([PERMISSIONS.ROOF_ESTIMATOR_VIEW, PERMISSIONS.ROOF_ESTIMATOR_CREATE]),
+    requirePaidEstimatorUsage,
     validate(parcelBoundarySchema),
     roofEstimatorController.getParcelBoundary.bind(roofEstimatorController)
 );
@@ -82,6 +88,7 @@ router.post(
 router.post(
     '/detect',
     requirePermission(PERMISSIONS.ROOF_ESTIMATOR_CREATE),
+    requirePaidEstimatorUsage,
     validate(detectRoofSchema),
     roofEstimatorController.detectRoof.bind(roofEstimatorController)
 );
@@ -90,6 +97,7 @@ router.post(
 router.post(
     '/nearmap-extract',
     requirePermission(PERMISSIONS.ROOF_ESTIMATOR_CREATE),
+    requirePaidEstimatorUsage,
     validate(nearmapExtractSchema),
     roofEstimatorController.nearmapExtract.bind(roofEstimatorController)
 );
@@ -104,6 +112,7 @@ router.get(
 router.get(
     '/nearmap-coverage',
     requirePermission(PERMISSIONS.ROOF_ESTIMATOR_VIEW),
+    requirePaidEstimatorUsage,
     roofEstimatorController.checkNearmapCoverage.bind(roofEstimatorController)
 );
 
@@ -111,6 +120,7 @@ router.get(
 router.post(
     '/solar-insights',
     requirePermission(PERMISSIONS.ROOF_ESTIMATOR_CREATE),
+    requirePaidEstimatorUsage,
     validate(solarInsightsSchema),
     roofEstimatorController.solarInsights.bind(roofEstimatorController)
 );
@@ -118,6 +128,7 @@ router.post(
 router.post(
     '/detect-segmented',
     requirePermission(PERMISSIONS.ROOF_ESTIMATOR_CREATE),
+    requirePaidEstimatorUsage,
     validate(detectSegmentedSchema),
     roofEstimatorController.detectSegmented.bind(roofEstimatorController)
 );
@@ -252,6 +263,7 @@ router.delete(
 router.post(
     '/generate-estimate',
     requirePermission(PERMISSIONS.ROOF_ESTIMATOR_CREATE),
+    requirePaidEstimatorUsage,
     validate(generateEstimateSchema),
     roofEstimatorController.generateEstimate.bind(roofEstimatorController)
 );
@@ -259,7 +271,9 @@ router.post(
 // ── SAM roof segmentation ─────────────────────────────────────────────────
 router.post(
     '/segment-roof',
-    requirePermission(PERMISSIONS.ROOF_ESTIMATOR_VIEW),
+    requirePermission(PERMISSIONS.ROOF_ESTIMATOR_CREATE),
+    requirePaidEstimatorUsage,
+    validate(segmentRoofSchema),
     roofEstimatorController.segmentRoof.bind(roofEstimatorController)
 );
 

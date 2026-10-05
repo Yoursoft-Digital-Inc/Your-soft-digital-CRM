@@ -6,6 +6,7 @@ import {
   notificationQuerySchema,
   markReadSchema,
   notificationIdSchema,
+  notificationStateSchema,
 } from './notifications.validators';
 
 const router = Router();
@@ -13,6 +14,12 @@ const router = Router();
 // All routes require authentication
 router.use(authenticate);
 router.use(loadEmployee);
+
+router.patch(
+  '/state',
+  validate(notificationStateSchema),
+  notificationsController.updateState.bind(notificationsController)
+);
 
 /**
  * @swagger

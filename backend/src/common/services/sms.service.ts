@@ -52,6 +52,8 @@ class SmsService {
         const result = await this.sendSmsDetailed({
             ...opts,
             from: config.twilio.phoneNumber,
+            messagingServiceSid: config.twilio.messagingServiceSid,
+            statusCallback: config.twilio.statusCallbackUrl,
             requireE164: false,
         });
         return result.sent;
@@ -89,7 +91,8 @@ class SmsService {
                 ...(opts.statusCallback ? { statusCallback: opts.statusCallback } : {}),
             });
 
-            logger.info('📱 SMS sent via Twilio', {
+            const failed = ['failed', 'undelivered', 'canceled'].includes(message.status);
+            logger.info('SMS provider response received', {
                 to: maskPhone(cleanPhone),
                 sid: message.sid,
                 status: message.status,
@@ -98,21 +101,25 @@ class SmsService {
             });
 
             return {
-                sent: true,
+                sent: !failed,
                 sid: message.sid,
                 status: message.status,
+                ...(failed ? {
+                    error: 'The SMS provider rejected or could not deliver the message.',
+                    errorCode: message.errorCode ? String(message.errorCode) : undefined,
+                } : {}),
             };
         } catch (err: any) {
+            const providerCode = Number(err?.code);
+            const errorCode = Number.isInteger(providerCode) && providerCode > 0 ? String(providerCode) : undefined;
             logger.error('[SMS] Twilio send failed:', {
                 to: maskPhone(opts.to),
-                error: err.message,
-                code: err.code,
-                status: err.status,
+                code: errorCode,
             });
             return {
                 sent: false,
-                error: err.message || 'Twilio SMS delivery failed',
-                errorCode: err.code ? String(err.code) : undefined,
+                error: 'Twilio SMS delivery failed. Check the provider status before retrying.',
+                errorCode,
             };
         }
     }

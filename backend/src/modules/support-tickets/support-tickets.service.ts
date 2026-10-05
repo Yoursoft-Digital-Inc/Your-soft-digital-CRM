@@ -4,6 +4,7 @@ import { TicketStatus } from '@prisma/client';
 import { BadRequestError, NotFoundError } from '../../common/errors/HttpErrors';
 import { mailerService } from '../../common/services/mailer.service';
 import { prisma } from '../../config/database';
+import { config } from '../../config';
 import {
   type CreateSupportTicketDto,
   type SupportTeamMemberDto,
@@ -15,15 +16,7 @@ import {
 import { supportTicketsRealtimeService } from './support-tickets.realtime';
 import { supportTicketsRepository } from './support-tickets.repository';
 
-// Hardcoded SMTP config for support email notifications
-const SUPPORT_SMTP = {
-  host: 'smtp.hostinger.com',
-  port: 465,
-  user: 'support@zodo.ca',
-  pass: 'TimnpfSupport@365',
-  senderName: 'ZODO CRM Support',
-  senderEmail: 'support@zodo.ca',
-};
+const SUPPORT_EMAIL_NOT_CONFIGURED = 'Support email notifications are not configured on the server.';
 
 function toPaginationMeta(page: number, limit: number, total: number) {
   return {
@@ -147,13 +140,16 @@ export class SupportTicketsService {
     }, data);
     onSaved?.();
 
+    const smtpConfigured = Boolean(config.email.host && config.email.user && config.email.pass);
+    let emailNotification: { sent: boolean; error?: string } = { sent: false, error: SUPPORT_EMAIL_NOT_CONFIGURED };
     try {
-      const emailAttachments = await this.buildSupportEmailAttachments(
+      const emailAttachments = smtpConfigured ? await this.buildSupportEmailAttachments(
         tenantId,
         Array.isArray(ticket.attachments) ? ticket.attachments : []
-      );
+      ) : [];
 
-      await mailerService.sendMailWithConfig(SUPPORT_SMTP, {
+      const delivery = smtpConfigured ? await mailerService.sendGlobalMailDetailed({
+        fromName: 'ZODO CRM Support',
         to: 'support@zodo.ca',
         subject: `[${ticket.ticketNumber}] New Support Ticket: ${ticket.subject}`,
         html: `
@@ -177,15 +173,19 @@ export class SupportTicketsService {
           </div>
         `,
         attachments: emailAttachments.length > 0 ? emailAttachments : undefined,
-      });
-    } catch (error: any) {
-      console.error(`Failed to send support ticket email: ${error.message}`);
+      }) : { sent: false };
+      emailNotification = delivery.sent ? { sent: true } : {
+        sent: false,
+        error: smtpConfigured ? 'Support email notification could not be sent.' : SUPPORT_EMAIL_NOT_CONFIGURED,
+      };
+    } catch {
+      emailNotification = { sent: false, error: 'Support email notification could not be sent.' };
     }
 
     await this.emitTicketEvent('ticket_created', ticket);
 
     const supportTeam = await this.getSupportTeamDirectory();
-    return toSupportTicketDto(ticket, { viewer: 'crm', supportTeam });
+    return { ...toSupportTicketDto(ticket, { viewer: 'crm', supportTeam }), emailNotification };
   }
 
   async getRequesterTickets(

@@ -2,7 +2,7 @@ import { ServiceUnavailableError } from '../errors/HttpErrors';
 import { mailboxRepository } from '../../modules/emails/mailbox.repository';
 import { settingsRepository } from '../../modules/settings/settings.repository';
 import { requestContextStore } from './request-context.store';
-import { mailerService } from './mailer.service';
+import { mailerService, MailDeliveryResult } from './mailer.service';
 import { config } from '../../config';
 
 export interface TenantEmailAttachment {
@@ -27,7 +27,7 @@ export interface TenantEmailOptions {
 type TenantSender = {
   senderName: string;
   senderEmail: string;
-  send: (options: Omit<TenantEmailOptions, 'tenantId' | 'preferredUserId'>) => Promise<{ sent: boolean; error?: string }>;
+  send: (options: Omit<TenantEmailOptions, 'tenantId' | 'preferredUserId'>) => Promise<MailDeliveryResult>;
 };
 
 const SIGNUP_FROM_EMAIL = config.email.from || config.email.user || 'security@zodo.ca';
@@ -119,7 +119,7 @@ class TenantMailerService {
     );
   }
 
-  async sendTenantEmail(options: TenantEmailOptions): Promise<{ sent: boolean; error?: string; senderEmail: string; senderName: string }> {
+  async sendTenantEmail(options: TenantEmailOptions): Promise<MailDeliveryResult & { senderEmail: string; senderName: string }> {
     const sender = await this.getTenantSender(options.tenantId, options.preferredUserId);
     const { tenantId: _tenantId, preferredUserId: _preferredUserId, ...mailOptions } = options;
     const delivery = await sender.send(mailOptions);
@@ -171,7 +171,7 @@ class TenantMailerService {
 
   async sendPrivilegedTenantEmail(
     options: TenantEmailOptions & { roleNames?: string[] },
-  ): Promise<{ sent: boolean; error?: string; senderEmail: string; senderName: string }> {
+  ): Promise<MailDeliveryResult & { senderEmail: string; senderName: string }> {
     const sender = await this.getPrivilegedTenantSender(
       options.tenantId,
       options.preferredUserId,
@@ -189,7 +189,7 @@ class TenantMailerService {
 
   async sendSignupEmail(
     options: Omit<TenantEmailOptions, 'tenantId' | 'preferredUserId'> & { fromName?: string; fromEmail?: string },
-  ): Promise<{ sent: boolean; error?: string; senderEmail: string; senderName: string }> {
+  ): Promise<MailDeliveryResult & { senderEmail: string; senderName: string }> {
     const { fromName, fromEmail, ...mailOptions } = options;
     const senderName = fromName || SIGNUP_FROM_NAME;
     const senderEmail = fromEmail || SIGNUP_FROM_EMAIL;

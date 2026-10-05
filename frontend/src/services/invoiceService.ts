@@ -1,5 +1,6 @@
 export {
   getInvoices,
+  getAllInvoices,
   getInvoiceById,
   createInvoice,
   deleteInvoice,

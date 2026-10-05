@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useCanPerformAction } from '@/hooks/usePermissionAccess';
 import {
   DepartmentStats,
   DepartmentCard,
@@ -163,6 +164,7 @@ const DepartmentsPage: React.FC = () => {
   const navigate = useNavigate();
   const { isMobile } = useIsMobile();
   const isAdminUser = isStoredEmployeeAdmin(getStoredEmployee());
+  const canCreateDepartment = useCanPerformAction('employees', 'create');
   const [departments, setDepartments] = useState<Department[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -172,6 +174,20 @@ const DepartmentsPage: React.FC = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<Department | undefined>();
   const effectiveViewMode = isMobile ? 'grid' : viewMode;
+
+  const openCreateDepartment = useCallback(() => {
+    if (!isAdminUser || !canCreateDepartment) {
+      toast.error('You do not have permission to add departments.');
+      return;
+    }
+    setEditingDepartment(undefined);
+    setIsAddDialogOpen(true);
+  }, [isAdminUser, canCreateDepartment]);
+
+  useEffect(() => {
+    window.addEventListener('zodo:departments-create', openCreateDepartment);
+    return () => window.removeEventListener('zodo:departments-create', openCreateDepartment);
+  }, [openCreateDepartment]);
 
   useEffect(() => {
     if (!isAdminUser) {
@@ -341,7 +357,7 @@ const DepartmentsPage: React.FC = () => {
   };
 
   return (
-    <div className="departments-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" {...pullHandlers}>
+    <div className="departments-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" data-workspace-create-event="zodo:departments-create" {...pullHandlers}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       <div className="departments-reference-head flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="departments-reference-copy">
@@ -357,7 +373,7 @@ const DepartmentsPage: React.FC = () => {
             Export
           </Button>
           <Button
-            onClick={() => setIsAddDialogOpen(true)}
+            onClick={openCreateDepartment}
             className="gap-2 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white "
           >
             <Plus className="w-4 h-4" />
@@ -497,7 +513,7 @@ const DepartmentsPage: React.FC = () => {
 
       {isMobile && (
         <Button
-          onClick={() => setIsAddDialogOpen(true)}
+          onClick={openCreateDepartment}
           size="icon"
           className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90 sm:hidden"
           aria-label="Add Department"

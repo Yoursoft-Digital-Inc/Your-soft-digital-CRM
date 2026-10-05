@@ -7,7 +7,7 @@ test.describe("public CRM demo", () => {
     await page.goto("/demo");
     await expect(page).toHaveURL(/\/demo$/);
     await page.getByTestId("demo-experience-jobs").click();
-    await page.getByTestId("demo-tour-skip").click();
+    await page.getByTestId("guidance-card").getByRole("button", { name: "Skip tour", exact: true }).click();
     await page.goto("/demo");
 
     await expect(page.getByTestId("roofing-dashboard")).toBeVisible();
@@ -35,7 +35,7 @@ test.describe("public CRM demo", () => {
   test("keeps the selected light or dark sidebar theme on every route", async ({ page }) => {
     await page.goto("/demo");
     await page.getByTestId("demo-experience-jobs").click();
-    await page.getByTestId("demo-tour-skip").click();
+    await page.getByTestId("guidance-card").getByRole("button", { name: "Skip tour", exact: true }).click();
     await page.goto("/demo");
 
     const dashboardToggle = page.getByTestId("workspace-theme-toggle");
@@ -81,10 +81,10 @@ test.describe("public CRM demo", () => {
     await expect(page.getByText("Recommended")).toBeVisible();
 
     await page.getByTestId("demo-experience-roofing-ai").click();
-    await expect(page.getByTestId("demo-tour-card")).toBeVisible();
-    await page.getByTestId("demo-tour-next").click();
-    await page.getByTestId("demo-tour-prev").click();
-    await page.getByTestId("demo-tour-skip").click();
+    await expect(page.getByTestId("guidance-card")).toBeVisible();
+    await page.getByTestId("guidance-card").getByRole("button", { name: "Skip step", exact: true }).click();
+    await page.getByTestId("guidance-card").getByRole("button", { name: "Previous", exact: true }).click();
+    await page.getByTestId("guidance-card").getByRole("button", { name: "Skip tour", exact: true }).click();
 
     await page.goto("/demo");
     await expect(page.getByTestId("demo-mode-badge")).toHaveText("Demo Mode · Sample data only");
@@ -145,16 +145,19 @@ test.describe("public CRM demo", () => {
     test.setTimeout(90_000);
     const experiences = [
       { id: "sales", firstRoute: /\/demo\/leads$/, firstTitle: "Capture a lead" },
-      { id: "jobs", firstRoute: /\/demo\/projects$/, firstTitle: "Review active jobs" },
-      { id: "finance", firstRoute: /\/demo\/quotes$/, firstTitle: "Review estimates" },
-      { id: "roofing-ai", firstRoute: /\/demo\/leads$/, firstTitle: "Start with a roofing lead" },
-      { id: "admin", firstRoute: /\/demo\/employees$/, firstTitle: "Review employees" },
+      { id: "jobs", firstRoute: /\/demo\/projects$/, firstTitle: "Review a job" },
+      { id: "finance", firstRoute: /\/demo\/quotes$/, firstTitle: "Review an estimate" },
+      { id: "roofing-ai", firstRoute: /\/demo\/roof-estimator$/, firstTitle: "Explore AI estimation" },
+      { id: "admin", firstRoute: /\/demo\/employees$/, firstTitle: "Review your team" },
     ] as const;
 
     await page.goto("/demo");
 
     for (const experience of experiences) {
-      await page.evaluate(() => sessionStorage.removeItem("zodo-demo-experience"));
+      await page.evaluate(() => {
+        sessionStorage.removeItem("zodo-demo-experience");
+        sessionStorage.removeItem("zodo:guidance:v1:demo");
+      });
       await page.reload();
       const modal = page.getByTestId("demo-experience-modal");
       await expect(modal).toBeVisible();
@@ -163,13 +166,13 @@ test.describe("public CRM demo", () => {
 
       await page.getByTestId(`demo-experience-${experience.id}`).click();
       await expect(page).toHaveURL(experience.firstRoute);
-      const tour = page.getByTestId("demo-tour-card");
+      const tour = page.getByTestId("guidance-card");
       await expect(tour).toContainText(experience.firstTitle);
       await expect(tour).toContainText("Step 1 of");
-      await page.getByTestId("demo-tour-next").click();
-      await page.getByTestId("demo-tour-prev").click();
+      await page.getByTestId("guidance-card").getByRole("button", { name: "Skip step", exact: true }).click();
+      await page.getByTestId("guidance-card").getByRole("button", { name: "Previous", exact: true }).click();
       await expect(tour).toContainText(experience.firstTitle);
-      await page.getByTestId("demo-tour-skip").click();
+      await page.getByTestId("guidance-card").getByRole("button", { name: "Skip tour", exact: true }).click();
       await expect(tour).toBeHidden();
     }
   });
@@ -185,7 +188,7 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo");
     await page.getByTestId("demo-experience-sales").click();
-    await page.getByTestId("demo-tour-skip").click();
+    await page.getByTestId("guidance-card").getByRole("button", { name: "Skip tour", exact: true }).click();
 
     await page.goto("/demo/quotes");
     await page.getByRole("row", { name: /EST-1001/ }).click();
@@ -233,9 +236,22 @@ test.describe("public CRM demo", () => {
     await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
 
     await page.goto("/demo/workspace/integrations");
-    await page.getByTestId("demo-block-integration").first().click();
-    await expect(page.getByText(BLOCKED_MESSAGE).first()).toBeVisible();
-    await expect(page.getByText("10 connected", { exact: false }).first()).toBeVisible();
+    await expect(page.getByText("Demo preview does not load mailbox configuration.", { exact: true })).toBeVisible();
+    for (const provider of ["github", "openai", "google-drive", "whatsapp"]) {
+      const card = page.locator(`[data-integration-id="${provider}"]`);
+      await expect(card.getByText("Coming soon", { exact: true })).toBeVisible();
+      await expect(card.getByRole("button")).toHaveCount(0);
+    }
+    const emailSettingsButtons = page.getByRole("button", { name: "Email Settings", exact: true });
+    await expect(emailSettingsButtons).toHaveCount(2);
+    await expect(emailSettingsButtons.nth(0)).toBeDisabled();
+    await expect(emailSettingsButtons.nth(1)).toBeDisabled();
+    await page.getByRole("button", { name: "Configured", exact: true }).click();
+    await expect(page.getByText("Configured integrations cannot be verified yet.", { exact: true })).toBeVisible();
+    await expect(page.locator("[data-integration-id]")).toHaveCount(0);
+    await page.getByRole("button", { name: "API Keys", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "API key management unavailable", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Generate Key/i })).toHaveCount(0);
 
     await page.goto("/demo/payments");
     await page.getByTestId("demo-block-payment").click();
@@ -250,10 +266,10 @@ test.describe("public CRM demo", () => {
     await page.goto("/demo");
     await expect(page.getByTestId("demo-experience-modal")).toBeVisible();
     await page.getByTestId("demo-experience-roofing-ai").click();
-    await expect(page.getByTestId("demo-tour-card")).toBeVisible();
+    await expect(page.getByTestId("guidance-card")).toBeVisible();
     await expect(page.getByTestId("demo-persistent-cta")).toBeVisible();
 
-    const tourBox = await page.getByTestId("demo-tour-card").boundingBox();
+    const tourBox = await page.getByTestId("guidance-card").boundingBox();
     const ctaBox = await page.getByTestId("demo-persistent-cta").boundingBox();
     expect(tourBox && ctaBox && tourBox.y + tourBox.height <= ctaBox.y).toBeTruthy();
 
@@ -283,10 +299,11 @@ test.describe("public CRM demo", () => {
     await page.goto("/demo");
     await page.getByTestId("demo-experience-finance").click();
 
-    while ((await page.getByTestId("demo-tour-next").textContent())?.includes("Next")) {
-      await page.getByTestId("demo-tour-next").click();
+    await expect(page.getByTestId("guidance-card")).toBeVisible();
+    for (let step = 0; step < 4; step++) {
+      await page.getByTestId("guidance-card").getByRole("button", { name: "Skip step", exact: true }).click();
     }
-    await page.getByTestId("demo-tour-next").click();
+    await page.getByRole("button", { name: "Explore options for your team" }).click();
 
     await expect(page).toHaveURL(/\/demo\/complete$/);
     const completion = page.getByTestId("demo-complete");
@@ -298,7 +315,7 @@ test.describe("public CRM demo", () => {
   test("opens the sample calendar event without a production request", async ({ page }) => {
     await page.goto("/demo/calendar");
     await page.getByTestId("demo-experience-sales").click();
-    await page.getByTestId("demo-tour-skip").click();
+    await page.getByTestId("guidance-card").getByRole("button", { name: "Skip tour", exact: true }).click();
     await page.goto("/demo/calendar");
     await page.getByRole("button", { name: "agenda" }).click();
     await page.getByRole("heading", { name: "Johnson Residence roof inspection", exact: true }).click();

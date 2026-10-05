@@ -51,7 +51,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
-import { getInvoices, getInvoiceById, deleteInvoice, createInvoice, downloadInvoicePdf, recordInvoicePayment, sendInvoice } from "@/services/invoiceService";
+import { getAllInvoices, getInvoiceById, deleteInvoice, createInvoice, downloadInvoicePdf, recordInvoicePayment, sendInvoice } from "@/services/invoiceService";
 import { printInvoiceDocument } from "@/features/invoices/utils/invoice-print";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
@@ -146,6 +146,7 @@ interface Invoice {
   status: string;
   subtotal?: number;
   tax?: number;
+  taxRate?: number | null;
   discount?: number;
   total: number;
   amountPaid?: number;
@@ -325,6 +326,7 @@ const normalizeInvoice = (inv: any): Invoice => {
     status: backendStatusToUi[rawStatus] || rawStatus,
     subtotal: Number(inv?.subtotal) || 0,
     tax: Number(inv?.taxAmount) || 0,
+    taxRate: inv?.taxRate == null ? null : Number(inv.taxRate),
     discount: Number(inv?.discountAmount) || 0,
     total: Number(inv?.total) || 0,
     amountPaid: Number(inv?.amountPaid) || 0,
@@ -499,9 +501,7 @@ const StatCard = ({
           <Icon size={18} className={colors.text} />
         </div>
       </div>
-      <div className={cn("mt-4 flex h-8 items-end gap-2", colors.text)} aria-hidden="true">
-        {[18, 26, 22, 34, 30, 46, 58, 88].map((height, index) => <i key={index} className="flex-1 rounded-t bg-current opacity-25" style={{ height: `${height}%` }} />)}
-      </div>
+      <div className="mt-4 h-8" aria-hidden="true" />
     </motion.div>
   );
 };
@@ -662,7 +662,7 @@ const InvoiceRow = ({
       <td className="py-4 px-4 text-right">
         <div>
           <p className="font-bold text-[#0F172A]">{formatCurrency(invoice.total)}</p>
-          {invoice.amountPaid && invoice.amountPaid > 0 && invoice.amountPaid < invoice.total && (
+          {(invoice.amountPaid ?? 0) > 0 && (invoice.amountPaid ?? 0) < invoice.total && (
             <p className="text-xs text-amber-600">
               Due: {formatCurrency(amountDue)}
             </p>
@@ -998,53 +998,60 @@ const MobileInvoiceCard = ({
         : "View";
 
   return (
-    <motion.button
-      type="button"
+    <motion.div
+      role="group"
+      aria-label={`Invoice ${invoice.invoiceNumber}`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      onClick={onTap}
       className={cn(
         "w-full rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 text-left shadow-sm transition-all",
         isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", overdue ? "bg-red-100" : "bg-[#0891B2]/10")}>
-            <Receipt size={18} className={overdue ? "text-red-600" : "text-[#0891B2]"} />
+      <button
+        type="button"
+        onClick={onTap}
+        aria-label={`View invoice ${invoice.invoiceNumber} for ${invoice.clientName}`}
+        className="block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] focus-visible:ring-offset-2"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", overdue ? "bg-red-100" : "bg-[#0891B2]/10")}>
+              <Receipt size={18} className={overdue ? "text-red-600" : "text-[#0891B2]"} />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-[#0F172A]">{invoice.invoiceNumber}</p>
+              <p className="truncate text-sm text-[#475569]">{invoice.clientName}</p>
+              <p className="mt-1 text-xs text-[#94A3B8]">
+                Due {invoice.dueDate ? formatDate(invoice.dueDate) : "-"}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#0F172A]">{invoice.invoiceNumber}</p>
-            <p className="truncate text-sm text-[#475569]">{invoice.clientName}</p>
-            <p className="mt-1 text-xs text-[#94A3B8]">
-              Due {invoice.dueDate ? formatDate(invoice.dueDate) : "-"}
+          <span
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold",
+              statusConfig.bg,
+              statusConfig.text
+            )}
+          >
+            <StatusIcon size={11} />
+            {overdue && invoice.status !== "Paid" ? "Overdue" : invoice.status}
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
+            <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Amount</p>
+            <p className="mt-1 text-base font-semibold text-[#0F172A]">{formatCurrency(invoice.total, invoice.currency)}</p>
+          </div>
+          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
+            <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Outstanding</p>
+            <p className={cn("mt-1 text-base font-semibold", amountDue > 0 ? "text-[#0F172A]" : "text-green-600")}>
+              {formatCurrency(amountDue, invoice.currency)}
             </p>
           </div>
         </div>
-        <span
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold",
-            statusConfig.bg,
-            statusConfig.text
-          )}
-        >
-          <StatusIcon size={11} />
-          {overdue && invoice.status !== "Paid" ? "Overdue" : invoice.status}
-        </span>
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Amount</p>
-          <p className="mt-1 text-base font-semibold text-[#0F172A]">{formatCurrency(invoice.total, invoice.currency)}</p>
-        </div>
-        <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Outstanding</p>
-          <p className={cn("mt-1 text-base font-semibold", amountDue > 0 ? "text-[#0F172A]" : "text-green-600")}>
-            {formatCurrency(amountDue, invoice.currency)}
-          </p>
-        </div>
-      </div>
+      </button>
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3">
         <div className="min-w-0">
@@ -1069,7 +1076,7 @@ const MobileInvoiceCard = ({
           {quickActionLabel}
         </Button>
       </div>
-    </motion.button>
+    </motion.div>
   );
 };
 
@@ -1524,7 +1531,7 @@ const InvoicePage = () => {
   const loadInvoices = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await getInvoices();
+      const data = await getAllInvoices();
       setInvoices((data || []).map(normalizeInvoice));
     } catch (err) {
       console.error("Failed to load invoices:", err);
@@ -1697,6 +1704,7 @@ const InvoicePage = () => {
         invoiceDate: new Date().toISOString(),
         dueDate: invoice.dueDate || new Date(Date.now() + 30 * 86400000).toISOString(),
         currency: invoice.currency || "CAD",
+        taxRate: invoice.taxRate,
         discountAmount: invoice.discount || 0,
         notes: invoice.notes,
         items: invoice.items?.map((item, index) => ({
@@ -1790,6 +1798,9 @@ const InvoicePage = () => {
 
   // Pagination
   const totalPages = Math.ceil(filteredInvoices.length / pageSize);
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, Math.max(1, totalPages)));
+  }, [totalPages]);
   const paginatedInvoices = filteredInvoices.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
@@ -1799,8 +1810,8 @@ const InvoicePage = () => {
   const stats = useMemo(() => {
     const total = invoices.reduce((acc, inv) => acc + (inv.total || 0), 0);
     const paid = invoices
-      .filter((inv) => inv.status === "Paid")
-      .reduce((acc, inv) => acc + (inv.total || 0), 0);
+      .filter((inv) => inv.status !== "Cancelled")
+      .reduce((acc, inv) => acc + (inv.amountPaid || 0), 0);
     const pending = invoices
       .filter((inv) => inv.status !== "Paid" && inv.status !== "Cancelled")
       .reduce((acc, inv) => acc + (inv.total || 0) - (inv.amountPaid || 0), 0);
@@ -1811,6 +1822,21 @@ const InvoicePage = () => {
 
     return { total, paid, pending, overdue, overdueCount, count: invoices.length };
   }, [invoices]);
+
+  const recordedPayments = useMemo(() => invoices.flatMap((invoice) =>
+    (invoice.payments || []).map((payment) => ({ ...payment, invoiceNumber: invoice.invoiceNumber, currency: invoice.currency })),
+  ), [invoices]);
+  const recentActivity = useMemo(() => invoices.flatMap((invoice) => [
+    ...(invoice.createdAt ? [{ id: `${invoice.id}-created`, action: "Invoice created", invoice: invoice.invoiceNumber, amount: invoice.total, currency: invoice.currency, time: invoice.createdAt, type: "created" }] : []),
+    ...(invoice.sentAt ? [{ id: `${invoice.id}-sent`, action: "Invoice sent", invoice: invoice.invoiceNumber, amount: invoice.total, currency: invoice.currency, time: invoice.sentAt, type: "sent" }] : []),
+    ...(invoice.payments || []).map((payment) => ({ id: payment.id, action: "Payment received", invoice: invoice.invoiceNumber, amount: payment.amount, currency: invoice.currency, time: payment.paymentDate, type: "payment" })),
+  ]).filter((activity) => Number.isFinite(new Date(activity.time).getTime()))
+    .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()).slice(0, 4), [invoices]);
+  const paymentMethodSummary = useMemo(() => {
+    const counts = new Map<string, number>();
+    recordedPayments.forEach((payment) => counts.set(payment.paymentMethod, (counts.get(payment.paymentMethod) || 0) + 1));
+    return Array.from(counts, ([method, count]) => ({ method: method.replace(/_/g, " "), percentage: Math.round(count / recordedPayments.length * 100) }));
+  }, [recordedPayments]);
 
   // ============================================
   // HANDLERS
@@ -2102,7 +2128,6 @@ const InvoicePage = () => {
               subtitle="Received payments"
               icon={CheckCircle2}
               color="green"
-              trend={{ value: 12, positive: true }}
               delay={0.1}
             />
             </div>
@@ -2133,7 +2158,6 @@ const InvoicePage = () => {
               subtitle="Payment success rate"
               icon={TrendingUp}
               color="purple"
-              trend={{ value: 5, positive: true }}
               delay={0.4}
             />
             </div>
@@ -2734,39 +2758,12 @@ const InvoicePage = () => {
               >
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-[#0F172A]">Revenue</h3>
-                  <span className="text-xs text-[#475569]">This Month</span>
+                  <span className="text-xs text-[#475569]">All time</span>
                 </div>
 
                 <div className="text-center py-4">
                   <p className="text-3xl font-bold text-[#0F172A]">{formatCurrency(stats.paid)}</p>
                   <p className="text-sm text-[#94A3B8] mt-1">Collected</p>
-                  <div className="flex items-center justify-center gap-1 mt-2">
-                    <TrendingUp size={14} className="text-green-500" />
-                    <span className="text-xs font-semibold text-green-600">+12% from last month</span>
-                  </div>
-                </div>
-
-                {/* Mini Bar Chart */}
-                <div className="flex items-end justify-between h-20 mt-4 gap-1">
-                  {[40, 65, 45, 80, 55, 90, 75].map((height, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ height: 0 }}
-                      animate={{ height: `${height}%` }}
-                      transition={{ delay: 0.5 + index * 0.1 }}
-                      className={cn(
-                        "flex-1 rounded-t-lg",
-                        index === 6 ? "bg-[#0891B2]" : "bg-[#0891B2]/20"
-                      )}
-                    />
-                  ))}
-                </div>
-                <div className="flex justify-between mt-2">
-                  {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
-                    <span key={index} className="text-[10px] text-[#475569] flex-1 text-center">
-                      {day}
-                    </span>
-                  ))}
                 </div>
               </motion.div>
 
@@ -2876,12 +2873,8 @@ const InvoicePage = () => {
                 </div>
 
                 <div className="space-y-4">
-                  {[
-                    { action: "Payment received", invoice: "INV-001", amount: 15000, time: "2 hours ago", type: "payment" },
-                    { action: "Invoice sent", invoice: "INV-002", amount: 8500, time: "5 hours ago", type: "sent" },
-                    { action: "Invoice viewed", invoice: "INV-003", amount: 12000, time: "Yesterday", type: "viewed" },
-                    { action: "Invoice created", invoice: "INV-004", amount: 25000, time: "Yesterday", type: "created" },
-                  ].map((activity, index) => {
+                  {recentActivity.length === 0 && <p className="text-sm text-[#64748B]">No invoice activity recorded.</p>}
+                  {recentActivity.map((activity, index) => {
                     const typeIcons: Record<string, { icon: LucideIcon; color: string }> = {
                       payment: { icon: CheckCircle2, color: "text-green-500 bg-green-100" },
                       sent: { icon: Send, color: "text-blue-500 bg-blue-100" },
@@ -2892,7 +2885,7 @@ const InvoicePage = () => {
 
                     return (
                       <motion.div
-                        key={index}
+                        key={activity.id}
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.8 + index * 0.1 }}
@@ -2906,10 +2899,10 @@ const InvoicePage = () => {
                           <div className="flex items-center gap-2 mt-0.5">
                             <span className="text-xs font-medium text-[#0891B2]">{activity.invoice}</span>
                             <span className="text-xs text-[#475569]">•</span>
-                            <span className="text-xs text-[#94A3B8]">{formatCurrency(activity.amount)}</span>
+                            <span className="text-xs text-[#94A3B8]">{formatCurrency(activity.amount, activity.currency)}</span>
                           </div>
                         </div>
-                        <span className="text-xs text-[#475569]">{activity.time}</span>
+                        <span className="text-xs text-[#475569]">{formatDate(activity.time)}</span>
                       </motion.div>
                     );
                   })}
@@ -2926,12 +2919,8 @@ const InvoicePage = () => {
                 <h3 className="font-semibold text-[#0F172A] mb-4">Payment Methods</h3>
 
                 <div className="space-y-3">
-                  {[
-                    { method: "Bank Transfer", percentage: 45, color: "bg-[#0891B2]" },
-                    { method: "UPI", percentage: 30, color: "bg-[#D97706]" },
-                    { method: "Card", percentage: 15, color: "bg-purple-500" },
-                    { method: "Cash", percentage: 10, color: "bg-slate-400" },
-                  ].map((item, index) => (
+                  {paymentMethodSummary.length === 0 && <p className="text-sm text-[#64748B]">No payment methods recorded.</p>}
+                  {paymentMethodSummary.map((item, index) => (
                     <div key={index}>
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-sm text-[#475569]">{item.method}</span>
@@ -2942,7 +2931,7 @@ const InvoicePage = () => {
                           initial={{ width: 0 }}
                           animate={{ width: `${item.percentage}%` }}
                           transition={{ duration: 0.5, delay: 0.9 + index * 0.1 }}
-                          className={cn("h-full rounded-full", item.color)}
+                          className="h-full rounded-full bg-[#0891B2]"
                         />
                       </div>
                     </div>
@@ -2964,7 +2953,7 @@ const InvoicePage = () => {
                   <div>
                     <p className="font-medium text-[#0F172A] text-sm mb-1">Pro Tip</p>
                     <p className="text-xs text-[#94A3B8] leading-relaxed">
-                      Set up automatic payment reminders to reduce overdue invoices by up to 30%.
+                      Payment reminder settings
                     </p>
                     <button onClick={() => navigate("/settings/notifications")} className="mt-2 text-xs font-medium text-[#0891B2] hover:underline">
                       Configure Reminders →

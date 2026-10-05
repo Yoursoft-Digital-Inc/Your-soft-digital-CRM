@@ -83,6 +83,8 @@ import constructionEstimatorRoutes from '../modules/construction-estimator/const
 
 // Wallet module
 import walletRoutes from '../modules/wallet/wallet.routes';
+import stripeRoutes from '../modules/stripe/stripe.routes';
+import stripeConnectRoutes from '../modules/stripe-connect/stripe-connect.routes';
 
 // Timeline module
 import timelineRoutes from '../modules/timeline/timeline.routes';
@@ -226,6 +228,8 @@ export function registerRoutes(app: Application): void {
 
   // Wallet
   protectedRouter.use('/wallet', walletRoutes);
+  protectedRouter.use('/stripe', stripeRoutes);
+  protectedRouter.use('/stripe', stripeConnectRoutes);
 
   // Timeline
   protectedRouter.use('/timeline', timelineRoutes);

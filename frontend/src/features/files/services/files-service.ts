@@ -254,7 +254,12 @@ export function getPreviewType(file: { extension?: string | null; mimeType?: str
 
 export async function fetchFileBlob(id: string): Promise<string> {
     const res = await api.get(`/files/${id}/preview`, { responseType: "blob" });
-    const blob = new Blob([res.data], { type: res.headers['content-type'] || 'application/octet-stream' });
+    const contentType = res.headers['content-type'];
+    const blob = new Blob([res.data], {
+        type: typeof contentType === 'string' && contentType.trim()
+            ? contentType.trim()
+            : 'application/octet-stream',
+    });
     return window.URL.createObjectURL(blob);
 }
 

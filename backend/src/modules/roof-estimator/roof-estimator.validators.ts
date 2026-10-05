@@ -22,9 +22,24 @@ export const satelliteRequestSchema = z.object({
     }),
 });
 
+// Detection only consumes imagery from the existing Google Static Maps flow.
+export const satelliteImageUrlSchema = z.string().url().max(8192).refine((value) => {
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && url.hostname === 'maps.googleapis.com'
+            && url.pathname === '/maps/api/staticmap' && !url.username && !url.password && !url.port;
+    } catch {
+        return false;
+    }
+}, 'Use a Google Static Maps satellite image URL');
+
+export const segmentRoofSchema = z.object({
+    body: z.object({ satelliteImageUrl: satelliteImageUrlSchema }),
+});
+
 export const detectRoofSchema = z.object({
     body: z.object({
-        satelliteImageUrl: z.string().url('Valid satellite image URL required'),
+        satelliteImageUrl: satelliteImageUrlSchema,
         latitude: z.number().min(-90).max(90),
         longitude: z.number().min(-180).max(180),
     }),
@@ -169,13 +184,13 @@ export const updateSettingsSchema = z.object({
 
 export const generateEstimateSchema = z.object({
     body: z.object({
-        roofAreaSqft: z.number().positive('Roof area must be positive'),
-        roofType: z.string().min(1),
-        material: z.string().min(1),
-        location: z.string().optional(),
-        stories: z.number().min(1).max(5).optional().default(1),
-        pitch: z.string().optional(),
-        currentCondition: z.string().optional(),
+        roofAreaSqft: z.number().finite().positive('Roof area must be positive'),
+        roofType: z.string().trim().min(1).max(100),
+        material: z.string().trim().min(1).max(200),
+        location: z.string().max(500).optional(),
+        stories: z.number().int().min(1).max(5).optional().default(1),
+        pitch: z.string().max(100).optional(),
+        currentCondition: z.string().max(2000).optional(),
     }),
 });
 
@@ -333,7 +348,7 @@ export const nearmapExtractSchema = z.object({
         longitude: z.number().min(-180).max(180).optional(),
         forceRefresh: z.boolean().optional(),
     }).refine(
-        (data) => (data.latitude && data.longitude) || data.address,
+        (data) => (data.latitude !== undefined && data.longitude !== undefined) || Boolean(data.address),
         { message: 'Either address or latitude/longitude is required' }
     ),
 });

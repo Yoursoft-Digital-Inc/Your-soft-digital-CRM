@@ -59,6 +59,13 @@ describe('onboarding account setup invitations (mock delivery only)', () => {
     expect(result).not.toHaveProperty('temporaryPassword');
   });
 
+  it('preserves the invited employee department and position on membership creation', async () => {
+    await service.invite({ ...input, department: 'Roofing', position: 'Installer' }, 'tenant-test', { accountSetup: true });
+    expect(repo.createWithMembership).toHaveBeenCalledWith(expect.objectContaining({
+      department: 'Roofing', position: 'Installer', roleId: 'staff',
+    }), 'tenant-test');
+  });
+
   it('TK-0095 preserves duplicate-account and tenant-role guards', async () => {
     repo.findByEmail.mockResolvedValue({ id: 'already-existing' } as any);
     await expect(service.invite(input, 'tenant-test', { accountSetup: true })).rejects.toThrow('Email already exists');

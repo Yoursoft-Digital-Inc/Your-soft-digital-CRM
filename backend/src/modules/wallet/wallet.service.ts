@@ -1,5 +1,6 @@
 import { walletRepository } from './wallet.repository';
 import { WalletTransactionQueryDto } from './wallet.dto';
+import { ServiceUnavailableError } from '../../common/errors/HttpErrors';
 
 const ESTIMATE_COST = 20; // $20 per AI estimate
 
@@ -20,13 +21,9 @@ export class WalletService {
     /**
      * Add funds to the wallet.
      */
-    async addFunds(tenantId: string, amount: number, description?: string, createdBy?: string) {
-        return walletRepository.addFunds(
-            tenantId,
-            amount,
-            description || `Added $${amount.toFixed(2)} to wallet`,
-            createdBy,
-        );
+    async addFunds(_tenantId: string, _amount: number, _description?: string, _createdBy?: string): Promise<Awaited<ReturnType<typeof walletRepository.addFunds>>> {
+        // User-supplied amounts are not evidence of a settled provider payment.
+        throw new ServiceUnavailableError('Wallet top-ups are unavailable until payment processing is configured and verified. No funds were added.');
     }
 
     /**
@@ -47,14 +44,6 @@ export class WalletService {
      * Deducts $20 from wallet.
      */
     async chargeForEstimate(tenantId: string, estimateId: string, createdBy?: string) {
-        // Check balance first
-        const balance = await walletRepository.getBalance(tenantId);
-        if (balance < ESTIMATE_COST) {
-            throw new Error(
-                `Insufficient wallet balance for AI estimate. Current: $${balance.toFixed(2)}, Cost: $${ESTIMATE_COST.toFixed(2)}. Please add funds.`,
-            );
-        }
-
         return walletRepository.deductFunds(
             tenantId,
             ESTIMATE_COST,

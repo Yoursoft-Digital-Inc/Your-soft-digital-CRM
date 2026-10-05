@@ -55,12 +55,24 @@ interface ExistingInspectionPhoto {
     previewUrl: string;
 }
 
+export interface InspectionFormSummary {
+    sourceType: SourceType;
+    recipientName: string;
+    inspectionDate: string;
+    inspectionType: string;
+    inspectorName: string;
+    photoCount: number;
+    completedBasics: number;
+    totalBasics: number;
+}
+
 interface InspectionEditorProps {
     initialInspection?: InspectionEntity | null;
     lockedLeadId?: string;
     lockedClientId?: string;
     onCancel?: () => void;
     onSuccess?: (inspection: InspectionEntity) => void | Promise<void>;
+    onSummaryChange?: (summary: InspectionFormSummary) => void;
 }
 
 interface BasicFieldProps {
@@ -536,6 +548,7 @@ const InspectionEditor = ({
     lockedClientId,
     onCancel,
     onSuccess,
+    onSummaryChange,
 }: InspectionEditorProps) => {
     const { toast } = useToast();
     const previewUrlsRef = useRef<string[]>([]);
@@ -753,6 +766,34 @@ const InspectionEditor = ({
 
     const selectedLead = leadOptions.find((lead) => lead.id === (lockedLeadId || form.leadId));
     const selectedClient = clientOptions.find((client) => client.id === (lockedClientId || form.clientId));
+    const summary = useMemo<InspectionFormSummary>(() => {
+        const sourceType: SourceType = lockedLeadId ? "lead" : lockedClientId ? "client"
+            : form.sourceType === "manual" ? "manual" : form.sourceType === "client" ? "client" : "lead";
+        const recipientId = sourceType === "manual" ? "" : sourceType === "lead" ? lockedLeadId || form.leadId : lockedClientId || form.clientId;
+        const recipientName = sourceType === "manual"
+            ? readText(form.manualClientName)
+            : sourceType === "lead" ? selectedLead?.name || "" : selectedClient?.name || "";
+        const inspectionDate = readText(form.inspectionDate).split("T")[0];
+        const inspectionType = readText(form.inspectionType);
+        const inspectorName = readText(form.inspectorName);
+        const basics = [sourceType === "manual" ? recipientName : recipientId, inspectionDate, inspectionType, inspectorName];
+
+        return {
+            sourceType,
+            recipientName: recipientName || (recipientId ? `${sourceType === "lead" ? "Lead" : "Client"} selected` : ""),
+            inspectionDate,
+            inspectionType,
+            inspectorName,
+            photoCount: existingPhotos.length + pendingPhotos.length,
+            completedBasics: basics.filter(Boolean).length,
+            totalBasics: basics.length,
+        };
+    }, [form, lockedLeadId, lockedClientId, selectedLead, selectedClient, existingPhotos.length, pendingPhotos.length]);
+
+    useEffect(() => {
+        onSummaryChange?.(summary);
+    }, [onSummaryChange, summary]);
+
     const activeTabIndex = INSP_TABS.findIndex((tab) => tab.id === activeTab);
     const isSchedulingTab = activeTab === "scheduling";
 
@@ -1189,7 +1230,7 @@ const InspectionEditor = ({
                 </label>
                 <label className="inspection-reference-field">
                     <span>Inspector <em>*</em></span>
-                    <Input value={form.inspectorName || ""} onChange={(event) => setField("inspectorName", event.target.value)} placeholder="Demo Admin" />
+                    <Input value={form.inspectorName || ""} onChange={(event) => setField("inspectorName", event.target.value)} placeholder="Inspector name" />
                 </label>
                 <label className="inspection-reference-field">
                     <span>Weather</span>

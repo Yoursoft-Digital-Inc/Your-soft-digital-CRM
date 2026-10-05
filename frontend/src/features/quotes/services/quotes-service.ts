@@ -1,5 +1,6 @@
 import api from "@/lib/axios";
 import { extractApiArray } from "@/types/api";
+import { collectApiPages } from "@/services/api/pagination";
 
 // ---------- Types ----------
 export interface QuoteItemEntity {
@@ -13,9 +14,11 @@ export interface QuoteItemEntity {
 export interface QuoteEntity {
     id: string;
     quoteNumber: string;
+    title?: string | null;
+    projectName?: string | null;
     status: string;
-    client: { id: string; clientName: string } | null;
-    lead?: { id: string; firstName: string; lastName: string; companyName: string | null } | null;
+    client: { id: string; clientName: string; primaryEmail?: string | null; companyName?: string | null; contacts?: Array<{ email?: string | null }> } | null;
+    lead?: { id: string; firstName: string; lastName: string; companyName: string | null; email?: string | null } | null;
     leadId: string | null;
     issueDate: string;
     validUntil: string;
@@ -78,6 +81,13 @@ export async function getQuotes(params?: QuoteQueryParams): Promise<{
 export async function getQuoteById(id: string): Promise<QuoteEntity> {
     const response = await api.get(`/quotes/${id}`);
     return response.data?.data || response.data;
+}
+
+export async function getAllQuotes(params?: Omit<QuoteQueryParams, "page" | "limit">): Promise<QuoteEntity[]> {
+    return collectApiPages<QuoteEntity>(async (page) => {
+        const response = await api.get("/quotes", { params: { ...params, page, limit: 200 } });
+        return response.data;
+    });
 }
 
 export async function createQuote(data: Record<string, unknown>): Promise<QuoteEntity> {

@@ -1,3 +1,4 @@
+import { startProductTour } from "@/features/guidance/events";
 import { createContext, useCallback, useContext, useMemo, useReducer, useState, type ReactNode } from "react";
 import { toast } from "@/hooks/use-toast";
 import {
@@ -146,6 +147,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     selectExperience: (experience) => {
       sessionStorage.setItem(DEMO_EXPERIENCE_STORAGE_KEY, experience);
       dispatch({ type: "selectExperience", experience });
+      startProductTour(experience);
       toast({ title: "Demo tour started", description: "Your guided sample workspace is ready." });
     },
     dismissExperienceSelector: () => {

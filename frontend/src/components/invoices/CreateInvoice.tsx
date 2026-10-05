@@ -3,6 +3,8 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useForm, FormProvider, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { CurrencySchema } from "@contracts/enums";
+import type { CreateInvoiceDto } from "@contracts/invoice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { canadianProvinces, getInvoiceTaxDefaults, getRecordedInvoiceTaxRate } from "@/lib/invoice-tax";
 import { motion, AnimatePresence } from "framer-motion";
@@ -110,6 +112,7 @@ import { getCompanyProfile, type CompanyProfile } from "@/features/settings/serv
 import { useWorkspaceBranding } from "@/features/settings/context/workspace-branding";
 import AddressAutocompleteInput from "@/components/address/AddressAutocompleteInput";
 import { getEmployees } from "@/features/users";
+import { invoiceFormTotals, invoiceLineAmount } from "./invoice-form-calculations";
 
 // ============================================
 // TYPES
@@ -308,7 +311,7 @@ const lineItemSchema = z.object({
   id: z.string(),
   name: z.string().min(1, "Item name is required"),
   description: z.string().optional(),
-  quantity: z.coerce.number().min(1, "Quantity must be at least 1"),
+  quantity: z.coerce.number().min(0, "Quantity cannot be negative"),
   rate: z.coerce.number().min(0, "Rate must be positive"),
   taxType: z.string(),
   amount: z.number(),
@@ -323,7 +326,7 @@ const invoiceSchema = z.object({
   invoiceDate: z.string().min(1, "Invoice date is required"),
   dueDate: z.string().min(1, "Due date is required"),
   paymentTerms: z.string(),
-  currency: z.string(),
+  currency: CurrencySchema,
   clientProvince: z.string(),
   gstEnabled: z.boolean().optional(),
   gstRate: z.coerce.number().min(0).optional(),
@@ -502,8 +505,8 @@ const splitTags = (tags: string): string[] =>
 const mapApiClientToInvoiceClient = (client: any): Client => ({
   id: client.id || client.Id || client.clientId || 0,
   businessName: client.clientName || client.ClientName || client.companyName || client.name || "",
-  email: client.primaryEmail || client.contactEmail || client.email || "",
-  phone: client.primaryPhone || client.contactNo || client.phone || client.mobile || "",
+  email: client.primaryEmail?.trim() || client.contactEmail?.trim() || client.ContactEmail?.trim() || client.email?.trim() || client.contacts?.[0]?.email?.trim() || "",
+  phone: client.primaryPhone?.trim() || client.primaryContactPhone?.trim() || client.directPhone?.trim() || client.contactNo?.trim() || client.ContactNo?.trim() || client.phone?.trim() || client.mobile?.trim() || client.contacts?.[0]?.mobilePhone?.trim() || "",
   address: client.streetAddress || client.address || client.billingAddressLine1 || "",
   city: client.city || "",
   province: getProvinceCode(client.province || client.state || "ON"),
@@ -511,6 +514,14 @@ const mapApiClientToInvoiceClient = (client: any): Client => ({
   country: client.country || "Canada",
   gstNumber: client.gstHstNumber || client.gstNumber || "",
 });
+
+const getInvoiceContactFields = (invoice: Record<string, unknown> | null | undefined, client: unknown) => {
+  const contact = mapApiClientToInvoiceClient(client || {});
+  return {
+    email: readText(invoice?.clientEmail) || contact.email,
+    phone: readText(invoice?.clientPhone) || contact.phone,
+  };
+};
 
 const validateNewClientForm = (data: NewClientForm): NewClientErrors => {
   const errors: NewClientErrors = {};
@@ -572,9 +583,9 @@ const mapInvoiceItemsToFormItems = (
   taxRates: { gst: number; pst: number; hst: number },
 ): LineItem[] =>
   items.map((item, index) => {
-    const quantity = toNumber(item.quantity) || 1;
-    const rate = toNumber(item.unitPrice);
-    const amount = quantity * rate;
+    const quantity = toNumber(item.quantity ?? 1);
+    const rate = toNumber(item.unitPrice ?? item.rate);
+    const amount = invoiceLineAmount({ quantity, rate, amount: item.amount == null ? undefined : toNumber(item.amount), lineTotal: item.lineTotal == null ? undefined : toNumber(item.lineTotal) });
     return {
       id: readText(item.id) || crypto.randomUUID(),
       name: readText(item.description) || `Line Item ${index + 1}`,
@@ -948,7 +959,15 @@ const LineItemRow = ({
 }) => {
   const quantity = watch(`items.${index}.quantity`) || 0;
   const rate = watch(`items.${index}.rate`) || 0;
-  const amount = quantity * rate;
+  const amount = watch(`items.${index}.amount`) ?? invoiceLineAmount({ quantity, rate });
+  const previousInputs = React.useRef({ quantity, rate });
+
+  useEffect(() => {
+    if (Number(previousInputs.current.quantity) !== Number(quantity) || Number(previousInputs.current.rate) !== Number(rate)) {
+      setValue(`items.${index}.amount`, invoiceLineAmount({ quantity: Number(quantity), rate: Number(rate) }));
+    }
+    previousInputs.current = { quantity, rate };
+  }, [quantity, rate, setValue, index]);
 
   // Calculate taxes based on province
   const gst = taxRates.hst > 0 ? 0 : (amount * taxRates.gst) / 100;
@@ -957,7 +976,6 @@ const LineItemRow = ({
   const total = amount + gst + pst + hst;
 
   useEffect(() => {
-    setValue(`items.${index}.amount`, amount);
     setValue(`items.${index}.gst`, gst);
     setValue(`items.${index}.pst`, pst);
     setValue(`items.${index}.hst`, hst);
@@ -1002,7 +1020,8 @@ const LineItemRow = ({
         <Input
           type="number"
           {...register(`items.${index}.quantity`)}
-          min={1}
+          min={0}
+          step="any"
           className="h-9 rounded-md border-[rgba(15,23,42,0.06)] text-sm text-center"
         />
       </td>
@@ -1124,7 +1143,7 @@ const LineItemsTable = ({
                 quantity: 1,
                 rate: product.rate,
                 taxType: taxRates.taxType,
-                amount: 0,
+                amount: invoiceLineAmount({ quantity: 1, rate: product.rate }),
                 gst: 0,
                 pst: 0,
                 hst: 0,
@@ -1577,23 +1596,7 @@ const CreateInvoicePage = () => {
   }, [clientProvince, gstEnabled, gstRate, hstEnabled, hstRate, pstEnabled, pstRate, usesRecordedTax]);
 
   // Calculate totals
-  const totals = useMemo(() => {
-    const subtotal = items?.reduce((sum, item) => {
-      const quantity = toNumber(item?.quantity);
-      const rate = toNumber(item?.rate);
-      return sum + quantity * rate;
-    }, 0) || 0;
-    const discountAmount = discountType === "percentage" ? (subtotal * discount) / 100 : discount;
-    const taxableAmount = subtotal - discountAmount;
-
-    const gst = taxRates.hst > 0 ? 0 : (taxableAmount * taxRates.gst) / 100;
-    const pst = (taxableAmount * taxRates.pst) / 100;
-    const hst = (taxableAmount * taxRates.hst) / 100;
-
-    const total = taxableAmount + gst + pst + hst;
-
-    return { subtotal, gst, pst, hst, discount: discountAmount, total };
-  }, [items, discount, discountType, taxRates]);
+  const totals = useMemo(() => invoiceFormTotals(items || [], toNumber(discount), discountType, taxRates), [items, discount, discountType, taxRates]);
 
   // Effects
   useEffect(() => {
@@ -1700,17 +1703,18 @@ const CreateInvoicePage = () => {
         setLinkedInvoiceId(readText(invoice?.id) || requestedInvoiceId || null);
 
         const currentValues = getValues();
+        const contact = getInvoiceContactFields(invoice, project.client);
         reset({
           ...currentValues,
           invoiceNumber: readText(invoice?.invoiceNumber) || currentValues.invoiceNumber,
           invoiceDate: invoiceDateValue,
           dueDate: dueDateValue,
           paymentTerms: inferPaymentTerms(invoiceDateValue, dueDateValue),
-          currency:
+          currency: CurrencySchema.parse(
             readText(invoice?.currency) ||
             readText(project.currency) ||
             readText(project.quote?.currency) ||
-            currentValues.currency,
+            currentValues.currency),
           clientProvince: provinceCode,
           gstEnabled: Number(recordedTaxRate) > 0,
           gstRate: recordedTaxRate ?? 0,
@@ -1724,8 +1728,8 @@ const CreateInvoicePage = () => {
           },
           billedTo: {
             businessName: readText(project.client?.clientName) || currentValues.billedTo.businessName,
-            email: readText(project.client?.primaryEmail) || currentValues.billedTo.email,
-            phone: readText(project.client?.primaryPhone) || currentValues.billedTo.phone,
+            email: contact.email || currentValues.billedTo.email,
+            phone: contact.phone || currentValues.billedTo.phone,
             address: readText(project.client?.streetAddress) || readText(project.jobSiteAddress) || currentValues.billedTo.address,
             city: readText(project.client?.city) || readText(project.jobSiteCity) || currentValues.billedTo.city,
             province: provinceCode,
@@ -1776,6 +1780,7 @@ const CreateInvoicePage = () => {
 
         const currentValues = getValues();
         const client = invoice?.client && typeof invoice.client === "object" ? invoice.client : null;
+        const contact = getInvoiceContactFields(invoice, client);
         const businessAddress = invoice?.businessAddress && typeof invoice.businessAddress === "object" ? invoice.businessAddress : null;
         const invoiceDateValue = toDateInputValue(invoice?.issueDate || invoice?.invoiceDate);
         const dueDateValue = toDateInputValue(invoice?.dueDate);
@@ -1797,7 +1802,7 @@ const CreateInvoicePage = () => {
           invoiceDate: invoiceDateValue,
           dueDate: dueDateValue,
           paymentTerms: inferPaymentTerms(invoiceDateValue, dueDateValue),
-          currency: readText(invoice?.currency) || currentValues.currency,
+          currency: CurrencySchema.parse(readText(invoice?.currency) || currentValues.currency),
           clientProvince: provinceCode,
           gstEnabled: Number(recordedTaxRate) > 0,
           gstRate: recordedTaxRate ?? 0,
@@ -1818,8 +1823,8 @@ const CreateInvoicePage = () => {
           },
           billedTo: {
             businessName: readText(client?.clientName || client?.companyName) || currentValues.billedTo.businessName,
-            email: readText(client?.primaryEmail) || currentValues.billedTo.email,
-            phone: readText(client?.primaryPhone) || currentValues.billedTo.phone,
+            email: contact.email || currentValues.billedTo.email,
+            phone: contact.phone || currentValues.billedTo.phone,
             address: readText(client?.streetAddress) || currentValues.billedTo.address,
             city: readText(client?.city) || currentValues.billedTo.city,
             province: provinceCode,
@@ -2037,7 +2042,7 @@ const CreateInvoicePage = () => {
     </div>
   );
 
-  const buildInvoicePayload = (data: InvoiceFormData, clientId: string) => {
+  const buildInvoicePayload = (data: InvoiceFormData, clientId: string): CreateInvoiceDto => {
     const effectiveTaxRate = taxRates.hst > 0 ? taxRates.hst : taxRates.gst + taxRates.pst;
     return {
       invoiceNumber: data.invoiceNumber,
@@ -2074,7 +2079,7 @@ const CreateInvoicePage = () => {
         quantity: item.quantity,
         rate: item.rate,
         taxApplied: (item.gst || 0) > 0 || (item.pst || 0) > 0 || (item.hst || 0) > 0,
-        lineTotal: item.amount || item.quantity * item.rate,
+        lineTotal: invoiceLineAmount(item),
       })),
       notes: data.notes || null,
       terms: data.terms || null,
@@ -2082,6 +2087,10 @@ const CreateInvoicePage = () => {
   };
 
   const persistInvoice = async (data: InvoiceFormData, options?: { send?: boolean }) => {
+    if (totals.invalidDiscount) {
+      toast({ title: "Invalid discount", description: "Discount cannot exceed the invoice subtotal.", variant: "destructive" });
+      return;
+    }
     if (invoiceTaxNeedsReview) {
       toast({ title: "Invoice tax needs review", description: "This invoice has a recorded tax amount but no usable tax rate. No invoice changes were saved.", variant: "destructive" });
       return;

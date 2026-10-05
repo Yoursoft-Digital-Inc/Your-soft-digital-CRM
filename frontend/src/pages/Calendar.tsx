@@ -1,6 +1,7 @@
 // src/pages/Calendar.tsx
 
 import React, { useState, useEffect, useMemo } from "react";
+import { calendarInputDate, calendarRangeError } from "@/features/calendar/calendar-form";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -1283,7 +1284,7 @@ const EventFormDialog = ({
   onClose: () => void;
   event: CalendarEvent | null;
   selectedDate: Date;
-  onSubmit: (data: Partial<CalendarEvent>) => void;
+  onSubmit: (data: Partial<CalendarEvent>) => Promise<boolean>;
 }) => {
   const [formData, setFormData] = useState({
     title: "",
@@ -1304,6 +1305,8 @@ const EventFormDialog = ({
   const [selectedAttendees, setSelectedAttendees] = useState<Attendee[]>([]);
   const [teamMembers, setTeamMembers] = useState<Attendee[]>([]);
   const [searchAttendee, setSearchAttendee] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Fetch employees when dialog opens
   useEffect(() => {
@@ -1325,13 +1328,14 @@ const EventFormDialog = ({
   }, [isOpen]);
 
   useEffect(() => {
+    setFormError(null);
     if (event) {
       setFormData({
         title: event.title,
         description: event.description || "",
-        startDate: event.start.toISOString().split("T")[0],
+        startDate: calendarInputDate(event.start),
         startTime: event.start.toTimeString().slice(0, 5),
-        endDate: event.end.toISOString().split("T")[0],
+        endDate: calendarInputDate(event.end),
         endTime: event.end.toTimeString().slice(0, 5),
         allDay: event.allDay,
         category: event.category,
@@ -1344,7 +1348,7 @@ const EventFormDialog = ({
       });
       setSelectedAttendees(event.attendees || []);
     } else {
-      const dateStr = selectedDate.toISOString().split("T")[0];
+      const dateStr = calendarInputDate(selectedDate);
       setFormData({
         title: "",
         description: "",
@@ -1365,13 +1369,18 @@ const EventFormDialog = ({
     }
   }, [event, selectedDate, isOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
 
     const start = new Date(`${formData.startDate}T${formData.startTime}`);
     const end = new Date(`${formData.endDate}T${formData.endTime}`);
-
-    onSubmit({
+    const error = calendarRangeError(start, end);
+    setFormError(error);
+    if (error) return;
+    setSaving(true);
+    try {
+    const saved = await onSubmit({
       title: formData.title,
       description: formData.description,
       start,
@@ -1389,7 +1398,11 @@ const EventFormDialog = ({
       status: "scheduled",
     });
 
-    onClose();
+    if (saved) onClose();
+    else setFormError("The event could not be saved. Your changes are still here; please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const toggleAttendee = (attendee: Attendee) => {
@@ -1714,16 +1727,17 @@ const EventFormDialog = ({
             />
           </div>
 
+          {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
           <DialogFooter className="pt-4 gap-3">
             <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
               Cancel
             </Button>
             <Button
               type="submit"
-              disabled={!formData.title}
+              disabled={!formData.title.trim() || saving}
               className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md"
             >
-              {event ? (
+              {saving ? "Saving..." : event ? (
                 <>
                   <Check size={16} className="mr-2" /> Update Event
                 </>
@@ -2182,14 +2196,16 @@ const CalendarPage = () => {
       const created = await createCalendarEvent(payload) as any;
       if (created) setEvents((prev) => [...prev, mapApiEvent(created)]);
       toast({ title: "Event Created", description: `${data.title} has been added to your calendar.` });
+      return true;
     } catch (error: any) {
       console.error('Failed to create event:', error);
       toast({ title: "Error", description: error?.response?.data?.message || "Failed to create event.", variant: "destructive" });
+      return false;
     }
   };
 
   const handleEditEvent = async (data: Partial<CalendarEvent>) => {
-    if (!currentEvent) return;
+    if (!currentEvent) return false;
     try {
       const payload: any = {};
       if (data.title !== undefined) payload.title = data.title;
@@ -2212,9 +2228,11 @@ const CalendarPage = () => {
       const updated = await updateCalendarEvent(currentEvent.id, payload) as any;
       if (updated) setEvents((prev) => prev.map((e) => (e.id === currentEvent.id ? mapApiEvent(updated) : e)));
       toast({ title: "Event Updated", description: "The event has been updated successfully." });
+      return true;
     } catch (error: any) {
       console.error('Failed to update event:', error);
       toast({ title: "Error", description: error?.response?.data?.message || "Failed to update event.", variant: "destructive" });
+      return false;
     }
   };
 

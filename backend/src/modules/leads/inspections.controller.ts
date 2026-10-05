@@ -85,7 +85,7 @@ export class InspectionsController {
             const tenantId = req.context.tenantId;
             const { inspectionId } = req.params;
 
-            const inspection = await inspectionsService.getById(inspectionId, tenantId, req.dataAccess);
+            const inspection = await inspectionsService.getById(inspectionId, tenantId, req.dataAccess, req.params.leadId);
 
             sendSuccess(res, inspection);
         } catch (error) {
@@ -99,7 +99,7 @@ export class InspectionsController {
             const { inspectionId } = req.params;
             const data = sanitizeBody<UpdateLeadInspectionDto>(req.body);
 
-            const inspection = await inspectionsService.update(inspectionId, tenantId, data, req.dataAccess);
+            const inspection = await inspectionsService.update(inspectionId, tenantId, data, req.dataAccess, req.params.leadId);
 
             sendSuccess(res, inspection, 'Inspection updated successfully');
         } catch (error) {
@@ -112,7 +112,7 @@ export class InspectionsController {
             const tenantId = req.context.tenantId;
             const { inspectionId } = req.params;
 
-            await inspectionsService.delete(inspectionId, tenantId, req.dataAccess);
+            await inspectionsService.delete(inspectionId, tenantId, req.dataAccess, req.params.leadId);
 
             sendNoContent(res);
         } catch (error) {

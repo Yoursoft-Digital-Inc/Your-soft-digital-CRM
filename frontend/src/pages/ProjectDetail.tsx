@@ -370,6 +370,11 @@ export default function ProjectDetailPage() {
     () =>
       projectTasks.map((task, index) => ({
         ...task,
+        id: readText(task.id),
+        status: readText(task.status),
+        priority: readText(task.priority),
+        description: readText(task.description),
+        dueDate: readText(task.dueDate),
         normalizedTitle: normalizeRoofingTaskTitle(task.title, index),
         statusLabel: getTaskStatusLabel(task.status),
       })),
@@ -383,7 +388,8 @@ export default function ProjectDetailPage() {
 
   const groupedFiles = useMemo(() => {
     if (!project) return [];
-    return groupFilesByCategory(buildRoofingFileBuckets(project, files as Array<Record<string, unknown>>));
+    const linkedFiles = files.map(({ id, name, originalName, createdAt, path }) => ({ id, name, originalName, createdAt, path }));
+    return groupFilesByCategory(buildRoofingFileBuckets(project, linkedFiles));
   }, [files, project]);
 
   const scrollToSection = useCallback((section: "overview" | "tasks" | "files" | "timeline") => {

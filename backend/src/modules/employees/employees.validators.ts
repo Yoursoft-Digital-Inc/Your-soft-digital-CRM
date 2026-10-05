@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { attendanceLocationSchema } from './attendance-location';
+import { isAttendanceCalendarDay } from '../../../../packages/contracts/attendance-time';
 import {
     CANADIAN_PHONE_VALIDATION_MESSAGE,
     CANADIAN_POSTAL_CODE_VALIDATION_MESSAGE,
@@ -69,6 +71,19 @@ export const updateEmployeeSchema = z.object({
     }),
 });
 
+export const updateMyEmployeeSchema = z.object({
+    body: updateEmployeeSchema.shape.body.pick({
+        firstName: true,
+        lastName: true,
+        email: true,
+        avatar: true,
+        phone: true,
+        skills: true,
+        address: true,
+        emergencyContact: true,
+    }),
+});
+
 export const createPortalAccessSchema = z.object({
     body: z.object({
         email: z.string().trim().refine(isValidEmailAddress, EMAIL_VALIDATION_MESSAGE).refine((value) => value.endsWith('@zodo.ca'), {
@@ -134,10 +149,13 @@ const leaveTypeSchema = z.enum(['annual', 'sick', 'personal', 'unpaid']);
 
 export const attendanceQuerySchema = z.object({
     query: z.object({
+        dayFrom: dateString.refine(isAttendanceCalendarDay, 'Invalid calendar date').optional(),
+        dayTo: dateString.refine(isAttendanceCalendarDay, 'Invalid calendar date').optional(),
         dateFrom: isoDateString.optional(),
         dateTo: isoDateString.optional(),
         employeeId: z.string().uuid().optional(),
-    }),
+    }).refine(value => !((value.dayFrom || value.dayTo) && (value.dateFrom || value.dateTo)),
+        'Use calendar days or timestamps, not both'),
 });
 
 export const attendanceIdSchema = z.object({
@@ -145,32 +163,22 @@ export const attendanceIdSchema = z.object({
 });
 
 export const checkInAttendanceSchema = z.object({
-    body: z.object({
+    body: attendanceLocationSchema.extend({
         isRemote: z.boolean().optional(),
-        lat: z.number(),
-        lng: z.number(),
-        accuracy: z.number().nonnegative().max(5000),
-        capturedAt: isoDateString.optional(),
     }),
 });
 
 export const checkOutAttendanceSchema = z.object({
-    body: z.object({
-        lat: z.number().optional(),
-        lng: z.number().optional(),
-        accuracy: z.number().nonnegative().max(5000).optional(),
-        capturedAt: isoDateString.optional(),
+    body: attendanceLocationSchema.partial().extend({
         notes: z.string().max(2000).optional().nullable(),
-    }).optional().default({}),
+    }).refine((value) => {
+        const fields = [value.lat, value.lng, value.accuracy, value.capturedAt];
+        return fields.every((field) => field === undefined) || fields.every((field) => field !== undefined);
+    }, 'Supply a complete location fix or omit location data').optional().default({}),
 });
 
 export const attendanceLocationSyncSchema = z.object({
-    body: z.object({
-        lat: z.number(),
-        lng: z.number(),
-        accuracy: z.number().nonnegative().max(5000).optional(),
-        capturedAt: isoDateString.optional(),
-    }),
+    body: attendanceLocationSchema,
 });
 
 export const updateAttendanceSchema = z.object({

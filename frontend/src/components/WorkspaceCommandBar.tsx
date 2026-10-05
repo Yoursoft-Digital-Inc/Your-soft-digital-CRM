@@ -24,7 +24,7 @@ const routeCopy = (pathname: string) => {
     intent: "create" as const,
     primaryEvent: "zodo:tasks-create",
   };
-  if (path.startsWith("/kanban")) return { placeholder: "Search tasks, projects, leads...", action: "Add Task", intent: "create" as const };
+  if (path.startsWith("/kanban")) return { placeholder: "Search tasks, projects, leads...", action: "Add Task", intent: "create" as const, primaryEvent: "zodo:kanban-create", priorityEvent: "zodo:kanban-priority" };
   if (path.startsWith("/calendar")) return { placeholder: "Search events, clients, jobs...", action: "Add Event", intent: "create" as const };
   if (path === "/invoice/create") return {
     placeholder: "",
@@ -55,12 +55,13 @@ const routeCopy = (pathname: string) => {
     hideAction: true,
     showPriority: false,
   };
-  if (path.startsWith("/employees/departments")) return { placeholder: "Search departments by name, head, or location...", action: "Add Department", intent: "create" as const, showPriority: false };
-  if (path.startsWith("/employees/attendance")) return { placeholder: "Search attendance records...", action: "Refresh", intent: "refresh" as const, showPriority: false };
+  if (path.startsWith("/employees/departments")) return { placeholder: "Search departments by name, head, or location...", action: "Add Department", intent: "create" as const, primaryEvent: "zodo:departments-create", showPriority: false };
+  if (path.startsWith("/employees/attendance")) return { placeholder: "Search attendance records...", action: "Refresh", intent: "refresh" as const, primaryEvent: "zodo:attendance-refresh", showPriority: false };
   if (path.startsWith("/employees/leave-requests")) return {
     placeholder: "Search by employee, reason...",
     action: "Request Leave",
     intent: "create" as const,
+    primaryEvent: "zodo:leave-requests-create",
     headline: "Leave Requests",
     subheadline: "Manage and approve employee leave requests",
     showPriority: false,
@@ -129,13 +130,12 @@ const routeCopy = (pathname: string) => {
   };
   if (path.startsWith("/notifications")) return {
     placeholder: "",
-    action: "New Ticket",
-    intent: "create" as const,
-    primaryEvent: "zodo:notifications-new-ticket",
-    secondaryAction: "Refresh",
-    secondaryEvent: "zodo:notifications-refresh",
-    tertiaryAction: "Live Sync",
-    tertiaryEvent: "zodo:notifications-refresh",
+    action: "Refresh",
+    intent: "refresh" as const,
+    primaryEvent: "zodo:notifications-refresh",
+    secondaryAction: "Preferences",
+    secondaryEvent: "zodo:notifications-preferences",
+    context: "Notifications",
     hideSearch: true,
     showLauncher: false,
     showPriority: false,
@@ -217,7 +217,7 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
       ) : null}
 
       {!hideSearch ? (
-        <button type="button" className="workspace-command-search" onClick={onOpenSearch} aria-label={copy.placeholder}>
+        <button data-guidance="global-search" type="button" className="workspace-command-search" onClick={onOpenSearch} aria-label={copy.placeholder}>
           <Search size={15} aria-hidden />
           <span>{copy.placeholder}</span>
           <kbd>Ctrl + K</kbd>
@@ -227,7 +227,10 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
       {!("showPriority" in copy) || copy.showPriority !== false ? (
         <label className="workspace-command-priority">
           <Zap size={14} aria-hidden />
-          <select value={priority} onChange={(event) => setPriority(event.target.value)} aria-label="Priority filter">
+          <select value={priority} onChange={(event) => {
+            setPriority(event.target.value);
+            if ("priorityEvent" in copy) window.dispatchEvent(new CustomEvent(copy.priorityEvent, { detail: event.target.value }));
+          }} aria-label="Priority filter">
             <option value="all">All Priorities</option>
             <option value="urgent">Urgent</option>
             <option value="high">High</option>
@@ -249,7 +252,9 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
             ? <Download size={15} />
             : copy.secondaryAction === "Refresh"
               ? <RefreshCw size={15} />
-              : <MailPlus size={15} />}
+              : copy.secondaryAction === "Preferences"
+                ? <SlidersHorizontal size={15} />
+                : <MailPlus size={15} />}
           <span>{copy.secondaryAction}</span>
         </button>
       ) : null}

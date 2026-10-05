@@ -1,4 +1,6 @@
 import type { CreatePaymentDto, PaymentQueryDto, UpdatePaymentDto } from "@contracts/invoice";
+import { randomUUID } from "crypto";
+import { DataAccessContext } from '../../common/access/data-access';
 import { NotFoundError } from "../../common/errors/HttpErrors";
 import { ErrorCodes } from "../../common/errors/errorCodes";
 import { invoicesService } from "../invoices/invoices.service";
@@ -20,8 +22,8 @@ function serializePayment(payment: any) {
 }
 
 export class PaymentsService {
-  async getMany(tenantId: string, query: PaymentQueryDto) {
-    const result = await paymentsRepository.findMany(tenantId, query);
+  async getMany(tenantId: string, query: PaymentQueryDto, dataAccess?: DataAccessContext) {
+    const result = await paymentsRepository.findMany(tenantId, query, dataAccess);
     return {
       data: result.data.map(serializePayment),
       meta: {
@@ -43,15 +45,9 @@ export class PaymentsService {
   }
 
   async create(tenantId: string, data: CreatePaymentDto, actorUserId?: string) {
-    await invoicesService.recordPayment(data.invoiceId, tenantId, data, actorUserId);
-    const result = await paymentsRepository.findMany(tenantId, {
-      page: 1,
-      limit: 1,
-      invoiceId: data.invoiceId,
-      sortBy: "createdAt",
-      sortOrder: "desc",
-    });
-    return result.data[0] ? serializePayment(result.data[0]) : null;
+    const paymentId = randomUUID();
+    await invoicesService.recordPayment(data.invoiceId, tenantId, data, actorUserId, paymentId);
+    return this.getById(paymentId, tenantId);
   }
 
   async update(id: string, tenantId: string, data: UpdatePaymentDto) {

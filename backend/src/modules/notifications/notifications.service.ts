@@ -5,7 +5,9 @@ import {
   NotificationResponseDto,
   NotificationListResponseDto,
   NotificationCountDto,
+  NotificationStateDto,
 } from './notifications.dto';
+import { notificationState } from './notifications.state';
 import { NotFoundError } from '../../common/errors/HttpErrors';
 import { logger } from '../../common/utils/logger';
 import { PushPayload, PushProvider } from './push.types';
@@ -101,6 +103,11 @@ export class NotificationsService {
     await notificationsRepository.markAsRead(id, userId, tenantId);
   }
 
+  async updateState(ids: string[], userId: string, tenantId: string, patch: NotificationStateDto) {
+    const notifications = await notificationsRepository.updateState(ids, userId, tenantId, patch);
+    return notifications.map((notification) => this.toResponseDto(notification));
+  }
+
   /**
    * Mark multiple notifications as read
    */
@@ -136,16 +143,12 @@ export class NotificationsService {
    * Get notification counts
    */
   async getCounts(userId: string, tenantId: string): Promise<NotificationCountDto> {
-    const [unread, byType] = await Promise.all([
-      notificationsRepository.getUnreadCount(userId, tenantId),
-      notificationsRepository.getCountByType(userId, tenantId),
-    ]);
-
+    const byType = await notificationsRepository.getCountByType(userId, tenantId);
     const total = Object.values(byType).reduce((sum, count) => sum + count, 0);
 
     return {
       total,
-      unread,
+      unread: total,
       byType,
     };
   }
@@ -224,6 +227,7 @@ export class NotificationsService {
       actionLabel: notification.actionLabel || undefined,
       metadata: notification.metadata || undefined,
       isRead: notification.isRead,
+      ...notificationState(notification.metadata),
       readAt: notification.readAt || undefined,
       createdAt: notification.createdAt,
       expiresAt: notification.expiresAt || undefined,

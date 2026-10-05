@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { format, formatDistanceToNow, endOfDay, endOfMonth, startOfDay, startOfMonth, subDays } from 'date-fns';
+import { format, formatDistanceToNow, endOfMonth, startOfMonth } from 'date-fns';
+import {
+  addAttendanceDays, attendanceDateKey, attendanceTimeZone, attendanceWallTimeToInstant, formatAttendanceDate,
+} from '@contracts/attendance-time';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -52,6 +55,17 @@ import {
   getAttendanceStatusConfig,
 } from '@/components/employees';
 import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
+import {
+  ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS,
+  ATTENDANCE_LOCATION_ACTION_MAX_AGE_MS,
+  getCurrentCoordinates,
+  getLocationWatchErrorMessage,
+  isFreshAttendanceCapture,
+  isLocationAccurate,
+  readAttendancePosition,
+  type AttendanceCoordinates,
+  type AttendanceCoordinateRequestOptions,
+} from './attendance-location';
 import {
   AttendanceCurrentEntity,
   AttendanceEntity,
@@ -107,6 +121,35 @@ const EMPTY_SUMMARY: AttendanceSummaryEntity = {
   overtimeHours: 0,
 };
 
+const getRecordedMonthlySummary = (
+  summary: AttendanceSummaryEntity,
+  records: AttendanceRecord[],
+  employeeId?: string,
+  now = new Date(),
+  timeZone = summary.timeZone || 'UTC',
+): AttendanceSummaryEntity => {
+  const monthStart = `${attendanceDateKey(now, timeZone).slice(0, 7)}-01`;
+  const monthRecords = records.filter((record) => (
+    (!employeeId || record.employeeId === employeeId)
+    && attendanceDateKey(record.date, timeZone) >= monthStart
+    && record.date <= now
+  ));
+  const attendedDays = new Set(monthRecords
+    .filter((record) => ['present', 'late', 'half-day', 'on-leave'].includes(record.status))
+    .map((record) => getAttendanceDayKey(record.employeeId, record.date, timeZone)));
+  const absentDays = new Set(monthRecords
+    .filter((record) => record.status === 'absent')
+    .map((record) => getAttendanceDayKey(record.employeeId, record.date, timeZone))
+    .filter((key) => !attendedDays.has(key)));
+
+  // The API's weekday/headcount estimate does not establish actual absences.
+  return {
+    ...summary,
+    absentCount: absentDays.size,
+    totalWorkingDays: summary.presentCount + summary.lateCount + summary.halfDayCount + absentDays.size,
+  };
+};
+
 const AttendanceReferenceArt = () => (
   <svg viewBox="0 0 640 200" fill="none" className="attendance-reference-art" aria-hidden="true">
     <defs><linearGradient id="attendance-reference-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#9480f8" /><stop offset="1" stopColor="#6c5ce7" /></linearGradient></defs>
@@ -114,7 +157,7 @@ const AttendanceReferenceArt = () => (
     <path d="M60 150q-5-30 10-46 12 22 5 46Z" fill="#7ed491" /><path d="M50 152q-15-15-10-34 17 8 17 31Z" fill="#5cc479" /><path d="M78 152q15-15 10-34-17 8-17 31Z" fill="#5cc479" /><path d="M48 150h40l-6 30H54Z" fill="#fff" stroke="#e2dcf8" strokeWidth="2" />
     <circle cx="220" cy="100" r="62" fill="#fff" stroke="url(#attendance-reference-gradient)" strokeWidth="10" /><circle cx="220" cy="100" r="4" fill="#6c5ce7" /><path d="M220 100V62M220 100l28 16" stroke="#6c5ce7" strokeWidth="6" strokeLinecap="round" /><g stroke="#d9d2f6" strokeWidth="3" strokeLinecap="round"><path d="M220 48v8M220 144v8M168 100h8M264 100h8" /></g>
     <rect x="330" y="42" width="150" height="120" rx="14" fill="#fff" stroke="#ddd6f8" strokeWidth="2.5" /><rect x="330" y="42" width="150" height="30" rx="14" fill="url(#attendance-reference-gradient)" /><rect x="352" y="30" width="8" height="24" rx="4" fill="#5b4bd1" /><rect x="450" y="30" width="8" height="24" rx="4" fill="#5b4bd1" />
-    {[[344,84,'#efeaff','#6c5ce7'],[376,84,'#e5f7ec','#28c76f'],[408,84,'#efeaff','#6c5ce7'],[440,84,'#e5f7ec','#28c76f'],[344,112,'#e5f7ec','#28c76f'],[376,112,'#efeaff','#6c5ce7'],[408,112,'#e5f7ec','#28c76f']].map(([x,y,fill,stroke]) => <g key={`${x}-${y}`}><rect x={x} y={y} width="24" height="20" rx="5" fill={fill} /><path d={`M${Number(x)+6} ${Number(y)+10}l4 4 8-8`} stroke={stroke} strokeWidth="2.5" fill="none" strokeLinecap="round" /></g>)}
+    {([[344,84,'#efeaff','#6c5ce7'],[376,84,'#e5f7ec','#28c76f'],[408,84,'#efeaff','#6c5ce7'],[440,84,'#e5f7ec','#28c76f'],[344,112,'#e5f7ec','#28c76f'],[376,112,'#efeaff','#6c5ce7'],[408,112,'#e5f7ec','#28c76f']] as const).map(([x,y,fill,stroke]) => <g key={`${x}-${y}`}><rect x={x} y={y} width="24" height="20" rx="5" fill={fill} /><path d={`M${x+6} ${y+10}l4 4 8-8`} stroke={stroke} strokeWidth="2.5" fill="none" strokeLinecap="round" /></g>)}
     <circle cx="540" cy="70" r="14" fill="#f3c9a5" /><path d="M536 58q6-8 14-2 4 4 2 8-8-6-16-6Z" fill="#2b2350" /><path d="M524 130q0-34 16-34t16 34l-4 40h-24Z" fill="#8a6cf6" /><path d="M524 100q-10 6-8 22l8-2ZM556 100q12-8 16-20l6 4q-6 16-18 22Z" fill="#8a6cf6" /><circle cx="576" cy="82" r="4" fill="#f3c9a5" /><path d="M530 170h10l2-38h-14ZM542 170h10v-38h-12Z" fill="#2b2350" />
     <path d="M610 150q-4-24 8-36 10 17 4 36Z" fill="#b3a0fc" /><path d="M602 152q-12-12-8-27 13 6 13 25Z" fill="#8a6cf6" /><path d="M600 150h30l-4 24h-22Z" fill="#fff" stroke="#e2dcf8" strokeWidth="2" />
     <path d="m300 30 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#a78bfa" /><path d="m500 140 2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Z" fill="#c3b4f9" />
@@ -177,34 +220,21 @@ const toEmployeeOption = (employee: ApiEmployee): EmployeeOption => ({
   avatar: employee.user?.avatar || null,
 });
 
-const toDateInputValue = (value?: Date): string => (value ? format(value, 'yyyy-MM-dd') : '');
-const toTimeInputValue = (value?: Date): string => (value ? format(value, 'HH:mm') : '');
+const toDateInputValue = (value: Date | undefined, timeZone: string): string => (value ? attendanceDateKey(value, timeZone) : '');
+const toTimeInputValue = (value: Date | undefined, timeZone: string): string => (value ? formatAttendanceDate(value, 'HH:mm', timeZone) : '');
 
-const buildEditFormState = (record: AttendanceRecord): EditAttendanceFormState => ({
-  startDate: toDateInputValue(record.checkIn || record.date),
-  startTime: toTimeInputValue(record.checkIn || record.date),
-  endDate: toDateInputValue(record.checkOut || record.checkIn || record.date),
-  endTime: record.checkOut ? toTimeInputValue(record.checkOut) : '',
+const buildEditFormState = (record: AttendanceRecord, timeZone: string): EditAttendanceFormState => ({
+  startDate: toDateInputValue(record.checkIn || record.date, timeZone),
+  startTime: toTimeInputValue(record.checkIn || record.date, timeZone),
+  endDate: toDateInputValue(record.checkOut || record.checkIn || record.date, timeZone),
+  endTime: record.checkOut ? toTimeInputValue(record.checkOut, timeZone) : '',
   notes: record.notes || '',
   location: record.isRemote ? 'remote' : 'office',
 });
 
-const buildIsoDateTime = (dateValue: string, timeValue: string): string => {
-  const normalizedTime = timeValue || '00:00';
-  return new Date(`${dateValue}T${normalizedTime}:00`).toISOString();
-};
-
-type AttendanceCoordinates = {
-  lat: number;
-  lng: number;
-  accuracy?: number | null;
-  capturedAt: string;
-};
-
-type AttendanceCoordinateRequestOptions = {
-  desiredAccuracyMeters?: number;
-  timeoutMs?: number;
-};
+const buildIsoDateTime = (dateValue: string, timeValue: string, timeZone: string, original?: Date): string => (
+  attendanceWallTimeToInstant(dateValue, timeValue || '00:00', timeZone, original).toISOString()
+);
 
 type ResolveAttendanceLocationOptions = AttendanceCoordinateRequestOptions & {
   forceFresh?: boolean;
@@ -220,153 +250,12 @@ type AttendanceLocationState = {
   errorMessage?: string | null;
 };
 
-const ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS = 35;
-const ATTENDANCE_LOCATION_CAPTURE_TIMEOUT_MS = 20_000;
-const ATTENDANCE_LOCATION_ACTION_MAX_AGE_MS = 10_000;
 const ATTENDANCE_LOCATION_SYNC_INTERVAL_MS = 60_000;
 const ATTENDANCE_LOCATION_SYNC_DISTANCE_METERS = 25;
 
-const getAttendanceAccuracy = (accuracy?: number | null): number => (
-  typeof accuracy === 'number' && Number.isFinite(accuracy) ? accuracy : Number.POSITIVE_INFINITY
-);
-
-const shouldPreferAttendanceCoordinates = (
-  candidate: AttendanceCoordinates,
-  current?: AttendanceCoordinates | null,
-): boolean => {
-  if (!current) {
-    return true;
-  }
-
-  const candidateAccuracy = getAttendanceAccuracy(candidate.accuracy);
-  const currentAccuracy = getAttendanceAccuracy(current.accuracy);
-
-  if (candidateAccuracy !== currentAccuracy) {
-    return candidateAccuracy < currentAccuracy;
-  }
-
-  return new Date(candidate.capturedAt).getTime() > new Date(current.capturedAt).getTime();
-};
-
-const getCurrentCoordinates = (
-  required: boolean,
-  options: AttendanceCoordinateRequestOptions = {},
-): Promise<AttendanceCoordinates | null> => new Promise((resolve, reject) => {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) {
-    if (required) {
-      reject(new Error('Location access is required to check in from attendance.'));
-      return;
-    }
-
-    resolve(null);
-    return;
-  }
-
-  const desiredAccuracyMeters = options.desiredAccuracyMeters ?? ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS;
-  const timeoutMs = options.timeoutMs ?? ATTENDANCE_LOCATION_CAPTURE_TIMEOUT_MS;
-  let bestCoordinates: AttendanceCoordinates | null = null;
-  let isSettled = false;
-  let lastErrorMessage: string | null = null;
-  let watchId: number | null = null;
-  let timeoutHandle: number | null = null;
-
-  const cleanup = () => {
-    if (watchId !== null) {
-      navigator.geolocation.clearWatch(watchId);
-    }
-    if (timeoutHandle !== null) {
-      window.clearTimeout(timeoutHandle);
-    }
-  };
-
-  const finish = (result: AttendanceCoordinates | null, error?: Error) => {
-    if (isSettled) {
-      return;
-    }
-
-    isSettled = true;
-    cleanup();
-
-    if (error) {
-      reject(error);
-      return;
-    }
-
-    resolve(result);
-  };
-
-  watchId = navigator.geolocation.watchPosition(
-    (position) => {
-      const nextCoordinates: AttendanceCoordinates = {
-        lat: position.coords.latitude,
-        lng: position.coords.longitude,
-        accuracy: typeof position.coords.accuracy === 'number' ? position.coords.accuracy : null,
-        capturedAt: new Date(position.timestamp).toISOString(),
-      };
-
-      if (shouldPreferAttendanceCoordinates(nextCoordinates, bestCoordinates)) {
-        bestCoordinates = nextCoordinates;
-      }
-
-      if (getAttendanceAccuracy(nextCoordinates.accuracy) <= desiredAccuracyMeters) {
-        finish(nextCoordinates);
-      }
-    },
-    (error) => {
-      const message = error.code === error.PERMISSION_DENIED
-        ? 'Location access is required to check in. Please allow precise location and try again.'
-        : error.code === error.TIMEOUT
-          ? 'Location request timed out. Please try again in a place with better GPS signal.'
-          : 'Unable to get your current location. Please try again.';
-
-      if (error.code === error.PERMISSION_DENIED) {
-        if (!required) {
-          finish(null);
-          return;
-        }
-
-        finish(null, new Error(message));
-        return;
-      }
-
-      lastErrorMessage = message;
-    },
-    {
-      enableHighAccuracy: true,
-      timeout: timeoutMs,
-      maximumAge: 0,
-    },
-  );
-
-  timeoutHandle = window.setTimeout(() => {
-    if (bestCoordinates) {
-      finish(bestCoordinates);
-      return;
-    }
-
-    if (!required) {
-      finish(null);
-      return;
-    }
-
-    finish(null, new Error(lastErrorMessage || 'Unable to get your current location. Please try again.'));
-  }, timeoutMs);
-});
-
-const getLocationWatchErrorMessage = (error: GeolocationPositionError): string => {
-  if (error.code === error.PERMISSION_DENIED) {
-    return 'Location permission is blocked. Allow precise location access to use attendance.';
-  }
-
-  if (error.code === error.TIMEOUT) {
-    return 'Location request timed out. Move to a better signal area and refresh.';
-  }
-
-  return 'Unable to read your current device location.';
-};
 
 const formatAccuracyLabel = (accuracy?: number | null): string => {
-  if (typeof accuracy !== 'number' || Number.isNaN(accuracy)) {
+  if (typeof accuracy !== 'number' || !Number.isFinite(accuracy) || accuracy < 0) {
     return 'Accuracy unavailable';
   }
 
@@ -384,10 +273,6 @@ const formatAccuracyLabel = (accuracy?: number | null): string => {
 
   return `Weak (${Math.round(accuracy)}m)`;
 };
-
-const isLocationAccurate = (accuracy?: number | null): boolean => (
-  typeof accuracy === 'number' && accuracy <= ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS
-);
 
 const buildLocationState = (coordinates: AttendanceCoordinates): AttendanceLocationState => ({
   status: 'ready',
@@ -430,7 +315,7 @@ const buildMapLink = (lat?: number | null, lng?: number | null): string | null =
   return `https://www.google.com/maps?q=${lat},${lng}`;
 };
 
-const isLeaveAttendanceRecord = (record: AttendanceRecord | null | undefined): record is AttendanceRecord => (
+const isLeaveAttendanceRecord = (record: AttendanceRecord | null | undefined): boolean => (
   Boolean(record && record.status === 'on-leave')
 );
 
@@ -467,6 +352,12 @@ const AttendancePage: React.FC = () => {
   const [locationFilter, setLocationFilter] = useState('all');
   const [activeTab, setActiveTab] = useState(isAdminUser ? 'overview' : 'my-attendance');
   const [calendarMonth, setCalendarMonth] = useState(new Date());
+  const [timeZone, setTimeZone] = useState('UTC');
+  const [timeZoneReady, setTimeZoneReady] = useState(false);
+  const formatInZone = useCallback((value: Date, pattern: Parameters<typeof formatAttendanceDate>[1]) => (
+    formatAttendanceDate(value, pattern, timeZone)
+  ), [timeZone]);
+  const initialCalendarMonthRef = useRef(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [isLocationRefreshing, setIsLocationRefreshing] = useState(false);
@@ -475,6 +366,7 @@ const AttendancePage: React.FC = () => {
   const [detailsRecord, setDetailsRecord] = useState<AttendanceRecord | null>(null);
   const [editingRecord, setEditingRecord] = useState<AttendanceRecord | null>(null);
   const [editForm, setEditForm] = useState<EditAttendanceFormState | null>(null);
+  const locationRequestRef = useRef<AbortController | null>(null);
   const lastLocationSyncRef = useRef<{
     entryId: string;
     syncedAt: number;
@@ -483,10 +375,11 @@ const AttendancePage: React.FC = () => {
   } | null>(null);
 
   const refreshCalendarData = useCallback(async (month: Date, showErrorToast = true) => {
+    if (!timeZoneReady) return;
     try {
       const params = {
-        dateFrom: startOfDay(startOfMonth(month)).toISOString(),
-        dateTo: endOfDay(endOfMonth(month)).toISOString(),
+        dayFrom: format(startOfMonth(month), 'yyyy-MM-dd'),
+        dayTo: format(endOfMonth(month), 'yyyy-MM-dd'),
       };
       const data = isAdminUser
         ? await getAttendanceRecords(params)
@@ -500,28 +393,35 @@ const AttendancePage: React.FC = () => {
         toast.error(getErrorMessage(error, 'Failed to load attendance calendar'));
       }
     }
-  }, [currentEmployeeId, isAdminUser]);
+  }, [currentEmployeeId, isAdminUser, timeZoneReady]);
 
   const refreshData = useCallback(async (showErrorToast = true) => {
     try {
       const now = new Date();
-      const monthStart = startOfMonth(now);
-      const todayStart = startOfDay(now);
-      const todayEnd = endOfDay(now);
+      const currentAttendanceData = await getCurrentAttendance();
+      const zone = attendanceTimeZone(currentAttendanceData.timeZone);
+      const today = attendanceDateKey(now, zone);
+      const monthStart = `${today.slice(0, 7)}-01`;
+      setTimeZone(zone);
+      setTimeZoneReady(true);
+      setCurrentStatus(currentAttendanceData);
+      if (!initialCalendarMonthRef.current) {
+        initialCalendarMonthRef.current = true;
+        setCalendarMonth(new Date(`${today}T12:00:00`));
+      }
 
       if (!isAdminUser) {
-        const [myAttendanceData, currentAttendanceData, myMonthSummaryData] = await Promise.all([
+        const [myAttendanceData, myMonthSummaryData] = await Promise.all([
           currentEmployeeId
             ? getMyAttendanceRecords({
-              dateFrom: startOfDay(subDays(now, 90)).toISOString(),
-              dateTo: todayEnd.toISOString(),
+              dayFrom: addAttendanceDays(today, -90),
+              dayTo: today,
             })
             : Promise.resolve([]),
-          getCurrentAttendance(),
           currentEmployeeId
             ? getMyAttendanceSummary({
-              dateFrom: monthStart.toISOString(),
-              dateTo: todayEnd.toISOString(),
+              dayFrom: monthStart,
+              dayTo: today,
             })
             : Promise.resolve(EMPTY_SUMMARY),
         ]);
@@ -540,27 +440,25 @@ const AttendancePage: React.FC = () => {
         attendanceData,
         todaySummaryData,
         teamMonthSummaryData,
-        currentAttendanceData,
         myMonthSummaryData,
       ] = await Promise.all([
         getEmployees(),
         getAttendanceRecords({
-          dateFrom: startOfDay(subDays(now, 90)).toISOString(),
-          dateTo: todayEnd.toISOString(),
+          dayFrom: addAttendanceDays(today, -90),
+          dayTo: today,
         }),
         getAttendanceSummary({
-          dateFrom: todayStart.toISOString(),
-          dateTo: todayEnd.toISOString(),
+          dayFrom: today,
+          dayTo: today,
         }),
         getAttendanceSummary({
-          dateFrom: monthStart.toISOString(),
-          dateTo: todayEnd.toISOString(),
+          dayFrom: monthStart,
+          dayTo: today,
         }),
-        getCurrentAttendance(),
         currentEmployeeId
           ? getAttendanceSummary({
-            dateFrom: monthStart.toISOString(),
-            dateTo: todayEnd.toISOString(),
+            dayFrom: monthStart,
+            dayTo: today,
             employeeId: currentEmployeeId,
           })
           : Promise.resolve(EMPTY_SUMMARY),
@@ -584,6 +482,9 @@ const AttendancePage: React.FC = () => {
     required: boolean,
     options: AttendanceCoordinateRequestOptions = {},
   ) => {
+    locationRequestRef.current?.abort();
+    const controller = new AbortController();
+    locationRequestRef.current = controller;
     setIsLocationRefreshing(true);
     setLocationState((current) => ({
       ...current,
@@ -592,7 +493,8 @@ const AttendancePage: React.FC = () => {
     }));
 
     try {
-      const coordinates = await getCurrentCoordinates(required, options);
+      const coordinates = await getCurrentCoordinates(required, { ...options, signal: controller.signal });
+      if (controller.signal.aborted) throw new DOMException('Location request cancelled.', 'AbortError');
 
       if (!coordinates) {
         setLocationState({
@@ -606,6 +508,7 @@ const AttendancePage: React.FC = () => {
       setLocationState(nextLocationState);
       return nextLocationState;
     } catch (error) {
+      if (controller.signal.aborted) throw error;
       const message = getErrorMessage(error, 'Unable to get your current location.');
       setLocationState({
         status: 'error',
@@ -613,8 +516,16 @@ const AttendancePage: React.FC = () => {
       });
       throw error;
     } finally {
-      setIsLocationRefreshing(false);
+      if (locationRequestRef.current === controller) {
+        locationRequestRef.current = null;
+        setIsLocationRefreshing(false);
+      }
     }
+  }, []);
+
+  useEffect(() => () => {
+    locationRequestRef.current?.abort();
+    locationRequestRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -628,7 +539,22 @@ const AttendancePage: React.FC = () => {
 
   useEffect(() => {
     refreshCalendarData(calendarMonth, false);
-  }, [calendarMonth, refreshCalendarData]);
+  }, [calendarMonth, refreshCalendarData, timeZone]);
+
+  useEffect(() => {
+    let refreshing = false;
+    const refreshAttendance = async () => {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        await Promise.all([refreshData(), refreshCalendarData(calendarMonth)]);
+      } finally {
+        refreshing = false;
+      }
+    };
+    window.addEventListener('zodo:attendance-refresh', refreshAttendance);
+    return () => window.removeEventListener('zodo:attendance-refresh', refreshAttendance);
+  }, [calendarMonth, refreshCalendarData, refreshData]);
 
   useEffect(() => {
     if (!isAdminUser && activeTab !== 'my-attendance') {
@@ -639,7 +565,11 @@ const AttendancePage: React.FC = () => {
   useEffect(() => {
     const shouldTrackLocation = !isAdminUser || activeTab === 'my-attendance' || currentStatus?.isCheckedIn;
 
-    if (!shouldTrackLocation || typeof navigator === 'undefined' || !navigator.geolocation) {
+    if (!shouldTrackLocation) {
+      return undefined;
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocationState({ status: 'error', errorMessage: 'Location is unavailable in this browser.' });
       return undefined;
     }
 
@@ -647,42 +577,57 @@ const AttendancePage: React.FC = () => {
       current.status === 'ready' ? current : { status: 'locating', errorMessage: null }
     ));
 
-    const watchId = navigator.geolocation.watchPosition(
-      (position) => {
-        setLocationState({
-          status: 'ready',
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-          accuracy: typeof position.coords.accuracy === 'number' ? position.coords.accuracy : null,
-          capturedAt: new Date(position.timestamp),
-          errorMessage: null,
-        });
-      },
-      (error) => {
-        setLocationState((current) => ({
-          ...current,
-          status: 'error',
-          errorMessage: getLocationWatchErrorMessage(error),
-        }));
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 10000,
-      },
-    );
+    let watchId: number;
+    try {
+      watchId = navigator.geolocation.watchPosition(
+        (position) => {
+          const coordinates = readAttendancePosition(position);
+          setLocationState(coordinates ? buildLocationState(coordinates) : {
+            status: 'error', errorMessage: 'Location is stale or invalid. Refresh your live location.',
+          });
+        },
+        (error) => {
+          setLocationState({
+            status: 'error',
+            errorMessage: getLocationWatchErrorMessage(error),
+          });
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000,
+        },
+      );
+    } catch {
+      setLocationState({ status: 'error', errorMessage: 'Location is unavailable. Check browser location permissions.' });
+      return undefined;
+    }
 
     return () => navigator.geolocation.clearWatch(watchId);
   }, [activeTab, currentStatus?.isCheckedIn, isAdminUser]);
 
   useEffect(() => {
+    if (locationState.status !== 'ready' || !locationState.capturedAt) return;
+    const expiresIn = locationState.capturedAt.getTime() + ATTENDANCE_LOCATION_ACTION_MAX_AGE_MS - Date.now();
+    const timer = setTimeout(() => setLocationState({
+      status: 'error', errorMessage: 'Location is stale. Refresh your live location.',
+    }), Math.max(0, expiresIn + 1));
+    return () => clearTimeout(timer);
+  }, [locationState.status, locationState.capturedAt]);
+
+  useEffect(() => {
     if (
       !currentStatus?.isCheckedIn
+      || isActionLoading
+      || isLocationRefreshing
       || !currentStatus.activeEntry
       || locationState.status !== 'ready'
       || typeof locationState.lat !== 'number'
       || typeof locationState.lng !== 'number'
+      || !isLocationAccurate(locationState.accuracy)
+      || !isFreshAttendanceCapture(locationState.capturedAt)
     ) {
+      setIsLocationSyncing(false);
       return undefined;
     }
 
@@ -733,6 +678,8 @@ const AttendancePage: React.FC = () => {
       cancelled = true;
     };
   }, [
+    isActionLoading,
+    isLocationRefreshing,
     currentStatus?.activeEntry,
     currentStatus?.isCheckedIn,
     locationState.accuracy,
@@ -776,29 +723,29 @@ const AttendancePage: React.FC = () => {
     [calendarRecords, currentStatus?.activeEntry],
   );
 
-  const dailyTotals = useMemo(() => buildAttendanceDailyTotals(displayRecords), [displayRecords]);
+  const dailyTotals = useMemo(() => buildAttendanceDailyTotals(displayRecords, timeZone), [displayRecords, timeZone]);
 
   const filteredRecords = useMemo(() => {
     let nextRecords = [...displayRecords];
-    const today = new Date();
+    const today = attendanceDateKey(new Date(), timeZone);
 
     switch (dateRange) {
       case 'today':
         nextRecords = nextRecords.filter((record) =>
-          format(record.date, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd'));
+          attendanceDateKey(record.date, timeZone) === today);
         break;
       case 'yesterday':
         nextRecords = nextRecords.filter((record) =>
-          format(record.date, 'yyyy-MM-dd') === format(subDays(today, 1), 'yyyy-MM-dd'));
+          attendanceDateKey(record.date, timeZone) === addAttendanceDays(today, -1));
         break;
       case 'week': {
-        const weekAgo = subDays(today, 7);
-        nextRecords = nextRecords.filter((record) => record.date >= weekAgo);
+        const weekAgo = addAttendanceDays(today, -7);
+        nextRecords = nextRecords.filter((record) => attendanceDateKey(record.date, timeZone) >= weekAgo);
         break;
       }
       case 'month': {
-        const monthStart = startOfMonth(today);
-        nextRecords = nextRecords.filter((record) => record.date >= monthStart);
+        const monthStart = `${today.slice(0, 7)}-01`;
+        nextRecords = nextRecords.filter((record) => attendanceDateKey(record.date, timeZone) >= monthStart);
         break;
       }
       default:
@@ -832,14 +779,14 @@ const AttendancePage: React.FC = () => {
 
     nextRecords.sort((a, b) => b.date.getTime() - a.date.getTime());
     return nextRecords;
-  }, [dateRange, displayRecords, locationFilter, searchQuery, selectedEmployee, statusFilter]);
+  }, [dateRange, displayRecords, locationFilter, searchQuery, selectedEmployee, statusFilter, timeZone]);
 
   const todaysRecords = useMemo(() => {
-    const todayKey = format(new Date(), 'yyyy-MM-dd');
+    const todayKey = attendanceDateKey(new Date(), timeZone);
     return displayRecords
-      .filter((record) => format(record.date, 'yyyy-MM-dd') === todayKey)
+      .filter((record) => attendanceDateKey(record.date, timeZone) === todayKey)
       .sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [displayRecords]);
+  }, [displayRecords, timeZone]);
 
   const currentActiveRecord = useMemo(
     () => (currentStatus?.activeEntry ? toAttendanceRecord(currentStatus.activeEntry) : null),
@@ -853,8 +800,8 @@ const AttendancePage: React.FC = () => {
       return undefined;
     }
 
-    return dailyTotals.get(getAttendanceDayKey(currentEmployeeId, new Date()));
-  }, [currentEmployeeId, dailyTotals]);
+    return dailyTotals.get(getAttendanceDayKey(currentEmployeeId, currentActiveRecord?.date || new Date(), timeZone));
+  }, [currentActiveRecord?.date, currentEmployeeId, dailyTotals, timeZone]);
 
   const resolvedDetailsRecord = useMemo(() => {
     if (!detailsRecord) {
@@ -871,10 +818,19 @@ const AttendancePage: React.FC = () => {
       return undefined;
     }
 
-    return dailyTotals.get(getAttendanceDayKey(resolvedDetailsRecord.employeeId, resolvedDetailsRecord.date));
-  }, [dailyTotals, resolvedDetailsRecord]);
+    return dailyTotals.get(getAttendanceDayKey(resolvedDetailsRecord.employeeId, resolvedDetailsRecord.date, timeZone));
+  }, [dailyTotals, resolvedDetailsRecord, timeZone]);
 
-  const displayedMonthlySummary = !isAdminUser || currentEmployeeId ? myMonthlySummary : teamMonthlySummary;
+  const recordedTeamMonthlySummary = useMemo(
+    () => getRecordedMonthlySummary(teamMonthlySummary, displayRecords, undefined, new Date(), timeZone),
+    [displayRecords, teamMonthlySummary, timeZone],
+  );
+  const recordedMyMonthlySummary = useMemo(
+    () => getRecordedMonthlySummary(myMonthlySummary, displayRecords, currentEmployeeId, new Date(), timeZone),
+    [currentEmployeeId, displayRecords, myMonthlySummary, timeZone],
+  );
+  const displayedMonthlySummary = !isAdminUser || currentEmployeeId ? recordedMyMonthlySummary : recordedTeamMonthlySummary;
+  const checkedInTodayCount = todaySummary.presentCount + todaySummary.lateCount + todaySummary.halfDayCount;
   const verifiedGpsCount = useMemo(
     () => filteredRecords.filter((record) =>
       typeof record.clockInLat === 'number'
@@ -930,13 +886,13 @@ const AttendancePage: React.FC = () => {
   const exportRecords = () => {
     const headers = ['Employee', 'Date', 'Check In', 'Check Out', 'Session Hours', 'Daily Hours', 'Break Time', 'Overtime', 'Status', 'Location', 'GPS Accuracy', 'Live Location Updated', 'Notes'];
     const rows = filteredRecords.map((record) => {
-      const dayTotals = dailyTotals.get(getAttendanceDayKey(record.employeeId, record.date));
+      const dayTotals = dailyTotals.get(getAttendanceDayKey(record.employeeId, record.date, timeZone));
 
       return [
       record.employeeName,
-      format(record.date, 'yyyy-MM-dd'),
-      record.checkIn ? format(record.checkIn, 'HH:mm') : '',
-      record.checkOut ? format(record.checkOut, 'HH:mm') : '',
+      formatInZone(record.date, 'yyyy-MM-dd'),
+      record.checkIn ? formatInZone(record.checkIn, 'HH:mm') : '',
+      record.checkOut ? formatInZone(record.checkOut, 'HH:mm') : '',
       record.workHours.toFixed(1),
       (dayTotals?.workHours || record.workHours).toFixed(1),
       formatMinutesAsDuration(record.breakMinutes || 0),
@@ -946,7 +902,7 @@ const AttendancePage: React.FC = () => {
       typeof (record.clockInAccuracy ?? record.lastSeenAccuracy) === 'number'
         ? `${Math.round(record.clockInAccuracy ?? record.lastSeenAccuracy ?? 0)}m`
         : '',
-      record.lastSeenAt ? format(record.lastSeenAt, 'yyyy-MM-dd HH:mm:ss') : '',
+      record.lastSeenAt ? formatInZone(record.lastSeenAt, 'yyyy-MM-dd HH:mm:ss') : '',
       record.notes || '',
       ];
     });
@@ -958,7 +914,7 @@ const AttendancePage: React.FC = () => {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `attendance-${dateRange}-${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `attendance-${dateRange}-${attendanceDateKey(new Date(), timeZone)}.csv`;
     link.click();
     window.URL.revokeObjectURL(url);
     toast.success(`Exported ${filteredRecords.length} attendance record${filteredRecords.length === 1 ? '' : 's'}`);
@@ -987,8 +943,7 @@ const AttendancePage: React.FC = () => {
       && typeof locationState.lng === 'number'
       && locationState.capturedAt
     ) {
-      const ageMs = Date.now() - locationState.capturedAt.getTime();
-      if (ageMs <= maxAgeMs) {
+      if (isFreshAttendanceCapture(locationState.capturedAt, maxAgeMs) && isLocationAccurate(locationState.accuracy)) {
         return {
           lat: locationState.lat,
           lng: locationState.lng,
@@ -1002,7 +957,8 @@ const AttendancePage: React.FC = () => {
       desiredAccuracyMeters: options.desiredAccuracyMeters,
       timeoutMs: options.timeoutMs,
     });
-    if (!refreshed || refreshed.status !== 'ready' || typeof refreshed.lat !== 'number' || typeof refreshed.lng !== 'number') {
+    if (!refreshed || refreshed.status !== 'ready' || typeof refreshed.lat !== 'number' || typeof refreshed.lng !== 'number'
+      || !refreshed.capturedAt || !isFreshAttendanceCapture(refreshed.capturedAt)) {
       return null;
     }
 
@@ -1010,7 +966,7 @@ const AttendancePage: React.FC = () => {
       lat: refreshed.lat,
       lng: refreshed.lng,
       accuracy: refreshed.accuracy ?? null,
-      capturedAt: refreshed.capturedAt?.toISOString() || new Date().toISOString(),
+      capturedAt: refreshed.capturedAt.toISOString(),
     };
   }, [locationState.accuracy, locationState.capturedAt, locationState.lat, locationState.lng, locationState.status, refreshCurrentLocation]);
 
@@ -1101,7 +1057,7 @@ const AttendancePage: React.FC = () => {
     }
 
     setEditingRecord(record);
-    setEditForm(buildEditFormState(record));
+    setEditForm(buildEditFormState(record, timeZone));
   };
 
   const handleSaveRecord = async () => {
@@ -1117,9 +1073,9 @@ const AttendancePage: React.FC = () => {
     setIsActionLoading(true);
     try {
       await updateAttendanceRecord(editingRecord.id, {
-        startTime: buildIsoDateTime(editForm.startDate, editForm.startTime),
+        startTime: buildIsoDateTime(editForm.startDate, editForm.startTime, timeZone, editingRecord.checkIn),
         endTime: editForm.endTime
-          ? buildIsoDateTime(editForm.endDate || editForm.startDate, editForm.endTime)
+          ? buildIsoDateTime(editForm.endDate || editForm.startDate, editForm.endTime, timeZone, editingRecord.checkOut)
           : null,
         notes: editForm.notes.trim() || null,
         isRemote: editForm.location === 'remote',
@@ -1155,7 +1111,7 @@ const AttendancePage: React.FC = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-[#0F172A]">{record.employeeName}</p>
-                  <p className="text-sm text-[#475569]">{format(record.date, 'MMM d, yyyy')}</p>
+                  <p className="text-sm text-[#475569]">{formatInZone(record.date, 'MMM d, yyyy')}</p>
                 </div>
                 <Badge className={`${statusConfig.color} border-0`}>
                   {statusConfig.label}
@@ -1166,13 +1122,13 @@ const AttendancePage: React.FC = () => {
                 <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#FCFEFF] p-3">
                   <p className="text-xs text-[#64748B]">Check In</p>
                   <p className="mt-1 text-sm font-medium text-[#0F172A]">
-                    {record.checkIn ? format(record.checkIn, 'h:mm a') : '—'}
+                    {record.checkIn ? formatInZone(record.checkIn, 'h:mm a') : '—'}
                   </p>
                 </div>
                 <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#FCFEFF] p-3">
                   <p className="text-xs text-[#64748B]">Check Out</p>
                   <p className="mt-1 text-sm font-medium text-[#0F172A]">
-                    {record.checkOut ? format(record.checkOut, 'h:mm a') : '—'}
+                    {record.checkOut ? formatInZone(record.checkOut, 'h:mm a') : '—'}
                   </p>
                 </div>
                 <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#FCFEFF] p-3">
@@ -1256,21 +1212,19 @@ const AttendancePage: React.FC = () => {
         <div className="attendance-reference-kpis hidden md:grid">
           <article className="attendance-reference-rate">
             <span>Today's Attendance</span>
-            <strong>{todaySummary.totalEmployees ? Math.round(((todaySummary.presentCount + todaySummary.halfDayCount) / todaySummary.totalEmployees) * 100) : 0}%</strong>
-            <small>5% from yesterday</small>
-            <svg viewBox="0 0 130 32" aria-hidden="true"><polyline points="2,27 24,21 44,23 66,13 88,17 112,4 128,8" /></svg>
+            <strong>{todaySummary.totalEmployees ? Math.round((checkedInTodayCount / todaySummary.totalEmployees) * 100) : 0}%</strong>
+            <small>{checkedInTodayCount} of {todaySummary.totalEmployees} checked in</small>
           </article>
-          {[
+          {([
             ['Present', todaySummary.presentCount, 'blue', Users],
-            ['Absent', todaySummary.absentCount, 'red', AlertTriangle],
+            ['No Check-In', todaySummary.absentCount, 'red', AlertTriangle],
             ['Late', todaySummary.lateCount, 'orange', Clock],
             ['On Leave', todaySummary.onLeaveCount, 'orange', CalendarIcon],
             ['Half Day', todaySummary.halfDayCount, 'blue', CalendarIcon],
-          ].map(([label, value, tone, Icon]) => (
+          ] as const).map(([label, value, tone, Icon]) => (
             <article key={String(label)} className={`attendance-reference-kpi ${tone}`}>
               <div><span><Icon className="h-4 w-4" /></span><b>{String(label)}</b></div>
               <strong>{String(value)}</strong>
-              <small><i>0</i><i>0</i></small>
             </article>
           ))}
         </div>
@@ -1379,9 +1333,12 @@ const AttendancePage: React.FC = () => {
         <TabsContent value="overview" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <CheckInOutCard
+              timeZone={timeZone}
               isCheckedIn={currentStatus?.isCheckedIn === true}
               checkInTime={currentCheckInTime}
+              workDate={currentActiveRecord?.date}
               workedHours={currentDayTotals?.workHours || 0}
+              workedMinutes={currentDayTotals?.workMinutes || 0}
               breakMinutes={currentDayTotals?.breakMinutes || 0}
               onCheckIn={handleCheckIn}
               onCheckOut={handleCheckOut}
@@ -1397,13 +1354,14 @@ const AttendancePage: React.FC = () => {
 
             <div className="lg:col-span-2">
               <AttendanceSummaryCard
-                totalWorkingDays={teamMonthlySummary.totalWorkingDays}
-                presentDays={teamMonthlySummary.presentCount}
-                absentDays={teamMonthlySummary.absentCount}
-                lateDays={teamMonthlySummary.lateCount}
-                halfDays={teamMonthlySummary.halfDayCount}
-                averageWorkHours={teamMonthlySummary.averageWorkHours}
-                totalOvertime={teamMonthlySummary.overtimeHours}
+                totalWorkingDays={recordedTeamMonthlySummary.totalWorkingDays}
+                presentDays={recordedTeamMonthlySummary.presentCount}
+                absentDays={recordedTeamMonthlySummary.absentCount}
+                lateDays={recordedTeamMonthlySummary.lateCount}
+                halfDays={recordedTeamMonthlySummary.halfDayCount}
+                averageWorkHours={recordedTeamMonthlySummary.averageWorkHours}
+                totalOvertime={recordedTeamMonthlySummary.overtimeHours}
+                isTeamSummary
               />
             </div>
           </div>
@@ -1442,6 +1400,7 @@ const AttendancePage: React.FC = () => {
             </h3>
             {isMobile ? renderAttendanceCards(todaysRecords) : (
               <AttendanceTable
+                timeZone={timeZone}
                 records={todaysRecords}
                 onEdit={handleEditRecord}
                 onViewDetails={setDetailsRecord}
@@ -1542,6 +1501,7 @@ const AttendancePage: React.FC = () => {
 
           {isMobile ? renderAttendanceCards(filteredRecords) : (
             <AttendanceTable
+              timeZone={timeZone}
               records={filteredRecords}
               onEdit={handleEditRecord}
               onViewDetails={setDetailsRecord}
@@ -1572,13 +1532,14 @@ const AttendancePage: React.FC = () => {
           </div>
 
           <AttendanceCalendar
+            timeZone={timeZone}
             records={displayCalendarRecords}
             employeeId={selectedEmployee !== 'all' ? selectedEmployee : undefined}
             month={calendarMonth}
             onMonthChange={setCalendarMonth}
             onDateClick={(date) => {
               const clickedRecords = displayCalendarRecords.filter((record) =>
-                format(record.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')
+                formatInZone(record.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')
                 && (selectedEmployee === 'all' || record.employeeId === selectedEmployee),
               );
               if (clickedRecords[0]) {
@@ -1592,9 +1553,12 @@ const AttendancePage: React.FC = () => {
         <TabsContent value="my-attendance" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <CheckInOutCard
+              timeZone={timeZone}
               isCheckedIn={currentStatus?.isCheckedIn === true}
               checkInTime={currentCheckInTime}
+              workDate={currentActiveRecord?.date}
               workedHours={currentDayTotals?.workHours || 0}
+              workedMinutes={currentDayTotals?.workMinutes || 0}
               breakMinutes={currentDayTotals?.breakMinutes || 0}
               onCheckIn={handleCheckIn}
               onCheckOut={handleCheckOut}
@@ -1617,6 +1581,7 @@ const AttendancePage: React.FC = () => {
                 halfDays={displayedMonthlySummary.halfDayCount}
                 averageWorkHours={displayedMonthlySummary.averageWorkHours}
                 totalOvertime={displayedMonthlySummary.overtimeHours}
+                isTeamSummary={isAdminUser && !currentEmployeeId}
               />
             </div>
           </div>
@@ -1650,6 +1615,7 @@ const AttendancePage: React.FC = () => {
           </div>
 
           <AttendanceCalendar
+            timeZone={timeZone}
             records={displayCalendarRecords}
             employeeId={currentEmployeeId}
             month={calendarMonth}
@@ -1657,7 +1623,7 @@ const AttendancePage: React.FC = () => {
             onDateClick={(date) => {
               const clickedRecord = displayCalendarRecords.find((record) =>
                 record.employeeId === currentEmployeeId
-                && format(record.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd'),
+                && formatInZone(record.date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd'),
               );
               if (clickedRecord) {
                 setDetailsRecord(clickedRecord);
@@ -1696,13 +1662,13 @@ const AttendancePage: React.FC = () => {
                 <div className="rounded-md border border-[rgba(15,23,42,0.06)] p-3">
                   <p className="text-xs uppercase tracking-wide text-[#64748B]">Check In</p>
                   <p className="mt-1 font-medium text-[#0F172A]">
-                    {resolvedDetailsRecord.checkIn ? format(resolvedDetailsRecord.checkIn, 'MMM d, yyyy h:mm a') : '—'}
+                    {resolvedDetailsRecord.checkIn ? formatInZone(resolvedDetailsRecord.checkIn, 'MMM d, yyyy h:mm a') : '—'}
                   </p>
                 </div>
                 <div className="rounded-md border border-[rgba(15,23,42,0.06)] p-3">
                   <p className="text-xs uppercase tracking-wide text-[#64748B]">Check Out</p>
                   <p className="mt-1 font-medium text-[#0F172A]">
-                    {resolvedDetailsRecord.checkOut ? format(resolvedDetailsRecord.checkOut, 'MMM d, yyyy h:mm a') : '—'}
+                    {resolvedDetailsRecord.checkOut ? formatInZone(resolvedDetailsRecord.checkOut, 'MMM d, yyyy h:mm a') : '—'}
                   </p>
                 </div>
                 <div className="rounded-md border border-[rgba(15,23,42,0.06)] p-3">

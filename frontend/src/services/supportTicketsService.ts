@@ -53,6 +53,7 @@ export interface SupportTicket {
   createdAt: string;
   updatedAt: string;
   resolvedAt?: string | null;
+  emailNotification?: { sent: boolean; error?: string };
 }
 
 export interface CreateTicketPayload {
@@ -114,6 +115,28 @@ export async function addTicketMessage(id: string, data: { message: string }): P
 
 export async function deleteTicket(id: string): Promise<void> {
   await api.delete(`/support-tickets/${id}`);
+}
+
+export async function downloadTicketAttachment(attachment: Pick<TicketAttachment, "name" | "url">): Promise<void> {
+  const backend = new URL(api.defaults.baseURL || "/api/v1", window.location.origin);
+  const target = new URL(attachment.url, backend.origin);
+  // Never forward the session bearer token to a URL supplied by another origin.
+  if (!/^https?:$/.test(target.protocol) || target.origin !== backend.origin
+    || target.username || target.password || !target.pathname.startsWith("/uploads/")) {
+    throw new Error("Attachment address is not supported.");
+  }
+  const response = await api.get(`${backend.origin}${target.pathname}`, { responseType: "blob" });
+  const objectUrl = URL.createObjectURL(response.data);
+  const link = document.createElement("a");
+  try {
+    link.href = objectUrl;
+    link.download = attachment.name;
+    document.body.appendChild(link);
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
 }
 
 export async function getTicketStats(): Promise<{ open: number; inProgress: number; waiting: number; resolved: number; total: number }> {

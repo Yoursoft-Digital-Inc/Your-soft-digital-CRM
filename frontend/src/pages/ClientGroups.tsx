@@ -107,6 +107,7 @@ import {
   usePullToRefresh,
 } from "@/features/clients/components/responsive-helpers";
 import {
+  AlertCircle,
   Users,
   UserPlus,
   UserMinus,
@@ -668,26 +669,27 @@ const StatCard = ({
 // GROUP CARD COMPONENT
 // ============================================
 
-const GroupCard = ({
-  group,
-  onClick,
-  onEdit,
-  onDelete,
-  onManageMembers,
-  delay = 0,
-}: {
+const GroupCard = React.forwardRef<HTMLDivElement, {
   group: ClientGroup;
   onClick: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onManageMembers: () => void;
   delay?: number;
-}) => {
+}>(({
+  group,
+  onClick,
+  onEdit,
+  onDelete,
+  onManageMembers,
+  delay = 0,
+}, ref) => {
   const IconComponent = groupIcons[group.icon] || Users;
   const typeInfo = getTypeInfo(group.type);
 
   return (
     <motion.div
+      ref={ref}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
@@ -771,7 +773,7 @@ const GroupCard = ({
                 </span>
               )}
               {group.isAutomatic && (
-                <Zap size={14} className="text-yellow-500" title="Auto-updated" />
+                <Zap size={14} className="text-yellow-500" aria-label="Auto-updated"><title>Auto-updated</title></Zap>
               )}
             </div>
             <p className="text-sm text-[#94A3B8] line-clamp-2">{group.description}</p>
@@ -829,7 +831,8 @@ const GroupCard = ({
       </div>
     </motion.div>
   );
-};
+});
+GroupCard.displayName = "GroupCard";
 
 const MobileGroupCard = ({
   group,
@@ -2043,11 +2046,12 @@ const ClientGroupsPage = () => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]" {...handlers}>
-      <PullToRefreshIndicator
-        visible={isMobile && (pullDistance > 0 || isRefreshing)}
-        distance={pullDistance}
-        isRefreshing={isRefreshing}
-      />
+      {isMobile ? (
+        <PullToRefreshIndicator
+          pullDistance={pullDistance}
+          isRefreshing={isRefreshing}
+        />
+      ) : null}
 
       <main className="w-full min-w-0 overflow-x-hidden overflow-y-auto pb-24 md:pb-0">
         {/* Header */}
@@ -2156,7 +2160,6 @@ const ClientGroupsPage = () => {
                   value: formatCurrency(stats.totalRevenue),
                   icon: CircleDollarSign,
                   color: "#22D3EE",
-                  trend: { value: 12.5, label: "vs last month" },
                   delay: 0.15,
                 },
                 {
@@ -2351,7 +2354,7 @@ const ClientGroupsPage = () => {
           )}
 
           {loading ? (
-            <ListCardSkeleton count={isMobile ? 4 : 6} />
+            <ListCardSkeleton rows={isMobile ? 4 : 6} />
           ) : loadError ? (
             <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[rgba(15,23,42,0.08)] bg-white px-6 py-16 text-center">
               <div className="mb-4 rounded-full bg-red-50 p-4 text-red-500">

@@ -2,7 +2,8 @@
 
 import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import "./pipeline-reference.css";
-import { getLeads, getLeadById, createLead, updateLead, deleteLead, updateLeadStatus, convertLead } from "@/features/leads";
+import { getLeads, getLeadById, createLead, updateLead, deleteLead, updateLeadStatus, convertLead, type LeadEntity } from "@/features/leads";
+import type { LeadStatus } from "@contracts/enums";
 import { createCalendarEvent } from "@/features/calendar";
 import { autocompleteAddress } from "@/features/roof-estimator/services/roof-estimator-service";
 import { saveLeadDetailNavigationState } from "@/features/leads/lead-detail-navigation";
@@ -162,13 +163,13 @@ const statusToStageId: Record<string, string> = {
   PROPOSAL: "proposal", NEGOTIATION: "negotiation", WON: "won", LOST: "lost",
 };
 
-const stageIdToStatus: Record<string, string> = {
-  new: "NEW", contacted: "CONTACTED", qualified: "QUALIFIED",
-  proposal: "PROPOSAL", negotiation: "NEGOTIATION", won: "WON", lost: "LOST",
-};
+const stageIdToStatus = new Map<string, LeadStatus>([
+  ["new", "NEW"], ["contacted", "CONTACTED"], ["qualified", "QUALIFIED"],
+  ["proposal", "PROPOSAL"], ["negotiation", "NEGOTIATION"], ["won", "WON"], ["lost", "LOST"],
+]);
 
 /** Map API lead to pipeline Lead */
-function mapApiLeadToPipeline(apiLead: any): Lead {
+function mapApiLeadToPipeline(apiLead: LeadEntity): Lead {
   const assignee = apiLead.assignedTo?.user;
   const assignedToName = assignee
     ? `${assignee.firstName || ""} ${assignee.lastName || ""} `.trim()
@@ -184,11 +185,11 @@ function mapApiLeadToPipeline(apiLead: any): Lead {
     phone: apiLead.phone || "",
     company: apiLead.companyName || "",
     jobTitle: apiLead.jobTitle || "",
-    location: "",
+    location: apiLead.location || "",
     source: apiLead.leadSource?.name || "",
     status: (apiLead.status || "NEW").toLowerCase(),
-    score: apiLead.score ?? 50,
-    temperature: (apiLead.temperature || "warm").toLowerCase() as "hot" | "warm" | "cold",
+    score: apiLead.leadScore != null ? Math.min(apiLead.leadScore * 10, 100) : 50,
+    temperature: apiLead.temperature === "HOT" ? "hot" : apiLead.temperature === "COLD" ? "cold" : "warm",
     value: apiLead.potentialValue || 0,
     currency: "CAD",
     assignedTo: assignedToName,
@@ -201,7 +202,7 @@ function buildEmptyPipeline(): PipelineStage[] {
   return pipelineStageConfig.map((cfg) => ({ ...cfg, leads: [] }));
 }
 
-function mapApiLeadToDialogLead(apiLead: any): NonNullable<LeadFormLead> {
+function mapApiLeadToDialogLead(apiLead: LeadEntity): NonNullable<LeadFormLead> {
   return {
     id: apiLead.id,
     firstName: apiLead.firstName || "",
@@ -230,15 +231,14 @@ function mapApiLeadToDialogLead(apiLead: any): NonNullable<LeadFormLead> {
     assignedToName: apiLead.assignedTo
       ? `${apiLead.assignedTo.user?.firstName || ""} ${apiLead.assignedTo.user?.lastName || ""}`.trim()
       : "",
-    assignedToId: apiLead.assignedToId || apiLead.assignedTo?.id || "",
-    leadSourceId: apiLead.leadSourceId || "",
-    tags: apiLead.tags?.map((tag: any) => tag.name) || [],
+    assignedToId: apiLead.assignedTo?.id || "",
+    leadSourceId: apiLead.leadSource?.id || "",
+    tags: (apiLead.tags || []).map((tag) => tag.name),
     notes: apiLead.notes || "",
-    lastContact: apiLead.lastContact || "",
-    nextFollowUp: apiLead.nextFollowUp || "",
+    lastContact: apiLead.contactedDetails?.updatedAt || "",
+    nextFollowUp: apiLead.followUpDateTime || "",
     createdAt: apiLead.createdAt,
     updatedAt: apiLead.updatedAt || "",
-    avatar: apiLead.avatar || "",
     propertyAddress: apiLead.propertyAddress || "",
     city: apiLead.city || "",
     state: apiLead.state || "",
@@ -1014,7 +1014,7 @@ const Pipeline = () => {
   }, []);
 
   const buildLeadMutationPayload = useCallback(async (data: Record<string, any>, options?: { requestedStageId?: string | null }) => {
-    const requestedStatus = options?.requestedStageId ? stageIdToStatus[options.requestedStageId] : undefined;
+    const requestedStatus = options?.requestedStageId ? stageIdToStatus.get(options.requestedStageId) : undefined;
     const selectedStatus = data.status ? String(data.status).toUpperCase() : undefined;
     const resolvedStatus = requestedStatus && (!selectedStatus || selectedStatus === "NEW")
       ? requestedStatus
@@ -1306,7 +1306,7 @@ const Pipeline = () => {
 
     if (!movedLead || sourceStageId === targetStageId) return;
 
-    const newStatus = stageIdToStatus[targetStageId];
+    const newStatus = stageIdToStatus.get(targetStageId);
     if (!newStatus) return;
 
     // ── Special handling: dropping into "Won" triggers conversion dialog ──

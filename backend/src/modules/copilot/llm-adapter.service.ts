@@ -19,6 +19,7 @@
 
 import { config } from '../../config';
 import { logger } from '../../common/utils/logger';
+import { assertPaidCopilotUsageEnabled } from './paid-provider-access';
 
 // ── Types ───────────────────────────────────────────────────────────────
 
@@ -84,7 +85,7 @@ class LLMAdapterService {
     private model: string;
 
     constructor() {
-        this.apiKey = config.ai.openaiApiKey;
+        this.apiKey = config.ai.openaiApiKey?.trim();
         this.model = config.ai.openaiModel;
     }
 
@@ -114,6 +115,9 @@ class LLMAdapterService {
             logger.debug('[LLM] No API key configured, skipping LLM generation');
             return null;
         }
+
+        // Keep this outside the fallback catch so disabled paid calls return 503.
+        assertPaidCopilotUsageEnabled();
 
         try {
             // Build messages array

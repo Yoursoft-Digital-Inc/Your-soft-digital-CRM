@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import { invoicesService } from './invoices.service';
 import { sendSuccess, sendCreated, sendNoContent } from '../../common/utils/responseFormatter';
 import { sanitizeBody } from '../../common/utils/sanitize-body';
+import { BadRequestError } from '../../common/errors/HttpErrors';
+import { invoiceCheckoutIdempotencyKeySchema } from './invoices.validators';
 
 export class InvoicesController {
     async create(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -13,7 +15,7 @@ export class InvoicesController {
 
     async getMany(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const result = await invoicesService.getMany(req.context.tenantId, req.query as any);
+            const result = await invoicesService.getMany(req.context.tenantId, req.query as any, req.dataAccess);
             sendSuccess(res, result.data, undefined, 200, result.meta);
         } catch (e) { next(e); }
     }
@@ -43,11 +45,17 @@ export class InvoicesController {
 
     async send(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
+            const includePaymentLink = req.body?.includePaymentLink === true;
+            const parsedKey = invoiceCheckoutIdempotencyKeySchema.safeParse(req.headers?.['idempotency-key']);
+            if (includePaymentLink && !parsedKey.success) {
+                throw new BadRequestError('A valid Idempotency-Key header is required when including a payment link');
+            }
             const invoice = await invoicesService.sendInvoice(
                 req.params.id,
                 req.context.tenantId,
                 sanitizeBody(req.body)?.recipientEmail,
                 req.user?.userId,
+                { includePaymentLink, idempotencyKey: parsedKey.success ? parsedKey.data : undefined, dataAccess: req.dataAccess },
             );
             sendSuccess(res, invoice, 'Invoice sent');
         } catch (e) { next(e); }

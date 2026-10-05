@@ -106,7 +106,7 @@ export function toUserResponseDto(user: UserMembershipRecord): UserResponseDto {
   const membershipStatus: UserResponseDto['membershipStatus'] =
     !membership || !membership.isActive || user.status === 'INACTIVE' || user.status === 'SUSPENDED'
       ? 'suspended'
-      : user.status === 'PENDING_VERIFICATION' || !user.lastLoginAt
+      : user.status === 'PENDING_VERIFICATION'
         ? 'invited'
         : 'active';
 

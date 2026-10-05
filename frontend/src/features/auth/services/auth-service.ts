@@ -1,6 +1,8 @@
 import api from "@/lib/axios";
 import type { ApiResponse, AnyRecord } from "@/types/api";
 import { buildApiUrl } from "@/services/api";
+import { AUTH_STORAGE_KEYS, clearAuthSession } from "../lib/auth-storage";
+import { isDemoPath } from "@/features/demo/demo-safety";
 
 export interface LoginPayload {
   email: string;
@@ -79,6 +81,26 @@ function slugifyTenantName(name: string): string {
 export async function login(payload: LoginPayload): Promise<AuthApiResponse> {
   const response = await api.post<AuthApiResponse>("/auth/login", payload);
   return response.data;
+}
+
+export async function logout(): Promise<void> {
+  if (isDemoPath(window.location.pathname)) {
+    window.location.replace("/");
+    return;
+  }
+
+  const refreshToken = localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
+  // Remove local access immediately, even when session revocation is offline.
+  clearAuthSession();
+  try {
+    if (refreshToken) {
+      await api.post("/auth/logout", { refreshToken }, { timeout: 5000 });
+    }
+  } catch {
+    // A failed revocation must never leave this browser signed in.
+  } finally {
+    window.location.replace("/login");
+  }
 }
 
 export async function register(payload: RegisterPayload): Promise<AuthApiResponse> {

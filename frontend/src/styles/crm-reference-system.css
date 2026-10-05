@@ -4731,6 +4731,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
     display: flex;
   }
   .help-reference-page main { overflow: visible; padding: 14px; }
+  .help-reference-page > div { overflow: visible; }
   .help-reference-hero { min-height: 0; padding: 22px 16px !important; }
   .help-reference-hero > .relative { max-width: none; }
   .help-reference-hero h2 { font-size: 25px; }
@@ -5627,6 +5628,13 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   .profile-reference-hero-art { display: none; }
   .profile-reference-summary { grid-template-columns: 1fr; }
   .profile-reference-body { grid-template-columns: 1fr; }
+}
+
+/* The assistant launcher must never cover an active form or confirmation. */
+body:has([role="dialog"][data-state="open"]) [data-testid="global-ai-fab"],
+body:has([role="alertdialog"][data-state="open"]) [data-testid="global-ai-fab"] {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 @media (max-width: 420px) {

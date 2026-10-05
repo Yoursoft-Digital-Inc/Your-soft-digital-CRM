@@ -19,7 +19,8 @@ async function workspace(page: Page, options: { failFirst?: boolean; savedUrl?: 
   await page.route("**/api/**", async route => {
     const req = route.request(), path = new URL(req.url()).pathname;
     if (!path.startsWith("/api/")) { await route.fallback(); return; }
-    let payload: any = {}, files: string[] = [], data: any = {};
+    let payload: any = {}, data: any = {};
+    const files: string[] = [];
     if (req.method() !== "GET") {
       if (req.headers()["content-type"]?.startsWith("multipart/")) {
         const form = await new Response(req.postDataBuffer(), { headers: { "Content-Type": req.headers()["content-type"] } }).formData();

@@ -1,6 +1,7 @@
 // src/pages/RoofEstimatorWizard.tsx — 6-Step Estimate Wizard
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { isAxiosError } from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   saveEstimate,
@@ -53,6 +54,15 @@ const STEPS = [
 
 const fmt = (n: number | null | undefined) =>
   n != null ? `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "$0.00";
+
+const ESTIMATE_COST = 20;
+const TOP_UP_UNAVAILABLE = "Wallet top-ups require configured and verified payment processing. No funds are added here.";
+const paidFlowError = (error: unknown, fallback: string): string => {
+  if (isAxiosError<{ message?: string }>(error) && typeof error.response?.data?.message === "string") {
+    return error.response.data.message;
+  }
+  return error instanceof Error ? error.message : fallback;
+};
 
 const blobToBase64 = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -491,6 +501,9 @@ export default function RoofEstimatorWizard() {
 
   const [data, setData] = useState<WizardData>(DEFAULT_DATA);
   const [saving, setSaving] = useState(false);
+  const completionInFlight = useRef(false);
+  const savedEstimateId = useRef<string | null>(id || null);
+  const [completionError, setCompletionError] = useState("");
   const [estimateId, setEstimateId] = useState<string | null>(id || null);
   const [activeSection, setActiveSection] = useState<SectionId>("client");
 
@@ -507,7 +520,8 @@ export default function RoofEstimatorWizard() {
   const [eagleViewError, setEagleViewError] = useState<string>("");
 
   // Wallet balance
-  const [walletBalance, setWalletBalance] = useState<number | null>(null);;
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [walletError, setWalletError] = useState("");
   const [companyProfile, setCompanyProfile] = useState<CompanyProfile | null>(null);
 
   // Update helper
@@ -653,8 +667,11 @@ export default function RoofEstimatorWizard() {
       // Fetch wallet balance separately (non-blocking)
       try {
         const w = await getWallet();
+        if (!Number.isFinite(w?.balance) || w.balance < 0) throw new Error("Invalid wallet balance");
         setWalletBalance(w.balance);
-      } catch { /* silent — wallet may not exist yet */ }
+      } catch {
+        setWalletError("Wallet balance unavailable. Paid generation requires a successful wallet check.");
+      }
       try {
         const profile = await getCompanyProfile();
         setCompanyProfile(profile);
@@ -673,6 +690,7 @@ export default function RoofEstimatorWizard() {
             ? `${readString(est.lead.firstName)} ${readString(est.lead.lastName)}`.trim()
             : "";
           setEstimateId(est.id);
+          savedEstimateId.current = est.id;
           setData({
             clientName: est.client?.clientName || estimateLeadName || "",
             clientEmail: est.client?.primaryEmail || est.lead?.email || "",
@@ -1035,6 +1053,7 @@ export default function RoofEstimatorWizard() {
   }, [data, finalPrice, hasValidEagleViewMeasurement, totalMaterialCost, totalLaborCost, totalEquipmentCost, overheadAmount, profitAmount, taxAmount]);
 
   const handleComplete = useCallback(async () => {
+    if (completionInFlight.current) return;
     if (!hasValidEagleViewMeasurement) {
       toast({
         title: "EagleView Data Required",
@@ -1044,34 +1063,57 @@ export default function RoofEstimatorWizard() {
       return;
     }
 
+    completionInFlight.current = true;
     setSaving(true);
+    setCompletionError("");
+    let chargeConfirmed = false;
     try {
-      // Check wallet balance first
       try {
-        const balanceCheck = await checkBalance(20);
-        if (!balanceCheck.sufficient) {
-          toast({
-            title: "Insufficient Wallet Balance",
-            description: `You need $20.00 but only have $${balanceCheck.currentBalance.toFixed(2)}. Please add funds.`,
-            variant: "destructive",
-          });
-          setSaving(false);
-          return;
+        const balanceCheck = await checkBalance(ESTIMATE_COST);
+        if (typeof balanceCheck?.sufficient !== "boolean"
+          || !Number.isFinite(balanceCheck.currentBalance) || balanceCheck.currentBalance < 0
+          || balanceCheck.requiredAmount !== ESTIMATE_COST
+          || balanceCheck.sufficient !== (balanceCheck.currentBalance >= ESTIMATE_COST)) {
+          throw new Error("The wallet returned an invalid balance check.");
         }
-      } catch {
-        // If wallet check fails, proceed anyway (wallet may not be set up)
+        setWalletBalance(balanceCheck.currentBalance);
+        setWalletError("");
+        // Existing IDs must reach the idempotent debit endpoint even after a prior charge used the balance.
+        if (!balanceCheck.sufficient && !savedEstimateId.current) {
+          throw new Error(`Insufficient wallet balance: ${fmt(balanceCheck.currentBalance)} available; ${fmt(ESTIMATE_COST)} required. ${TOP_UP_UNAVAILABLE}`);
+        }
+      } catch (error) {
+        throw new Error(`Generation blocked. ${paidFlowError(error, "Wallet verification failed.")}`);
       }
-      const payload = { ...buildPayload(), status: "completed", currentStep: 7 };
-      let savedId = estimateId;
-      if (estimateId) {
-        await updateEstimate(estimateId, payload);
+      const payload = buildPayload();
+      let savedId = savedEstimateId.current;
+      if (savedId) {
+        await updateEstimate(savedId, payload);
       } else {
         const result = await saveEstimate(payload);
+        if (!result?.id) throw new Error("The estimate draft could not be confirmed. Generation stopped.");
         savedId = result.id;
-        setEstimateId(result.id);
+        savedEstimateId.current = savedId;
+        setEstimateId(savedId);
       }
 
-      const estimateDocumentNumber = createEstimateDocumentNumber(savedId || "NEW");
+      try {
+        const charge = await chargeEstimate(savedId);
+        if (!Number.isFinite(charge?.balance) || charge.balance < 0
+          || charge.amountCharged !== ESTIMATE_COST
+          || !charge.transaction?.id || charge.transaction.type !== "debit"
+          || charge.transaction.amount !== ESTIMATE_COST
+          || charge.transaction.referenceType !== "estimate" || charge.transaction.referenceId !== savedId) {
+          throw new Error("The wallet did not return a valid charge confirmation.");
+        }
+        chargeConfirmed = true;
+        setWalletBalance(charge.balance);
+        toast({ title: "Wallet Charge Confirmed", description: `${fmt(charge.amountCharged)} recorded for this estimate.` });
+      } catch (error) {
+        throw new Error(`Wallet charge not confirmed. The estimate remains a draft; generation and sending stopped. ${paidFlowError(error, "Payment verification failed.")} Check wallet transactions before retrying; this draft will reuse the same charge reference.`);
+      }
+
+      const estimateDocumentNumber = createEstimateDocumentNumber(savedId);
       const linkedLeadId = data.sourceType === "lead" && data.leadId ? data.leadId : undefined;
       const linkedClientId = data.sourceType === "client" && data.clientId ? data.clientId : undefined;
 
@@ -1307,9 +1349,16 @@ export default function RoofEstimatorWizard() {
               ? "Both PDFs saved to File Manager and linked to the selected lead"
               : "Both PDFs saved to File Manager and linked to the selected client",
         });
-      } catch {
-        // The user still receives both downloads even if the upload step fails.
+      } catch (error) {
+        toast({
+          title: "PDF Upload Not Confirmed",
+          description: `Local PDFs are available, but File Manager storage could not be confirmed. ${paidFlowError(error, "Please retry the upload separately.")}`,
+          variant: "destructive",
+        });
       }
+
+      // Completion is recorded only after payment and both document builds succeeded.
+      await updateEstimate(savedId, { status: "completed", currentStep: 7 });
 
       try {
         const quotePdfBase64 = await blobToBase64(summaryPdfResult.blob);
@@ -1341,20 +1390,17 @@ export default function RoofEstimatorWizard() {
         });
       }
 
-      // Charge wallet $20 for the estimate
-      try {
-        await chargeEstimate(savedId || "NEW");
-        toast({ title: "💳 Wallet Charged", description: "$20.00 deducted for estimate generation" });
-      } catch {
-        // Wallet charge failed silently — estimate is already saved
-      }
-
       toast({ title: "Estimate Completed", description: `Estimate Report and ${linkedQuote.quoteNumber} are ready.` });
       navigate("/roof-estimator");
-    } catch (e: any) {
-      toast({ title: "Error", description: e?.message || "Could not complete estimate", variant: "destructive" });
-    } finally { setSaving(false); }
-  }, [buildPayload, companyProfile, eagleViewError, estimateId, data, toast, navigate, totalMaterialCost, totalLaborCost, totalEquipmentCost, overheadAmount, profitAmount, taxAmount, finalPrice, hasValidEagleViewMeasurement, pricePerSquare, roofSquares]);
+    } catch (error) {
+      const message = `${chargeConfirmed ? "The wallet charge was confirmed, but estimate completion failed. Retrying this draft reuses the same charge reference. " : ""}${paidFlowError(error, "Could not complete estimate")}`;
+      setCompletionError(message);
+      toast({ title: "Estimate Not Completed", description: message, variant: "destructive" });
+    } finally {
+      completionInFlight.current = false;
+      setSaving(false);
+    }
+  }, [buildPayload, companyProfile, eagleViewError, data, toast, navigate, totalMaterialCost, totalLaborCost, totalEquipmentCost, overheadAmount, profitAmount, taxAmount, finalPrice, hasValidEagleViewMeasurement, pricePerSquare, roofSquares]);
 
   const previewImageUrl = !isLikelyPdfUrl(data.satelliteImageUrl) ? data.satelliteImageUrl : "";
   const obliquePreviewImages = normalizeEstimatePhotos(data.photoUrls);
@@ -1369,7 +1415,7 @@ export default function RoofEstimatorWizard() {
     labor: totalLaborCost > 0 ? fmt(totalLaborCost) : "Add crew and labor rates",
     extras: totalEquipmentCost > 0 ? fmt(totalEquipmentCost) : "Optional permits and equipment",
     profit: finalPrice > 0 ? fmt(finalPrice) : "Set margins and tax",
-    summary: canGenerateEstimate ? "Ready to generate" : "Waiting for roof data",
+    summary: hasValidEagleViewMeasurement ? "Roof data loaded; wallet verification required" : "Waiting for roof data",
   };
   const sectionReady: Record<SectionId, boolean> = {
     client: getSectionValidation("client").valid,
@@ -1683,7 +1729,6 @@ export default function RoofEstimatorWizard() {
           </div>
         </div>
 
-        {walletBalance !== null && (
           <div style={{
             minWidth: 0, width: isCompact ? "100%" : 280, maxWidth: isCompact ? "100%" : 280, background: "#fff", borderRadius: 16,
             border: "1px solid #E2E8F0", boxShadow: "0 8px 28px rgba(15,23,42,.06)",
@@ -1692,14 +1737,13 @@ export default function RoofEstimatorWizard() {
             <div style={{ fontSize: 11, fontWeight: 800, color: "#94A3B8", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 6 }}>
               Wallet Check
             </div>
-            <div style={{ fontSize: 20, fontWeight: 900, color: walletBalance >= 20 ? "#047857" : "#B91C1C", marginBottom: 4 }}>
-              ${walletBalance.toFixed(2)}
+            <div style={{ fontSize: 20, fontWeight: 900, color: walletBalance !== null && walletBalance >= ESTIMATE_COST ? "#047857" : "#B91C1C", marginBottom: 4 }}>
+              {walletBalance === null ? (walletError ? "Balance unavailable" : "Checking wallet...") : fmt(walletBalance)}
             </div>
             <div style={{ fontSize: 12, color: "#64748B", lineHeight: 1.5 }}>
-              {walletBalance >= 20 ? "Ready to charge $20.00 when you generate this estimate." : "Add funds before generating the final estimate."}
+              {walletError || (walletBalance !== null && walletBalance >= ESTIMATE_COST ? "A $20.00 wallet charge must be confirmed before generation." : TOP_UP_UNAVAILABLE)}
             </div>
           </div>
-        )}
       </div>
 
       <div className="roof-estimator-shell">
@@ -1719,6 +1763,7 @@ export default function RoofEstimatorWizard() {
               return (
                 <button
                   key={section.id}
+                  disabled={saving}
                   onClick={() => moveToSection(section.id)}
                   style={{
                     border: isActive ? "1px solid rgba(102,55,244,.32)" : "1px solid #E2E8F0",
@@ -1817,10 +1862,17 @@ export default function RoofEstimatorWizard() {
             </div>
 
             <div style={{ padding: isMobile ? "14px 12px" : "24px" }}>
-              {renderActiveSection()}
+              <fieldset disabled={saving} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+                {renderActiveSection()}
+              </fieldset>
             </div>
           </div>
 
+          {completionError && (
+            <div role="alert" style={{ marginTop: 12, color: "#B91C1C", fontSize: 13, overflowWrap: "anywhere" }}>
+              {completionError}
+            </div>
+          )}
           <div className="roof-estimator-action-bar" style={{
             marginTop: isMobile ? 12 : 18,
             paddingTop: isMobile ? 12 : 18,
@@ -1870,7 +1922,7 @@ export default function RoofEstimatorWizard() {
                   gridColumn: isMobile ? "1 / -1" : undefined,
                 }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  Generate Estimate
+                  {saving ? "Processing..." : "Generate Estimate"}
                 </button>
               </>
             ) : (
@@ -2126,7 +2178,7 @@ function Step1ClientInfo({
 
   const filteredLeads = q
     ? leads.filter((l) => {
-        const name = String(l.fullName || l.firstName || l.name || "");
+        const name = l.fullName || [l.firstName, l.lastName].filter(Boolean).join(" ");
         const email = String(l.email || "");
         return name.toLowerCase().includes(q) || email.toLowerCase().includes(q);
       })
@@ -2229,7 +2281,7 @@ function Step1ClientInfo({
                 if (data.sourceType === "lead") {
                   const lead = record as LeadEntity;
                   const optionId = String(lead.id || "");
-                  const optionName = String(lead.fullName || lead.firstName || lead.name || "Unnamed Lead");
+                  const optionName = lead.fullName || [lead.firstName, lead.lastName].filter(Boolean).join(" ") || "Unnamed Lead";
                   const optionEmail = String(lead.email || "");
                   return (
                     <option key={optionId} value={optionId}>

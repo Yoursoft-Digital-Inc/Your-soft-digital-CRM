@@ -1,3 +1,4 @@
+import { GuidanceRoot } from "@/features/guidance/GuidanceRoot";
 // src/App.tsx
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -125,6 +126,8 @@ const InspectionForm = lazy(() => import("./pages/Inspections/InspectionForm"));
 const InsuranceClaimsPage = lazy(() => import("./pages/InsuranceClaims"));
 const HelpCenterPage = lazy(() => import("./pages/HelpCenter"));
 const WorkspaceIntegrationsPage = lazy(() => import("./pages/integrations/IntegrationsPage"));
+const StripeIntegrationPage = lazy(() => import("./pages/integrations/StripeIntegrationPage"));
+const PaymentResultPage = lazy(() => import("./pages/PaymentResult"));
 const WhatsAppIntegrationPage = lazy(() => import("./pages/integrations/WhatsAppIntegrationPage"));
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
 const AnalyticsPage = lazy(() => import("./pages/analytics/AnalyticsPage"));
@@ -226,6 +229,7 @@ const resolveCreateRoute = (pathname: string): {
 
 const PUBLIC_SITE_PATHS = new Set([
   "/",
+  "/payment-result",
   "/login",
   "/signin",
   "/sign-in.html",
@@ -632,6 +636,7 @@ const AppRoutes = () => {
         <Routes>
         {/* ========== PUBLIC ROUTES ========== */}
         <Route path="/" element={<StaticLandingPage fileName="index.html" />} />
+        <Route path="/payment-result" element={<PaymentResultPage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
         <Route path="/integrations" element={<PublicIntegrationsPage />} />
@@ -1255,6 +1260,7 @@ const AppRoutes = () => {
 
         {/* ========== INTEGRATIONS ========== */}
         <Route path="/workspace/integrations" element={<WorkspaceIntegrationsPage />} />
+        <Route path="/workspace/integrations/stripe" element={<AccessGuard anyOf={["settings.view"]}><StripeIntegrationPage /></AccessGuard>} />
 
         {/* ========== ANALYTICS ========== */}
         <Route
@@ -1329,6 +1335,7 @@ const AppRoutes = () => {
   return (
     <>
       <PublicRouteMeta />
+      <GuidanceRoot enabled={showPersistentSidebar && (demoMode || Boolean(getAccessToken()))} />
       {showPersistentSidebar ? (
         <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC]">
           {/* Mobile top navbar */}
@@ -1337,6 +1344,7 @@ const AppRoutes = () => {
               onClick={() => setMobileOpen(true)}
               className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#475569] touch-exempt"
               aria-label="Open menu"
+              data-guidance="mobile-menu"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
             </button>
@@ -1351,7 +1359,7 @@ const AppRoutes = () => {
               <span className="max-w-[180px] truncate text-sm font-bold text-[#0F172A] tracking-tight">{companyName}</span>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={() => setCommandPaletteOpen(true)} className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#475569] touch-exempt" aria-label="Search">
+              <button data-guidance="global-search" onClick={() => setCommandPaletteOpen(true)} className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#475569] touch-exempt" aria-label="Search">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
               </button>
             </div>
@@ -1379,6 +1387,7 @@ const AppRoutes = () => {
                 onExport={() => void handleExportShortcut()}
               />
             ) : null}
+            <div data-guidance="dock-slot" />
             {routesContent}
           </div>
           <MobileBottomNav />

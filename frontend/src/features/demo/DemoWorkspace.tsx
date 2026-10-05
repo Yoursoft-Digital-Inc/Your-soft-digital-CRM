@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
-  ArrowLeft,
   ArrowRight,
   Bot,
   CalendarDays,
@@ -51,6 +50,7 @@ import ReportsPage from "@/pages/reports/ReportsPage";
 import AnalyticsPage from "@/pages/analytics/AnalyticsPage";
 import SettingsPage from "@/pages/settings/SettingsPage";
 import WorkspaceIntegrationsPage from "@/pages/integrations/IntegrationsPage";
+import StripeIntegrationPage from "@/pages/integrations/StripeIntegrationPage";
 import HelpCenterPage from "@/pages/HelpCenter";
 import SupportPage from "@/pages/Support";
 import ProfilePage from "@/pages/Profile";
@@ -63,7 +63,6 @@ import {
   demoInvoices,
   demoPayments,
   demoRoles,
-  demoTours,
   type DemoStatus,
 } from "./demo-data";
 
@@ -115,52 +114,6 @@ function ExperienceModal() {
         </div>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function DemoTour() {
-  const demo = useDemo();
-  const navigate = useNavigate();
-  const selected = demo.selectedExperience || "roofing-ai";
-  const steps = demoTours[selected];
-  const step = steps[Math.min(demo.tourStep, steps.length - 1)];
-
-  useEffect(() => {
-    if (demo.tourActive && step?.path) {
-      navigate(step.path);
-    }
-  }, [demo.tourActive, navigate, step?.path]);
-
-  if (!demo.tourActive || !step) return null;
-
-  return (
-    <div className="fixed inset-x-3 bottom-40 z-[60] mx-auto max-w-xl rounded-lg border border-[#CBD5E1] bg-white p-4 shadow-2xl md:bottom-6 md:right-6 md:left-auto" data-testid="demo-tour-card">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6637F4]">
-          Step {demo.tourStep + 1} of {steps.length}
-        </span>
-        <button className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A]" onClick={demo.skipTour} data-testid="demo-tour-skip">Skip tour</button>
-      </div>
-      <h3 className="text-lg font-semibold text-[#0F172A]">{step.title}</h3>
-      <p className="mt-1 text-sm leading-6 text-[#475569]">{step.body}</p>
-      <Progress value={((demo.tourStep + 1) / steps.length) * 100} className="mt-4 h-1.5" />
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <Button variant="outline" size="sm" onClick={demo.prevTour} disabled={demo.tourStep === 0} data-testid="demo-tour-prev">
-          <ArrowLeft className="mr-2 h-4 w-4" /> Previous
-        </Button>
-        <Button
-          size="sm"
-          onClick={() => {
-            const isLastStep = demo.tourStep === steps.length - 1;
-            demo.nextTour(steps.length);
-            if (isLastStep) navigate("/demo/complete");
-          }}
-          data-testid="demo-tour-next"
-        >
-          {demo.tourStep === steps.length - 1 ? "Finish" : "Next"} <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
-      </div>
-    </div>
   );
 }
 
@@ -304,7 +257,8 @@ function Kanban() {
 
 function Finance({ type }: { type: "estimates" | "invoices" | "payments" }) {
   const demo = useDemo();
-  const data = type === "estimates" ? demoEstimates : type === "invoices" ? demoInvoices : demoPayments;
+  const data: Array<(typeof demoEstimates)[number] | (typeof demoPayments)[number]> =
+    type === "estimates" ? demoEstimates : type === "invoices" ? demoInvoices : demoPayments;
   return (
     <DataTable title={type === "estimates" ? "Estimates" : type === "invoices" ? "Invoices" : "Payments"} icon={DollarSign}>
       <table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]"><tr><th className="px-4 py-3">Record</th><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>{data.map((item) => <tr key={item.id} className="border-t border-[#E2E8F0]"><td className="px-4 py-3 font-medium">{item.id} · {item.title}</td><td>{"client" in item ? item.client : "Sample customer"}</td><td>{money(item.amount)}</td><td>{item.status}</td><td><Button variant="outline" size="sm" onClick={() => type === "payments" ? demo.guardAction("Payment blocked") : undefined} data-testid={type === "invoices" ? "demo-preview-invoice" : type === "estimates" ? "demo-preview-estimate" : "demo-block-payment"}><Eye className="mr-2 h-4 w-4" />{type === "payments" ? "Process" : "Preview"}</Button></td></tr>)}</tbody></table>
@@ -438,6 +392,7 @@ function RoutedDemoContent() {
   if (normalized === "reports" || normalized.startsWith("reports/")) return <ReportsPage />;
   if (normalized === "analytics") return <AnalyticsPage />;
   if (normalized.startsWith("settings")) return <SettingsPage />;
+  if (normalized === "integrations/stripe") return <StripeIntegrationPage />;
   if (normalized.startsWith("integrations") || normalized.startsWith("workspace/integrations")) return <WorkspaceIntegrationsPage />;
   if (normalized.startsWith("help")) return <HelpCenterPage />;
   if (normalized.startsWith("support")) return <SupportPage />;
@@ -458,7 +413,6 @@ function DemoWorkspaceInner() {
         <RoutedDemoContent />
       </div>
       <ExperienceModal />
-      <DemoTour />
     </Shell>
   );
 }

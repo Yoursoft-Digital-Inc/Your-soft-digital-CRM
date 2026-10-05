@@ -8,6 +8,7 @@
 import axios from 'axios';
 import { config } from '../../config';
 import { logger } from '../../common/utils/logger';
+import { assertPaidEstimatorUsageEnabled } from '../roof-estimator/paid-provider-access';
 
 const TOKEN_URL = config.integrations.eagleview.tokenUrl;
 const CLIENT_ID = config.integrations.eagleview.clientId;
@@ -32,6 +33,7 @@ class EagleViewAuthService {
      * Throws if credentials are not configured.
      */
     async getToken(): Promise<string> {
+        assertPaidEstimatorUsageEnabled();
         if (!CLIENT_ID || !CLIENT_SECRET) {
             throw new Error(
                 'EagleView credentials not configured. Set EAGLEVIEW_CLIENT_ID and EAGLEVIEW_CLIENT_SECRET.',

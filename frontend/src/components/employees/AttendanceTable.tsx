@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
+import { formatAttendanceDate } from '@contracts/attendance-time';
 import { 
   Clock, 
   MapPin, 
@@ -43,17 +44,20 @@ import {
 } from './utils';
 
 interface AttendanceTableProps {
+  timeZone?: string;
   records: AttendanceRecord[];
   onEdit?: (record: AttendanceRecord) => void;
   onViewDetails?: (record: AttendanceRecord) => void;
 }
 
 export const AttendanceTable: React.FC<AttendanceTableProps> = ({
+  timeZone = 'UTC',
   records,
   onEdit,
   onViewDetails,
 }) => {
-  const dailyTotals = useMemo(() => buildAttendanceDailyTotals(records), [records]);
+  const dailyTotals = useMemo(() => buildAttendanceDailyTotals(records, timeZone), [records, timeZone]);
+  const format = (value: Date, pattern: Parameters<typeof formatAttendanceDate>[1]) => formatAttendanceDate(value, pattern, timeZone);
 
   if (records.length === 0) {
     return (
@@ -95,7 +99,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
             const gpsAccuracy = record.lastSeenAccuracy ?? record.clockInAccuracy ?? null;
             const gpsUpdatedAt = record.lastSeenAt || record.clockInCapturedAt || null;
             const hasLocationPin = typeof record.clockInLat === 'number' && typeof record.clockInLng === 'number';
-            const dayTotals = dailyTotals.get(getAttendanceDayKey(record.employeeId, record.date));
+            const dayTotals = dailyTotals.get(getAttendanceDayKey(record.employeeId, record.date, timeZone));
 
             return (
               <TableRow key={record.id} className="hover:bg-[#F8FAFC]/80">

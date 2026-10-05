@@ -910,10 +910,10 @@ export class AuthService {
         <p><a href="${resetUrl.toString()}">Reset password</a></p>
         <p>If you did not request this, you can safely ignore this email.</p>
       `,
-    });
+    }).catch(() => ({ sent: false }));
 
     if (!delivery.sent) {
-      logger.error('Password reset email delivery failed', { userId: user.id, error: delivery.error });
+      logger.error('Password reset email delivery failed', { userId: user.id });
     } else {
       logger.info('Password reset email sent', { userId: user.id });
     }

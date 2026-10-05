@@ -1,5 +1,6 @@
 import { Quote, QuoteStatus } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
+import type { ClientResponseDto } from '../clients/clients.dto';
 
 // ============================================================================
 // QUOTES DTOs - Matching Prisma Schema (Quote, QuoteItem)
@@ -14,6 +15,8 @@ export interface QuoteItemDto {
 }
 
 export interface CreateQuoteDto {
+    title?: string | null;
+    projectName?: string | null;
     quoteNumber?: string;           // auto-generated if not provided
     clientId?: string | null;
     leadId?: string | null;
@@ -69,9 +72,11 @@ export interface QuoteQueryDto {
 export interface QuoteResponseDto {
     id: string;
     quoteNumber: string;
+    title: string | null;
+    projectName: string | null;
     status: QuoteStatus;
-    client: { id: string; clientName: string } | null;
-    lead: { id: string; firstName: string; lastName: string; companyName: string | null } | null;
+    client: { id: string; clientName: string; primaryEmail: string | null; contacts: ClientResponseDto['contacts'] } | null;
+    lead: { id: string; firstName: string; lastName: string; companyName: string | null; email: string | null } | null;
     leadId: string | null;
     issueDate: Date;
     validUntil: Date;
@@ -110,8 +115,8 @@ export interface QuoteResponseDto {
 }
 
 type QuoteWithRelations = Quote & {
-    client?: { id: string; clientName: string } | null;
-    lead?: { id: string; firstName: string; lastName: string; companyName: string | null } | null;
+    client?: { id: string; clientName: string; primaryEmail?: string | null; contacts?: ClientResponseDto['contacts'] } | null;
+    lead?: { id: string; firstName: string; lastName: string; companyName: string | null; email?: string | null } | null;
     items?: { id: string; description: string; quantity: Decimal; unitPrice: Decimal; total: Decimal; sortOrder: number }[];
     projects?: { id: string }[];
 };
@@ -120,14 +125,20 @@ export function toQuoteResponseDto(q: QuoteWithRelations): QuoteResponseDto {
     return {
         id: q.id,
         quoteNumber: q.quoteNumber,
+        title: q.title ?? null,
+        projectName: q.projectName ?? null,
         status: q.status,
-        client: q.client ? { id: q.client.id, clientName: q.client.clientName } : null,
+        client: q.client ? {
+            id: q.client.id, clientName: q.client.clientName, primaryEmail: q.client.primaryEmail || null,
+            contacts: (q.client.contacts || []).map(({ contactName, email, mobilePhone }) => ({ contactName, email, mobilePhone: mobilePhone ?? null })),
+        } : null,
         lead: q.lead
             ? {
                 id: q.lead.id,
                 firstName: q.lead.firstName,
                 lastName: q.lead.lastName,
                 companyName: q.lead.companyName || null,
+                email: q.lead.email || null,
             }
             : null,
         leadId: q.leadId,

@@ -332,6 +332,23 @@ function buildCompanyLines(companyProfile?: CompanyProfile | null): string[] {
   ].filter((value): value is string => Boolean(value));
 }
 
+function readReportText(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function readReportNumber(value: unknown): number | null {
+  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function readReportBoolean(value: unknown): boolean | null {
+  return typeof value === "boolean" ? value : null;
+}
+
 export function buildInspectionReportSnapshot(
   inspection: InspectionEntity,
   overrides: Partial<InspectionReportSnapshot> = {},
@@ -378,70 +395,70 @@ export function buildInspectionReportSnapshot(
               ? "partial_repair"
               : "no_action")),
     inspectorNotes: overrides.inspectorNotes ?? inspection.inspectorNotes,
-    customerFeedback: overrides.customerFeedback ?? inspection.customerFeedback,
-    internalNotes: overrides.internalNotes ?? inspection.internalNotes,
-    roofStyle: overrides.roofStyle ?? inspection.roofStyle,
+    customerFeedback: overrides.customerFeedback ?? readReportText(inspection.customerFeedback),
+    internalNotes: overrides.internalNotes ?? readReportText(inspection.internalNotes),
+    roofStyle: overrides.roofStyle ?? readReportText(inspection.roofStyle),
     ridgeLength: overrides.ridgeLength ?? inspection.ridgeLength,
     valleyLength: overrides.valleyLength ?? inspection.valleyLength,
     eaveLength: overrides.eaveLength ?? inspection.eaveLength,
     rakeLength: overrides.rakeLength ?? inspection.rakeLength,
-    numberOfLayers: overrides.numberOfLayers ?? inspection.numberOfLayers,
-    deckingType: overrides.deckingType ?? inspection.deckingType,
+    numberOfLayers: overrides.numberOfLayers ?? readReportNumber(inspection.numberOfLayers),
+    deckingType: overrides.deckingType ?? readReportText(inspection.deckingType),
     deckingCondition: overrides.deckingCondition ?? inspection.deckingCondition,
-    underlaymentType: overrides.underlaymentType ?? inspection.underlaymentType,
+    underlaymentType: overrides.underlaymentType ?? readReportText(inspection.underlaymentType),
     ventilationType: overrides.ventilationType ?? inspection.ventilationType,
     ventilationCount: overrides.ventilationCount ?? inspection.ventilationCount,
     flashingCondition: overrides.flashingCondition ?? inspection.flashingCondition,
     gutterCondition: overrides.gutterCondition ?? inspection.gutterCondition,
-    skylightCount: overrides.skylightCount ?? inspection.skylightCount,
-    skylightCondition: overrides.skylightCondition ?? inspection.skylightCondition,
-    chimneyPresent: overrides.chimneyPresent ?? inspection.chimneyPresent,
-    chimneyCondition: overrides.chimneyCondition ?? inspection.chimneyCondition,
-    soffitFasciaCondition: overrides.soffitFasciaCondition ?? inspection.soffitFasciaCondition,
-    dripEdgePresent: overrides.dripEdgePresent ?? inspection.dripEdgePresent,
-    dripEdgeCondition: overrides.dripEdgeCondition ?? inspection.dripEdgeCondition,
-    iceWaterShieldPresent: overrides.iceWaterShieldPresent ?? inspection.iceWaterShieldPresent,
+    skylightCount: overrides.skylightCount ?? readReportNumber(inspection.skylightCount),
+    skylightCondition: overrides.skylightCondition ?? readReportText(inspection.skylightCondition),
+    chimneyPresent: overrides.chimneyPresent ?? readReportBoolean(inspection.chimneyPresent),
+    chimneyCondition: overrides.chimneyCondition ?? readReportText(inspection.chimneyCondition),
+    soffitFasciaCondition: overrides.soffitFasciaCondition ?? readReportText(inspection.soffitFasciaCondition),
+    dripEdgePresent: overrides.dripEdgePresent ?? readReportBoolean(inspection.dripEdgePresent),
+    dripEdgeCondition: overrides.dripEdgeCondition ?? readReportText(inspection.dripEdgeCondition),
+    iceWaterShieldPresent: overrides.iceWaterShieldPresent ?? readReportBoolean(inspection.iceWaterShieldPresent),
     stormDamageFound: overrides.stormDamageFound ?? inspection.stormDamageFound,
     windDamageDetails: overrides.windDamageDetails ?? inspection.windDamageDetails,
     hailDamageDetails: overrides.hailDamageDetails ?? inspection.hailDamageDetails,
     hailSizeFound: overrides.hailSizeFound ?? inspection.hailSizeFound,
-    testSquareResults: overrides.testSquareResults ?? inspection.testSquareResults,
-    interiorDamageFound: overrides.interiorDamageFound ?? inspection.interiorDamageFound,
-    interiorDamageDetails: overrides.interiorDamageDetails ?? inspection.interiorDamageDetails,
+    testSquareResults: overrides.testSquareResults ?? readReportText(inspection.testSquareResults),
+    interiorDamageFound: overrides.interiorDamageFound ?? readReportBoolean(inspection.interiorDamageFound),
+    interiorDamageDetails: overrides.interiorDamageDetails ?? readReportText(inspection.interiorDamageDetails),
     photosTakenCount: overrides.photosTakenCount ?? inspection.photosTakenCount,
-    proposedMaterial: overrides.proposedMaterial ?? inspection.proposedMaterial,
-    shingleBrand: overrides.shingleBrand ?? inspection.shingleBrand,
-    shingleLine: overrides.shingleLine ?? inspection.shingleLine,
-    shingleColor: overrides.shingleColor ?? inspection.shingleColor,
-    underlaymentChoice: overrides.underlaymentChoice ?? inspection.underlaymentChoice,
-    ridgeCapType: overrides.ridgeCapType ?? inspection.ridgeCapType,
-    ventilationPlan: overrides.ventilationPlan ?? inspection.ventilationPlan,
-    dripEdgeColor: overrides.dripEdgeColor ?? inspection.dripEdgeColor,
-    warrantyType: overrides.warrantyType ?? inspection.warrantyType,
-    warrantyYears: overrides.warrantyYears ?? inspection.warrantyYears,
-    materialCost: overrides.materialCost ?? inspection.materialCost,
-    laborCost: overrides.laborCost ?? inspection.laborCost,
-    tearOffCost: overrides.tearOffCost ?? inspection.tearOffCost,
-    permitCost: overrides.permitCost ?? inspection.permitCost,
-    dumpsterCost: overrides.dumpsterCost ?? inspection.dumpsterCost,
-    miscCost: overrides.miscCost ?? inspection.miscCost,
-    subtotal: overrides.subtotal ?? inspection.subtotal,
-    overheadPercent: overrides.overheadPercent ?? inspection.overheadPercent,
-    profitPercent: overrides.profitPercent ?? inspection.profitPercent,
-    customerPrice: overrides.customerPrice ?? inspection.customerPrice,
-    depositRequired: overrides.depositRequired ?? inspection.depositRequired,
-    depositCollected: overrides.depositCollected ?? inspection.depositCollected,
-    paymentMethod: overrides.paymentMethod ?? inspection.paymentMethod,
-    tentativeStartDate: overrides.tentativeStartDate ?? inspection.tentativeStartDate,
-    estimatedDuration: overrides.estimatedDuration ?? inspection.estimatedDuration,
-    crewSize: overrides.crewSize ?? inspection.crewSize,
-    crewLeadName: overrides.crewLeadName ?? inspection.crewLeadName,
-    materialsOrdered: overrides.materialsOrdered ?? inspection.materialsOrdered,
-    materialsDeliveryDate: overrides.materialsDeliveryDate ?? inspection.materialsDeliveryDate,
-    permitPulled: overrides.permitPulled ?? inspection.permitPulled,
-    permitNumber: overrides.permitNumber ?? inspection.permitNumber,
-    dumpsterOrdered: overrides.dumpsterOrdered ?? inspection.dumpsterOrdered,
-    dumpsterDeliveryDate: overrides.dumpsterDeliveryDate ?? inspection.dumpsterDeliveryDate,
+    proposedMaterial: overrides.proposedMaterial ?? readReportText(inspection.proposedMaterial),
+    shingleBrand: overrides.shingleBrand ?? readReportText(inspection.shingleBrand),
+    shingleLine: overrides.shingleLine ?? readReportText(inspection.shingleLine),
+    shingleColor: overrides.shingleColor ?? readReportText(inspection.shingleColor),
+    underlaymentChoice: overrides.underlaymentChoice ?? readReportText(inspection.underlaymentChoice),
+    ridgeCapType: overrides.ridgeCapType ?? readReportText(inspection.ridgeCapType),
+    ventilationPlan: overrides.ventilationPlan ?? readReportText(inspection.ventilationPlan),
+    dripEdgeColor: overrides.dripEdgeColor ?? readReportText(inspection.dripEdgeColor),
+    warrantyType: overrides.warrantyType ?? readReportText(inspection.warrantyType),
+    warrantyYears: overrides.warrantyYears ?? readReportNumber(inspection.warrantyYears),
+    materialCost: overrides.materialCost ?? readReportNumber(inspection.materialCost),
+    laborCost: overrides.laborCost ?? readReportNumber(inspection.laborCost),
+    tearOffCost: overrides.tearOffCost ?? readReportNumber(inspection.tearOffCost),
+    permitCost: overrides.permitCost ?? readReportNumber(inspection.permitCost),
+    dumpsterCost: overrides.dumpsterCost ?? readReportNumber(inspection.dumpsterCost),
+    miscCost: overrides.miscCost ?? readReportNumber(inspection.miscCost),
+    subtotal: overrides.subtotal ?? readReportNumber(inspection.subtotal),
+    overheadPercent: overrides.overheadPercent ?? readReportNumber(inspection.overheadPercent),
+    profitPercent: overrides.profitPercent ?? readReportNumber(inspection.profitPercent),
+    customerPrice: overrides.customerPrice ?? readReportNumber(inspection.customerPrice),
+    depositRequired: overrides.depositRequired ?? readReportNumber(inspection.depositRequired),
+    depositCollected: overrides.depositCollected ?? readReportBoolean(inspection.depositCollected),
+    paymentMethod: overrides.paymentMethod ?? readReportText(inspection.paymentMethod),
+    tentativeStartDate: overrides.tentativeStartDate ?? readReportText(inspection.tentativeStartDate),
+    estimatedDuration: overrides.estimatedDuration ?? readReportText(inspection.estimatedDuration),
+    crewSize: overrides.crewSize ?? readReportNumber(inspection.crewSize),
+    crewLeadName: overrides.crewLeadName ?? readReportText(inspection.crewLeadName),
+    materialsOrdered: overrides.materialsOrdered ?? readReportBoolean(inspection.materialsOrdered),
+    materialsDeliveryDate: overrides.materialsDeliveryDate ?? readReportText(inspection.materialsDeliveryDate),
+    permitPulled: overrides.permitPulled ?? readReportBoolean(inspection.permitPulled),
+    permitNumber: overrides.permitNumber ?? readReportText(inspection.permitNumber),
+    dumpsterOrdered: overrides.dumpsterOrdered ?? readReportBoolean(inspection.dumpsterOrdered),
+    dumpsterDeliveryDate: overrides.dumpsterDeliveryDate ?? readReportText(inspection.dumpsterDeliveryDate),
     measurements: overrides.measurements ?? {
       totalSquares: inspection.totalSquares?.toString() || "",
       pitch: inspection.roofPitch || "",
@@ -504,10 +521,10 @@ export async function generateInspectionReportPdf(
   const margin = 16;
   const contentWidth = pageWidth - margin * 2;
   const brandBlue = [30, 64, 175] as const;
-  const slate = [15, 23, 42] as const;
+  const slate: [number, number, number] = [15, 23, 42];
   const muted = [100, 116, 139] as const;
-  const lightBorder = [226, 232, 240] as const;
-  const softFill = [248, 250, 252] as const;
+  const lightBorder: [number, number, number] = [226, 232, 240];
+  const softFill: [number, number, number] = [248, 250, 252];
   const companyProfile = options?.companyProfile ?? null;
   const companyName = companyProfile?.companyName?.trim() || "ZODO CRM";
   const companyLines = buildCompanyLines(companyProfile);

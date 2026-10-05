@@ -1,10 +1,9 @@
-import { BadRequestError } from '../../common/errors/HttpErrors';
+import { BadRequestError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
 import { prisma } from '../../config/database';
 import { mailerService } from '../../common/services/mailer.service';
 import { mailboxRepository } from '../emails/mailbox.repository';
 import { settingsManager } from './settings.manager';
 import { settingsRepository } from './settings.repository';
-import { BILLING_PLANS, normalizeBillingCycle, normalizePlanKey } from './settings.constants';
 import {
   type BillingInvoiceDto,
   type EmailSettingsResponseDto,
@@ -24,18 +23,6 @@ import {
 } from './settings.dto';
 
 export class SettingsService {
-  private buildNextBillingDate(billingCycle: 'MONTHLY' | 'YEARLY', fromDate: Date = new Date()): Date {
-    const nextDate = new Date(fromDate);
-
-    if (billingCycle === 'YEARLY') {
-      nextDate.setFullYear(nextDate.getFullYear() + 1);
-      return nextDate;
-    }
-
-    nextDate.setMonth(nextDate.getMonth() + 1);
-    return nextDate;
-  }
-
   private async buildEmailSettingsResponse(tenantId: string, userId: string): Promise<EmailSettingsResponseDto> {
     const settings = await settingsRepository.ensure(tenantId);
     const workspaceEmail = toEmailSettingsDto(settings);
@@ -146,56 +133,15 @@ export class SettingsService {
     return invoices;
   }
 
-  async updateBilling(tenantId: string, data: UpdateBillingPlanDto) {
-    const planKey = normalizePlanKey(data.planType);
-    const billingCycle = normalizeBillingCycle(data.billingCycle);
-    const plan = BILLING_PLANS[planKey];
-    const now = new Date();
-    const nextBillingDate = this.buildNextBillingDate(billingCycle, now);
-    const currentSubscription = await prisma.subscription.findUnique({
-      where: { tenantId },
-      select: {
-        id: true,
-        startDate: true,
-        totalPaid: true,
-      },
-    });
-
-    await prisma.$transaction([
-      prisma.subscription.upsert({
-        where: { tenantId },
-        update: {
-          planType: planKey,
-          billingCycle,
-          monthlyRate: plan.monthlyPrice,
-          status: 'ACTIVE',
-          nextBillingDate,
-          cancelledAt: null,
-          startDate: currentSubscription?.startDate || now,
-        },
-        create: {
-          tenantId,
-          planType: planKey,
-          billingCycle,
-          monthlyRate: plan.monthlyPrice,
-          status: 'ACTIVE',
-          totalPaid: currentSubscription?.totalPaid || 0,
-          startDate: now,
-          nextBillingDate,
-        },
-      }),
-      prisma.tenant.update({
-        where: { id: tenantId },
-        data: {
-          subscriptionTier: planKey.toLowerCase(),
-        },
-      }),
-    ]);
-
-    return this.getBilling(tenantId);
+  async updateBilling(_tenantId: string, _data: UpdateBillingPlanDto): Promise<ReturnType<typeof toBillingResponseDto>> {
+    // A settings permission must not grant paid entitlements without settlement.
+    throw new ServiceUnavailableError('Self-service plan changes are unavailable until payment processing is configured and verified. Your subscription was not changed.');
   }
 
   async cancelBillingSubscription(tenantId: string) {
+    if (await prisma.stripeSubscription.findUnique({ where: { tenantId }, select: { id: true } })) {
+      throw new ServiceUnavailableError('Manage Stripe subscription cancellation through the hosted billing portal. Your subscription was not changed.');
+    }
     const existingSubscription = await prisma.subscription.findUnique({
       where: { tenantId },
       select: {
@@ -219,40 +165,8 @@ export class SettingsService {
     return this.getBilling(tenantId);
   }
 
-  async reactivateBillingSubscription(tenantId: string) {
-    const existingSubscription = await prisma.subscription.findUnique({
-      where: { tenantId },
-    });
-
-    if (!existingSubscription) {
-      throw new BadRequestError('No billing subscription exists for this workspace yet');
-    }
-
-    const planKey = normalizePlanKey(existingSubscription.planType);
-    const billingCycle = normalizeBillingCycle(existingSubscription.billingCycle);
-    const plan = BILLING_PLANS[planKey];
-
-    await prisma.$transaction([
-      prisma.subscription.update({
-        where: { tenantId },
-        data: {
-          planType: planKey,
-          billingCycle,
-          monthlyRate: plan.monthlyPrice,
-          status: 'ACTIVE',
-          cancelledAt: null,
-          nextBillingDate: this.buildNextBillingDate(billingCycle),
-        },
-      }),
-      prisma.tenant.update({
-        where: { id: tenantId },
-        data: {
-          subscriptionTier: planKey.toLowerCase(),
-        },
-      }),
-    ]);
-
-    return this.getBilling(tenantId);
+  async reactivateBillingSubscription(_tenantId: string): Promise<ReturnType<typeof toBillingResponseDto>> {
+    throw new ServiceUnavailableError('Self-service reactivation is unavailable until payment processing is configured and verified. Your subscription was not changed.');
   }
 
   async getEmailSettings(tenantId: string, userId: string) {

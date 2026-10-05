@@ -3,6 +3,8 @@ import { prisma } from '../../config/database';
 const BASE_QUOTE_SCALAR_SELECT = {
     id: true,
     quoteNumber: true,
+    title: true,
+    projectName: true,
     status: true,
     clientId: true,
     leadId: true,

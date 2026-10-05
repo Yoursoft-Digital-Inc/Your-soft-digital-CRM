@@ -1,5 +1,5 @@
 // src/pages/Quotes.tsx
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
@@ -50,18 +50,23 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  Quote, QuoteItem, quoteStatusOptions, dateFilterOptions,
+  Quote as QuoteData, QuoteItem, quoteStatusOptions, dateFilterOptions,
   getInitials, formatCurrency, formatDate, getRelativeTime, getDaysUntilExpiry,
   isExpired, getStatusConfig, getAiInsights, isSignedQuote, isRejectedQuote, canSendForSignature,
 } from "./quotes-data";
 import {
-  getQuotes, createQuote, updateQuote, deleteQuote as deleteQuoteApi,
+  getAllQuotes, createQuote, updateQuote, deleteQuote as deleteQuoteApi,
   sendQuoteEmail, type QuoteEntity,
 } from "@/features/quotes";
 import { createProjectFromQuote } from "@/features/projects";
 import { getClients, type ClientEntity } from "@/features/clients/services/clients-service";
 import { getLeads, type LeadEntity } from "@/features/leads/services/leads-service";
 import { getEstimates, type RoofEstimate } from "@/features/roof-estimator";
+
+type Quote = QuoteData & { taxRate?: number | null };
+
+const getClientEmail = (client: ClientEntity | undefined) =>
+  client?.primaryEmail?.trim() || client?.contactEmail?.trim() || client?.ContactEmail?.trim() || client?.email?.trim() || client?.contacts?.[0]?.email?.trim() || "";
 
 const mobileQuoteTabs = [
   { value: "all", label: "All" },
@@ -140,7 +145,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
           </div>
           <div>
             <p className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors">{quote.quoteNumber}</p>
-            <p className="text-xs text-[#475569] truncate max-w-[200px]">{quote.title}</p>
+            <p className="text-xs text-[#475569] truncate max-w-[200px]">{quote.title || "Untitled estimate"}</p>
           </div>
         </div>
       </td>
@@ -280,7 +285,7 @@ const QuoteCard = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSe
               {expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "Expired" : quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}
             </span>
           </div>
-          <p className="text-xs text-[#475569] truncate">{quote.title}</p>
+          <p className="text-xs text-[#475569] truncate">{quote.title || "Untitled estimate"}</p>
         </div>
         <div className="flex items-center gap-2 mb-4">
           <div className="w-7 h-7 rounded-md bg-white/5 flex items-center justify-center text-[#475569] text-xs font-semibold">
@@ -346,47 +351,54 @@ const MobileQuoteCard = ({
     canSendForSignature(quote.status) ? "Send" : isSignedQuote(quote.status) && !quote.linkedProjectId ? "Convert" : "View";
 
   return (
-    <motion.button
-      type="button"
+    <motion.div
+      role="group"
+      aria-label={`Quote ${quote.quoteNumber}`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      onClick={onTap}
       className={cn(
         "w-full rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 text-left shadow-sm transition-all",
         isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex items-start gap-3">
-          <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", expired ? "bg-amber-100" : "bg-[#0891B2]/10")}>
-            <FileStack size={18} className={expired ? "text-amber-600" : "text-[#0891B2]"} />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#0F172A]">{quote.quoteNumber}</p>
-            <p className="truncate text-sm text-[#475569]">{quote.leadId ? quote.leadName || quote.clientName : quote.clientName}</p>
-            <div className="mt-1 inline-flex rounded-full bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#475569]">
-              {recipientLabel}
+      <button
+        type="button"
+        onClick={onTap}
+        aria-label={`View quote ${quote.quoteNumber} for ${quote.leadId ? quote.leadName || quote.clientName : quote.clientName}`}
+        className="block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] focus-visible:ring-offset-2"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex items-start gap-3">
+            <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", expired ? "bg-amber-100" : "bg-[#0891B2]/10")}>
+              <FileStack size={18} className={expired ? "text-amber-600" : "text-[#0891B2]"} />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-[#0F172A]">{quote.quoteNumber}</p>
+              <p className="truncate text-sm text-[#475569]">{quote.leadId ? quote.leadName || quote.clientName : quote.clientName}</p>
+              <div className="mt-1 inline-flex rounded-full bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#475569]">
+                {recipientLabel}
+              </div>
             </div>
           </div>
+          <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold", statusConfig.bg, statusConfig.text)}>
+            <StatusIcon size={11} />
+            {quote.status}
+          </span>
         </div>
-        <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold", statusConfig.bg, statusConfig.text)}>
-          <StatusIcon size={11} />
-          {quote.status}
-        </span>
-      </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Amount</p>
-          <p className="mt-1 text-base font-semibold text-[#0F172A]">{formatCurrency(quote.total)}</p>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
+            <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Amount</p>
+            <p className="mt-1 text-base font-semibold text-[#0F172A]">{formatCurrency(quote.total)}</p>
+          </div>
+          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
+            <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Valid Until</p>
+            <p className={cn("mt-1 text-sm font-semibold", expired ? "text-amber-600" : "text-[#0F172A]")}>
+              {formatDate(quote.validUntil)}
+            </p>
+          </div>
         </div>
-        <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Valid Until</p>
-          <p className={cn("mt-1 text-sm font-semibold", expired ? "text-amber-600" : "text-[#0F172A]")}>
-            {formatDate(quote.validUntil)}
-          </p>
-        </div>
-      </div>
+      </button>
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3">
         <div>
@@ -405,7 +417,7 @@ const MobileQuoteCard = ({
           {quickLabel}
         </Button>
       </div>
-    </motion.button>
+    </motion.div>
   );
 };
 
@@ -414,7 +426,7 @@ const MobileQuoteCard = ({
 // ============================================
 const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
   isOpen: boolean; onClose: () => void; quote: Quote | null;
-  onSubmit: (data: Partial<Quote>) => void;
+  onSubmit: (data: Partial<Quote>) => Promise<boolean>;
 }) => {
   const { isMobile } = useIsMobile();
   const [formData, setFormData] = useState({
@@ -431,16 +443,24 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
   const [recipientSearch, setRecipientSearch] = useState("");
   const [roofEstimates, setRoofEstimates] = useState<RoofEstimate[]>([]);
   const [selectedEstimateId, setSelectedEstimateId] = useState<string>("");
+  const [saving, setSaving] = useState(false);
+  const emailEdited = useRef(false);
 
   useEffect(() => {
-    if (isOpen) {
-      getClients().then(setClients).catch(() => { });
-      getLeads().then(setLeads).catch(() => { });
-      getEstimates().then(setRoofEstimates).catch(() => { });
-    }
+    if (!isOpen) return;
+    let cancelled = false;
+    getClients().then((data) => { if (!cancelled) setClients(data); }).catch(() => { });
+    getLeads().then((data) => { if (!cancelled) setLeads(data); }).catch(() => { });
+    getEstimates().then((data) => { if (!cancelled) setRoofEstimates(data); }).catch(() => { });
+    return () => { cancelled = true; };
   }, [isOpen]);
 
-  useState(() => {
+  useEffect(() => {
+    if (!isOpen) return;
+    emailEdited.current = false;
+    setRecipientSearch("");
+    setRecipientType(quote?.leadId ? "lead" : "client");
+    setSelectedEstimateId(quote?.roofEstimateId || "");
     if (quote) {
       setFormData({
         title: quote.title, clientId: quote.clientId || "", clientName: quote.clientName,
@@ -451,17 +471,34 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
         validUntil: quote.validUntil ? new Date(quote.validUntil).toISOString().split("T")[0] : "",
         priority: quote.priority, status: quote.status,
         items: quote.items.length > 0 ? quote.items : [{ id: "new-1", description: "", quantity: 1, rate: 0, amount: 0 }],
-        discount: quote.discount, tax: quote.tax,
+        discount: quote.discount,
+        tax: quote.taxRate ?? (quote.subtotal > 0 ? quote.tax / quote.subtotal * 100 : 0),
       });
-      if (quote.leadId) setRecipientType("lead");
-      if (quote.roofEstimateId) setSelectedEstimateId(quote.roofEstimateId);
+    } else {
+      setFormData({
+        title: "", clientId: "", clientName: "", clientEmail: "", clientCompany: "",
+        leadId: "", leadName: "", projectName: "", description: "", notes: "",
+        terms: "A material deposit is due before scheduling. Remaining balance is due upon substantial completion. Quote valid for 14 days unless otherwise noted.",
+        validUntil: "", priority: "medium", status: "draft",
+        items: [{ id: "new-1", description: "", quantity: 1, rate: 0, amount: 0 }],
+        discount: 0, tax: 13,
+      });
     }
-  });
+  }, [isOpen, quote]);
+
+  useEffect(() => {
+    if (!isOpen || recipientType !== "client") return;
+    setFormData((current) => {
+      if (emailEdited.current || current.clientEmail || !current.clientId) return current;
+      const email = getClientEmail(clients.find((client) => String(client.id) === current.clientId));
+      return email ? { ...current, clientEmail: email } : current;
+    });
+  }, [clients, isOpen, quote, recipientType, formData.clientId]);
 
   const updateItem = (index: number, field: keyof QuoteItem, value: string | number) => {
     setFormData(prev => {
       const newItems = [...prev.items];
-      (newItems[index] as any)[field] = value;
+      newItems[index] = { ...newItems[index], [field]: value };
       if (field === "quantity" || field === "rate") {
         newItems[index].amount = Number(newItems[index].quantity) * Number(newItems[index].rate);
       }
@@ -485,31 +522,37 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
   const taxAmount = subtotal * (formData.tax / 100);
   const total = subtotal + taxAmount - formData.discount;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     const validUntilDate = formData.validUntil || new Date(Date.now() + 30 * 86400000).toISOString();
-    onSubmit({
-      title: formData.title,
-      clientId: recipientType === "client" ? (formData.clientId || undefined) : undefined,
-      clientName: recipientType === "client" ? formData.clientName : (formData.leadName || ""),
-      clientEmail: formData.clientEmail,
-      clientCompany: formData.clientCompany,
-      leadId: recipientType === "lead" ? (formData.leadId || undefined) : undefined,
-      leadName: recipientType === "lead" ? formData.leadName : undefined,
-      projectName: formData.projectName,
-      description: formData.description, notes: formData.notes, terms: formData.terms,
-      validUntil: validUntilDate, priority: formData.priority, status: formData.status,
-      items: formData.items, subtotal, tax: taxAmount, discount: formData.discount, total,
-      currency: "CAD",
-      roofEstimateId: selectedEstimateId || undefined,
-    });
-    onClose();
+    setSaving(true);
+    try {
+      const saved = await onSubmit({
+        title: formData.title,
+        clientId: recipientType === "client" ? (formData.clientId || undefined) : undefined,
+        clientName: recipientType === "client" ? formData.clientName : (formData.leadName || ""),
+        clientEmail: formData.clientEmail,
+        clientCompany: formData.clientCompany,
+        leadId: recipientType === "lead" ? (formData.leadId || undefined) : undefined,
+        leadName: recipientType === "lead" ? formData.leadName : undefined,
+        projectName: formData.projectName,
+        description: formData.description, notes: formData.notes, terms: formData.terms,
+        validUntil: validUntilDate, priority: formData.priority, status: formData.status,
+        items: formData.items, subtotal, tax: taxAmount, taxRate: formData.tax, discount: formData.discount, total,
+        currency: quote?.currency || "CAD",
+        roofEstimateId: selectedEstimateId === "none" ? undefined : selectedEstimateId || undefined,
+      });
+      if (saved) onClose();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const hasRecipient = recipientType === "client" ? !!formData.clientName : !!formData.leadName;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && !saving && onClose()}>
       <DialogContent className="w-[calc(100vw-1rem)] max-w-[700px] rounded-md p-0 overflow-hidden max-h-[92dvh] overflow-y-auto sm:max-w-[700px]">
         <div className={cn("border-b border-[rgba(15,23,42,0.06)]", isMobile ? "p-4" : "p-6")}>
           <DialogHeader>
@@ -592,7 +635,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                             .map(c => {
                               const cId = String(c.id || "");
                               const cName = String(c.clientName || "");
-                              const cEmail = String(c.primaryEmail || "");
+                              const cEmail = getClientEmail(c);
                               const cCompany = String((c as any).companyName || "");
                               return (
                                 <button key={cId} type="button"
@@ -649,7 +692,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                 </div>
               </div>
               <div><Label className="text-xs text-[#475569]">Email</Label>
-                <Input value={formData.clientEmail} onChange={e => setFormData(p => ({ ...p, clientEmail: e.target.value }))}
+                <Input value={formData.clientEmail} onChange={e => { emailEdited.current = true; setFormData(p => ({ ...p, clientEmail: e.target.value })); }}
                   placeholder="homeowner@example.com" type="email" className="mt-1 rounded-md" />
               </div>
             </div>
@@ -772,7 +815,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="text-[#475569]">Tax (%)</span>
                     <Input type="number" value={formData.tax} onChange={e => setFormData(p => ({ ...p, tax: Number(e.target.value) }))}
-                      className="w-16 h-7 text-xs text-center rounded-md" min={0} max={100} />
+                      className="w-16 h-7 text-xs text-center rounded-md" min={0} max={100} step="any" />
                     <span className="font-medium w-20 text-right">{formatCurrency(taxAmount)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 text-sm">
@@ -827,8 +870,8 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
             </div>
           </div>
           <DialogFooter className={cn("gap-3 border-t border-[rgba(15,23,42,0.06)]", isMobile ? "p-4 pt-4 flex-col" : "p-6 pt-0")}>
-            <Button type="button" variant="outline" onClick={onClose} className={cn("rounded-md", isMobile && "w-full")}>Cancel</Button>
-            <Button type="submit" disabled={!formData.title || !hasRecipient}
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving} className={cn("rounded-md", isMobile && "w-full")}>Cancel</Button>
+            <Button type="submit" disabled={saving || !formData.title || !hasRecipient}
               className={cn("bg-[#0891B2] hover:bg-[#0E7490] text-white rounded-md", isMobile && "w-full")}>
               {quote ? <><CheckCircle2 size={16} className="mr-2" />Update Quote</> : <><Plus size={16} className="mr-2" />Create Quote</>}
             </Button>
@@ -852,7 +895,7 @@ const QuoteDetailDialog = ({ isOpen, onClose, quote, onEdit, onDelete, onSend, o
   const expired = isExpired(quote.validUntil, quote.status);
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
+      <DialogContent data-guidance="estimate-preview" className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#0891B2]/5 to-transparent">
           <div className="flex items-start justify-between">
             <div>
@@ -863,7 +906,7 @@ const QuoteDetailDialog = ({ isOpen, onClose, quote, onEdit, onDelete, onSend, o
                 </span>
                 {quote.priority === "high" && <span className="px-2 py-0.5 bg-red-100 text-red-600 rounded-full text-xs font-semibold">High Priority</span>}
               </div>
-              <p className="text-sm text-[#475569]">{quote.title}</p>
+              <p className="text-sm text-[#475569]">{quote.title || "Untitled estimate"}</p>
             </div>
             <p className="text-xl sm:text-2xl font-bold text-[#0891B2]">{formatCurrency(quote.total)}</p>
           </div>
@@ -956,7 +999,7 @@ const QuoteDetailDialog = ({ isOpen, onClose, quote, onEdit, onDelete, onSend, o
 // Helper: map backend QuoteEntity to frontend Quote type
 function mapApiQuote(q: QuoteEntity): Quote {
   const clientName = q.client?.clientName || "";
-  const lead = (q as any).lead;
+  const lead = q.lead;
   const leadName = [lead?.firstName, lead?.lastName].filter(Boolean).join(" ").trim() || lead?.companyName || "";
   const normalizedStatus = q.status.toLowerCase() === "rejected"
       ? "rejected"
@@ -966,10 +1009,12 @@ function mapApiQuote(q: QuoteEntity): Quote {
     quoteNumber: q.quoteNumber,
     clientId: q.client?.id,
     clientName: clientName || leadName || "Unknown",
-    clientEmail: undefined,
-    leadId: (q as any).leadId || undefined,
+    clientEmail: q.client?.primaryEmail?.trim() || q.client?.contacts?.[0]?.email?.trim() || lead?.email?.trim() || undefined,
+    clientCompany: q.client?.companyName || lead?.companyName || undefined,
+    leadId: q.leadId || undefined,
     leadName: leadName || undefined,
-    title: q.quoteNumber,
+    title: q.title || "",
+    projectName: q.projectName || undefined,
     items: (q.items || []).map((item, idx) => ({
       id: `item-${idx}`,
       description: item.description,
@@ -979,6 +1024,7 @@ function mapApiQuote(q: QuoteEntity): Quote {
     })),
     subtotal: q.subtotal,
     tax: q.taxAmount,
+    taxRate: q.taxRate,
     discount: q.discountAmount,
     total: q.total,
     status: normalizedStatus as Quote["status"],
@@ -1035,8 +1081,8 @@ const QuotesPage = () => {
   const fetchQuotes = useCallback(async () => {
     try {
       setLoading(true);
-      const result = await getQuotes({ limit: 200 });
-      setQuotes(result.data.map(mapApiQuote));
+      const result = await getAllQuotes();
+      setQuotes(result.map(mapApiQuote));
     } catch (err) {
       console.error("Failed to load quotes:", err);
       toast({ title: "Error", description: "Failed to load quotes", variant: "destructive" });
@@ -1156,17 +1202,22 @@ const QuotesPage = () => {
   }, [dateFilter, mobileStatusTab, searchQuery, statusFilter]);
 
   const totalPages = Math.ceil(filteredQuotes.length / itemsPerPage);
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, Math.max(1, totalPages)));
+  }, [totalPages]);
   const paginatedQuotes = filteredQuotes.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   // Handlers
   const handleCreateQuote = async (data: Partial<Quote>) => {
     try {
       const apiPayload: Record<string, unknown> = {
+        title: data.title?.trim() || null,
+        projectName: data.projectName?.trim() || null,
         clientId: data.clientId || null,
         leadId: data.leadId || null,
         validUntil: data.validUntil || new Date(Date.now() + 30 * 86400000).toISOString(),
         currency: data.currency || "CAD",
-        taxRate: 13,
+        taxRate: data.taxRate,
         discountAmount: data.discount || 0,
         notes: data.notes,
         terms: data.terms,
@@ -1182,20 +1233,25 @@ const QuotesPage = () => {
       await createQuote(apiPayload);
       toast({ title: "Quote Created", description: "New quote has been created successfully." });
       fetchQuotes();
+      return true;
     } catch (err) {
       console.error("Failed to create quote:", err);
       toast({ title: "Error", description: "Failed to create quote", variant: "destructive" });
+      return false;
     }
   };
 
   const handleEditQuote = async (data: Partial<Quote>) => {
-    if (!currentQuote) return;
+    if (!currentQuote) return false;
     try {
       const apiPayload: Record<string, unknown> = {
+        title: data.title?.trim() || null,
+        projectName: data.projectName?.trim() || null,
         clientId: data.clientId || null,
         leadId: data.leadId || null,
         validUntil: data.validUntil,
         currency: data.currency || "CAD",
+        taxRate: data.taxRate,
         discountAmount: data.discount || 0,
         notes: data.notes,
         terms: data.terms,
@@ -1211,9 +1267,11 @@ const QuotesPage = () => {
       await updateQuote(currentQuote.id, apiPayload);
       toast({ title: "Quote Updated", description: `${currentQuote.quoteNumber} has been updated.` });
       fetchQuotes();
+      return true;
     } catch (err) {
       console.error("Failed to update quote:", err);
       toast({ title: "Error", description: "Failed to update quote", variant: "destructive" });
+      return false;
     }
   };
 
@@ -1261,9 +1319,13 @@ const QuotesPage = () => {
     if (!original) return;
     try {
       const apiPayload: Record<string, unknown> = {
+        title: original.title || null,
+        projectName: original.projectName || null,
+        clientId: original.clientId || null,
+        leadId: original.leadId || null,
         validUntil: new Date(Date.now() + 30 * 86400000).toISOString(),
         currency: original.currency || "CAD",
-        taxRate: 13,
+        taxRate: original.taxRate,
         discountAmount: original.discount || 0,
         notes: original.notes,
         terms: original.terms,
@@ -1459,10 +1521,10 @@ const QuotesPage = () => {
                 : "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6"
             )}
           >
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Total Pipeline" value={formatCurrency(stats.totalValue)} subtitle={`${stats.totalCount} quotes`} icon={DollarSign} color="teal" trend={{ value: 12, positive: true }} delay={0} /></div>
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Signed Value" value={formatCurrency(stats.acceptedValue)} subtitle="Contracts ready to convert" icon={CheckCircle2} color="green" trend={{ value: 8, positive: true }} delay={0.05} /></div>
+            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Total Pipeline" value={formatCurrency(stats.totalValue)} subtitle={`${stats.totalCount} quotes`} icon={DollarSign} color="teal" delay={0} /></div>
+            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Signed Value" value={formatCurrency(stats.acceptedValue)} subtitle="Contracts ready to convert" icon={CheckCircle2} color="green" delay={0.05} /></div>
             <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Pending" value={formatCurrency(stats.pendingValue)} subtitle="Awaiting response" icon={Clock3} color="gold" delay={0.1} /></div>
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Win Rate" value={`${stats.conversionRate}%`} subtitle="Conversion rate" icon={Target} color="purple" trend={{ value: 3, positive: true }} delay={0.15} /></div>
+            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Win Rate" value={`${stats.conversionRate}%`} subtitle="Conversion rate" icon={Target} color="purple" delay={0.15} /></div>
             <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Avg. Value" value={formatCurrency(stats.avgValue)} subtitle="Per quote" icon={TrendingUp} color="blue" delay={0.2} /></div>
             <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Expiring Soon" value={stats.expiringSoonCount} subtitle="Within 7 days" icon={AlertTriangle} color="red" delay={0.25} /></div>
           </div>

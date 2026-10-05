@@ -13,6 +13,8 @@ import axios from 'axios';
 import { config } from '../../config';
 import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
+import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
+import { assertPaidEstimatorUsageEnabled } from './paid-provider-access';
 
 // ── Constants ─────────────────────────────────────────────────────────────
 const SOLAR_API_BASE = 'https://solar.googleapis.com';
@@ -108,9 +110,10 @@ class SolarRoofService {
         lat: number,
         lng: number,
     ): Promise<BuildingInsightsResponse> {
+        assertPaidEstimatorUsageEnabled();
         const apiKey = config.integrations.google.solarApiKey;
         if (!apiKey) {
-            throw new Error('GOOGLE_SOLAR_API_KEY is not configured');
+            throw new ServiceUnavailableError('Solar roof insights are not configured');
         }
 
         const url = `${SOLAR_API_BASE}/v1/buildingInsights:findClosest`;
@@ -139,6 +142,9 @@ class SolarRoofService {
      */
     extractRoofData(response: BuildingInsightsResponse): SolarRoofInsights {
         const sp = response.solarPotential;
+        if (!Number.isFinite(sp?.wholeRoofStats?.areaMeters2) || sp.wholeRoofStats.areaMeters2 <= 0) {
+            throw new ServiceUnavailableError('Solar provider returned an invalid roof area');
+        }
         const wholeRoof = sp.wholeRoofStats;
 
         const segments = (sp.roofSegmentStats || []).map((seg) => ({
@@ -169,7 +175,7 @@ class SolarRoofService {
 
     /**
      * Full pipeline: fetch + extract + save to DB.
-     * If lat/lng are 0 or missing, geocode from address using the existing geocoding service.
+     * Geocode missing coordinates; zero is a valid latitude or longitude.
      */
     async getRoofInsights(
         lat: number,
@@ -178,11 +184,19 @@ class SolarRoofService {
         estimateId?: string,
         address?: string,
     ): Promise<SolarRoofInsights & { id: string }> {
+        assertPaidEstimatorUsageEnabled();
+        if (estimateId) {
+            const estimate = await prisma.roofEstimate.findFirst({
+                where: { id: estimateId, tenantId }, select: { id: true },
+            });
+            if (!estimate) throw new NotFoundError('Roof estimate not found');
+        }
+
         // Geocode if lat/lng not provided but address is
         let resolvedLat = lat;
         let resolvedLng = lng;
 
-        if ((!resolvedLat || !resolvedLng) && address) {
+        if ((!Number.isFinite(resolvedLat) || !Number.isFinite(resolvedLng)) && address) {
             try {
                 const { roofEstimatorService } = await import('./roof-estimator.service');
                 const geo = await roofEstimatorService.geocodeAddressWithFallback(address, 'solar-insights');
@@ -197,8 +211,9 @@ class SolarRoofService {
             }
         }
 
-        if (!resolvedLat || !resolvedLng) {
-            throw new Error('Latitude and longitude are required (or provide an address to geocode)');
+        if (!Number.isFinite(resolvedLat) || !Number.isFinite(resolvedLng)
+            || Math.abs(resolvedLat) > 90 || Math.abs(resolvedLng) > 180) {
+            throw new BadRequestError('Valid latitude and longitude are required (or provide an address to geocode)');
         }
 
         const raw = await this.fetchBuildingInsights(resolvedLat, resolvedLng);

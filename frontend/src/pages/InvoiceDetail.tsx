@@ -1,5 +1,5 @@
 // src/pages/InvoiceDetail.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -56,72 +56,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { InvoiceEntity } from "@/features/invoices/services/invoice-service";
+import { InvoicePaymentLink } from "@/features/billing/components/InvoicePaymentLink";
 
 // ============================================
 // TYPES
 // ============================================
 
-interface InvoiceItem {
-  id: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  amount: number;
-  taxRate?: number;
-}
-
-interface InvoiceData {
-  id: string;
-  invoiceNumber: string;
-  status: string;
-  issueDate: string;
-  dueDate: string;
-  currency: string;
-  subtotal: number;
-  taxRate?: number;
-  taxAmount: number;
-  discountAmount: number;
-  total: number;
-  amountPaid: number;
-  amountDue: number;
-  sentAt?: string;
-  viewedAt?: string;
-  paidAt?: string;
-  notes?: string;
-  terms?: string;
-  businessName?: string;
-  businessEmail?: string;
-  businessPhone?: string;
-  businessAddress?: Record<string, string>;
-  businessGstHstNumber?: string;
-  clientBusinessName?: string;
-  clientEmail?: string;
-  clientPhone?: string;
-  clientAddress?: Record<string, string>;
-  clientGstHstNumber?: string;
-  client?: {
-    id: string;
-    clientName: string;
-    companyName?: string;
-    primaryEmail?: string;
-    primaryPhone?: string;
-    streetAddress?: string;
-    city?: string;
-    province?: string;
-    postalCode?: string;
-    country?: string;
-  };
-  items: InvoiceItem[];
-  payments?: Array<{
-    id: string;
-    amount: number;
-    paymentMethod: string;
-    paymentDate: string;
-    reference?: string | null;
-    notes?: string | null;
-  }>;
-  createdAt: string;
-}
+type InvoiceData = InvoiceEntity;
 
 // ============================================
 // UTILITIES
@@ -205,6 +147,8 @@ const SectionCard = ({ title, icon: Icon, children }: { title: string; icon: Luc
 
 const InvoiceDetailPage = () => {
   const { id } = useParams<{ id: string }>();
+  const currentInvoiceId = useRef(id);
+  currentInvoiceId.current = id;
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
@@ -217,15 +161,22 @@ const InvoiceDetailPage = () => {
   const [paymentNotes, setPaymentNotes] = useState("");
 
   useEffect(() => {
-    if (!id) return;
+    let active = true;
+    setInvoice(null);
+    setPaymentSheetOpen(false);
+    if (!id) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     getInvoiceById(id)
-      .then((data) => setInvoice(data))
+      .then((data) => { if (active) setInvoice(data); })
       .catch(() => {
-        toast({ title: "Error", description: "Failed to load invoice.", variant: "destructive" });
+        if (active) toast({ title: "Error", description: "Failed to load invoice.", variant: "destructive" });
       })
-      .finally(() => setLoading(false));
-  }, [id]);
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [id, toast]);
 
   const handleSend = async () => {
     if (!invoice) return;
@@ -244,10 +195,24 @@ const InvoiceDetailPage = () => {
 
   const handleRecordPayment = async () => {
     if (!invoice) return;
+    const amount = Number(paymentAmount);
+    const outstanding = Math.max(Number(invoice.amountDue ?? invoice.total - (invoice.amountPaid || 0)), 0);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast({ title: "Invalid payment amount", description: "Enter a finite amount greater than zero.", variant: "destructive" });
+      return;
+    }
+    if (!Number.isFinite(outstanding)) {
+      toast({ title: "Invoice balance unavailable", description: "Refresh the invoice before recording a payment.", variant: "destructive" });
+      return;
+    }
+    if (amount > outstanding) {
+      toast({ title: "Payment exceeds outstanding balance", description: `Enter an amount no greater than ${formatCurrency(outstanding, invoice.currency)}.`, variant: "destructive" });
+      return;
+    }
     setActionLoading("paid");
     try {
       await recordInvoicePayment(invoice.id, {
-        amount: Number(paymentAmount),
+        amount,
         paymentMethod: paymentMethod as
           | "CASH"
           | "CREDIT_CARD"
@@ -265,8 +230,9 @@ const InvoiceDetailPage = () => {
       setInvoice(updated);
       setPaymentSheetOpen(false);
       setPaymentNotes("");
-    } catch {
-      toast({ title: "Error", description: "Failed to record payment.", variant: "destructive" });
+    } catch (error) {
+      const message = (error as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+      toast({ title: "Payment not recorded", description: typeof message === "string" ? message : "Failed to record payment. Refresh the invoice balance and try again.", variant: "destructive" });
     } finally {
       setActionLoading(null);
     }
@@ -289,6 +255,7 @@ const InvoiceDetailPage = () => {
         invoiceDate: new Date().toISOString(),
         dueDate: invoice.dueDate || new Date(Date.now() + 30 * 86400000).toISOString(),
         currency: invoice.currency || "CAD",
+        taxRate: invoice.taxRate,
         discountAmount: invoice.discountAmount || 0,
         notes: invoice.notes,
         items: invoice.items.map((item, index) => ({
@@ -326,7 +293,7 @@ const InvoiceDetailPage = () => {
 
   useEffect(() => {
     if (!invoice) return;
-    const outstanding = Math.max(Number(invoice.amountDue || invoice.total - invoice.amountPaid), 0);
+    const outstanding = Math.max(Number(invoice.amountDue ?? invoice.total - invoice.amountPaid), 0);
     setPaymentAmount(outstanding > 0 ? String(outstanding) : "");
   }, [invoice]);
 
@@ -380,7 +347,7 @@ const InvoiceDetailPage = () => {
     : "";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div data-guidance="invoice-details" className="min-h-screen bg-[#F8FAFC]">
       {/* Header */}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-white/80 border-b border-[rgba(15,23,42,0.06)]">
         <div className="flex h-16 items-center justify-between px-6">
@@ -462,6 +429,10 @@ const InvoiceDetailPage = () => {
 
       {/* Content */}
       <div className={cn("max-w-5xl mx-auto space-y-6 p-6", isMobile && "pb-28 px-4 pt-4")}>
+        <InvoicePaymentLink key={invoice.id} invoice={invoice} onRefresh={async () => {
+          const updated = await getInvoiceById(invoice.id);
+          if (currentInvoiceId.current === invoice.id) setInvoice(updated);
+        }} />
         {/* Summary Cards */}
         <div
           className={cn(
@@ -641,7 +612,7 @@ const InvoiceDetailPage = () => {
                 <div key={payment.id} className="rounded-md border border-[rgba(15,23,42,0.06)] px-4 py-3">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-sm font-medium text-[#0F172A]">{payment.paymentMethod.replaceAll("_", " ")}</p>
+                      <p className="text-sm font-medium text-[#0F172A]">{payment.paymentMethod.replace(/_/g, " ")}</p>
                       <p className="text-xs text-[#94A3B8]">{formatDate(payment.paymentDate)}</p>
                     </div>
                     <span className="text-sm font-semibold text-green-600">{formatCurrency(payment.amount, invoice.currency)}</span>

@@ -832,7 +832,7 @@ export class LeadsService {
       throw new NotFoundError('Lead not found', ErrorCodes.RESOURCE_NOT_FOUND);
     }
 
-    if (lead.status === 'WON' && lead.convertedToClientId) {
+    if (lead.convertedToClientId) {
       throw new BadRequestError('Lead has already been converted', ErrorCodes.VALIDATION_FAILED);
     }
 
@@ -842,6 +842,19 @@ export class LeadsService {
     const isBusinessClient = normalizedClientType === 'BUSINESS';
 
     const result = await prisma.$transaction(async (tx) => {
+      // Manual and deal-won conversions must serialize on the same lead.
+      await tx.$queryRaw`SELECT "id" FROM "Lead" WHERE "id" = ${leadId} AND "tenantId" = ${tenantId} FOR UPDATE`;
+      const currentLead = await tx.lead.findFirst({
+        where: { id: leadId, tenantId },
+        select: { convertedToClientId: true },
+      });
+      if (!currentLead) {
+        throw new NotFoundError('Lead not found', ErrorCodes.RESOURCE_NOT_FOUND);
+      }
+      if (currentLead.convertedToClientId) {
+        throw new BadRequestError('Lead has already been converted', ErrorCodes.VALIDATION_FAILED);
+      }
+
       // 1. Create client — maps lead fields to CreateClientDto shape
       const client = await tx.client.create({
         data: {
@@ -900,7 +913,7 @@ export class LeadsService {
 
       // 3. Mark lead as converted
       await tx.lead.update({
-        where: { id: leadId },
+        where: { id_tenantId: { id: leadId, tenantId } },
         data: {
           status: 'WON',
           convertedAt: new Date(),

@@ -1,3 +1,4 @@
+import { openProductTour } from "@/features/guidance/events";
 // src/pages/HelpCenter.tsx
 
 import { useState, useMemo, useRef, useEffect } from "react";
@@ -5,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { TutorialDialog } from "@/components/help/TutorialDialog";
 import {
     Search,
@@ -61,7 +62,6 @@ interface QuickStartCard {
     icon: LucideIcon;
     color: string;
     bgColor: string;
-    articles: number;
 }
 
 interface KBArticle {
@@ -86,23 +86,16 @@ interface VideoTutorial {
     category: string;
 }
 
-interface SystemService {
-    name: string;
-    status: "operational" | "degraded" | "outage";
-    uptime: string;
-}
-
 interface ShortcutItem {
     keys: string[];
     action: string;
 }
 
-interface ChangelogEntry {
-    version: string;
-    date: string;
+interface WorkflowEntry {
+    id: string;
     title: string;
-    type: "feature" | "improvement" | "fix";
     description: string;
+    route: string;
 }
 
 // ============================================
@@ -110,137 +103,74 @@ interface ChangelogEntry {
 // ============================================
 
 const quickStartCards: QuickStartCard[] = [
-    { id: "getting-started", title: "Getting Started", description: "Quick setup guide for new users", icon: Zap, color: "text-[#0891B2]", bgColor: "bg-[#0891B2]/8", articles: 12 },
-    { id: "crm-basics", title: "CRM Basics", description: "Leads, contacts, and pipeline management", icon: Target, color: "text-[#16A34A]", bgColor: "bg-[#16A34A]/8", articles: 18 },
-    { id: "ai-features", title: "AI Features", description: "Ask Zodo AI, AI insights, and smart automation", icon: Sparkles, color: "text-[#7C3AED]", bgColor: "bg-[#7C3AED]/8", articles: 8 },
-    { id: "integrations", title: "Integrations", description: "Connect with third-party tools and APIs", icon: Plug, color: "text-[#EA580C]", bgColor: "bg-[#EA580C]/8", articles: 15 },
-    { id: "billing", title: "Billing & Plans", description: "Subscription management and invoicing", icon: CreditCard, color: "text-[#D97706]", bgColor: "bg-[#D97706]/8", articles: 9 },
-    { id: "security", title: "Security & Privacy", description: "Data protection, 2FA, and compliance", icon: Shield, color: "text-[#DC2626]", bgColor: "bg-[#DC2626]/8", articles: 11 },
+    { id: "getting-started", title: "Getting Started", description: "Workspace settings and team access", icon: Zap, color: "text-[#0891B2]", bgColor: "bg-[#0891B2]/8" },
+    { id: "crm-basics", title: "CRM Basics", description: "Homeowner leads, clients, and pipeline stages", icon: Target, color: "text-[#16A34A]", bgColor: "bg-[#16A34A]/8" },
+    { id: "roofing", title: "Roofing Jobs", description: "Inspections, insurance claims, and projects", icon: FolderKanban, color: "text-[#7C3AED]", bgColor: "bg-[#7C3AED]/8" },
+    { id: "integrations", title: "Integrations", description: "Mailbox configuration and availability", icon: Plug, color: "text-[#EA580C]", bgColor: "bg-[#EA580C]/8" },
+    { id: "billing", title: "Quotes & Invoices", description: "Estimates, invoices, and recorded payments", icon: CreditCard, color: "text-[#D97706]", bgColor: "bg-[#D97706]/8" },
+    { id: "security", title: "Account & Access", description: "Passwords, roles, and permissions", icon: Shield, color: "text-[#DC2626]", bgColor: "bg-[#DC2626]/8" },
 ];
 
-const kbCategories = ["General", "CRM", "AI", "Invoicing", "Integrations", "Security"] as const;
+const kbCategories = ["General", "CRM", "Roofing", "Invoicing", "Integrations", "Security"] as const;
 
 const kbArticles: KBArticle[] = [
-    // General
-    { id: "kb1", title: "How to set up your workspace", content: "Navigate to Settings → General to configure your organization name, timezone, default currency, and branding. Upload your company logo and set your preferred date format. All users in your tenant will inherit these defaults.", category: "General" },
-    { id: "kb2", title: "Managing user roles and permissions", content: "Go to Settings → Roles & Permissions to create custom roles. Assign granular permissions for each module (Leads, Contacts, Invoices, etc.). Use the RBAC matrix to control view, create, edit, and delete access levels per role.", category: "General" },
-    { id: "kb3", title: "Customizing the dashboard", content: "Your dashboard intelligently adapts based on your role and activity patterns. Pin frequently used widgets, rearrange stat cards, and configure the AI Daily Summary to show metrics that matter most to your workflow.", category: "General" },
-    { id: "kb4", title: "Importing and exporting data", content: "Use the Import/Export buttons on any list page. Supported formats include CSV, XLSX, and JSON. Map imported columns to CRM fields, preview before confirming, and handle duplicates via merge rules.", category: "General" },
-    // CRM
-    { id: "kb5", title: "Creating and managing leads", content: "Add leads manually or via import. Track lead source, assign to team members, set priority, and move through pipeline stages. Use AI Lead Scoring to automatically rank leads by conversion probability.", category: "CRM" },
-    { id: "kb6", title: "Pipeline management and stages", content: "Configure custom pipeline stages under Settings → Pipeline. Drag-and-drop leads across stages in the Kanban view. Set automated actions when leads move between stages, such as sending emails or assigning tasks.", category: "CRM" },
-    { id: "kb7", title: "Client 360° view explained", content: "The Client 360° view consolidates all interactions, invoices, projects, notes, attachments, and timeline history for a single client. Access it by clicking any client name in the Client List.", category: "CRM" },
-    { id: "kb8", title: "Managing contacts and companies", content: "Contacts are individuals; Companies are organizations. Link contacts to companies, track interaction history, and set up contact groups for segmented communication campaigns.", category: "CRM" },
-    // AI
-    { id: "kb9", title: "Using Ask Zodo AI", content: "Click the Sparkles icon in the header or use the floating AI button. Ask contextual questions about candidates, jobs, pipelines, or any CRM data. Responses include confidence scores and suggested actions.", category: "AI" },
-    { id: "kb10", title: "AI-powered lead scoring", content: "Our ML model analyzes lead behavior, engagement patterns, and historical conversion data to assign a score from 0-100. View scores on the Leads page and sort by highest probability of conversion.", category: "AI" },
-    { id: "kb11", title: "Smart AI suggestions and insights", content: "The AI engine continuously monitors your pipeline and surfaces actionable insights: stalled leads, revenue forecasts, follow-up reminders, and optimal contact timing recommendations.", category: "AI" },
-    // Invoicing
-    { id: "kb12", title: "Creating professional invoices", content: "Navigate to Finance → Invoices → Create Invoice. Fill in client details, add line items with quantities and rates, apply taxes and discounts, then send directly via email or download as PDF.", category: "Invoicing" },
-    { id: "kb13", title: "Setting up recurring invoices", content: "Enable recurring billing on any invoice. Set the frequency (weekly, monthly, quarterly, annually), start date, and optional end date. The system auto-generates and sends invoices on schedule.", category: "Invoicing" },
-    { id: "kb14", title: "Tracking expenses and payments", content: "Log expenses under Finance → Expenses. Categorize by type, attach receipts, and link to projects or clients. Track payment statuses across all invoices from the Payments dashboard.", category: "Invoicing" },
-    // Integrations
-    { id: "kb15", title: "Connecting email services", content: "Integrate your Gmail, Outlook, or SMTP email under Settings → Email Settings. Once connected, send and receive emails directly from the CRM Letterbox. All correspondence is automatically logged in contact timelines.", category: "Integrations" },
-    { id: "kb16", title: "API and webhook configuration", content: "Access the API documentation at /api/docs. Generate API keys under Settings → Security. Configure webhooks to receive real-time notifications when CRM events occur (lead created, invoice paid, etc.).", category: "Integrations" },
-    { id: "kb17", title: "Calendar sync (Google, Outlook)", content: "Connect your Google Calendar or Outlook under Settings → Integrations. Bidirectional sync ensures all meetings and events appear in both your external calendar and the CRM Calendar module.", category: "Integrations" },
-    // Security
-    { id: "kb18", title: "Enabling two-factor authentication", content: "Go to Settings → Security → Two-Factor Authentication. Choose between authenticator app (TOTP) or SMS verification. All admin accounts are required to enable 2FA for compliance.", category: "Security" },
-    { id: "kb19", title: "Data encryption and compliance", content: "All data is encrypted at rest (AES-256) and in transit (TLS 1.3). We are SOC 2 Type II compliant and GDPR-ready. Data residency options are available for enterprise plans.", category: "Security" },
-    { id: "kb20", title: "Audit logs and activity tracking", content: "Every action in the CRM is logged with timestamp, user, IP address, and affected resource. Access audit logs under Settings → Security → Audit Logs. Export logs for compliance reporting.", category: "Security" },
+    { id: "kb1", title: "Getting started with your roofing workspace", content: "Review your organization settings under Settings > General and your business details under Settings > Company. Check your company name, contact details, and branding before preparing customer documents. The Product Tour in this Help Center walks through the workspace.", category: "General" },
+    { id: "kb2", title: "Adding team members", content: "Open Employees and choose Add Employee. Enter the team member's details and assign an appropriate role and department. Review the form result and invitation status before assuming the person has access.", category: "General" },
+    { id: "kb3", title: "Reading sales and revenue reports", content: "Open Reports and choose Sales or Revenue. Filter by date range and sales representative, then use Export CSV for the selected scope. Revenue is based on completed project contract values, not cash collected. The reports do not currently provide a previous-period growth comparison.", category: "General" },
+    { id: "kb4", title: "Using the AI assistant carefully", content: "Open Zodo AI from the workspace to ask a focused question about your roofing work. Check any suggested customer details, amounts, or next steps against the original CRM records. Do not enter passwords or provider keys. A workspace-managed OpenAI connection is not currently available in the integrations catalog.", category: "General" },
+    { id: "kb5", title: "Creating homeowner leads", content: "Open Leads and choose Add Lead. Record the homeowner's contact details, property information, lead source, and assigned team member. Review and save the form, then open the lead to plan the next follow-up.", category: "CRM" },
+    { id: "kb6", title: "Updating the lead pipeline", content: "Open Leads > Pipeline to review lead stages. Move a lead to the appropriate stage and check the save result. Reopen the lead to confirm its status. Stage changes do not mean an external email, message, or payment was completed.", category: "CRM" },
+    { id: "kb7", title: "Reviewing a client record", content: "Open Client List and select a client to review their details and related projects, quotes, invoices, and payments. Check that each record belongs to the correct customer before making changes.", category: "CRM" },
+    { id: "kb8", title: "Recording a roof inspection", content: "Open a lead and select Inspections. Create or edit an inspection with the property and roof assessment, damage observations, materials, estimate, and scheduling details. Save the inspection and review the saved record before using its report.", category: "Roofing" },
+    { id: "kb9", title: "Tracking an insurance claim", content: "Open a lead's Insurance Claims section to record the claim details and estimates. Keep these records aligned with the insurer's actual information. Saving a CRM claim record does not submit a claim to an insurer.", category: "Roofing" },
+    { id: "kb10", title: "Managing roofing projects", content: "Open Projects to review jobs, their customer, assigned team, dates, and status. Open a project before editing its details. Mark work completed only when it is actually complete, since project status affects sales and revenue reports.", category: "Roofing" },
+    { id: "kb11", title: "Preparing a roofing quote", content: "Open Quotes and create a quote for the correct customer. Review the scope, line items, quantities, rates, taxes, discounts, and total before saving or sending. Confirm the resulting quote status rather than assuming the customer accepted it.", category: "Invoicing" },
+    { id: "kb12", title: "Creating an invoice", content: "Open Finance > Invoices and choose New Invoice. Select the customer, enter line items, and check taxes, discounts, currency, and due date. Save and review the invoice before sending it or downloading a PDF.", category: "Invoicing" },
+    { id: "kb13", title: "Recording a payment", content: "Open Payments to record a payment actually received against the correct invoice. Check the amount and payment method, then verify the remaining invoice balance. Recording a payment does not charge a customer's card or connect a payment provider.", category: "Invoicing" },
+    { id: "kb14", title: "Configuring your mailbox", content: "Open Settings > Email to review the SMTP settings for outgoing mail and IMAP settings for incoming mail. These settings belong to your signed-in mailbox. A Configured label means settings are saved; it is not proof of successful delivery or synchronization.", category: "Integrations" },
+    { id: "kb15", title: "Checking integration availability", content: "The integrations catalog shows server-reported mailbox configuration. Providers marked Coming soon cannot be connected there. Outbound webhook management, workspace API keys, and the integration activity log are unavailable. Do not treat browser-local provider records as verified connections.", category: "Integrations" },
+    { id: "kb16", title: "Resetting your password", content: "Use Forgot Password on the login page and enter your registered email. Follow the reset instructions you receive. Never share a reset link, verification code, or password with another person.", category: "Security" },
+    { id: "kb17", title: "Understanding roles and permissions", content: "Access to leads, projects, financial records, and settings depends on your assigned role. Administrators can review Roles & Permissions. Ask your administrator about missing actions rather than using a shared account.", category: "Security" },
 ];
 
 const faqItems: FAQItem[] = [
-    { id: "faq1", question: "How do I reset my password?", answer: "Click 'Forgot Password' on the login page and enter your registered email. You'll receive a reset link valid for 24 hours. If you're logged in, go to Settings → Security → Change Password." },
-    { id: "faq2", question: "Can I customize the dashboard widgets?", answer: "Yes! The dashboard uses an intelligent layout that adapts to your role. You can pin/unpin widgets, rearrange cards, and configure which AI insights to display from the dashboard settings gear icon." },
-    { id: "faq3", question: "How do I import leads from a CSV file?", answer: "Navigate to Leads → All Leads, click the 'Import' button in the header. Upload your CSV file, map columns to CRM fields (name, email, phone, source, etc.), preview the data, and confirm the import." },
-    { id: "faq4", question: "What AI features are included in my plan?", answer: "All plans include AI Lead Scoring, AI Daily Summaries, and Ask Zodo AI. Pro plans unlock Advanced Analytics, Custom AI Reports, and AI-powered email suggestions. Enterprise adds custom model training." },
-    { id: "faq5", question: "How does the pipeline automation work?", answer: "Set up automation rules under Settings → Pipeline → Automation. Trigger actions when leads move between stages: auto-send emails, assign tasks, update fields, create calendar events, or notify team members via Slack/Teams." },
-    { id: "faq6", question: "Can I integrate with my existing email provider?", answer: "Yes, we support Gmail, Outlook 365, and any SMTP/IMAP provider. Go to Settings → Email Settings to connect. All sent and received emails are automatically logged in the relevant contact's timeline." },
-    { id: "faq7", question: "How do I generate reports?", answer: "Navigate to Analytics → Reports. Choose from pre-built templates (Sales, Revenue, Expense) or create custom reports. Export as PDF, CSV, or Excel. Schedule recurring reports to be emailed to stakeholders." },
-    { id: "faq8", question: "Is my data backed up automatically?", answer: "Yes, we perform automated backups every 6 hours with 30-day retention. Enterprise plans include continuous replication with point-in-time recovery. You can also request a manual data export at any time." },
-    { id: "faq9", question: "How do I add team members?", answer: "Go to Team → Users → Add User. Enter their email, assign a role, and select department. They'll receive an invitation email to set up their account. You can also bulk-invite via CSV upload." },
-    { id: "faq10", question: "What payment gateways do you support?", answer: "We integrate with Stripe, PayPal, and Square for online payments. Configure your preferred gateway under Settings → Billing → Payment Gateway. Clients can pay invoices directly through a secure payment link." },
-    { id: "faq11", question: "How do I track time on projects?", answer: "Use the Time Tracking module (Projects → Time Tracking). Start/stop the live timer, or add manual entries. Link time to specific projects and tasks, set billable rates, and generate timesheet reports for invoicing." },
-    { id: "faq12", question: "Can I white-label the CRM for my clients?", answer: "Enterprise plans include white-labeling: custom domain, company logo, brand colors, and custom email templates. Contact our sales team for white-label setup assistance." },
+    { id: "faq1", question: "How do I reset my password?", answer: "Use Forgot Password on the login page with your registered email, then follow the reset instructions. Keep your reset link and verification codes private." },
+    { id: "faq2", question: "Where do I record roof damage and inspection details?", answer: "Open the homeowner's lead and select Inspections. Save the roof assessment and damage observations, then review the saved inspection before sharing its report." },
+    { id: "faq3", question: "Does saving an insurance claim submit it to the insurer?", answer: "No. The Insurance Claims section records claim details in the CRM. Confirm submission and claim decisions directly through your insurer's process." },
+    { id: "faq4", question: "Why does report revenue differ from payments?", answer: "Sales and revenue reports use completed project contract values. Payments represent money recorded as received against invoices. Check the selected dates, representative, project status, and payment records when comparing them." },
+    { id: "faq5", question: "How do I export a report?", answer: "Open Sales or Revenue Reports, select the date range and representative, then choose Export CSV. Review the scope before sharing customer or financial data." },
+    { id: "faq6", question: "Why is an integration marked Coming soon?", answer: "That provider has no supported connection setup in this catalog. The page cannot authorize it, generate a provider key, or confirm a sync. SMTP and IMAP configuration is managed separately under Settings > Email." },
+    { id: "faq7", question: "How do I add team members?", answer: "Use Employees > Add Employee and assign the appropriate role and department. Check the saved employee record and invitation result. Contact an administrator if you lack access." },
+    { id: "faq8", question: "Where can I get help with my workspace?", answer: "Use Product Tour above for the guided walkthrough, browse the tutorials below, or open Contact Support to start a support request." },
 ];
 
 const videoTutorials: VideoTutorial[] = [
-    { id: "vid1", title: "Getting Started with ZODO CRM", duration: "4 steps", description: "Complete onboarding walkthrough", icon: Zap, category: "Basics" },
-    { id: "vid2", title: "Mastering Pipeline Management", duration: "4 steps", description: "Review leads and update their stages", icon: Target, category: "CRM" },
-    { id: "vid3", title: "Using the AI Assistant", duration: "4 steps", description: "Ask Zodo AI and AI-powered insights", icon: Sparkles, category: "AI" },
+    { id: "vid1", title: "Getting Started with ZODO CRM", duration: "4 steps", description: "Workspace setup, team access, and first lead", icon: Zap, category: "Basics" },
+    { id: "vid2", title: "Mastering Pipeline Management", duration: "4 steps", description: "Review homeowner leads and update their stages", icon: Target, category: "CRM" },
+    { id: "vid3", title: "Using the AI Assistant", duration: "4 steps", description: "Ask a focused question and verify the answer", icon: Sparkles, category: "AI" },
     { id: "vid4", title: "Professional Invoicing", duration: "4 steps", description: "Create, send, and track invoices", icon: Receipt, category: "Finance" },
-    { id: "vid5", title: "Employee Management", duration: "4 steps", description: "Departments, attendance, and leave", icon: UserCog, category: "Team" },
-    { id: "vid6", title: "Reports & Analytics", duration: "4 steps", description: "Review reports, filters and exports", icon: BarChart3, category: "Analytics" },
-];
-
-const systemServices: SystemService[] = [
-    { name: "Core Platform", status: "operational", uptime: "99.99%" },
-    { name: "API Services", status: "operational", uptime: "99.98%" },
-    { name: "AI Engine", status: "operational", uptime: "99.95%" },
-    { name: "Email Service", status: "operational", uptime: "99.97%" },
-    { name: "File Storage", status: "operational", uptime: "99.99%" },
-    { name: "Background Jobs", status: "operational", uptime: "99.96%" },
+    { id: "vid5", title: "Employee Management", duration: "4 steps", description: "Team records, roles, and invitations", icon: UserCog, category: "Team" },
+    { id: "vid6", title: "Reports & Analytics", duration: "4 steps", description: "Review reports, filters, and CSV exports", icon: BarChart3, category: "Analytics" },
 ];
 
 const keyboardShortcuts: ShortcutItem[] = [
-    { keys: ["⌘", "K"], action: "Global search" },
-    { keys: ["⌘", "N"], action: "Create new item" },
-    { keys: ["⌘", "⇧", "P"], action: "Open command palette" },
-    { keys: ["⌘", "B"], action: "Toggle sidebar" },
-    { keys: ["⌘", "/"], action: "Open help" },
-    { keys: ["⌘", "⇧", "A"], action: "Open AI assistant" },
-    { keys: ["Esc"], action: "Close modal / cancel" },
-    { keys: ["⌘", "S"], action: "Save current form" },
-    { keys: ["⌘", "⇧", "E"], action: "Export data" },
-    { keys: ["⌘", "⇧", "I"], action: "Import data" },
+    { keys: ["Ctrl / Cmd", "K"], action: "Open command palette" },
+    { keys: ["Ctrl / Cmd", "Shift", "P"], action: "Open command palette" },
+    { keys: ["Ctrl / Cmd", "B"], action: "Toggle sidebar" },
+    { keys: ["Ctrl / Cmd", "/"], action: "Open Help Center" },
+    { keys: ["Esc"], action: "Close palette, AI panel, or mobile menu" },
 ];
 
-const changelogEntries: ChangelogEntry[] = [
-    { version: "3.8.0", date: "Feb 18, 2026", title: "AI-Powered Recruiter Assistant", type: "feature", description: "Introducing Ask Zodo AI — an enterprise-grade, RBAC-aware AI assistant for contextual CRM intelligence." },
-    { version: "3.7.2", date: "Feb 12, 2026", title: "Calendar Attendees Fix", type: "fix", description: "Fixed the attendees picker to correctly fetch team members from the employees API." },
-    { version: "3.7.0", date: "Feb 10, 2026", title: "Candidate 360° View", type: "feature", description: "Full candidate profile with timeline, notes, applications, and resume management in a unified view." },
-    { version: "3.6.0", date: "Feb 5, 2026", title: "Resume Import & Parsing", type: "improvement", description: "Upload resumes and auto-parse candidate data using AI for instant profile creation." },
-    { version: "3.5.0", date: "Jan 30, 2026", title: "Website Integration", type: "feature", description: "Public API endpoints for external website integration — job listings, department pages, and application submissions." },
+const roofingWorkflows: WorkflowEntry[] = [
+    { id: "inspections", title: "Roof inspections and insurance claims", description: "Review a homeowner lead, document the roof assessment, and track claim details.", route: "/leads" },
+    { id: "quotes", title: "Roofing quotes", description: "Review job scope, materials, and pricing before sending a customer quote.", route: "/quotes" },
+    { id: "jobs", title: "Project delivery", description: "Review scheduled roofing work and keep project dates, assignments, and status current.", route: "/projects" },
+    { id: "reports", title: "Sales and revenue reports", description: "Inspect completed project values and representative performance for the selected scope.", route: "/reports" },
 ];
 
 // ============================================
 // HELPER COMPONENTS
 // ============================================
-
-const StatusDot = ({ status }: { status: SystemService["status"] }) => {
-    const colors = {
-        operational: "bg-[#16A34A]",
-        degraded: "bg-[#D97706]",
-        outage: "bg-[#DC2626]",
-    };
-    return (
-        <span className="relative flex h-2.5 w-2.5">
-            <span className={cn("absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping", colors[status])} />
-            <span className={cn("relative inline-flex h-2.5 w-2.5 rounded-full", colors[status])} />
-        </span>
-    );
-};
-
-const StatusIcon = ({ status }: { status: SystemService["status"] }) => {
-    if (status === "operational") return <CheckCircle2 size={16} className="text-[#16A34A]" />;
-    if (status === "degraded") return <AlertTriangle size={16} className="text-[#D97706]" />;
-    return <XCircle size={16} className="text-[#DC2626]" />;
-};
-
-const ChangelogBadge = ({ type }: { type: ChangelogEntry["type"] }) => {
-    const config = {
-        feature: { label: "New Feature", bg: "bg-[#0891B2]/10", text: "text-[#0891B2]", icon: Gift },
-        improvement: { label: "Improvement", bg: "bg-[#16A34A]/10", text: "text-[#16A34A]", icon: Lightbulb },
-        fix: { label: "Bug Fix", bg: "bg-[#EA580C]/10", text: "text-[#EA580C]", icon: Bug },
-    };
-    const c = config[type];
-    return (
-        <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider", c.bg, c.text)}>
-            <c.icon size={10} />
-            {c.label}
-        </span>
-    );
-};
 
 function HelpHeroArt() {
     return (
@@ -354,7 +284,7 @@ const feedbackSubmitted = false;
     const quickStartSectionMap: Record<string, { ref: React.RefObject<HTMLDivElement | null>; category?: typeof kbCategories[number] }> = {
         "getting-started": { ref: kbRef, category: "General" },
         "crm-basics": { ref: kbRef, category: "CRM" },
-        "ai-features": { ref: kbRef, category: "AI" },
+        "roofing": { ref: kbRef, category: "Roofing" },
         "integrations": { ref: kbRef, category: "Integrations" },
         "billing": { ref: kbRef, category: "Invoicing" },
         "security": { ref: kbRef, category: "Security" },
@@ -382,7 +312,7 @@ const feedbackSubmitted = false;
                             </div>
                             <div className="crm-toolbar-meta">
                                 <h1 className="crm-toolbar-title">Help Center</h1>
-                                <p className="crm-toolbar-copy">Everything you need to master ZODO CRM</p>
+                                <p className="crm-toolbar-copy">Help for your ZODO Roofing CRM workspace</p>
                             </div>
                         </div>
                         <div className="crm-toolbar-actions">
@@ -400,6 +330,8 @@ const feedbackSubmitted = false;
                 {/* Main Content */}
                 <main className="flex-1 p-6 overflow-auto">
                     <div className="max-w-6xl mx-auto space-y-8 page-enter">
+                        <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4"><h2 className="text-base font-semibold">Learn in your workspace</h2><button data-guidance="help-tour" onClick={openProductTour} className="crm-toolbar-button crm-toolbar-button-primary"><HelpCircle size={16} />Product Tour</button></div>
+                        <div data-guidance="checklist-slot" />
                         {/* ============================================ */}
                         {/* HERO SEARCH */}
                         {/* ============================================ */}
@@ -528,7 +460,7 @@ const feedbackSubmitted = false;
                             {/* Quick links */}
                             <div className="help-reference-popular relative flex flex-wrap gap-2 mt-5">
                                 <strong>Popular Searches:</strong>
-                                {["Getting Started", "Pipeline", "AI Assistant", "Invoicing", "Team Management"].map((tag) => (
+                                {["Getting Started", "Pipeline", "Roof Inspection", "Invoicing", "Team Members"].map((tag) => (
                                     <button
                                         key={tag}
                                         onClick={() => setSearchQuery(tag)}
@@ -573,7 +505,7 @@ const feedbackSubmitted = false;
                                                 <ArrowUpRight size={14} className="text-[#94A3B8] group-hover:text-[#0891B2] transition-colors" />
                                             </div>
                                             <p className="text-xs text-[#475569] mt-1">{card.description}</p>
-                                            <p className="text-[10px] text-[#94A3B8] mt-2 font-medium">{card.articles} articles</p>
+                                            <p className="text-[10px] text-[#94A3B8] mt-2 font-medium">{kbArticles.filter((article) => article.category === quickStartSectionMap[card.id]?.category).length} articles</p>
                                         </div>
                                     </motion.button>
                                 ))}
@@ -819,27 +751,12 @@ const feedbackSubmitted = false;
                             {/* System Status */}
                             <div ref={statusRef} className="scroll-mt-6">
                                 <div className="flex items-center gap-2 mb-4">
-                                    <CheckCircle2 size={18} className="text-[#16A34A]" />
+                                    <HelpCircle size={18} className="text-[#64748B]" />
                                     <h3 className="text-lg font-semibold text-[#0F172A]">System Status</h3>
-                                    <span className="ml-auto text-[10px] font-semibold text-[#16A34A] bg-[#16A34A]/10 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                                        All Systems Operational
-                                    </span>
                                 </div>
-
-                                <div className="bg-white rounded-lg card-shadow divide-y divide-[rgba(15,23,42,0.06)]">
-                                    {systemServices.map((service) => (
-                                        <div key={service.name} className="flex items-center justify-between px-5 py-3.5">
-                                            <div className="flex items-center gap-3">
-                                                <StatusDot status={service.status} />
-                                                <span className="text-sm font-medium text-[#0F172A]">{service.name}</span>
-                                            </div>
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-xs text-[#94A3B8] font-mono">{service.uptime}</span>
-                                                <StatusIcon status={service.status} />
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
+                                <p className="border-y border-[#E2E8F0] py-5 text-sm text-[#475569]">
+                                    Live service status and uptime are not available in this workspace. Contact Support if you encounter a problem.
+                                </p>
                             </div>
 
                             {/* Keyboard Shortcuts */}
@@ -851,7 +768,7 @@ const feedbackSubmitted = false;
 
                                 <div className="bg-white rounded-lg card-shadow divide-y divide-[rgba(15,23,42,0.06)]">
                                     {keyboardShortcuts.map((shortcut, index) => (
-                                        <div key={index} className="flex items-center justify-between px-5 py-3">
+                                        <div key={index} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                                             <span className="text-sm text-[#475569]">{shortcut.action}</span>
                                             <div className="flex items-center gap-1">
                                                 {shortcut.keys.map((key, ki) => (
@@ -870,28 +787,22 @@ const feedbackSubmitted = false;
                         </div>
 
                         {/* ============================================ */}
-                        {/* WHAT'S NEW / CHANGELOG */}
+                        {/* ROOFING WORKFLOWS */}
                         {/* ============================================ */}
                         <div ref={changelogRef} className="scroll-mt-6">
                             <div className="flex items-center gap-2 mb-4">
-                                <Megaphone size={18} className="text-[#0891B2]" />
-                                <h3 className="text-lg font-semibold text-[#0F172A]">What's New</h3>
+                                <FolderKanban size={18} className="text-[#0891B2]" />
+                                <h3 className="text-lg font-semibold text-[#0F172A]">Roofing Workflows</h3>
                             </div>
-
-                            <div className="bg-white rounded-lg card-shadow overflow-hidden">
-                                <div className="divide-y divide-[rgba(15,23,42,0.06)]">
-                                    {changelogEntries.map((entry) => (
-                                        <div key={entry.version} className="px-5 py-4">
-                                            <div className="flex items-center gap-3 mb-2">
-                                                <span className="text-xs font-mono text-[#94A3B8] bg-[#F1F5F9] px-2 py-0.5 rounded-md">v{entry.version}</span>
-                                                <ChangelogBadge type={entry.type} />
-                                                <span className="text-xs text-[#94A3B8] ml-auto">{entry.date}</span>
-                                            </div>
-                                            <h4 className="font-semibold text-sm text-[#0F172A] mb-1">{entry.title}</h4>
-                                            <p className="text-sm text-[#475569] leading-relaxed">{entry.description}</p>
-                                        </div>
-                                    ))}
-                                </div>
+                            <div className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
+                                {roofingWorkflows.map((workflow) => (
+                                    <div key={workflow.id} className="py-4">
+                                        <Link to={pathname.startsWith("/demo/") ? `/demo${workflow.route}` : workflow.route} className="inline-flex items-center gap-2 text-sm font-semibold text-[#0891B2]">
+                                            {workflow.title}<ArrowUpRight size={14} />
+                                        </Link>
+                                        <p className="mt-1 text-sm text-[#475569]">{workflow.description}</p>
+                                    </div>
+                                ))}
                             </div>
                         </div>
 

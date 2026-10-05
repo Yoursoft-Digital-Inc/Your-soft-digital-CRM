@@ -2,6 +2,8 @@ import axios from 'axios';
 import { config } from '../../config';
 import { prisma } from '../../config/database';
 import { logger } from '../../common/utils/logger';
+import { BadRequestError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
+import { assertPaidEstimatorUsageEnabled } from './paid-provider-access';
 
 // ============================================================================
 // NEARMAP AI SERVICE
@@ -118,9 +120,9 @@ export class NearmapService {
     /**
      * Check if RoofData already exists for a client (caching layer)
      */
-    async getCachedRoofData(clientId: string, tenantId: string) {
+    async getCachedRoofData(clientId: string, tenantId: string, latitude: number, longitude: number) {
         return prisma.roofData.findFirst({
-            where: { clientId, tenantId },
+            where: { clientId, tenantId, source: 'nearmap', latitude, longitude },
             orderBy: { createdAt: 'desc' },
         });
     }
@@ -135,8 +137,9 @@ export class NearmapService {
         latestSurveyDate: string | null;
         packs: string[];
     }> {
+        assertPaidEstimatorUsageEnabled();
         if (!NEARMAP_API_KEY) {
-            throw new Error('NEARMAP_API_KEY is not configured');
+            throw new ServiceUnavailableError('Nearmap is not configured');
         }
 
         try {
@@ -153,7 +156,11 @@ export class NearmapService {
                 timeout: 15000,
             });
 
-            const surveys = response.data?.surveys || response.data?.features || [];
+            if (response.status === 204) {
+                return { hasCoverage: false, latestSurveyDate: null, packs: [] };
+            }
+            const surveys = response.data?.surveys ?? response.data?.features;
+            if (!Array.isArray(surveys)) throw new Error('Invalid Nearmap coverage response');
 
             if (!surveys.length) {
                 return { hasCoverage: false, latestSurveyDate: null, packs: [] };
@@ -186,12 +193,10 @@ export class NearmapService {
             }
 
             logger.warn('[NearmapService] Coverage check failed', {
-                error: error.message,
                 status: error?.response?.status,
             });
 
-            // Don't block extraction on coverage check failure — proceed anyway
-            return { hasCoverage: true, latestSurveyDate: null, packs: [] };
+            throw new ServiceUnavailableError('Nearmap coverage could not be verified. No extraction was started.');
         }
     }
 
@@ -203,53 +208,42 @@ export class NearmapService {
         features: any[];
         rawResponse: any;
     }> {
+        assertPaidEstimatorUsageEnabled();
         if (!NEARMAP_API_KEY) {
-            throw new Error('NEARMAP_API_KEY is not configured');
+            throw new ServiceUnavailableError('Nearmap is not configured');
         }
 
         const aoi = buildAoiFromPoint(lat, lng);
 
-        let retries = 2;
-        let lastError: Error | null = null;
+        // A timeout can still incur provider usage; never automatically repeat a paid extraction.
+        try {
+            const response = await axios.get(`${NEARMAP_BASE_URL}/ai/features/v4/features.json`, {
+                params: {
+                    polygon: JSON.stringify(aoi),
+                    packs: 'building,roof',
+                    lat,
+                    lng,
+                },
+                headers: {
+                    'Authorization': `Bearer ${NEARMAP_API_KEY}`,
+                    'Accept': 'application/json',
+                },
+                timeout: 30000,
+            });
 
-        while (retries >= 0) {
-            try {
-                // Nearmap AI Feature API endpoint
-                const response = await axios.get(`${NEARMAP_BASE_URL}/ai/features/v4/features.json`, {
-                    params: {
-                        polygon: JSON.stringify(aoi),
-                        packs: 'building,roof',
-                        lat,
-                        lng,
-                    },
-                    headers: {
-                        'Authorization': `Bearer ${NEARMAP_API_KEY}`,
-                        'Accept': 'application/json',
-                    },
-                    timeout: 30000,
-                });
-
-                const features = response.data?.features || response.data?.results || [];
-
-                return {
-                    features,
-                    rawResponse: response.data,
-                };
-            } catch (error: any) {
-                lastError = error;
-                retries--;
-
-                if (retries >= 0) {
-                    logger.warn(`Nearmap API call failed, retrying... (${retries + 1} left)`, {
-                        error: error.message,
-                        status: error?.response?.status,
-                    });
-                    await new Promise((r) => setTimeout(r, 1000));
-                }
+            const features = response.data?.features ?? response.data?.results;
+            if (!Array.isArray(features) || features.some((feature) => !feature || typeof feature !== 'object')) {
+                throw new Error('Invalid Nearmap feature response');
             }
-        }
 
-        throw new Error(`Nearmap API unavailable after retries: ${lastError?.message}`);
+            return {
+                features,
+                rawResponse: response.data,
+            };
+        } catch (error: any) {
+            logger.warn('Nearmap extraction failed', { status: error?.response?.status });
+            throw new ServiceUnavailableError('Nearmap extraction failed. Please try again later.');
+        }
     }
 
     /**
@@ -269,11 +263,12 @@ export class NearmapService {
         longitude: number;
         forceRefresh?: boolean;
     }) {
+        assertPaidEstimatorUsageEnabled();
         const { clientId, tenantId, address, latitude, longitude, forceRefresh } = params;
 
         // 1. Check cache (skip API call if data exists)
         if (!forceRefresh) {
-            const cached = await this.getCachedRoofData(clientId, tenantId);
+            const cached = await this.getCachedRoofData(clientId, tenantId, latitude, longitude);
             if (cached) {
                 logger.info('[NearmapService] Returning cached RoofData', { clientId, roofDataId: cached.id });
                 return {
@@ -291,7 +286,7 @@ export class NearmapService {
             logger.warn('[NearmapService] No Nearmap AI coverage at location', {
                 clientId, latitude, longitude,
             });
-            throw new Error(
+            throw new BadRequestError(
                 `No Nearmap AI coverage available at this location (${latitude}, ${longitude}). ` +
                 'Nearmap may not have surveyed this area yet.'
             );
@@ -300,6 +295,9 @@ export class NearmapService {
         // 3. Call Nearmap features API
         logger.info('[NearmapService] Fetching from Nearmap API', { clientId, latitude, longitude });
         const { features, rawResponse } = await this.fetchFromNearmap(latitude, longitude);
+        if (features.length === 0) {
+            throw new BadRequestError('Nearmap returned no roof features for this location');
+        }
 
         // 4. Parse response
         const buildingOutline = extractBuildingOutline(features);
@@ -338,4 +336,3 @@ export class NearmapService {
 }
 
 export const nearmapService = new NearmapService();
-

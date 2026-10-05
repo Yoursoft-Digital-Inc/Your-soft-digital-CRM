@@ -1,6 +1,6 @@
 // src/pages/RoofEstimator.tsx — Estimates Landing Page (Client List style)
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -35,7 +35,6 @@ import {
 } from "@/features/roof-estimator/services/roof-estimator-service";
 import {
   getWallet,
-  addFunds as addWalletFunds,
   getTransactions,
   type WalletInfo,
   type WalletTransaction,
@@ -78,8 +77,10 @@ import {
   SwipeActionCard,
   usePullToRefresh,
 } from "@/features/clients/components/responsive-helpers";
-import { useCanPerformAction } from "@/hooks/usePermissionAccess";
+import { useCanPerformAction, useHasPermission } from "@/hooks/usePermissionAccess";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import { useStripeBilling } from "@/features/billing/useStripeBilling";
+import { getBillingAccessContext } from "@/features/billing/services/stripe-billing-service";
 
 /* ─── Helpers ──────────────────────────────────────────────── */
 
@@ -516,6 +517,7 @@ export default function RoofEstimator() {
   const productionCanCreateEstimates = useCanPerformAction("roof-estimator", "create");
   const canUpdateEstimates = useCanPerformAction("roof-estimator", "update");
   const canDeleteEstimates = useCanPerformAction("roof-estimator", "delete");
+  const canManageWallet = useHasPermission("roof-estimator.settings");
   const demoMode = isDemoPath(location.pathname);
   const canCreateEstimates = demoMode || productionCanCreateEstimates;
 
@@ -533,12 +535,23 @@ export default function RoofEstimator() {
 
   // Wallet state
   const [wallet, setWallet] = useState<WalletInfo | null>(null);
+  const walletReadVersion = useRef(0);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [showAddFunds, setShowAddFunds] = useState(false);
   const [fundAmount, setFundAmount] = useState("");
-  const [addingFunds, setAddingFunds] = useState(false);
   const [demoAnalysisStage, setDemoAnalysisStage] = useState<string | null>(null);
   const [demoResultVisible, setDemoResultVisible] = useState(false);
+
+  const refreshWallet = useCallback(async () => {
+    const context = getBillingAccessContext();
+    const version = ++walletReadVersion.current;
+    const [nextWallet, nextTransactions] = await Promise.all([getWallet(), getTransactions(1, 10)]);
+    if (context && getBillingAccessContext() === context && version === walletReadVersion.current) {
+      setWallet(nextWallet);
+      setTransactions(nextTransactions.data);
+    }
+  }, []);
+  const stripe = useStripeBilling({ kind: "WALLET", canManage: canManageWallet, demoMode, search: location.search, refreshAccount: refreshWallet });
 
   const runDemoAnalysis = async () => {
     setDemoResultVisible(false);
@@ -575,6 +588,7 @@ export default function RoofEstimator() {
       setLoading(false);
     }
 
+    const walletVersion = ++walletReadVersion.current;
     const secondaryResults = await Promise.allSettled([
       withTimeout(getEstimateStatistics(), 15000, "Estimator statistics"),
       withTimeout(getWallet().catch(() => null), 8000, "Wallet"),
@@ -588,8 +602,10 @@ export default function RoofEstimator() {
     const [statsResult, walletResult, transactionsResult] = secondaryResults;
 
     setStats(statsResult.status === "fulfilled" ? statsResult.value : null);
-    setWallet(walletResult.status === "fulfilled" && walletResult.value ? walletResult.value : null);
-    setTransactions(transactionsResult.status === "fulfilled" ? transactionsResult.value.data || [] : []);
+    if (walletVersion === walletReadVersion.current) {
+      setWallet(walletResult.status === "fulfilled" && walletResult.value ? walletResult.value : null);
+      setTransactions(transactionsResult.status === "fulfilled" ? transactionsResult.value.data || [] : []);
+    }
   }, [toast]);
 
   // Load data
@@ -643,26 +659,9 @@ export default function RoofEstimator() {
     }
   };
 
-  // Add funds handler
+  // Checkout never credits the wallet locally; only verified backend state can change the balance.
   const handleAddFunds = async () => {
-    const amt = parseFloat(fundAmount);
-    if (isNaN(amt) || amt <= 0) {
-      toast({ title: "Error", description: "Enter a valid amount", variant: "destructive" });
-      return;
-    }
-    setAddingFunds(true);
-    try {
-      const result = await addWalletFunds(amt);
-      setWallet((prev) => prev ? { ...prev, balance: result.balance } : prev);
-      setTransactions((prev) => [result.transaction, ...prev].slice(0, 10));
-      setFundAmount("");
-      setShowAddFunds(false);
-      toast({ title: "Funds Added", description: `$${amt.toFixed(2)} added to your wallet` });
-    } catch (e: any) {
-      toast({ title: "Error", description: e?.message || "Failed to add funds", variant: "destructive" });
-    } finally {
-      setAddingFunds(false);
-    }
+    await stripe.startCheckout({ amount: Number(fundAmount) });
   };
 
   /* counts */
@@ -812,15 +811,25 @@ export default function RoofEstimator() {
                 <div className="w-10 h-10 rounded-md bg-white/15 flex items-center justify-center">
                   <Wallet size={18} className="text-white" />
                 </div>
-                <button
+                {canManageWallet && <button
                   onClick={() => setShowAddFunds(true)}
-                  className="text-xs font-semibold text-white/80 hover:text-white px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 transition-all"
+                  disabled={!stripe.checkoutAvailable || stripe.busy}
+                  className="text-xs font-semibold text-white/80 hover:text-white px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 transition-all disabled:opacity-50"
                 >
                   + Add Funds
-                </button>
+                </button>}
               </div>
             </div>
           </motion.div>
+        </div>
+
+        <div className="mb-4 space-y-2 text-sm text-[#475569]">
+          {stripe.unavailableReason && <p>{stripe.unavailableReason}</p>}
+          {stripe.message && <p role="status">{stripe.message}</p>}
+          {stripe.error && !showAddFunds && <p role="alert" className="text-red-700">{stripe.error}</p>}
+          {canManageWallet && !demoMode && <Button variant="outline" size="sm" onClick={stripe.refresh} disabled={stripe.checking || stripe.busy}>
+            <RefreshCw size={14} className="mr-2" />{stripe.checking ? "Checking payment..." : "Refresh payment status"}
+          </Button>}
         </div>
 
         {/* ── Toolbar ──────────────────────────────────── */}
@@ -1122,12 +1131,13 @@ export default function RoofEstimator() {
       </AlertDialog>
 
       {/* ── Add Funds Dialog ─────────────────────────────── */}
-      <Dialog open={showAddFunds} onOpenChange={setShowAddFunds}>
+      <Dialog open={showAddFunds} onOpenChange={(open) => { if (!stripe.busy) setShowAddFunds(open); }}>
         <DialogContent className="rounded-md sm:max-w-[400px]">
           <DialogHeader>
             <DialogTitle>Add Funds to Wallet</DialogTitle>
             <DialogDescription>
               Current balance: <strong className="text-[#0891B2]">{wallet ? fmt(wallet.balance) : "—"}</strong>
+              <span className="mt-2 block">Funds are added only after Stripe payment is confirmed by the server.</span>
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
@@ -1135,7 +1145,9 @@ export default function RoofEstimator() {
               <Label>Amount (CAD)</Label>
               <Input
                 type="number"
-                min="1"
+                min="20"
+                max="5000"
+                disabled={stripe.busy}
                 step="0.01"
                 placeholder="Enter amount..."
                 value={fundAmount}
@@ -1147,6 +1159,7 @@ export default function RoofEstimator() {
               {[50, 100, 200, 500].map((amt) => (
                 <button
                   key={amt}
+                  disabled={stripe.busy}
                   onClick={() => setFundAmount(String(amt))}
                   className={cn(
                     "px-4 py-1.5 rounded-md border text-sm font-semibold transition-all",
@@ -1160,10 +1173,12 @@ export default function RoofEstimator() {
               ))}
             </div>
           </div>
+          {stripe.error && <p role="alert" className="text-sm text-red-700">{stripe.error}</p>}
+          {stripe.unavailableReason && <p className="text-sm text-[#64748B]">{stripe.unavailableReason}</p>}
           <DialogFooter>
-            <Button variant="outline" className="rounded-md" onClick={() => setShowAddFunds(false)}>Cancel</Button>
-            <Button className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]" onClick={handleAddFunds} disabled={addingFunds || !fundAmount}>
-              {addingFunds ? "Adding..." : "Add Funds"}
+            <Button variant="outline" className="rounded-md" disabled={stripe.busy} onClick={() => setShowAddFunds(false)}>Cancel</Button>
+            <Button className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]" onClick={handleAddFunds} disabled={stripe.busy || !fundAmount || !stripe.checkoutAvailable}>
+              {stripe.busy ? "Opening Stripe..." : "Continue to Stripe"}
             </Button>
           </DialogFooter>
         </DialogContent>

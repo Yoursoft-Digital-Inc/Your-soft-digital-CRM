@@ -1,16 +1,19 @@
 import { invoicesRepository } from './invoices.repository';
+import { DataAccessContext } from '../../common/access/data-access';
 import { toInvoiceResponseDto } from './invoices.dto';
 import type { CreateInvoiceDto, UpdateInvoiceDto, InvoiceQueryDto, RecordInvoicePaymentDto } from '@contracts/invoice';
-import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
+import { BadRequestError, ConflictError, NotFoundError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { eventBus } from '../../common/events/event-bus';
 import { clientLifecycleService } from '../../common/services/client-lifecycle.service';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
+import type { MailDeliveryResult } from '../../common/services/mailer.service';
 import { logger } from '../../common/utils/logger';
 import { prisma } from '../../config/database';
 import { config } from '../../config';
 import { communicationLogService } from '../communication-logs/communication-log.service';
+import { stripeConnectService, type InvoiceCheckoutContext } from '../stripe-connect/stripe-connect.service';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -32,6 +35,12 @@ interface InvoiceRoofAttachmentCandidate {
     url: string;
     filenameHint: string;
     contentType?: string | null;
+}
+
+interface InvoiceSendOptions {
+    includePaymentLink?: boolean;
+    idempotencyKey?: string;
+    dataAccess?: DataAccessContext;
 }
 
 export class InvoicesService {
@@ -386,7 +395,7 @@ export class InvoicesService {
             html: string;
             text?: string;
             attachments?: InvoiceEmailAttachment[];
-        }) => Promise<{ sent: boolean; error?: string }>;
+        }) => Promise<MailDeliveryResult>;
     }> {
         const sender = await tenantMailerService.getTenantSender(tenantId, actorUserId);
 
@@ -399,7 +408,7 @@ export class InvoicesService {
                     preferredUserId: actorUserId,
                     ...options,
                 });
-                return { sent: delivery.sent, error: delivery.error };
+                return delivery;
             },
         };
     }
@@ -416,7 +425,7 @@ export class InvoicesService {
             html: string;
             text?: string;
             attachments?: InvoiceEmailAttachment[];
-        }) => Promise<{ sent: boolean; error?: string }>;
+        }) => Promise<MailDeliveryResult>;
     }> {
         const sender = await tenantMailerService.getPrivilegedTenantSender(tenantId, actorUserId, ['Owner', 'Manager']);
 
@@ -430,7 +439,7 @@ export class InvoicesService {
                     roleNames: ['Owner', 'Manager'],
                     ...options,
                 });
-                return { sent: delivery.sent, error: delivery.error };
+                return delivery;
             },
         };
     }
@@ -440,8 +449,9 @@ export class InvoicesService {
         company: CompanyProfile;
         recipientName: string;
         roofAttachmentCount: number;
+        paymentUrl?: string;
     }) {
-        const { invoice, company, recipientName, roofAttachmentCount } = params;
+        const { invoice, company, recipientName, roofAttachmentCount, paymentUrl } = params;
         const invoiceNumber = String(invoice.invoiceNumber || invoice.id);
         const issueDate = new Date(invoice.issueDate).toLocaleDateString();
         const dueDate = new Date(invoice.dueDate).toLocaleDateString();
@@ -499,6 +509,7 @@ export class InvoicesService {
         </tr>
       </table>
     </div>
+    ${paymentUrl ? `<p style="margin:0 0 24px;"><a href="${this.escapeHtml(paymentUrl)}" style="display:inline-block;background:#0F766E;color:#fff;padding:12px 18px;text-decoration:none;border-radius:6px;">Pay invoice securely</a></p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
       <thead>
         <tr style="background:#F1F5F9;">
@@ -530,6 +541,7 @@ export class InvoicesService {
             `Invoice date: ${issueDate}`,
             `Due date: ${dueDate}`,
             `Amount due: ${amountDue}`,
+            paymentUrl ? `Pay invoice securely: ${paymentUrl}` : '',
             roofAttachmentCount > 0 ? `${roofAttachmentCount} roof image${roofAttachmentCount === 1 ? '' : 's'} attached for reference.` : '',
             '',
             `Total invoice: ${total}`,
@@ -766,8 +778,8 @@ export class InvoicesService {
         return { buffer, fileName };
     }
 
-    async getMany(tenantId: string, query: InvoiceQueryDto) {
-        const { data, total } = await invoicesRepository.findMany(tenantId, query);
+    async getMany(tenantId: string, query: InvoiceQueryDto, dataAccess?: DataAccessContext) {
+        const { data, total } = await invoicesRepository.findMany(tenantId, query, dataAccess);
         const page = query.page || 1, limit = query.limit || 20;
         return {
             data: data.map(toInvoiceResponseDto),
@@ -812,7 +824,7 @@ export class InvoicesService {
         await invoicesRepository.delete(id, tenantId);
     }
 
-    async sendInvoice(id: string, tenantId: string, recipientEmail?: string, actorUserId?: string) {
+    async sendInvoice(id: string, tenantId: string, recipientEmail?: string, actorUserId?: string, options?: InvoiceSendOptions) {
         const existing = await invoicesRepository.findById(id, tenantId);
         if (!existing) throw new NotFoundError('Invoice not found', ErrorCodes.RESOURCE_NOT_FOUND);
         const invoiceForSend = await prisma.invoice.findFirst({
@@ -889,6 +901,11 @@ export class InvoicesService {
         if (!targetEmail) {
             throw new BadRequestError('A recipient email is required before sending the invoice', ErrorCodes.INVALID_INPUT);
         }
+        const includePaymentLink = options?.includePaymentLink === true;
+        const idempotencyKey = typeof options?.idempotencyKey === 'string' ? options.idempotencyKey.trim() : '';
+        if (includePaymentLink && !idempotencyKey) {
+            throw new BadRequestError('An idempotency key is required when including an invoice payment link', ErrorCodes.INVALID_INPUT);
+        }
 
         const company = await this.getCompanyProfile(tenantId);
         const recipientName = invoiceForSend.client?.clientName
@@ -905,11 +922,34 @@ export class InvoicesService {
             },
             ...roofAttachments,
         ];
+        let paymentUrl: string | undefined;
+        if (includePaymentLink) {
+            const context: InvoiceCheckoutContext = { tenantId, userId: actorUserId, dataAccess: options?.dataAccess };
+            const checkout = await stripeConnectService.createInvoiceCheckout(context, id, idempotencyKey);
+            // Only an unexpired backend-created session may supply this href. Never
+            // accept payment URLs, amounts or account IDs from invoice/send data.
+            let url: URL;
+            try {
+                if (typeof checkout?.url !== 'string') throw new Error('Missing checkout URL');
+                url = new URL(checkout.url);
+            } catch {
+                throw new ServiceUnavailableError('A valid invoice payment checkout could not be created. No invoice email was sent.');
+            }
+            if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com'
+                || url.username || url.password || url.port
+                || checkout.status !== 'OPEN'
+                || typeof checkout.sessionId !== 'string' || !/^cs_(?:test|live)_/.test(checkout.sessionId)
+                || typeof checkout.expiresAt !== 'string' || !(Date.parse(checkout.expiresAt) > Date.now())) {
+                throw new ServiceUnavailableError('A valid invoice payment checkout could not be created. No invoice email was sent.');
+            }
+            paymentUrl = url.href;
+        }
         const emailContent = this.buildInvoiceEmailContent({
             invoice: invoiceForSend,
             company,
             recipientName,
             roofAttachmentCount: roofAttachments.length,
+            paymentUrl,
         });
         const delivery = await sender.send({
             to: targetEmail,
@@ -919,6 +959,9 @@ export class InvoicesService {
             attachments: emailAttachments,
         });
         if (!delivery.sent) {
+            if (delivery.outcome === 'partial' || delivery.outcome === 'unknown') {
+                throw new ConflictError(delivery.error || 'Invoice SMTP acceptance is unconfirmed. Check provider records before retrying to avoid duplicate emails.');
+            }
             const errorMessage = delivery.error || 'Check the configured SMTP credentials and try again.';
             if (this.isAuthenticationError(errorMessage)) {
                 throw new BadRequestError(
@@ -930,7 +973,7 @@ export class InvoicesService {
             throw new ServiceUnavailableError(`Invoice email delivery failed. ${errorMessage}`);
         }
 
-        const invoice = await invoicesRepository.update(id, tenantId, { status: 'SENT', sentAt: new Date() } as any);
+        const invoice = await invoicesRepository.markSentAfterDelivery(id, tenantId, new Date());
         const dto = toInvoiceResponseDto(invoice);
 
         // Domain event: invoice sent
@@ -948,7 +991,7 @@ export class InvoicesService {
             description: `Invoice "${(existing as any).invoiceNumber || id}" emailed to ${targetEmail}${roofAttachments.length > 0 ? ` with ${roofAttachments.length} roof image attachment${roofAttachments.length === 1 ? '' : 's'}` : ''}`,
             userId: actorUserId,
             metadata: {
-                newStatus: 'SENT',
+                newStatus: dto.status,
                 recipientEmail: targetEmail,
                 senderEmail: sender.senderEmail,
                 roofAttachmentCount: roofAttachments.length,
@@ -958,7 +1001,7 @@ export class InvoicesService {
         return dto;
     }
 
-    async recordPayment(id: string, tenantId: string, data: RecordInvoicePaymentDto, actorUserId?: string) {
+    async recordPayment(id: string, tenantId: string, data: RecordInvoicePaymentDto, actorUserId?: string, paymentId?: string) {
         const existing = await invoicesRepository.findById(id, tenantId);
         if (!existing) throw new NotFoundError('Invoice not found', ErrorCodes.RESOURCE_NOT_FOUND);
 
@@ -971,10 +1014,10 @@ export class InvoicesService {
             throw new BadRequestError('Payment amount cannot exceed the invoice balance due', ErrorCodes.INVALID_INPUT);
         }
 
-        const invoice = await invoicesRepository.recordPayment(id, tenantId, data);
+        const invoice = await invoicesRepository.recordPayment(id, tenantId, data, paymentId);
         const dto = toInvoiceResponseDto(invoice);
         const clientId = (existing as any).clientId || (existing as any).client?.id;
-        const newStatus = amount >= amountDue ? 'PAID' : 'PARTIALLY_PAID';
+        const newStatus = invoice.status;
 
         if (clientId) {
             await clientLifecycleService.progressTo(clientId, tenantId, 'ACTIVE');

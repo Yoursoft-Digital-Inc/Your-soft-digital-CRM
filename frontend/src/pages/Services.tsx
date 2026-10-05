@@ -2,7 +2,26 @@ import React, { useEffect, useState } from 'react';
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { Plus, Scissors, DollarSign, Clock, X } from "lucide-react";
 import { getServices, createService, deleteService } from "@/features/services";
-import type { ServiceEntity } from "@/features/services";
+import type { CreateServicePayload, ServiceEntity } from "@/features/services";
+
+type ServiceFormData = { name: string; basePrice: string; durationMinutes: string };
+
+function buildServicePayload(form: ServiceFormData): CreateServicePayload {
+  const name = form.name.trim();
+  if (!name || name.length > 255) throw new Error("Enter a service name of 1 to 255 characters.");
+
+  const basePrice = Number(form.basePrice);
+  if (!form.basePrice.trim() || !Number.isFinite(basePrice) || basePrice < 0) {
+    throw new Error("Enter a valid non-negative price.");
+  }
+
+  const durationMinutes = Number(form.durationMinutes);
+  if (!form.durationMinutes.trim() || !Number.isInteger(durationMinutes) || durationMinutes < 0) {
+    throw new Error("Enter a valid duration in whole minutes.");
+  }
+
+  return { name, basePrice, durationMinutes };
+}
 
 export default function Services() {
   const [services, setServices] = useState<ServiceEntity[]>([]);
@@ -10,7 +29,7 @@ export default function Services() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Form State
-  const [formData, setFormData] = useState({ name: "", price: "", durationMinutes: "30", isActive: true });
+  const [formData, setFormData] = useState<ServiceFormData>({ name: "", basePrice: "", durationMinutes: "30" });
 
   useEffect(() => { loadServices(); }, []);
 
@@ -27,23 +46,18 @@ export default function Services() {
 
   const handleSave = async () => {
     try {
-      await createService({
-        name: formData.name,
-        price: Number(formData.price),
-        durationMinutes: Number(formData.durationMinutes),
-        isActive: true,
-      });
+      await createService(buildServicePayload(formData));
 
       alert("Service Added!");
       setIsModalOpen(false);
-      setFormData({ name: "", price: "", durationMinutes: "30", isActive: true });
+      setFormData({ name: "", basePrice: "", durationMinutes: "30" });
       loadServices(); // Refresh list
     } catch (error) {
-      alert("Error saving service");
+      alert(error instanceof Error ? error.message : "Error saving service");
     }
   };
 
-  const handleDelete = async (id: number | string) => {
+  const handleDelete = async (id: ServiceEntity['id']) => {
     if (!confirm("Are you sure you want to delete this service?")) return;
     try {
       await deleteService(id);
@@ -86,7 +100,7 @@ export default function Services() {
 
               <h3 className="text-lg font-bold text-[#0F172A] mb-1">{service.name}</h3>
               <div className="flex items-center gap-4 text-sm text-[#475569] mt-4">
-                <span className="flex items-center"><DollarSign size={14} className="mr-1" /> ${service.price}</span>
+                <span className="flex items-center"><DollarSign size={14} className="mr-1" /> {service.basePrice == null ? "Not set" : `$${service.basePrice.toFixed(2)}`}</span>
                 <span className="flex items-center"><Clock size={14} className="mr-1" /> {service.durationMinutes} mins</span>
               </div>
             </div>
@@ -120,9 +134,11 @@ export default function Services() {
                   <label className="block text-sm font-medium text-slate-200 mb-1">Price ($)</label>
                   <input
                     type="number"
+                    min="0"
+                    step="0.01"
                     className="w-full p-2 border rounded-md"
-                    value={formData.price}
-                    onChange={e => setFormData({ ...formData, price: e.target.value })}
+                    value={formData.basePrice}
+                    onChange={e => setFormData({ ...formData, basePrice: e.target.value })}
                   />
                 </div>
                 <div>

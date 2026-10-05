@@ -52,7 +52,6 @@ import { quotesService } from '../quotes/quotes.service';
 import { projectsService } from '../projects/projects.service';
 import { invoicesService } from '../invoices/invoices.service';
 import { leadsService } from '../leads/leads.service';
-import { filesService } from '../files/files.service';
 import { analyticsService } from '../analytics/analytics.service';
 import { analyticsRepository } from '../analytics/analytics.repository';
 import { tenantMailerService } from '../../common/services/tenant-mailer.service';
@@ -923,13 +922,8 @@ export class AutomationService {
 
             // ── Step 3: Files — Create project folder record ──
             try {
-                await filesService.create(event.tenantId, {
-                    name: `📂 ${event.projectName}`,
-                    originalName: `${event.projectName} — Project Documents`,
-                    mimeType: 'application/x-directory',
-                    size: 0,
-                    path: `/projects/${event.projectId}/documents`,
-                    projectId: event.projectId,
+                await foldersService.create(event.tenantId, {
+                    name: `${event.projectName} - Project Documents`,
                 });
                 logger.info('[Automation] Step 3 ✓ Project folder created', ctx);
             } catch (err) {

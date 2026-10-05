@@ -10,10 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getClientById, updateClient } from "@/services/clientService";
 import { getTasks, createTask, updateTask } from "@/features/tasks/services/tasks-service";
-import { getProjects } from "@/features/projects/services/projects-service";
+import { getAllProjects } from "@/features/projects/services/projects-service";
 import { getFiles, getDownloadUrl } from "@/features/files/services/files-service";
 import { getEmails } from "@/features/emails/services/emails-service";
-import { getInvoices } from "@/features/invoices/services/invoice-service";
+import { getAllInvoices } from "@/features/invoices/services/invoice-service";
 import { getLeads } from "@/features/leads";
 import { getAllInspections, deleteInspection, type InspectionEntity } from "@/features/leads/services/inspections-service";
 import InspectionEditor from "@/components/inspections/InspectionEditor";
@@ -232,7 +232,7 @@ function InfoField({ label, value, icon: Icon, href, onClick }: { label: string;
 }
 
 // ── Main Component ──────────────────────────────────────────────────
-const ClientDetailPage = () => {
+const ClientDetailContent = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -364,8 +364,8 @@ const ClientDetailPage = () => {
     try {
       setLoadingDeals(true);
       const [clientProjects, leadProjects] = await Promise.all([
-        getProjects({ clientId: id!, limit: 100 }),
-        relatedLeadId ? getProjects({ leadId: relatedLeadId, limit: 100 }) : Promise.resolve([]),
+        getAllProjects({ clientId: id! }),
+        relatedLeadId ? getAllProjects({ leadId: relatedLeadId }) : Promise.resolve([]),
       ]);
       setDeals(sortByNewest(dedupeById([...(clientProjects || []), ...(leadProjects || [])]), "updatedAt", "createdAt"));
     }
@@ -397,7 +397,7 @@ const ClientDetailPage = () => {
   }, [id, relatedLeadId]);
 
   const fetchInvoices = useCallback(async () => {
-    try { setLoadingInvoices(true); const data = await getInvoices({ clientId: id! }); setInvoices(Array.isArray(data) ? data : []); }
+    try { setLoadingInvoices(true); const data = await getAllInvoices({ clientId: id! }); setInvoices(Array.isArray(data) ? data : []); }
     catch { } finally { setLoadingInvoices(false); }
   }, [id]);
 
@@ -475,7 +475,15 @@ const ClientDetailPage = () => {
       <Loader2 className="animate-spin text-[#14B8A6]" size={40} />
     </div>
   );
-  if (!client) return null;
+  if (!client) return (
+    <div className="min-h-screen bg-[#F9FAFB] flex flex-col items-center justify-center gap-4">
+      <p role="alert" className="text-sm text-[#475569]">Unable to load this client.</p>
+      <div className="flex gap-2">
+        <Button variant="outline" onClick={() => navigate("/clients")}><ArrowLeft size={16} className="mr-2" />Clients</Button>
+        <Button onClick={fetchClient}>Retry</Button>
+      </div>
+    </div>
+  );
 
   const address = buildAddress(client);
   const tags = normalizeTags(client.tags);
@@ -487,7 +495,9 @@ const ClientDetailPage = () => {
   const paidInvoices = invoices.filter((i: any) => (i.status || '').toUpperCase() === 'PAID');
   const overdueInvoices = invoices.filter((i: any) => (i.status || '').toUpperCase() === 'OVERDUE');
   const openInvoices = invoices.filter((i: any) => !['PAID', 'CANCELLED'].includes((i.status || '').toUpperCase()));
-  const outstandingAmount = openInvoices.reduce((s: number, i: any) => s + (Number(i.amountDue) || Number(i.total) || 0) - (Number(i.amountPaid) || 0), 0);
+  const outstandingAmount = openInvoices.reduce((s: number, i: any) => s + Math.max(
+    Number(i.amountDue ?? (Number(i.total || 0) - Number(i.amountPaid || 0))), 0,
+  ), 0);
   const lastEmail = emails.length > 0 ? emails[0] : null;
   const lastContactedDate = lastEmail?.sentAt ? new Date(lastEmail.sentAt).toLocaleDateString() : null;
   const activityHighlights = [
@@ -1140,6 +1150,12 @@ const ClientDetailPage = () => {
       />
     </div>
   );
+};
+
+const ClientDetailPage = () => {
+  const { id } = useParams<{ id: string }>();
+  // Related records and pending responses belong to one client route only.
+  return <ClientDetailContent key={id} />;
 };
 
 export default ClientDetailPage;

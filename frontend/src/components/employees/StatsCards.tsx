@@ -148,7 +148,13 @@ export const DepartmentStats: React.FC<DepartmentStatsProps> = ({
     },
     {
       title: 'Total Budget',
-      value: `$${(totalBudget / 1000000).toFixed(1)}M`,
+      value: new Intl.NumberFormat('en-CA', {
+        style: 'currency',
+        currency: 'CAD',
+        notation: 'compact',
+        maximumFractionDigits: 2,
+      }).format(totalBudget),
+      subtitle: 'CAD',
       icon: <TrendingUp className="w-6 h-6 text-emerald-600" />,
       color: 'bg-emerald-100',
     },

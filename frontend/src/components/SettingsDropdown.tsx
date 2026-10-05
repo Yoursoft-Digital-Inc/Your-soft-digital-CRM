@@ -1,6 +1,7 @@
 // src/components/SettingsDropdown.tsx
 
 import React from "react";
+import { logout } from "@/features/auth/services/auth-service";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { useNavigate } from "react-router-dom";
 import {
@@ -202,7 +203,7 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
         <DropdownMenuSeparator />
 
         {/* Logout */}
-        <DropdownMenuItem className="rounded-md p-3 cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50">
+        <DropdownMenuItem onSelect={() => { void logout(); }} className="rounded-md p-3 cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50">
           <LogOut size={16} className="mr-3" />
           <span className="text-sm font-medium">Log out</span>
         </DropdownMenuItem>

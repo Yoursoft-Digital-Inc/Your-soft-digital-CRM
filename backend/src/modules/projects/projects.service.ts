@@ -8,6 +8,7 @@ import {
   NotFoundError,
 } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
+import { AppError } from '../../common/errors/AppError';
 import { DataAccessContext } from '../../common/access/data-access';
 import { liveInvoiceSyncService } from './live-invoice-sync.service';
 import { seedProjectStages } from './seed-project-stages';
@@ -54,7 +55,7 @@ const NOT_FOUND_MESSAGES = new Set([
 ]);
 
 function mapProjectError(error: unknown): never {
-  if (error instanceof NotFoundError || error instanceof BadRequestError || error instanceof ConflictError) {
+  if (error instanceof AppError) {
     throw error;
   }
 
@@ -126,7 +127,14 @@ export class ProjectsService {
     const notifications = customFields.notifications && typeof customFields.notifications === 'object' ? customFields.notifications : {};
     const actions = customFields.postCreateActions && typeof customFields.postCreateActions === 'object' ? customFields.postCreateActions : {};
     const shouldCreateTasks = notifications.createTasksFromTemplate !== false;
-    const preferredAssignee = project.projectManagerId || project.salesRepId || createdById || undefined;
+    let preferredAssignee = project.projectManagerId || project.salesRepId || undefined;
+    if (shouldCreateTasks && !preferredAssignee && createdById) {
+      const creator = await prisma.employee.findFirst({
+        where: { tenantId, OR: [{ id: createdById }, { userId: createdById }] },
+        select: { id: true },
+      });
+      preferredAssignee = creator?.id;
+    }
     const startDate = project.estimatedStartDate ? new Date(project.estimatedStartDate) : new Date();
 
     if (shouldCreateTasks) {

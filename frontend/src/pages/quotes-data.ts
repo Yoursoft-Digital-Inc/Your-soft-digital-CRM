@@ -48,6 +48,7 @@ export interface Quote {
     createdBy: string;
     tags?: string[];
     linkedProjectId?: string;
+    linkedInvoiceId?: string | null;
     publicToken?: string;
     viewCount?: number;
     firstViewedAt?: string;

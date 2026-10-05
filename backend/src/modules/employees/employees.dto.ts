@@ -226,12 +226,15 @@ export interface DepartmentResponseDto {
 }
 
 export interface AttendanceQueryDto {
+    dayFrom?: string;
+    dayTo?: string;
     dateFrom?: Date | string;
     dateTo?: Date | string;
     employeeId?: string;
 }
 
 export interface AttendanceSummaryDto {
+    timeZone?: string;
     totalEmployees: number;
     presentCount: number;
     absentCount: number;
@@ -276,6 +279,7 @@ export interface AttendanceRecordDto {
 }
 
 export interface AttendanceCurrentStatusDto {
+    timeZone?: string;
     isCheckedIn: boolean;
     isOnBreak: boolean;
     breakMinutes: number;

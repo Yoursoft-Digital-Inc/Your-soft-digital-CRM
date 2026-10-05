@@ -19,21 +19,21 @@ export class InsuranceClaimsService {
         return claims.map(toInsuranceClaimResponseDto);
     }
 
-    async getById(claimId: string, tenantId: string) {
-        const claim = await insuranceClaimsRepository.findById(claimId, tenantId);
+    async getById(claimId: string, tenantId: string, leadId?: string) {
+        const claim = await insuranceClaimsRepository.findById(claimId, tenantId, leadId);
         if (!claim) throw new NotFoundError('Insurance claim not found');
         return toInsuranceClaimResponseDto(claim);
     }
 
-    async update(claimId: string, tenantId: string, data: UpdateInsuranceClaimDto) {
-        const existing = await insuranceClaimsRepository.findById(claimId, tenantId);
+    async update(claimId: string, tenantId: string, data: UpdateInsuranceClaimDto, leadId?: string) {
+        const existing = await insuranceClaimsRepository.findById(claimId, tenantId, leadId);
         if (!existing) throw new NotFoundError('Insurance claim not found');
         const updated = await insuranceClaimsRepository.update(claimId, tenantId, data);
         return toInsuranceClaimResponseDto(updated);
     }
 
-    async delete(claimId: string, tenantId: string) {
-        const existing = await insuranceClaimsRepository.findById(claimId, tenantId);
+    async delete(claimId: string, tenantId: string, leadId?: string) {
+        const existing = await insuranceClaimsRepository.findById(claimId, tenantId, leadId);
         if (!existing) throw new NotFoundError('Insurance claim not found');
         await insuranceClaimsRepository.delete(claimId, tenantId);
     }

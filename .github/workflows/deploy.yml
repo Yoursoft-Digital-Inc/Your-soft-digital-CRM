@@ -23,6 +23,7 @@ jobs:
           command_timeout: 30m
           script: |
             set -eu
+            umask 077
             echo "Preparing the reviewed release..."
             cd /var/www/zodo-crm
             exec 9>/tmp/zodo-roofing-deploy.lock
@@ -34,8 +35,15 @@ jobs:
             git show "$RELEASE_SHA:deployment/prepare-release.sh" > "$PREPARE_SCRIPT"
             bash "$PREPARE_SCRIPT" /var/www/zodo-crm "$RELEASE_SHA"
             
-            echo "🔧 Installing backend dependencies..."
-            cd /var/www/zodo-crm/backend
+            echo "Building in isolation without replacing the running API dependencies..."
+            BUILD_DIR="$(mktemp -d /var/www/zodo-crm/.release-build.XXXXXX)"
+            chmod 700 "$BUILD_DIR"
+            git -C /var/www/zodo-crm archive "$RELEASE_SHA" | tar -x -C "$BUILD_DIR"
+            cp /var/www/zodo-crm/backend/.env "$BUILD_DIR/backend/.env"
+            for source_env in /var/www/zodo-crm/frontend/.env /var/www/zodo-crm/frontend/.env.local /var/www/zodo-crm/frontend/.env.production /var/www/zodo-crm/frontend/.env.production.local; do
+              if [ -f "$source_env" ]; then cp "$source_env" "$BUILD_DIR/frontend/"; fi
+            done
+            cd "$BUILD_DIR/backend"
             echo "🔐 Syncing backend Twilio environment..."
             touch .env
             grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_VERIFY_SERVICE_SID|TWILIO_VERIFY_CHANNEL|TWILIO_VERIFY_WHATSAPP_ENABLED|TWILIO_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_MESSAGING_SERVICE_SID|TWILIO_WHATSAPP_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED|DEMO_WHATSAPP_ENABLED|DEMO_WHATSAPP_REMINDERS_ENABLED|DEMO_CRM_SYNC_ENABLED|DEMO_CRM_API_URL|DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64)=' .env > .env.tmp || true
@@ -62,15 +70,17 @@ jobs:
               echo "DEMO_CRM_API_URL=https://salesapi.zodo.ca/api/v1/integrations/demo-leads"
               echo "DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64=${{ secrets.DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64 }}"
             } >> .env
-            rm -rf node_modules
+            chmod 600 .env
+            umask 022
             npm ci --include=dev
             npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts tests/unit/admin-sales-routing.spec.ts
             
             echo "🏗️ Building backend..."
             npx prisma generate
             npm test -- --runInBand tests/unit/website-chat.spec.ts tests/unit/update-subscriptions.spec.ts tests/unit/public-contact.spec.ts
-            npx prisma migrate deploy
-            npm run build
+            npx tsc --outDir dist.next
+            npx tsc-alias --outDir dist.next
+            node -e 'require("fs").writeFileSync("dist.next/release.json", JSON.stringify({sha:process.argv[1]}))' "$RELEASE_SHA"
 
             echo "Auditing two-step policy activation without changing tenant settings..."
             node scripts/audit-two-step-policies.cjs
@@ -81,18 +91,32 @@ jobs:
             fi
             
             echo "🎨 Installing frontend dependencies..."
-            cd /var/www/zodo-crm/frontend
-            rm -rf node_modules
+            cd "$BUILD_DIR/frontend"
             npm ci
             
             echo "🏗️ Building frontend..."
             export VITE_SIGNUP_WHATSAPP_ENABLED="${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
-            npx vite build
+            npx tsc --noEmit -p tsconfig.app.json --pretty false
+            node --test tests/*.test.mjs
+            npx vite build --outDir dist.next
 
             echo "🏢 Building the standalone ZODO corporate site..."
-            cd /var/www/zodo-crm
+            cd "$BUILD_DIR"
             export ZODO_WHATSAPP_ENABLED="${{ secrets.DEMO_WHATSAPP_ENABLED }}"
             node corporate-site/build.mjs
+
+            echo "Verifying a private database backup before schema changes..."
+            node --test deployment/prepare-release.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs
+            node deployment/backup-database.cjs "$RELEASE_SHA"
+            cd "$BUILD_DIR/backend"
+            npx prisma migrate deploy
+            npx prisma migrate status
+
+            echo "Activating matching API code and dependencies with rollback protection..."
+            bash "$BUILD_DIR/deployment/activate-backend.sh" "$BUILD_DIR/backend" /var/www/zodo-crm/backend https://api.zodo.ca/api/health "$RELEASE_SHA"
+            bash /var/www/zodo-crm/deployment/publish-frontend.sh "$BUILD_DIR/frontend/dist.next" /var/www/zodo-crm/frontend/dist
+
+            cd /var/www/zodo-crm
 
             echo "🌐 Syncing the corporate ZODO site to the www virtual host..."
             WWW_CONFIG=""
@@ -113,7 +137,7 @@ jobs:
             fi
             echo "Publishing corporate site to $WWW_ROOT"
             echo "${{ secrets.VPS_PASSWORD }}" | sudo -S mkdir -p "$WWW_ROOT"
-            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete /var/www/zodo-crm/corporate-site/dist/ "$WWW_ROOT/"
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete "$BUILD_DIR/corporate-site/dist/" "$WWW_ROOT/"
 
             echo "🛡️ Applying Nginx security headers and real SPA 404 handling..."
             node --test /var/www/zodo-crm/deployment/install-nginx-hardening.test.mjs
@@ -128,11 +152,5 @@ jobs:
               fi
               sleep 1
             done
-            
-            echo "🔄 Restarting backend..."
-            pm2 restart zodo-crm-api
-            curl --fail --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors https://api.zodo.ca/health
-            cd /var/www/zodo-crm/backend
-            node scripts/verify-admin-workspaces.cjs
             
             echo "✅ Deployment complete!"

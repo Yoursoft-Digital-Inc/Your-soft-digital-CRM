@@ -63,15 +63,16 @@ export class InspectionsService {
         return inspections.map(toLeadInspectionResponseDto);
     }
 
-    async getById(inspectionId: string, tenantId: string, dataAccess?: DataAccessContext) {
+    async getById(inspectionId: string, tenantId: string, dataAccess?: DataAccessContext, leadId?: string) {
         const inspection = await inspectionsRepository.findById(inspectionId, tenantId, dataAccess);
-        if (!inspection) {
+        if (!inspection || (leadId && inspection.leadId !== leadId)) {
             throw new NotFoundError('Inspection not found');
         }
         return toLeadInspectionResponseDto(inspection);
     }
 
-    async update(inspectionId: string, tenantId: string, data: UpdateLeadInspectionDto, dataAccess?: DataAccessContext) {
+    async update(inspectionId: string, tenantId: string, data: UpdateLeadInspectionDto, dataAccess?: DataAccessContext, leadId?: string) {
+        await this.getById(inspectionId, tenantId, dataAccess, leadId);
         const updated = await inspectionsRepository.update(inspectionId, tenantId, data, dataAccess);
         const dto = toLeadInspectionResponseDto(updated);
 
@@ -91,9 +92,9 @@ export class InspectionsService {
         return dto;
     }
 
-    async delete(inspectionId: string, tenantId: string, dataAccess?: DataAccessContext) {
+    async delete(inspectionId: string, tenantId: string, dataAccess?: DataAccessContext, leadId?: string) {
         const existing = await inspectionsRepository.findById(inspectionId, tenantId, dataAccess);
-        if (!existing) {
+        if (!existing || (leadId && existing.leadId !== leadId)) {
             throw new NotFoundError('Inspection not found');
         }
 

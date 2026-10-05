@@ -1,5 +1,6 @@
 import axios from 'axios';
 import OpenAI from 'openai';
+import { z } from 'zod';
 import { config } from '../../config';
 import { roofEstimatorRepository } from './roof-estimator.repository';
 import {
@@ -8,16 +9,42 @@ import {
 import { logger } from '../../common/utils/logger';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { BadRequestError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
+import { generateEstimateSchema, satelliteImageUrlSchema } from './roof-estimator.validators';
+import { assertPaidEstimatorUsageEnabled } from './paid-provider-access';
 
 const GOOGLE_GEOCODING_API_KEY = config.integrations.google.geocodingApiKey || '';
 const GOOGLE_STATIC_MAPS_API_KEY = config.integrations.google.staticMapsApiKey || GOOGLE_GEOCODING_API_KEY || '';
 const GOOGLE_PLACES_API_KEY = config.integrations.google.placesApiKey || '';
 const ATTOM_API_KEY = config.integrations.attomApiKey || '';
-const OPENAI_API_KEY = config.ai.openaiApiKey || '';
 const AI_SERVICE_URL = config.integrations.aiServiceUrl;
 const HEAT_SERVICE_URL = config.integrations.heatServiceUrl;
 const SAM_SERVICE_URL = config.integrations.samServiceUrl;
 const NOMINATIM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search';
+const MAX_SATELLITE_IMAGE_BYTES = 5 * 1024 * 1024;
+const generatedEstimateSchema = z.object({
+    summary: z.string().trim().min(1).max(4000),
+    laborCost: z.number().finite().nonnegative(),
+    materialCost: z.number().finite().nonnegative(),
+    totalEstimate: z.number().finite().positive(),
+    breakdown: z.array(z.object({
+        item: z.string().trim().min(1).max(1000),
+        quantity: z.string().max(200).optional(),
+        unitPrice: z.number().finite().nonnegative().optional(),
+        total: z.number().finite().nonnegative(),
+    })).min(1).max(100),
+    timeline: z.string().trim().min(1).max(1000),
+    notes: z.array(z.string().max(2000)).max(50),
+}).refine((value) =>
+    Math.abs(value.breakdown.reduce((sum, item) => sum + item.total, 0) - value.totalEstimate) <= 0.01
+    && value.totalEstimate + 0.01 >= value.laborCost + value.materialCost,
+    'Estimate totals are inconsistent',
+);
+
+function validateSatelliteImageUrl(url: string): void {
+    if (!satelliteImageUrlSchema.safeParse(url).success) {
+        throw new BadRequestError('Use a Google Static Maps satellite image URL');
+    }
+}
 
 // ── In-memory parcel cache (keyed by rounded lat,lng) ─────────────────────
 const parcelCache = new Map<string, { data: any; timestamp: number }>();
@@ -339,6 +366,7 @@ export class RoofEstimatorService {
         reason: string,
         originalMessage?: string,
     ): Promise<{ lat: number; lng: number; formattedAddress: string }> {
+        assertPaidEstimatorUsageEnabled();
         try {
             const fallback = await this.geocodeAddressViaNominatim(address);
             logger.warn('Using fallback geocoder for roof estimator', {
@@ -404,6 +432,7 @@ export class RoofEstimatorService {
      * Autocomplete address using Google Places API
      */
     async autocompleteAddress(input: string): Promise<Array<{ description: string; placeId: string }>> {
+        assertPaidEstimatorUsageEnabled();
         const apiKey = GOOGLE_PLACES_API_KEY;
         if (!apiKey) {
             logger.error('Google Places API key not configured — set GOOGLE_PLACES_API_KEY, GOOGLE_GEOCODING_API_KEY, or GOOGLE_MAPS_JS_API_KEY in .env');
@@ -573,6 +602,7 @@ export class RoofEstimatorService {
         url: string | null;
         viewport: { northeast: { lat: number; lng: number }; southwest: { lat: number; lng: number } } | null;
     }> {
+        assertPaidEstimatorUsageEnabled();
         if (!GOOGLE_PLACES_API_KEY) {
             throw new ServiceUnavailableError(
                 'Google Places API key is not configured. Set GOOGLE_PLACES_API_KEY in .env'
@@ -682,6 +712,7 @@ export class RoofEstimatorService {
      * Free-text geocoding is intentionally not used in this pipeline.
      */
     async geocodeAddress(address: string, placeId?: string): Promise<{ lat: number; lng: number; formattedAddress: string; locationType: string }> {
+        assertPaidEstimatorUsageEnabled();
         const normalizedPlaceId = typeof placeId === 'string' ? placeId.trim() : '';
 
         // If no placeId (e.g. Nominatim autocomplete fallback), geocode by address text
@@ -735,6 +766,7 @@ export class RoofEstimatorService {
      * Fetch satellite image URL from Google Maps Static API
      */
     getSatelliteImageUrl(lat: number, lng: number, zoom = 20, size = '640x640'): string {
+        assertPaidEstimatorUsageEnabled();
         if (!GOOGLE_STATIC_MAPS_API_KEY) {
             throw new ServiceUnavailableError(
                 'Roof estimator satellite imagery is not configured. Set GOOGLE_STATIC_MAPS_API_KEY (or GOOGLE_MAPS_JS_API_KEY) on the backend.'
@@ -748,11 +780,21 @@ export class RoofEstimatorService {
      * Fetch the satellite image as a buffer (for sending to AI service)
      */
     async fetchSatelliteImageBuffer(url: string): Promise<Buffer> {
+        assertPaidEstimatorUsageEnabled();
+        validateSatelliteImageUrl(url);
         const response = await axios.get(url, {
             responseType: 'arraybuffer',
             timeout: 15000,
+            maxRedirects: 0,
+            maxContentLength: MAX_SATELLITE_IMAGE_BYTES,
         });
-        return Buffer.from(response.data);
+        const contentType = response.headers['content-type'];
+        const image = Buffer.from(response.data);
+        if (typeof contentType !== 'string' || !/^image\/(png|jpeg|webp)(?:;|$)/i.test(contentType)
+            || image.length === 0 || image.length > MAX_SATELLITE_IMAGE_BYTES) {
+            throw new ServiceUnavailableError('Satellite provider returned an invalid or oversized image');
+        }
+        return image;
     }
 
     /**
@@ -768,6 +810,7 @@ export class RoofEstimatorService {
         processing_time_seconds: number;
         model: string;
     }> {
+        assertPaidEstimatorUsageEnabled();
         const FormData = (await import('form-data')).default;
 
         let retries = 2;
@@ -814,7 +857,7 @@ export class RoofEstimatorService {
     async checkAiHealth(): Promise<boolean> {
         try {
             const response = await axios.get(`${AI_SERVICE_URL}/health`, { timeout: 5000 });
-            return response.data?.status === 'healthy';
+            return response.data?.status === 'healthy' && response.data?.model_loaded === true;
         } catch {
             return false;
         }
@@ -838,31 +881,20 @@ export class RoofEstimatorService {
         inference_time_seconds: number;
         original_image_size: number[];
     }> {
-        let retries = 2;
-        let lastError: Error | null = null;
-
-        while (retries >= 0) {
-            try {
-                const response = await axios.post(
-                    `${HEAT_SERVICE_URL}/analyze-roof`,
-                    { image_url: imageUrl },
-                    { timeout: 60000 }, // 60s — CPU inference can be slow
-                );
-                return response.data;
-            } catch (error: any) {
-                lastError = error;
-                retries--;
-                if (retries >= 0) {
-                    logger.warn(`HEAT service call failed, retrying... (${retries + 1} left)`, {
-                        error: error.message,
-                        status: error?.response?.status,
-                    });
-                    await new Promise((r) => setTimeout(r, 1000));
-                }
-            }
+        assertPaidEstimatorUsageEnabled();
+        validateSatelliteImageUrl(imageUrl);
+        // Each inference downloads provider imagery, so do not automatically repeat it.
+        try {
+            const response = await axios.post(
+                `${HEAT_SERVICE_URL}/analyze-roof`,
+                { image_url: imageUrl },
+                { timeout: 60000 },
+            );
+            return response.data;
+        } catch (error: any) {
+            logger.warn('HEAT service unavailable', { status: error?.response?.status });
+            throw new ServiceUnavailableError('Roof plane detection is unavailable');
         }
-
-        throw new Error(`HEAT service unavailable after retries: ${lastError?.message}`);
     }
 
     /**
@@ -892,31 +924,19 @@ export class RoofEstimatorService {
         image_size: number[];
         inference_time_seconds: number;
     }> {
-        let retries = 2;
-        let lastError: Error | null = null;
-
-        while (retries >= 0) {
-            try {
-                const response = await axios.post(
-                    `${SAM_SERVICE_URL}/segment-roof`,
-                    { image_url: imageUrl },
-                    { timeout: 120000 }, // 120s — SAM on CPU can be slow
-                );
-                return response.data;
-            } catch (error: any) {
-                lastError = error;
-                retries--;
-                if (retries >= 0) {
-                    logger.warn(`SAM service call failed, retrying... (${retries + 1} left)`, {
-                        error: error.message,
-                        status: error?.response?.status,
-                    });
-                    await new Promise((r) => setTimeout(r, 1000));
-                }
-            }
+        assertPaidEstimatorUsageEnabled();
+        validateSatelliteImageUrl(imageUrl);
+        try {
+            const response = await axios.post(
+                `${SAM_SERVICE_URL}/segment-roof`,
+                { image_url: imageUrl },
+                { timeout: 120000 },
+            );
+            return response.data;
+        } catch (error: any) {
+            logger.warn('SAM service unavailable', { status: error?.response?.status });
+            throw new ServiceUnavailableError('Roof segmentation is unavailable');
         }
-
-        throw new Error(`SAM service unavailable after retries: ${lastError?.message}`);
     }
 
     /**
@@ -955,6 +975,7 @@ export class RoofEstimatorService {
         aiModel: string;
         processingTimeSec: number;
     }> {
+        assertPaidEstimatorUsageEnabled();
         const { roofGeometryService } = await import('./roof-geometry.service');
         const { solarRoofService } = await import('./solar-roof.service');
 
@@ -963,21 +984,11 @@ export class RoofEstimatorService {
         const imageSize = params.imageSize || 1024;
         const sizeStr = `${imageSize}x${imageSize}`;
 
-        // ── Step 1: Fetch Solar API data (parallel with satellite image) ──
-        let solarInsights: import('./solar-roof.service').SolarRoofInsights | null = null;
-        const solarPromise = solarRoofService
-            .getRoofInsights(params.lat, params.lng, params.tenantId, params.estimateId, params.address)
-            .catch((err: Error) => {
-                logger.warn('[detectRoofSegmented] Solar API failed (non-blocking)', {
-                    error: err.message,
-                    lat: params.lat,
-                    lng: params.lng,
-                });
-                return null;
-            });
-
-        // ── Step 2: Fetch satellite image ──
+        // Fail local preflight before starting optional paid Solar work.
+        if (params.estimateId) await this.getById(params.estimateId, params.tenantId);
         const satelliteUrl = this.getSatelliteImageUrl(params.lat, params.lng, zoom, sizeStr);
+
+        // Fetch and segment before starting optional paid Solar validation.
         const imageBuffer = await this.fetchSatelliteImageBuffer(satelliteUrl);
 
         // ── Step 3: Send to AI service for segmentation ──
@@ -987,8 +998,12 @@ export class RoofEstimatorService {
             zoom,
         });
 
-        // Wait for Solar API
-        solarInsights = await solarPromise;
+        const solarInsights = await solarRoofService
+            .getRoofInsights(params.lat, params.lng, params.tenantId, params.estimateId, params.address)
+            .catch(() => {
+                logger.warn('[detectRoofSegmented] Solar API failed (non-blocking)');
+                return null;
+            });
 
         // ── Step 4: Compute geometry + measurements ──
         const solarSegments = solarInsights?.segments?.map((s) => ({
@@ -1042,7 +1057,7 @@ export class RoofEstimatorService {
     }
 
     /**
-     * Generate a detailed roofing cost estimate using OpenAI GPT-4o-mini
+     * Generate a roofing cost estimate with the configured OpenAI model.
      */
     async generateEstimate(params: {
         roofAreaSqft: number;
@@ -1061,11 +1076,15 @@ export class RoofEstimatorService {
         timeline: string;
         notes: string[];
     }> {
-        if (!OPENAI_API_KEY) {
-            throw new Error('OPENAI_API_KEY is not configured');
+        assertPaidEstimatorUsageEnabled();
+        const input = generateEstimateSchema.safeParse({ body: params });
+        if (!input.success) throw new BadRequestError('Invalid roof estimate inputs');
+        const apiKey = config.ai.openaiApiKey?.trim();
+        if (!apiKey) {
+            throw new ServiceUnavailableError('AI estimate generation is not configured');
         }
 
-        const openai = new OpenAI({ apiKey: OPENAI_API_KEY });
+        const openai = new OpenAI({ apiKey, timeout: 30000, maxRetries: 0 });
 
         const prompt = `You are an expert roofing contractor estimator in Canada. Generate a detailed cost estimate for the following roof job.
 
@@ -1091,11 +1110,12 @@ Provide a realistic estimate in CAD. Return ONLY valid JSON with this exact stru
   "notes": ["important note 1", "important note 2"]
 }
 
-Be realistic with Canadian pricing. Include removal & disposal, underlayment, flashing, ventilation, labor, and cleanup.`;
+Be realistic with Canadian pricing. Include removal & disposal, underlayment, flashing, ventilation, labor, and cleanup.
+The totalEstimate must equal the sum of breakdown totals and must not be less than laborCost plus materialCost.`;
 
         try {
             const completion = await openai.chat.completions.create({
-                model: 'gpt-4o-mini',
+                model: config.ai.openaiModel,
                 messages: [{ role: 'user', content: prompt }],
                 temperature: 0.3,
                 max_tokens: 2000,
@@ -1103,19 +1123,24 @@ Be realistic with Canadian pricing. Include removal & disposal, underlayment, fl
             });
 
             const content = completion.choices[0]?.message?.content;
-            if (!content) throw new Error('No response from OpenAI');
+            if (!content || completion.choices[0]?.finish_reason !== 'stop') {
+                throw new Error('Incomplete AI estimate response');
+            }
 
-            const parsed = JSON.parse(content);
+            const parsed = generatedEstimateSchema.parse(JSON.parse(content));
             logger.info('OpenAI estimate generated', {
                 roofArea: params.roofAreaSqft,
                 material: params.material,
                 total: parsed.totalEstimate,
+                model: completion.model,
+                promptTokens: completion.usage?.prompt_tokens,
+                completionTokens: completion.usage?.completion_tokens,
             });
 
             return parsed;
         } catch (error: any) {
-            logger.error('OpenAI estimate generation failed', { error: error.message });
-            throw new Error(`Failed to generate estimate: ${error.message}`);
+            logger.error('OpenAI estimate generation failed', { status: error?.status });
+            throw new ServiceUnavailableError('AI estimate generation failed. Please try again later.');
         }
     }
 
@@ -1218,6 +1243,7 @@ Be realistic with Canadian pricing. Include removal & disposal, underlayment, fl
         attomPropertyId: string | null;
         lotSize: string | null;
     }> {
+        assertPaidEstimatorUsageEnabled();
         if (!ATTOM_API_KEY) {
             logger.warn('ATTOM API key not configured — parcel boundary unavailable');
             return { parcelPolygon: null, attomPropertyId: null, lotSize: null };

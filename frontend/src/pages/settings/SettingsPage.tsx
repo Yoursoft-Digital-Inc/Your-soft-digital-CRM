@@ -28,7 +28,6 @@ import { cn } from "@/lib/utils";
 import AddressAutocompleteInput from "@/components/address/AddressAutocompleteInput";
 import { useToast } from "@/hooks/use-toast";
 import {
-  cancelBillingSubscription,
   exportAuditLogs,
   getAuditLogs,
   getBillingInvoices,
@@ -42,11 +41,9 @@ import {
   getSessions,
   getTeamMembers,
   inviteUser,
-  reactivateBillingSubscription,
   revokeSession,
   sendTestEmail,
   updateCompanyProfile,
-  updateBillingSettings,
   updateEmailTemplates,
   updateGeneralSettings,
   updateImapSettings,
@@ -87,6 +84,8 @@ import { useSettingsConfirmation } from "@/features/settings/components/useSetti
 import { BillingPlanSelectionNotice } from "@/components/billing/BillingPlanSelectionNotice";
 import { SuspendUsersDialog } from "@/features/users/components/SuspendUsersDialog";
 import { useHasPermission } from "@/hooks/usePermissionAccess";
+import { useStripeBilling } from "@/features/billing/useStripeBilling";
+import { getBillingAccessContext } from "@/features/billing/services/stripe-billing-service";
 
 type SettingsTab = "general" | "company" | "billing" | "email" | "security" | "notifications" | "team";
 
@@ -445,8 +444,10 @@ export default function SettingsPage() {
   const [general, setGeneral] = useState<GeneralSettings | null>(null);
   const [company, setCompany] = useState<CompanyProfile | null>(null);
   const [billing, setBilling] = useState<BillingSettings | null>(null);
+  const billingReadVersion = useRef(0);
   const [billingDraft, setBillingDraft] = useState<BillingDraftState | null>(null);
   const [billingInvoices, setBillingInvoices] = useState<BillingInvoice[]>([]);
+  const canManageBilling = useHasPermission("settings.update");
   const [emailSettings, setEmailSettings] = useState<EmailSettings | null>(null);
   const [security, setSecurity] = useState<SecuritySettings | null>(null);
   const savedMfaEnabled = useRef(false);
@@ -544,9 +545,6 @@ export default function SettingsPage() {
     () => billing?.availablePlans.find((plan) => plan.key === (billingDraft?.planType || billing?.key)) || null,
     [billing, billingDraft?.planType]
   );
-  const billingIsDirty = Boolean(
-    billingDraft && billing && (billingDraft.planType !== billing.key || billingDraft.billingCycle !== billing.billingCycle)
-  );
   const billingStatus = billing?.status.trim().toUpperCase() || "";
   const billingIsCancelled = billingStatus === "CANCELLED";
 
@@ -564,13 +562,19 @@ export default function SettingsPage() {
   }, [billing]);
 
   const refreshBillingData = useCallback(async () => {
+    const context = getBillingAccessContext();
+    const version = ++billingReadVersion.current;
     const [billingResult, invoicesResult] = await Promise.all([getBillingSettings(), getBillingInvoices()]);
-    setBilling(billingResult);
-    setBillingInvoices(invoicesResult);
+    if (context && getBillingAccessContext() === context && version === billingReadVersion.current) {
+      setBilling(billingResult);
+      setBillingInvoices(invoicesResult);
+    }
     return billingResult;
   }, []);
+  const stripe = useStripeBilling({ kind: "SUBSCRIPTION", canManage: canManageBilling, demoMode, search: location.search, refreshAccount: refreshBillingData });
 
   const loadSettingsData = useCallback(async () => {
+    const billingVersion = ++billingReadVersion.current;
     setIsLoading(true);
     setLoadError(null);
 
@@ -606,8 +610,10 @@ export default function SettingsPage() {
       syncLegacyThemeStorage(generalResult.value.theme);
     }
     if (companyResult.status === "fulfilled") setCompany(companyResult.value);
-    if (billingResult.status === "fulfilled") setBilling(billingResult.value);
-    if (billingInvoicesResult.status === "fulfilled") setBillingInvoices(billingInvoicesResult.value);
+    if (billingVersion === billingReadVersion.current) {
+      if (billingResult.status === "fulfilled") setBilling(billingResult.value);
+      if (billingInvoicesResult.status === "fulfilled") setBillingInvoices(billingInvoicesResult.value);
+    }
     if (emailResult.status === "fulfilled") {
       setEmailSettings(emailResult.value);
       setTestEmailAddress(emailResult.value.smtp.senderEmail || emailResult.value.smtp.username || emailResult.value.mailboxAddress || "");
@@ -742,51 +748,7 @@ export default function SettingsPage() {
 
   const handleSaveBilling = async () => {
     if (!billingDraft) return;
-    if (!await confirm("Save changes to your workspace plan and billing cycle?")) return;
-    setSavingSection("billing");
-    try {
-      const next = await updateBillingSettings(billingDraft);
-      setBilling(next);
-      await refreshBillingData();
-      toast({ title: "Billing updated", description: "Your workspace plan and billing cycle were saved." });
-    } catch (error) {
-      toast({ title: "Billing update failed", description: getErrorMessage(error), variant: "destructive" });
-    } finally {
-      setSavingSection(null);
-    }
-  };
-
-  const handleCancelBilling = async () => {
-    if (!billing) return;
-    const confirmed = await confirm("Cancel future subscription renewals for this workspace?");
-    if (!confirmed) return;
-
-    setSavingSection("billing-cancel");
-    try {
-      const next = await cancelBillingSubscription();
-      setBilling(next);
-      await refreshBillingData();
-      toast({ title: "Renewal cancelled", description: "Future billing renewals are now paused for this workspace." });
-    } catch (error) {
-      toast({ title: "Cancellation failed", description: getErrorMessage(error), variant: "destructive" });
-    } finally {
-      setSavingSection(null);
-    }
-  };
-
-  const handleReactivateBilling = async () => {
-    if (!await confirm("Restore automatic subscription renewals for this workspace?")) return;
-    setSavingSection("billing-reactivate");
-    try {
-      const next = await reactivateBillingSubscription();
-      setBilling(next);
-      await refreshBillingData();
-      toast({ title: "Subscription reactivated", description: "Automatic renewals have been restored for this workspace." });
-    } catch (error) {
-      toast({ title: "Reactivation failed", description: getErrorMessage(error), variant: "destructive" });
-    } finally {
-      setSavingSection(null);
-    }
+    await stripe.startCheckout(billingDraft);
   };
 
   const handleSaveNotifications = async () => {
@@ -1346,6 +1308,15 @@ export default function SettingsPage() {
             billing ? (
               <div className="space-y-6">
                 <BillingPlanSelectionNotice billing={billing} />
+                <div className="mb-4 space-y-2 text-sm text-[#475569]">
+                  {stripe.unavailableReason && <p>{stripe.unavailableReason}</p>}
+                  {canManageBilling && billing.hasSubscription !== false && !stripe.portalAvailable && <p>Stripe subscription management is unavailable for this workspace.</p>}
+                  {stripe.message && <p role="status">{stripe.message}</p>}
+                  {stripe.error && <p role="alert" className="text-red-700">{stripe.error}</p>}
+                  {canManageBilling && !demoMode && <button type="button" className="inline-flex items-center gap-2 rounded-md border px-3 py-2 disabled:opacity-50" onClick={stripe.refresh} disabled={stripe.checking || stripe.busy}>
+                    <RefreshCw size={14} />{stripe.checking ? "Checking payment..." : "Refresh payment status"}
+                  </button>}
+                </div>
                 <div className={cardClass}>
                   <SectionHeader
                     title={`${billing.name} Plan`}
@@ -1366,6 +1337,7 @@ export default function SettingsPage() {
                         {(["MONTHLY", "YEARLY"] as BillingCycle[]).map((cycle) => (
                           <button
                             key={cycle}
+                            disabled={!canManageBilling || stripe.busy}
                             type="button"
                             onClick={() => setBillingDraft((current) => current ? { ...current, billingCycle: cycle } : { planType: billing.key, billingCycle: cycle })}
                             className={cn(
@@ -1391,6 +1363,7 @@ export default function SettingsPage() {
                         return (
                           <button
                             key={plan.key}
+                            disabled={!canManageBilling || stripe.busy}
                             type="button"
                             onClick={() => setBillingDraft((current) => ({ planType: plan.key, billingCycle: current?.billingCycle || billing.billingCycle }))}
                             className={cn(
@@ -1490,28 +1463,21 @@ export default function SettingsPage() {
                         </p>
                       </div>
                       <div className="flex flex-col gap-3 sm:flex-row">
-                        {billingIsCancelled ? (
+                        {canManageBilling && billing.hasSubscription !== false && (
                           <button
                             type="button"
-                            onClick={handleReactivateBilling}
-                            disabled={savingSection === "billing-reactivate"}
+                            onClick={stripe.openPortal}
+                            disabled={stripe.busy || !stripe.portalAvailable}
                             className="inline-flex items-center justify-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] bg-white px-4 py-2.5 text-sm font-medium text-[#0F172A] transition hover:border-[#0891B2] disabled:cursor-not-allowed disabled:opacity-70"
                           >
-                            {savingSection === "billing-reactivate" ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
-                            {savingSection === "billing-reactivate" ? "Reactivating..." : "Reactivate"}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={handleCancelBilling}
-                            disabled={savingSection === "billing-cancel"}
-                            className="inline-flex items-center justify-center gap-2 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-sm font-medium text-[#991B1B] transition hover:bg-[#FEE2E2] disabled:cursor-not-allowed disabled:opacity-70"
-                          >
-                            {savingSection === "billing-cancel" ? <Loader2 size={15} className="animate-spin" /> : <AlertTriangle size={15} />}
-                            {savingSection === "billing-cancel" ? "Cancelling..." : "Cancel renewal"}
+                            <CreditCard size={15} />Manage subscription in Stripe
                           </button>
                         )}
-                        <SaveButton onClick={handleSaveBilling} loading={savingSection === "billing"} label={billingIsDirty ? "Save billing" : "Confirm plan"} />
+                        {canManageBilling && <button type="button" onClick={handleSaveBilling} disabled={!billingDraft || !stripe.checkoutAvailable || stripe.busy}
+                          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#0891B2] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0E7490] disabled:cursor-not-allowed disabled:opacity-50">
+                          {stripe.busy ? <Loader2 size={15} className="animate-spin" /> : <CreditCard size={15} />}
+                          {stripe.busy ? "Opening Stripe..." : "Continue to Stripe"}
+                        </button>}
                       </div>
                     </div>
                   </div>

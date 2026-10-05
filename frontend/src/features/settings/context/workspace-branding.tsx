@@ -4,10 +4,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { AUTH_STORAGE_KEYS, getAccessToken } from "@/features/auth/lib/auth-storage";
+import { useLocation } from "react-router-dom";
+import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS, getAccessToken } from "@/features/auth/lib/auth-storage";
+import { isDemoPath } from "@/features/demo/demo-safety";
 import { getCompanyProfile, type CompanyProfile } from "@/features/settings/services/settings-service";
 import { API_ORIGIN } from "@/services/api/config";
 
@@ -53,6 +56,13 @@ function getCurrentTenantId(): string {
   return String(storedTenant?.id || "").trim();
 }
 
+function getBrandingScope(): string | null {
+  if (isDemoPath(window.location.pathname)) return null;
+  const token = getAccessToken();
+  const tenantId = getCurrentTenantId();
+  return token && tenantId ? JSON.stringify([token, tenantId]) : null;
+}
+
 function normalizeBranding(value: Partial<CompanyProfile> | null | undefined): CompanyProfile | null {
   if (!value) return null;
 
@@ -89,11 +99,15 @@ function readStoredWorkspaceBranding(): CompanyProfile | null {
   }
 
   const currentTenantId = getCurrentTenantId();
-  if (stored.tenantId && currentTenantId && stored.tenantId !== currentTenantId) {
+  if (!currentTenantId || stored.tenantId !== currentTenantId) {
     return null;
   }
 
   return normalizeBranding(stored.branding);
+}
+
+function readCurrentWorkspaceBranding(): CompanyProfile | null {
+  return getBrandingScope() ? readStoredWorkspaceBranding() || getTenantBrandingFallback() : null;
 }
 
 function writeStoredWorkspaceBranding(branding: CompanyProfile | null): CompanyProfile | null {
@@ -131,6 +145,7 @@ function emitWorkspaceBranding(branding: CompanyProfile | null): void {
 }
 
 export function pushWorkspaceBranding(nextBranding: Partial<CompanyProfile> | CompanyProfile | null): CompanyProfile | null {
+  if (!getBrandingScope()) return null;
   const current = readStoredWorkspaceBranding() || getTenantBrandingFallback();
   const merged = nextBranding
     ? {
@@ -153,50 +168,74 @@ export function pushWorkspaceBranding(nextBranding: Partial<CompanyProfile> | Co
 }
 
 export function clearWorkspaceBranding(): void {
+  if (isDemoPath(window.location.pathname)) return;
   localStorage.removeItem(WORKSPACE_BRANDING_STORAGE_KEY);
+  emitWorkspaceBranding(null);
 }
 
 export function WorkspaceBrandingProvider({ children }: { children: ReactNode }) {
-  const [branding, setBranding] = useState<CompanyProfile | null>(() => readStoredWorkspaceBranding() || getTenantBrandingFallback());
+  const demoMode = isDemoPath(useLocation().pathname);
+  const scope = getBrandingScope();
+  const requestVersion = useRef(0);
+  const [branding, setBranding] = useState<CompanyProfile | null>(readCurrentWorkspaceBranding);
 
   const updateBranding = useCallback((nextBranding: Partial<CompanyProfile> | CompanyProfile | null) => {
+    if (scope !== getBrandingScope()) return null;
+    requestVersion.current += 1;
     const stored = pushWorkspaceBranding(nextBranding);
     setBranding(stored);
     return stored;
-  }, []);
+  }, [scope]);
 
   const refreshBranding = useCallback(async () => {
-    if (!getAccessToken()) {
-      const fallback = readStoredWorkspaceBranding() || getTenantBrandingFallback();
-      setBranding(fallback);
-      return fallback;
+    const version = ++requestVersion.current;
+    const requestScope = getBrandingScope();
+    setBranding(readCurrentWorkspaceBranding());
+    if (!requestScope) {
+      if (!isDemoPath(window.location.pathname)) localStorage.removeItem(WORKSPACE_BRANDING_STORAGE_KEY);
+      return null;
     }
 
+    // Storage and route checks also cover changes before their event/effect has run.
+    const isCurrentRequest = () => version === requestVersion.current && requestScope === getBrandingScope();
     try {
       const freshBranding = await getCompanyProfile();
+      if (!isCurrentRequest()) return null;
       const stored = pushWorkspaceBranding(freshBranding);
       setBranding(stored);
       return stored;
     } catch {
-      const fallback = readStoredWorkspaceBranding() || getTenantBrandingFallback();
+      if (!isCurrentRequest()) return null;
+      const fallback = readCurrentWorkspaceBranding();
       setBranding(fallback);
       return fallback;
     }
   }, []);
 
   useEffect(() => {
-    const handleUpdate = (event: Event) => {
-      const nextBranding = normalizeBranding((event as CustomEvent<CompanyProfile | null>).detail);
-      setBranding(nextBranding);
+    const handleUpdate = () => {
+      requestVersion.current += 1;
+      setBranding(readCurrentWorkspaceBranding());
+    };
+    const handleAccessUpdate = () => { void refreshBranding(); };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.storageArea && event.storageArea !== localStorage) return;
+      if (event.key === WORKSPACE_BRANDING_STORAGE_KEY) handleUpdate();
+      else if (event.key === null || Object.values(AUTH_STORAGE_KEYS).some(key => key === event.key)) handleAccessUpdate();
     };
 
-    window.addEventListener(WORKSPACE_BRANDING_EVENT, handleUpdate as EventListener);
+    window.addEventListener(WORKSPACE_BRANDING_EVENT, handleUpdate);
+    window.addEventListener(AUTH_ACCESS_UPDATED_EVENT, handleAccessUpdate);
+    window.addEventListener("storage", handleStorage);
     void refreshBranding();
 
     return () => {
-      window.removeEventListener(WORKSPACE_BRANDING_EVENT, handleUpdate as EventListener);
+      requestVersion.current += 1;
+      window.removeEventListener(WORKSPACE_BRANDING_EVENT, handleUpdate);
+      window.removeEventListener(AUTH_ACCESS_UPDATED_EVENT, handleAccessUpdate);
+      window.removeEventListener("storage", handleStorage);
     };
-  }, [refreshBranding]);
+  }, [demoMode, refreshBranding]);
 
   const value = useMemo<WorkspaceBrandingContextValue>(() => ({
     branding,

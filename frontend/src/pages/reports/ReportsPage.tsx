@@ -158,17 +158,17 @@ export default function ReportsPage() {
     ? (
         isRevenueReport
           ? [
-              { label: "Total Revenue", value: formatCurrency(totalRevenueFromSeries), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", change: `${revOverTime.length} periods`, tone: "green", trend: "4,34 28,28 52,31 76,21 100,25 124,15 148,18" },
-              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: Target, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10", change: `${repPerf.filter((rep) => rep.revenue > 0).length} active reps`, tone: "blue", trend: "4,33 28,29 52,31 76,23 100,26 124,18 148,14" },
-              { label: "Avg Deal Size", value: formatCurrency(totalCompletedFromSeries > 0 ? totalRevenueFromSeries / totalCompletedFromSeries : 0), icon: BarChart3, color: "text-[#D97706]", bg: "bg-[#D97706]/10", change: `${summary.openProjects} open jobs`, tone: "gold", trend: "4,33 28,27 52,30 76,21 100,25 124,16 148,12" },
-              { label: "Top Revenue Rep", value: topRevenueRep ? formatCurrency(topRevenueRep.revenue) : "$0", icon: Users, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", change: topRevenueRep?.name || "No revenue yet", tone: "purple", trend: "4,30 28,33 52,20 76,28 100,17 124,25 148,13" },
+              { label: "Total Revenue", value: formatCurrency(totalRevenueFromSeries), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", context: `${revOverTime.length} periods`, tone: "green" },
+              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: Target, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10", context: `${repPerf.filter((rep) => rep.revenue > 0).length} reps with revenue`, tone: "blue" },
+              { label: "Avg Deal Size", value: formatCurrency(totalCompletedFromSeries > 0 ? totalRevenueFromSeries / totalCompletedFromSeries : 0), icon: BarChart3, color: "text-[#D97706]", bg: "bg-[#D97706]/10", context: `${summary.openProjects} open jobs`, tone: "gold" },
+              { label: "Top Revenue Rep", value: topRevenueRep ? formatCurrency(topRevenueRep.revenue) : "$0", icon: Users, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", context: topRevenueRep?.name || "No revenue yet", tone: "purple" },
             ]
           : [
-              { label: "Total Projects", value: formatNumber(summary.totalProjects), icon: BarChart3, color: "text-[#6C5CE7]", bg: "bg-[#6C5CE7]/10", change: `↑ 22% vs last period`, tone: "purple", trend: "4,31 28,24 52,27 76,19 100,23 124,14 148,10" },
-              { label: "Revenue Generated", value: formatCurrency(summary.totalRevenue), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", change: `↑ 18% vs last period`, tone: "green", trend: "4,27 28,32 52,22 76,26 100,16 124,20 148,12" },
-              { label: "Win Rate", value: `${summary.winRate}%`, icon: Target, color: "text-[#D97706]", bg: "bg-[#D97706]/10", change: `↑ 12% vs last period`, tone: "gold", trend: "4,30 28,22 52,26 76,18 100,22 124,14 148,17" },
-              { label: "Avg Deal Cycle", value: `${summary.avgDealCycle} days`, icon: Clock, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", change: `↓ 8% vs last period`, tone: "lavender", trend: "4,18 28,28 52,14 76,23 100,32 124,16 148,27" },
-              { label: "Active Deals", value: formatNumber(summary.openProjects), icon: Users, color: "text-[#2563EB]", bg: "bg-[#2563EB]/10", change: `↑ 14% vs last period`, tone: "blue", trend: "4,31 28,26 52,22 76,27 100,18 124,14 148,19" },
+              { label: "Total Projects", value: formatNumber(summary.totalProjects), icon: BarChart3, color: "text-[#6C5CE7]", bg: "bg-[#6C5CE7]/10", context: `${summary.completedProjects} completed`, tone: "purple" },
+              { label: "Revenue Generated", value: formatCurrency(summary.totalRevenue), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", context: "Completed project contract value", tone: "green" },
+              { label: "Win Rate", value: `${summary.winRate}%`, icon: Target, color: "text-[#D97706]", bg: "bg-[#D97706]/10", context: `${summary.completedProjects + summary.cancelledProjects} decided projects`, tone: "gold" },
+              { label: "Avg Deal Cycle", value: `${summary.avgDealCycle} days`, icon: Clock, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", context: "Completed projects with a close date", tone: "lavender" },
+              { label: "Active Deals", value: formatNumber(summary.openProjects), icon: Users, color: "text-[#2563EB]", bg: "bg-[#2563EB]/10", context: "Open projects in selected scope", tone: "blue" },
             ]
       )
     : [];
@@ -274,16 +274,10 @@ export default function ReportsPage() {
                     <div className={cn("flex h-10 w-10 items-center justify-center rounded-md", card.bg)}>
                       <card.icon size={20} className={card.color} />
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-medium text-[#64748B]">
-                      {card.change}
-                    </span>
                   </div>
                   <p className="mt-4 text-2xl font-bold text-[#0F172A]">{card.value}</p>
                   <p className="mt-1 text-xs text-[#94A3B8]">{card.label}</p>
-                  <p className="reports-reference-change">{card.change}</p>
-                  <svg className="reports-reference-sparkline" viewBox="0 0 152 40" preserveAspectRatio="none" aria-hidden="true">
-                    <polyline points={card.trend} fill="none" vectorEffect="non-scaling-stroke" />
-                  </svg>
+                  <p className="mt-3 break-words text-xs text-[#64748B]">{card.context}</p>
                 </motion.div>
               ))}
             </div>

@@ -1343,7 +1343,7 @@ const BookingsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
-  const [selectedBookings, setSelectedBookings] = useState<number[]>([]);
+  const [selectedBookings, setSelectedBookings] = useState<Booking['id'][]>([]);
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterDate, setFilterDate] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -1666,7 +1666,7 @@ const BookingsPage = () => {
     }
   };
 
-  const handleSelectBooking = (id: number, checked: boolean) => {
+  const handleSelectBooking = (id: Booking['id'], checked: boolean) => {
     if (checked) {
       setSelectedBookings((prev) => [...prev, id]);
     } else {

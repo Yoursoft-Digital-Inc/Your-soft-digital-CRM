@@ -3,6 +3,10 @@ import type { PaymentQueryDto, UpdatePaymentDto } from "@contracts/invoice";
 import { prisma } from "../../config/database";
 import { BadRequestError, NotFoundError } from "../../common/errors/HttpErrors";
 import { ErrorCodes } from "../../common/errors/errorCodes";
+import { lockInvoice } from "../invoices/invoice-lock";
+import { assertInvoiceCheckoutResolved, assertManualPayment } from '../stripe/stripe.invoice-guard';
+import { DataAccessContext, mergeWhereWithAccess } from "../../common/access/data-access";
+import { paymentAccessWhere } from "../invoices/finance-access";
 
 const paymentInclude = {
   invoice: {
@@ -35,6 +39,7 @@ function invoiceStatusAfterPayment(
   total: number,
   amountPaid: number,
 ): InvoiceStatus {
+  if (currentStatus === "CANCELLED") return currentStatus;
   if (amountPaid >= total && total > 0) return "PAID";
   if (amountPaid > 0) return "PARTIALLY_PAID";
   if (currentStatus === "PAID" || currentStatus === "PARTIALLY_PAID") return "SENT";
@@ -51,7 +56,7 @@ async function reconcileInvoice(tx: Prisma.TransactionClient, invoiceId: string,
   });
   const amountPaid = Number(aggregate._sum.amount || 0);
   const total = Number(invoice.total || 0);
-  const amountDue = Math.max(total - amountPaid, 0);
+  const amountDue = Math.max(new Prisma.Decimal(total).minus(amountPaid).toNumber(), 0);
   const status = invoiceStatusAfterPayment(invoice.status, total, amountPaid);
 
   await tx.invoice.update({
@@ -66,7 +71,7 @@ async function reconcileInvoice(tx: Prisma.TransactionClient, invoiceId: string,
 }
 
 export class PaymentsRepository {
-  async findMany(tenantId: string, query: PaymentQueryDto) {
+  async findMany(tenantId: string, query: PaymentQueryDto, dataAccess?: DataAccessContext) {
     const {
       page = 1,
       limit = 20,
@@ -80,7 +85,7 @@ export class PaymentsRepository {
       sortOrder = "desc",
     } = query;
 
-    const where: Prisma.InvoicePaymentWhereInput = {
+    const baseWhere: Prisma.InvoicePaymentWhereInput = {
       tenantId,
       ...(paymentMethod && { paymentMethod }),
       ...(invoiceId && { invoiceId }),
@@ -101,6 +106,7 @@ export class PaymentsRepository {
         ],
       }),
     };
+    const where = mergeWhereWithAccess(baseWhere, paymentAccessWhere(dataAccess));
 
     const [data, total, aggregate] = await Promise.all([
       prisma.invoicePayment.findMany({
@@ -134,6 +140,19 @@ export class PaymentsRepository {
         throw new NotFoundError("Payment not found", ErrorCodes.RESOURCE_NOT_FOUND);
       }
 
+      if (existing.invoiceId) {
+        await lockInvoice(tx, existing.invoiceId, tenantId);
+        await assertInvoiceCheckoutResolved(tx, existing.invoiceId, tenantId);
+      }
+      await assertManualPayment(tx, id, tenantId);
+
+      if (data.amount !== undefined) {
+        const amount = new Prisma.Decimal(data.amount);
+        if (!amount.isFinite() || amount.lte(0) || amount.decimalPlaces() > 2) {
+          throw new BadRequestError("Payment amount must be positive with at most two decimal places", ErrorCodes.INVALID_INPUT);
+        }
+      }
+
       if (data.amount !== undefined && existing.invoiceId) {
         const [invoice, otherPayments] = await Promise.all([
           tx.invoice.findFirst({ where: { id: existing.invoiceId, tenantId } }),
@@ -142,7 +161,7 @@ export class PaymentsRepository {
             _sum: { amount: true },
           }),
         ]);
-        const remaining = Number(invoice?.total || 0) - Number(otherPayments._sum.amount || 0);
+        const remaining = new Prisma.Decimal(invoice?.total || 0).minus(otherPayments._sum.amount || 0).toNumber();
         if (Number(data.amount) > remaining) {
           throw new BadRequestError(
             `Payment amount cannot exceed the remaining invoice balance of ${remaining.toFixed(2)}`,
@@ -151,7 +170,7 @@ export class PaymentsRepository {
         }
       }
 
-      const payment = await tx.invoicePayment.update({
+      await tx.invoicePayment.update({
         where: { id },
         data: {
           ...(data.amount !== undefined && { amount: data.amount }),
@@ -164,7 +183,7 @@ export class PaymentsRepository {
       });
 
       if (existing.invoiceId) await reconcileInvoice(tx, existing.invoiceId, tenantId);
-      return payment;
+      return tx.invoicePayment.findFirstOrThrow({ where: { id, tenantId }, include: paymentInclude });
     });
   }
 
@@ -174,6 +193,11 @@ export class PaymentsRepository {
       if (!existing) {
         throw new NotFoundError("Payment not found", ErrorCodes.RESOURCE_NOT_FOUND);
       }
+      if (existing.invoiceId) {
+        await lockInvoice(tx, existing.invoiceId, tenantId);
+        await assertInvoiceCheckoutResolved(tx, existing.invoiceId, tenantId);
+      }
+      await assertManualPayment(tx, id, tenantId);
       await tx.invoicePayment.delete({ where: { id } });
       if (existing.invoiceId) await reconcileInvoice(tx, existing.invoiceId, tenantId);
     });

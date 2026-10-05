@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
+import { NotFoundError } from '../../common/errors/HttpErrors';
 import { CreateInsuranceClaimDto, UpdateInsuranceClaimDto } from './insurance-claims.dto';
 import type { DataAccessContext } from '../../common/access/data-access';
 import {
@@ -22,6 +23,8 @@ const claimLeadSelect = {
 
 export class InsuranceClaimsRepository {
     async create(leadId: string, tenantId: string, data: CreateInsuranceClaimDto, createdById?: string) {
+        const lead = await prisma.lead.findFirst({ where: { id: leadId, tenantId }, select: { id: true } });
+        if (!lead) throw new NotFoundError('Lead not found');
         return prisma.leadInsuranceClaim.create({
             data: {
                 leadId,
@@ -60,9 +63,9 @@ export class InsuranceClaimsRepository {
         });
     }
 
-    async findById(claimId: string, tenantId: string) {
+    async findById(claimId: string, tenantId: string, leadId?: string) {
         return prisma.leadInsuranceClaim.findFirst({
-            where: { id: claimId, tenantId },
+            where: { id: claimId, tenantId, ...(leadId && { leadId }) },
         });
     }
 

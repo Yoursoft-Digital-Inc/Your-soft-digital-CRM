@@ -1,5 +1,6 @@
 import api from "@/lib/axios";
 import { extractApiArray, extractApiData } from "@/types/api";
+import { collectApiPages } from "@/services/api/pagination";
 import type {
   CreateProjectDto,
   UpdateProjectDto,
@@ -215,6 +216,13 @@ const ROOFING_STAGE_SLUGS = new Set([
 export async function getProjects(params?: Record<string, unknown>): Promise<ProjectEntity[]> {
   const response = await api.get("/projects", { params: { limit: 100, ...params } });
   return extractApiArray<ProjectEntity>(response.data);
+}
+
+export async function getAllProjects(params?: Record<string, unknown>): Promise<ProjectEntity[]> {
+  return collectApiPages<ProjectEntity>(async (page) => {
+    const response = await api.get("/projects", { params: { ...params, page, limit: 200 } });
+    return response.data;
+  });
 }
 
 export async function getProjectById(id: string | number): Promise<ProjectEntity> {

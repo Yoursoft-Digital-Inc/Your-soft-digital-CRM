@@ -1,36 +1,33 @@
-import { PrismaClient } from '@prisma/client';
-import { AddFundsDto, WalletTransactionQueryDto } from './wallet.dto';
+import { Prisma, PrismaClient } from '@prisma/client';
+import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/HttpErrors';
+import { WalletTransactionQueryDto } from './wallet.dto';
 
 const prisma = new PrismaClient();
 
+function validateAmount(amount: number) {
+    const decimal = new Prisma.Decimal(amount);
+    if (!decimal.isFinite() || decimal.lte(0) || decimal.decimalPlaces() > 2 || decimal.times(100).gt(Number.MAX_SAFE_INTEGER)) {
+        throw new BadRequestError('Wallet amount must be positive with at most two decimal places');
+    }
+    return decimal;
+}
+
+async function lockWallet(tx: Prisma.TransactionClient, tenantId: string) {
+    await tx.$queryRaw`SELECT "id" FROM "Wallet" WHERE "tenantId" = ${tenantId} FOR UPDATE`;
+    return tx.wallet.findUniqueOrThrow({ where: { tenantId } });
+}
+
 export class WalletRepository {
     /**
-     * Get or create a wallet for a tenant (auto-creates with $500 default).
+     * Reading a wallet must never grant funds.
      */
     async getOrCreateWallet(tenantId: string) {
-        let wallet = await prisma.wallet.findUnique({ where: { tenantId } });
-        if (!wallet) {
-            wallet = await prisma.wallet.create({
-                data: {
-                    tenantId,
-                    balance: 500, // Default testing balance
-                    currency: 'CAD',
-                },
-            });
-
-            // Log the initial credit
-            await prisma.walletTransaction.create({
-                data: {
-                    walletId: wallet.id,
-                    type: 'credit',
-                    amount: 500,
-                    description: 'Initial testing balance',
-                    balanceAfter: 500,
-                    referenceType: 'topup',
-                },
-            });
-        }
-        return wallet;
+        return prisma.wallet.upsert({
+            where: { tenantId },
+            create: { tenantId, balance: 0, currency: 'CAD' },
+            // A non-empty no-op update keeps concurrent first reads on a database upsert.
+            update: { tenantId },
+        });
     }
 
     /**
@@ -51,16 +48,17 @@ export class WalletRepository {
         description: string,
         createdBy?: string,
     ) {
-        const wallet = await this.getOrCreateWallet(tenantId);
-        const newBalance = wallet.balance + amount;
-
-        // Atomic update + transaction log
-        const [updatedWallet, transaction] = await prisma.$transaction([
-            prisma.wallet.update({
+        const credit = validateAmount(amount);
+        await this.getOrCreateWallet(tenantId);
+        return prisma.$transaction(async tx => {
+            const wallet = await lockWallet(tx, tenantId);
+            const newBalance = new Prisma.Decimal(wallet.balance).plus(credit).toNumber();
+            validateAmount(newBalance);
+            const updatedWallet = await tx.wallet.update({
                 where: { id: wallet.id },
                 data: { balance: newBalance },
-            }),
-            prisma.walletTransaction.create({
+            });
+            const transaction = await tx.walletTransaction.create({
                 data: {
                     walletId: wallet.id,
                     type: 'credit',
@@ -70,10 +68,9 @@ export class WalletRepository {
                     referenceType: 'topup',
                     createdBy,
                 },
-            }),
-        ]);
-
-        return { wallet: updatedWallet, transaction };
+            });
+            return { wallet: updatedWallet, transaction };
+        });
     }
 
     /**
@@ -88,22 +85,41 @@ export class WalletRepository {
         referenceId?: string,
         createdBy?: string,
     ) {
-        const wallet = await this.getOrCreateWallet(tenantId);
-
-        if (wallet.balance < amount) {
-            throw new Error(
-                `Insufficient wallet balance. Current: $${wallet.balance.toFixed(2)}, Required: $${amount.toFixed(2)}`,
-            );
+        const debit = validateAmount(amount);
+        if (referenceType === 'estimate' && !referenceId) {
+            throw new BadRequestError('An estimate ID is required');
         }
+        await this.getOrCreateWallet(tenantId);
+        return prisma.$transaction(async tx => {
+            const wallet = await lockWallet(tx, tenantId);
+            if (referenceType === 'estimate' && !(await tx.roofEstimate.findFirst({
+                where: { id: referenceId, tenantId }, select: { id: true },
+            }))) {
+                throw new NotFoundError('Estimate not found');
+            }
+            // Reference replay is checked under the same lock as the debit.
+            if (referenceType && referenceId) {
+                const previous = await tx.walletTransaction.findFirst({
+                    where: { walletId: wallet.id, type: 'debit', referenceType, referenceId },
+                });
+                if (previous) {
+                    if (!debit.equals(previous.amount)) throw new ConflictError('Debit reference already used with a different amount');
+                    return { wallet, transaction: previous };
+                }
+            }
+            if (await tx.stripeCheckout.findFirst({ where: { tenantId, kind: 'WALLET', status: 'RECONCILIATION_REQUIRED' }, select: { id: true } })) {
+                throw new ConflictError('Wallet payment reconciliation is required before spending more credit');
+            }
+            if (wallet.balance < amount) {
+                throw new BadRequestError(`Insufficient wallet balance. Current: $${wallet.balance.toFixed(2)}, Required: $${amount.toFixed(2)}`);
+            }
 
-        const newBalance = wallet.balance - amount;
-
-        const [updatedWallet, transaction] = await prisma.$transaction([
-            prisma.wallet.update({
+            const newBalance = new Prisma.Decimal(wallet.balance).minus(debit).toNumber();
+            const updatedWallet = await tx.wallet.update({
                 where: { id: wallet.id },
                 data: { balance: newBalance },
-            }),
-            prisma.walletTransaction.create({
+            });
+            const transaction = await tx.walletTransaction.create({
                 data: {
                     walletId: wallet.id,
                     type: 'debit',
@@ -114,10 +130,9 @@ export class WalletRepository {
                     referenceId: referenceId || null,
                     createdBy,
                 },
-            }),
-        ]);
-
-        return { wallet: updatedWallet, transaction };
+            });
+            return { wallet: updatedWallet, transaction };
+        });
     }
 
     /**

@@ -39,8 +39,8 @@ export class DealConversionService {
 
         try {
             // ── Pre-flight checks ──────────────────────────────────────────
-            const lead = await prisma.lead.findUnique({
-                where: { id: event.leadId },
+            const lead = await prisma.lead.findFirst({
+                where: { id: event.leadId, tenantId: event.tenantId },
                 include: {
                     leadSource: true,
                     assignedTo: { include: { user: true } },
@@ -63,6 +63,13 @@ export class DealConversionService {
 
             // ── Atomic conversion transaction ──────────────────────────────
             const result = await prisma.$transaction(async (tx) => {
+                await tx.$queryRaw`SELECT "id" FROM "Lead" WHERE "id" = ${event.leadId} AND "tenantId" = ${event.tenantId} FOR UPDATE`;
+                const currentLead = await tx.lead.findFirst({
+                    where: { id: event.leadId, tenantId: event.tenantId },
+                    select: { convertedToClientId: true },
+                });
+                if (!currentLead || currentLead.convertedToClientId) return null;
+
                 // 1. Create Client
                 const clientName = lead.companyName
                     ? lead.companyName
@@ -151,7 +158,7 @@ export class DealConversionService {
 
                 // 4. Mark lead as converted
                 await tx.lead.update({
-                    where: { id: event.leadId },
+                    where: { id_tenantId: { id: event.leadId, tenantId: event.tenantId } },
                     data: {
                         status: 'WON',
                         convertedAt: new Date(),
@@ -161,6 +168,7 @@ export class DealConversionService {
 
                 return { client, project, contract };
             });
+            if (!result) return;
 
             logger.info('[DealConversion] Lead converted successfully', {
                 ...ctx,

@@ -1,5 +1,5 @@
 // src/pages/ClientList.tsx
-import { useEffect, useState, useMemo } from "react";
+import { forwardRef, useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
@@ -936,21 +936,21 @@ const ClientCard = ({
   );
 };
 
-const MobileClientCard = ({
-  client,
-  isSelected,
-  onSelect,
-  onView,
-  onDelete,
-  canDelete,
-}: {
+const MobileClientCard = forwardRef<HTMLDivElement, {
   client: Client;
   isSelected: boolean;
   onSelect: (checked: boolean) => void;
   onView: () => void;
   onDelete: () => void;
   canDelete: boolean;
-}) => {
+}>(({
+  client,
+  isSelected,
+  onSelect,
+  onView,
+  onDelete,
+  canDelete,
+}, ref) => {
   const statusTone =
     client.status === "Active"
       ? "bg-emerald-100 text-emerald-700"
@@ -1014,19 +1014,22 @@ const MobileClientCard = ({
       </div>
   );
 
-  return canDelete ? (
-    <SwipeActionCard
-      onView={onView}
-      onDelete={onDelete}
-      onLongPress={() => onSelect(!isSelected)}
-      className="shadow-sm"
-    >
-      {content}
-    </SwipeActionCard>
-  ) : (
-    content
+  return (
+    <div ref={ref}>
+      {canDelete ? (
+        <SwipeActionCard
+          onView={onView}
+          onDelete={onDelete}
+          onLongPress={() => onSelect(!isSelected)}
+          className="shadow-sm"
+        >
+          {content}
+        </SwipeActionCard>
+      ) : content}
+    </div>
   );
-};
+});
+MobileClientCard.displayName = "MobileClientCard";
 
 // ============================================
 // MAIN COMPONENT
@@ -1213,7 +1216,7 @@ const ClientListPage = () => {
 
     // Search
     if (searchTerm) {
-      const term = searchTerm.toLowerCase();
+      const term = searchTerm.trim().toLowerCase();
       result = result.filter(
         (c) =>
           c.clientName.toLowerCase().includes(term) ||
@@ -1257,7 +1260,14 @@ const ClientListPage = () => {
   }, [clients, searchTerm, filters, sortConfig]);
 
   // Pagination
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filters, pageSize]);
+
   const totalPages = Math.ceil(filteredClients.length / pageSize);
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, Math.max(1, totalPages)));
+  }, [totalPages]);
   const paginatedClients = filteredClients.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
@@ -1343,12 +1353,43 @@ const ClientListPage = () => {
     );
   };
 
-  const handleExport = (format: "csv" | "excel" | "pdf") => {
+  const handleExport = () => {
+    const columns: Array<{ label: string; key: keyof Client }> = [
+      { label: "Client", key: "clientName" },
+      { label: "Company", key: "companyName" },
+      { label: "Contact", key: "primaryContactName" },
+      { label: "Email", key: "primaryEmail" },
+      { label: "Phone", key: "phone" },
+      { label: "City", key: "city" },
+      { label: "Status", key: "status" },
+      { label: "Owner", key: "assignedOwner" },
+      { label: "Category", key: "clientCategory" },
+      { label: "Tags", key: "tags" },
+      { label: "Outstanding Balance", key: "outstandingBalance" },
+      { label: "Total Revenue", key: "totalRevenue" },
+    ];
+    const csvCell = (value: unknown) => {
+      const text = String(value ?? "");
+      const safeText = typeof value === "string" && (/^\s*[=+\-@]/.test(text) || /^[\t\r]/.test(text)) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    };
+    const csv = [
+      columns.map(({ label }) => csvCell(label)).join(","),
+      ...filteredClients.map((client) => columns.map(({ key }) => csvCell(client[key])).join(",")),
+    ].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "clients.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast({
-      title: "Exporting...",
-      description: `Exporting ${filteredClients.length} clients to ${format.toUpperCase()}`,
+      title: "Exported",
+      description: `${filteredClients.length} clients exported to CSV.`,
     });
-    // Implement actual export logic here
   };
 
   const clearFilters = () => {
@@ -1500,17 +1541,9 @@ const ClientListPage = () => {
                     </motion.button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="rounded-md">
-                    <DropdownMenuItem onClick={() => handleExport("csv")} className="rounded-md">
+                    <DropdownMenuItem onClick={handleExport} className="rounded-md">
                       <FileText size={14} className="mr-2" />
                       Export as CSV
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleExport("excel")} className="rounded-md">
-                      <FileSpreadsheet size={14} className="mr-2" />
-                      Export as Excel
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleExport("pdf")} className="rounded-md">
-                      <FileDown size={14} className="mr-2" />
-                      Export as PDF
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -1943,7 +1976,7 @@ const ClientListPage = () => {
               </div>
             ) : isMobile ? (
               <div className="space-y-3 p-3">
-                <AnimatePresence mode="popLayout">
+                <AnimatePresence mode="sync">
                   {paginatedClients.map((client) => (
                     <MobileClientCard
                       key={client.id}
@@ -2023,7 +2056,7 @@ const ClientListPage = () => {
                   </thead>
 
                   <tbody>
-                    <AnimatePresence mode="popLayout">
+                    <AnimatePresence mode="sync">
                       {paginatedClients.map((client) => (
                         <ClientRow
                           key={client.id}
@@ -2050,7 +2083,7 @@ const ClientListPage = () => {
               /* Grid View */
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  <AnimatePresence mode="popLayout">
+                  <AnimatePresence mode="sync">
                     {paginatedClients.map((client, index) => (
                       <ClientCard
                         key={client.id}

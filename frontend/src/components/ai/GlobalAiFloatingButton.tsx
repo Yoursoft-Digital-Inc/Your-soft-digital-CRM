@@ -11,6 +11,7 @@ import useIsMobile from "@/hooks/useIsMobile";
 // Pages where the FAB should NOT appear (public/auth routes)
 const HIDDEN_ROUTES = new Set([
     "/",
+    "/payment-result",
     "/login",
     "/signin",
     "/signup",
@@ -45,7 +46,6 @@ export function GlobalAiFloatingButton() {
     const [isOpen, setIsOpen] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const [showPulse, setShowPulse] = useState(true);
-    const [hasPageAction, setHasPageAction] = useState(false);
     const [hasInlineLauncher, setHasInlineLauncher] = useState(false);
     const location = useLocation();
     const { isMobile } = useIsMobile();
@@ -76,7 +76,6 @@ export function GlobalAiFloatingButton() {
 
     useEffect(() => {
         const updatePageAction = () => {
-            setHasPageAction(Boolean(document.querySelector(".mobile-create-fab")));
             const inline = document.querySelector<HTMLElement>("[data-inline-ai-launcher]");
             const rect = inline?.getBoundingClientRect();
             setHasInlineLauncher(Boolean(rect && rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight));
@@ -124,7 +123,7 @@ export function GlobalAiFloatingButton() {
                             bottom: isMobile
                                 ? isRoofEstimatorRoute
                                     ? "calc(env(safe-area-inset-bottom, 0px) + var(--mobile-browser-bottom-offset, 0px) + 108px)"
-                                    : `calc(env(safe-area-inset-bottom, 0px) + var(--mobile-browser-bottom-offset, 0px) + ${hasPageAction ? 168 : 96}px)`
+                                    : "calc(env(safe-area-inset-bottom, 0px) + var(--mobile-browser-bottom-offset, 0px) + 96px)"
                                 : "24px",
                         }}
                     >

@@ -108,7 +108,7 @@ export class RoofEstimatorController {
             let lat = latitude;
             let lng = longitude;
 
-            if (!lat || !lng) {
+            if (lat === undefined || lng === undefined) {
                 if (!address) {
                     res.status(400).json({
                         success: false,
@@ -523,9 +523,6 @@ export class RoofEstimatorController {
                         processingTimeSec: result.processingTimeSec,
                         measurementSource: 'ai_segmented',
                     },
-                }).catch((err: Error) => {
-                    // Non-blocking: estimate may not exist yet
-                    // (detectSegmented can be called before saving estimate)
                 });
             }
 

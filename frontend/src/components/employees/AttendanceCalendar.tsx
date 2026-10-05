@@ -6,13 +6,12 @@ import {
   endOfMonth, 
   eachDayOfInterval, 
   isSameMonth, 
-  isSameDay, 
   addMonths, 
   subMonths,
   startOfWeek,
   endOfWeek,
-  isToday
 } from 'date-fns';
+import { attendanceDateKey, formatAttendanceDate } from '@contracts/attendance-time';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,11 +25,11 @@ import {
   buildAttendanceDailyTotals,
   formatMinutesAsDuration,
   formatWorkHours,
-  getAttendanceDayKey,
   getAttendanceStatusConfig,
 } from './utils';
 
 interface AttendanceCalendarProps {
+  timeZone?: string;
   records: AttendanceRecord[];
   employeeId?: string;
   onDateClick?: (date: Date, record?: AttendanceRecord) => void;
@@ -39,19 +38,21 @@ interface AttendanceCalendarProps {
 }
 
 export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
+  timeZone = 'UTC',
   records,
   employeeId,
   onDateClick,
   month,
   onMonthChange,
 }) => {
-  const [internalMonth, setInternalMonth] = useState(new Date());
+  const tenantToday = () => new Date(`${attendanceDateKey(new Date(), timeZone)}T12:00:00`);
+  const [internalMonth, setInternalMonth] = useState(tenantToday);
   const currentMonth = month || internalMonth;
 
   const filteredRecords = employeeId 
     ? records.filter(r => r.employeeId === employeeId)
     : records;
-  const dailyTotals = useMemo(() => buildAttendanceDailyTotals(filteredRecords), [filteredRecords]);
+  const dailyTotals = useMemo(() => buildAttendanceDailyTotals(filteredRecords, timeZone), [filteredRecords, timeZone]);
 
   const setCurrentMonth = (value: Date) => {
     if (!month) {
@@ -61,7 +62,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
   };
 
   const getRecordsForDate = (date: Date): AttendanceRecord[] => {
-    return filteredRecords.filter(r => isSameDay(new Date(r.date), date));
+    return filteredRecords.filter(r => attendanceDateKey(r.date, timeZone) === format(date, 'yyyy-MM-dd'));
   };
 
   const getRecordForDate = (date: Date): AttendanceRecord | undefined => {
@@ -120,7 +121,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setCurrentMonth(new Date())}
+            onClick={() => setCurrentMonth(tenantToday())}
           >
             Today
           </Button>
@@ -152,9 +153,9 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
           const record = getRecordForDate(day);
           const dayRecords = getRecordsForDate(day);
           const isCurrentMonth = isSameMonth(day, currentMonth);
-          const isCurrentDay = isToday(day);
+          const isCurrentDay = format(day, 'yyyy-MM-dd') === attendanceDateKey(new Date(), timeZone);
           const daySummary = record
-            ? dailyTotals.get(getAttendanceDayKey(record.employeeId, day))
+            ? dailyTotals.get(`${record.employeeId}:${format(day, 'yyyy-MM-dd')}`)
             : undefined;
 
           return (
@@ -197,12 +198,12 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                           )}
                           {(daySummary?.firstCheckIn || record.checkIn) && (
                             <p className="text-[#94A3B8]">
-                              In: {format(daySummary?.firstCheckIn || record.checkIn || day, 'h:mm a')}
+                              In: {formatAttendanceDate(daySummary?.firstCheckIn || record.checkIn || day, 'h:mm a', timeZone)}
                             </p>
                           )}
                           {(daySummary?.lastCheckOut || record.checkOut) && (
                             <p className="text-[#94A3B8]">
-                              Out: {format(daySummary?.lastCheckOut || record.checkOut || day, 'h:mm a')}
+                              Out: {formatAttendanceDate(daySummary?.lastCheckOut || record.checkOut || day, 'h:mm a', timeZone)}
                             </p>
                           )}
                           {!employeeId && daySummary && daySummary.sessionCount > 1 && (

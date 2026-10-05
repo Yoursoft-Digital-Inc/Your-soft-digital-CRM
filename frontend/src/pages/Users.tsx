@@ -297,10 +297,6 @@ function getRoleVisual(roleName?: string | null): {
 }
 
 function toUiStatus(user: WorkspaceUserEntity): UserStatus {
-  if (user.membershipStatus === "invited" || user.status === "PENDING_VERIFICATION") {
-    return "pending";
-  }
-
   switch (user.status) {
     case "ACTIVE":
       return "active";
@@ -2508,11 +2504,6 @@ export default function UsersPage() {
     };
   }, [roles, users]);
 
-  const pendingInvites = useMemo(
-    () => users.filter((user) => user.status === "pending").slice(0, 3),
-    [users],
-  );
-
   const heroStats = [
     {
       title: "Total Users",
@@ -2542,11 +2533,11 @@ export default function UsersPage() {
       footerTone: "blue",
     },
     {
-      title: "Pending Invites",
+      title: "Pending Accounts",
       value: stats.pendingUsers,
       icon: Clock,
       tone: "orange",
-      footer: "Awaiting response",
+      footer: "Pending verification",
       footerDetail: "",
       footerTone: "orange",
     },
@@ -3085,7 +3076,7 @@ export default function UsersPage() {
                 <StatCard title="Total Users" value={stats.totalUsers} change={12} changeLabel="vs last month" icon={Users} color="teal" delay={0} />
                 <StatCard title="Active Users" value={stats.activeUsers} change={8} changeLabel="vs last month" icon={UserCheck} color="green" delay={0.08} />
                 <StatCard title="Online Now" value={stats.onlineUsers} icon={Activity} color="blue" delay={0.16} />
-                <StatCard title="Pending Invites" value={stats.pendingUsers} icon={Clock} color="gold" delay={0.24} />
+                <StatCard title="Pending Accounts" value={stats.pendingUsers} icon={Clock} color="gold" delay={0.24} />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
@@ -3396,25 +3387,8 @@ export default function UsersPage() {
               <section className="user-management-reference-card">
                 <h3>Recent Invites</h3>
                 <div className="user-management-reference-invites">
-                  {pendingInvites.length ? pendingInvites.map((invite) => (
-                    <div key={invite.id} className="user-management-reference-invite">
-                      <div>
-                        <span><UserPlus size={13} /></span>
-                        <strong>{invite.email}</strong>
-                        <b>{invite.role}</b>
-                      </div>
-                      <p>
-                        <span>Invited by Demo Admin</span>
-                        <span className="pending">Pending</span>
-                      </p>
-                    </div>
-                  )) : (
-                    <p className="user-management-reference-empty-invites">No pending invitations.</p>
-                  )}
+                  <p className="user-management-reference-empty-invites">Invitation history is not available.</p>
                 </div>
-                <button type="button" className="user-management-reference-soft-button" onClick={() => setFilterStatus("pending")}>
-                  View All Invites <ArrowUpRight size={14} />
-                </button>
               </section>
 
               <section className="user-management-reference-help">

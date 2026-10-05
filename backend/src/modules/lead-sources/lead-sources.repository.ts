@@ -4,6 +4,27 @@ import { CreateLeadSourceDto, UpdateLeadSourceDto, LeadSourceQueryDto } from './
 import crypto from 'crypto';
 
 export class LeadSourcesRepository {
+  private async withLeadCounts<T extends { id: string }>(tenantId: string, sources: T[]) {
+    if (sources.length === 0) return [];
+    const groups = await prisma.lead.groupBy({
+      by: ['leadSourceId', 'status'],
+      where: { tenantId, leadSourceId: { in: sources.map(source => source.id) } },
+      _count: { id: true },
+    });
+    const counts = new Map<string, { totalLeads: number; convertedLeads: number }>();
+    for (const group of groups) {
+      if (!group.leadSourceId) continue;
+      const count = counts.get(group.leadSourceId) || { totalLeads: 0, convertedLeads: 0 };
+      count.totalLeads += group._count.id;
+      if (group.status === 'WON') count.convertedLeads += group._count.id;
+      counts.set(group.leadSourceId, count);
+    }
+    return sources.map(source => ({
+      ...source,
+      ...(counts.get(source.id) || { totalLeads: 0, convertedLeads: 0 }),
+    }));
+  }
+
   /**
    * Create lead source with auto-generated slug and webhook URL/secret
    */
@@ -38,7 +59,7 @@ export class LeadSourcesRepository {
    * Find lead source by ID
    */
   async findById(id: string, tenantId: string) {
-    return prisma.leadSource.findFirst({
+    const source = await prisma.leadSource.findFirst({
       where: { id, tenantId },
       include: {
         _count: {
@@ -50,6 +71,7 @@ export class LeadSourcesRepository {
         },
       },
     });
+    return source ? (await this.withLeadCounts(tenantId, [source]))[0] : null;
   }
 
   /**
@@ -108,7 +130,7 @@ export class LeadSourcesRepository {
       prisma.leadSource.count({ where }),
     ]);
 
-    return { data, total };
+    return { data: await this.withLeadCounts(tenantId, data), total };
   }
 
   /**

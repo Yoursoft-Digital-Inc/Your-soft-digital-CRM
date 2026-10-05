@@ -13,6 +13,10 @@ export const checkBalanceSchema = z.object({
     }),
 });
 
+export const chargeEstimateSchema = z.object({
+    body: z.object({ estimateId: z.string().uuid() }).strict(),
+});
+
 export const transactionQuerySchema = z.object({
     query: z.object({
         page: z.coerce.number().int().min(1).default(1).optional(),

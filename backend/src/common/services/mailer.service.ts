@@ -1,6 +1,16 @@
 import { config } from '../../config';
 import { getSmtpTransportGuidance, normalizeSmtpTransportConfig } from '../utils/email-transport';
 
+export interface MailDeliveryResult {
+    // SMTP acceptance is not proof of inbox delivery. Keep the existing boolean API.
+    sent: boolean;
+    error?: string;
+    messageId?: string;
+    outcome?: 'accepted' | 'partial' | 'rejected' | 'unknown' | 'not_attempted';
+    acceptedCount?: number;
+    rejectedCount?: number;
+}
+
 // Dynamic import to prevent crash if nodemailer is not installed
 let nodemailer: any;
 try {
@@ -17,7 +27,7 @@ class MailerService {
         if (!nodemailer) return;
         const { host, port, user, pass } = config.email;
         if (host && user && pass) {
-            this._createTransport(host, port || 465, user, pass);
+            this._createTransport(host, port ?? 587, user, pass);
         } else {
             console.warn('⚠️ SMTP not configured via env — will use tenant settings when available');
         }
@@ -26,33 +36,63 @@ class MailerService {
     private _createTransport(host: string, port: number, user: string, pass: string) {
         if (!nodemailer) return;
         this.ready = false;
+        const configurationError = this.getConfigurationError({ host, port, user, pass });
+        if (configurationError) {
+            console.warn(configurationError);
+            return;
+        }
+        const normalized = normalizeSmtpTransportConfig({ host, port });
         this.transporter = nodemailer.createTransport({
-            host,
+            host: host.trim(),
             port,
-            secure: port === 465,
+            secure: normalized.encryption === 'SSL/TLS',
+            requireTLS: normalized.encryption === 'STARTTLS',
             auth: { user, pass },
+            connectionTimeout: 15000,
+            greetingTimeout: 15000,
+            socketTimeout: 15000,
         });
-        this.transporter.verify()
+        const transport = this.transporter;
+        transport.verify()
             .then(() => {
                 this.ready = true;
-                console.log('✅ Mailer ready —', user);
+                console.log('SMTP connection verified');
             })
             .catch((err: any) => {
                 this.ready = false;
-                console.warn('⚠️ Mailer not available:', err.message);
-            });
+                console.warn('SMTP connection unavailable:', this.formatErrorMessage(err));
+            })
+            .finally(() => transport.close());
     }
 
     private formatErrorMessage(error: any): string {
-        const smtpResponse = typeof error?.response === 'string' ? error.response : '';
-        const errorCode = typeof error?.code === 'string' ? `${error.code}: ` : '';
-        return smtpResponse || `${errorCode}${error?.message || 'Unknown mailer error'}`;
+        // SMTP diagnostics can echo AUTH payloads or recipient data; never expose them.
+        if (error?.code === 'EAUTH' || error?.responseCode === 535) {
+            return 'SMTP authentication failed. Check the configured username and password.';
+        }
+        if (error?.code === 'ETIMEDOUT') return 'SMTP connection timed out.';
+        if (['ECONNECTION', 'ECONNREFUSED', 'EDNS', 'ENOTFOUND', 'ESOCKET'].includes(error?.code)) {
+            return 'SMTP connection failed. Check the host, port, and encryption settings.';
+        }
+        if (error?.code === 'EENVELOPE') return 'SMTP rejected the sender or recipient address.';
+        if (error?.code === 'EMESSAGE') return 'SMTP rejected the email content.';
+        return 'SMTP delivery failed. Check the mail provider configuration.';
+    }
+
+    private getConfigurationError(smtp: { host: string; port?: number; user: string; pass: string }): string | undefined {
+        if (!smtp.host?.trim() || !smtp.user?.trim() || !smtp.pass) {
+            return 'SMTP is not configured: host, username and password are required.';
+        }
+        if (smtp.port !== undefined && (!Number.isInteger(smtp.port) || smtp.port < 1 || smtp.port > 65535)) {
+            return 'SMTP port must be an integer between 1 and 65535.';
+        }
+        return undefined;
     }
 
     private getGlobalSmtpConfig(overrides?: { senderName?: string; senderEmail?: string }) {
         return {
             host: config.email.host || '',
-            port: config.email.port || 587,
+            port: config.email.port ?? 587,
             user: config.email.user || '',
             pass: config.email.pass || '',
             senderName: overrides?.senderName || 'ZODO CRM',
@@ -66,8 +106,7 @@ class MailerService {
     reconfigure(smtpConfig: { host: string; port: number; user: string; pass: string }): void {
         if (!nodemailer) return;
         if (smtpConfig.host && smtpConfig.user && smtpConfig.pass) {
-            this._createTransport(smtpConfig.host, smtpConfig.port || 587, smtpConfig.user, smtpConfig.pass);
-            console.log('🔄 Mailer reconfigured —', smtpConfig.user);
+            this._createTransport(smtpConfig.host, smtpConfig.port ?? 587, smtpConfig.user, smtpConfig.pass);
         }
     }
 
@@ -101,24 +140,24 @@ class MailerService {
             subject: string;
             html: string;
             text?: string;
+            messageId?: string;
             attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
         }
-    ): Promise<{ sent: boolean; error?: string; messageId?: string }> {
+    ): Promise<MailDeliveryResult> {
         if (!nodemailer) {
             console.warn('⚠️ Skipping email — nodemailer not available');
-            return { sent: false, error: 'nodemailer is not installed' };
+            return { sent: false, outcome: 'not_attempted', error: 'nodemailer is not installed' };
         }
 
-        // Diagnostic logging (never log actual credentials)
-        if (!smtpConfig.host) console.warn('⚠️ SMTP send attempt with empty host');
-        if (!smtpConfig.user) console.warn('⚠️ SMTP send attempt with empty username — possible decryption failure');
-        if (!smtpConfig.pass) console.warn('⚠️ SMTP send attempt with empty password — possible decryption failure');
+        const configurationError = this.getConfigurationError(smtpConfig);
+        if (configurationError) return { sent: false, outcome: 'not_attempted', error: configurationError };
 
+        let transport: any;
         try {
             const normalizedConfig = normalizeSmtpTransportConfig(smtpConfig);
             const encryption = normalizedConfig.encryption;
-            const transport = nodemailer.createTransport({
-                host: normalizedConfig.host,
+            transport = nodemailer.createTransport({
+                host: normalizedConfig.host.trim(),
                 port: normalizedConfig.port || 587,
                 secure: encryption === 'SSL/TLS',
                 requireTLS: encryption === 'STARTTLS',
@@ -127,6 +166,7 @@ class MailerService {
                 connectionTimeout: 30000,
                 greetingTimeout: 30000,
                 dnsTimeout: 30000,
+                socketTimeout: 30000,
                 tls: {
                     servername: normalizedConfig.host,
                 },
@@ -136,7 +176,7 @@ class MailerService {
             const fromEmail = normalizedConfig.senderEmail || normalizedConfig.user;
 
             const info = await transport.sendMail({
-                from: `"${fromName}" <${fromEmail}>`,
+                from: { name: fromName, address: fromEmail },
                 to: Array.isArray(opts.to) ? opts.to.join(', ') : opts.to,
                 cc: Array.isArray(opts.cc) ? opts.cc.join(', ') : opts.cc,
                 bcc: Array.isArray(opts.bcc) ? opts.bcc.join(', ') : opts.bcc,
@@ -144,25 +184,47 @@ class MailerService {
                 subject: opts.subject,
                 html: opts.html,
                 text: opts.text,
+                messageId: opts.messageId,
                 attachments: opts.attachments?.map((a) => ({
                     filename: a.filename,
                     content: a.content,
                     contentType: a.contentType || 'application/pdf',
                 })),
             });
-            console.log('📧 Email sent:', info.messageId, '→', opts.to);
+            // Nodemailer can resolve after accepting only some RCPT commands.
+            // Its envelope covers To, Cc and Bcc, including parsed/group addresses.
+            const accepted = new Set<string>(Array.isArray(info?.accepted) ? info.accepted : []);
+            const rejected = Array.isArray(info?.rejected) ? info.rejected : [];
+            const recipients: string[] = Array.isArray(info?.envelope?.to) ? info.envelope.to : [];
+            const allAccepted = recipients.length > 0
+                && Array.isArray(info?.rejected) && rejected.length === 0
+                && !info?.pending?.length
+                && recipients.every(recipient => accepted.has(recipient));
+            const outcome = allAccepted ? 'accepted' : accepted.size > 0 ? 'partial' : rejected.length > 0 ? 'rejected' : 'unknown';
+            console.log('SMTP acceptance outcome:', outcome);
             return {
-                sent: true,
+                sent: allAccepted,
+                outcome,
                 messageId: typeof info?.messageId === 'string' ? info.messageId : undefined,
+                acceptedCount: accepted.size,
+                rejectedCount: rejected.length,
+                ...(!allAccepted && { error: outcome === 'partial'
+                    ? 'SMTP accepted only some recipients. Do not resend to all recipients; review provider records first.'
+                    : outcome === 'rejected'
+                        ? 'SMTP rejected the recipient addresses.'
+                        : 'SMTP acceptance is unconfirmed. Check provider records before retrying to avoid duplicate emails.' }),
             };
         } catch (err: any) {
             const errorMessage = this.formatErrorMessage(err);
             const guidance = getSmtpTransportGuidance(normalizeSmtpTransportConfig(smtpConfig).port || 587);
             console.error('❌ Email send failed:', errorMessage);
-            if (/greeting never received|etimedout/i.test(errorMessage)) {
-                return { sent: false, error: `${errorMessage}. ${guidance}` };
-            }
-            return { sent: false, error: errorMessage };
+            const outcome = ['EAUTH', 'EENVELOPE', 'EMESSAGE'].includes(err?.code) || err?.responseCode === 535
+                ? 'rejected' : 'unknown';
+            const retryWarning = outcome === 'unknown'
+                ? ' SMTP acceptance is unconfirmed. Check provider records before retrying to avoid duplicate emails.' : '';
+            return { sent: false, outcome, error: `${errorMessage}${/timed out/i.test(errorMessage) ? ` ${guidance}` : ''}${retryWarning}` };
+        } finally {
+            transport?.close();
         }
     }
 
@@ -176,19 +238,14 @@ class MailerService {
         if (!nodemailer) {
             return { ok: false, error: 'nodemailer is not installed' };
         }
-        if (!smtpConfig.host || !smtpConfig.user || !smtpConfig.pass) {
-            const missing = [
-                !smtpConfig.host && 'host',
-                !smtpConfig.user && 'username',
-                !smtpConfig.pass && 'password',
-            ].filter(Boolean).join(', ');
-            return { ok: false, error: `Missing SMTP credentials: ${missing}. If you just entered a password, please re-enter it and save again.` };
-        }
+        const configurationError = this.getConfigurationError(smtpConfig);
+        if (configurationError) return { ok: false, error: configurationError };
+        let transport: any;
         try {
             const normalizedConfig = normalizeSmtpTransportConfig(smtpConfig);
             const encryption = normalizedConfig.encryption;
-            const transport = nodemailer.createTransport({
-                host: normalizedConfig.host,
+            transport = nodemailer.createTransport({
+                host: normalizedConfig.host.trim(),
                 port: normalizedConfig.port || 587,
                 secure: encryption === 'SSL/TLS',
                 requireTLS: encryption === 'STARTTLS',
@@ -197,22 +254,25 @@ class MailerService {
                 connectionTimeout: 15000,
                 greetingTimeout: 15000,
                 dnsTimeout: 10000,
+                socketTimeout: 15000,
                 tls: { servername: normalizedConfig.host },
             });
             await transport.verify();
-            console.log('✅ SMTP connection test passed —', smtpConfig.user);
+            console.log('SMTP connection test passed');
             return { ok: true };
         } catch (err: any) {
             const errorMessage = this.formatErrorMessage(err);
             const guidance = getSmtpTransportGuidance(normalizeSmtpTransportConfig(smtpConfig).port || 587);
             console.warn('❌ SMTP connection test failed:', errorMessage);
-            if (/greeting never received|etimedout/i.test(errorMessage)) {
+            if (/timed out/i.test(errorMessage)) {
                 return { ok: false, error: `${errorMessage}. ${guidance}` };
             }
             if (/authentication|535|invalid login|username|password/i.test(errorMessage)) {
                 return { ok: false, error: `${errorMessage}. Tip: If you use Gmail with 2FA, you need an App Password instead of your regular password.` };
             }
             return { ok: false, error: errorMessage };
+        } finally {
+            transport?.close();
         }
     }
 
@@ -247,7 +307,7 @@ class MailerService {
         attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
         fromName?: string;
         fromEmail?: string;
-    }): Promise<{ sent: boolean; error?: string }> {
+    }): Promise<MailDeliveryResult> {
         const smtpConfig = this.getGlobalSmtpConfig({
             senderName: opts.fromName,
             senderEmail: opts.fromEmail,
@@ -257,6 +317,7 @@ class MailerService {
             console.warn('⚠️ Global SMTP not configured for mail delivery');
             return {
                 sent: false,
+                outcome: 'not_attempted',
                 error: 'The global signup email service is not configured on the server.',
             };
         }

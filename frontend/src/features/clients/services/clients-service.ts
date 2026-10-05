@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import { extractApiArray } from "@/types/api";
+import { collectApiPages } from "@/services/api/pagination";
 
 export interface ClientEntity {
   id?: number;
@@ -20,6 +20,9 @@ export interface ClientEntity {
   Designation?: string;
   department?: string;
   primaryEmail?: string;
+  primaryPhone?: string;
+  directPhone?: string;
+  contacts?: Array<{ contactName?: string | null; email?: string | null; mobilePhone?: string | null }>;
   contactEmail?: string;
   ContactEmail?: string;
   email?: string;
@@ -36,8 +39,10 @@ export interface ClientEntity {
 }
 
 export async function getClients(): Promise<ClientEntity[]> {
-  const response = await api.get("/clients");
-  return extractApiArray<ClientEntity>(response.data);
+  return collectApiPages<ClientEntity>(async (page) => {
+    const response = await api.get("/clients", { params: { page, limit: 100 } });
+    return response.data;
+  });
 }
 
 export async function getClientById(id: string | number): Promise<ClientEntity> {

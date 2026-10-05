@@ -1,5 +1,6 @@
 import { Prisma, ProjectStatus } from '@prisma/client';
 import { prisma } from '../../config/database';
+import { BadRequestError } from '../../common/errors/HttpErrors';
 import { CreateProjectDto, ProjectQueryDto, toNumber, UpdateProjectDto } from './projects.dto';
 import {
   DataAccessContext,
@@ -116,6 +117,32 @@ const STAGE_PROGRESS_BY_SLUG: Record<string, number> = {
 };
 
 export class ProjectsRepository {
+  private async ensureReference(
+    tenantId: string,
+    model: 'client' | 'lead' | 'quote' | 'projectStage' | 'employee' | 'crew' | 'file' | 'supplier' | 'purchaseOrder' | 'projectTask' | 'projectCrewAssignment',
+    id: unknown,
+    projectId?: string,
+  ) {
+    if (id === undefined || id === null) return;
+    if (typeof id !== 'string' || !id) throw new BadRequestError(`Invalid ${model} reference`);
+    const delegate = prisma[model] as unknown as {
+      findFirst(args: { where: Record<string, unknown>; select: { id: true } }): Promise<unknown>;
+    };
+    const record = await delegate.findFirst({
+      where: { id, tenantId, ...(projectId ? { projectId } : {}) }, select: { id: true },
+    });
+    if (!record) throw new BadRequestError(`${model} not found`);
+  }
+
+  private async validateReferences(tenantId: string, data: UpdateProjectDto) {
+    await this.ensureReference(tenantId, 'client', data.clientId);
+    await this.ensureReference(tenantId, 'lead', data.leadId);
+    await this.ensureReference(tenantId, 'quote', data.quoteId);
+    await this.ensureReference(tenantId, 'projectStage', data.stageId);
+    await this.ensureReference(tenantId, 'employee', data.projectManagerId);
+    await this.ensureReference(tenantId, 'employee', data.salesRepId);
+  }
+
   private async ensureProject(id: string, tenantId: string) {
     const project = await prisma.project.findFirst({
       where: { id, tenantId, deletedAt: null },
@@ -171,6 +198,7 @@ export class ProjectsRepository {
   }
 
   async create(tenantId: string, data: CreateProjectDto, createdById?: string) {
+    await this.validateReferences(tenantId, data);
     const projectNumber = data.projectNumber || await this.generateProjectNumber(tenantId);
 
     return prisma.$transaction(async (tx) => {
@@ -397,12 +425,12 @@ export class ProjectsRepository {
         : {}),
       ...(search
         ? {
-          OR: [
+          AND: [{ OR: [
             { name: { contains: search, mode: 'insensitive' } },
             { projectNumber: { contains: search, mode: 'insensitive' } },
             { description: { contains: search, mode: 'insensitive' } },
             { client: { clientName: { contains: search, mode: 'insensitive' } } },
-          ],
+          ] }],
         }
         : {}),
     };
@@ -593,6 +621,7 @@ export class ProjectsRepository {
 
   async update(id: string, tenantId: string, data: UpdateProjectDto) {
     await this.ensureProject(id, tenantId);
+    await this.validateReferences(tenantId, data);
 
     return prisma.project.update({
       where: { id },
@@ -662,6 +691,7 @@ export class ProjectsRepository {
         where: { id: stageId, tenantId },
         select: { slug: true, isCompleted: true },
       });
+      if (!stage) throw new BadRequestError('Project stage not found');
       const nextProgress = stage ? STAGE_PROGRESS_BY_SLUG[stage.slug] : undefined;
 
       await tx.projectStageHistory.updateMany({
@@ -723,6 +753,7 @@ export class ProjectsRepository {
 
   async assignProjectManager(id: string, tenantId: string, projectManagerId?: string | null) {
     await this.ensureProject(id, tenantId);
+    await this.ensureReference(tenantId, 'employee', projectManagerId);
 
     return prisma.project.update({
       where: { id },
@@ -825,6 +856,8 @@ export class ProjectsRepository {
 
   async createTask(projectId: string, tenantId: string, data: Record<string, any>, createdById?: string) {
     await this.ensureProject(projectId, tenantId);
+    await this.ensureReference(tenantId, 'employee', data.assignedToId);
+    await this.ensureReference(tenantId, 'projectTask', data.parentTaskId, projectId);
     return prisma.projectTask.create({
       data: {
         tenantId,
@@ -851,6 +884,7 @@ export class ProjectsRepository {
   async updateTask(projectId: string, taskId: string, tenantId: string, data: Record<string, any>) {
     await this.ensureProject(projectId, tenantId);
     await this.ensureProjectTask(projectId, taskId, tenantId);
+    await this.ensureReference(tenantId, 'employee', data.assignedToId);
 
     return prisma.projectTask.update({
       where: { id: taskId },
@@ -899,6 +933,8 @@ export class ProjectsRepository {
 
   async addMaterial(projectId: string, tenantId: string, data: Record<string, any>) {
     await this.ensureProject(projectId, tenantId);
+    await this.ensureReference(tenantId, 'supplier', data.supplierId);
+    await this.ensureReference(tenantId, 'purchaseOrder', data.purchaseOrderId);
     return prisma.projectMaterial.create({
       data: {
         tenantId,
@@ -935,6 +971,8 @@ export class ProjectsRepository {
 
   async updateMaterial(projectId: string, materialId: string, tenantId: string, data: Record<string, any>) {
     await this.ensureProjectMaterial(projectId, materialId, tenantId);
+    await this.ensureReference(tenantId, 'supplier', data.supplierId);
+    await this.ensureReference(tenantId, 'purchaseOrder', data.purchaseOrderId);
     return prisma.projectMaterial.update({
       where: { id: materialId },
       data: {
@@ -1032,6 +1070,8 @@ export class ProjectsRepository {
 
   async addLabor(projectId: string, tenantId: string, data: Record<string, any>, createdById?: string) {
     await this.ensureProject(projectId, tenantId);
+    await this.ensureReference(tenantId, 'projectTask', data.taskId, projectId);
+    await this.ensureReference(tenantId, 'projectCrewAssignment', data.crewAssignmentId, projectId);
 
     const hoursWorked = toNumber(data.hoursWorked);
     const hourlyRate = toNumber(data.hourlyRate);
@@ -1078,6 +1118,8 @@ export class ProjectsRepository {
 
   async updateLabor(projectId: string, laborId: string, tenantId: string, data: Record<string, any>) {
     await this.ensureProjectLabor(projectId, laborId, tenantId);
+    await this.ensureReference(tenantId, 'projectTask', data.taskId, projectId);
+    await this.ensureReference(tenantId, 'projectCrewAssignment', data.crewAssignmentId, projectId);
 
     return prisma.projectLabor.update({
       where: { id: laborId },
@@ -1243,6 +1285,7 @@ export class ProjectsRepository {
 
   async assignCrew(projectId: string, tenantId: string, data: Record<string, any>) {
     await this.ensureProject(projectId, tenantId);
+    await this.ensureReference(tenantId, 'crew', data.crewId);
     return prisma.projectCrewAssignment.create({
       data: {
         tenantId,
@@ -1264,6 +1307,7 @@ export class ProjectsRepository {
 
   async updateCrewAssignment(projectId: string, assignmentId: string, tenantId: string, data: Record<string, any>) {
     await this.ensureCrewAssignment(projectId, assignmentId, tenantId);
+    await this.ensureReference(tenantId, 'crew', data.crewId);
     return prisma.projectCrewAssignment.update({
       where: { id: assignmentId },
       data: {
@@ -1295,6 +1339,8 @@ export class ProjectsRepository {
 
   async attachDocument(projectId: string, tenantId: string, data: Record<string, any>, userId?: string) {
     await this.ensureProject(projectId, tenantId);
+    await this.ensureReference(tenantId, 'file', data.documentId);
+    await this.ensureReference(tenantId, 'file', data.signatureDocumentId);
     return prisma.projectDocument.create({
       data: {
         tenantId,
@@ -1328,6 +1374,7 @@ export class ProjectsRepository {
 
   async uploadPhoto(projectId: string, tenantId: string, data: Record<string, any>, userId?: string) {
     await this.ensureProject(projectId, tenantId);
+    await this.ensureReference(tenantId, 'projectTask', data.taskId, projectId);
     return prisma.projectPhoto.create({
       data: {
         tenantId,
@@ -1356,6 +1403,7 @@ export class ProjectsRepository {
 
   async updatePhoto(projectId: string, photoId: string, tenantId: string, data: Record<string, any>) {
     await this.ensureProjectPhoto(projectId, photoId, tenantId);
+    await this.ensureReference(tenantId, 'projectTask', data.taskId, projectId);
     return prisma.projectPhoto.update({
       where: { id: photoId },
       data: {

@@ -8,8 +8,11 @@ import { resolveNotificationTarget } from "../utils/notification-navigation";
 import { NOTIFICATION_PREFERENCES_STORAGE_KEY, NOTIFICATION_PREFERENCES_UPDATED_EVENT, readStoredNotificationPreferences, writeStoredNotificationPreferences } from "@/features/settings/lib/notification-preferences";
 import { getNotificationSettings, type NotificationSettings } from "@/features/settings/services/settings-service";
 import { useToast } from "@/components/ui/use-toast";
+import { getStoredPermissions, hasPermissionCode } from "@/lib/access-control";
+import { getEnabledFeatures, subscribeEnabledFeatures } from "@/lib/enabled-features";
 
 type NotificationContextValue = {
+  canView: boolean;
   notifications: NotificationEntity[];
   isLoading: boolean;
   preferences: NotificationSettings;
@@ -35,7 +38,8 @@ function storageSet(key: string, value: string) {
 
 function sessionScope() {
   try {
-    if (!getAccessToken()) return "";
+    if (!getAccessToken() || !hasPermissionCode("notifications.view", getStoredPermissions(), false)
+      || !getEnabledFeatures().includes("letterbox")) return "";
     const user = JSON.parse(storageGet("user") || "{}");
     const tenant = JSON.parse(storageGet("tenant") || "{}");
     const employee = JSON.parse(storageGet("employee") || "{}");
@@ -50,9 +54,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     const sync = () => setScope(sessionScope());
     window.addEventListener(AUTH_ACCESS_UPDATED_EVENT, sync);
     window.addEventListener("storage", sync);
+    const unsubscribeFeatures = subscribeEnabledFeatures(sync);
     return () => {
       window.removeEventListener(AUTH_ACCESS_UPDATED_EVENT, sync);
       window.removeEventListener("storage", sync);
+      unsubscribeFeatures();
     };
   }, []);
   const enabled = Boolean(scope) && !isDemoPath(pathname) && !/^\/(login|signup|auth)(\/|$)/.test(pathname);
@@ -147,9 +153,10 @@ function NotificationSession({ children, scope }: { children: ReactNode; scope: 
       try {
         const data = await getNotifications({ limit: 100 });
         if (!active.current || epoch !== generation.current) return;
-        const items = [...new Map(data.map((item) => [item.id, item])).values()];
+        const allItems = [...new Map(data.map((item) => [item.id, item])).values()];
+        const items = allItems.filter(item => !item.archived);
         const fresh = loaded.current ? items.filter((item) => !item.isRead && !seen.current.has(item.id)) : [];
-        items.forEach((item) => seen.current.add(item.id));
+        allItems.forEach((item) => seen.current.add(item.id));
         loaded.current = true;
         setNotifications(items);
         if (fresh.length && preferencesRef.current.notificationSound) playNotificationSound();
@@ -184,7 +191,19 @@ function NotificationSession({ children, scope }: { children: ReactNode; scope: 
     if (!scope) return;
     void refresh(true);
     const timer = window.setInterval(() => { void refresh(true); }, 15000);
-    return () => window.clearInterval(timer);
+    const changed = () => {
+      // A poll started before the mutation may contain old state; refresh after it settles.
+      const epoch = generation.current;
+      if (inFlight.current) void inFlight.current.then(() => {
+        if (active.current && epoch === generation.current) return refresh(true);
+      });
+      else void refresh(true);
+    };
+    window.addEventListener("zodo:notifications-changed", changed);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("zodo:notifications-changed", changed);
+    };
   }, [scope, refresh]);
 
   const markRead = async (id: string) => {
@@ -210,5 +229,5 @@ function NotificationSession({ children, scope }: { children: ReactNode; scope: 
     setPreferences(next);
   };
 
-  return <NotificationContext.Provider value={{ notifications, isLoading, preferences, refresh, markRead, markAllRead, toggleSound }}>{children}</NotificationContext.Provider>;
+  return <NotificationContext.Provider value={{ canView: Boolean(scope), notifications, isLoading, preferences, refresh, markRead, markAllRead, toggleSound }}>{children}</NotificationContext.Provider>;
 }

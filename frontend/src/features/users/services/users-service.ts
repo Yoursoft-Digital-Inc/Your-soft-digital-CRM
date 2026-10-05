@@ -133,6 +133,7 @@ export interface AttendanceEntity {
 }
 
 export interface AttendanceSummaryEntity {
+    timeZone?: string;
     totalEmployees: number;
     presentCount: number;
     absentCount: number;
@@ -146,6 +147,7 @@ export interface AttendanceSummaryEntity {
 }
 
 export interface AttendanceCurrentEntity {
+    timeZone?: string;
     isCheckedIn: boolean;
     isOnBreak: boolean;
     breakMinutes: number;
@@ -153,6 +155,8 @@ export interface AttendanceCurrentEntity {
 }
 
 export interface AttendanceQueryParams {
+    dayFrom?: string;
+    dayTo?: string;
     dateFrom?: string;
     dateTo?: string;
     employeeId?: string;

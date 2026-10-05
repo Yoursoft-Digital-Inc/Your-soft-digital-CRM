@@ -106,6 +106,7 @@ export interface ClientQueryDto {
 
 export interface ClientResponseDto {
     id: string;
+    contacts: Array<{ contactName: string; email: string; mobilePhone: string | null }>;
     // Basic Information
     clientLogo: string | null;
     clientName: string;
@@ -195,6 +196,7 @@ export interface ClientResponseDto {
 }
 
 type ClientWithRelations = Client & {
+    contacts?: ClientResponseDto['contacts'];
     assignedOwner?: { id: string; user: { firstName: string; lastName: string } } | null;
     _count?: { contacts: number; projects: number; invoices: number; quotes: number; files: number };
 };
@@ -202,6 +204,7 @@ type ClientWithRelations = Client & {
 export function toClientResponseDto(c: ClientWithRelations): ClientResponseDto {
     return {
         id: c.id,
+        contacts: (c.contacts || []).map(({ contactName, email, mobilePhone }) => ({ contactName, email, mobilePhone: mobilePhone ?? null })),
         // Basic Information
         clientLogo: c.clientLogo,
         clientName: c.clientName,

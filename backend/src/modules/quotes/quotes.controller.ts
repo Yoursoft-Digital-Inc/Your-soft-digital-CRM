@@ -22,7 +22,7 @@ export class QuotesController {
     async getMany(req: Request, res: Response, next: NextFunction) {
         try {
             const tenantId = req.context.tenantId;
-            const result = await quotesService.getMany(tenantId, req.query as any);
+            const result = await quotesService.getMany(tenantId, req.query as any, req.dataAccess);
             res.json(result);
         } catch (err) { next(err); }
     }

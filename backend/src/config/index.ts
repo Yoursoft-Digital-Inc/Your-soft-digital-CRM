@@ -97,8 +97,10 @@ const envSchema = z.object({
   // AI / LLM (optional — copilot falls back to deterministic mode if missing)
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o-mini'),
+  COPILOT_PAID_USAGE_ENABLED: z.string().transform((value) => value === 'true').default('false'),
 
   // Roof estimator integrations (optional, required only for roof endpoints)
+  ROOF_ESTIMATOR_PAID_USAGE_ENABLED: z.string().transform((value) => value === 'true').default('false'),
   GOOGLE_GEOCODING_API_KEY: z.string().optional(),
   GOOGLE_STATIC_MAPS_API_KEY: z.string().optional(),
   GOOGLE_PLACES_API_KEY: z.string().optional(),
@@ -236,10 +238,12 @@ export const config = {
     defaultEmailQuota: parsed.data.DEFAULT_EMAIL_STORAGE_QUOTA,
   },
   ai: {
+    paidUsageEnabled: parsed.data.COPILOT_PAID_USAGE_ENABLED,
     openaiApiKey: parsed.data.OPENAI_API_KEY,
     openaiModel: parsed.data.OPENAI_MODEL,
   },
   integrations: {
+    paidEstimatorUsageEnabled: parsed.data.ROOF_ESTIMATOR_PAID_USAGE_ENABLED,
     google: {
       geocodingApiKey: parsed.data.GOOGLE_GEOCODING_API_KEY || parsed.data.GOOGLE_MAPS_JS_API_KEY,
       staticMapsApiKey: parsed.data.GOOGLE_STATIC_MAPS_API_KEY || parsed.data.GOOGLE_MAPS_JS_API_KEY,

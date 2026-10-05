@@ -8,6 +8,7 @@ import { PERMISSIONS } from '../../common/constants/permissions';
 import {
     createEmployeeSchema,
     updateEmployeeSchema,
+    updateMyEmployeeSchema,
     employeeQuerySchema,
     employeeIdSchema,
     createDepartmentSchema,
@@ -35,7 +36,7 @@ router.get('/attendance/summary/my', validate(attendanceQuerySchema), employeesC
 router.get('/leave-requests/my', employeesController.getMyLeaveRequests.bind(employeesController));
 router.post('/leave-requests', validate(createLeaveRequestSchema), employeesController.createLeaveRequest.bind(employeesController));
 router.get('/me', employeesController.getMe.bind(employeesController));
-router.put('/me', validate(updateEmployeeSchema), employeesController.updateMe.bind(employeesController));
+router.put('/me', validate(updateMyEmployeeSchema), employeesController.updateMe.bind(employeesController));
 router.get('/departments/my', employeesController.getMyDepartments.bind(employeesController));
 router.get('/leave-requests', requirePermission(PERMISSIONS.EMPLOYEES_VIEW), employeesController.getLeaveRequests.bind(employeesController));
 router.put('/leave-requests/:leaveRequestId/review', requirePermission(PERMISSIONS.EMPLOYEES_UPDATE), validate(leaveRequestIdSchema), validate(reviewLeaveRequestSchema), employeesController.reviewLeaveRequest.bind(employeesController));

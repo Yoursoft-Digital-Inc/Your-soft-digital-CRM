@@ -10,6 +10,8 @@
     "lint": "eslint .",
     "test:notifications": "node --test tests/notification-support.test.mjs",
     "test:chat": "node --test tests/chat-staff-access.test.mjs",
+    "test:guidance": "node --test tests/guidance.test.mjs",
+    "test:guidance:e2e": "playwright test --config playwright.guidance.config.ts guidance.spec.ts",
     "preview": "vite preview",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test",
     "test:e2e:modules": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test e2e/specs/module-sweep.spec.ts",

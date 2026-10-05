@@ -79,7 +79,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { cn } from "@/lib/utils";
-import { getInvoices } from "@/services/invoiceService";
+import { getAllInvoices } from "@/services/invoiceService";
 import {
   createPayment,
   deletePayment,
@@ -91,6 +91,8 @@ import {
   updatePayment,
 } from "@/features/payments/services/payment-service";
 import { BLOCKED_MESSAGE, isDemoPath } from "@/features/demo/DemoContext";
+
+type PaymentActivity = PaymentRecord & { status?: string | null };
 
 type InvoiceOption = {
   id: string;
@@ -306,7 +308,7 @@ function PaymentCreateWorkspace({
   onShowHistory,
 }: {
   invoices: InvoiceOption[];
-  payments: PaymentRecord[];
+  payments: PaymentActivity[];
   demoMode: boolean;
   canCreate: boolean;
   onRecorded: () => void;
@@ -316,36 +318,33 @@ function PaymentCreateWorkspace({
   const [invoiceId, setInvoiceId] = useState("");
   const [paymentDate, setPaymentDate] = useState(toDateInput());
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CREDIT_CARD");
-  const [reference, setReference] = useState("455623124556");
+  const [reference, setReference] = useState("");
   const [amount, setAmount] = useState("");
   const [notes, setNotes] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
-  const [applyMode, setApplyMode] = useState<"invoice" | "custom">("invoice");
-  const [sendReceipt, setSendReceipt] = useState(true);
-  const [attachReceipt, setAttachReceipt] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const selectedInvoice = invoices.find(invoice => invoice.id === invoiceId) || invoices[0];
+  const selectedInvoiceId = selectedInvoice?.id;
   const outstanding = Number(selectedInvoice?.amountDue ?? Math.max(Number(selectedInvoice?.total || 0) - Number(selectedInvoice?.amountPaid || 0), 0));
   const numericAmount = Number(String(amount).replaceAll(",", "")) || 0;
   const remaining = Math.max(outstanding - numericAmount, 0);
   const selectedClient = selectedInvoice?.client?.clientName || selectedInvoice?.clientName || "Select a client";
-  const selectedEmail = selectedInvoice?.client?.primaryEmail || "client@example.com";
+  const selectedEmail = selectedInvoice?.client?.primaryEmail || "No email on file";
 
   useEffect(() => {
     if (!invoiceId && invoices[0]) setInvoiceId(invoices[0].id);
   }, [invoiceId, invoices]);
 
   useEffect(() => {
-    if (selectedInvoice && !amount) setAmount(String(outstanding));
-  }, [amount, outstanding, selectedInvoice]);
+    setAmount(selectedInvoiceId ? String(outstanding) : "");
+  }, [outstanding, selectedInvoiceId]);
 
   const saveDraft = () => {
-    sessionStorage.setItem("zodo-payment-draft", JSON.stringify({ invoiceId: selectedInvoice?.id, paymentDate, paymentMethod, reference, amount, notes, applyMode, sendReceipt, attachReceipt }));
+    sessionStorage.setItem("zodo-payment-draft", JSON.stringify({ invoiceId: selectedInvoice?.id, paymentDate, paymentMethod, reference, amount, notes }));
     toast({ title: "Draft saved", description: "Payment details are saved in this browser session." });
   };
 
-  const recordPayment = async (withReceipt: boolean) => {
+  const recordPayment = async () => {
     if (demoMode) {
       toast({ title: "Payment disabled", description: BLOCKED_MESSAGE, variant: "destructive" });
       return;
@@ -371,13 +370,11 @@ function PaymentCreateWorkspace({
         paymentMethod,
         paymentDate: new Date(`${paymentDate}T12:00:00`).toISOString(),
         reference: reference.trim() || null,
-        notes: [notes.trim(), withReceipt ? "Receipt requested for client delivery." : ""].filter(Boolean).join("\n") || null,
+        notes: notes.trim() || null,
       });
       toast({
         title: "Payment recorded",
-        description: withReceipt
-          ? "The payment was saved and the receipt request was added to the transaction."
-          : "The invoice balance was updated.",
+        description: "The invoice balance was updated.",
       });
       onRecorded();
     } catch (error) {
@@ -400,8 +397,8 @@ function PaymentCreateWorkspace({
         <div className="cp-hero-copy"><div className="cp-hero-art"><PaymentHeroArt /></div><div><h1 className="cp-title">Create <span>Payment</span></h1><p className="cp-subtitle">Record a new payment and update invoice balance</p></div></div>
         <div className="cp-hero-actions">
           <button type="button" className="cp-btn-ghost" onClick={saveDraft}><Save size={15} /> Save Draft</button>
-          <button type="button" className="cp-btn-primary" data-testid="demo-block-payment" disabled={saving} onClick={() => void recordPayment(false)}><Wallet size={15} /> Record Payment</button>
-          <button type="button" className="cp-btn-gradient" data-testid="demo-block-payment-receipt" disabled={saving} onClick={() => void recordPayment(true)}>{saving ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />} Record &amp; Send Receipt</button>
+          <button type="button" className="cp-btn-primary" data-testid="demo-block-payment" disabled={saving} onClick={() => void recordPayment()}><Wallet size={15} /> Record Payment</button>
+          <button type="button" className="cp-btn-gradient" data-testid="demo-block-payment-receipt" disabled title="Email receipt delivery is unavailable"><Send size={15} /> Email Receipt Unavailable</button>
         </div>
       </section>
 
@@ -413,20 +410,20 @@ function PaymentCreateWorkspace({
               <label className="cp-field"><span>Invoice <em>*</em></span><span className="cp-control"><FileText size={14} /><select value={selectedInvoice?.id || ""} onChange={event => { setInvoiceId(event.target.value); setAmount(""); }}>{invoices.length === 0 && <option value="">No outstanding invoices</option>}{invoices.map(invoice => <option key={invoice.id} value={invoice.id}>{invoice.invoiceNumber} - {invoice.client?.clientName || invoice.clientName || "Client"}</option>)}</select></span></label>
               <label className="cp-field"><span>Payment Date <em>*</em></span><span className="cp-control"><CalendarDays size={14} /><input type="date" value={paymentDate} onChange={event => setPaymentDate(event.target.value)} /></span></label>
               <div className="cp-field cp-field-wide"><span>Payment Method <em>*</em></span><div className="cp-method-options" role="group" aria-label="Payment method">{paymentMethods.map(method => <button type="button" key={method.value} className={cn("cp-method-card", paymentMethod === method.value && "selected")} onClick={() => setPaymentMethod(method.value)}><method.icon size={15} />{method.label}</button>)}</div></div>
-              <label className="cp-field"><span>Reference / Transaction ID</span><span className="cp-control"><Hash size={14} /><input value={reference} onChange={event => setReference(event.target.value)} /><button type="button" className="cp-copy" aria-label="Copy reference" onClick={() => { void navigator.clipboard?.writeText(reference); toast({ title: "Reference copied" }); }}><Copy size={14} /></button></span></label>
+              <label className="cp-field"><span>Reference / Transaction ID</span><span className="cp-control"><Hash size={14} /><input value={reference} onChange={event => setReference(event.target.value)} /><button type="button" className="cp-copy" aria-label="Copy reference" disabled={!reference} onClick={async () => { try { if (!navigator.clipboard) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(reference); toast({ title: "Reference copied" }); } catch { toast({ title: "Unable to copy reference", variant: "destructive" }); } }}><Copy size={14} /></button></span></label>
               <label className="cp-field"><span>Payment Amount <em>*</em></span><span className="cp-control cp-amount-control"><span className="cp-currency-symbol">$</span><input inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} /><span className="cp-currency">{selectedInvoice?.currency || "CAD"}</span></span></label>
             </div>
             <div className="cp-two-col">
               <label className="cp-field cp-notes"><span>Notes (Optional)</span><span className="cp-textarea-wrap"><textarea value={notes} onChange={event => setNotes(event.target.value)} placeholder="Add a note about this payment..." /><div className="cp-notes-art"><FileText /></div></span></label>
-              <div className="cp-field cp-attachments"><span>Attachments (Optional)</span><label className="cp-upload"><CloudUpload size={34} /><p>{files.length ? `${files.length} file${files.length === 1 ? "" : "s"} selected` : "Drag & drop files here"}</p><span className="cp-upload-or">or</span><span className="cp-browse">Browse Files</span><input type="file" accept=".pdf,.png,.jpg,.jpeg" multiple hidden onChange={event => setFiles(Array.from(event.target.files || []))} /><small>PDF, PNG, JPG up to 10MB</small></label></div>
+              <div className="cp-field cp-attachments"><span>Attachments</span><div className="cp-upload" aria-disabled="true"><CloudUpload size={34} /><p>Payment attachments unavailable</p><button type="button" className="cp-browse" disabled>Upload Unavailable</button></div></div>
             </div>
           </article>
 
           <article className="cp-form-card">
             <header className="cp-section-head"><span className="cp-step">2</span><div><h2>Apply Payment</h2><p>Choose how this payment should be applied</p></div></header>
             <div className="cp-apply-options">
-              <button type="button" className={cn("cp-apply-card", applyMode === "invoice" && "selected")} onClick={() => setApplyMode("invoice")}><span className="cp-apply-check"><Check size={11} /></span><span className="cp-apply-body"><strong>Apply to Invoice Balance</strong><p>Apply this payment to the outstanding balance.</p><span className="cp-apply-balance"><span>Remaining Balance</span><strong>{currency(outstanding, selectedInvoice?.currency)}</strong></span></span></button>
-              <button type="button" className={cn("cp-apply-card", applyMode === "custom" && "selected")} onClick={() => setApplyMode("custom")}><span className="cp-apply-check"><Check size={11} /></span><span className="cp-apply-body"><strong>Custom Allocation</strong><p>Allocate this payment across multiple invoices.</p></span></button>
+              <div className="cp-apply-card selected"><span className="cp-apply-check"><Check size={11} /></span><span className="cp-apply-body"><strong>Apply to Invoice Balance</strong><p>Apply this payment to the outstanding balance.</p><span className="cp-apply-balance"><span>Remaining Balance</span><strong>{currency(outstanding, selectedInvoice?.currency)}</strong></span></span></div>
+              <button type="button" className="cp-apply-card" disabled><span className="cp-apply-body"><strong>Custom Allocation Unavailable</strong></span></button>
             </div>
             <div className="cp-info-banner"><CheckCircle2 size={17} /><p>This payment will be applied to invoice <strong>{selectedInvoice?.invoiceNumber || "Select an invoice"}</strong>. The remaining balance will be updated automatically.</p><div className="cp-banner-art"><PaymentDocumentArt /></div></div>
           </article>
@@ -434,8 +431,8 @@ function PaymentCreateWorkspace({
           <article className="cp-form-card">
             <header className="cp-section-head"><span className="cp-step">3</span><div><h2>Receipt &amp; Communication</h2><p>Choose how to prepare the receipt</p></div></header>
             <div className="cp-receipt-options">
-              <button type="button" className={cn("cp-receipt-card", sendReceipt && "selected")} onClick={() => setSendReceipt(current => !current)}><span className="cp-receipt-check"><Check size={11} /></span><span className="cp-receipt-body"><strong>Send Receipt via Email</strong><p>A receipt request will be linked to this payment.</p><span className="cp-receipt-email"><span>Email:</span><span className="cp-email-chip">{selectedEmail}</span></span></span></button>
-              <button type="button" className={cn("cp-receipt-card", attachReceipt && "selected")} onClick={() => setAttachReceipt(current => !current)}><span className="cp-receipt-check"><Check size={11} /></span><span className="cp-receipt-body"><strong>Attach Payment Receipt</strong><p>Prepare a PDF receipt with the payment record.</p></span></button>
+              <button type="button" className="cp-receipt-card" disabled><span className="cp-receipt-body"><strong>Email Receipts Unavailable</strong><span className="cp-receipt-email"><span>Email:</span><span className="cp-email-chip">{selectedEmail}</span></span></span></button>
+              <button type="button" className="cp-receipt-card" disabled><span className="cp-receipt-body"><strong>PDF Receipts Unavailable</strong></span></button>
             </div>
           </article>
         </div>
@@ -449,7 +446,21 @@ function PaymentCreateWorkspace({
           </article>
           <article className="cp-summary-card">
             <div className="cp-recent-head"><h3><CreditCard size={16} /> Recent Payments</h3><button type="button" className="cp-view-all" onClick={onShowHistory}>View All</button></div>
-            <div className="cp-recent-list">{payments.slice(0, 3).map(payment => <button type="button" className="cp-recent-item" key={payment.id} onClick={onShowHistory}><span className="cp-recent-icon"><CalendarCheck2 size={16} /></span><span className="cp-recent-info"><span className="cp-recent-title"><strong>{payment.invoice?.invoiceNumber || "Payment"}</strong><span>Payment received</span></span><small>{format(new Date(payment.paymentDate), "MMM dd, yyyy")}</small></span><span className="cp-recent-meta"><strong>{currency(payment.amount, payment.invoice?.currency)}</strong><span className="cp-status paid">Paid</span></span></button>)}</div>
+            <div className="cp-recent-list">{payments.slice(0, 3).map(payment => {
+              // Recorded backend payments omit status; explicit pending states must not imply receipt.
+              const status = payment.status?.trim().toLowerCase() || "completed";
+              const received = status === "completed" || status === "paid";
+              const statusText = status.replace(/_/g, " ");
+              const statusLabel = received ? "Paid" : statusText.replace(/\b\w/g, letter => letter.toUpperCase());
+              const StatusIcon = received ? CalendarCheck2 : Receipt;
+              return (
+                <button type="button" className="cp-recent-item" key={payment.id} onClick={onShowHistory}>
+                  <span className="cp-recent-icon" style={received ? undefined : { backgroundColor: "#f1f5f9", color: "#475569" }}><StatusIcon size={16} /></span>
+                  <span className="cp-recent-info"><span className="cp-recent-title"><strong>{payment.invoice?.invoiceNumber || "Payment"}</strong><span>{received ? "Payment received" : `Payment ${statusText}`}</span></span><small>{format(new Date(payment.paymentDate), "MMM dd, yyyy")}</small></span>
+                  <span className="cp-recent-meta"><strong>{currency(payment.amount, payment.invoice?.currency)}</strong><span className={cn("cp-status", received ? "paid" : "bg-slate-100 text-slate-600")}>{statusLabel}</span></span>
+                </button>
+              );
+            })}</div>
           </article>
           <article className="cp-help-card"><div className="cp-help-copy"><h3>Need Help?</h3><p>We're here to help you record payments.</p><button type="button" className="cp-help-btn" onClick={() => window.location.assign(`${demoMode ? "/demo" : ""}/support/faq`)}>Contact Support <ArrowRight size={13} /></button></div><div className="cp-help-art"><WalletCards /></div></article>
         </aside>
@@ -509,7 +520,7 @@ export default function PaymentsPage() {
 
   const loadInvoices = useCallback(async () => {
     try {
-      const records = await getInvoices({ limit: 100 });
+      const records = await getAllInvoices();
       setInvoices(
         (records as InvoiceOption[]).filter((invoice) => {
           const due = Number(invoice.amountDue ?? (Number(invoice.total || 0) - Number(invoice.amountPaid || 0)));

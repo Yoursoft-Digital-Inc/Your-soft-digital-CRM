@@ -1,4 +1,5 @@
 import axios, { AxiosHeaders } from "axios";
+import { observeGuidanceRequest, observeGuidanceResponse } from "@/features/guidance/events";
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { getAccessToken, clearAuthSession } from "@/features/auth/lib/auth-storage";
 import { API_BASE_URL, normalizeApiEndpoint } from "@/services/api";
@@ -41,6 +42,14 @@ function demoReadData(rawUrl: string): unknown {
     { id: "lead-priya", firstName: "Priya", lastName: "Patel", email: "priya.patel@example.com", phone: "905-555-0184", propertyAddress: "55 Queen Street East", city: "Brampton", location: "Brampton", status: "QUALIFIED", temperature: "HOT", potentialValue: 2850, currency: "CAD", serviceType: "Leak repair request", urgencyLevel: "URGENT", leadSourceName: "Referral", assignedToName: "Alex Grant", leadScore: 96, createdAt: nowIso(), updatedAt: nowIso() },
     { id: "lead-david", firstName: "David", lastName: "Wilson", email: "david.wilson@example.com", phone: "289-555-0117", companyName: "Wilson Property Group", propertyAddress: "3200 Cornwall Road", city: "Oakville", location: "Oakville", status: "PROPOSAL", temperature: "HOT", potentialValue: 32400, currency: "CAD", serviceType: "Commercial flat roof estimate", urgencyLevel: "HIGH", leadSourceName: "Partner", assignedToName: "Demo Admin", leadScore: 88, createdAt: nowIso(), updatedAt: nowIso() },
   ];
+  // Demo reads use the same relation and score shapes as the production DTO.
+  const leadRecords = leads.map((lead) => ({
+    ...lead,
+    fullName: `${lead.firstName} ${lead.lastName}`,
+    tags: [],
+    leadScore: lead.leadScore / 10,
+    leadSource: { id: `source-${lead.leadSourceName.toLowerCase().replace(/\s+/g, "-")}`, name: lead.leadSourceName },
+  }));
   const invoices = [
     { id: "inv-2048", invoiceNumber: "INV-2048", title: "Johnson Deposit Invoice", client: clients[0], clientId: clients[0].id, subtotal: 4977.88, tax: 647.12, total: 5625, amountPaid: 0, amountDue: 5625, status: "SENT", currency: "CAD", dueDate: nowIso(), createdAt: nowIso(), updatedAt: nowIso() },
     { id: "inv-2049", invoiceNumber: "INV-2049", title: "Patel Emergency Repair", client: clients[2], clientId: clients[2].id, subtotal: 2522.12, tax: 327.88, total: 2850, amountPaid: 2850, amountDue: 0, status: "PAID", currency: "CAD", dueDate: nowIso(), paidAt: nowIso(), createdAt: nowIso(), updatedAt: nowIso() },
@@ -230,8 +239,8 @@ function demoReadData(rawUrl: string): unknown {
     project,
     clientId: project.clientId,
     client: project.client,
-    leadId: leads[index]?.id,
-    lead: leads[index],
+    leadId: leadRecords[index]?.id,
+    lead: leadRecords[index],
     createdAt: nowIso(),
     updatedAt: nowIso(),
   }));
@@ -429,7 +438,11 @@ function demoReadData(rawUrl: string): unknown {
     { id: "event-wilson", title: "Wilson commercial intake call", startTime: demoDate(172800000), endTime: demoDate(176400000), start: demoDate(172800000), end: demoDate(176400000), location: "Oakville", category: "meeting", priority: "HIGH", client: clients[3] },
   ]);
   if (url.includes("/tasks") || url.includes("/kanban")) return demoEnvelope(tasks);
-  if (url.includes("/leads")) return demoEnvelope(leads);
+  if (url.includes("/leads")) {
+    const leadId = url.match(/\/leads\/([^/?]+)(?:\?|$)/)?.[1];
+    const lead = leadRecords.find((record) => record.id === leadId);
+    return demoEnvelope(lead || leadRecords);
+  }
   if (url.includes("/clients") || url.includes("/contacts")) return demoEnvelope(clients);
   if (url.includes("/projects/stages")) return demoEnvelope([
     { id: "stage-new", name: "New", slug: "insurance", color: "#3F8CF3", isDefault: true },
@@ -504,14 +517,19 @@ apiClient.interceptors.request.use(
     config.headers["X-User-Timezone"] = localization.timezone;
     config.headers["X-User-Locale"] = localization.locale;
 
+    observeGuidanceRequest(config);
     return config;
   },
   (error) => Promise.reject(error)
 );
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    observeGuidanceResponse(response.config, response.status >= 200 && response.status < 300 && response.data?.success !== false);
+    return response;
+  },
   async (error) => {
+    observeGuidanceResponse(error.config, false);
     const url = typeof error.config?.url === "string" ? error.config.url : "";
     const normalizedUrl = url ? normalizeApiEndpoint(url) : "";
     const skipRedirect401 =

@@ -1238,7 +1238,7 @@ const ClientContactListPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
-  const [selectedContacts, setSelectedContacts] = useState<number[]>([]);
+  const [selectedContacts, setSelectedContacts] = useState<Contact['id'][]>([]);
   const [columns, setColumns] = useState<ColumnConfig[]>(defaultColumns);
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
   const [filterType, setFilterType] = useState("all");
@@ -1521,7 +1521,7 @@ const ClientContactListPage = () => {
     }
   };
 
-  const handleSelectContact = (id: number, checked: boolean) => {
+  const handleSelectContact = (id: Contact['id'], checked: boolean) => {
     if (checked) {
       setSelectedContacts((prev) => [...prev, id]);
     } else {
@@ -1529,7 +1529,7 @@ const ClientContactListPage = () => {
     }
   };
 
-  const handleToggleFavorite = (id: number) => {
+  const handleToggleFavorite = (id: Contact['id']) => {
     setContacts((prev) =>
       prev.map((c) => (c.id === id ? { ...c, isFavorite: !c.isFavorite } : c))
     );

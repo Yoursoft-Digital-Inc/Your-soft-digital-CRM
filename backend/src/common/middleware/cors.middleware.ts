@@ -119,6 +119,7 @@ export const corsOptions: CorsOptions = {
   allowedHeaders: [
     'Content-Type',
     'Authorization',
+    'Idempotency-Key',
     'X-Requested-With',
     'Accept',
     'Origin',

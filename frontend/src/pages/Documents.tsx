@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 import {
   FileText, Search, Plus, X, Eye, Pencil, Trash2, MoreVertical, RefreshCw,
   Sparkles, Download, Upload, FolderOpen, File, FileSpreadsheet, FileImage,
-  FileVideo, FileArchive, FilePdf, Star, StarOff, Share2, Copy, Link2,
+  FileVideo, FileArchive, Star, StarOff, Share2, Copy, Link2,
   Clock, User, HardDrive, LayoutGrid, List, Filter, SortAsc,
   CheckCircle2, AlertTriangle, Zap, TrendingUp, FolderPlus, Tag,
   ChevronRight, ChevronLeft, Globe, Lock,

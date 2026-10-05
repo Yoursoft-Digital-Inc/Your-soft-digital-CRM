@@ -10,7 +10,7 @@ import {
     CreateEmailLabelDto,
     toEmailResponseDto,
 } from './emails.dto';
-import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
+import { BadRequestError, ConflictError, NotFoundError, ServiceUnavailableError } from '../../common/errors/HttpErrors';
 import { ErrorCodes } from '../../common/errors/errorCodes';
 import { activityLogger } from '../../common/services/activity-logger.service';
 import { mailerService } from '../../common/services/mailer.service';
@@ -18,6 +18,7 @@ import { mailboxRepository } from './mailbox.repository';
 import { config } from '../../config';
 import fs from 'fs/promises';
 import path from 'path';
+import { randomUUID } from 'crypto';
 
 export class EmailsService {
     async getEmailById(id: string, tenantId: string, mailboxOwnerUserId: string) {
@@ -175,6 +176,9 @@ export class EmailsService {
 
         if (!delivery.sent) {
             await this.cleanupUploadedFiles(files);
+            if (delivery.outcome === 'partial' || delivery.outcome === 'unknown') {
+                throw new ConflictError(delivery.error || 'SMTP acceptance is unconfirmed. Check provider records before retrying to avoid duplicate emails.');
+            }
             const errorMessage = delivery.error || 'Check the configured SMTP username, password, host, and port.';
             const normalizedError = errorMessage.toLowerCase();
 
@@ -230,6 +234,11 @@ export class EmailsService {
         actor?: { employeeId?: string; userId?: string },
         files: Express.Multer.File[] = [],
     ) {
+        const mailboxConfig = await this.getRequiredMailboxConfig(mailboxOwnerUserId);
+        if (mailboxConfig.tenantId !== tenantId) {
+            await this.cleanupUploadedFiles(files);
+            throw new BadRequestError('Mailbox does not belong to this workspace', ErrorCodes.INVALID_INPUT);
+        }
         const uploadedAttachments = await this.buildUploadedAttachments(tenantId, files);
         const draft = await emailsRepository.saveDraft(tenantId, {
             ...data,
@@ -350,6 +359,9 @@ export class EmailsService {
                 }
 
                 const mailboxConfig = await this.getRequiredMailboxConfig(mailboxOwnerUserId);
+                if (mailboxConfig.tenantId !== draft.tenantId) {
+                    continue;
+                }
                 const smtpConfigured = Boolean(mailboxConfig.smtp.host && mailboxConfig.smtp.user && mailboxConfig.smtp.pass);
                 if (!smtpConfigured) {
                     continue;
@@ -378,6 +390,14 @@ export class EmailsService {
                 const senderEmail = mailboxConfig.smtp.senderEmail || mailboxConfig.smtp.user;
                 const senderName = mailboxConfig.smtp.senderName || 'ZODO CRM';
 
+                const claim = {
+                    id: draft.id,
+                    tenantId: draft.tenantId,
+                    mailboxOwnerUserId,
+                    messageId: `<${randomUUID()}@scheduled.zodo.invalid>`,
+                };
+                if (!await emailsRepository.claimScheduledDraft(draft, claim.messageId)) continue;
+
                 const delivery = await mailerService.sendMailWithConfigDetailed(
                     {
                         host: mailboxConfig.smtp.host,
@@ -395,22 +415,26 @@ export class EmailsService {
                         subject: draft.subject,
                         html: draft.bodyHtml || draft.bodyText || '',
                         text: draft.bodyText || undefined,
+                        messageId: claim.messageId,
                         attachments,
                     },
                 );
 
                 if (!delivery.sent) {
+                    console.warn('[EmailScheduler] Scheduled attempt requires manual review; automatic retry disabled', draft.id, delivery.outcome || 'unknown');
                     continue;
                 }
 
-                await emailsRepository.markDraftSent(draft.id, {
+                const finalized = await emailsRepository.markDraftSent(claim, {
                     fromName: senderName,
                     fromAddress: senderEmail,
                     sentAt: new Date(),
                     messageId: delivery.messageId,
                 });
-            } catch (error) {
-                console.error('[EmailScheduler] Failed to send scheduled draft', draft.id, error);
+                if (!finalized) console.warn('[EmailScheduler] SMTP accepted but the claimed draft changed; manual review required', draft.id);
+            } catch {
+                // Provider/DB errors can contain credentials or recipient content.
+                console.error('[EmailScheduler] Scheduled draft processing failed; any claimed attempt will not automatically retry', draft.id);
             }
         }
     }

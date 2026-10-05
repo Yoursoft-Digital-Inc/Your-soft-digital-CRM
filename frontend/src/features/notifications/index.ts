@@ -1,5 +1,7 @@
 export {
     getNotifications,
+    getAllNotifications,
+    updateNotificationState,
     getNotificationById,
     getNotificationCounts,
     markNotificationAsRead,
@@ -7,4 +9,4 @@ export {
     markAllAsRead,
     deleteNotification,
 } from "./services/notifications-service";
-export type { NotificationEntity, NotificationCounts } from "./services/notifications-service";
+export type { NotificationEntity, NotificationCounts, NotificationStatePatch } from "./services/notifications-service";

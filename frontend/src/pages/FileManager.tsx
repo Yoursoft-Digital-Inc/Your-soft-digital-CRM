@@ -1420,7 +1420,7 @@ const CreateFolderDialog = ({
                   )}
                   style={{
                     backgroundColor: `${color.color}20`,
-                    ringColor: color.color,
+                    boxShadow: selectedColor === color.color ? `0 0 0 2px white, 0 0 0 4px ${color.color}` : undefined,
                   }}
                 >
                   <Folder size={20} style={{ color: color.color }} />
@@ -2839,7 +2839,6 @@ const FileManagerPage = () => {
                   subtitle="Files & Folders"
                   icon={HardDrive}
                   color="teal"
-                  trend={{ value: 12, positive: true }}
                   delay={0}
                 />
                 <StatCard
@@ -2856,7 +2855,6 @@ const FileManagerPage = () => {
                   subtitle="With team members"
                   icon={Users}
                   color="blue"
-                  trend={{ value: 8, positive: true }}
                   delay={0.2}
                 />
                 <StatCard

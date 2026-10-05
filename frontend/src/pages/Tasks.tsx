@@ -1,3 +1,5 @@
+import { demoActionCompleted } from "@/features/guidance/events";
+import { CoachMark } from "@/features/guidance/CoachMark";
 // src/pages/Tasks.tsx
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -540,7 +542,7 @@ const TaskOverview = ({
     <aside className="tk-overview rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 className="text-sm font-bold text-[#1a1a2e]">Task Overview</h2>
-        <span className="rounded-lg border border-[#e8e8f0] px-2.5 py-1 text-[11px] text-[#77778f]">This Week</span>
+        <span className="rounded-lg border border-[#e8e8f0] px-2.5 py-1 text-[11px] text-[#77778f]">All Tasks</span>
       </div>
       <div className="mx-auto grid h-40 w-40 place-items-center rounded-full" style={{ background: `conic-gradient(${gradient || "#e8e8f0 0deg 360deg"})` }}>
         <div className="grid h-[112px] w-[112px] place-items-center rounded-full bg-white text-center">
@@ -1930,6 +1932,7 @@ const TaskDetailsDialog = ({
             <div className="flex items-start gap-4">
               <button
                 onClick={onToggleComplete}
+                aria-label={task.status === "completed" ? "Mark task incomplete" : "Complete task"}
                 disabled={!canUpdate}
                 className={cn(
                   "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all mt-1",
@@ -1943,14 +1946,14 @@ const TaskDetailsDialog = ({
                 {task.status === "completed" && <Check size={14} />}
               </button>
               <div>
-                <h2
+                <DialogTitle
                   className={cn(
                     "text-xl font-bold text-[#0F172A]",
                     task.status === "completed" && "line-through text-[#475569]"
                   )}
                 >
                   {task.title}
-                </h2>
+                </DialogTitle>
                 <div className="flex items-center gap-2 mt-2">
                   <span
                     className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium"
@@ -2423,7 +2426,10 @@ const TasksPage = () => {
     };
     fetchProjects();
   }, []);
-  const projects = apiProjects;
+  const projects = useMemo(() => apiProjects.map(project => ({
+    ...project,
+    taskCount: tasks.filter(task => task.projectId === project.id && task.status !== "cancelled").length,
+  })), [apiProjects, tasks]);
   const [viewMode, setViewMode] = useState<"list" | "grid" | "kanban">("list");
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -2635,6 +2641,7 @@ const TasksPage = () => {
         updatedAt: now,
       };
       prependTaskIntoState(newTask);
+      demoActionCompleted("task.created");
       toast({ title: "Demo task created", description: `"${newTask.title}" was added to local demo data only.` });
       return true;
     }
@@ -2794,6 +2801,7 @@ const TasksPage = () => {
       completedDate: undefined,
       isStarred: false,
       subtasks: (task.subtasks || []).map((subtask) => ({
+        id: crypto.randomUUID(),
         title: subtask.title,
         completed: subtask.completed,
       })),
@@ -2865,6 +2873,7 @@ const TasksPage = () => {
                   </Button>
                 </div>
 
+                <CoachMark label="About follow-up tasks">Choose an owner and a due date, then save the task. A click on Add Task alone does not create a record.</CoachMark>
                 <Button
                   data-testid="demo-add-task"
                   onClick={() => {
@@ -2916,7 +2925,6 @@ const TasksPage = () => {
             <StatCard
               title="Completed"
               value={completedCount}
-              trend={{ value: 12, label: "this week" }}
               icon={CheckCircle2}
               color="#10B981"
               delay={0.4}

@@ -47,7 +47,7 @@ export class InsuranceClaimsController {
         try {
             const tenantId = req.context.tenantId;
             const { claimId } = req.params;
-            const claim = await insuranceClaimsService.getById(claimId, tenantId);
+            const claim = await insuranceClaimsService.getById(claimId, tenantId, req.params.leadId);
             sendSuccess(res, claim);
         } catch (error) {
             next(error);
@@ -59,7 +59,7 @@ export class InsuranceClaimsController {
             const tenantId = req.context.tenantId;
             const { claimId } = req.params;
             const data = sanitizeBody<UpdateInsuranceClaimDto>(req.body);
-            const claim = await insuranceClaimsService.update(claimId, tenantId, data);
+            const claim = await insuranceClaimsService.update(claimId, tenantId, data, req.params.leadId);
             sendSuccess(res, claim, 'Insurance claim updated successfully');
         } catch (error) {
             next(error);
@@ -70,7 +70,7 @@ export class InsuranceClaimsController {
         try {
             const tenantId = req.context.tenantId;
             const { claimId } = req.params;
-            await insuranceClaimsService.delete(claimId, tenantId);
+            await insuranceClaimsService.delete(claimId, tenantId, req.params.leadId);
             sendNoContent(res);
         } catch (error) {
             next(error);

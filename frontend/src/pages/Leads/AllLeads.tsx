@@ -1,6 +1,11 @@
+import { demoActionCompleted } from "@/features/guidance/events";
+import { CoachMark } from "@/features/guidance/CoachMark";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import "./all-leads-reference.css";
-import { getLeads, createLead, updateLead, deleteLead, updateLeadStatus, checkDuplicates, mergeLeads } from "@/features/leads";
+import { matchesLeadSearch } from "./lead-search";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
+import { getLeads, createLead, updateLead, deleteLead, updateLeadStatus, checkDuplicates, mergeLeads, type LeadEntity } from "@/features/leads";
+import { extractApiArray, extractApiData } from "@/types/api";
 import { getLeadSources } from "@/features/leads/services/lead-sources-service";
 import { LeadStatus, LeadTemperature } from "@/types/lead-contracts";
 import { createCalendarEvent } from "@/features/calendar";
@@ -311,6 +316,19 @@ interface TagOption {
   id: string;
   name: string;
   color?: string | null;
+}
+
+function parseTagOption(value: unknown): TagOption {
+  if (!value || typeof value !== "object"
+    || !("id" in value) || typeof value.id !== "string" || !value.id.trim()
+    || !("name" in value) || typeof value.name !== "string" || !value.name.trim()) {
+    throw new Error("The server returned an invalid lead tag.");
+  }
+  return {
+    id: value.id,
+    name: value.name,
+    color: "color" in value && typeof value.color === "string" ? value.color : null,
+  };
 }
 
 type DateTimeFieldParts = {
@@ -725,6 +743,7 @@ const LeadCard = ({
           : "border-[rgba(15,23,42,0.06)] hover:border-[#6637F4]/30 hover:shadow-lg "
       )}
       onClick={onView}
+      data-guidance="lead-open"
     >
       {/* Selection & Actions */}
       <div className="absolute top-4 left-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -945,6 +964,7 @@ const MobileLeadCard = ({
             : "border-[rgba(15,23,42,0.06)]"
         )}
         onClick={onOpen}
+        data-guidance="lead-open"
       >
         <div className="flex items-start gap-3">
           <Avatar className="h-12 w-12 border border-white shadow-sm">
@@ -1073,7 +1093,7 @@ const LeadRow = ({
         />
       </TableCell>
       <TableCell>
-        <div className="flex items-center gap-3 cursor-pointer" onClick={onView}>
+        <button type="button" className="flex items-center gap-3 cursor-pointer text-left" onClick={onView} data-guidance="lead-open">
           <div className="relative">
             <Avatar className="h-10 w-10">
               <AvatarImage src={lead.avatar} />
@@ -1094,7 +1114,7 @@ const LeadRow = ({
             </p>
             <p className="text-sm text-[#94A3B8]">{lead.email}</p>
           </div>
-        </div>
+        </button>
       </TableCell>
       <TableCell>
         <div>
@@ -3625,7 +3645,7 @@ const ScheduleMeetingDialog = ({
 // ============================================
 
 // Helper: map API lead response to frontend Lead type
-const mapApiLead = (apiLead: any): Lead => ({
+const mapApiLead = (apiLead: LeadEntity): Lead => ({
   id: apiLead.id,
   firstName: apiLead.firstName || "",
   lastName: apiLead.lastName || "",
@@ -3640,7 +3660,7 @@ const mapApiLead = (apiLead: any): Lead => ({
   website: apiLead.website,
   location: apiLead.location || "",
   leadSourceName: (apiLead.leadSource?.name || "other").toLowerCase().replace(/\s+/g, "_"),
-  status: (apiLead.status || "NEW") as LeadStatus,
+  status: apiLead.status,
   displayScore: (() => {
     if (apiLead.leadScore != null) return Math.min(apiLead.leadScore * 10, 100);
     let s = 20;
@@ -3652,10 +3672,10 @@ const mapApiLead = (apiLead: any): Lead => ({
     if (apiLead.potentialValue && Number(apiLead.potentialValue) > 0) s += 10;
     if (apiLead.temperature === "HOT") s += 15;
     else if (apiLead.temperature === "WARM") s += 5;
-    if (apiLead.assignedToId) s += 5;
+    if (apiLead.assignedTo) s += 5;
     return Math.min(s, 100);
   })(),
-  temperature: (apiLead.temperature || "WARM") as LeadTemperature,
+  temperature: apiLead.temperature,
   potentialValue: apiLead.potentialValue || 0,
   currency: "CAD",
   assignedTo: apiLead.assignedTo
@@ -3664,12 +3684,12 @@ const mapApiLead = (apiLead: any): Lead => ({
   assignedToName: apiLead.assignedTo
     ? `${apiLead.assignedTo.user?.firstName || ""} ${apiLead.assignedTo.user?.lastName || ""}`.trim()
     : "",
-  assignedToId: apiLead.assignedToId || apiLead.assignedTo?.id || "",
-  leadSourceId: apiLead.leadSourceId || "",
-  tags: apiLead.tags?.map((t: any) => t.name) || [],
+  assignedToId: apiLead.assignedTo?.id || "",
+  leadSourceId: apiLead.leadSource?.id || "",
+  tags: (apiLead.tags || []).map((tag) => tag.name),
   notes: apiLead.notes,
-  lastContact: apiLead.lastContact,
-  nextFollowUp: apiLead.nextFollowUp,
+  lastContact: apiLead.contactedDetails?.updatedAt,
+  nextFollowUp: apiLead.followUpDateTime,
   createdAt: apiLead.createdAt,
   updatedAt: apiLead.updatedAt,
 
@@ -3742,6 +3762,7 @@ const mapApiLead = (apiLead: any): Lead => ({
 });
 
 const AllLeads = () => {
+  const profile = useWorkspaceProfile();
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -3921,15 +3942,7 @@ const AllLeads = () => {
 
     // Filter by search
     if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(
-        (l) =>
-          l.firstName.toLowerCase().includes(query) ||
-          l.lastName.toLowerCase().includes(query) ||
-          l.email.toLowerCase().includes(query) ||
-          l.companyName.toLowerCase().includes(query) ||
-          l.jobTitle.toLowerCase().includes(query)
-      );
+      result = result.filter((lead) => matchesLeadSearch(lead, searchQuery));
     }
 
     // Filter by source
@@ -3976,18 +3989,13 @@ const AllLeads = () => {
     setMeetingDialogMode("qualification");
   }, []);
 
-  const ensureTagOptionsLoaded = useCallback(async () => {
+  const ensureTagOptionsLoaded = useCallback(async (): Promise<TagOption[]> => {
     if (availableTags.length > 0) {
       return availableTags;
     }
 
-    const response = await api.get("/tags/all");
-    const tagData = response.data?.data || response.data || [];
-    const mappedTags = (Array.isArray(tagData) ? tagData : []).map((tag: any) => ({
-      id: String(tag.id),
-      name: String(tag.name || ""),
-      color: typeof tag.color === "string" ? tag.color : null,
-    }));
+    const response = await api.get<unknown>("/tags/all");
+    const mappedTags = extractApiArray<unknown>(response.data).map(parseTagOption);
     setAvailableTags(mappedTags);
     return mappedTags;
   }, [availableTags]);
@@ -4011,19 +4019,15 @@ const AllLeads = () => {
     }
 
     let tagOptions = await ensureTagOptionsLoaded();
-    const tagMap = new Map(tagOptions.map((tag) => [normalizeLookupKey(tag.name), tag]));
+    const tagMap = new Map<string, TagOption>(tagOptions.map((tag) => [normalizeLookupKey(tag.name), tag]));
     const missingNames = uniqueTagNames.filter((name) => !tagMap.has(normalizeLookupKey(name)));
 
     if (missingNames.length > 0) {
       const createdTags = await Promise.all(
         missingNames.map(async (name) => {
-          const response = await api.post("/tags", { name, color: pickTagColor(name) });
-          const created = response.data?.data || response.data;
-          return {
-            id: String(created.id),
-            name: String(created.name || name),
-            color: typeof created.color === "string" ? created.color : pickTagColor(name),
-          } as TagOption;
+          const response = await api.post<unknown>("/tags", { name, color: pickTagColor(name) });
+          const created = parseTagOption(extractApiData(response.data));
+          return { ...created, color: created.color ?? pickTagColor(name) };
         })
       );
 
@@ -4282,16 +4286,18 @@ const AllLeads = () => {
         email: data.email ? normalizeEmailAddress(data.email) : "",
         phone: data.phone?.trim() || "",
         companyName: data.companyName?.trim() || "",
-        jobTitle: data.jobTitle?.trim() || "Homeowner",
-        location: data.location?.trim() || data.city?.trim() || "Toronto",
-        leadSourceName: data.leadSourceName || "Website",
+        jobTitle: data.jobTitle?.trim() || "",
+        location: data.location?.trim() || data.city?.trim() || "",
+        leadSourceName: (data.leadSourceName || "other").toLowerCase().replace(/\s+/g, "_"),
         status: data.status || LeadStatus.NEW,
-        displayScore: data.leadScore || 78,
+        displayScore: data.leadScore == null ? 0 : Math.min(data.leadScore * 10, 100),
         temperature: data.temperature || LeadTemperature.WARM,
-        potentialValue: data.potentialValue || 12500,
+        potentialValue: data.potentialValue ?? 0,
         currency: data.currency || "CAD",
-        assignedToName: data.assignedToName || "Demo Admin",
-        tags: data.tags || ["demo"],
+        assignedTo: data.assignedTo || "",
+        assignedToName: data.assignedToName || "",
+        assignedToId: data.assignedToId,
+        tags: data.tags || [],
         notes: data.notes,
         createdAt: now,
         updatedAt: now,
@@ -4299,9 +4305,10 @@ const AllLeads = () => {
         city: data.city,
         state: data.state,
         zipCode: data.zipCode,
-        serviceType: data.serviceType || "Roof inspection",
+        serviceType: data.serviceType || "",
       };
       setLeads((previous) => [newLead, ...previous]);
+      demoActionCompleted("lead.created");
       toast({
         title: "Demo lead created",
         description: `${newLead.firstName} ${newLead.lastName} was added to local demo data only.`,
@@ -4516,7 +4523,7 @@ const AllLeads = () => {
     }
 
     try {
-      await updateLeadStatus(lead.id, status.toUpperCase());
+      await updateLeadStatus(lead.id, status);
       setLeads((prev) =>
         prev.map((l) =>
           l.id === lead.id
@@ -5149,7 +5156,7 @@ const AllLeads = () => {
           <Link to="/notifications" className="all-leads-command-icon all-leads-notification" aria-label="Notifications">
             <Bell size={18} />
           </Link>
-          <Link to="/profile" className="all-leads-profile" aria-label="Open profile">DA</Link>
+          <Link to="/profile" className="all-leads-profile" aria-label="Open profile">{profile.initials}</Link>
         </div>
 
         {/* Header */}
@@ -5169,6 +5176,7 @@ const AllLeads = () => {
               </div>
 
               <div className="crm-toolbar-actions gap-2 sm:gap-3">
+                <CoachMark label="About capturing leads">Save contact details and the request before assigning follow-up work. Converting a qualified lead is a separate confirmed action.</CoachMark>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -5244,50 +5252,36 @@ const AllLeads = () => {
               {
                 title: "Total Leads",
                 value: leads.length,
-                change: 12.5,
-                changeLabel: "vs last month",
                 icon: Target,
                 color: "#6637F4",
-                sparklineData: [3, 5, 4, 7, 6, 8, leads.length || 10],
               },
               {
                 title: "Hot Leads",
                 value: hotCount,
-                change: 10.2,
-                changeLabel: "vs last month",
                 icon: Flame,
                 color: "#EF4444",
                 delay: 0.1,
-                sparklineData: [1, 2, 1, 3, 2, 4, hotCount || 1],
               },
               {
                 title: "Qualified",
                 value: qualifiedCount,
-                change: 5.4,
-                changeLabel: "vs last month",
                 icon: UserCheck,
                 color: "#F59E0B",
                 delay: 0.2,
-                sparklineData: [0, 1, 2, 1, 3, 2, qualifiedCount || 1],
               },
               {
                 title: "Won Deals",
                 value: wonCount,
-                change: 8.3,
-                changeLabel: "this month",
                 icon: CheckCircle2,
                 color: "#10B981",
                 delay: 0.3,
-                sparklineData: [0, 1, 0, 2, 1, 2, wonCount || 1],
               },
               {
                 title: "Total Value",
                 value: formatCurrency(totalValue),
-                change: 15.2,
                 icon: DollarSign,
                 color: "#FBBF24",
                 delay: 0.4,
-                sparklineData: [1000, 2500, 1800, 3200, 2800, 4100, totalValue || 1000],
               },
             ].map((card) => (
               <div key={card.title} className={cn(isMobile && "min-w-[220px] flex-shrink-0")}>
@@ -6240,7 +6234,7 @@ const AllLeads = () => {
 
       {/* Lead Side Panel */}
       <Sheet open={isSidePanelOpen} onOpenChange={setIsSidePanelOpen}>
-        <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+        <SheetContent data-guidance="lead-details" className="w-full sm:max-w-lg overflow-y-auto">
           {sidePanelLead && (() => {
             const lead = sidePanelLead;
             const statusInfo = getStatusInfo(lead.status);
@@ -6377,6 +6371,10 @@ const AllLeads = () => {
                       className="flex-1 rounded-md"
                       variant="outline"
                       onClick={() => {
+                        if (demoMode) {
+                          toast({ title: "Sample record", description: "These are the available sample details. Conversion is a preview in the demo tour; no real client is created." });
+                          return;
+                        }
                         setIsSidePanelOpen(false);
                         saveLeadDetailNavigationState(lead.id, leadDetailNavigationState);
                         navigate(`/leads/${lead.id}`, { state: leadDetailNavigationState });

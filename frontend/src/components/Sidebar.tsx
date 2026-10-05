@@ -1,3 +1,5 @@
+import { openProductTour } from "@/features/guidance/events";
+import { logout } from "@/features/auth/services/auth-service";
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import useIsMobile from "@/hooks/useIsMobile";
@@ -72,7 +74,7 @@ import {
   Grid3X3,
   type LucideIcon,
 } from "lucide-react";
-import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/lib/auth-storage";
+import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS, getAccessToken } from "@/features/auth/lib/auth-storage";
 import { DEMO_COMPANY, DEMO_ROLE } from "@/features/demo/demo-data";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { useTheme } from "next-themes";
@@ -183,6 +185,10 @@ function readStoredPermissions(): string[] | null {
   } catch {
     return null;
   }
+}
+
+function readBadgeAccessContext(): string {
+  return JSON.stringify(Object.values(AUTH_STORAGE_KEYS).map(key => localStorage.getItem(key)));
 }
 
 function readStoredOwnerOrAdmin(): boolean {
@@ -632,11 +638,12 @@ export function Sidebar({
     getEnabledFeatures()
   );
   const [openSubmenus, setOpenSubmenus] = useState<{ [key: string]: boolean }>({});
-  const [user, setUser] = useState<{ firstName: string; lastName: string; email?: string } | null>(null);
+  const [user, setUser] = useState<{ firstName: string; lastName: string; email?: string; avatar?: string } | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [upgradeDismissed, setUpgradeDismissed] = useState(false);
   const [userPermissions, setUserPermissions] = useState<string[] | null>(() => readStoredPermissions());
   const [isOwnerOrAdmin, setIsOwnerOrAdmin] = useState(() => readStoredOwnerOrAdmin());
+  const [badgeAccessContext, setBadgeAccessContext] = useState(readBadgeAccessContext);
   const [runtimeNavigationMeta, setRuntimeNavigationMeta] = useState<SidebarRuntimeMeta>({});
   const brandName = demoMode ? DEMO_COMPANY : branding?.companyName?.trim() || "ZODO CRM";
   const brandLogoUrl = branding?.logoUrl || null;
@@ -652,8 +659,10 @@ export function Sidebar({
   useEffect(() => {
     const loadPermissions = () => {
       try {
-        setUserPermissions(readStoredPermissions());
+        const permissions = readStoredPermissions();
+        setUserPermissions(previous => JSON.stringify(previous) === JSON.stringify(permissions) ? previous : permissions);
         setIsOwnerOrAdmin(readStoredOwnerOrAdmin());
+        setBadgeAccessContext(readBadgeAccessContext());
       } catch (e) {
         console.error("Failed to parse permissions");
       }
@@ -685,6 +694,10 @@ export function Sidebar({
   );
 
   useEffect(() => {
+    if (suppressSidebar && !forceRender) {
+      setRuntimeNavigationMeta({});
+      return;
+    }
     if (demoMode) {
       setRuntimeNavigationMeta({
         [SIDEBAR_META_KEYS.tasks]: { badge: 9, badgeColor: "red" },
@@ -695,17 +708,32 @@ export function Sidebar({
       return;
     }
 
-    const canAccessItem = (featureId?: FeatureId, permissionModule?: string) =>
+    setRuntimeNavigationMeta({});
+    if (!getAccessToken()) return;
+
+    let cancelled = false;
+    let loading = false;
+    const deniedBadges = new Set<string>();
+    const ignoreBadgeError = (key: string) => (error: unknown): SidebarRuntimeMeta => {
+      if ((error as { response?: { status?: number } })?.response?.status === 403) deniedBadges.add(key);
+      return {};
+    };
+
+    // Badge endpoints require explicit grants, even when an admin-labelled navigation item is visible.
+    const canAccessItem = (key: string, featureId?: FeatureId, permissionModule?: string) =>
+      !deniedBadges.has(key) &&
       hasFeatureAccess(featureId, enabledFeatureSet) &&
-      (isOwnerOrAdmin || hasModulePermission(permissionModule, userPermissions));
+      hasModulePermission(permissionModule, userPermissions);
 
     const loadSidebarMeta = async () => {
+      if (cancelled || loading || badgeAccessContext !== readBadgeAccessContext() || !getAccessToken()) return;
+      loading = true;
       const requests: Array<Promise<SidebarRuntimeMeta>> = [];
 
-      if (canAccessItem("tasks", "tasks")) {
+      if (canAccessItem(SIDEBAR_META_KEYS.tasks, "tasks", "tasks")) {
         requests.push(
           getTasks({ limit: 200 })
-            .then((tasks) => {
+            .then((tasks): SidebarRuntimeMeta => {
               const pendingCount = tasks.filter(isPendingTask).length;
               return pendingCount > 0
                 ? {
@@ -716,11 +744,11 @@ export function Sidebar({
                   }
                 : {};
             })
-            .catch(() => ({}))
+            .catch(ignoreBadgeError(SIDEBAR_META_KEYS.tasks))
         );
       }
 
-      if (canAccessItem("leads", "leads")) {
+      if (canAccessItem(SIDEBAR_META_KEYS.pipeline, "leads", "leads")) {
         requests.push(
           getLeads({ limit: 20, sortBy: "createdAt", sortOrder: "desc" })
             .then((leads) => ({
@@ -728,14 +756,14 @@ export function Sidebar({
                 isNew: leads.some(isRecentLead),
               },
             }))
-            .catch(() => ({}))
+            .catch(ignoreBadgeError(SIDEBAR_META_KEYS.pipeline))
         );
       }
 
-      if (canAccessItem("letterbox", "emails")) {
+      if (canAccessItem(SIDEBAR_META_KEYS.letterbox, "letterbox", "emails")) {
         requests.push(
           getEmails({ folder: "INBOX", limit: 200 })
-            .then((emails) => {
+            .then((emails): SidebarRuntimeMeta => {
               const unreadCount = emails.filter((email) => !email.isRead).length;
               return unreadCount > 0
                 ? {
@@ -746,14 +774,14 @@ export function Sidebar({
                   }
                 : {};
             })
-            .catch(() => ({}))
+            .catch(ignoreBadgeError(SIDEBAR_META_KEYS.letterbox))
         );
       }
 
-      if (canAccessItem("chat", "chat")) {
+      if (canAccessItem(SIDEBAR_META_KEYS.chats, "chat", "chat")) {
         requests.push(
           getConversations()
-            .then((conversations) => {
+            .then((conversations): SidebarRuntimeMeta => {
               const unreadCount = conversations.reduce((total, conversation) => total + Number(conversation.unreadCount || 0), 0);
               return unreadCount > 0
                 ? {
@@ -764,14 +792,14 @@ export function Sidebar({
                   }
                 : {};
             })
-            .catch(() => ({}))
+            .catch(ignoreBadgeError(SIDEBAR_META_KEYS.chats))
         );
       }
 
-      if (hasFeatureAccess("support", enabledFeatureSet)) {
+      if (canAccessItem(SIDEBAR_META_KEYS.tickets, "support", "support")) {
         requests.push(
           getTicketStats()
-            .then((stats) => {
+            .then((stats): SidebarRuntimeMeta => {
               const activeTickets = Number(stats.open || 0) + Number(stats.inProgress || 0) + Number(stats.waiting || 0);
               return activeTickets > 0
                 ? {
@@ -782,14 +810,14 @@ export function Sidebar({
                   }
                 : {};
             })
-            .catch(() => ({}))
+            .catch(ignoreBadgeError(SIDEBAR_META_KEYS.tickets))
         );
       }
 
-      if (canAccessItem("letterbox", "notifications")) {
+      if (canAccessItem(SIDEBAR_META_KEYS.notifications, "letterbox", "notifications")) {
         requests.push(
           getNotificationCounts()
-            .then((counts) => {
+            .then((counts): SidebarRuntimeMeta => {
               const unreadCount = Number(counts.unread || 0);
               return unreadCount > 0
                 ? {
@@ -800,14 +828,14 @@ export function Sidebar({
                   }
                 : {};
             })
-            .catch(() => ({}))
+            .catch(ignoreBadgeError(SIDEBAR_META_KEYS.notifications))
         );
       }
 
-      if (hasFeatureAccess("team", enabledFeatureSet)) {
+      if (canAccessItem(SIDEBAR_META_KEYS.leaveRequests, "team")) {
         requests.push(
-          (isOwnerOrAdmin ? getLeaveRequests() : getMyLeaveRequests())
-            .then((requestsList) => {
+          (isOwnerOrAdmin && hasModulePermission("employees", userPermissions) ? getLeaveRequests() : getMyLeaveRequests())
+            .then((requestsList): SidebarRuntimeMeta => {
               const pendingCount = requestsList.filter((request) => request.status === "pending").length;
               return pendingCount > 0
                 ? {
@@ -818,12 +846,13 @@ export function Sidebar({
                   }
                 : {};
             })
-            .catch(() => ({}))
+            .catch(ignoreBadgeError(SIDEBAR_META_KEYS.leaveRequests))
         );
       }
 
       const results = await Promise.all(requests);
-      setRuntimeNavigationMeta(Object.assign({}, ...results));
+      loading = false;
+      if (!cancelled && badgeAccessContext === readBadgeAccessContext()) setRuntimeNavigationMeta(Object.assign({}, ...results));
     };
 
     void loadSidebarMeta();
@@ -833,9 +862,10 @@ export function Sidebar({
     }, 60000);
 
     return () => {
+      cancelled = true;
       window.clearInterval(intervalId);
     };
-  }, [demoMode, enabledFeatureSet, isOwnerOrAdmin, location.pathname, userPermissions]);
+  }, [badgeAccessContext, demoMode, enabledFeatureSet, forceRender, isOwnerOrAdmin, suppressSidebar, userPermissions]);
 
   // Auto-open submenu if current path is inside it
   useEffect(() => {
@@ -945,6 +975,8 @@ export function Sidebar({
 
       {/* Sidebar */}
       <aside
+        aria-hidden={!sidebarVisible || undefined}
+        {...(!sidebarVisible ? { inert: "" } : {})}
         className={cn(
           "fixed top-0 left-0 h-screen z-[46] transition-all duration-300 flex flex-col bg-white border-r border-[rgba(15,23,42,0.06)]",
           collapsed ? "w-20" : referenceWorkspaceShell ? "w-[240px]" : "w-72",
@@ -1296,6 +1328,9 @@ export function Sidebar({
               </motion.div>
             );
           })}
+          <button type="button" data-guidance="product-tour" aria-label="Product Tour" title="Product Tour" className="flex w-full items-center gap-3 rounded-md px-4 py-3 text-sm font-medium text-inherit hover:bg-[#6637F4]/10" onClick={() => { closeMobileDrawer(); openProductTour(); }}>
+            <HelpCircle size={18} aria-hidden="true" />{!collapsed && <span>Product Tour</span>}
+          </button>
         </nav>
 
         {/* Upgrade Banner - Only when expanded + plan-aware + dismissible */}
@@ -1448,11 +1483,7 @@ export function Sidebar({
                       </Link>
                       <div className="border-t border-[rgba(15,23,42,0.06)]">
                         <button
-                          onClick={() => {
-                            localStorage.removeItem("user");
-                            localStorage.removeItem("token");
-                            window.location.href = "/login";
-                          }}
+                          onClick={() => { void logout(); }}
                           className="flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all w-full"
                         >
                           <LogOut size={18} />

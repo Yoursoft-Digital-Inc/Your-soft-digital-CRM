@@ -1,5 +1,9 @@
+import { demoActionCompleted } from "@/features/guidance/events";
+import { CoachMark } from "@/features/guidance/CoachMark";
+import { toast } from "@/hooks/use-toast";
 // src/pages/KanbanPage.tsx
-import React, { useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
+import { isAxiosError } from "axios";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
@@ -15,6 +19,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Drawer,
   DrawerContent,
@@ -66,10 +80,12 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { getKanbanTasks, createTask, updateTask, deleteTask } from "@/features/tasks";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
+import { getKanbanTasks, createTask, updateTask, updateTaskStatus, deleteTask } from "@/features/tasks";
 import { MobileCreateFab } from "@/features/clients/components/responsive-helpers";
 import { useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import { showDemoBlockedToast } from "@/features/demo/demo-safety";
 
 // ============================================
 // TYPES
@@ -168,9 +184,11 @@ const demoColumns: KanbanColumn[] = defaultColumns.map((column) => ({
 
 const statusToColumnId: Record<string, string> = {
   TODO: "todo",
+  PENDING: "todo",
   IN_PROGRESS: "in-progress",
   REVIEW: "review",
   DONE: "done",
+  COMPLETED: "done",
 };
 
 const columnIdToStatus: Record<string, string> = {
@@ -180,27 +198,48 @@ const columnIdToStatus: Record<string, string> = {
   "done": "DONE",
 };
 
+const kanbanTaskDragType = "application/x-zodo-kanban-task";
+
+const taskErrorMessage = (error: unknown, fallback: string) => {
+  const message = isAxiosError<{ message?: string }>(error)
+    ? error.response?.data?.message
+    : error instanceof Error ? error.message : undefined;
+  return typeof message === "string" && message.trim() ? message : fallback;
+};
+
 // ============================================
 // TASK CARD COMPONENT
 // ============================================
 
-const TaskCard = ({
-  task,
-  onEdit,
-  onDelete,
-  onMove,
-  columnColor,
-}: {
+const TaskCard = React.forwardRef<HTMLDivElement, {
   task: KanbanTask;
   onEdit: () => void;
   onDelete: () => void;
   onMove: (newStatus: string) => void;
   columnColor: keyof typeof columnColors;
-}) => {
+  canUpdate: boolean;
+  canDelete: boolean;
+  isSaving?: boolean;
+}>(function TaskCard({
+  task,
+  onEdit,
+  onDelete,
+  onMove,
+  columnColor,
+  canUpdate,
+  canDelete,
+  isSaving = false,
+}, ref) {
   const [isDragging, setIsDragging] = useState(false);
 
   const handleDragStart = (e: React.DragEvent) => {
+    if (!canUpdate || isSaving) {
+      e.preventDefault();
+      return;
+    }
     setIsDragging(true);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData(kanbanTaskDragType, task.id);
     e.dataTransfer.setData("taskId", task.id);
     e.dataTransfer.setData("sourceColumn", task.status);
   };
@@ -211,6 +250,7 @@ const TaskCard = ({
 
   return (
     <motion.div
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: isDragging ? 0.5 : 1, y: 0 }}
@@ -219,11 +259,13 @@ const TaskCard = ({
     >
       <div
         data-testid={`demo-kanban-card-${task.id}`}
-        draggable
+        draggable={canUpdate && !isSaving}
+        aria-busy={isSaving}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         className={cn(
-          "group bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 cursor-grab active:cursor-grabbing",
+          "group bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4",
+          canUpdate && !isSaving && "cursor-grab active:cursor-grabbing select-none",
           "hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all",
           isDragging && "shadow-lg rotate-2"
         )}
@@ -231,10 +273,10 @@ const TaskCard = ({
       {/* Drag Handle */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <GripVertical
+          {canUpdate && <GripVertical
             size={14}
             className="text-[#475569] opacity-0 group-hover:opacity-100 transition-opacity"
-          />
+          />}
           {task.priority && (
             <span
               className={cn(
@@ -248,13 +290,14 @@ const TaskCard = ({
           )}
         </div>
 
-        <DropdownMenu>
+        {(canUpdate || canDelete) && <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button aria-label={`Actions for ${task.title}`} className="p-1 rounded-md hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all">
-              <MoreHorizontal size={14} className="text-[#475569]" />
+            <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`} className="inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]">
+              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-[#475569]" />}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48 rounded-md">
+            {canUpdate && <>
             <DropdownMenuItem onClick={onEdit} className="rounded-md">
               <Edit3 size={14} className="mr-2" />
               Edit Task
@@ -292,20 +335,21 @@ const TaskCard = ({
               <CheckCircle2 size={14} className="mr-2 text-emerald-500" />
               Move to Done
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
+            </>}
+            {canUpdate && canDelete && <DropdownMenuSeparator />}
+            {canDelete && <DropdownMenuItem
               onClick={onDelete}
               className="rounded-md text-red-600 focus:text-red-600 focus:bg-red-50"
             >
               <Trash2 size={14} className="mr-2" />
               Delete Task
-            </DropdownMenuItem>
+            </DropdownMenuItem>}
           </DropdownMenuContent>
-        </DropdownMenu>
+        </DropdownMenu>}
       </div>
 
       {/* Task Title */}
-      <h4 className="font-semibold text-[#0F172A] mb-2 line-clamp-2">
+      <h4 data-testid={`kanban-task-title-${task.id}`} className="font-semibold text-[#0F172A] mb-2 line-clamp-2">
         {task.title}
       </h4>
 
@@ -376,7 +420,7 @@ const TaskCard = ({
       </div>
     </motion.div>
   );
-};
+});
 
 // ============================================
 // KANBAN COLUMN COMPONENT
@@ -389,6 +433,10 @@ const KanbanColumnComponent = ({
   onDeleteTask,
   onMoveTask,
   onDrop,
+  canCreate,
+  canUpdate,
+  canDelete,
+  savingTaskIds,
 }: {
   column: KanbanColumn;
   onAddTask: () => void;
@@ -396,6 +444,10 @@ const KanbanColumnComponent = ({
   onDeleteTask: (taskId: string) => void;
   onMoveTask: (taskId: string, newStatus: string) => void;
   onDrop: (taskId: string, targetColumn: string) => void;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+  savingTaskIds: Set<string>;
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -403,9 +455,35 @@ const KanbanColumnComponent = ({
   const colors = columnColors[column.color];
   const Icon = column.icon;
 
+  const stopAutoScroll = useCallback(() => {
+    if (autoScrollRef.current !== null) {
+      cancelAnimationFrame(autoScrollRef.current);
+      autoScrollRef.current = null;
+    }
+  }, []);
+
+  const resetDragState = useCallback(() => {
+    setIsDragOver(false);
+    stopAutoScroll();
+  }, [stopAutoScroll]);
+
+  useEffect(() => {
+    window.addEventListener("dragend", resetDragState);
+    return () => {
+      window.removeEventListener("dragend", resetDragState);
+      stopAutoScroll();
+    };
+  }, [resetDragState, stopAutoScroll]);
+
+  useEffect(() => {
+    if (!canUpdate) resetDragState();
+  }, [canUpdate, resetDragState]);
+
   // Auto-scroll when dragging near edges
   const handleDragOver = (e: React.DragEvent) => {
+    if (!canUpdate || !Array.from(e.dataTransfer.types).includes(kanbanTaskDragType)) return;
     e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
     setIsDragOver(true);
 
     const container = scrollContainerRef.current;
@@ -416,7 +494,7 @@ const KanbanColumnComponent = ({
     const edgeThreshold = 60; // px from edge to trigger scroll
     const scrollSpeed = 8;
 
-    if (autoScrollRef.current) cancelAnimationFrame(autoScrollRef.current);
+    stopAutoScroll();
 
     if (y < edgeThreshold) {
       // Near top — scroll up
@@ -439,22 +517,17 @@ const KanbanColumnComponent = ({
     }
   };
 
-  const handleDragLeave = () => {
-    setIsDragOver(false);
-    if (autoScrollRef.current) {
-      cancelAnimationFrame(autoScrollRef.current);
-      autoScrollRef.current = null;
-    }
+  const handleDragLeave = (e: React.DragEvent) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    resetDragState();
   };
 
   const handleDrop = (e: React.DragEvent) => {
+    resetDragState();
+    if (!canUpdate || !Array.from(e.dataTransfer.types).includes(kanbanTaskDragType)) return;
     e.preventDefault();
-    setIsDragOver(false);
-    if (autoScrollRef.current) {
-      cancelAnimationFrame(autoScrollRef.current);
-      autoScrollRef.current = null;
-    }
-    const taskId = e.dataTransfer.getData("taskId");
+    e.stopPropagation();
+    const taskId = e.dataTransfer.getData(kanbanTaskDragType);
     const sourceColumn = e.dataTransfer.getData("sourceColumn");
     if (taskId && sourceColumn !== column.id) {
       onDrop(taskId, column.id);
@@ -464,6 +537,8 @@ const KanbanColumnComponent = ({
   return (
     <motion.div
       data-testid={`demo-kanban-column-${column.id}`}
+      role="region"
+      aria-label={`${column.title} tasks`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
@@ -501,10 +576,11 @@ const KanbanColumnComponent = ({
             </div>
           </div>
 
-          <motion.button
+          {canCreate && <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={onAddTask}
+            aria-label={`Add task to ${column.title}`}
             className={cn(
               "p-2 rounded-md transition-colors",
               colors.bg,
@@ -512,14 +588,15 @@ const KanbanColumnComponent = ({
             )}
           >
             <Plus size={16} className={colors.text} />
-          </motion.button>
+          </motion.button>}
         </div>
       </div>
 
       {/* Tasks Container — scrollable within fixed column height */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 p-3 space-y-3 overflow-y-auto custom-scrollbar"
+        data-testid={`kanban-dropzone-${column.id}`}
+        className="min-h-0 flex-1 p-3 space-y-3 overflow-y-auto custom-scrollbar"
       >
         <AnimatePresence mode="popLayout">
           {column.tasks.map((task) => (
@@ -530,6 +607,9 @@ const KanbanColumnComponent = ({
               onEdit={() => onEditTask(task)}
               onDelete={() => onDeleteTask(task.id)}
               onMove={(newStatus) => onMoveTask(task.id, newStatus)}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
+              isSaving={savingTaskIds.has(task.id)}
             />
           ))}
         </AnimatePresence>
@@ -560,7 +640,7 @@ const KanbanColumnComponent = ({
               <Icon size={24} className={cn(colors.text, "opacity-50")} />
             </div>
             <p className="text-[#475569] text-sm mb-3">No tasks yet</p>
-            <button
+            {canCreate && <button
               onClick={onAddTask}
               className={cn(
                 "text-sm font-medium flex items-center gap-1 transition-colors",
@@ -570,7 +650,7 @@ const KanbanColumnComponent = ({
             >
               <Plus size={14} />
               Add a task
-            </button>
+            </button>}
           </motion.div>
         )}
 
@@ -598,12 +678,14 @@ const TaskDialog = ({
   onSubmit,
   task,
   defaultStatus,
+  demoMode = false,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (task: Partial<KanbanTask>) => void;
+  onSubmit: (task: Partial<KanbanTask>) => Promise<boolean>;
   task?: KanbanTask | null;
   defaultStatus?: string;
+  demoMode?: boolean;
 }) => {
   const [formData, setFormData] = useState({
     title: "",
@@ -615,8 +697,11 @@ const TaskDialog = ({
     dueDate: "",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const submitting = useRef(false);
 
   useEffect(() => {
+    setSaveError("");
     if (task) {
       setFormData({
         title: task.title || "",
@@ -625,7 +710,7 @@ const TaskDialog = ({
         priority: task.priority || "medium",
         tags: task.tags?.join(", ") || "",
         assignee: task.assignee || "",
-        dueDate: task.dueDate || "",
+        dueDate: task.dueDate?.slice(0, 10) || "",
       });
     } else {
       setFormData({
@@ -642,7 +727,10 @@ const TaskDialog = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current || !formData.title.trim()) return;
+    submitting.current = true;
     setIsLoading(true);
+    setSaveError("");
 
     const taskData: Partial<KanbanTask> = {
       ...formData,
@@ -656,13 +744,19 @@ const TaskDialog = ({
       taskData.id = task.id;
     }
 
-    await onSubmit(taskData);
-    setIsLoading(false);
-    onClose();
+    try {
+      if (await onSubmit(taskData)) onClose();
+      else setSaveError("The task was not saved. Your changes are still here; please try again.");
+    } catch (error) {
+      setSaveError(taskErrorMessage(error, "The task was not saved. Please try again."));
+    } finally {
+      submitting.current = false;
+      setIsLoading(false);
+    }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !submitting.current) onClose(); }}>
       <DialogContent className="sm:max-w-[500px] rounded-md p-0 overflow-hidden">
         {/* Header */}
         <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
@@ -673,7 +767,8 @@ const TaskDialog = ({
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} aria-busy={isLoading} className="p-6 space-y-5">
+          <fieldset disabled={isLoading} className="space-y-5">
           {/* Title */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">
@@ -782,13 +877,14 @@ const TaskDialog = ({
           {/* Assignee & Due Date */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Assignee</Label>
+              <Label className="text-sm font-medium text-[#475569]">{demoMode ? "Assignee" : "Assignee (read-only)"}</Label>
               <Input
                 value={formData.assignee}
+                readOnly={!demoMode}
                 onChange={(e) =>
                   setFormData({ ...formData, assignee: e.target.value })
                 }
-                placeholder="Enter name..."
+                placeholder={demoMode ? "Enter name..." : "Unassigned"}
                 className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
               />
             </div>
@@ -822,11 +918,14 @@ const TaskDialog = ({
           </div>
 
           {/* Actions */}
+          </fieldset>
+          {saveError && <p role="alert" className="text-sm text-red-600">{saveError}</p>}
           <DialogFooter className="gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
-              onClick={onClose}
+              disabled={isLoading}
+              onClick={() => { if (!submitting.current) onClose(); }}
               className="rounded-md"
             >
               Cancel
@@ -857,9 +956,13 @@ const KanbanPage: React.FC = () => {
   const { isMobile } = useIsMobile();
   const location = useLocation();
   const demoMode = isDemoPath(location.pathname);
+  const canCreate = useCanPerformAction("tasks", "create") || demoMode;
+  const canUpdate = useCanPerformAction("tasks", "update") || demoMode;
+  const canDelete = useCanPerformAction("tasks", "delete") || demoMode;
   // State
   const [columns, setColumns] = useState<KanbanColumn[]>(defaultColumns);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterPriority, setFilterPriority] = useState<string>("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -868,10 +971,23 @@ const KanbanPage: React.FC = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<KanbanTask | null>(null);
   const [defaultStatus, setDefaultStatus] = useState<string>("todo");
+  const [taskToDelete, setTaskToDelete] = useState<KanbanTask | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const deleteInFlight = useRef(false);
+  const taskMutations = useRef(new Set<string>());
+  const [savingTaskIds, setSavingTaskIds] = useState(new Set<string>());
+
+  const setTaskSaving = (taskId: string, saving: boolean) => {
+    if (saving) taskMutations.current.add(taskId);
+    else taskMutations.current.delete(taskId);
+    setSavingTaskIds(new Set(taskMutations.current));
+  };
 
   // Load kanban data
   const loadKanban = async () => {
     setLoading(true);
+    setLoadError("");
     if (demoMode) {
       setColumns(demoColumns.map((column) => ({ ...column, tasks: column.tasks.map((task) => ({ ...task, tags: [...task.tags] })) })));
       setLoading(false);
@@ -908,7 +1024,7 @@ const KanbanPage: React.FC = () => {
       setColumns(mergedColumns);
     } catch (err) {
       console.error("Failed to load kanban", err);
-      setColumns(defaultColumns);
+      setLoadError(taskErrorMessage(err, "Unable to load tasks. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -918,16 +1034,36 @@ const KanbanPage: React.FC = () => {
     void loadKanban();
   }, [demoMode]);
 
+  useEffect(() => {
+    const create = () => {
+      if (!canCreate) return;
+      setEditingTask(null);
+      setDefaultStatus("todo");
+      setIsDialogOpen(true);
+    };
+    const filter = (event: Event) => {
+      const value = (event as CustomEvent<string>).detail;
+      if (["all", "low", "medium", "high", "urgent"].includes(value)) setFilterPriority(value);
+    };
+    window.addEventListener("zodo:kanban-create", create);
+    window.addEventListener("zodo:kanban-priority", filter);
+    return () => {
+      window.removeEventListener("zodo:kanban-create", create);
+      window.removeEventListener("zodo:kanban-priority", filter);
+    };
+  }, [canCreate]);
+
   // Handlers
   const handleAddTask = async (task: Partial<KanbanTask>) => {
+    if (!canCreate) return false;
     if (demoMode) {
       const created: KanbanTask = { id: `demo-${Date.now()}`, title: task.title || "Untitled task", description: task.description, status: task.status || "todo", priority: task.priority || "medium", tags: task.tags || [], assignee: task.assignee, dueDate: task.dueDate, createdAt: new Date().toISOString() };
       setColumns((previous) => previous.map((column) => column.id === created.status ? { ...column, tasks: [created, ...column.tasks] } : column));
-      return;
+      return true;
     }
     try {
       const createdPayload = await createTask({
-        taskTitle: task.title || "",
+        title: task.title?.trim() || "",
         description: task.description || "",
         status: columnIdToStatus[task.status || "todo"] || "TODO",
         priority: (task.priority || "medium").toUpperCase(),
@@ -952,45 +1088,30 @@ const KanbanPage: React.FC = () => {
             : col
         )
       );
+      return true;
     } catch (err) {
       console.error("Failed to create task", err);
-      // Optimistic update for demo
-      const newTask: KanbanTask = {
-        id: Date.now().toString(),
-        title: task.title || "",
-        description: task.description,
-        status: task.status || "todo",
-        priority: task.priority,
-        tags: task.tags || [],
-        assignee: task.assignee,
-        dueDate: task.dueDate,
-        createdAt: new Date().toISOString(),
-      };
-      setColumns((prev) =>
-        prev.map((col) =>
-          col.id === newTask.status
-            ? { ...col, tasks: [newTask, ...col.tasks] }
-            : col
-        )
-      );
+      toast({ title: "Task was not saved", description: taskErrorMessage(err, "Please try again. No card was created."), variant: "destructive" });
+      return false;
     }
   };
 
   const handleUpdateTask = async (task: Partial<KanbanTask>) => {
-    if (!task.id) return;
+    if (!canUpdate || !task.id || taskMutations.current.has(task.id)) return false;
 
     if (demoMode) {
       setColumns((previous) => previous.map((column) => ({ ...column, tasks: column.id === task.status ? [{ ...column.tasks.find((item) => item.id === task.id), ...task } as KanbanTask, ...column.tasks.filter((item) => item.id !== task.id)] : column.tasks.filter((item) => item.id !== task.id) })));
-      return;
+      return true;
     }
 
+    setTaskSaving(task.id, true);
     try {
       const updatedPayload = await updateTask(task.id, {
-        taskTitle: task.title,
+        title: task.title?.trim(),
         description: task.description,
         status: task.status ? columnIdToStatus[task.status] : undefined,
         priority: task.priority ? task.priority.toUpperCase() : undefined,
-        dueDate: task.dueDate ? new Date(task.dueDate).toISOString() : undefined,
+        dueDate: task.dueDate ? new Date(task.dueDate).toISOString() : null,
         tags: task.tags,
       }) as any;
       const updated: KanbanTask = {
@@ -1013,41 +1134,84 @@ const KanbanPage: React.FC = () => {
               : col.tasks.filter((t) => t.id !== updated.id),
         }))
       );
+      return true;
     } catch (err) {
       console.error("Failed to update task", err);
-      // Optimistic update
-      setColumns((prev) =>
-        prev.map((col) => ({
-          ...col,
-          tasks:
-            col.id === task.status
-              ? [
-                { ...col.tasks.find((t) => t.id === task.id)!, ...task } as KanbanTask,
-                ...col.tasks.filter((t) => t.id !== task.id),
-              ]
-              : col.tasks.filter((t) => t.id !== task.id),
-        }))
-      );
+      toast({ title: "Task was not saved", description: taskErrorMessage(err, "Your task has not changed. Please try again."), variant: "destructive" });
+      return false;
+    } finally {
+      setTaskSaving(task.id, false);
     }
   };
 
-  const handleDeleteTask = async (taskId: string) => {
-    if (!demoMode) {
-      try {
-        await deleteTask(taskId);
-      } catch (err) {
-        console.error("Failed to delete task", err);
-      }
+  const demoActionGuard = () => {
+    if (!demoMode) return false;
+    showDemoBlockedToast("Task deletion disabled");
+    return true;
+  };
+
+  const requestDeleteTask = (taskId: string) => {
+    if (demoActionGuard() || !canDelete || deleteInFlight.current || taskMutations.current.has(taskId)) return;
+    const task = columns.flatMap((column) => column.tasks).find((item) => item.id === taskId);
+    if (!task) return;
+    setDeleteError("");
+    setTaskToDelete(task);
+  };
+
+  const handleDeleteTask = async () => {
+    if (!taskToDelete || deleteInFlight.current || taskMutations.current.has(taskToDelete.id) || demoActionGuard()) return;
+    if (!canDelete) {
+      setDeleteError("You no longer have permission to delete tasks.");
+      return;
     }
-    setColumns((prev) =>
-      prev.map((col) => ({
+    const taskId = taskToDelete.id;
+    deleteInFlight.current = true;
+    setTaskSaving(taskId, true);
+    setIsDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteTask(taskId);
+      setColumns((prev) => prev.map((col) => ({
         ...col,
-        tasks: col.tasks.filter((t) => t.id !== taskId),
-      }))
-    );
+        tasks: col.tasks.filter((task) => task.id !== taskId),
+      })));
+      setTaskToDelete(null);
+      toast({ title: "Task deleted" });
+    } catch (err) {
+      setDeleteError(taskErrorMessage(err, "The task was not deleted. Please try again."));
+    } finally {
+      deleteInFlight.current = false;
+      setIsDeleting(false);
+      setTaskSaving(taskId, false);
+    }
   };
 
-  const handleMoveTask = (taskId: string, newStatus: string) => {
+  const handleMoveTask = async (taskId: string, newStatus: string) => {
+    if (!canUpdate || taskMutations.current.has(taskId)) return;
+    const task = columns.flatMap((column) => column.tasks).find((item) => item.id === taskId);
+    if (!task || task.status === newStatus || !columns.some((column) => column.id === newStatus)) return;
+    if (!demoMode) {
+      setTaskSaving(taskId, true);
+      try {
+        const saved = await updateTaskStatus(taskId, columnIdToStatus[newStatus]);
+        const savedStatus = typeof saved.status === "string" ? statusToColumnId[saved.status] || newStatus : newStatus;
+        setColumns((previous) => {
+          const current = previous.flatMap((column) => column.tasks).find((item) => item.id === taskId);
+          if (!current) return previous;
+          return previous.map((column) => ({
+            ...column,
+            tasks: column.id === savedStatus
+              ? [{ ...current, status: savedStatus }, ...column.tasks.filter((item) => item.id !== taskId)]
+              : column.tasks.filter((item) => item.id !== taskId),
+          }));
+        });
+      } catch (error) {
+        toast({ title: "Card was not moved", description: taskErrorMessage(error, "Your card remains in its previous stage. Please try again."), variant: "destructive" });
+      } finally {
+        setTaskSaving(taskId, false);
+      }
+      return;
+    }
     setColumns((prev) => {
       let taskToMove: KanbanTask | undefined;
 
@@ -1071,24 +1235,18 @@ const KanbanPage: React.FC = () => {
       );
     });
 
-    if (demoMode) return;
-
-    // Also update on server
-    const task = columns
-      .flatMap((c) => c.tasks)
-      .find((t) => t.id === taskId);
-    if (task) {
-      handleUpdateTask({ ...task, status: newStatus });
-    }
+    demoActionCompleted("kanban.moved");
   };
 
   const openAddDialog = (status: string = "todo") => {
+    if (!canCreate) return;
     setEditingTask(null);
     setDefaultStatus(status);
     setIsDialogOpen(true);
   };
 
   const openEditDialog = (task: KanbanTask) => {
+    if (!canUpdate || taskMutations.current.has(task.id)) return;
     setEditingTask(task);
     setDefaultStatus(task.status);
     setIsDialogOpen(true);
@@ -1135,6 +1293,14 @@ const KanbanPage: React.FC = () => {
       </div>
     );
   }
+
+  if (loadError) return (
+    <main className="flex flex-1 flex-col items-start gap-4 p-6" role="alert">
+      <h1 className="text-xl font-semibold">Kanban Board</h1>
+      <p>{loadError}</p>
+      <Button onClick={() => void loadKanban()}>Retry</Button>
+    </main>
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC]" data-testid="demo-kanban">
@@ -1201,7 +1367,8 @@ const KanbanPage: React.FC = () => {
 
             {/* Right Section */}
             <div className="crm-toolbar-actions">
-              <motion.button
+              <CoachMark label="About moving work cards">Drag a card, or use its action menu to choose a stage. The move is complete only after it has been saved.</CoachMark>
+              {canCreate && <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => openAddDialog()}
@@ -1212,7 +1379,7 @@ const KanbanPage: React.FC = () => {
               >
                 <Plus size={16} />
                 <span>Add Task</span>
-              </motion.button>
+              </motion.button>}
 
               <NotificationBell
                 buttonClassName="border-0 bg-white/5 p-2.5 text-[#475569] hover:bg-slate-200"
@@ -1305,9 +1472,13 @@ const KanbanPage: React.FC = () => {
                     column={column}
                     onAddTask={() => openAddDialog(column.id)}
                     onEditTask={openEditDialog}
-                    onDeleteTask={handleDeleteTask}
+                    onDeleteTask={requestDeleteTask}
                     onMoveTask={handleMoveTask}
                     onDrop={handleMoveTask}
+                    canCreate={canCreate}
+                    canUpdate={canUpdate}
+                    canDelete={canDelete}
+                    savingTaskIds={savingTaskIds}
                   />
                 </motion.div>
               ))}
@@ -1326,9 +1497,13 @@ const KanbanPage: React.FC = () => {
                     column={column}
                     onAddTask={() => openAddDialog(column.id)}
                     onEditTask={openEditDialog}
-                    onDeleteTask={handleDeleteTask}
+                    onDeleteTask={requestDeleteTask}
                     onMoveTask={handleMoveTask}
                     onDrop={handleMoveTask}
+                    canCreate={canCreate}
+                    canUpdate={canUpdate}
+                    canDelete={canDelete}
+                    savingTaskIds={savingTaskIds}
                   />
                 </motion.div>
               ))}
@@ -1360,7 +1535,7 @@ const KanbanPage: React.FC = () => {
         </div>
       </footer>
 
-      {isMobile && (
+      {isMobile && canCreate && (
         <MobileCreateFab
           onClick={() => openAddDialog()}
           ariaLabel="Add Task"
@@ -1380,7 +1555,41 @@ const KanbanPage: React.FC = () => {
         onSubmit={editingTask ? handleUpdateTask : handleAddTask}
         task={editingTask}
         defaultStatus={defaultStatus}
+        demoMode={demoMode}
       />
+
+      <AlertDialog open={!!taskToDelete} onOpenChange={(open) => {
+        if (!open && !deleteInFlight.current) {
+          setTaskToDelete(null);
+          setDeleteError("");
+        }
+      }}>
+        <AlertDialogContent aria-busy={isDeleting}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Task</AlertDialogTitle>
+            <AlertDialogDescription>
+              Delete "{taskToDelete?.title}"? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {(deleteError || !canDelete) && <p role="alert" className="text-sm text-red-600">
+            {deleteError || "You no longer have permission to delete tasks."}
+          </p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeleting || !canDelete || demoMode}
+              className="bg-red-600 hover:bg-red-700"
+              onClick={(event) => {
+                event.preventDefault();
+                void handleDeleteTask();
+              }}
+            >
+              {isDeleting ? <Loader2 size={16} className="mr-2 animate-spin" /> : <Trash2 size={16} className="mr-2" />}
+              {isDeleting ? "Deleting..." : "Delete Task"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Drawer open={isMobile && filtersOpen} onOpenChange={setFiltersOpen}>
         <DrawerContent className="max-h-[80dvh]">

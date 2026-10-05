@@ -133,6 +133,14 @@ describe('AuthService password recovery', () => {
     expect(database.user.update).not.toHaveBeenCalled();
   });
 
+  it.each(['false', 'throw'])('keeps recovery non-enumerating when delivery returns %s', async failure => {
+    repository.findUserByEmail.mockResolvedValue({ id: 'user-1', email: 'owner@example.invalid', firstName: 'QA' } as never);
+    if (failure === 'throw') mailer.sendSignupEmail.mockRejectedValue(new Error('Synthetic provider exception'));
+    else mailer.sendSignupEmail.mockResolvedValue({ sent: false, error: 'Synthetic provider error', senderEmail: '', senderName: '' });
+    await expect(service.forgotPassword('owner@example.invalid')).resolves.toBeUndefined();
+    expect(mailer.sendSignupEmail).toHaveBeenCalledTimes(1);
+  });
+
   it('changes the password, consumes the token, and revokes active sessions atomically', async () => {
     (database.passwordResetToken.findUnique as jest.Mock).mockResolvedValue({
       id: 'reset-1',

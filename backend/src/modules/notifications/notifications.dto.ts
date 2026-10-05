@@ -41,6 +41,12 @@ export interface MarkReadDto {
   notificationIds: string[];
 }
 
+export interface NotificationStateDto {
+  starred?: boolean;
+  archived?: boolean;
+  isRead?: boolean;
+}
+
 // ============================================================================
 // RESPONSE DTOs
 // ============================================================================
@@ -54,6 +60,8 @@ export interface NotificationResponseDto {
   actionLabel?: string;
   metadata?: Record<string, any>;
   isRead: boolean;
+  starred: boolean;
+  archived: boolean;
   readAt?: Date;
   createdAt: Date;
   expiresAt?: Date;

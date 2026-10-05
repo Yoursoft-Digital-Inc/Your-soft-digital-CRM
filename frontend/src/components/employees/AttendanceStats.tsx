@@ -83,12 +83,12 @@ export const AttendanceStatsCards: React.FC<AttendanceStatsCardsProps> = ({
   lateToday,
   onLeaveToday,
   totalEmployees,
-  averageCheckIn = '9:05 AM',
-  averageWorkHours = 8.2,
-  overtimeHours = 12.5,
+  averageCheckIn,
+  averageWorkHours = 0,
+  overtimeHours = 0,
 }) => {
   const attendanceRate = totalEmployees > 0 
-    ? Math.round((presentToday / totalEmployees) * 100) 
+    ? Math.round(((presentToday + lateToday) / totalEmployees) * 100)
     : 0;
 
   const stats = [
@@ -98,10 +98,9 @@ export const AttendanceStatsCards: React.FC<AttendanceStatsCardsProps> = ({
       subtitle: `${attendanceRate}% attendance rate`,
       icon: <UserCheck className="w-6 h-6 text-emerald-600" />,
       color: 'bg-emerald-100',
-      trend: { value: 5, isPositive: true },
     },
     {
-      title: 'Absent Today',
+      title: 'No Check-In',
       value: absentToday,
       icon: <UserX className="w-6 h-6 text-red-600" />,
       color: 'bg-red-100',
@@ -138,6 +137,7 @@ interface AttendanceSummaryCardProps {
   halfDays: number;
   averageWorkHours: number;
   totalOvertime: number;
+  isTeamSummary?: boolean;
 }
 
 export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
@@ -148,10 +148,12 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
   halfDays,
   averageWorkHours,
   totalOvertime,
+  isTeamSummary = false,
 }) => {
   const attendanceRate = totalWorkingDays > 0 
-    ? Math.round((presentDays / totalWorkingDays) * 100) 
-    : 0;
+    ? Math.round(((presentDays + lateDays + halfDays) / totalWorkingDays) * 100)
+    : null;
+  const dayUnit = isTeamSummary ? 'employee-days' : 'days';
 
   return (
     <motion.div
@@ -159,15 +161,15 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-colors hover:border-[#22D3EE]/30"
     >
-      <h3 className="text-lg font-semibold text-[#0F172A] mb-6">Monthly Summary</h3>
+      <h3 className="text-lg font-semibold text-[#0F172A] mb-6">Month-to-Date Summary</h3>
 
       {/* Attendance Rate */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-[#475569]">Attendance Rate</span>
-          <span className="text-2xl font-bold text-[#0891B2]">{attendanceRate}%</span>
+          <span className="text-sm text-[#475569]">Recorded Attendance</span>
+          <span className={`${attendanceRate === null ? 'text-sm' : 'text-2xl'} font-bold text-[#0891B2]`}>{attendanceRate === null ? 'No records' : `${attendanceRate}%`}</span>
         </div>
-        <Progress value={attendanceRate} className="h-3" />
+        <Progress value={attendanceRate ?? 0} className="h-3" />
       </div>
 
       {/* Stats Grid */}
@@ -177,15 +179,15 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
             <UserCheck className="w-4 h-4 text-emerald-600" />
             <span className="text-xs text-[#475569]">Present</span>
           </div>
-          <p className="text-xl font-bold text-[#0F172A]">{presentDays} days</p>
+          <p className="text-xl font-bold text-[#0F172A]">{presentDays} <span className="text-sm font-medium">{dayUnit}</span></p>
         </div>
 
         <div className="rounded-md border border-red-100 bg-red-50 p-4">
           <div className="flex items-center gap-2 mb-1">
             <UserX className="w-4 h-4 text-red-600" />
-            <span className="text-xs text-[#475569]">Absent</span>
+            <span className="text-xs text-[#475569]">Recorded Absences</span>
           </div>
-          <p className="text-xl font-bold text-[#0F172A]">{absentDays} days</p>
+          <p className="text-xl font-bold text-[#0F172A]">{absentDays} <span className="text-sm font-medium">{dayUnit}</span></p>
         </div>
 
         <div className="rounded-md border border-amber-100 bg-amber-50 p-4">
@@ -193,7 +195,7 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
             <Clock className="w-4 h-4 text-amber-600" />
             <span className="text-xs text-[#475569]">Late</span>
           </div>
-          <p className="text-xl font-bold text-[#0F172A]">{lateDays} days</p>
+          <p className="text-xl font-bold text-[#0F172A]">{lateDays} <span className="text-sm font-medium">{dayUnit}</span></p>
         </div>
 
         <div className="rounded-md border border-orange-100 bg-orange-50 p-4">
@@ -201,7 +203,7 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
             <Timer className="w-4 h-4 text-orange-600" />
             <span className="text-xs text-[#475569]">Half Days</span>
           </div>
-          <p className="text-xl font-bold text-[#0F172A]">{halfDays} days</p>
+          <p className="text-xl font-bold text-[#0F172A]">{halfDays} <span className="text-sm font-medium">{dayUnit}</span></p>
         </div>
       </div>
 
@@ -226,9 +228,9 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-[#475569]">
             <Calendar className="w-4 h-4" />
-            <span className="text-sm">Working Days</span>
+            <span className="text-sm">Recorded Days</span>
           </div>
-          <span className="font-semibold text-[#0F172A]">{totalWorkingDays} days</span>
+          <span className="font-semibold text-[#0F172A]">{totalWorkingDays} {dayUnit}</span>
         </div>
       </div>
     </motion.div>

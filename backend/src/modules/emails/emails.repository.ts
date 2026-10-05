@@ -1,4 +1,4 @@
-import { Prisma, EmailFolder } from '@prisma/client';
+import { Prisma, EmailFolder, Email } from '@prisma/client';
 import { SendEmailDto, SaveDraftDto, EmailQueryDto } from './emails.dto';
 import { prisma } from '../../config/database';
 
@@ -15,6 +15,13 @@ const emailInclude = {
     sentBy: { include: { user: { select: { firstName: true, lastName: true } } } },
     labels: { include: { label: true } },
     attachments: true,
+};
+
+export type ScheduledEmailClaim = {
+    id: string;
+    tenantId: string;
+    mailboxOwnerUserId: string;
+    messageId: string;
 };
 
 export class EmailsRepository {
@@ -348,8 +355,30 @@ export class EmailsRepository {
         });
     }
 
+    async claimScheduledDraft(
+        draft: Pick<Email, 'id' | 'tenantId' | 'mailboxOwnerUserId' | 'scheduledFor' | 'updatedAt'>,
+        messageId: string,
+    ): Promise<boolean> {
+        if (!draft.mailboxOwnerUserId || !draft.scheduledFor) return false;
+        // One-row CAS commits before SMTP. FAILED + no schedule is deliberately
+        // not reclaimable: a crashed worker may already have delivered the email.
+        const result = await prisma.email.updateMany({
+            where: {
+                id: draft.id,
+                ...this.ownerWhere(draft.tenantId, draft.mailboxOwnerUserId),
+                deletedAt: null,
+                status: 'DRAFT',
+                folder: 'DRAFTS',
+                scheduledFor: { equals: draft.scheduledFor, lte: new Date() },
+                updatedAt: draft.updatedAt,
+            },
+            data: { status: 'FAILED', scheduledFor: null, messageId },
+        });
+        return result.count === 1;
+    }
+
     async markDraftSent(
-        id: string,
+        claim: ScheduledEmailClaim,
         data: {
             fromName: string;
             fromAddress: string;
@@ -357,19 +386,25 @@ export class EmailsRepository {
             messageId?: string;
         },
     ) {
-        return prisma.email.update({
-            where: { id },
+        const result = await prisma.email.updateMany({
+            where: {
+                ...claim,
+                status: 'FAILED',
+                folder: 'DRAFTS',
+                scheduledFor: null,
+                deletedAt: null,
+            },
             data: {
                 folder: 'SENT',
                 status: 'SENT',
-                messageId: data.messageId || undefined,
+                messageId: data.messageId || claim.messageId,
                 fromName: data.fromName,
                 fromAddress: data.fromAddress,
                 sentAt: data.sentAt,
                 scheduledFor: null,
             },
-            include: emailInclude,
         });
+        return result.count === 1;
     }
 }
 

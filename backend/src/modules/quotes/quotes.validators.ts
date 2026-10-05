@@ -14,6 +14,8 @@ const quoteItemSchema = z.object({
 
 export const createQuoteSchema = z.object({
     quoteNumber: z.string().optional(),
+    title: z.string().trim().max(255).nullable().optional(),
+    projectName: z.string().trim().max(255).nullable().optional(),
     clientId: z.string().uuid().nullable().optional(),
     leadId: z.string().uuid().nullable().optional(),
     issueDate: z.string().optional(),
@@ -36,6 +38,8 @@ export const createQuoteSchema = z.object({
 
 export const updateQuoteSchema = z.object({
     quoteNumber: z.string().optional(),
+    title: z.string().trim().max(255).nullable().optional(),
+    projectName: z.string().trim().max(255).nullable().optional(),
     clientId: z.string().uuid().nullable().optional(),
     leadId: z.string().uuid().nullable().optional(),
     issueDate: z.string().optional(),

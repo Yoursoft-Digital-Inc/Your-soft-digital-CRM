@@ -6,7 +6,7 @@ import { paymentsService } from "./payments.service";
 export class PaymentsController {
   async getMany(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await paymentsService.getMany(req.context.tenantId, req.query as any);
+      const result = await paymentsService.getMany(req.context.tenantId, req.query as any, req.dataAccess);
       sendSuccess(res, result.data, undefined, 200, result.meta);
     } catch (error) { next(error); }
   }

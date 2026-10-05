@@ -11,14 +11,18 @@ import {
   updatePaymentSchema,
 } from "./payments.validators";
 
+import { loadDataAccess } from '../../common/middleware/data-access.middleware';
+import { requireFinanceAccess } from '../invoices/finance-access';
+
 const router = Router();
 router.use(authenticate);
 router.use(loadEmployee);
+router.use(loadDataAccess);
 
 router.get("/", requirePermission(PERMISSIONS.INVOICES_VIEW), validate(paymentQuerySchema), paymentsController.getMany.bind(paymentsController));
-router.post("/", requirePermission(PERMISSIONS.INVOICES_MARK_PAID), validate(createPaymentSchema), paymentsController.create.bind(paymentsController));
-router.get("/:id", requirePermission(PERMISSIONS.INVOICES_VIEW), validate(paymentIdSchema), paymentsController.getById.bind(paymentsController));
-router.put("/:id", requirePermission(PERMISSIONS.INVOICES_UPDATE), validate(paymentIdSchema), validate(updatePaymentSchema), paymentsController.update.bind(paymentsController));
-router.delete("/:id", requirePermission(PERMISSIONS.INVOICES_DELETE), validate(paymentIdSchema), paymentsController.delete.bind(paymentsController));
+router.post("/", requirePermission(PERMISSIONS.INVOICES_MARK_PAID), validate(createPaymentSchema), requireFinanceAccess('invoice', 'body', 'invoiceId'), paymentsController.create.bind(paymentsController));
+router.get("/:id", requirePermission(PERMISSIONS.INVOICES_VIEW), validate(paymentIdSchema), requireFinanceAccess('payment'), paymentsController.getById.bind(paymentsController));
+router.put("/:id", requirePermission(PERMISSIONS.INVOICES_UPDATE), validate(paymentIdSchema), validate(updatePaymentSchema), requireFinanceAccess('payment'), paymentsController.update.bind(paymentsController));
+router.delete("/:id", requirePermission(PERMISSIONS.INVOICES_DELETE), validate(paymentIdSchema), requireFinanceAccess('payment'), paymentsController.delete.bind(paymentsController));
 
 export default router;

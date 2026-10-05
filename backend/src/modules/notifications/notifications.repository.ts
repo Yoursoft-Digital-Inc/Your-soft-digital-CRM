@@ -1,6 +1,8 @@
 import { prisma } from '../../config/database';
 import { NotificationType, Prisma } from '@prisma/client';
-import { CreateNotificationDto, NotificationQueryDto } from './notifications.dto';
+import { CreateNotificationDto, NotificationQueryDto, NotificationStateDto } from './notifications.dto';
+import { NotFoundError } from '../../common/errors/HttpErrors';
+import { withNotificationState } from './notifications.state';
 
 export class NotificationsRepository {
   /**
@@ -66,7 +68,7 @@ export class NotificationsRepository {
     const [data, total, unreadCount] = await Promise.all([
       prisma.notification.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -86,6 +88,39 @@ export class NotificationsRepository {
     return prisma.notification.findFirst({
       where: { id, userId, tenantId },
     });
+  }
+
+  async updateState(ids: string[], userId: string, tenantId: string, patch: NotificationStateDto) {
+    const where = { id: { in: [...new Set(ids)] }, userId, tenantId };
+    // Retry serialization conflicts so concurrent star/archive changes preserve each other and routing metadata.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await prisma.$transaction(async (tx) => {
+          const notifications = await tx.notification.findMany({ where });
+          if (!notifications.length || notifications.length !== where.id.in.length) {
+            throw new NotFoundError('Notification not found');
+          }
+          for (const notification of notifications) {
+            await tx.notification.updateMany({
+              where: { id: notification.id, userId, tenantId },
+              data: {
+                ...(patch.starred !== undefined || patch.archived !== undefined
+                  ? { metadata: withNotificationState(notification.metadata, patch) }
+                  : {}),
+                ...(patch.isRead !== undefined && {
+                  isRead: patch.isRead,
+                  readAt: patch.isRead ? notification.readAt ?? new Date() : null,
+                }),
+              },
+            });
+          }
+          return tx.notification.findMany({ where });
+        }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+      } catch (error) {
+        if (attempt < 2 && error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') continue;
+        throw error;
+      }
+    }
   }
 
   /**
@@ -149,35 +184,27 @@ export class NotificationsRepository {
    * Get unread count
    */
   async getUnreadCount(userId: string, tenantId: string) {
-    return prisma.notification.count({
-      where: {
-        userId,
-        tenantId,
-        isRead: false,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
-    });
+    const counts = await this.getCountByType(userId, tenantId);
+    return Object.values(counts).reduce((sum, count) => sum + count, 0);
   }
 
   /**
    * Get notification counts by type
    */
   async getCountByType(userId: string, tenantId: string) {
-    const counts = await prisma.notification.groupBy({
-      by: ['type'],
-      where: {
-        userId,
-        tenantId,
-        isRead: false,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
-      _count: { type: true },
-    });
+    // IS DISTINCT FROM includes legacy records with absent/null metadata as inbox items.
+    const counts = await prisma.$queryRaw<Array<{ type: NotificationType; count: number }>>(Prisma.sql`
+      SELECT "type", COUNT(*)::integer AS "count" FROM "Notification"
+      WHERE "userId" = ${userId} AND "tenantId" = ${tenantId} AND "isRead" = false
+        AND ("expiresAt" IS NULL OR "expiresAt" > ${new Date()})
+        AND ("metadata" #> '{_notificationState,archived}') IS DISTINCT FROM 'true'::jsonb
+      GROUP BY "type"
+    `);
 
     return counts.reduce(
       (acc, curr) => ({
         ...acc,
-        [curr.type]: curr._count.type,
+        [curr.type]: curr.count,
       }),
       {} as Record<NotificationType, number>
     );

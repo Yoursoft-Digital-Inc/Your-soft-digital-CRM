@@ -667,6 +667,12 @@ model Tenant {
   // Subscription info (basic - extend as needed)
   subscriptionTier      String        @default("free")
   subscriptionExpiresAt DateTime?
+  stripeCustomer        StripeCustomer?
+  stripeCheckouts       StripeCheckout[]
+  stripeSubscription    StripeSubscription?
+  stripeInvoiceSettlements StripeInvoiceSettlement[]
+  stripeConnection      StripeConnection?
+  stripeOAuthStates     StripeOAuthState[]
   
   // Onboarding lifecycle flag — set TRUE only after seedTenant() completes
   onboardingCompleted   Boolean       @default(false)
@@ -4538,7 +4544,7 @@ model Wallet {
   tenantId        String    @unique
   tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  balance         Float     @default(500)    // Starting test balance ($500)
+  balance         Float     @default(0)
   currency        String    @default("CAD")
 
   createdAt       DateTime  @default(now())
@@ -4590,6 +4596,8 @@ model Quote {
   
   // Quote Number (auto-generated like invoices)
   quoteNumber       String
+  title             String?
+  projectName       String?
   
   // Status
   status            QuoteStatus     @default(DRAFT)
@@ -4974,6 +4982,130 @@ model SuperAdmin {
   updatedAt         DateTime @updatedAt
 
   @@index([email])
+}
+
+model StripeCustomer {
+  id         String @id @default(uuid())
+  tenantId   String @unique
+  tenant     Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  mode       String
+  customerId String? @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model StripeConnection {
+  id                 String @id @default(uuid())
+  tenantId           String @unique
+  tenant             Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  accountId          String @unique
+  mode               String
+  status             String @default("PENDING")
+  chargesEnabled     Boolean @default(false)
+  payoutsEnabled     Boolean @default(false)
+  cardPaymentsActive Boolean @default(false)
+  detailsSubmitted   Boolean @default(false)
+  createdByUserId     String?
+  disconnectedAt     DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model StripeOAuthState {
+  id         String @id @default(uuid())
+  tokenHash  String @unique
+  tenantId   String
+  tenant     Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId     String
+  mode       String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([tenantId, userId])
+  @@index([expiresAt])
+}
+
+model StripeCheckout {
+  id                    String @id @default(uuid())
+  tenantId              String
+  tenant                Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  kind                  String
+  mode                  String
+  requestKey            String
+  requestHash           String
+  amountCents           Int
+  currency              String
+  planType              String?
+  billingCycle          String?
+  invoiceId             String?
+  connectedAccountId    String?
+  accountScope          String @default("platform")
+  customerId            String?
+  sessionId             String?
+  paymentIntentId       String?
+  subscriptionId        String?
+  url                   String?
+  expiresAt             DateTime?
+  status                String @default("PENDING")
+  settledCents          Int @default(0)
+  reversedCents         Int @default(0)
+  refundCents           Int @default(0)
+  disputeStatus         String?
+  disputeEventCreated   Int @default(0)
+  reconciliationReason  String?
+  createdByUserId        String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([tenantId, requestKey])
+  @@unique([accountScope, sessionId])
+  @@unique([accountScope, paymentIntentId])
+  @@index([tenantId, kind, status])
+  @@index([subscriptionId])
+  @@index([invoiceId])
+}
+
+model StripeWebhookEvent {
+  id              String @id
+  mode            String
+  accountScope    String
+  type            String
+  objectId        String?
+  providerCreated Int
+  payloadHash     String
+  status          String @default("PROCESSING")
+  reason          String?
+  processedAt     DateTime?
+  createdAt       DateTime @default(now())
+}
+
+model StripeSubscription {
+  id                     String @id @default(uuid())
+  tenantId               String @unique
+  tenant                 Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customerId             String
+  providerSubscriptionId String @unique
+  checkoutId             String
+  mode                   String
+  providerStatus         String
+  paidPeriodEnd          DateTime?
+  cancelAtPeriodEnd      Boolean @default(false)
+  lastEventCreated       Int @default(0)
+  reconciliationReason  String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model StripeInvoiceSettlement {
+  id                     String @id
+  tenantId               String
+  tenant                 Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  providerSubscriptionId String
+  amountCents            Int
+  currency               String
+  periodEnd              DateTime
+  createdAt              DateTime @default(now())
 }
 
 model Subscription {

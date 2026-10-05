@@ -47,6 +47,12 @@ export class AnalyticsRepository {
             _count: true,
             orderBy: { _count: { leadSourceId: 'desc' } },
         });
+        const convertedBySource = await prisma.lead.groupBy({
+            by: ['leadSourceId'],
+            where: { ...where, leadSourceId: { not: null }, status: 'WON' },
+            _count: true,
+        });
+        const convertedCounts = new Map(convertedBySource.map(source => [source.leadSourceId, source._count]));
 
         // Resolve source names
         const sourceIds = bySource.map((s) => s.leadSourceId).filter(Boolean) as string[];
@@ -63,6 +69,7 @@ export class AnalyticsRepository {
             sourceId: s.leadSourceId,
             sourceName: sourceMap.get(s.leadSourceId!) || 'Unknown',
             count: s._count,
+            converted: convertedCounts.get(s.leadSourceId) || 0,
         }));
     }
 

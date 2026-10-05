@@ -46,11 +46,6 @@ export class RolesRepository {
         const existing = await prisma.role.findFirst({ where: { id, tenantId } });
         if (!existing) throw new Error('Role not found or access denied');
 
-        // If permissionIds provided, replace all permissions
-        if (data.permissionIds) {
-            await prisma.rolePermission.deleteMany({ where: { roleId: id } });
-        }
-
         return prisma.role.update({
             where: { id_tenantId: { id, tenantId } },
             data: {
@@ -59,6 +54,7 @@ export class RolesRepository {
                 ...(data.isDefault !== undefined && { isDefault: data.isDefault }),
                 ...(data.permissionIds && {
                     permissions: {
+                        deleteMany: {},
                         create: data.permissionIds.map((permissionId) => ({ permissionId })),
                     },
                 }),
@@ -72,7 +68,6 @@ export class RolesRepository {
         const existing = await prisma.role.findFirst({ where: { id, tenantId } });
         if (!existing) throw new Error('Role not found or access denied');
 
-        await prisma.rolePermission.deleteMany({ where: { roleId: id } });
         return prisma.role.delete({ where: { id_tenantId: { id, tenantId } } });
     }
 }

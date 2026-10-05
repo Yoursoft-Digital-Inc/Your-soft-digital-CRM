@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+const script = new URL('./publish-frontend.sh', import.meta.url).pathname;
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'zodo-publish-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const source = path.join(root, 'new');
+  const destination = path.join(root, 'live');
+  for (const dir of [source, destination]) fs.mkdirSync(path.join(dir, 'assets'), { recursive: true });
+  fs.writeFileSync(path.join(source, 'index.html'), 'new-page');
+  fs.writeFileSync(path.join(source, 'assets/new.js'), 'new-chunk');
+  fs.writeFileSync(path.join(destination, 'index.html'), 'old-page');
+  fs.writeFileSync(path.join(destination, 'assets/old.js'), 'old-chunk');
+  return { root, source, destination };
+}
+test('publish retains old chunks and activates new HTML and chunks', t => {
+  const { source, destination } = fixture(t);
+  const result = spawnSync('bash', [script, source, destination]);
+  assert.equal(result.status, 0, result.stderr.toString());
+  assert.equal(fs.readFileSync(path.join(destination, 'index.html'), 'utf8'), 'new-page');
+  assert.equal(fs.readFileSync(path.join(destination, 'assets/new.js'), 'utf8'), 'new-chunk');
+  assert.ok(fs.existsSync(path.join(destination, 'assets/old.js')));
+});
+test('missing build does not replace live HTML', t => {
+  const { source, destination } = fixture(t);
+  fs.unlinkSync(path.join(source, 'index.html'));
+  assert.notEqual(spawnSync('bash', [script, source, destination]).status, 0);
+  assert.equal(fs.readFileSync(path.join(destination, 'index.html'), 'utf8'), 'old-page');
+});
+test('asset-copy failure leaves old HTML active', t => {
+  const { root, source, destination } = fixture(t);
+  const bin = path.join(root, 'bin');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'rsync'), '#!/bin/sh\nexit 73\n', { mode: 0o755 });
+  const result = spawnSync('bash', [script, source, destination], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
+  assert.equal(result.status, 73);
+  assert.equal(fs.readFileSync(path.join(destination, 'index.html'), 'utf8'), 'old-page');
+});
+test('release builds before backup/migration and publishes only after API health', () => {
+  const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const commands = ['git -C /var/www/zodo-crm archive', 'cd "$BUILD_DIR/backend"', 'npm ci --include=dev', 'npx tsc --outDir dist.next', 'npx vite build --outDir dist.next', 'node deployment/backup-database.cjs', 'npx prisma migrate deploy', 'bash "$BUILD_DIR/deployment/activate-backend.sh"', 'bash /var/www/zodo-crm/deployment/publish-frontend.sh'];
+  let previous = -1;
+  for (const command of commands) {
+    const current = workflow.indexOf(command);
+    assert.ok(current > previous, `${command} is in safe release order`);
+    previous = current;
+  }
+  assert.ok(workflow.includes('npx tsc-alias --outDir dist.next'));
+  assert.ok(!workflow.includes('rm -rf node_modules'));
+  assert.ok(workflow.includes('https://api.zodo.ca/api/health "$RELEASE_SHA"'));
+});

@@ -87,7 +87,7 @@ import {
   createProject,
   deleteProjectById,
   getProjectStages,
-  getProjects,
+  getAllProjects,
   updateProject,
   updateProjectStage,
   updateProjectStatus,
@@ -261,9 +261,9 @@ const ProjectRow = ({
             <div
               className={cn(
                 "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white",
+                project.status?.toUpperCase() === "ON_HOLD" ? "bg-[#D97706]" :
                 stage === "completed" || stage === "invoiced" ? "bg-emerald-500" :
-                stage === "production" ? "bg-[#0891B2]" :
-                stage === "on_hold" ? "bg-[#D97706]" : "bg-slate-400"
+                stage === "production" ? "bg-[#0891B2]" : "bg-slate-400"
               )}
             />
           </div>
@@ -300,7 +300,7 @@ const ProjectRow = ({
       <td className="py-4 px-4">
         <span className={cn(
           "px-2 py-0.5 rounded-full text-[10px] font-medium",
-          priorityLabel === "High" || priorityLabel === "Urgent" || priorityLabel === "Emergency"
+          priorityLabel === "High"
             ? "bg-red-100 text-red-700"
             : priorityLabel === "Medium"
             ? "bg-[#D97706]/10 text-[#D97706]"
@@ -470,9 +470,9 @@ const ProjectCard = ({
             <div
               className={cn(
                 "absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white",
+                project.status?.toUpperCase() === "ON_HOLD" ? "bg-[#D97706]" :
                 stage === "completed" || stage === "invoiced" ? "bg-emerald-500" :
-                stage === "production" ? "bg-[#0891B2]" :
-                stage === "on_hold" ? "bg-[#D97706]" : "bg-slate-400"
+                stage === "production" ? "bg-[#0891B2]" : "bg-slate-400"
               )}
             />
           </div>
@@ -535,7 +535,7 @@ const ProjectCard = ({
         </span>
         <span className={cn(
           "px-2 py-0.5 rounded-full text-[10px] font-medium",
-          priorityLabel === "High" || priorityLabel === "Urgent" || priorityLabel === "Emergency"
+          priorityLabel === "High"
             ? "bg-red-100 text-red-700"
             : priorityLabel === "Medium"
             ? "bg-[#D97706]/10 text-[#D97706]"
@@ -777,20 +777,20 @@ function ProjectsLoadingGrid() {
   );
 }
 
-function EmptyState({ onCreate, canCreate }: { onCreate: () => void; canCreate: boolean }) {
+function EmptyState({ onCreate, canCreate, isTemplate = false }: { onCreate: () => void; canCreate: boolean; isTemplate?: boolean }) {
   return (
     <div className="bg-white rounded-md border border-dashed border-[rgba(15,23,42,0.18)] p-16 text-center">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#0891B2]/10 text-[#0891B2]">
         <HardHat className="h-6 w-6" />
       </div>
-      <h3 className="mt-5 text-lg font-semibold text-[#0F172A]">No roofing jobs match this view</h3>
+      <h3 className="mt-5 text-lg font-semibold text-[#0F172A]">{isTemplate ? "No templates match this view" : "No roofing jobs match this view"}</h3>
       <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B]">
-        Adjust the stage filters or create a new roofing job to start tracking inspections, permits, production, and profit.
+        {isTemplate ? "No job templates found." : "No jobs found for the current filters."}
       </p>
       {canCreate ? (
         <Button onClick={onCreate} className="mt-5 rounded-md bg-[#0891B2] hover:bg-[#0E7490]">
           <Plus className="mr-2 h-4 w-4" />
-          Create Roofing Job
+          {isTemplate ? "Create Template" : "Create Roofing Job"}
         </Button>
       ) : null}
     </div>
@@ -990,9 +990,7 @@ export default function ProjectsPage() {
   const projectsQuery = useQuery({
     queryKey: ["projects", "roofing-operations-board"],
     queryFn: () =>
-      getProjects({
-        page: 1,
-        limit: 200,
+      getAllProjects({
         sortBy: "createdAt",
         sortOrder: "desc",
       }),
@@ -1610,7 +1608,7 @@ export default function ProjectsPage() {
               </div>
             ) : orderedProjects.length === 0 ? (
               <div className="p-6">
-                <EmptyState onCreate={() => jobsTab === "templates" ? openTemplateDialog() : navigate("/projects/add")} canCreate={canCreateProjects} />
+                <EmptyState isTemplate={jobsTab === "templates"} onCreate={() => jobsTab === "templates" ? openTemplateDialog() : navigate("/projects/add")} canCreate={canCreateProjects} />
               </div>
             ) : jobsTab === "templates" ? (
               <div className="overflow-x-auto">

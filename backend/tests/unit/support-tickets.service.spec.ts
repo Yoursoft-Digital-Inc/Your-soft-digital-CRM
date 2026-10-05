@@ -12,8 +12,11 @@ jest.mock('../../src/modules/support-tickets/support-tickets.repository', () => 
 jest.mock('../../src/common/services/mailer.service', () => ({
   mailerService: {
     sendMailWithConfig: jest.fn(),
+    sendGlobalMailDetailed: jest.fn(),
   },
 }));
+
+jest.mock('../../src/config', () => ({ config: { email: {} } }));
 
 jest.mock('../../src/modules/support-tickets/support-tickets.realtime', () => ({
   supportTicketsRealtimeService: {
@@ -38,6 +41,7 @@ import { supportTicketsRealtimeService } from '../../src/modules/support-tickets
 import { supportTicketsRepository } from '../../src/modules/support-tickets/support-tickets.repository';
 import { supportTicketsService } from '../../src/modules/support-tickets/support-tickets.service';
 import fs from 'fs/promises';
+import { config } from '../../src/config';
 
 const mockedRepository = supportTicketsRepository as jest.Mocked<typeof supportTicketsRepository>;
 const mockedMailerService = mailerService as jest.Mocked<typeof mailerService>;
@@ -53,6 +57,8 @@ describe('SupportTicketsService', () => {
     mockedRepository.create.mockReset();
     mockedRepository.updateStatusForRequester.mockReset();
     mockedMailerService.sendMailWithConfig.mockReset();
+    mockedMailerService.sendGlobalMailDetailed.mockReset();
+    Object.assign(config.email, { host: 'mail.example.test', user: 'test', pass: 'test-only' });
     mockedRealtimeService.publishTicketEvent.mockReset();
     mockedPrisma.user.findUnique.mockReset();
     mockedPrisma.superAdmin.findMany.mockReset();
@@ -111,7 +117,7 @@ describe('SupportTicketsService', () => {
       },
     ]);
     mockedRepository.create.mockResolvedValue(ticket as any);
-    mockedMailerService.sendMailWithConfig.mockResolvedValue(true);
+    mockedMailerService.sendGlobalMailDetailed.mockResolvedValue({ sent: true });
     mockedFs.readFile.mockResolvedValue(Buffer.from('image-binary'));
 
     const result = await supportTicketsService.createTicket(
@@ -137,11 +143,7 @@ describe('SupportTicketsService', () => {
         priority: 'HIGH',
       })
     );
-    expect(mockedMailerService.sendMailWithConfig).toHaveBeenCalledWith(
-      expect.objectContaining({
-        user: 'support@zodo.ca',
-        senderEmail: 'support@zodo.ca',
-      }),
+    expect(mockedMailerService.sendGlobalMailDetailed).toHaveBeenCalledWith(
       expect.objectContaining({
         to: 'support@zodo.ca',
         subject: expect.stringContaining('TK-0001'),
@@ -183,6 +185,50 @@ describe('SupportTicketsService', () => {
       workspaceId: 'tenant-1',
     });
     expect(result).not.toHaveProperty('tenant');
+  });
+
+  it.each(['host', 'user', 'pass'] as const)('saves without any mail attempt if global SMTP %s is missing', async key => {
+    Object.assign(config.email, { [key]: '' });
+    const now = new Date();
+    mockedRepository.create.mockResolvedValue({
+      id: 'ticket', tenantId: 'tenant', requesterUserId: 'user', requesterEmail: 'requester@example.test',
+      requesterName: 'Requester', subject: 'Issue', description: 'Example issue details', attachments: [],
+      messages: [], createdAt: now, updatedAt: now,
+    } as any);
+    mockedPrisma.user.findUnique.mockResolvedValue(null);
+    mockedPrisma.superAdmin.findMany.mockResolvedValue([]);
+    const saved = jest.fn();
+    const result = await supportTicketsService.createTicket('tenant', { email: 'requester@example.test' }, {
+      subject: 'Issue', description: 'Example issue details',
+    }, saved);
+    expect(saved).toHaveBeenCalledTimes(1);
+    // Assert counts, not call arguments, so a failing regression never prints old credentials.
+    expect(mockedMailerService.sendMailWithConfig.mock.calls.length).toBe(0);
+    expect(mockedMailerService.sendGlobalMailDetailed.mock.calls.length).toBe(0);
+    expect(mockedFs.readFile).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ id: 'ticket', emailNotification: {
+      sent: false, error: 'Support email notifications are not configured on the server.',
+    } });
+  });
+
+  it.each(['returned', 'thrown'])('sanitizes %s provider failures without losing a saved ticket', async mode => {
+    const now = new Date();
+    mockedRepository.create.mockResolvedValue({
+      id: 'ticket', tenantId: 'tenant', requesterUserId: 'user', requesterEmail: 'requester@example.test',
+      requesterName: 'Requester', subject: 'Issue', description: 'Example issue details', attachments: [],
+      messages: [], createdAt: now, updatedAt: now,
+    } as any);
+    mockedPrisma.user.findUnique.mockResolvedValue(null);
+    mockedPrisma.superAdmin.findMany.mockResolvedValue([]);
+    if (mode === 'returned') mockedMailerService.sendGlobalMailDetailed.mockResolvedValue({ sent: false, error: 'internal provider details' });
+    else mockedMailerService.sendGlobalMailDetailed.mockRejectedValue(new Error('internal provider details'));
+    const result = await supportTicketsService.createTicket('tenant', { email: 'requester@example.test' }, {
+      subject: 'Issue', description: 'Example issue details',
+    });
+    expect(result).toMatchObject({ id: 'ticket', emailNotification: {
+      sent: false, error: 'Support email notification could not be sent.',
+    } });
+    expect(mockedRealtimeService.publishTicketEvent).toHaveBeenCalledTimes(1);
   });
 
   it('reopens a requester ticket with its explanatory comment and publishes the update', async () => {

@@ -393,7 +393,7 @@ export class SupportTicketsRepository {
     return prisma.$transaction(async (tx) => {
       const existing = await this.findExistingForRequester(tx, id, tenantId, requester);
       if (!existing) {
-        throw new Error('Ticket not found');
+        throw new NotFoundError('Ticket not found');
       }
 
       await tx.ticketMessage.create({
@@ -410,8 +410,6 @@ export class SupportTicketsRepository {
         where: { id },
         data: {
           messagesCount: { increment: 1 },
-          status: existing.status,
-          resolvedAt: existing.resolvedAt,
         },
       });
 
@@ -442,24 +440,24 @@ export class SupportTicketsRepository {
         },
       });
 
-      const shouldAdvance =
-        !data.isInternal && (existing.status === 'OPEN' || existing.status === 'WAITING');
-      const nextStatus = shouldAdvance ? 'IN_PROGRESS' : existing.status;
-
       await tx.supportTicket.update({
         where: { id },
-        data: {
-          ...(data.isInternal ? {} : { messagesCount: { increment: 1 } }),
-          status: nextStatus,
-          resolvedAt: nextStatus === 'RESOLVED' || nextStatus === 'CLOSED' ? existing.resolvedAt : null,
-        },
+        data: data.isInternal
+          ? { updatedAt: new Date() }
+          : { messagesCount: { increment: 1 } },
       });
 
-      if (shouldAdvance) {
+      // Only advance the current state; a concurrent close/reopen may have changed the snapshot.
+      const advanced = data.isInternal ? { count: 0 } : await tx.supportTicket.updateMany({
+        where: { id, status: { in: ['OPEN', 'WAITING'] } },
+        data: { status: 'IN_PROGRESS', resolvedAt: null },
+      });
+
+      if (advanced.count > 0) {
         await createSystemNote(
           tx,
           id,
-          `${data.sender} moved the ticket into ${formatStatus(nextStatus)} after replying.`
+          `${data.sender} moved the ticket into ${formatStatus('IN_PROGRESS')} after replying.`
         );
       }
 

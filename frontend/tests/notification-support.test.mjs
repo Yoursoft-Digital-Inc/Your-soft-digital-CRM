@@ -65,6 +65,7 @@ function login(user = 'user-a', tenant = 'tenant-a') {
   localStorage.setItem('accessToken', 'mock-only-token');
   localStorage.setItem('user', JSON.stringify({ id: user }));
   localStorage.setItem('tenant', JSON.stringify({ id: tenant }));
+  localStorage.setItem('permissions', JSON.stringify(['notifications.view']));
 }
 function soundKey(user = 'user-a', tenant = 'tenant-a') { return `zodo:notification-sound:${tenant}:${user}`; }
 function audioStarts() { return contexts.flatMap((context) => context.oscillators).reduce((sum, oscillator) => sum + oscillator.starts.length, 0); }
@@ -138,6 +139,97 @@ async function mountProvider() {
   observed.gesture = async (type = 'pointerdown') => { await act(async () => window.dispatchEvent(new Event(type))); };
   return observed;
 }
+
+for (const role of ['Staff', 'Admin', 'Owner']) {
+  test(`notification polling requires notifications.view for ${role}, with no role-label bypass`, async () => {
+    localStorage.setItem('employee', JSON.stringify({ role: { name: role } }));
+    localStorage.setItem('permissions', JSON.stringify(['support.view']));
+    const provider = await mountProvider();
+    assert.equal(provider.value.canView, false);
+    await provider.refresh();
+    assert.deepEqual(notificationTest.calls, []);
+    assert.equal(timers.size, 0);
+  });
+}
+
+test('notification access revocation stops polling, clears state and ignores late responses', async () => {
+  const provider = await mountProvider();
+  assert.equal(provider.value.canView, true);
+  const old = deferred(); notificationTest.handlers = { list: () => old.promise };
+  let request;
+  await act(async () => { request = provider.value.refresh(true); });
+  localStorage.setItem('permissions', '[]');
+  await act(async () => window.dispatchEvent(new Event('zodo:auth-access-updated')));
+  assert.equal(provider.value.canView, false);
+  assert.equal(timers.size, 0);
+  const calls = notificationTest.calls.length;
+  await act(async () => { old.resolve([notification('private')]); await request; });
+  await provider.refresh();
+  assert.deepEqual(provider.value.notifications, []);
+  assert.equal(notificationTest.calls.length, calls);
+  notificationTest.handlers = {};
+  localStorage.setItem('permissions', '["notifications.view"]');
+  await act(async () => window.dispatchEvent(new Event('zodo:auth-access-updated')));
+  assert.equal(provider.value.canView, true);
+  assert.equal(timers.size, 1);
+});
+
+test('notification polling follows feature access changes as well as permissions', async () => {
+  localStorage.setItem('availableFeatures', '["support"]');
+  const provider = await mountProvider();
+  assert.equal(provider.value.canView, false);
+  assert.deepEqual(notificationTest.calls, []);
+  localStorage.setItem('availableFeatures', '["support","letterbox"]');
+  await act(async () => window.dispatchEvent(new Event('enabledFeatures:change')));
+  assert.equal(provider.value.canView, true);
+  assert.equal(timers.size, 1);
+  localStorage.setItem('availableFeatures', '[]');
+  await act(async () => window.dispatchEvent(new Event('enabledFeatures:change')));
+  assert.equal(provider.value.canView, false);
+  assert.equal(timers.size, 0);
+});
+
+test('archived notifications stay out of the bell and unarchiving does not announce old history', async () => {
+  notificationTest.items = [{ ...notification('archived'), archived: true }];
+  const provider = await mountProvider();
+  await provider.gesture();
+  assert.deepEqual(provider.value.notifications, []);
+  notificationTest.items = [notification('archived')];
+  await act(async () => window.dispatchEvent(new Event('zodo:notifications-changed')));
+  assert.deepEqual(provider.value.notifications.map(item => item.id), ['archived']);
+  assert.equal(audioStarts(), 0);
+  notificationTest.items = [{ ...notification('archived'), archived: true }];
+  await act(async () => window.dispatchEvent(new Event('zodo:notifications-changed')));
+  assert.deepEqual(provider.value.notifications, []);
+});
+
+test('a mutation during an old poll fetches confirmed state after that poll settles', async () => {
+  const provider = await mountProvider();
+  const old = deferred();
+  notificationTest.handlers = { list: () => old.promise };
+  let request;
+  await act(async () => { request = provider.value.refresh(true); });
+  await act(async () => window.dispatchEvent(new Event('zodo:notifications-changed')));
+  notificationTest.handlers = {};
+  notificationTest.items = [{ ...notification('baseline'), archived: true }];
+  await act(async () => { old.resolve([notification('baseline')]); await request; });
+  assert.deepEqual(provider.value.notifications, []);
+});
+
+test('a queued mutation refresh cannot restart provider polling after entering demo', async () => {
+  const provider = await mountProvider();
+  const old = deferred();
+  notificationTest.handlers = { list: () => old.promise };
+  let request;
+  await act(async () => { request = provider.value.refresh(true); });
+  await act(async () => window.dispatchEvent(new Event('zodo:notifications-changed')));
+  notificationTest.path = '/demo/notifications';
+  await provider.rerender();
+  const calls = notificationTest.calls.length;
+  await act(async () => { old.resolve([notification('baseline')]); await request; });
+  assert.equal(notificationTest.calls.length, calls);
+  assert.deepEqual(provider.value.notifications, []);
+});
 
 test('TK-0102 sound does not allocate or queue audio before gesture unlock', async () => {
   const sound = loadSound();

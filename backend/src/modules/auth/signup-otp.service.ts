@@ -20,6 +20,7 @@ interface SignupOtpRecord {
   otp?: string;
   expiresAt: number;
   createdAt: number;
+  deliveredAt?: number;
   verifiedAt?: number;
   sendCount: number;
   attempts: number;
@@ -154,10 +155,13 @@ class SignupOtpService {
     };
 
     this.records.set(key, record);
+    const discardFailedSend = () => {
+      if (this.records.get(key) === record) this.records.delete(key);
+    };
 
     if (isPhoneOtpChannel(channel)) {
       if (!twilioVerifyService.isConfigured()) {
-        this.records.delete(key);
+        discardFailedSend();
         logger.error('[Signup OTP] Twilio Verify is not configured', {
           email,
           phone: maskPhone(phone!),
@@ -170,7 +174,7 @@ class SignupOtpService {
       try {
         await twilioVerifyService.sendVerification(phone!, channel);
       } catch (error) {
-        this.records.delete(key);
+        discardFailedSend();
         logger.error('[Signup OTP] Twilio Verify failed to start verification', {
           email,
           phone: maskPhone(phone!),
@@ -180,6 +184,8 @@ class SignupOtpService {
           `${channel === 'whatsapp' ? 'WhatsApp' : 'SMS'} verification could not be sent right now. Please check the phone number and try again.`
         );
       }
+
+      record.deliveredAt = Date.now();
 
       logger.info('[Signup OTP] Twilio Verify challenge started', {
         email,
@@ -195,33 +201,25 @@ class SignupOtpService {
       };
     }
 
-    const delivery = await tenantMailerService.sendSignupEmail({
-      to: email,
-      subject: getSignupOtpSubject(record.sendCount),
-      html: this.buildEmailTemplate(otp!),
-      text: `Your Zodo CRM verification code is ${otp!}. It expires in 5 minutes.`,
-    });
-
-    if (!delivery.sent) {
-      this.records.delete(key);
-      logger.error('[Signup OTP] Failed to send email OTP', {
-        email,
-        senderEmail: delivery.senderEmail,
-        senderName: delivery.senderName,
-        smtpHost: config.email.host,
-        smtpUser: config.email.user,
-        error: delivery.error,
+    try {
+      const delivery = await tenantMailerService.sendSignupEmail({
+        to: email,
+        subject: getSignupOtpSubject(record.sendCount),
+        html: this.buildEmailTemplate(otp!),
+        text: `Your Zodo CRM verification code is ${otp!}. It expires in 5 minutes.`,
       });
+      if (!delivery.sent) throw new Error('Delivery failed');
+      record.deliveredAt = Date.now();
+    } catch {
+      discardFailedSend();
+      logger.error('[Signup OTP] Failed to send email OTP', { destination: maskEmail(email) });
       throw new ServiceUnavailableError(
-        delivery.error
-          ? `OTP email could not be sent from ${delivery.senderEmail} right now. ${delivery.error}`
-          : `OTP email could not be sent from ${delivery.senderEmail} right now. Please try again in a moment.`
+        'Verification email could not be sent right now. Please try again later.'
       );
     }
 
     logger.info('[Signup OTP] Email OTP delivered', {
       email,
-      senderEmail: delivery.senderEmail,
       expiresInSeconds: Math.ceil(EMAIL_OTP_TTL_MS / 1000),
     });
 
@@ -249,7 +247,7 @@ class SignupOtpService {
       : buildRecordKey(email);
     const record = this.records.get(key);
 
-    if (!record) {
+    if (!record || record.deliveredAt === undefined) {
       throw new BadRequestError(
         'OTP not found or expired. Please request a new code.',
         ErrorCodes.AUTH_OTP_EXPIRED
@@ -283,7 +281,7 @@ class SignupOtpService {
         const providerCode = getProviderErrorCode(error);
 
         if (providerCode === 20404) {
-          this.records.delete(key);
+          if (this.records.get(key) === record) this.records.delete(key);
           throw new BadRequestError(
             'OTP has expired. Please request a new code.',
             ErrorCodes.AUTH_OTP_EXPIRED
@@ -298,6 +296,10 @@ class SignupOtpService {
         throw new ServiceUnavailableError(
           'Phone verification could not be checked right now. Please try again.'
         );
+      }
+
+      if (this.records.get(key) !== record || record.expiresAt <= Date.now()) {
+        throw new BadRequestError('OTP not found or expired. Please request a new code.', ErrorCodes.AUTH_OTP_EXPIRED);
       }
 
       if (!verification.approved) {

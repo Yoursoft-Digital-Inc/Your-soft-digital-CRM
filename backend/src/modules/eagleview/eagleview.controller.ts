@@ -134,7 +134,7 @@ class EagleViewController {
         const configured = eagleViewAuthService.isConfigured();
         let tokenOk = false;
 
-        if (configured) {
+        if (configured && config.integrations.paidEstimatorUsageEnabled === true) {
             try {
                 await eagleViewAuthService.getToken();
                 tokenOk = true;
@@ -147,6 +147,7 @@ class EagleViewController {
             success: true,
             data: {
                 configured,
+                paidUsageEnabled: config.integrations.paidEstimatorUsageEnabled === true,
                 authenticated: tokenOk,
                 apiType: 'Property Data API (Sandbox only)',
                 baseUrl: config.integrations.eagleview.baseUrl,

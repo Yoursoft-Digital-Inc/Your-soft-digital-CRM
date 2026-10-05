@@ -148,10 +148,14 @@ export function NotificationBell({
   const { toast } = useToast();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const { notifications: entities, isLoading, preferences, refresh: loadNotifications, markRead, markAllRead, toggleSound: toggleNotificationSound } = useNotifications();
+  const { canView, notifications: entities, isLoading, preferences, refresh: loadNotifications, markRead, markAllRead, toggleSound: toggleNotificationSound } = useNotifications();
   const notifications = useMemo(() => entities.map(normalizeNotification), [entities]);
 
   useEffect(() => {
+    if (!canView) {
+      setIsOpen(false);
+      return;
+    }
     if (!isOpen) {
       return;
     }
@@ -168,7 +172,7 @@ export function NotificationBell({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [isOpen]);
+  }, [canView, isOpen]);
 
   const unreadCount = useMemo(
     () => notifications.filter((notification) => !notification.read).length,
@@ -220,11 +224,14 @@ export function NotificationBell({
     }
   }, [markAllRead, toast]);
 
+  if (!canView) return null;
+
   return (
     <div ref={containerRef} className={cn("relative", className)}>
       <button
         type="button"
         aria-label="Open notifications"
+        data-guidance="notifications"
         aria-expanded={isOpen}
         onClick={() => {
           const nextOpen = !isOpen;
@@ -255,6 +262,7 @@ export function NotificationBell({
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            data-guidance="notifications-open"
             initial={{ opacity: 0, y: 10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}

@@ -3,10 +3,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format, differenceInBusinessDays, addDays } from 'date-fns';
-import { Calendar, FileText, Upload } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -108,6 +109,9 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
           <DialogTitle className="text-xl font-semibold text-[#0F172A]">
             Request Time Off
           </DialogTitle>
+          <DialogDescription>
+            Time-off dates and reason for review.
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -237,17 +241,6 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
                 </FormItem>
               )}
             />
-
-            {/* File Upload */}
-            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-6 text-center hover:border-[#22D3EE] transition-colors cursor-pointer">
-              <Upload className="w-8 h-8 text-[#94A3B8] mx-auto mb-2" />
-              <p className="text-sm text-[#475569]">
-                Drag and drop supporting documents here
-              </p>
-              <p className="text-xs text-[#94A3B8] mt-1">
-                PDF, DOC, or images up to 5MB
-              </p>
-            </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t">
               <Button 

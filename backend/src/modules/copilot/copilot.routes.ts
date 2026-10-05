@@ -12,6 +12,7 @@
 import { Router } from 'express';
 import { loadEmployee } from '../../common/middleware/auth.middleware';
 import { copilotController } from './copilot.controller';
+import { requirePaidCopilotUsage } from './paid-provider-access';
 
 const router = Router();
 
@@ -20,6 +21,7 @@ router.use(loadEmployee);
 
 // ── Main copilot endpoint ───────────────────────────────────────────────
 router.post('/ask',
+    requirePaidCopilotUsage,
     copilotController.ask.bind(copilotController),
 );
 

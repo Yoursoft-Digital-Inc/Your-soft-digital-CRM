@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { attendanceDateKey } from '@contracts/attendance-time';
 import { 
   EmployeeStatus, 
   EmploymentType, 
@@ -109,11 +110,11 @@ export type AttendanceDailyTotals = {
   lastCheckOut?: Date;
 };
 
-export const getAttendanceDayKey = (employeeId: string, date: Date): string => (
-  `${employeeId}:${format(date, 'yyyy-MM-dd')}`
+export const getAttendanceDayKey = (employeeId: string, date: Date, timeZone?: string): string => (
+  `${employeeId}:${timeZone ? attendanceDateKey(date, timeZone) : format(date, 'yyyy-MM-dd')}`
 );
 
-export const buildAttendanceDailyTotals = (records: AttendanceRecord[]): Map<string, AttendanceDailyTotals> => {
+export const buildAttendanceDailyTotals = (records: AttendanceRecord[], timeZone?: string): Map<string, AttendanceDailyTotals> => {
   const totals = new Map<string, {
     workMinutes: number;
     breakMinutes: number;
@@ -127,7 +128,7 @@ export const buildAttendanceDailyTotals = (records: AttendanceRecord[]): Map<str
       return;
     }
 
-    const key = getAttendanceDayKey(record.employeeId, record.date);
+    const key = getAttendanceDayKey(record.employeeId, record.date, timeZone);
     const existing = totals.get(key) || {
       workMinutes: 0,
       breakMinutes: 0,

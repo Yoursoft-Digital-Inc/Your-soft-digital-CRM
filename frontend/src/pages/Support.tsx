@@ -26,6 +26,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import useIsMobile from "@/hooks/useIsMobile";
 import { TicketAttachments } from "@/components/support/TicketAttachments";
+import { supportArticles, supportFaqs, supportFaqCategories, getSupportTicketCounts, type SupportArticle } from "@/components/support/help-content";
 import { isValidTicketPageUrl } from "@/lib/support-ticket-url";
 import {
   Headphones, Search, Plus, X, Eye, Pencil, Trash2, MoreVertical, RefreshCw,
@@ -33,8 +34,8 @@ import {
   User, Users, Calendar, Mail, Send, ChevronRight, ChevronDown,
   BookOpen, HelpCircle, FileText, FolderOpen, Star, Zap,
   TrendingUp, ArrowUp, ArrowDown, Filter, Tag, CreditCard, Rocket,
-  ThumbsUp, ThumbsDown, ExternalLink, Copy, Lightbulb,
-  Paperclip,
+  ExternalLink, Copy, Lightbulb,
+  Paperclip, Download,
   type LucideIcon,
 } from "lucide-react";
 
@@ -55,25 +56,6 @@ interface Ticket {
   tags: string[];
 }
 
-interface KBArticle {
-  id: string; title: string; content: string; category: string;
-  views: number; helpful: number; notHelpful: number;
-  status: "published" | "draft"; createdAt: string; updatedAt: string; author: string;
-  tags: string[];
-}
-
-interface FAQ {
-  id: string; question: string; answer: string; category: string;
-  order: number; views: number; helpful: number;
-}
-
-// ============================================
-// MOCK DATA
-// ============================================
-const now = new Date();
-const hoursAgo = (h: number) => new Date(now.getTime() - h * 3600000).toISOString();
-const daysAgo = (d: number) => new Date(now.getTime() - d * 86400000).toISOString();
-
 import {
   getTickets as apiGetTickets,
   getTicketById as apiGetTicketById,
@@ -82,6 +64,7 @@ import {
   updateTicketStatus as apiUpdateStatus,
   addTicketMessage as apiAddMessage,
   deleteTicket as apiDeleteTicket,
+  downloadTicketAttachment,
   type SupportTicket as ApiTicket,
 } from "@/services/supportTicketsService";
 import { createSupportTicketsRealtimeStream } from "@/services/supportTicketsRealtime";
@@ -178,26 +161,6 @@ const getApiErrorMessage = (error: unknown, fallback: string) => {
 // Map frontend status to API status
 const toApiStatus = (s: string) => s.toUpperCase().replace('-', '_') as ApiTicket["status"];
 
-const mockArticles: KBArticle[] = [
-  { id: "a1", title: "Getting Started with ZODO CRM", content: "Welcome to ZODO CRM! This guide covers the basics of setting up your account, adding contacts, managing leads, and navigating the dashboard.", category: "Getting Started", views: 1245, helpful: 89, notHelpful: 3, status: "published", createdAt: daysAgo(30), updatedAt: daysAgo(5), author: "Admin", tags: ["setup", "basics"] },
-  { id: "a2", title: "Managing Invoices & Quotes", content: "Learn how to create, send, and track invoices and quotes. Includes templates, recurring invoices, and payment tracking features.", category: "Finance", views: 856, helpful: 67, notHelpful: 2, status: "published", createdAt: daysAgo(25), updatedAt: daysAgo(10), author: "Admin", tags: ["invoices", "quotes", "billing"] },
-  { id: "a3", title: "Calendar & Scheduling Guide", content: "Master the calendar module: create events, set reminders, manage attendees, and use AI scheduling suggestions.", category: "Productivity", views: 634, helpful: 45, notHelpful: 1, status: "published", createdAt: daysAgo(20), updatedAt: daysAgo(8), author: "Sarah Chen", tags: ["calendar", "scheduling"] },
-  { id: "a4", title: "API Integration Guide", content: "Connect ZODO CRM with your existing tools using our REST API. Includes authentication, endpoints, and code examples.", category: "Developer", views: 423, helpful: 38, notHelpful: 5, status: "published", createdAt: daysAgo(15), updatedAt: daysAgo(3), author: "Admin", tags: ["api", "integration", "developer"] },
-  { id: "a5", title: "AI Features Overview", content: "Explore ZODO's AI-powered features: smart scheduling, lead scoring, deal predictions, and automated insights.", category: "AI & Automation", views: 987, helpful: 72, notHelpful: 4, status: "published", createdAt: daysAgo(10), updatedAt: daysAgo(2), author: "Admin", tags: ["ai", "automation", "intelligence"] },
-  { id: "a6", title: "User Roles & Permissions", content: "Configure team roles, set granular permissions, and manage access control for your CRM workspace.", category: "Admin", views: 312, helpful: 28, notHelpful: 1, status: "draft", createdAt: daysAgo(5), updatedAt: daysAgo(1), author: "Admin", tags: ["roles", "permissions", "security"] },
-];
-
-const mockFAQs: FAQ[] = [
-  { id: "f1", question: "How do I reset my password?", answer: "Go to Settings > Security > Change Password. Enter your current password and then your new password. If you've forgotten your password, use the 'Forgot Password' link on the login page.", category: "Account", order: 1, views: 2340, helpful: 156 },
-  { id: "f2", question: "Can I import contacts from a CSV file?", answer: "Yes! Navigate to Contacts > Import > Upload CSV. Map your CSV columns to CRM fields and click Import. Supported formats: CSV, XLSX. Maximum 10,000 records per import.", category: "Data", order: 2, views: 1876, helpful: 134 },
-  { id: "f3", question: "How do I create a recurring invoice?", answer: "Open any invoice and click 'Make Recurring'. Set the frequency (weekly, monthly, quarterly, yearly), start date, and optional end date. The system will automatically generate and optionally send invoices on schedule.", category: "Billing", order: 3, views: 1234, helpful: 98 },
-  { id: "f4", question: "What integrations are available?", answer: "ZODO CRM integrates with: Google Workspace, Slack, QuickBooks, Stripe, Mailchimp, Zapier, and more. Visit Integrations page to connect your tools.", category: "Integrations", order: 4, views: 987, helpful: 76 },
-  { id: "f5", question: "How does AI lead scoring work?", answer: "Our AI analyzes engagement patterns, demographics, and historical data to score leads 1-100. High scores indicate leads more likely to convert. Scores update in real-time as new interactions are recorded.", category: "AI Features", order: 5, views: 876, helpful: 65 },
-  { id: "f6", question: "Can I customize the dashboard?", answer: "Yes! Click 'Customize' on the dashboard to add, remove, or rearrange widgets. You can choose from 20+ widget types including charts, KPIs, task lists, and AI insights.", category: "Customization", order: 6, views: 654, helpful: 54 },
-  { id: "f7", question: "How do I set up email templates?", answer: "Go to Settings > Email > Templates. Create templates with dynamic variables like {name}, {company}, {deal_value}. Templates can be used in sequences, campaigns, and manual emails.", category: "Email", order: 7, views: 543, helpful: 43 },
-  { id: "f8", question: "Is there a mobile app?", answer: "Yes! ZODO CRM is available on iOS and Android. Download from App Store or Google Play. The mobile app supports all core features including contacts, deals, tasks, and notifications.", category: "General", order: 8, views: 432, helpful: 32 },
-];
-
 const statusConfig: Record<string, { icon: LucideIcon; color: string; bg: string; label: string }> = {
   open: { icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-100", label: "Open" },
   "in-progress": { icon: Clock, color: "text-blue-600", bg: "bg-blue-100", label: "In Progress" },
@@ -260,8 +223,10 @@ const SupportPage = () => {
   const [activeTab, setActiveTab] = useState<"tickets" | "kb" | "faq">(initialTab);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [articles] = useState(mockArticles);
-  const [faqs] = useState(mockFAQs);
+  const articles = supportArticles;
+  const faqs = supportFaqs;
+  const [selectedArticle, setSelectedArticle] = useState<SupportArticle | null>(null);
+  const [downloadingAttachment, setDownloadingAttachment] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [ticketViewMode, setTicketViewMode] = useState<"list" | "kanban">("list");
@@ -410,22 +375,17 @@ const SupportPage = () => {
 
   // Stats
   const stats = useMemo(() => ({
-    open: tickets.filter(t => t.status === "open").length,
-    inProgress: tickets.filter(t => t.status === "in-progress").length,
-    resolved: tickets.filter(t => t.status === "resolved" || t.status === "closed").length,
-    avgResponseTime: "2.4h",
-    totalArticles: articles.filter(a => a.status === "published").length,
+    ...getSupportTicketCounts(tickets),
+    totalArticles: articles.length,
     totalFaqs: faqs.length,
   }), [tickets, articles, faqs]);
 
-  // AI insights
-  const aiInsights = useMemo(() => {
+  const ticketAlerts = useMemo(() => {
     const insights: { icon: LucideIcon; text: string; type: string }[] = [];
     const urgentOpen = tickets.filter(t => t.status === "open" && (t.priority === "urgent" || t.priority === "high")).length;
     if (urgentOpen > 0) insights.push({ icon: AlertTriangle, text: `${urgentOpen} high/urgent ticket${urgentOpen > 1 ? "s" : ""} need immediate attention.`, type: "danger" });
     const waitingLong = tickets.filter(t => t.status === "waiting" && (Date.now() - new Date(t.updatedAt).getTime()) > 86400000).length;
-    if (waitingLong > 0) insights.push({ icon: Clock, text: `${waitingLong} ticket${waitingLong > 1 ? "s" : ""} waiting for response > 24h.`, type: "warning" });
-    if (stats.resolved > stats.open) insights.push({ icon: TrendingUp, text: "Resolution rate is above target — great work!", type: "success" });
+    if (waitingLong > 0) insights.push({ icon: Clock, text: `${waitingLong} waiting ticket${waitingLong > 1 ? "s" : ""} last updated more than 24h ago.`, type: "warning" });
     return insights;
   }, [tickets, stats]);
 
@@ -441,9 +401,9 @@ const SupportPage = () => {
   }, [tickets, searchQuery, statusFilter]);
 
   const filteredArticles = useMemo(() => {
-    if (!searchQuery) return articles.filter(a => a.status === "published");
+    if (!searchQuery) return articles;
     const q = searchQuery.toLowerCase();
-    return articles.filter(a => a.status === "published" && (a.title.toLowerCase().includes(q) || a.content.toLowerCase().includes(q)));
+    return articles.filter(a => a.title.toLowerCase().includes(q) || a.content.toLowerCase().includes(q));
   }, [articles, searchQuery]);
 
   const filteredFaqs = useMemo(() => {
@@ -544,7 +504,9 @@ const SupportPage = () => {
       setIsFormOpen(false);
       setFormData({ subject: "", description: "", pageUrl: "", priority: "medium", category: "Technical" });
       setSelectedFiles([]);
-      toast({ title: "Ticket created", description: `${result.ticketNumber} is now in your support inbox. You can follow its progress and reply there.`, variant: "success" });
+      toast({ title: "Ticket created", description: result.emailNotification?.sent === false
+        ? `${result.ticketNumber} was saved. ${result.emailNotification.error || "The email notification could not be sent."}`
+        : `${result.ticketNumber} is now in your support inbox. You can follow its progress and reply there.`, variant: "success" });
     } catch (err) {
       toast({
         title: "Error",
@@ -640,31 +602,21 @@ const SupportPage = () => {
     { id: "faq" as const, label: "FAQ", icon: HelpCircle, count: stats.totalFaqs },
   ];
 
-  const faqTopicStats = [
-    { label: "All Topics", value: 32, icon: BookOpen, color: "text-[#6C5CE7]", bg: "bg-[#EEEAFE]" },
-    { label: "Account", value: 6, icon: User, color: "text-blue-600", bg: "bg-blue-50" },
-    { label: "Billing", value: 5, icon: CreditCard, color: "text-green-600", bg: "bg-green-50" },
-    { label: "Features", value: 7, icon: Zap, color: "text-orange-500", bg: "bg-orange-50" },
-    { label: "Integrations", value: 6, icon: FolderOpen, color: "text-red-500", bg: "bg-red-50" },
-    { label: "Security", value: 4, icon: CheckCircle2, color: "text-teal-600", bg: "bg-teal-50" },
-    { label: "General", value: 4, icon: HelpCircle, color: "text-indigo-600", bg: "bg-indigo-50" },
-  ];
+  const faqCategories = supportFaqCategories.map(category => ({ ...category, icon: HelpCircle }));
+  const faqTopicStats = faqCategories.map(category => ({ ...category, value: category.count,
+    color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" }));
+  const helpTopics = articles.slice(0, 4);
 
-  const faqCategories = [
-    { id: "all", label: "All Topics", icon: FolderOpen },
-    { id: "account", label: "Account", icon: User },
-    { id: "billing", label: "Billing", icon: CreditCard },
-    { id: "features", label: "Features", icon: Rocket },
-    { id: "integrations", label: "Integrations", icon: Zap },
-    { id: "general", label: "General", icon: HelpCircle },
-  ];
-
-  const popularTopics = [
-    { title: "Getting Started with ZODO CRM", views: "12K views", icon: Rocket, tone: "purple" },
-    { title: "Managing Invoices & Quotes", views: "8.7K views", icon: FileText, tone: "green" },
-    { title: "Integrations with Third-Party Apps", views: "7.5K views", icon: Zap, tone: "blue" },
-    { title: "AI Features Overview", views: "6.2K views", icon: Sparkles, tone: "orange" },
-  ];
+  const handleAttachmentDownload = async (attachment: Ticket["attachments"][number]) => {
+    setDownloadingAttachment(attachment.url);
+    try {
+      await downloadTicketAttachment(attachment);
+    } catch {
+      toast({ title: "Download unavailable", description: "The attachment could not be downloaded. Check your access and try again.", variant: "destructive" });
+    } finally {
+      setDownloadingAttachment(null);
+    }
+  };
 
   return (
     <div className="support-reference-page flex min-h-screen bg-[#F8FAFC]" data-active-tab={activeTab}>
@@ -729,17 +681,17 @@ const SupportPage = () => {
             </section>
           )}
 
-          {/* AI Insights */}
-          {activeTab !== "faq" && aiInsights.length > 0 && (
+          {/* Ticket alerts */}
+          {activeTab !== "faq" && ticketAlerts.length > 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6">
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#0891B2]/10 to-purple-500/10 rounded-full">
-                  <Sparkles size={12} className="text-[#0891B2]" /><span className="text-xs font-semibold text-[#0891B2]">AI Insights</span>
+                  <AlertTriangle size={12} className="text-[#0891B2]" /><span className="text-xs font-semibold text-[#0891B2]">Ticket Alerts</span>
                 </div>
               </div>
               <div className={cn(isMobile ? "-mx-1 overflow-x-auto pb-1" : "")}>
                 <div className={cn("grid gap-3", isMobile ? "grid-flow-col auto-cols-[280px] px-1" : "grid-cols-1 md:grid-cols-3")}>
-                {aiInsights.map((ins, i) => {
+                {ticketAlerts.map((ins, i) => {
                   const InsIcon = ins.icon;
                   return (
                     <div key={i} className={cn("p-3 rounded-md border flex items-center gap-3",
@@ -758,7 +710,7 @@ const SupportPage = () => {
 
           {/* Stats */}
           {activeTab === "faq" ? (
-            <div className="support-reference-faq-stats">
+            <div className="support-reference-faq-stats" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))" }}>
               {faqTopicStats.map((stat) => (
                 <button type="button" key={stat.label} onClick={() => setFaqCategory(stat.label === "All Topics" ? "all" : stat.label.toLowerCase())}>
                   <span className={cn("support-reference-faq-stat-icon", stat.bg)}><stat.icon size={17} className={stat.color} /></span>
@@ -773,7 +725,7 @@ const SupportPage = () => {
               { label: "Open Tickets", value: stats.open, icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-100" },
               { label: "In Progress", value: stats.inProgress, icon: Clock, color: "text-blue-600", bg: "bg-blue-100" },
               { label: "Resolved", value: stats.resolved, icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
-              { label: "Avg Response", value: stats.avgResponseTime, icon: Zap, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" },
+              { label: "Waiting", value: stats.waiting, icon: Clock, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" },
             ].map((s, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                 whileHover={{ y: -4 }}
@@ -974,18 +926,23 @@ const SupportPage = () => {
                                     <span className="truncate">{ticket.requester}</span>
                                     <span className="shrink-0">{timeAgo(ticket.updatedAt)}</span>
                                   </div>
-                                  <DropdownMenu>
+                                  {canUpdateTickets && <DropdownMenu>
                                     <DropdownMenuTrigger asChild onClick={(event) => event.stopPropagation()}>
                                       <button type="button" className="mt-3 inline-flex w-full items-center justify-center rounded border border-[#E2E8F0] py-1.5 text-[11px] font-semibold text-[#475569] hover:bg-[#F8FAFC]">Move ticket</button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="start" className="w-44 rounded-md" onClick={event => event.stopPropagation()}>
-                                      {(["open", "in-progress", "waiting", "resolved", "closed"] as Ticket["status"][]).filter((nextStatus) => nextStatus !== ticket.status).map((nextStatus) => (
-                                        <DropdownMenuItem key={nextStatus} onClick={() => requestTicketMove(ticket, nextStatus)} className="rounded-md capitalize">
-                                          Move to {statusConfig[nextStatus].label}
+                                      {canReopenTicket(ticket) && (
+                                        <DropdownMenuItem onClick={() => requestTicketMove(ticket, "open")} className="rounded-md">
+                                          Reopen Ticket
                                         </DropdownMenuItem>
-                                      ))}
+                                      )}
+                                      {ticket.status !== "closed" && (
+                                        <DropdownMenuItem onClick={() => requestTicketMove(ticket, "closed")} className="rounded-md">
+                                          Close Ticket
+                                        </DropdownMenuItem>
+                                      )}
                                     </DropdownMenuContent>
-                                  </DropdownMenu>
+                                  </DropdownMenu>}
                                 </article>
                               );
                             })}
@@ -1005,26 +962,21 @@ const SupportPage = () => {
           {activeTab === "kb" && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="support-panel-kb" role="tabpanel" aria-labelledby="support-tab-kb">
               {filteredArticles.map(article => (
-                <motion.div key={article.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                <motion.button type="button" onClick={() => setSelectedArticle(article)} key={article.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                   whileHover={{ y: -4 }}
-                  className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 hover:border-[#22D3EE]/30 hover:shadow-lg transition-all cursor-pointer group">
+                  className="text-left bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 hover:border-[#22D3EE]/30 hover:shadow-lg transition-all cursor-pointer group">
                   <div className="flex items-start justify-between mb-3">
                     <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center"><BookOpen size={18} className="text-[#0891B2]" /></div>
                     <Badge variant="secondary" className="text-[10px] rounded-md">{article.category}</Badge>
                   </div>
                   <h3 className="font-semibold text-[#0F172A] mb-2 group-hover:text-[#0891B2] transition-colors">{article.title}</h3>
                   <p className="text-xs text-[#94A3B8] line-clamp-2 mb-3">{article.content}</p>
-                  <div className="flex items-center gap-3 text-xs text-[#475569]">
-                    <span className="flex items-center gap-1"><Eye size={12} />{article.views}</span>
-                    <span className="flex items-center gap-1"><ThumbsUp size={12} />{article.helpful}</span>
-                    <span className="flex items-center gap-1"><User size={12} />{article.author}</span>
-                  </div>
                   {article.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-3">
                       {article.tags.map(tag => <span key={tag} className="px-2 py-0.5 bg-[#F1F5F9] text-[#475569] rounded-full text-[10px]">#{tag}</span>)}
                     </div>
                   )}
-                </motion.div>
+                </motion.button>
               ))}
             </div>
           )}
@@ -1034,12 +986,12 @@ const SupportPage = () => {
             <div className="support-reference-faq-columns" id="support-panel-faq" role="tabpanel" aria-labelledby="support-tab-faq">
               <aside className="support-reference-faq-side">
                 <section className="support-reference-faq-card">
-                  <header><span className="support-reference-card-icon orange"><TrendingUp size={16} /></span><strong>Popular Topics</strong><button type="button" onClick={() => setFaqCategory("all")}>View All <ChevronRight size={12} /></button></header>
+                  <header><span className="support-reference-card-icon orange"><BookOpen size={16} /></span><strong>Help Topics</strong><button type="button" onClick={() => { setActiveTab("kb"); setSearchQuery(""); }}>View All <ChevronRight size={12} /></button></header>
                   <div className="support-reference-popular-list">
-                    {popularTopics.map((topic, index) => (
-                      <button type="button" className={cn(index === 0 && "active")} key={topic.title} onClick={() => toast({ title: topic.title, description: "Opening this sample help topic." })}>
-                        <span className={cn("support-reference-popular-icon", topic.tone)}><topic.icon size={15} /></span>
-                        <span><strong>{topic.title}</strong><small>{topic.views}</small></span>
+                    {helpTopics.map(topic => (
+                      <button type="button" key={topic.id} onClick={() => setSelectedArticle(topic)}>
+                        <span className="support-reference-popular-icon blue"><BookOpen size={15} /></span>
+                        <span><strong>{topic.title}</strong><small>{topic.category}</small></span>
                         <ChevronRight size={13} />
                       </button>
                     ))}
@@ -1048,7 +1000,7 @@ const SupportPage = () => {
                 <section className="support-reference-contact-card">
                   <span><Headphones size={20} /></span><strong>Still need help?</strong>
                   <p>Our support team is ready to assist you.</p>
-                  <button type="button" onClick={() => { setActiveTab("tickets"); setIsFormOpen(true); }}>Contact Support <ChevronRight size={13} /></button>
+                  <button type="button" onClick={() => navigate(`${location.pathname}?contact=message`)}>Contact Support <ChevronRight size={13} /></button>
                 </section>
               </aside>
 
@@ -1079,7 +1031,6 @@ const SupportPage = () => {
                           {expandedFaq === faq.id && (
                             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
                               <p>{faq.answer}</p>
-                              <div><span>Was this helpful?</span><button type="button" onClick={() => toast({ title: "Thanks for the feedback!" })}><ThumbsUp size={12} /> Yes ({faq.helpful})</button><button type="button" onClick={() => toast({ title: "Thanks, we'll improve this!" })}><ThumbsDown size={12} /> No</button></div>
                             </motion.div>
                           )}
                         </AnimatePresence>
@@ -1095,14 +1046,13 @@ const SupportPage = () => {
                   <div className="support-reference-quick-list">
                     <button type="button" onClick={() => navigate(`${location.pathname}?contact=message`)}><span className="purple"><MessageSquare size={15} /></span><span><strong>Message Support</strong><small>Start a support conversation</small></span></button>
                     <button type="button" onClick={() => { window.location.href = "mailto:support@zodo.ca"; }}><span className="blue"><Mail size={15} /></span><span><strong>Email Support</strong><small>support@zodo.ca</small></span></button>
-                    <button type="button" onClick={() => toast({ title: "Phone Support", description: "+1 (888) 123-4567" })}><span className="green"><Headphones size={15} /></span><span><strong>Phone Support</strong><small>+1 (888) 123-4567</small></span></button>
                   </div>
                 </section>
                 <section className="support-reference-faq-card">
-                  <header><strong>Top Articles</strong><button type="button" onClick={() => setActiveTab("kb")}>View All <ChevronRight size={12} /></button></header>
+                  <header><strong>Related Guides</strong><button type="button" onClick={() => { setActiveTab("kb"); setSearchQuery(""); }}>View All <ChevronRight size={12} /></button></header>
                   <div className="support-reference-popular-list compact">
-                    {popularTopics.slice(0, 3).map(topic => (
-                      <button type="button" key={topic.title} onClick={() => setActiveTab("kb")}><span className={cn("support-reference-popular-icon", topic.tone)}><topic.icon size={15} /></span><span><strong>{topic.title}</strong><small>{topic.views}</small></span></button>
+                    {helpTopics.slice(0, 3).map(topic => (
+                      <button type="button" key={topic.id} onClick={() => setSelectedArticle(topic)}><span className="support-reference-popular-icon blue"><BookOpen size={15} /></span><span><strong>{topic.title}</strong><small>{topic.category}</small></span></button>
                     ))}
                   </div>
                 </section>
@@ -1111,6 +1061,25 @@ const SupportPage = () => {
           )}
         </div>
       </div>
+
+      <Dialog open={Boolean(selectedArticle)} onOpenChange={open => { if (!open) setSelectedArticle(null); }}>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-md">
+          <DialogHeader>
+            <DialogTitle>{selectedArticle?.title}</DialogTitle>
+            <DialogDescription>{selectedArticle?.category}</DialogDescription>
+          </DialogHeader>
+          <p className="text-sm text-[#475569]">{selectedArticle?.content}</p>
+          <DialogFooter>
+            <Button onClick={() => {
+              if (!selectedArticle) return;
+              const route = selectedArticle.route;
+              setSelectedArticle(null);
+              if (route === "/support/tickets") { setActiveTab("tickets"); setSearchQuery(""); }
+              else navigate(`${location.pathname.startsWith("/demo/") ? "/demo" : ""}${route}`);
+            }}>Open Page <ChevronRight size={14} className="ml-2" /></Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Create Ticket Dialog */}
       <Dialog open={isFormOpen} onOpenChange={open => { if (!isSubmitting) setIsFormOpen(open); }}>
@@ -1204,8 +1173,8 @@ const SupportPage = () => {
                       </span>
                     ) : null}
                   </div>
-                  <h2 className="text-xl font-bold text-[#0F172A]">{currentTicket.subject}</h2>
-                  <p className="text-sm text-[#475569] mt-1">{currentTicket.description}</p>
+                  <DialogTitle className="text-xl font-bold text-[#0F172A]">{currentTicket.subject}</DialogTitle>
+                  <DialogDescription className="text-sm text-[#475569] mt-1">{currentTicket.description}</DialogDescription>
                   <div className="flex flex-wrap items-center gap-4 mt-3">
                     <span className="text-xs text-[#475569] flex items-center gap-1"><User size={12} />{currentTicket.requester}</span>
                     <span className="text-xs text-[#475569] flex items-center gap-1"><Mail size={12} />{currentTicket.requesterEmail}</span>
@@ -1257,12 +1226,13 @@ const SupportPage = () => {
                       <p className="text-sm font-semibold text-[#0F172A]">Attachments ({currentTicket.attachments.length})</p>
                       <div className="grid gap-2">
                         {currentTicket.attachments.map((attachment) => (
-                          <a
+                          <button
+                            type="button"
                             key={`${attachment.url}-${attachment.name}`}
-                            href={attachment.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-3 hover:border-[#0891B2]/30 hover:bg-white transition-colors"
+                            onClick={() => void handleAttachmentDownload(attachment)}
+                            disabled={downloadingAttachment !== null}
+                            aria-label={`Download ${attachment.name}`}
+                            className="text-left flex items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-3 hover:border-[#0891B2]/30 hover:bg-white transition-colors disabled:opacity-50"
                           >
                             <div className="w-9 h-9 rounded-md bg-[#0891B2]/10 flex items-center justify-center shrink-0">
                               <Paperclip size={16} className="text-[#0891B2]" />
@@ -1271,8 +1241,8 @@ const SupportPage = () => {
                               <p className="text-sm font-medium text-[#0F172A] truncate">{attachment.name}</p>
                               <p className="text-xs text-[#94A3B8]">{attachment.size || attachment.type || "Attachment"}</p>
                             </div>
-                            <ExternalLink size={14} className="text-[#94A3B8]" />
-                          </a>
+                            <Download size={14} className="text-[#94A3B8]" />
+                          </button>
                         ))}
                       </div>
                     </div>
@@ -1344,8 +1314,8 @@ const SupportPage = () => {
           })() : (
             <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 p-8 text-center">
               <Headphones size={28} className="text-[#94A3B8]" />
-              <p className="text-sm font-medium text-[#0F172A]">Ticket details unavailable</p>
-              <p className="text-xs text-[#94A3B8]">Pick a ticket again to load its full conversation.</p>
+              <DialogTitle className="text-sm font-medium text-[#0F172A]">Ticket details unavailable</DialogTitle>
+              <DialogDescription className="text-xs text-[#94A3B8]">Pick a ticket again to load its full conversation.</DialogDescription>
             </div>
           )}
         </DialogContent>

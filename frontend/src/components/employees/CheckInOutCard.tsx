@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
+import { attendanceDateKey, formatAttendanceDate } from '@contracts/attendance-time';
 import {
   AlertTriangle,
   Building2,
@@ -31,8 +32,10 @@ type LocationState = {
 };
 
 interface CheckInOutCardProps {
+  timeZone?: string;
   isCheckedIn: boolean;
   checkInTime?: Date;
+  workDate?: Date;
   workedHours?: number;
   workedMinutes?: number;
   breakMinutes?: number;
@@ -114,8 +117,10 @@ const getLocationSummary = (locationState?: LocationState) => {
 };
 
 export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
+  timeZone = 'UTC',
   isCheckedIn,
   checkInTime,
+  workDate,
   workedHours = 0,
   workedMinutes,
   breakMinutes = 0,
@@ -168,6 +173,9 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
   }, [breakMinutes, isCheckedIn, isOnBreak, syncedAt, workedHours, workedMinutes]);
 
   const locationSummary = getLocationSummary(locationState);
+  const format = (value: Date, pattern: Parameters<typeof formatAttendanceDate>[1]) => formatAttendanceDate(value, pattern, timeZone);
+  const workdayLabel = workDate && attendanceDateKey(workDate, timeZone) !== attendanceDateKey(currentTime, timeZone)
+    ? format(workDate, 'MMM d') : 'Today';
   const canCheckIn = !isLoading && locationState?.status === 'ready' && locationState.isAccurate === true;
 
   return (
@@ -214,11 +222,11 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
               {isCheckedIn ? elapsedTime : format(currentTime, 'HH:mm:ss')}
             </div>
             <p className="mt-2 break-words text-sm text-[#475569]">
-              {isCheckedIn ? 'Net worked time for today' : format(currentTime, 'EEEE, MMMM d, yyyy')}
+              {isCheckedIn ? `Net worked time for ${workdayLabel === 'Today' ? 'today' : workdayLabel}` : format(currentTime, 'EEEE, MMMM d, yyyy')}
             </p>
           </div>
           <div className="min-w-0 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-4">
-            <p className="text-xs uppercase tracking-[0.18em] text-[#94A3B8]">Worked Today</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-[#94A3B8]">Worked {workdayLabel}</p>
             <p className="mt-2 overflow-hidden text-ellipsis font-mono text-lg font-semibold text-[#0F172A]">{elapsedTime}</p>
             <p className="mt-2 break-words text-sm text-[#475569]">
               {checkInTime ? `Checked in at ${format(checkInTime, 'h:mm a')}` : 'No check-in recorded yet'}

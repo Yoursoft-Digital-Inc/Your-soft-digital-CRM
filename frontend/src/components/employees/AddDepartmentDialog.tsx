@@ -6,6 +6,7 @@ import { Building2, DollarSign, Palette, FileText, User } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -122,6 +123,9 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
           <DialogTitle className="text-xl font-semibold text-[#0F172A]">
             {editingDepartment ? 'Edit Department' : 'Create New Department'}
           </DialogTitle>
+          <DialogDescription>
+            Department details, leadership, and annual budget.
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>

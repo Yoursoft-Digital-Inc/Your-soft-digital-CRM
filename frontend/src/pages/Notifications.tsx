@@ -1,7 +1,7 @@
 // src/pages/Notifications.tsx
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,24 +14,28 @@ import { cn } from "@/lib/utils";
 import useIsMobile from "@/hooks/useIsMobile";
 import {
   Bell, BellOff, BellRing, Search, X, CheckCheck, Trash2,
-  Archive, Mail, MailOpen, Users, Calendar,
+  Archive, ArchiveRestore, Mail, MailOpen, Users, Calendar,
   DollarSign, Settings, AlertTriangle, CheckCircle2, Info, MessageSquare,
   Star, StarOff, Sparkles, TrendingUp, RefreshCw, Loader2,
-  ArrowRight, FolderKanban, UserRound, Headphones, Wifi,
+  ArrowRight, FolderKanban, UserRound,
   type LucideIcon,
 } from "lucide-react";
 import {
-  getNotifications,
-  markNotificationAsRead,
-  markManyAsRead,
+  getAllNotifications,
+  updateNotificationState,
+  type NotificationStatePatch,
   markAllAsRead,
   deleteNotification as deleteNotificationApi,
 } from "@/features/notifications";
 import { resolveNotificationTarget } from "@/features/notifications/utils/notification-navigation";
+import { isDemoPath, showDemoBlockedToast } from "@/features/demo/demo-safety";
+import { AUTH_ACCESS_UPDATED_EVENT } from "@/features/auth/lib/auth-storage";
 
 // ============================================
 // TYPES
 // ============================================
+import { notificationCategory, matchesNotificationCategory } from "@/features/notifications/utils/notification-category";
+
 interface Notification {
   id: string;
   type: "info" | "success" | "warning" | "error" | "message" | "task" | "deal" | "calendar" | "system" | "mention";
@@ -45,13 +49,13 @@ interface Notification {
   actionLabel?: string;
   metadata?: Record<string, unknown>;
   sender?: { name: string; avatar?: string };
-  category: "general" | "crm" | "finance" | "team" | "system";
+  category: string;
 }
 
 // ============================================
 // CONSTANTS
 // ============================================
-const typeConfig: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
+const typeConfig: Record<Notification["type"], { icon: LucideIcon; color: string; bg: string }> = {
   info: { icon: Info, color: "text-blue-600", bg: "bg-blue-100" },
   success: { icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
   warning: { icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-100" },
@@ -68,27 +72,36 @@ const categoryOptions = [
   { value: "all", label: "All Categories" },
   { value: "general", label: "General" },
   { value: "crm", label: "CRM" },
+  { value: "projects", label: "Projects" },
+  { value: "clients", label: "Clients" },
+  { value: "meetings", label: "Meetings" },
   { value: "finance", label: "Finance" },
   { value: "team", label: "Team" },
   { value: "system", label: "System" },
 ];
 
+const isNotificationType = (value: string): value is Notification["type"] =>
+  Object.prototype.hasOwnProperty.call(typeConfig, value);
+
 /** Normalise an API record into the local Notification shape */
-const normalise = (n: Record<string, any>): Notification => ({
-  id: n.id,
-  type: typeof n.type === "string" ? n.type.toLowerCase() : "info",
-  title: n.title ?? "",
-  message: n.message ?? n.description ?? "",
-  timestamp: n.createdAt ?? n.timestamp ?? new Date().toISOString(),
-  read: n.isRead ?? n.read ?? false,
-  starred: n.starred ?? false,
-  archived: n.archived ?? false,
-  actionUrl: resolveNotificationTarget({ actionUrl: n.actionUrl, link: n.link, metadata: n.metadata }),
-  actionLabel: n.actionLabel,
-  metadata: n.metadata,
-  sender: n.sender,
-  category: n.category ?? "general",
-});
+const normalise = (n: Record<string, any>): Notification => {
+  const type = typeof n.type === "string" ? n.type.toLowerCase() : "info";
+  return {
+    id: n.id,
+    type: isNotificationType(type) ? type : "info",
+    title: n.title ?? "",
+    message: n.message ?? n.description ?? "",
+    timestamp: n.createdAt ?? n.timestamp ?? new Date().toISOString(),
+    read: n.isRead ?? n.read ?? false,
+    starred: n.starred ?? false,
+    archived: n.archived ?? false,
+    actionUrl: resolveNotificationTarget({ actionUrl: n.actionUrl, link: n.link, metadata: n.metadata }),
+    actionLabel: n.actionLabel,
+    metadata: n.metadata,
+    sender: n.sender,
+    category: notificationCategory({ ...n, actionUrl: resolveNotificationTarget(n) }),
+  };
+};
 
 const formatTimestamp = (ts: string) => {
   const now = new Date();
@@ -153,43 +166,77 @@ function NotificationPreferenceArt() {
 const NotificationsPage = () => {
   const { isMobile } = useIsMobile();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const demoMode = isDemoPath(pathname);
   const { toast } = useToast();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "unread" | "read" | "starred">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "unread" | "read" | "starred" | "archived">("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const requestVersion = useRef(0);
+  const sessionVersion = useRef(0);
+  const pending = useRef(false);
 
   // ── Fetch ───────────────────────────────────────────
   const fetchNotifications = useCallback(async () => {
+    if (pending.current) return;
+    const version = ++requestVersion.current;
     try {
       setLoading(true);
-      const data = await getNotifications();
+      setLoadError(false);
+      const data = await getAllNotifications();
+      if (version !== requestVersion.current) return;
       setNotifications(data.map(normalise));
+      setSelectedIds(previous => new Set([...previous].filter(id => data.some(item => item.id === id))));
     } catch (err) {
+      if (version !== requestVersion.current) return;
       console.error("Failed to load notifications", err);
+      setNotifications([]);
+      setSelectedIds(new Set());
+      setLoadError(true);
       toast({ title: "Error", description: "Failed to load notifications", variant: "destructive" });
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }, [toast]);
 
-  useEffect(() => { fetchNotifications(); }, [fetchNotifications]);
-
   useEffect(() => {
     const refresh = () => void fetchNotifications();
-    const openTicket = () => {
-      const prefix = window.location.pathname.startsWith("/demo") ? "/demo" : "";
-      navigate(`${prefix}/support/tickets`);
+    const openPreferences = () => navigate(`${demoMode ? "/demo" : ""}/settings/notifications`);
+    const invalidate = () => {
+      sessionVersion.current++;
+      requestVersion.current++;
     };
+    const resetSession = () => {
+      invalidate();
+      pending.current = false;
+      setSaving(false);
+      setNotifications([]);
+      setSelectedIds(new Set());
+      void fetchNotifications();
+    };
+    resetSession();
     window.addEventListener("zodo:notifications-refresh", refresh);
-    window.addEventListener("zodo:notifications-new-ticket", openTicket);
-    return () => {
-      window.removeEventListener("zodo:notifications-refresh", refresh);
-      window.removeEventListener("zodo:notifications-new-ticket", openTicket);
+    window.addEventListener("zodo:notifications-preferences", openPreferences);
+    window.addEventListener(AUTH_ACCESS_UPDATED_EVENT, resetSession);
+    const storageChanged = (event: StorageEvent) => {
+      if (!event.key || ["user", "tenant", "employee", "accessToken", "token"].includes(event.key)) resetSession();
     };
-  }, [fetchNotifications, navigate]);
+    window.addEventListener("storage", storageChanged);
+    return () => {
+      invalidate();
+      window.removeEventListener("zodo:notifications-refresh", refresh);
+      window.removeEventListener("zodo:notifications-preferences", openPreferences);
+      window.removeEventListener(AUTH_ACCESS_UPDATED_EVENT, resetSession);
+      window.removeEventListener("storage", storageChanged);
+    };
+  }, [fetchNotifications, navigate, demoMode]);
+
+  useEffect(() => { setSelectedIds(new Set()); }, [statusFilter, categoryFilter, searchQuery]);
 
   // Stats
   const stats = useMemo(() => ({
@@ -203,20 +250,20 @@ const NotificationsPage = () => {
   const aiInsights = useMemo(() => {
     const insights: { icon: LucideIcon; text: string; type: string }[] = [];
     if (stats.unread > 5) insights.push({ icon: BellRing, text: `${stats.unread} unread notifications — you may be falling behind.`, type: "warning" });
-    const urgentCount = notifications.filter(n => !n.read && (n.type === "error" || n.type === "warning")).length;
+    const urgentCount = notifications.filter(n => !n.archived && !n.read && (n.type === "error" || n.type === "warning")).length;
     if (urgentCount > 0) insights.push({ icon: AlertTriangle, text: `${urgentCount} urgent notification${urgentCount > 1 ? 's' : ''} requiring attention.`, type: "danger" });
-    const dealsToday = notifications.filter(n => n.type === "deal" && (Date.now() - new Date(n.timestamp).getTime()) < 86400000).length;
+    const dealsToday = notifications.filter(n => !n.archived && n.type === "deal" && (Date.now() - new Date(n.timestamp).getTime()) < 86400000).length;
     if (dealsToday > 0) insights.push({ icon: TrendingUp, text: `${dealsToday} deal update${dealsToday > 1 ? 's' : ''} today — check your pipeline.`, type: "success" });
     return insights;
   }, [notifications, stats]);
 
   // Filtered
   const filtered = useMemo(() => {
-    let result = notifications.filter(n => !n.archived);
+    let result = notifications.filter(n => statusFilter === "archived" ? n.archived : !n.archived);
     if (statusFilter === "unread") result = result.filter(n => !n.read);
     else if (statusFilter === "read") result = result.filter(n => n.read);
     else if (statusFilter === "starred") result = result.filter(n => n.starred);
-    if (categoryFilter !== "all") result = result.filter(n => n.category === categoryFilter);
+    if (categoryFilter !== "all") result = result.filter(n => matchesNotificationCategory(n, categoryFilter));
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       result = result.filter(n => n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q));
@@ -239,76 +286,91 @@ const NotificationsPage = () => {
     return { today, yesterday, older };
   }, [filtered]);
 
-  // Handlers — call backend APIs
-  const markAsRead = useCallback(async (id: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
-    try { await markNotificationAsRead(id); } catch { /* optimistic */ }
-  }, []);
+  async function mutate<T>(operation: () => Promise<T>, apply: (result: T) => void, title?: string) {
+    if (demoMode) { showDemoBlockedToast(); return; }
+    if (pending.current || loading || loadError) return;
+    const session = sessionVersion.current;
+    pending.current = true;
+    setSaving(true);
+    requestVersion.current++;
+    try {
+      const result = await operation();
+      if (session !== sessionVersion.current) return;
+      apply(result);
+      window.dispatchEvent(new Event("zodo:notifications-changed"));
+      if (title) toast({ title });
+    } catch {
+      if (session === sessionVersion.current) {
+        toast({ title: "Update failed", description: "Notification changes could not be saved. Please try again.", variant: "destructive" });
+      }
+    } finally {
+      if (session === sessionVersion.current) { pending.current = false; setSaving(false); }
+    }
+  }
+  const changeState = (ids: string[], patch: NotificationStatePatch, title?: string) => mutate(
+    () => updateNotificationState(ids, patch),
+    (updated) => {
+      const byId = new Map(updated.map(item => [item.id, normalise(item)]));
+      setNotifications(previous => previous.map(item => byId.get(item.id) ?? item));
+      setSelectedIds(previous => new Set([...previous].filter(id => !byId.has(id))));
+    }, title
+  );
+  const markAsRead = (id: string) => changeState([id], { isRead: true });
   const openTarget = useCallback((target?: string) => {
     if (!target) return;
     if (/^https?:\/\//i.test(target)) {
       window.open(target, "_blank", "noopener,noreferrer");
       return;
     }
-    navigate(target);
-  }, [navigate]);
-  const handleOpenNotification = useCallback(async (notification: Notification) => {
-    if (!notification.read) {
+    navigate(demoMode && !isDemoPath(target) ? `/demo${target}` : target);
+  }, [navigate, demoMode]);
+  const handleOpenNotification = async (notification: Notification) => {
+    const session = sessionVersion.current;
+    if (!notification.read && !demoMode) {
       await markAsRead(notification.id);
     }
-    openTarget(notification.actionUrl);
-  }, [markAsRead, openTarget]);
-  const markAsUnread = (id: string) => setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: false } : n));
-  const toggleStar = (id: string) => setNotifications(prev => prev.map(n => n.id === id ? { ...n, starred: !n.starred } : n));
+    if (session === sessionVersion.current) openTarget(notification.actionUrl);
+  };
+  const markAsUnread = (id: string) => changeState([id], { isRead: false });
+  const toggleStar = (id: string) => changeState([id], { starred: !notifications.find(n => n.id === id)?.starred });
   const archiveNotification = (id: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, archived: true } : n));
-    toast({ title: "Archived", description: "Notification moved to archive." });
+    const archived = !notifications.find(n => n.id === id)?.archived;
+    return changeState([id], { archived }, archived ? "Archived" : "Moved to inbox");
   };
-  const handleDeleteNotification = async (id: string) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
-    try { await deleteNotificationApi(id); } catch { /* optimistic */ }
-    toast({ title: "Deleted", description: "Notification deleted." });
-  };
-  const handleMarkAllRead = async () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    try { await markAllAsRead(); } catch { /* optimistic */ }
-    toast({ title: "All Read", description: "All notifications marked as read." });
-  };
-  const bulkMarkRead = async () => {
-    const ids = Array.from(selectedIds);
-    setNotifications(prev => prev.map(n => selectedIds.has(n.id) ? { ...n, read: true } : n));
-    setSelectedIds(new Set());
-    try { await markManyAsRead(ids); } catch { /* optimistic */ }
-    toast({ title: "Marked as Read", description: `${ids.length} notifications marked as read.` });
-  };
-  const bulkArchive = () => {
-    setNotifications(prev => prev.map(n => selectedIds.has(n.id) ? { ...n, archived: true } : n));
-    toast({ title: "Archived", description: `${selectedIds.size} notifications archived.` });
-    setSelectedIds(new Set());
-  };
-  const bulkDelete = async () => {
-    const ids = Array.from(selectedIds);
-    setNotifications(prev => prev.filter(n => !selectedIds.has(n.id)));
-    for (const id of ids) { try { await deleteNotificationApi(id); } catch { /* optimistic */ } }
-    toast({ title: "Deleted", description: `${ids.length} notifications deleted.` });
-    setSelectedIds(new Set());
-  };
+  const deleteNotifications = (ids: string[]) => mutate(
+    () => Promise.allSettled(ids.map(id => deleteNotificationApi(id))),
+    (results) => {
+      const deleted = new Set(ids.filter((_, index) => results[index].status === "fulfilled"));
+      setNotifications(previous => previous.filter(item => !deleted.has(item.id)));
+      setSelectedIds(previous => new Set([...previous].filter(id => !deleted.has(id))));
+      if (deleted.size) toast({ title: "Deleted", description: `${deleted.size} notification(s) deleted.` });
+      if (deleted.size !== ids.length) toast({ title: "Delete failed", description: "Some notifications could not be deleted. Please try again.", variant: "destructive" });
+    }
+  );
+  const handleDeleteNotification = (id: string) => deleteNotifications([id]);
+  const handleMarkAllRead = () => mutate(markAllAsRead,
+    () => setNotifications(previous => previous.map(item => ({ ...item, read: true }))), "All notifications marked as read"
+  );
+  const bulkMarkRead = () => changeState([...selectedIds], { isRead: true }, "Marked as read");
+  const bulkArchive = () => changeState([...selectedIds], { archived: statusFilter !== "archived" }, statusFilter === "archived" ? "Moved to inbox" : "Archived");
+  const bulkDelete = () => deleteNotifications([...selectedIds]);
 
-  const renderNotification = useCallback((n: Notification) => {
+  const renderNotification = (n: Notification) => {
     const config = typeConfig[n.type] || typeConfig.info;
     const Icon = config.icon;
     return (
-      <motion.div key={n.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}
+      <motion.div key={n.id} data-notification-id={n.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}
         onClick={() => void handleOpenNotification(n)}
         className={cn("group flex items-start gap-4 p-4 border-b border-[rgba(15,23,42,0.06)] transition-colors cursor-pointer",
           !n.read ? "bg-[#0891B2]/5 hover:bg-[#0891B2]/8" : "hover:bg-[#F8FAFC]")}>
         {/* Checkbox + Icon */}
         <div className="flex items-center gap-3 pt-0.5" onClick={(e) => e.stopPropagation()}>
           {!isMobile ? (
-            <Checkbox checked={selectedIds.has(n.id)}
+            <Checkbox checked={selectedIds.has(n.id)} aria-label={`Select ${n.title}`}
+              disabled={saving || (!selectedIds.has(n.id) && selectedIds.size >= 100)}
               onCheckedChange={(checked) => {
                 const nextIds = new Set(selectedIds);
-                if (checked) nextIds.add(n.id);
+                if (checked && nextIds.size < 100) nextIds.add(n.id);
                 else nextIds.delete(n.id);
                 setSelectedIds(nextIds);
               }}
@@ -336,7 +398,7 @@ const NotificationsPage = () => {
             <div className="flex items-center gap-1 shrink-0">
               <span className="text-xs text-[#94A3B8] whitespace-nowrap">{formatTimestamp(n.timestamp)}</span>
               {isMobile ? (
-                <motion.button whileTap={{ scale: 0.92 }} onClick={(e) => { e.stopPropagation(); toggleStar(n.id); }}
+                <motion.button disabled={saving} whileTap={{ scale: 0.92 }} onClick={(e) => { e.stopPropagation(); void toggleStar(n.id); }}
                   className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title={n.starred ? "Unstar" : "Star"}>
                   {n.starred ? <Star size={14} className="text-amber-500 fill-amber-500" /> : <StarOff size={14} className="text-[#94A3B8]" />}
                 </motion.button>
@@ -356,11 +418,11 @@ const NotificationsPage = () => {
             )}
             <div className="flex-1" />
             <div className={cn("flex items-center gap-0.5 transition-opacity", isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100")}>
-              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => { e.stopPropagation(); toggleStar(n.id); }}
+              <motion.button disabled={saving} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => { e.stopPropagation(); void toggleStar(n.id); }}
                 className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title={n.starred ? "Unstar" : "Star"}>
                 {n.starred ? <Star size={14} className="text-amber-500 fill-amber-500" /> : <StarOff size={14} className="text-[#94A3B8]" />}
               </motion.button>
-              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => {
+              <motion.button disabled={saving} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => {
                 e.stopPropagation();
                 if (n.read) markAsUnread(n.id);
                 else markAsRead(n.id);
@@ -368,11 +430,11 @@ const NotificationsPage = () => {
                 className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title={n.read ? "Mark unread" : "Mark read"}>
                 {n.read ? <Mail size={14} className="text-[#94A3B8]" /> : <MailOpen size={14} className="text-[#0891B2]" />}
               </motion.button>
-              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => { e.stopPropagation(); archiveNotification(n.id); }}
-                className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title="Archive">
-                <Archive size={14} className="text-[#94A3B8]" />
+              <motion.button disabled={saving} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => { e.stopPropagation(); void archiveNotification(n.id); }}
+                className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title={n.archived ? "Unarchive" : "Archive"}>
+                {n.archived ? <ArchiveRestore size={14} className="text-[#94A3B8]" /> : <Archive size={14} className="text-[#94A3B8]" />}
               </motion.button>
-              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => { e.stopPropagation(); handleDeleteNotification(n.id); }}
+              <motion.button disabled={saving} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => { e.stopPropagation(); void handleDeleteNotification(n.id); }}
                 className="p-1.5 rounded-md hover:bg-red-50 transition-colors" title="Delete">
                 <Trash2 size={14} className="text-[#94A3B8] hover:text-red-500" />
               </motion.button>
@@ -381,7 +443,7 @@ const NotificationsPage = () => {
         </div>
       </motion.div>
     );
-  }, [handleOpenNotification, isMobile, selectedIds]);
+  };
 
   const renderGroup = (title: string, items: Notification[]) => {
     if (items.length === 0) return null;
@@ -399,17 +461,17 @@ const NotificationsPage = () => {
   const insightTotal = Math.max(1, stats.total + stats.archived);
   const unreadPercent = Math.round((stats.unread / insightTotal) * 100);
   const readPercent = Math.round((readCount / insightTotal) * 100);
-  const starredPercent = Math.max(0, 100 - unreadPercent - readPercent);
+  const archivedPercent = Math.round((stats.archived / insightTotal) * 100);
   const openPreferences = () => {
     const prefix = window.location.pathname.startsWith("/demo") ? "/demo" : "";
     navigate(`${prefix}/settings/notifications`);
   };
   const quickFilters = [
-    { label: "Payments", icon: DollarSign, category: "finance", count: notifications.filter(n => n.category === "finance").length, tone: "green" },
-    { label: "Projects", icon: FolderKanban, category: "crm", count: notifications.filter(n => n.category === "crm").length, tone: "purple" },
-    { label: "Clients", icon: UserRound, category: "crm", count: notifications.filter(n => n.category === "crm").length, tone: "blue" },
-    { label: "Meetings", icon: Calendar, category: "general", count: notifications.filter(n => n.type === "calendar").length, tone: "red" },
-    { label: "System Updates", icon: Settings, category: "system", count: notifications.filter(n => n.category === "system").length, tone: "amber" },
+    { label: "Payments", icon: DollarSign, category: "finance", count: notifications.filter(n => !n.archived && n.category === "finance").length, tone: "green" },
+    { label: "Projects", icon: FolderKanban, category: "projects", count: notifications.filter(n => !n.archived && matchesNotificationCategory(n, "projects")).length, tone: "purple" },
+    { label: "Clients", icon: UserRound, category: "clients", count: notifications.filter(n => !n.archived && matchesNotificationCategory(n, "clients")).length, tone: "blue" },
+    { label: "Meetings", icon: Calendar, category: "meetings", count: notifications.filter(n => !n.archived && matchesNotificationCategory(n, "meetings")).length, tone: "red" },
+    { label: "System Updates", icon: Settings, category: "system", count: notifications.filter(n => !n.archived && n.category === "system").length, tone: "amber" },
   ];
 
   return (
@@ -430,7 +492,7 @@ const NotificationsPage = () => {
                 { label: "Unread", detail: "New notifications", value: stats.unread, icon: BellRing, tone: "purple", onClick: () => setStatusFilter("unread") },
                 { label: "Starred", detail: "Important updates", value: stats.starred, icon: Star, tone: "amber", onClick: () => setStatusFilter("starred") },
                 { label: "Total", detail: "All notifications", value: stats.total, icon: Bell, tone: "blue", onClick: () => setStatusFilter("all") },
-                { label: "Archived", detail: "Stored notifications", value: stats.archived, icon: Archive, tone: "green", onClick: () => undefined },
+                { label: "Archived", detail: "Stored notifications", value: stats.archived, icon: Archive, tone: "green", onClick: () => setStatusFilter("archived") },
               ].map((stat, index) => (
                 <motion.button key={stat.label} type="button" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }} onClick={stat.onClick} className="notifications-reference-stat">
                   <div><span>{stat.label}</span><strong>{stat.value}</strong><small>{stat.detail}</small></div>
@@ -463,7 +525,7 @@ const NotificationsPage = () => {
                   {searchQuery ? <button type="button" onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"><X size={14} /></button> : null}
                 </div>
                 <div className="notifications-reference-tabs">
-                  {(["all", "unread", "read", "starred"] as const).map(status => (
+                  {(["all", "unread", "read", "starred", "archived"] as const).map(status => (
                     <button key={status} type="button" onClick={() => setStatusFilter(status)} data-active={statusFilter === status}>{status}</button>
                   ))}
                 </div>
@@ -471,7 +533,7 @@ const NotificationsPage = () => {
                   <SelectTrigger className="notifications-reference-category"><SelectValue /></SelectTrigger>
                   <SelectContent>{categoryOptions.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
                 </Select>
-                <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={stats.unread === 0} className="notifications-reference-read-all">
+                <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={loading || saving || !notifications.some(n => !n.read)} className="notifications-reference-read-all">
                   <CheckCheck size={15} /> Mark All Read
                 </Button>
               </motion.div>
@@ -480,9 +542,9 @@ const NotificationsPage = () => {
                 {selectedIds.size > 0 ? (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="notifications-reference-bulk">
                     <span>{selectedIds.size} selected</span>
-                    <Button size="sm" variant="outline" onClick={bulkMarkRead}><CheckCheck size={14} />Mark Read</Button>
-                    <Button size="sm" variant="outline" onClick={bulkArchive}><Archive size={14} />Archive</Button>
-                    <Button size="sm" variant="outline" className="text-red-600" onClick={bulkDelete}><Trash2 size={14} />Delete</Button>
+                    <Button size="sm" variant="outline" disabled={saving} onClick={bulkMarkRead}><CheckCheck size={14} />Mark Read</Button>
+                    <Button size="sm" variant="outline" disabled={saving} onClick={bulkArchive}>{statusFilter === "archived" ? <ArchiveRestore size={14} /> : <Archive size={14} />}{statusFilter === "archived" ? "Unarchive" : "Archive"}</Button>
+                    <Button size="sm" variant="outline" disabled={saving} className="text-red-600" onClick={bulkDelete}><Trash2 size={14} />Delete</Button>
                     <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>Clear</Button>
                   </motion.div>
                 ) : null}
@@ -491,6 +553,8 @@ const NotificationsPage = () => {
               <div className="notifications-reference-list">
                 {loading ? (
                   <div className="p-16 text-center"><Loader2 size={32} className="mx-auto mb-4 animate-spin text-[#6c5ce7]" /><p className="text-[#94A3B8]">Loading notifications...</p></div>
+                ) : loadError ? (
+                  <div role="alert" className="p-16 text-center"><p>Notifications unavailable</p><Button variant="outline" onClick={fetchNotifications}><RefreshCw size={14} />Retry</Button></div>
                 ) : filtered.length === 0 ? (
                   <div className="p-16 text-center"><div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#F1F5F9]"><BellOff size={32} className="text-[#94A3B8]" /></div><h3 className="mb-2 text-lg font-semibold text-[#0F172A]">No notifications</h3><p className="text-[#94A3B8]">You're all caught up!</p></div>
                 ) : <>{renderGroup("Today", grouped.today)}{renderGroup("Yesterday", grouped.yesterday)}{renderGroup("Earlier", grouped.older)}</>}
@@ -506,7 +570,7 @@ const NotificationsPage = () => {
                 <div>
                   <p><i data-tone="purple" />Unread <strong>{stats.unread} ({unreadPercent}%)</strong></p>
                   <p><i data-tone="blue" />Read <strong>{readCount} ({readPercent}%)</strong></p>
-                  <p><i data-tone="amber" />Starred <strong>{stats.starred} ({starredPercent}%)</strong></p>
+                  <p><i data-tone="amber" />Archived <strong>{stats.archived} ({archivedPercent}%)</strong></p>
                 </div>
               </div>
               <button type="button" onClick={() => setStatusFilter("all")}><TrendingUp size={14} />View Full Insights<ArrowRight size={14} /></button>
@@ -515,7 +579,7 @@ const NotificationsPage = () => {
             <section className="notifications-reference-quick-filters">
               <h2>Quick Filters</h2>
               {quickFilters.map(filter => (
-                <button key={filter.label} type="button" onClick={() => setCategoryFilter(filter.category)}>
+                <button key={filter.label} type="button" onClick={() => { setStatusFilter("all"); setCategoryFilter(filter.category); }}>
                   <i data-tone={filter.tone}><filter.icon size={17} /></i>
                   <span>{filter.label}</span>
                   <b>{filter.count}</b>
@@ -524,7 +588,7 @@ const NotificationsPage = () => {
               <button type="button" className="notifications-reference-all-categories" onClick={() => setCategoryFilter("all")}>View All Categories <ArrowRight size={14} /></button>
             </section>
 
-            <section className="notifications-reference-sync"><Wifi size={17} /><div><strong>Live sync active</strong><span>Workspace notifications update automatically.</span></div><Headphones size={18} /></section>
+            <section className="notifications-reference-sync"><RefreshCw size={17} /><Button variant="ghost" disabled={loading || saving} onClick={fetchNotifications}>Refresh notifications</Button></section>
           </aside>
         </div>
       </div>

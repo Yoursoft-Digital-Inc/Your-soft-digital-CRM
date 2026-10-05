@@ -1,8 +1,8 @@
 import express, { Application, Request, Response } from 'express';
 import helmet from 'helmet';
 import compression from 'compression';
-import path from 'path';
 import { config } from './config';
+import { readReleaseId } from './common/utils/release';
 
 // Middleware imports
 import {
@@ -19,6 +19,8 @@ import {
 
 // Route imports
 import { registerRoutes } from './routes';
+import { uploadsRouter } from './routes/uploads.routes';
+import { stripeWebhookRouter } from './modules/stripe/stripe.webhook';
 
 // Swagger
 import { setupSwagger } from './config/swagger';
@@ -32,6 +34,7 @@ import { leadSourceSyncScheduler } from './modules/lead-sources/lead-source-sync
  */
 export function createApp(): Application {
   const app = express();
+  const release = readReleaseId();
 
   // =========================================================================
   // TRUST PROXY (required for correct client IP behind Nginx/reverse proxy)
@@ -60,21 +63,12 @@ export function createApp(): Application {
   // =========================================================================
 
   // Body parsing
+  app.use('/api/v1/webhooks/stripe', stripeWebhookRouter);
   app.use(express.json({ limit: '15mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
   // Compression
   app.use(compression());
-
-  // Static uploads are embedded by the CRM frontend on a different subdomain.
-  app.use(
-    '/uploads',
-    express.static(path.resolve(config.upload.uploadPath), {
-      setHeaders: (res) => {
-        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-      },
-    })
-  );
 
   // =========================================================================
   // REQUEST TRACKING MIDDLEWARE
@@ -98,6 +92,8 @@ export function createApp(): Application {
 
   // Apply default rate limiter to all routes
   app.use(defaultRateLimiter);
+
+  app.use('/uploads', uploadsRouter);
 
   // =========================================================================
   // HEALTH CHECK (before auth)
@@ -124,6 +120,7 @@ export function createApp(): Application {
         timestamp: new Date().toISOString(),
         environment: config.app.env,
         version: process.env.npm_package_version || '1.0.0',
+        release,
         services: {
           database: dbHealthy ? 'healthy' : 'unhealthy',
         },

@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
+import { BadRequestError } from '../../common/errors/HttpErrors';
 import {
     CreateEmployeeDto,
     UpdateEmployeeDto,
@@ -87,6 +88,14 @@ export class EmployeesRepository {
         const existing = await prisma.employee.findFirst({ where: { id, tenantId } });
         if (!existing) throw new Error('Employee not found or access denied');
 
+        if (data.roleId !== undefined) {
+            const role = await prisma.role.findFirst({
+                where: { id: data.roleId, tenantId },
+                select: { id: true },
+            });
+            if (!role) throw new BadRequestError('Role not found');
+        }
+
         const currentProfile = normalizeEmployeeProfileData(existing.profileData);
 
         return prisma.employee.update({
@@ -95,7 +104,7 @@ export class EmployeesRepository {
                 ...(data.roleId !== undefined
                     ? {
                         role: {
-                            connect: { id: data.roleId },
+                            connect: { id_tenantId: { id: data.roleId, tenantId } },
                         },
                     }
                     : {}),

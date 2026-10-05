@@ -8,7 +8,7 @@ import { PublicV2Shell } from "@/components/public-v2/PublicV2Shell";
 import { LandingFooter } from "@/components/public-v2/LandingSections";
 import { pricingFaqs, pricingTiers } from "@/data/siteContent";
 
-const comparisonRows = [
+const comparisonRows: Array<[string, boolean, boolean, boolean]> = [
   ["Roofing CRM", true, true, true],
   ["Address-based AI estimator", false, true, true],
   ["Action Center", true, true, true],

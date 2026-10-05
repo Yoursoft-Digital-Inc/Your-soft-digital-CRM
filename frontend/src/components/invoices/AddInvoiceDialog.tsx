@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getClients } from "@/services/clientService";
 import { createInvoice } from "@/services/invoiceService";
+import type { ClientEntity } from "@/features/clients/services/clients-service";
 
 type Props = {
   onSuccess: () => void;
@@ -8,8 +9,8 @@ type Props = {
 
 export function AddInvoiceDialog({ onSuccess }: Props) {
   const [open, setOpen] = useState(false);
-  const [clients, setClients] = useState<any[]>([]);
-  const [clientId, setClientId] = useState<number | "">("");
+  const [clients, setClients] = useState<ClientEntity[]>([]);
+  const [clientId, setClientId] = useState("");
   const [items, setItems] = useState([
     { itemName: "", quantity: 1, unitPrice: 0, total: 0 },
   ]);
@@ -18,11 +19,12 @@ export function AddInvoiceDialog({ onSuccess }: Props) {
     if (open) getClients().then(setClients);
   }, [open]);
 
-  const updateItem = (i: number, key: string, val: any) => {
-    const updated = [...items];
-    updated[i][key] = val;
-    updated[i].total = updated[i].quantity * updated[i].unitPrice;
-    setItems(updated);
+  const updateItem = <K extends "itemName" | "quantity" | "unitPrice">(i: number, key: K, val: (typeof items)[number][K]) => {
+    setItems((current) => current.map((item, index) => {
+      if (index !== i) return item;
+      const updated = { ...item, [key]: val };
+      return { ...updated, total: updated.quantity * updated.unitPrice };
+    }));
   };
 
   const addRow = () =>
@@ -34,12 +36,19 @@ export function AddInvoiceDialog({ onSuccess }: Props) {
     if (!clientId) return alert("Select client");
 
     await createInvoice({
+      invoiceNumber: `INV-${Date.now()}`,
       clientId,
-      invoiceDate: new Date(),
-      dueDate: new Date(),
-      items,
-      taxAmount: 0,
-      discount: 0,
+      invoiceDate: new Date().toISOString(),
+      dueDate: new Date().toISOString(),
+      currency: "CAD",
+      items: items.map((item) => ({
+        description: item.itemName,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        amount: item.total,
+      })),
+      taxRate: 0,
+      discountAmount: 0,
     });
 
     setOpen(false);
@@ -68,7 +77,7 @@ export function AddInvoiceDialog({ onSuccess }: Props) {
         <select
           className="w-full border rounded p-2 mb-4"
           value={clientId}
-          onChange={(e) => setClientId(Number(e.target.value))}
+          onChange={(e) => setClientId(e.target.value)}
         >
           <option value="">Select client</option>
           {clients.map((c) => (
@@ -115,7 +124,7 @@ export function AddInvoiceDialog({ onSuccess }: Props) {
 
         {/* Footer */}
         <div className="flex justify-between items-center mt-6">
-          <span className="font-semibold">Total: ₹ {total}</span>
+          <span className="font-semibold">Total: {new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(total)}</span>
           <div className="space-x-2">
             <button
               onClick={() => setOpen(false)}

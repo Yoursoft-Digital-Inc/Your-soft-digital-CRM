@@ -35,6 +35,7 @@ for (const [port,name,domain] of [[Number(process.env.CORPORATE_TEST_PORT || 876
  for(const route of ['privacy-policy','cookie-policy','accessibility']) {
   await page.goto(`http://127.0.0.1:${port}/${route}`,{waitUntil:'networkidle'});
   await page.locator('main h1').waitFor();
+  assert.equal(await page.evaluate(() => window.scrollY), 0, `${name}: a policy without a fragment must open at its hero`);
   assert.ok((await page.locator('main').innerText()).includes('Yoursoft Digital Inc.'));
   assert.ok((await page.locator('main').innerText()).includes(domain));
   assert.ok(await page.locator('main a[href="mailto:privacy@yoursoftdigital.ca"]').count());

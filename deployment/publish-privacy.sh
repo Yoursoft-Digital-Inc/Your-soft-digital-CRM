@@ -25,6 +25,14 @@ if [[ "$PRODUCT" == roofing ]]; then
   chmod 600 "$STAGE/build-settings.json"
   ARGS+=(--build-settings "$STAGE/build-settings.json")
 fi
+if [[ "${5:-publish}" == diagnose ]]; then
+  if [[ "$(id -u)" == 0 ]]; then
+    python3 "$STAGE/source/deployment/publish-privacy-diagnose.py"
+  else
+    sudo -S -p '' python3 "$STAGE/source/deployment/publish-privacy-diagnose.py"
+  fi
+  exit 0
+fi
 if [[ "$(id -u)" == 0 ]]; then
   python3 "$STAGE/source/deployment/publish-privacy.py" "${ARGS[@]}"
 else

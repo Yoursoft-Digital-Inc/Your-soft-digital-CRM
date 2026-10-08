@@ -28,6 +28,7 @@ const sharedAssetVersion = createHash("sha256")
   .update(responsiveSource)
   .update(interactionsSource)
   .update(workflowSource)
+  .update(await readFile(path.join(referenceDir, "automation-reference.css")))
   .update(productLayoutSource)
   .update(contactDialogSource).update(contactDialogStyle)
   .digest("hex")
@@ -285,6 +286,7 @@ const transformPage = async ({ source, output, route, detail }) => {
     markup = markup.replace("</body>", `<script defer src="/assets/contact-dialog.js?v=${sharedAssetVersion}"></script></body>`);
   }
   if (route === "/product") markup = markup.replace("</head>", `<link rel="stylesheet" href="/assets/product-layout.css?v=${sharedAssetVersion}"></head>`);
+  markup = markup.replace('href="/assets/automation-reference.css"', `href="/assets/automation-reference.css?v=${sharedAssetVersion}"`);
   markup = markup.replace('href="/assets/workflow-redesign.css"', `href="/assets/workflow-redesign.css?v=${sharedAssetVersion}"`);
 
   if (!markup.includes('/assets/js/script.js')) {

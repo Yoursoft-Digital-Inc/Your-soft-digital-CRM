@@ -11,6 +11,14 @@ for(const [port,name,routes] of [[Number(process.env.CORPORATE_TEST_PORT || 8765
  try{
  await page.goto(`http://127.0.0.1:${port}${route}`,{waitUntil:'networkidle'});
  if(await page.locator('.zodo-consent-banner').isVisible()) await page.locator('[data-choice="reject"]').first().click();
+ await page.evaluate(async () => {
+   for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight*0.8) {
+     scrollTo({top:y,behavior:'instant'});
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   }
+   scrollTo({top:0,behavior:'instant'});
+ });
+ await page.waitForTimeout(650);
  const r=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
  results.push({name,route,violations:r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary}))}))});
  console.log(name,route,`${r.violations.length} accessibility violations`);

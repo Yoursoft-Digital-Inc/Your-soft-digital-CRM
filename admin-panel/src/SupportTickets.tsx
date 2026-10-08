@@ -16,6 +16,12 @@ interface Ticket {
   createdAt: string; updatedAt: string; tenant?: { name: string } | null;
 }
 const STATUSES: Status[] = ['OPEN', 'IN_PROGRESS', 'WAITING', 'RESOLVED', 'CLOSED'];
+type StatusCounts = Record<Status, number>;
+function ticketTotal(result: { meta?: { total?: unknown } }): number {
+  const value = result.meta?.total;
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('Ticket total unavailable');
+  return value;
+}
 const LABELS: Record<Status, string> = { OPEN: 'Open', IN_PROGRESS: 'In progress', WAITING: 'Waiting', RESOLVED: 'Resolved', CLOSED: 'Closed' };
 function initials(name: string) { return name.trim().split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || '?'; }
 function ago(date: string) {
@@ -35,9 +41,13 @@ export default function SupportTicketsPage() {
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
-  const [total, setTotal] = useState(0);
+  const [summary, setSummary] = useState<{ total: number; statuses: StatusCounts } | null>(null);
+  const total = summary?.total ?? 0;
   const pageCount = useRef(1);
   const inFlight = useRef(false);
+  const reloadPending = useRef(false);
+  const mounted = useRef(false);
+  const statusFilterRef = useRef<'ALL' | Status>('ALL');
   const teamLoaded = useRef(false);
   const updatesRevision = useRef(0);
   const selectedIdRef = useRef<string | null>(null);
@@ -45,6 +55,7 @@ export default function SupportTicketsPage() {
   const selectedTicket = tickets.find((ticket) => ticket.id === selectedId);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
+  const queueTotal = statusFilter === 'ALL' ? total : summary?.statuses[statusFilter] ?? 0;
   const [priorityFilter, setPriorityFilter] = useState('ALL');
   const [assigneeFilter, setAssigneeFilter] = useState('ALL');
   const [view, setView] = useState<'list' | 'board'>('list');
@@ -58,59 +69,109 @@ export default function SupportTicketsPage() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const draft = selectedId ? drafts[selectedId] || { reply: '', note: '' } : { reply: '', note: '' };
 
-  const load = useCallback(async () => {
-    if (inFlight.current) return;
+  const applyTicket = useCallback((ticket: Ticket) => {
+    const matches = statusFilterRef.current === 'ALL' || ticket.status === statusFilterRef.current;
+    setTickets((previous) => matches ? upsert(previous, ticket) : previous.filter((item) => item.id !== ticket.id));
+    if (!matches && selectedIdRef.current === ticket.id) {
+      selectedIdRef.current = null;
+      setSelectedId(null);
+    }
+  }, []);
+
+  const load = useCallback(async function loadQueue() {
+    if (inFlight.current) { reloadPending.current = true; return; }
     inFlight.current = true;
     const revision = updatesRevision.current;
+    const requestedStatus = statusFilterRef.current;
     setRefreshing(true);
     try {
-      const results = await Promise.all(Array.from({ length: pageCount.current }, (_, index) => getSupportTickets({ limit: 100, page: index + 1 })));
-      const byId = new Map<string, Ticket>();
-      results.forEach((result) => (result.data || []).forEach((ticket: Ticket) => byId.set(ticket.id, ticket)));
-      if (revision === updatesRevision.current) {
-        setTickets((previous) => [...byId.values()].map((incoming) => {
-          const existing = previous.find((ticket) => ticket.id === incoming.id);
-          return existing && Date.parse(existing.updatedAt) > Date.parse(incoming.updatedAt) ? existing : incoming;
-        }));
-        setTotal(results[0]?.meta?.total ?? byId.size);
-        if (selectedIdRef.current && !byId.has(selectedIdRef.current)) {
-          selectedIdRef.current = null;
-          setSelectedId(null);
-          setNotice('This ticket is no longer in the loaded queue. Its draft is kept for this visit.');
+      let snapshot: { results: { data: Ticket[] }[]; total: number; statuses: StatusCounts } | undefined;
+      // Counts and rows are separate reads. Retry once if a concurrent change makes them disagree.
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const [results, statusResults, overall] = await Promise.all([
+          Promise.all(Array.from({ length: pageCount.current }, (_, index) => getSupportTickets({ limit: 100, page: index + 1, ...(requestedStatus === 'ALL' ? {} : { status: requestedStatus }) }))),
+          Promise.all(STATUSES.map((status) => getSupportTickets({ limit: 1, page: 1, status }))),
+          requestedStatus === 'ALL' ? Promise.resolve(null) : getSupportTickets({ limit: 1, page: 1 }),
+        ]);
+        if (!mounted.current || revision !== updatesRevision.current || requestedStatus !== statusFilterRef.current) return;
+        const statuses = Object.fromEntries(STATUSES.map((status, index) => [status, ticketTotal(statusResults[index])])) as StatusCounts;
+        const overallTotal = ticketTotal(overall ?? results[0]);
+        const selectedTotal = requestedStatus === 'ALL' ? overallTotal : statuses[requestedStatus];
+        if (STATUSES.reduce((sum, status) => sum + statuses[status], 0) === overallTotal && ticketTotal(results[0]) === selectedTotal) {
+          snapshot = { results, total: overallTotal, statuses };
+          break;
         }
-        setNeedsReconciliation(false);
-        setActionError('');
-        setError('');
       }
+      if (!snapshot) throw new Error('Ticket counts changed during refresh');
+      const byId = new Map<string, Ticket>();
+      snapshot.results.forEach((result) => (result.data || []).forEach((ticket) => byId.set(ticket.id, ticket)));
+      setTickets((previous) => [...byId.values()].map((incoming) => {
+        const existing = previous.find((ticket) => ticket.id === incoming.id);
+        return existing && Date.parse(existing.updatedAt) > Date.parse(incoming.updatedAt) ? existing : incoming;
+      }));
+      setSummary({ total: snapshot.total, statuses: snapshot.statuses });
+      if (selectedIdRef.current && !byId.has(selectedIdRef.current)) {
+        selectedIdRef.current = null;
+        setSelectedId(null);
+        setNotice('This ticket is no longer in the loaded queue. Its draft is kept for this visit.');
+      }
+      setNeedsReconciliation(false);
+      setActionError('');
+      setError('');
       if (!teamLoaded.current) {
         try { setTeam(await getSupportTeam()); teamLoaded.current = true; }
         catch { setError('Tickets loaded, but the support team is unavailable. Refresh to try again.'); }
       }
-    } catch { setError('Unable to load the support queue. Check your connection and try again.'); }
-    finally { inFlight.current = false; setLoading(false); setRefreshing(false); }
+    } catch { if (mounted.current) setError('Unable to refresh the support queue and its counts. Check your connection and try again.'); }
+    finally {
+      inFlight.current = false;
+      if (mounted.current && reloadPending.current) {
+        reloadPending.current = false;
+        void loadQueue();
+      } else if (mounted.current) { setLoading(false); setRefreshing(false); }
+    }
   }, []);
   useEffect(() => {
+    mounted.current = true;
     void load();
     const stop = createSupportTicketsRealtimeStream({
-      onConnected: () => setStreamState('live'), onDisconnected: () => setStreamState('reconnecting'),
+      onConnected: () => {
+        setStreamState('live');
+        void load();
+      },
+      onDisconnected: () => setStreamState('reconnecting'),
       onEvent: (event, payload) => {
         const data = payload as { ticket?: Ticket; id?: string };
         if ((event === 'ticket_created' || event === 'ticket_updated') && data.ticket) {
           updatesRevision.current += 1;
-          setTickets((previous) => upsert(previous, data.ticket!));
+          applyTicket(data.ticket);
           if (event === 'ticket_created') setNotice(`${data.ticket.ticketNumber} received from ${data.ticket.tenant?.name || 'a workspace'}.`);
+          void load();
         }
         if (event === 'ticket_deleted' && data.id) {
           updatesRevision.current += 1;
           if (selectedIdRef.current === data.id) { selectedIdRef.current = null; setNotice('This ticket was removed from the queue.'); }
           setTickets((previous) => previous.filter((ticket) => ticket.id !== data.id));
           setSelectedId((previous) => previous === data.id ? null : previous);
+          void load();
         }
       },
     });
     const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 30000);
-    return () => { stop(); window.clearInterval(timer); };
-  }, [load]);
+    return () => { mounted.current = false; stop(); window.clearInterval(timer); };
+  }, [applyTicket, load]);
+  const selectStatus = (status: 'ALL' | Status) => {
+    if (status === statusFilterRef.current) return;
+    statusFilterRef.current = status;
+    updatesRevision.current += 1;
+    pageCount.current = 1;
+    selectedIdRef.current = null;
+    setSelectedId(null);
+    setStatusFilter(status);
+    setTickets([]);
+    setLoading(true);
+    void load();
+  };
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(''), 6000); return () => window.clearTimeout(timer); }, [notice]);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -122,16 +183,17 @@ export default function SupportTicketsPage() {
     return tickets.filter((ticket) => (!query || [ticket.subject, ticket.ticketNumber, ticket.requesterName, ticket.requesterEmail, ticket.tenant?.name].some((value) => value?.toLowerCase().includes(query))) && (statusFilter === 'ALL' || ticket.status === statusFilter) && (priorityFilter === 'ALL' || ticket.priority === priorityFilter) && (assigneeFilter === 'ALL' || (assigneeFilter === 'unassigned' ? !ticket.assignedTo : ticket.assignedTo === assigneeFilter)));
   }, [tickets, search, statusFilter, priorityFilter, assigneeFilter]);
   const hasFilters = search !== '' || statusFilter !== 'ALL' || priorityFilter !== 'ALL' || assigneeFilter !== 'ALL';
-  const clearFilters = () => { setSearch(''); setStatusFilter('ALL'); setPriorityFilter('ALL'); setAssigneeFilter('ALL'); };
+  const clearFilters = () => { setSearch(''); selectStatus('ALL'); setPriorityFilter('ALL'); setAssigneeFilter('ALL'); };
   const openTicket = (ticket: Ticket) => { setActionError(''); setConfirmDelete(false); setComposer('reply'); selectedIdRef.current = ticket.id; setSelectedId(ticket.id); };
   const closeTicket = () => { if (!busy) { selectedIdRef.current = null; setSelectedId(null); } };
   const update = async (operation: () => Promise<Ticket>, success: string) => {
     if (busy || needsReconciliation) return false;
     updatesRevision.current += 1;
     setBusy(true); setActionError('');
-    try { const ticket = await operation(); setTickets((previous) => upsert(previous, ticket)); setNotice(success); return true; }
+    let confirmed = false;
+    try { const ticket = await operation(); applyTicket(ticket); setNotice(success); confirmed = true; return true; }
     catch { setActionError('We could not confirm this update. Refresh the conversation and check its latest activity before retrying.'); setNeedsReconciliation(true); return false; }
-    finally { updatesRevision.current += 1; setBusy(false); }
+    finally { updatesRevision.current += 1; setBusy(false); if (confirmed) void load(); }
   };
   const changeStatus = (ticketId: string, status: Status) => update(() => updateTicketStatus(ticketId, status), `Ticket moved to ${LABELS[status].toLowerCase()}.`);
   const submitMessage = async () => {
@@ -144,9 +206,10 @@ export default function SupportTicketsPage() {
     if (!selectedTicket || busy || needsReconciliation) return;
     updatesRevision.current += 1;
     setBusy(true); setActionError('');
-    try { await deleteTicket(selectedTicket.id); setTickets((previous) => previous.filter((ticket) => ticket.id !== selectedTicket.id)); setTotal((previous) => Math.max(0, previous - 1)); selectedIdRef.current = null; setSelectedId(null); setNotice('Ticket removed from the support queue.'); }
+    let confirmed = false;
+    try { await deleteTicket(selectedTicket.id); setTickets((previous) => previous.filter((ticket) => ticket.id !== selectedTicket.id)); confirmed = true; selectedIdRef.current = null; setSelectedId(null); setNotice('Ticket removed from the support queue.'); }
     catch { setActionError('We could not confirm whether this ticket was removed. Refresh the queue before retrying.'); setNeedsReconciliation(true); }
-    finally { updatesRevision.current += 1; setBusy(false); }
+    finally { updatesRevision.current += 1; setBusy(false); if (confirmed) void load(); }
   };
 
   return <div className="support-page">
@@ -154,14 +217,14 @@ export default function SupportTicketsPage() {
     {notice && <div className="support-notice" role="status"><Check size={16} /><span>{notice}</span><button aria-label="Dismiss notification" onClick={() => setNotice('')}><X size={15} /></button></div>}
     {(error || (!selectedId && actionError)) && <div className="support-error" role="alert"><AlertCircle size={18} /><span>{error || actionError}</span><button className="btn btn-ghost" disabled={refreshing} onClick={() => void load()}>Retry</button></div>}
     <section className="support-workspace" aria-label="Support ticket queue">
-      <div className="support-queue-header"><div><h2>All conversations <span>{loading ? '—' : total}</span></h2><p>Prioritize requests and keep track of every response.</p></div><div className="support-view-switch" aria-label="Queue view"><button aria-label="List view" aria-pressed={view === 'list'} className={view === 'list' ? 'is-active' : ''} onClick={() => setView('list')}><List size={17} /></button><button aria-label="Board view" aria-pressed={view === 'board'} className={view === 'board' ? 'is-active' : ''} onClick={() => setView('board')}><LayoutGrid size={16} /></button></div></div>
-      <div className="support-tabs" aria-label="Filter tickets by status">{(['ALL', ...STATUSES] as const).map((status) => <button key={status} aria-pressed={statusFilter === status} className={statusFilter === status ? 'is-active' : ''} onClick={() => setStatusFilter(status)}>{status === 'ALL' ? 'All tickets' : LABELS[status]}<span>{loading ? '—' : status === 'ALL' ? total : tickets.filter((ticket) => ticket.status === status).length}</span></button>)}</div>
+      <div className="support-queue-header"><div><h2>All conversations <span>{!summary ? '—' : total}</span></h2><p>Prioritize requests and keep track of every response.</p></div><div className="support-view-switch" aria-label="Queue view"><button aria-label="List view" aria-pressed={view === 'list'} className={view === 'list' ? 'is-active' : ''} onClick={() => setView('list')}><List size={17} /></button><button aria-label="Board view" aria-pressed={view === 'board'} className={view === 'board' ? 'is-active' : ''} onClick={() => setView('board')}><LayoutGrid size={16} /></button></div></div>
+      <div className="support-tabs" aria-label="Filter tickets by status">{(['ALL', ...STATUSES] as const).map((status) => <button key={status} aria-pressed={statusFilter === status} className={statusFilter === status ? 'is-active' : ''} onClick={() => selectStatus(status)}>{status === 'ALL' ? 'All tickets' : LABELS[status]}<span>{!summary ? '—' : status === 'ALL' ? total : summary.statuses[status]}</span></button>)}</div>
       <div className="support-filters"><label className="support-search"><Search size={17} /><input aria-label="Search loaded tickets" placeholder="Search tickets, people, or workspaces…" value={search} onChange={(event) => setSearch(event.target.value)} />{search && <button aria-label="Clear search" onClick={() => setSearch('')}><X size={14} /></button>}</label><select aria-label="Filter by priority" value={priorityFilter} onChange={(event) => setPriorityFilter(event.target.value)}><option value="ALL">All priorities</option>{['LOW', 'MEDIUM', 'HIGH', 'URGENT'].map((value) => <option key={value} value={value}>{value[0] + value.slice(1).toLowerCase()}</option>)}</select><select aria-label="Filter by assignee" value={assigneeFilter} onChange={(event) => setAssigneeFilter(event.target.value)}><option value="ALL">All assignees</option><option value="unassigned">Unassigned</option>{team.map((member) => <option key={member.id} value={member.email}>{member.name}</option>)}</select>{hasFilters && <button className="support-reset" onClick={clearFilters}>Clear filters</button>}</div>
       {loading ? <div className="support-loading" role="status" aria-label="Loading support tickets">{Array.from({ length: 5 }, (_, index) => <div className="support-skeleton" key={index}><span /><div><i /><i /></div><i /></div>)}</div> : filteredTickets.length === 0 ? <div className="support-empty"><div className="support-empty-icon">{error && tickets.length === 0 ? <AlertCircle size={25} /> : hasFilters ? <Search size={25} /> : <Headphones size={25} />}</div><h3>{error && tickets.length === 0 ? 'The inbox is unavailable' : hasFilters ? 'No matching conversations' : 'You’re all caught up'}</h3><p>{error && tickets.length === 0 ? 'Refresh the queue to try loading your tickets again.' : hasFilters ? 'Try a different search or clear your filters.' : 'New customer requests will appear here as they arrive.'}</p>{hasFilters && <button className="btn btn-ghost" onClick={clearFilters}>Clear filters</button>}</div> : view === 'list' ? <div className="support-table-scroll"><table className="support-table"><thead><tr><th>Conversation</th><th>Workspace</th><th>Status</th><th>Priority</th><th>Assignee</th><th>Updated</th><th><span className="support-sr-only">Open ticket</span></th></tr></thead><tbody>{filteredTickets.map((ticket) => <tr key={ticket.id}><td><button className="support-ticket-link" onClick={() => openTicket(ticket)}><span className="support-avatar">{initials(ticket.requesterName)}</span><span><strong>{ticket.subject}</strong><small><span>{ticket.ticketNumber}</span><span>·</span>{ticket.requesterName}<span>·</span><MessageSquare size={12} />{ticket.messagesCount}</small></span></button></td><td><span className="support-workspace-name">{ticket.tenant?.name || '—'}</span></td><td><StatusBadge status={ticket.status} /></td><td><PriorityLabel priority={ticket.priority} /></td><td><span className={ticket.assignedToName ? 'support-assignee' : 'support-muted'}>{ticket.assignedToName || 'Unassigned'}</span></td><td><time dateTime={ticket.updatedAt} title={new Date(ticket.updatedAt).toLocaleString()}>{ago(ticket.updatedAt)}</time></td><td><button className="support-icon-button" aria-label={`Open ${ticket.ticketNumber}`} onClick={() => openTicket(ticket)}><ChevronRight size={17} /></button></td></tr>)}</tbody></table></div> : <div className="support-board">{STATUSES.filter((status) => statusFilter === 'ALL' || status === statusFilter).map((status) => {
         const items = filteredTickets.filter((ticket) => ticket.status === status);
-        return <section key={status} className={`support-column ${dragOver === status ? 'is-drag-over' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragOver(status); }} onDragLeave={() => setDragOver(null)} onDrop={(event) => { event.preventDefault(); setDragOver(null); const id = event.dataTransfer.getData('ticketId'); if (tickets.some((ticket) => ticket.id === id && ticket.status !== status)) void changeStatus(id, status); }}><header><StatusBadge status={status} /><span>{items.length}</span></header><div className="support-column-content">{items.length === 0 ? <p className="support-column-empty">No {LABELS[status].toLowerCase()} tickets</p> : items.map((ticket) => <button key={ticket.id} className="support-board-ticket" draggable={!busy && !needsReconciliation} onDragStart={(event) => event.dataTransfer.setData('ticketId', ticket.id)} onClick={() => openTicket(ticket)}><div><span>{ticket.ticketNumber}</span><PriorityLabel priority={ticket.priority} /></div><strong>{ticket.subject}</strong><p>{ticket.tenant?.name || ticket.requesterEmail}</p><footer><span className="support-avatar">{initials(ticket.requesterName)}</span><span>{ticket.requesterName}</span><time>{ago(ticket.updatedAt)}</time></footer></button>)}</div></section>;
+        return <section key={status} className={`support-column ${dragOver === status ? 'is-drag-over' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragOver(status); }} onDragLeave={() => setDragOver(null)} onDrop={(event) => { event.preventDefault(); setDragOver(null); const id = event.dataTransfer.getData('ticketId'); if (tickets.some((ticket) => ticket.id === id && ticket.status !== status)) void changeStatus(id, status); }}><header><StatusBadge status={status} /><span>{items.length} loaded</span></header><div className="support-column-content">{items.length === 0 ? <p className="support-column-empty">No {LABELS[status].toLowerCase()} tickets</p> : items.map((ticket) => <button key={ticket.id} className="support-board-ticket" draggable={!busy && !needsReconciliation} onDragStart={(event) => event.dataTransfer.setData('ticketId', ticket.id)} onClick={() => openTicket(ticket)}><div><span>{ticket.ticketNumber}</span><PriorityLabel priority={ticket.priority} /></div><strong>{ticket.subject}</strong><p>{ticket.tenant?.name || ticket.requesterEmail}</p><footer><span className="support-avatar">{initials(ticket.requesterName)}</span><span>{ticket.requesterName}</span><time>{ago(ticket.updatedAt)}</time></footer></button>)}</div></section>;
       })}</div>}
-      {!loading && <footer className="support-queue-footer"><span>{filteredTickets.length} of {tickets.length} loaded tickets{total > tickets.length ? ` · ${total} total` : ''}</span>{total > tickets.length ? <button className="btn btn-ghost" disabled={refreshing} onClick={() => { pageCount.current += 1; void load(); }}>{refreshing ? 'Loading…' : 'Load more tickets'}</button> : <span>{view === 'board' ? 'Drag a ticket to change its status' : 'Select a conversation to view details'}</span>}</footer>}
+      {!loading && summary && <footer className="support-queue-footer"><span>{filteredTickets.length} of {tickets.length} loaded tickets · {queueTotal} {statusFilter === 'ALL' ? 'total' : `${LABELS[statusFilter].toLowerCase()} total`}</span>{queueTotal > tickets.length ? <button className="btn btn-ghost" disabled={refreshing} onClick={() => { pageCount.current += 1; void load(); }}>{refreshing ? 'Loading…' : 'Load more tickets'}</button> : <span>{view === 'board' ? 'Drag a ticket to change its status' : 'Select a conversation to view details'}</span>}</footer>}
     </section>
     <dialog ref={dialogRef} className="support-detail" aria-labelledby="support-detail-title" aria-describedby="support-detail-description" onCancel={(event) => { event.preventDefault(); closeTicket(); }} onClick={(event) => { if (event.target === event.currentTarget) closeTicket(); }}>
       {selectedTicket && <div className="support-detail-content"><header className="support-detail-header"><div><span>{selectedTicket.ticketNumber}</span><h2 id="support-detail-title">{selectedTicket.subject}</h2><p id="support-detail-description">Conversation with {selectedTicket.requesterName}</p></div><button className="support-icon-button" disabled={busy} autoFocus aria-label="Close ticket details" onClick={closeTicket}><X size={20} /></button></header>

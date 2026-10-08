@@ -53,6 +53,15 @@ class SpaRouteMapTest(unittest.TestCase):
 
         self.assertRegex(workspace_rule, re.compile(r"(?:^|\|)insurance-claims(?:\||/|\))"))
 
+    def test_policy_routes_and_consent_assets_are_allowed_in_production(self) -> None:
+        patterns = [line.strip()[1:-3].strip() for line in ROUTE_MAP.read_text().splitlines()
+                    if line.strip().startswith("~") and line.strip().endswith(" 1;")]
+        for route in ("/privacy-policy", "/cookie-policy", "/cookie-policy/", "/accessibility",
+                      "/accessibility/", "/legal/privacy-controls.js", "/legal/legal.css"):
+            self.assertTrue(any(re.search(pattern, route) for pattern in patterns), route)
+        for route in ("/not-a-real-route", "/cookie-policy/unknown"):
+            self.assertFalse(any(re.search(pattern, route) for pattern in patterns), route)
+
     def test_demo_hierarchy_remains_publicly_routable(self) -> None:
         route_map = ROUTE_MAP.read_text()
 

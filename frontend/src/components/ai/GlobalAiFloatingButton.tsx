@@ -37,6 +37,8 @@ const HIDDEN_ROUTES = new Set([
     "/blog",
     "/sign-in.html",
     "/privacy-policy",
+    "/cookie-policy",
+    "/accessibility",
     "/terms-of-service",
     "/security",
     "/compare",

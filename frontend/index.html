@@ -32,7 +32,7 @@
   <script>
     (function () {
       var path = window.location.pathname.replace(/\/+$/, "") || "/";
-      var publicPaths = ["/", "/login", "/signin", "/sign-in.html", "/signup", "/forgot-password", "/reset-password", "/auth/callback", "/onboarding", "/features", "/resources", "/integrations", "/product", "/product.html", "/solutions", "/ai-estimator", "/pricing", "/contact", "/contact-us", "/book-demo", "/about", "/about-us", "/about-us.html", "/whats-new", "/blog", "/privacy-policy", "/terms-of-service", "/security", "/compare"];
+      var publicPaths = ["/", "/login", "/signin", "/sign-in.html", "/signup", "/forgot-password", "/reset-password", "/auth/callback", "/onboarding", "/features", "/resources", "/integrations", "/product", "/product.html", "/solutions", "/ai-estimator", "/pricing", "/contact", "/contact-us", "/book-demo", "/about", "/about-us", "/about-us.html", "/whats-new", "/blog", "/privacy-policy", "/cookie-policy", "/accessibility", "/terms-of-service", "/security", "/compare"];
       var isPublic = publicPaths.indexOf(path) !== -1 || /^\/(product|solutions|compare|blog|quote)\//.test(path) || /^\/estimate\/sign\//.test(path);
       document.documentElement.dataset.appShell = isPublic ? "public" : "workspace";
       if (!isPublic) {
@@ -196,6 +196,8 @@
       #root, #app-bootstrap-loader { transition: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="/legal/legal.css" />
+  <script defer src="/legal/privacy-controls.js"></script>
 </head>
 
 <body aria-busy="true">

@@ -24,7 +24,7 @@ export default function SolutionsPage() {
 
         <SectionShell className="relative grid items-start gap-10 lg:grid-cols-[0.98fr_1.02fr]">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-cyan">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-800">
               Solutions
             </div>
             <h1 className="mt-6 text-5xl font-bold leading-none tracking-[-0.05em] text-foreground md:text-6xl">
@@ -77,7 +77,7 @@ export default function SolutionsPage() {
       <section className="bg-background py-20 md:py-24">
         <SectionShell>
           <div className="max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-cyan">Choose your operating model</p>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-800">Choose your operating model</p>
             <h2 className="mt-4 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
               Start with the solution story that matches how your roofing business actually runs.
             </h2>
@@ -125,7 +125,7 @@ export default function SolutionsPage() {
             </p>
           </div>
           <div className="rounded-[2rem] border border-border/60 bg-white p-8 shadow-[0_18px_50px_rgba(15,23,42,0.06)] md:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-cyan">Next step</p>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-800">Next step</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               Want to see which solution path matches your team best?
             </h2>

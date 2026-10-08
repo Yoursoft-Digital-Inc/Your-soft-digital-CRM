@@ -100,7 +100,7 @@ jobs:
             export VITE_SIGNUP_WHATSAPP_ENABLED="${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
             npx tsc --noEmit -p tsconfig.app.json --pretty false
             node --test tests/*.test.mjs
-            npx vite build --outDir dist.next
+            npm run build -- --outDir dist.next
 
             echo "🏢 Building the standalone ZODO corporate site..."
             cd "$BUILD_DIR"

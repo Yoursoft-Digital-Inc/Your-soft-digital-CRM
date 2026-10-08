@@ -639,7 +639,7 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
           const navigationScripts = Array.from(parsedDocument.querySelectorAll("script[data-landing-navigation]"));
           const slot = parsedDocument.createElement("div");
           slot.setAttribute("data-static-content", "");
-          parsedDocument.body.replaceChildren(header, menu, slot, footer, ...navigationScripts);
+          parsedDocument.body.replaceChildren(header, menu, slot, footer, legalNav, ...navigationScripts);
           parsedDocument.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
             const href = anchor.getAttribute("href");
             if (href && href !== "#") anchor.setAttribute("href", `/${href}`);

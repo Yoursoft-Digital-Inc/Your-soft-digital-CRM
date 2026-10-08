@@ -31,7 +31,8 @@ Before treating the policy as a complete operational statement, the business sho
 `frontend/public/legal/privacy-controls.js` and `legal.css` provide the reusable browser controls. They are also copied into each static site's assets during its build.
 
 - Essential/requested service storage remains available.
-- Optional analytics and advertising default to off. The source scan found no active analytics/pixel loader on the audited public pages; integration catalog listings are not active trackers.
+- Optional analytics and advertising default to off. The original source scan found no active analytics/pixel loader. Rechecking against current production source found a newer Roofing homepage analytics loader; this release removes it because the tracker cannot reliably stop collection or pending transmissions on withdrawal. Optional tracking therefore remains disabled. The privacy runtime clears legacy visitor/session identifiers while preserving existing opt-out preferences. Integration catalog listings are not active trackers.
+- The removed Roofing tracker must not be re-enabled until it provides tested teardown for recording observers, timers, pending queues, unload beacons and optional identifiers, and the policies/consent inventory are updated.
 - Accept and reject use equivalent controls; category-specific saving is available.
 - A persistent Privacy & cookies button and policy/footer links reopen the settings.
 - Choices are origin-specific (including subdomains), expire after 180 days, synchronize across tabs and tolerate denied browser storage.

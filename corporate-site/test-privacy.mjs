@@ -8,9 +8,20 @@ await mkdir('output/privacy-audit',{recursive:true});
 try {
 for (const [port,name,domain] of [[Number(process.env.CORPORATE_TEST_PORT || 8765),'corporate','zodo.ca'],[Number(process.env.ROOFING_TEST_PORT || 8766),'roofing','roofing.zodo.ca'],[Number(process.env.SALES_TEST_PORT || 8767),'sales','sales.zodo.ca']]) {
  const context=await browser.newContext();
+ await context.addInitScript(() => {
+  localStorage.setItem('ys_analytics_visitor','legacy-test-visitor');
+  sessionStorage.setItem('ys_analytics_session','legacy-test-session');
+ });
+ const trackingRequests=[];
+ await context.route('**/api/v1/public/website-analytics/**', async route => {
+  trackingRequests.push(route.request().url());
+  await route.abort();
+ });
  const page=await context.newPage();
  const errors=[];
  await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'networkidle'});
+ assert.equal(await page.evaluate(()=>localStorage.getItem('ys_analytics_visitor')),null);
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('ys_analytics_session')),null);
  await page.locator('.zodo-consent-banner [data-choice="reject"]').click();
  await page.locator('.zodo-legal-links a[href="/cookie-policy"]').click();
  await page.waitForURL(/\/cookie-policy\/?$/);
@@ -68,6 +79,7 @@ for (const [port,name,domain] of [[Number(process.env.CORPORATE_TEST_PORT || 876
  await other.goto(`http://localhost:${port}/cookie-policy`,{waitUntil:'networkidle'});
  assert.equal(await other.evaluate(()=>window.ZodoPrivacy.hasConsent('analytics')),false);
  assert.ok(await other.locator('.zodo-consent-banner').isVisible());
+ assert.deepEqual(trackingRequests,[],`${name} must not load the tracker without reliable withdrawal support`);
  assert.deepEqual(errors,[],`${name} browser errors`);
  await context.close();
  console.log(`${name}: policy routes, consent lifecycle, dialog, per-origin storage and mobile checks passed`);

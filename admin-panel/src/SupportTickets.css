@@ -115,9 +115,16 @@
 .support-detail-section h3 > span { color: var(--text-secondary); font-weight: 400; }
 .support-description { font-size: 13px; line-height: 1.8; color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
 .support-attachments { display: grid; gap: 7px; margin-top: 15px; }
-.support-attachments a { display: flex; gap: 8px; align-items: center; border: 1px solid var(--border); border-radius: 7px; padding: 11px; text-decoration: none; color: var(--text-secondary); font-size: 12px; }
-.support-attachments a > span { flex: 1; overflow-wrap: anywhere; }
+.support-attachment-open { display: flex; gap: 8px; align-items: center; border: 1px solid var(--border); border-radius: 7px; padding: 11px; background: var(--bg-card, #fff); color: var(--text-secondary); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.support-attachment-open:disabled { cursor: wait; opacity: .7; }
+.support-attachment-open > span { flex: 1; overflow-wrap: anywhere; }
 .support-attachments small { color: var(--text-secondary); }
+.support-attachment-preview { border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.support-attachment-preview > header { display: flex; align-items: center; gap: 10px; padding: 10px; flex-wrap: wrap; }
+.support-attachment-preview strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.support-attachment-preview a { display: inline-flex; align-items: center; gap: 5px; color: var(--blue-ink); }
+.support-attachment-preview > img { display: block; max-width: 100%; max-height: 65vh; object-fit: contain; margin: auto; }
+.support-attachment-preview > p { padding: 0 10px 10px; }
 .support-activity { display: grid; gap: 10px; }
 .support-activity article { padding: 14px 15px; border: 1px solid var(--border); background: var(--bg-primary); border-radius: 9px; }
 .support-activity article.is-internal { background: var(--yellow-soft); border-color: color-mix(in srgb, var(--brand-yellow) 35%, white); }

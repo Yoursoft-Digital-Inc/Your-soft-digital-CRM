@@ -2,7 +2,7 @@ name: Deploy Zodo admin only
 
 on:
   push:
-    branches: [codex/website-chat-admin-sep27, codex/support-ticket-counts]
+    branches: [codex/website-chat-admin-sep27, codex/support-ticket-counts, codex/support-ticket-attachments]
     paths:
       - admin-panel/**
       - deployment/publish_admin.py

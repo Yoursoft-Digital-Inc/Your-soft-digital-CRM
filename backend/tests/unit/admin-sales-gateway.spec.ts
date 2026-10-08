@@ -28,7 +28,7 @@ function response() {
   res.headersSent = false;
   res.status = jest.fn((code: number) => { res.statusCode = code; return res; });
   res.json = jest.fn((body: unknown) => { res.body = body; return res; });
-  res.setHeader = jest.fn(); res.set = jest.fn(() => res); res.end = jest.fn();
+  res.setHeader = jest.fn(); res.set = jest.fn(() => res); res.end = jest.fn(); res.destroy = jest.fn();
   res.flushHeaders = jest.fn();
   return res as typeof res & Response;
 }
@@ -157,5 +157,142 @@ describe('single-login Sales admin gateway', () => {
     expect(isSalesAdminRoute('GET', '/support-tickets/stream')).toBe(true);
     expect(isSalesAdminRoute('PATCH', '/support-tickets/ticket-1/status')).toBe(true);
     expect(isSalesAdminRoute('DELETE', '/tenants/tenant-1')).toBe(true);
+  });
+
+  const ticketId = 'a590144c-983d-41fd-a7f5-8120a1c7d72f';
+  const attachmentPath = `/support-tickets/${ticketId}/attachments/file-1.png`;
+  const attachmentStream = () => ({ on: jest.fn(), pipe: jest.fn(), destroy: jest.fn() });
+
+  it.each([
+    '/support-tickets/not-a-uuid/attachments/file.png',
+    `/support-tickets/${ticketId}/attachments/.`,
+    `/support-tickets/${ticketId}/attachments/..`,
+    `/support-tickets/${ticketId}/attachments/%2e%2e`,
+    `/support-tickets/${ticketId}/attachments/a%2fb.png`,
+    `/support-tickets/${ticketId}/attachments/a%5cb.png`,
+    `/support-tickets/${ticketId}/attachments/a%252fb.png`,
+    `/support-tickets/${ticketId}/attachments/a%00.png`,
+    `/support-tickets/${ticketId}/attachments/a%0d%0a.png`,
+    `/support-tickets/${ticketId}/attachments/a%3fb.png`,
+    `/support-tickets/${ticketId}/attachments/bad%escape`,
+    `/support-tickets/${ticketId}/attachments/${'a'.repeat(256)}`,
+    `/support-tickets/${ticketId}/attachments/a.png/extra`,
+  ])('rejects an unsafe attachment route before connecting upstream: %s', async path => {
+    expect(isSalesAdminRoute('GET', path)).toBe(false);
+    const res = response();
+    await new AdminSalesGateway().handle(req('GET', path), res);
+    expect(res.statusCode).toBe(404);
+    expect(axios.post).not.toHaveBeenCalled();
+    expect(axios.request).not.toHaveBeenCalled();
+  });
+
+  it('limits attachment requests to GET and current platform super-admins', async () => {
+    expect(isSalesAdminRoute('GET', attachmentPath)).toBe(true);
+    for (const method of ['HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+      expect(isSalesAdminRoute(method, attachmentPath)).toBe(false);
+    }
+    (adminAuthService.getProfile as jest.Mock).mockResolvedValue({ id: 'central-admin', role: 'MANAGER', isActive: true });
+    const res = response();
+    await new AdminSalesGateway().handle(req('GET', attachmentPath), res);
+    expect(res.statusCode).toBe(403);
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+
+  it('canonicalizes encoded filenames and uses only the server-side Sales token', async () => {
+    const stream = attachmentStream();
+    (axios.request as jest.Mock).mockResolvedValue({ status: 200, headers: { 'content-type': 'image/png', 'content-length': '7' }, data: stream });
+    const res = response();
+    await new AdminSalesGateway().handle(req('GET', attachmentPath.replace('.png', '%2Epng')), res);
+    expect(axios.request).toHaveBeenCalledWith(expect.objectContaining({
+      url: `https://salesapi.zodo.ca/api/v1/admin${attachmentPath}`,
+      headers: { Authorization: 'Bearer SALES-SERVICE-TOKEN', Accept: '*/*', 'Accept-Encoding': 'identity' },
+      params: undefined, data: undefined, responseType: 'stream', decompress: false, maxRedirects: 0,
+    }));
+    expect(stream.pipe).toHaveBeenCalledWith(res);
+    expect(res.setHeader).toHaveBeenCalledWith('Content-Length', '7');
+    expect(res.json).not.toHaveBeenCalled();
+    const signal = (axios.request as jest.Mock).mock.calls[0][0].signal;
+    res.emit('close');
+    expect(signal.aborted).toBe(true);
+  });
+
+  it('preserves binary bytes and only selected safe headers through Express compression', async () => {
+    const payload = Buffer.from([0, 255, 128, 13, 10, 0, 241]);
+    const upstream = new PassThrough();
+    upstream.end(payload);
+    (axios.request as jest.Mock).mockResolvedValue({ status: 200, data: upstream, headers: {
+      'content-type': 'image/png', 'content-length': String(payload.length), 'content-encoding': 'identity',
+      'content-disposition': "inline; filename*=UTF-8''file-1.png",
+      'cache-control': 'public, max-age=31536000', location: 'https://untrusted.example/file',
+      'set-cookie': 'upstream-auth=do-not-forward', 'x-internal-token': 'SALES-SERVICE-TOKEN',
+    } });
+    const app = express();
+    app.use(compression());
+    const gateway = new AdminSalesGateway();
+    app.get('/support-tickets/:id/attachments/:storedName', (request, res) => {
+      request.admin = { adminId: 'central-admin', email: 'admin@example.test', role: 'SUPER_ADMIN' };
+      void gateway.handle(request, res);
+    });
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    try {
+      const result = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}${attachmentPath}`, {
+        headers: { 'Accept-Encoding': 'gzip' }, signal: AbortSignal.timeout(2000),
+      });
+      expect(result.status).toBe(200);
+      expect(Buffer.from(await result.arrayBuffer())).toEqual(payload);
+      expect(result.headers.get('content-type')).toBe('image/png');
+      expect(result.headers.get('content-disposition')).toBe("inline; filename*=UTF-8''file-1.png");
+      expect(result.headers.get('content-length')).toBe(String(payload.length));
+      expect(result.headers.get('cache-control')).toBe('private, no-store, no-transform');
+      expect(result.headers.get('x-content-type-options')).toBe('nosniff');
+      for (const name of ['location', 'set-cookie', 'x-internal-token', 'content-encoding']) {
+        expect(result.headers.get(name)).toBeNull();
+      }
+    } finally {
+      upstream.destroy(); server.closeAllConnections();
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
+  });
+
+  it.each([302, 401, 403, 404, 500])('does not relay attachment error/redirect bodies or credentials (%i)', async status => {
+    const stream = attachmentStream();
+    (axios.request as jest.Mock).mockResolvedValue({ status, headers: { location: 'https://untrusted.example' }, data: stream });
+    const res = response();
+    await new AdminSalesGateway().handle(req('GET', attachmentPath), res);
+    expect(stream.destroy).toHaveBeenCalledTimes(1);
+    expect(stream.pipe).not.toHaveBeenCalled();
+    expect(res.statusCode).toBe(status === 403 || status === 404 ? status : 502);
+    expect(JSON.stringify(res.body)).not.toMatch(/TOKEN|secret|untrusted/);
+    expect(axios.request).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a compressed attachment instead of forwarding an incorrect length or encoding', async () => {
+    const stream = attachmentStream();
+    (axios.request as jest.Mock).mockResolvedValue({ status: 200, headers: { 'content-encoding': 'gzip' }, data: stream });
+    const res = response();
+    await new AdminSalesGateway().handle(req('GET', attachmentPath), res);
+    expect(res.statusCode).toBe(502);
+    expect(stream.destroy).toHaveBeenCalled();
+    expect(stream.pipe).not.toHaveBeenCalled();
+  });
+
+  it('discards unsafe attachment headers and stops a broken binary stream', async () => {
+    const stream = attachmentStream();
+    (axios.request as jest.Mock).mockResolvedValue({ status: 200, data: stream, headers: {
+      'content-type': 'text/html\r\nX-Injected: yes',
+      'content-disposition': 'inline; filename=x\r\nSet-Cookie: injected',
+      'content-length': '-1',
+    } });
+    const res = response();
+    await new AdminSalesGateway().handle(req('GET', attachmentPath), res);
+    expect(res.set).toHaveBeenCalledWith(expect.objectContaining({
+      'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment',
+    }));
+    expect(res.setHeader).not.toHaveBeenCalledWith('Content-Length', expect.anything());
+    const onError = stream.on.mock.calls.find(([event]) => event === 'error')![1];
+    onError();
+    expect(res.destroy).toHaveBeenCalled();
+    expect(res.end).not.toHaveBeenCalled();
   });
 });

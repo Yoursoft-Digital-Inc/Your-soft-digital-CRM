@@ -53,7 +53,7 @@ Automated tests cover the nine policy pages and three consent dialogs, Corporate
 - Corporate and Sales static build integrity checks.
 - Roofing and Sales production frontend builds.
 - Sales full TypeScript check.
-- Roofing full TypeScript check reports existing errors in unrelated CRM code (for example AddBookingDialog's `value_disabled`, InvoiceForm's `next/navigation` import, and attendance fixture types). No diagnostics reference the new policy page, generated policy data, route changes or consent implementation.
+- The original mixed Roofing worktree TypeScript check reported errors in unrelated CRM code (for example AddBookingDialog's `value_disabled`, InvoiceForm's `next/navigation` import, and attendance fixture types). No diagnostics reference the new policy page, generated policy data, route changes or consent implementation.
 - `corporate-site/test-privacy.mjs`: routes, ownership/domain content, footer navigation, consent defaults/accept/reject/withdrawal/category settings, expiry, origin separation, blocked storage, dialog focus and mobile overflow; axe checks of policy pages/dialogs.
 - `corporate-site/test-public-accessibility.mjs`: automated checks on the seven additional public routes listed above.
 - Reports and screenshots: `output/privacy-audit/`.
@@ -80,6 +80,6 @@ Requirements depend on jurisdiction, organization and audience. The supplied gen
 
 ## Isolated release preparation (October 8, 2026)
 
-The Roofing release was ported onto `07f6dc8`, preserving the newer deployed payment, routing and corporate-page work. Only privacy, consent and accessibility changes were selected; unrelated local administrator, backend and mobile changes were excluded. The newer homepage automation labels and numbered stages needed additional contrast fixes. Corporate static integrity checks, frontend production build, 14 routing tests, policy/consent checks and the public accessibility suites passed against the isolated release. Tests can use `CORPORATE_TEST_PORT`, `ROOFING_TEST_PORT` and `SALES_TEST_PORT` to target separate previews.
+The Roofing release was ported onto `07f6dc8`, preserving the newer deployed payment, routing and corporate-page work. Only privacy, consent and accessibility changes were selected; unrelated local administrator, backend and mobile changes were excluded. The newer homepage automation labels and numbered stages needed additional contrast fixes. Corporate static integrity checks, frontend production build, full TypeScript check, all 675 frontend unit tests, 14 routing tests, policy/consent checks and the public accessibility suites passed against the isolated release. Tests can use `CORPORATE_TEST_PORT`, `ROOFING_TEST_PORT` and `SALES_TEST_PORT` to target separate previews.
 
 The scoped deployment publishes built frontend/public files and narrow legal routing only. It creates server-side backups and automatically restores files/configuration if publication verification fails. It does not run backend migrations or change customer records/uploads. See the GitHub release run for its final deployed commit and outcome.

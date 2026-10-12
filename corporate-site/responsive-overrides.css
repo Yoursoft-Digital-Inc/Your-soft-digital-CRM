@@ -2600,6 +2600,55 @@ button.cp-view-all { border: 0; background: none; font: inherit; cursor: pointer
   .section-hero .hero-brand-pair .zodo-center-icon { width: 42px; height: 42px; }
   .section-hero .reminders-group > .clock { left: 24px !important; }
 }
+
+/* Ticket references: keep the clock beside the reminder and the tick on its paper. */
+@media (max-width: 768px) {
+  .section-hero .reminders-group > .clock {
+    left: clamp(-20px, calc(116px - 35vw), 4px) !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .section-hero {
+    --hero-paper-width: clamp(190px, 15.4vw, 295px);
+    --hero-symbol-size: clamp(96px, 7.8vw, 150px);
+  }
+  .section-hero .sticky-group {
+    top: 14px !important;
+    left: 30px !important;
+    width: clamp(225px, 18.1vw, 345px) !important;
+  }
+  .section-hero .hero-notes-svg { width: 100% !important; }
+  .section-hero .leftoverlaycard > img {
+    top: 10.5% !important;
+    width: var(--hero-paper-width) !important;
+  }
+  .section-hero .bluetick {
+    top: calc(10.5% + var(--hero-paper-width) * .55) !important;
+    left: calc(var(--hero-paper-width) * .32 - 16px) !important;
+    width: var(--hero-symbol-size) !important;
+  }
+  .section-hero .reminders-group {
+    top: 6% !important;
+    width: 300px !important;
+    height: 320px !important;
+  }
+  .section-hero .hero-reminder-svg { left: 48px !important; width: 260px !important; }
+  .section-hero .reminders-group > .clock {
+    top: 65px !important;
+    left: -16px !important;
+    width: var(--hero-symbol-size) !important;
+  }
+  .section-hero .rightoverlaycard {
+    top: 122px !important;
+    left: 138px !important;
+    width: 160px !important;
+  }
+  .section-hero img.rightoverlaycard-svg.blankcutbox { width: 160px !important; }
+}
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .section-hero .sticky-group { left: 20px !important; width: 225px !important; }
+}
 /* Keep every task and timeline inside the graphic, including at narrow widths. */
 .section-features .feat-row2-left { max-height: none; min-width: 0; padding: 24px; }
 .section-features .feat-row2-left-inner { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 16px; }

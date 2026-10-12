@@ -3257,6 +3257,52 @@ img.yt-icon {
   left: 37px;
 }
 
+/* Shared footer content rail leaves a real gap between copy and navigation. */
+.section-footer .footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  align-items: start;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto 40px;
+  gap: clamp(48px, 7vw, 128px);
+}
+.section-footer .footer-brand { min-width: 0; max-width: none; }
+.section-footer .footer-heading { width: auto; max-width: 550px; font-size: clamp(32px, 3.2vw, 44px); }
+.section-footer .footer-nav { justify-content: flex-end; padding-top: 70px; gap: clamp(32px, 4vw, 64px); }
+.section-footer .footer-col a { top: 0; color: #6b7280; font-size: 17px; }
+.section-footer .footer-col a:hover,
+.section-footer .footer-col a:focus-visible { color: #111827; }
+@media (max-width: 768px) {
+  .section-footer .footer-top { grid-template-columns: minmax(0, 1fr); }
+  .section-footer .footer-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px !important; padding-top: 0; }
+  .section-footer .footer-col { min-width: 0; }
+  .section-footer .footer-col a { width: 100% !important; font-size: 14px !important; }
+}
+
+.static-landing-page .pill-btn.zodo-section-label,
+.static-landing-page .privacy-hero-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 13px 18px;
+  border: 1px solid #bcbcbc;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: .04em;
+  text-transform: none;
+  box-shadow: 0 12px 20px -6px;
+  position: static;
+  margin: 0 0 16px;
+}
+@media (max-width: 767px) {
+  .static-landing-page .pill-btn.zodo-section-label,
+  .static-landing-page .privacy-hero-badge { font-size: 14px; padding: 9px 14px; }
+}
+
 /* Requested hero-only refinements */
 .section-hero {
   background-image:

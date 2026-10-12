@@ -2591,28 +2591,21 @@ button.cp-view-all { border: 0; background: none; font: inherit; cursor: pointer
   .section-hero .hero-brand-pair .zodo-center-icon { width: 42px; height: 42px; }
   .section-hero .reminders-group > .clock { left: 24px !important; }
 }
+/* Keep every task and timeline inside the graphic, including at narrow widths. */
+.section-features .feat-row2-left { max-height: none; min-width: 0; padding: 24px; }
+.section-features .feat-row2-left-inner { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 16px; }
+.section-features .feat-tracking-icons { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.section-features .feat-tracking-icons img { position: static; width: 64px; max-width: 40%; height: auto; }
+.section-features .feat-row2-text { padding: 0; margin: 0; }
+.section-features .feat-row2-cards { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; height: auto !important; min-height: 0; margin: 0; overflow: visible; }
+.section-features .feat-row2-cards > :is(.feat-img-timeline, .feat-img-tasks) { position: static !important; inset: auto !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto; margin: 0; }
 @media (max-width: 768px) {
-  .section-features .feat-row2-left { padding: 24px 0 0 !important; overflow: hidden; }
-  .section-features .feat-row2-left-inner { display: flex; flex-direction: column; gap: 0; }
-  .section-features .feat-row2-left-inner > :first-child { order: 0; align-self: flex-start; margin: 0 24px 16px; }
-  .section-features .feat-row2-text { order: 1; width: auto; margin: 0; padding: 0 24px; }
+  .section-features .feat-row2-left-inner { display: flex; flex-direction: column; gap: 16px; }
+  .section-features .feat-tracking-icons { order: 0; width: 100%; }
+  .section-features .feat-row2-text { order: 1; width: 100%; }
   .section-features .feat-row2-text .feat-card-title { margin: 0 0 12px; padding: 0; font-size: 22px; line-height: 1.3; }
   .section-features .feat-row2-text .feat-card-desc { font-size: 14px; line-height: 1.65; margin: 0; }
-  .section-features .doublearrow { width: 72px; }
-  .section-features .feat-row2-cards {
-    order: 2; position: relative; display: block; flex: none;
-    width: 100%; height: auto !important; min-height: 0; aspect-ratio: 1.15;
-    margin: 12px 0 -1px; overflow: hidden;
-  }
-  /* Crop the SVG's transparent gutters, not the surrounding feature container. */
-  .section-features .feat-row2-cards > .feat-img-timeline {
-    position: absolute !important; inset: 0 -17% auto auto !important;
-    width: 96% !important; max-width: none !important;
-  }
-  .section-features .feat-row2-cards > .feat-img-tasks {
-    position: absolute !important; inset: auto -16% -8% auto !important;
-    width: 108% !important; max-width: none !important;
-  }
+  .section-features .feat-row2-cards { order: 2; aspect-ratio: auto; }
 }
 
 /* Accessibility: maintain AA contrast on pale backgrounds and blue pricing panels. */
@@ -2632,3 +2625,72 @@ section.section-solutions .pill-btn.solns { color: #4b5563; }
 /* Keep About page labels readable without reducing the entire logo group opacity. */
 .about-page-wrapper .pp-hero-label { color: #2456ae; }
 .about-page-wrapper .partner-logo { opacity: 1; color: #4b5563; }
+
+/* Support review: consistent navigation, section labels and legal-page controls. */
+.section-footer .footer-col a { color: #6b7280; }
+.section-footer .footer-col a:hover,
+.section-footer .footer-col a:focus-visible { color: #111827; }
+.navbar .nav-links .nav-link--dropdown:hover,
+.navbar .nav-links .nav-link--dropdown:focus-visible,
+.navbar-container.industries-open .nav-link--dropdown { color: #2563eb; }
+.terms-hero h1, .terms-hero h1 .pricing-title-blue { color: #2563eb; }
+.zodo-legal .privacy-sidebar-nav a { color: #6b7280; }
+.zodo-legal .privacy-sidebar-nav a:hover,
+.zodo-legal .privacy-sidebar-nav a:focus-visible,
+.zodo-legal .privacy-sidebar-nav a.active { color: #2563eb; }
+.zodo-legal .privacy-sidebar-nav .privacy-nav-index { color: inherit; }
+.terms-section { scroll-margin-top: 110px; }
+.terms-sidebar-nav .terms-nav-link:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.pp-integration-explore { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; color: #2563eb; text-decoration: underline; text-underline-offset: 3px; }
+.pp-integration-explore:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.pp-hero { background-color: #fff; background-image: radial-gradient(#d1d5db 1px, transparent 1px); background-size: 20px 20px; }
+.section-solutions .dashboard-img,
+.sol-hero-visual { display: block; width: 100%; max-width: 100%; height: auto; object-fit: contain; }
+.wn-timeline-container [hidden] { display: none !important; }
+.wn-results-status { color: #4b5563; text-align: center; margin-top: 16px; }
+@media (min-width: 821px) {
+  .terms-accordion-button { display: block; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: default; }
+  .terms-section-content { max-height: none !important; overflow: visible; }
+}
+@media (min-width: 1025px) {
+  body:has(.about-page-wrapper) .footer-icons-section .calender-icon { visibility: hidden; }
+}
+@media (max-width: 820px) {
+  .terms-nav-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; }
+  .terms-sidebar-nav.terms-sidebar-nav--open { display: grid; }
+  .terms-section-content > :last-child { margin-bottom: 0; }
+  .terms-section--open .terms-section-content { max-height: none !important; }
+}
+@media (max-width: 767px) {
+  :root { --zodo-public-gutter: 16px; }
+  .pricing-main-wrapper, .about-container, .sol-container,
+  .cp-container, .blog-main-inner, .blog-content-inner { padding-inline: 16px; }
+  .pp-hero, .wn-hero, .pricing-hero, .about-section { padding-top: 32px; }
+  section.section-solutions { padding-inline: 16px; }
+  .section-solutions .solutions-top > .pill-btn { display: table; margin-inline: auto; }
+}
+
+.pill-btn, .pill-btn.zodo-section-label {
+  display: inline-block; width: fit-content; padding: 13px 18px;
+  border: 1px solid #bcbcbc; border-radius: 999px;
+  background: #f3f4f6; color: #4b5563; font-size: 18px; font-weight: 400;
+  line-height: 1.4; letter-spacing: .04em; text-transform: none;
+  box-shadow: 0 12px 20px -6px; position: static; margin: 0 0 16px;
+}
+@media (max-width: 767px) { .pill-btn, .pill-btn.zodo-section-label { font-size: 14px; padding: 9px 14px; } }
+
+.zodo-section-label-row { grid-column: 1 / -1; text-align: center; }
+.zodo-section-label-row + .sol-section-title { margin-top: 0; }
+@media (max-width: 767px) {
+  .pricing-hero-sec { padding: 32px 0 24px; }
+  .pricing-toggle-sec { margin-bottom: 24px; }
+  .pricing-cards-sec { margin-bottom: 40px; }
+  .pricing-benefits-sec, .pricing-compare-sec, .pricing-faq-sec, .pricing-cta-sec { padding-block: 32px; }
+  .about-section { padding-block: 40px; }
+  .cp-methods, .cp-bottom, .wn-main, .wn-cta-section, .blog-main { padding-block: 40px; }
+}
+
+/* Keep the supplied About artwork complete, including its edge captions. */
+.about-journey .journey-image-wrapper { aspect-ratio: 1537 / 1023; }
+.about-journey .journey-image { object-fit: contain; }
+.about-journey .journey-image-wrapper:hover .journey-image { transform: none; }

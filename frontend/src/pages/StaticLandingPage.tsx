@@ -27,8 +27,8 @@ type StaticScript = {
 const LANDING_BASE_PATH = "/landing/";
 // These public files have stable names and a one-hour production cache lifetime.
 const LANDING_ASSET_REVISIONS: Record<string, string> = {
-  "styles.css": "20260920",
-  "ticket-public-updates.css": "20260926c",
+  "styles.css": "20261010",
+  "ticket-public-updates.css": "20261010",
   "product.css": "20260925",
   "product-layout.css": "20260926b",
   "contact-dialog.css": "20260927",
@@ -460,6 +460,34 @@ const collectHeadElements = (document: Document) => {
   );
 };
 
+const normalizeSectionLabels = (page: Document) => {
+  page.querySelectorAll(".pill-btn, .pp-hero-label, .about-badge, .sol-eyebrow, .wn-hero-label, .pricing-badge, .blog-badge, .blog-hero-label, .cp-label")
+    .forEach((label) => label.classList.add("pill-btn", "zodo-section-label"));
+
+  const labels: Record<string, string> = {
+    "pp-features-title": "Features",
+    "pp-built-title": "Built for your team",
+    "pp-integrations-title": "Integrations",
+    "pp-cta-title": "Get started",
+    "pricing-faq-title": "FAQs",
+    "cp-section-title": "Contact options",
+    "cp-office-title": "Our location",
+    "cp-faq-title": "FAQs",
+    "cp-cta-title": "Get started",
+    "wn-cta-title": "Stay updated",
+    "blog-featured-title": "Featured article",
+  };
+  for (const [headingClass, text] of Object.entries(labels)) {
+    page.querySelectorAll(`.${headingClass}`).forEach((heading) => {
+      if (heading.previousElementSibling?.classList.contains("zodo-section-label")) return;
+      const label = page.createElement("span");
+      label.className = "pill-btn zodo-section-label";
+      label.textContent = text;
+      heading.before(label);
+    });
+  }
+};
+
 // The Roofing homepage owns the shared navigation, including its mobile menu.
 const reuseRoofingNavigation = async (page: Document, includeFooter = false) => {
   const response = await fetch(`${LANDING_BASE_PATH}index.html`, { cache: "no-cache" });
@@ -625,6 +653,7 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
 
         const markup = await response.text();
         const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
+        normalizeSectionLabels(parsedDocument);
         const legalNav = parsedDocument.createElement("nav");
         legalNav.className = "zodo-legal-links";
         legalNav.setAttribute("aria-label", "Legal and accessibility");

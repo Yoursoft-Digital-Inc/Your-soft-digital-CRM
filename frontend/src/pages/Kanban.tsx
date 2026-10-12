@@ -542,7 +542,7 @@ const KanbanColumnComponent = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "flex flex-col bg-[#F8FAFC]/50 rounded-md border-2 border-dashed transition-all h-full",
+        "flex min-h-0 flex-col bg-[#F8FAFC]/50 rounded-md border-2 border-dashed transition-all h-full",
         isDragOver
           ? `${colors.border} ${colors.bg} scale-[1.01] shadow-lg`
           : "border-transparent"
@@ -554,7 +554,7 @@ const KanbanColumnComponent = ({
       {/* Column Header — sticky so it stays visible while scrolling */}
       <div
         className={cn(
-          "p-4 rounded-t-2xl sticky top-0 z-10 bg-[#F8FAFC] backdrop-blur-sm",
+          "shrink-0 p-4 rounded-t-2xl sticky top-0 z-10 bg-[#F8FAFC] backdrop-blur-sm",
           colors.header
         )}
       >
@@ -596,7 +596,7 @@ const KanbanColumnComponent = ({
       <div
         ref={scrollContainerRef}
         data-testid={`kanban-dropzone-${column.id}`}
-        className="min-h-0 flex-1 p-3 space-y-3 overflow-y-auto custom-scrollbar"
+        className="min-h-0 flex-1 p-3 space-y-3 overflow-y-auto overscroll-contain custom-scrollbar"
       >
         <AnimatePresence mode="popLayout">
           {column.tasks.map((task) => (
@@ -1491,7 +1491,7 @@ const KanbanPage: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 * index }}
-                  className="h-full"
+                  className="h-full min-h-0"
                 >
                   <KanbanColumnComponent
                     column={column}

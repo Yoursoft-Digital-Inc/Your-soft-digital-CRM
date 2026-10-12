@@ -474,134 +474,112 @@
   const termsNavToggle = document.querySelector('.terms-nav-toggle');
   const termsNav = document.getElementById('termsNavigation');
   const termsNavLinks = document.querySelectorAll('.terms-nav-link');
-  const termsSections = Array.from(termsNavLinks)
-    .map(link => document.querySelector(link.getAttribute('href')))
-    .filter(section => section);
-
+  // Read sections independently of the navigation so new clauses join the mobile accordion.
+  const termsSections = Array.from(document.querySelectorAll('.terms-content > .terms-section'));
   const mobileTermsQuery = window.matchMedia('(max-width: 820px)');
+
+  function setActiveTermsSection(id) {
+    termsNavLinks.forEach(link => {
+      const active = link.getAttribute('href') === `#${id}`;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
 
   function closeAllTermsSections() {
     termsSections.forEach(section => {
       section.classList.remove('terms-section--open');
-      const button = section.querySelector('.terms-accordion-button');
-      if (button) button.setAttribute('aria-expanded', 'false');
+      section.querySelector('.terms-accordion-button')?.setAttribute('aria-expanded', 'false');
       const panel = section.querySelector('.terms-section-content');
-      if (panel) panel.style.maxHeight = '0px';
+      if (panel) { panel.style.maxHeight = '0px'; panel.inert = mobileTermsQuery.matches; }
     });
   }
 
   function openTermsSection(section) {
     if (!section) return;
+    setActiveTermsSection(section.id);
     section.classList.add('terms-section--open');
-    const button = section.querySelector('.terms-accordion-button');
-    if (button) button.setAttribute('aria-expanded', 'true');
+    section.querySelector('.terms-accordion-button')?.setAttribute('aria-expanded', 'true');
     const panel = section.querySelector('.terms-section-content');
-    if (panel) panel.style.maxHeight = `${panel.scrollHeight}px`;
+    if (panel) { panel.inert = false; panel.style.maxHeight = `${panel.scrollHeight}px`; }
   }
 
   function buildTermsAccordion() {
-    if (!termsSections.length || termsSections[0].querySelector('.terms-accordion-button')) return;
-
     termsSections.forEach(section => {
+      if (section.querySelector('.terms-accordion-button')) return;
       const heading = section.querySelector('h2');
       if (!heading) return;
-
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'terms-accordion-button';
       button.setAttribute('aria-expanded', 'false');
-
-      while (heading.firstChild) {
-        button.appendChild(heading.firstChild);
-      }
+      while (heading.firstChild) button.appendChild(heading.firstChild);
       heading.appendChild(button);
-
       const panel = document.createElement('div');
       panel.className = 'terms-section-content';
-
-      const contentChildren = Array.from(section.children).slice(1);
-      contentChildren.forEach(child => panel.appendChild(child));
+      panel.id = `${section.id}-content`;
+      panel.inert = true;
+      button.setAttribute('aria-controls', panel.id);
+      Array.from(section.children).slice(1).forEach(child => panel.appendChild(child));
       section.appendChild(panel);
-
       button.addEventListener('click', () => {
+        if (!mobileTermsQuery.matches) return;
         const isOpen = section.classList.contains('terms-section--open');
         closeAllTermsSections();
-        if (!isOpen) {
-          openTermsSection(section);
-        }
+        if (!isOpen) openTermsSection(section);
       });
     });
-
-    openTermsSection(termsSections[0]);
-  }
-
-  function handleTermsAccordionBreakpoint(event) {
-    if (event.matches) {
-      buildTermsAccordion();
+    if (!termsSections.some(section => section.classList.contains('terms-section--open'))) {
+      openTermsSection(termsSections.find(section => `#${section.id}` === location.hash) || termsSections[0]);
     }
   }
 
-  if (mobileTermsQuery.matches) {
-    buildTermsAccordion();
-  }
-
-  if (typeof mobileTermsQuery.addEventListener === 'function') {
-    mobileTermsQuery.addEventListener('change', handleTermsAccordionBreakpoint);
-  } else if (typeof mobileTermsQuery.addListener === 'function') {
-    mobileTermsQuery.addListener(handleTermsAccordionBreakpoint);
-  }
-
-  if (termsNavToggle && termsNav) {
-    termsNavToggle.addEventListener('click', () => {
-      const expanded = termsNavToggle.getAttribute('aria-expanded') === 'true';
-      termsNavToggle.setAttribute('aria-expanded', String(!expanded));
-      termsNav.classList.toggle('terms-sidebar-nav--open');
+  function syncTermsBreakpoint() {
+    if (mobileTermsQuery.matches) buildTermsAccordion();
+    termsSections.forEach(section => {
+      const panel = section.querySelector('.terms-section-content');
+      if (panel) panel.inert = mobileTermsQuery.matches && !section.classList.contains('terms-section--open');
     });
   }
+  syncTermsBreakpoint();
+  mobileTermsQuery.addEventListener?.('change', syncTermsBreakpoint);
+
+  termsNavToggle?.addEventListener('click', () => {
+    const expanded = termsNavToggle.getAttribute('aria-expanded') === 'true';
+    termsNavToggle.setAttribute('aria-expanded', String(!expanded));
+    termsNav?.classList.toggle('terms-sidebar-nav--open', !expanded);
+  });
 
   termsNavLinks.forEach(link => {
     link.addEventListener('click', event => {
-      event.preventDefault();
-      const targetId = link.getAttribute('href');
-      const target = document.querySelector(targetId);
+      const target = termsSections.find(section => link.getAttribute('href') === `#${section.id}`);
       if (!target) return;
-
-      termsNavLinks.forEach(item => item.classList.remove('active'));
-      link.classList.add('active');
-      termsNav.classList.remove('terms-sidebar-nav--open');
-      termsNavToggle && termsNavToggle.setAttribute('aria-expanded', 'false');
-
-      if (mobileTermsQuery.matches) {
-        const section = target.closest('.terms-section');
-        if (section) {
-          closeAllTermsSections();
-          openTermsSection(section);
-        }
-      }
-
-      const headerOffset = 100;
-      const elementPosition = target.getBoundingClientRect().top + window.pageYOffset;
-      const offsetPosition = elementPosition - headerOffset;
-
-      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+      event.preventDefault();
+      setActiveTermsSection(target.id);
+      termsNav?.classList.remove('terms-sidebar-nav--open');
+      termsNavToggle?.setAttribute('aria-expanded', 'false');
+      if (mobileTermsQuery.matches) { closeAllTermsSections(); openTermsSection(target); }
+      history.replaceState(null, '', `#${target.id}`);
+      // An immediate move avoids highlighting intermediate sections during smooth scrolling.
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset - 110, behavior: 'instant' });
     });
   });
 
-  if ('IntersectionObserver' in window && termsSections.length) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const id = entry.target.id;
-        termsNavLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-        });
-      });
-    }, {
-      rootMargin: '-25% 0px -55% 0px',
-      threshold: 0.1
-    });
-
-    termsSections.forEach(section => observer.observe(section));
+  if (termsSections.length) {
+    let scheduled = false;
+    const syncActiveSection = () => {
+      scheduled = false;
+      if (mobileTermsQuery.matches) return;
+      const current = termsSections.filter(section => section.getBoundingClientRect().top <= 150).at(-1) || termsSections[0];
+      setActiveTermsSection(current.id);
+    };
+    window.addEventListener('scroll', () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(syncActiveSection);
+    }, { passive: true });
+    syncActiveSection();
   }
 })();
 /* ============================================================

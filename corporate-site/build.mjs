@@ -274,6 +274,34 @@ const transformPage = async ({ source, output, route, detail }) => {
   }
   markup = markup.replace(/<\/head>/i, `<link rel="stylesheet" href="/assets/zodo-legal/legal.css?v=${legalAssetVersion}"><script defer src="/assets/zodo-legal/privacy-controls.js?v=${legalAssetVersion}"></script></head>`);
   markup = markup.replace(/<\/body>/i, `${legalLinks}</body>`);
+  const sectionLabels = {
+    'pp-features-title': 'Features', 'pp-built-title': 'Built for your team',
+    'pp-integrations-title': 'Integrations', 'pp-cta-title': 'Get started',
+    'pricing-faq-title': 'FAQs', 'cp-section-title': 'Contact options',
+    'cp-office-title': 'Our location', 'cp-faq-title': 'FAQs',
+    'cp-cta-title': 'Get started', 'wn-cta-title': 'Stay updated',
+    'blog-featured-title': 'Featured article', 'bd-section-heading': 'Product demos',
+    'bd-what-heading': 'Your demo', 'pp-trusted-label': 'Connected platform',
+  };
+  markup = markup.replace(/<h([23]) class="([^"]+)">/g, (heading, level, classes) => {
+    const label = sectionLabels[classes];
+    return label ? `<span class="pill-btn zodo-section-label">${label}</span>${heading}` : heading;
+  });
+  const plainHeadingLabels = {
+    'What your team can do': 'Capabilities', 'A connected workflow': 'Workflow',
+    'Before you get started': 'Getting started', 'The work we care about': 'Our work',
+    'Opportunities': 'Careers', 'Tell us about your work': 'Join our team',
+    'Ready to solve your workflow pain points?': 'Get started',
+  };
+  markup = markup.replace(/<h2>([^<]+)<\/h2>/g, (heading, title) => plainHeadingLabels[title] ? `<span class="pill-btn zodo-section-label">${plainHeadingLabels[title]}</span>${heading}` : heading);
+  if (route === '/book-demo') markup = markup.replace('<h1 class="bd-title">', '<span class="pill-btn zodo-section-label">Book a demo</span><h1 class="bd-title">');
+  const unlabelledSections = { 'pricing-cards-sec': 'Plans', 'pricing-benefits-sec': 'Included with every plan', 'pricing-compare-sec': 'Compare plans', 'sol-core-features-section': 'Features' };
+  markup = markup.replace(/<section class="([^"]+)">/g, (opening, classes) => unlabelledSections[classes] ? `${opening}<div class="zodo-section-label-row"><span class="pill-btn zodo-section-label">${unlabelledSections[classes]}</span></div>` : opening);
+  const solutionLabels = ['Industries', 'Connected workflows', 'Automation', 'Why ZODO'];
+  let solutionLabelIndex = 0;
+  markup = markup.replace(/<h2 class="sol-section-title[^"]*">/g, heading => `<div class="zodo-section-label-row"><span class="pill-btn zodo-section-label">${solutionLabels[solutionLabelIndex++]}</span></div>${heading}`);
+  // Reuse the homepage Features label for section eyebrows throughout the site.
+  markup = markup.replace(/class="((?:pp-hero-label|about-badge|sol-eyebrow|wn-hero-label|pricing-badge|blog-badge|privacy-hero-badge|terms-hero-badge|cp-label))"/g, 'class="$1 pill-btn zodo-section-label"');
   markup = normalizePrimaryNavigation(markup, route);
   markup = markup.replace(/(<a\b[^>]*href=["'])#(["'][^>]*>\s*(?:→\s*)?Solutions\s*<\/a>)/gi, "$1/solutions$2");
   if (!whatsappEnabled) {

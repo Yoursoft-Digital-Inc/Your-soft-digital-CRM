@@ -33,3 +33,71 @@
   window.addEventListener('hashchange', handleLink);
   handleLink();
 })();
+
+// Paginate the published cards rather than leaving a dead "Load More" control.
+(() => {
+  const container = document.querySelector('.wn-timeline-container');
+  if (!container) return;
+  const cards = [...container.querySelectorAll('.wn-update-card-wrapper')].map(element => ({
+    element,
+    text: element.textContent.toLowerCase(),
+    product: element.querySelector('.wn-tag')?.textContent.trim() || '',
+    type: element.querySelector('.badge-new') ? 'New Features' : element.querySelector('.badge-bug') ? 'Bug Fixes' : 'Improvements',
+    date: Date.parse(element.querySelector('.wn-date')?.textContent || '') || 0,
+  }));
+  const groups = [...container.querySelectorAll('.wn-month-group')];
+  const loadMore = container.querySelector('.wn-load-more button');
+  const search = document.querySelector('.wn-search-bar input');
+  const sort = document.querySelector('.wn-sort-dropdown select');
+  const status = document.createElement('p');
+  status.className = 'wn-results-status';
+  status.setAttribute('role', 'status');
+  container.append(status);
+  search?.setAttribute('aria-label', 'Search updates');
+  sort?.setAttribute('aria-label', 'Sort updates');
+  const pageSize = 4;
+  let limit = pageSize;
+  const selected = { product: 'All Products', type: 'All Updates' };
+  const filters = [...document.querySelectorAll('.wn-filter-list a')].map(link => {
+    const label = [...link.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim();
+    return { link, label, kind: ['All Updates', 'New Features', 'Improvements', 'Bug Fixes'].includes(label) ? 'type' : 'product' };
+  });
+  const render = () => {
+    const query = search?.value.trim().toLowerCase() || '';
+    const visible = cards.filter(card => (!query || card.text.includes(query)) &&
+      (selected.product === 'All Products' || card.product === selected.product) &&
+      (selected.type === 'All Updates' || card.type === selected.type));
+    const ascending = sort?.selectedIndex === 1;
+    visible.sort((a, b) => ascending ? a.date - b.date : b.date - a.date);
+    const shown = new Set(visible.slice(0, limit).map(card => card.element));
+    cards.forEach(card => { card.element.hidden = !shown.has(card.element); });
+    groups.sort((a, b) => {
+      const date = group => Math.max(...cards.filter(card => group.contains(card.element)).map(card => card.date));
+      return ascending ? date(a) - date(b) : date(b) - date(a);
+    }).forEach(group => {
+      group.hidden = !cards.some(card => group.contains(card.element) && shown.has(card.element));
+      const timeline = group.querySelector('.wn-timeline');
+      cards.filter(card => group.contains(card.element)).sort((a, b) => ascending ? a.date - b.date : b.date - a.date).forEach(card => timeline?.append(card.element));
+      container.insertBefore(group, container.querySelector('.wn-load-more'));
+    });
+    filters.forEach(({ link, label, kind }) => {
+      link.closest('li')?.classList.toggle('active', selected[kind] === label);
+      link.setAttribute('aria-pressed', String(selected[kind] === label));
+      const count = link.querySelector('.wn-count');
+      if (count) count.textContent = String(cards.filter(card => label.startsWith('All ') || card[kind] === label).length);
+    });
+    if (loadMore) loadMore.hidden = visible.length <= limit;
+    status.textContent = visible.length ? `Showing ${Math.min(limit, visible.length)} of ${visible.length} updates${visible.length <= limit ? ' — all updates shown.' : '.'}` : 'No updates match your search and filters.';
+  };
+  filters.forEach(({ link, label, kind }) => {
+    const activate = event => {
+      event.preventDefault(); selected[kind] = label; limit = pageSize; render();
+    };
+    link.addEventListener('click', activate);
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') activate(event); });
+  });
+  loadMore?.addEventListener('click', () => { limit += pageSize; render(); });
+  search?.addEventListener('input', () => { limit = pageSize; render(); });
+  sort?.addEventListener('change', () => { limit = pageSize; render(); });
+  render();
+})();

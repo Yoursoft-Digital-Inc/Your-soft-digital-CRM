@@ -2490,7 +2490,16 @@ section.section-solutions {
 .pricing-mobile-plan-selector { display: none; }
 
 .privacy-breadcrumb a,
-.privacy-breadcrumb li,
+.privacy-breadcrumb li:not([aria-current]) {
+  color: #6b7280;
+}
+
+.privacy-breadcrumb a:hover,
+.privacy-breadcrumb a:focus-visible {
+  color: #111827;
+}
+
+.privacy-breadcrumb li[aria-current="page"],
 .privacy-section--active > h2,
 .privacy-section--active > .privacy-accordion-button {
   color: #2563eb;
@@ -2632,7 +2641,10 @@ section.section-solutions .pill-btn.solns { color: #4b5563; }
 .section-footer .footer-col a:focus-visible { color: #111827; }
 .navbar .nav-links .nav-link--dropdown:hover,
 .navbar .nav-links .nav-link--dropdown:focus-visible,
-.navbar-container.industries-open .nav-link--dropdown { color: #2563eb; }
+.navbar-container.industries-open .nav-link--dropdown {
+  color: #2563eb;
+  border-bottom-color: #2563eb;
+}
 .terms-hero h1, .terms-hero h1 .pricing-title-blue { color: #2563eb; }
 .zodo-legal .privacy-sidebar-nav a { color: #6b7280; }
 .zodo-legal .privacy-sidebar-nav a:hover,

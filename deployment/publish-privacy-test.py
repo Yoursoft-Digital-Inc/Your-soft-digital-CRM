@@ -15,6 +15,11 @@ spec.loader.exec_module(release)
 
 
 class PublisherTests(unittest.TestCase):
+    def test_policy_readiness_uses_the_generated_route_shell(self):
+        files = {'index.html': b'home', 'privacy-policy/index.html': b'policy'}
+        self.assertEqual(release.policy_shell(files, 'privacy-policy'), b'policy')
+        self.assertEqual(release.policy_shell(files, 'cookie-policy'), b'home')
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

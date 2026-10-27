@@ -261,6 +261,10 @@ def validate_artifacts(source, product):
     return frontend, public
 
 
+def policy_shell(files, policy):
+    return files.get(policy + '/index.html', files['index.html'])
+
+
 def legal_location(server):
     matches = [node for node in server.children if node.words[0] == 'location' and '/legal/' in node.words[1:]]
     if matches:
@@ -345,7 +349,7 @@ def prepare_plan(source, product, release_id, dump):
                 add_check(host, route, contents)
                 check_resources(host, contents, public)
         for policy in POLICIES:
-            add_check(profile['host'], '/' + policy, frontend['index.html'])
+            add_check(profile['host'], '/' + policy, policy_shell(frontend, policy))
         route_source = (source / 'deployment/nginx/zodo-spa-routes.conf').read_text()
         require(all(value in route_source for value in ('cookie-policy', 'accessibility', 'legal')),
                 'Staged route source lacks the reviewed privacy routes')

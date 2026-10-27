@@ -19,7 +19,8 @@
     "test:e2e:modules:headed": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test e2e/specs/module-sweep.spec.ts --headed",
     "test:e2e:ui": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test --ui",
     "test:e2e:report": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright show-report",
-    "test:e2e:install": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright install chromium"
+    "test:e2e:install": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright install chromium",
+    "prebuild": "node ../corporate-site/generate-legal-data.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

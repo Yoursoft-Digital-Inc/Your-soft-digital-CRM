@@ -30,6 +30,14 @@ STATIC_ASSET_LOCATIONS = """    # zodo-static-assets-v2: missing files never fal
     }"""
 
 
+PRIVACY_ASSET_LOCATION = """    # zodo-privacy-assets: revalidate unversioned consent controls on each visit.
+    location ^~ /legal/ {
+        include /etc/nginx/snippets/zodo-security-headers.conf;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }"""
+
+
 def matching_brace(source: str, opening: int) -> int:
     depth = 0
     for index in range(opening, len(source)):
@@ -157,6 +165,8 @@ def harden_server(block: str) -> str:
             "    error_page 404 /404.html;",
             "    location = /404.html { internal; }",
         ])
+    if serves_spa and "zodo-privacy-assets" not in block:
+        insertions.append(PRIVACY_ASSET_LOCATION)
     if serves_spa and "zodo-static-assets-v2" not in block:
         insertions.append(STATIC_ASSET_LOCATIONS)
     if insertions:

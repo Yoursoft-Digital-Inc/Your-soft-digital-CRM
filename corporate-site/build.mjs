@@ -1,3 +1,4 @@
+import { legalContent, legalMain, legalLinks } from "./legal-content.mjs";
 import { createHash } from "node:crypto";
 import { access, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -9,6 +10,10 @@ const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const referenceDir = path.join(siteDir, "reference");
 const outputDir = path.join(siteDir, "dist");
 const assetsDir = path.join(outputDir, "assets");
+const legalAssetVersion = createHash("sha256")
+  .update(await readFile(path.join(siteDir, "../frontend/public/legal/legal.css")))
+  .update(await readFile(path.join(siteDir, "../frontend/public/legal/privacy-controls.js")))
+  .digest("hex").slice(0, 12);
 const runtimeSource = await readFile(path.join(siteDir, "site-runtime.js"));
 const updatesRuntime = await readFile(path.join(siteDir, "updates-runtime.js"));
 const responsiveSource = await readFile(path.join(siteDir, "responsive-overrides.css"));
@@ -23,13 +28,17 @@ const sharedAssetVersion = createHash("sha256")
   .update(responsiveSource)
   .update(interactionsSource)
   .update(workflowSource)
+  .update(await readFile(path.join(referenceDir, "automation-reference.css")))
   .update(productLayoutSource)
   .update(contactDialogSource).update(contactDialogStyle)
   .digest("hex")
   .slice(0, 12);
 const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
 
+const policies = legalContent("corporate");
 const pages = [
+  { source: "pages/privacy-policy.html", output: "cookie-policy/index.html", route: "/cookie-policy" },
+  { source: "pages/privacy-policy.html", output: "accessibility/index.html", route: "/accessibility" },
   { source: "index.html", output: "index.html", route: "/" },
   { source: "pages/product.html", output: "product/index.html", route: "/product" },
   { source: "pages/solution.html", output: "solutions/index.html", route: "/solutions" },
@@ -65,6 +74,8 @@ const routeByHtmlName = new Map([
 ]);
 
 const pageMeta = new Map([
+  ["/cookie-policy", ["Cookie Policy - ZODO", "Browser storage and privacy choices at Yoursoft Digital Inc."]],
+  ["/accessibility", ["Accessibility - ZODO", "Accessibility support and feedback at Yoursoft Digital Inc."]],
   ["/", ["ZODO - Think, plan, and track all in one place", "ZODO brings leads, projects, invoices, payments, and automation into one business operating system."]],
   ["/product", ["Product - ZODO", "Explore the ZODO business operating system for leads, projects, invoicing, automation, and collaboration."]],
   ["/solutions", ["Smart CRM Solutions for Every Industry | ZODO CRM", "Explore ZODO CRM solutions for roofing, sales, service businesses, and operations, with connected workflows and automation."]],
@@ -258,6 +269,11 @@ const transformPage = async ({ source, output, route, detail }) => {
     .replace(/\s+onclick=(['"])window\.location\.href=[\s\S]*?\1/gi, "")
     .replace(/<div\s+class=(['"])hamburger\1([^>]*)>([\s\S]*?)<\/div>/gi, '<button type="button" class="hamburger"$2 aria-label="Open menu" aria-expanded="false">$3</button>')
     .replace(/<link\s+rel=(['"])script\1\s+href=(['"])(.*?)\2\s*\/?\s*>/gi, '<script defer src="$3"></script>');
+  if (policies[route.slice(1)]) {
+    markup = markup.replace(/<main\b[^>]*>[\s\S]*?<\/main>/i, legalMain(policies[route.slice(1)]));
+  }
+  markup = markup.replace(/<\/head>/i, `<link rel="stylesheet" href="/assets/zodo-legal/legal.css?v=${legalAssetVersion}"><script defer src="/assets/zodo-legal/privacy-controls.js?v=${legalAssetVersion}"></script></head>`);
+  markup = markup.replace(/<\/body>/i, `${legalLinks}</body>`);
   markup = normalizePrimaryNavigation(markup, route);
   markup = markup.replace(/(<a\b[^>]*href=["'])#(["'][^>]*>\s*(?:→\s*)?Solutions\s*<\/a>)/gi, "$1/solutions$2");
   if (!whatsappEnabled) {
@@ -270,6 +286,7 @@ const transformPage = async ({ source, output, route, detail }) => {
     markup = markup.replace("</body>", `<script defer src="/assets/contact-dialog.js?v=${sharedAssetVersion}"></script></body>`);
   }
   if (route === "/product") markup = markup.replace("</head>", `<link rel="stylesheet" href="/assets/product-layout.css?v=${sharedAssetVersion}"></head>`);
+  markup = markup.replace('href="/assets/automation-reference.css"', `href="/assets/automation-reference.css?v=${sharedAssetVersion}"`);
   markup = markup.replace('href="/assets/workflow-redesign.css"', `href="/assets/workflow-redesign.css?v=${sharedAssetVersion}"`);
 
   if (!markup.includes('/assets/js/script.js')) {
@@ -302,6 +319,7 @@ const writeRedirect = async (output, destination, title) => {
 
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(assetsDir, { recursive: true });
+await cp(path.join(siteDir, "../frontend/public/legal"), path.join(assetsDir, "zodo-legal"), { recursive: true });
 await cp(referenceDir, assetsDir, {
   recursive: true,
   filter: (source) => {

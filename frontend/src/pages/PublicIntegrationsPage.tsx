@@ -147,7 +147,7 @@ export default function PublicIntegrationsPage() {
       <section className="bg-background py-20 md:py-24">
         <SectionShell>
           <div className="max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-cyan">Connected features</p>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-800">Connected features</p>
             <h2 className="mt-4 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
               Integrations that support the roofing workflow, not just app logos.
             </h2>
@@ -180,7 +180,7 @@ export default function PublicIntegrationsPage() {
       <section className="bg-hero-bg py-20 md:py-24">
         <SectionShell className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-green/20 bg-brand-green/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-green">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-green/20 bg-brand-green/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-700">
               <RefreshCcw className="h-4 w-4" />
               Connected journey
             </div>

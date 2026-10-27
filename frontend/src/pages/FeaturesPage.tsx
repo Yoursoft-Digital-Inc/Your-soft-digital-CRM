@@ -189,7 +189,7 @@ function FeatureCommandCenter() {
           </div>
 
           <div className="rounded-2xl border border-border/60 bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-orange">Automation</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-700">Automation</p>
             <div className="mt-4 space-y-3">
               {["Quote emailed", "Project updated", "Invoice ready"].map((item) => (
                 <div key={item} className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -216,7 +216,7 @@ export default function FeaturesPage() {
 
         <SectionShell className="relative grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-cyan">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-cyan/20 bg-brand-cyan/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-800">
               Features
             </div>
             <h1 className="mt-6 text-5xl font-bold leading-none tracking-[-0.05em] text-foreground md:text-6xl">
@@ -252,7 +252,7 @@ export default function FeaturesPage() {
       <section className="bg-background py-20 md:py-24">
         <SectionShell>
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-cyan">Core modules</p>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-800">Core modules</p>
             <h2 className="mt-4 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
               Built around how roofing companies actually work.
             </h2>
@@ -297,7 +297,7 @@ export default function FeaturesPage() {
         <SectionShell>
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-cyan">End-to-end flow</p>
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-800">End-to-end flow</p>
               <h2 className="mt-4 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
                 From lead to paid invoice with fewer manual handoffs.
               </h2>
@@ -390,7 +390,7 @@ export default function FeaturesPage() {
             </p>
           </div>
           <div className="rounded-[2rem] border border-border/60 bg-white p-8 shadow-[0_18px_50px_rgba(15,23,42,0.06)] md:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-cyan">Next step</p>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-800">Next step</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               See the complete workflow with your roofing team.
             </h2>

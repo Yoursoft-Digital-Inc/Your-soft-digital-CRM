@@ -22,6 +22,8 @@ const routeMeta: Record<string, PageMeta> = {
   "/about": { title: "About ZODO", description: "Learn about the team building practical, connected software for growing service businesses." },
   "/whats-new": { title: "What's New at ZODO", description: "See the latest ZODO product updates, improvements, and releases." },
   "/blog": { title: "ZODO Roofing CRM Blog", description: "Roofing sales, estimating, operations, and growth insights from ZODO." },
+  "/cookie-policy": { title: "Cookie Policy | ZODO", description: "Browser storage and privacy choices at Yoursoft Digital Inc." },
+  "/accessibility": { title: "Accessibility | ZODO", description: "Accessibility support and feedback at Yoursoft Digital Inc." },
   "/privacy-policy": { title: "Privacy Policy | ZODO", description: "Read how ZODO collects, uses, secures, and manages personal information." },
   "/terms-of-service": { title: "Terms of Service | ZODO", description: "Read the terms that govern use of ZODO products and services." },
   "/security": { title: "Security at ZODO", description: "Learn how ZODO protects customer accounts, business data, and application access." },

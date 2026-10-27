@@ -2246,7 +2246,7 @@ const ClientContactListPage = () => {
               <span>• All rights reserved</span>
             </div>
             <div className="flex items-center gap-4">
-              <a href="https://www.zodo.ca/privacy-policy" className="hover:text-[#0891B2] transition-colors">
+              <a href="/privacy-policy" className="hover:text-[#0891B2] transition-colors">
                 Privacy
               </a>
               <a href="https://www.zodo.ca/terms-of-service" className="hover:text-[#0891B2] transition-colors">

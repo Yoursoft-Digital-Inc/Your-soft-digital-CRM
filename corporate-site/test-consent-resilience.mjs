@@ -10,10 +10,11 @@ const browser = await chromium.launch({ headless: true });
 try {
   for (const root of roots) {
     const runtime = await readFile(path.resolve(root, 'frontend/public/legal/privacy-controls.js'), 'utf8');
+    const stylesheet = await readFile(path.resolve(root, 'frontend/public/legal/legal.css'), 'utf8');
     const context = await browser.newContext();
     await context.route('http://consent.test/', route => route.fulfill({
       contentType: 'text/html',
-      body: '<!doctype html><html lang="en"><head><title>Consent regression</title></head><body><div id="root"><header><button>Navigation</button></header><main>Main content</main><footer><button id="footer-settings" data-zodo-cookie-settings>Cookie settings</button></footer></div></body></html>',
+      body: `<!doctype html><html lang="en"><head><title>Consent regression</title><style>${stylesheet}</style></head><body><div id="root"><header><button>Navigation</button></header><main style="min-height:2400px">Main content</main><footer><button id="footer-settings" data-zodo-cookie-settings>Cookie settings</button></footer></div></body></html>`,
     }));
     const page = await context.newPage();
     const pageErrors = [];
@@ -24,7 +25,10 @@ try {
       await page.evaluate(() => localStorage.clear());
       await page.addScriptTag({ content: runtime });
       await page.locator('.zodo-consent-banner [data-zodo-cookie-settings]').click();
+      const beforeChoice = await page.evaluate(() => { window.scrollTo(0, 200); return window.scrollY; });
       await page.locator(`dialog [data-choice="${choice}"]`).click();
+      assert.equal(await page.evaluate(() => window.scrollY), beforeChoice,
+        `${choice} must not scroll the page to the footer`);
       assert.equal(await page.locator('dialog').isVisible(), false, `${choice} must close settings`);
       assert.equal(await page.locator('.zodo-cookie-launcher').count(), 0,
         `${choice} must not leave a floating privacy button after a choice`);
@@ -35,6 +39,16 @@ try {
       assert.equal(await page.locator('.zodo-consent-banner').isVisible(), false,
         `${choice} must remain saved after a reload`);
       assert.equal(await page.locator('.zodo-cookie-launcher').count(), 0);
+    }
+
+    for (const choice of ['accept', 'reject']) {
+      await page.goto('http://consent.test/');
+      await page.evaluate(() => localStorage.clear());
+      await page.addScriptTag({ content: runtime });
+      const beforeChoice = await page.evaluate(() => { window.scrollTo(0, 200); return window.scrollY; });
+      await page.locator(`.zodo-consent-banner [data-choice="${choice}"]`).click();
+      assert.equal(await page.evaluate(() => window.scrollY), beforeChoice,
+        `${choice} on the banner must not scroll the page to the footer`);
     }
 
     // The React root precedes main in document order; the skip link must bypass navigation inside it.

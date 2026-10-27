@@ -775,6 +775,9 @@ left: 8px;
 .zodo-legal .privacy-accordion-button { display: none; }
 .zodo-legal [hidden] { display: none !important; }
 .zodo-legal-links a, .zodo-legal-links button { padding: 8px; }
+.footer-legal.zodo-legal-links { justify-content: flex-end; align-items: center; gap: 8px 20px; padding: 0; background: transparent; color: #9ca3af; font: inherit; }
+.footer-legal.zodo-legal-links a, .footer-legal.zodo-legal-links button { color: inherit; font: inherit; font-size: 16px; font-weight: 400; text-decoration: none; min-height: 0; padding: 0; }
+.footer-legal.zodo-legal-links a:hover, .footer-legal.zodo-legal-links button:hover { color: #374151; text-decoration: underline; }
 @media (max-width: 820px) {
   .zodo-legal .privacy-container { padding-inline: 16px; }
   .zodo-legal .privacy-grid { padding: 20px 0; }

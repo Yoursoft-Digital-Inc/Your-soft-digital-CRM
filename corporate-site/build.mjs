@@ -315,7 +315,10 @@ const transformPage = async ({ source, output, route, detail }) => {
     markup = markup.replace(/<main\b[^>]*>[\s\S]*?<\/main>/i, legalMain(policies[route.slice(1)]));
   }
   markup = markup.replace(/<\/head>/i, `<link rel="stylesheet" href="/assets/zodo-legal/legal.css?v=${legalAssetVersion}"><script defer src="/assets/zodo-legal/privacy-controls.js?v=${legalAssetVersion}"></script></head>`);
-  markup = markup.replace(/<\/body>/i, `${legalLinks}</body>`);
+  if (!/<div class="footer-legal">[\s\S]*?<\/div>/i.test(markup)) {
+    throw new Error(`${source} is missing its footer legal links`);
+  }
+  markup = markup.replace(/<div class="footer-legal">[\s\S]*?<\/div>/i, legalLinks);
   markup = normalizePrimaryNavigation(markup, route);
   markup = markup.replace(/(<a\b[^>]*href=["'])#(["'][^>]*>\s*(?:→\s*)?Solutions\s*<\/a>)/gi, "$1/solutions$2");
   if (!whatsappEnabled) {

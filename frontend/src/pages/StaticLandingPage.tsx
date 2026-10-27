@@ -626,10 +626,12 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
         const markup = await response.text();
         const parsedDocument = new DOMParser().parseFromString(markup, "text/html");
         const legalNav = parsedDocument.createElement("nav");
-        legalNav.className = "zodo-legal-links";
+        legalNav.className = "footer-legal zodo-legal-links";
         legalNav.setAttribute("aria-label", "Legal and accessibility");
-        legalNav.innerHTML = '<a href="/privacy-policy">Privacy Policy</a><a href="/cookie-policy">Cookie Policy</a><a href="/accessibility">Accessibility</a><button type="button" data-zodo-cookie-settings>Cookie settings</button>';
-        parsedDocument.body.appendChild(legalNav);
+        legalNav.innerHTML = '<a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a><a href="/cookie-policy">Cookie Policy</a><a href="/accessibility">Accessibility</a><button type="button" data-zodo-cookie-settings>Cookie settings</button>';
+        const footerLegal = parsedDocument.querySelector(".section-footer .footer-legal");
+        if (!footerLegal) throw new Error("Unable to load public footer links.");
+        footerLegal.replaceWith(legalNav);
         if (hasContent) {
           // Use the real homepage chrome while keeping page content in React.
           const header = parsedDocument.querySelector(".navbar-container");
@@ -639,7 +641,7 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
           const navigationScripts = Array.from(parsedDocument.querySelectorAll("script[data-landing-navigation]"));
           const slot = parsedDocument.createElement("div");
           slot.setAttribute("data-static-content", "");
-          parsedDocument.body.replaceChildren(header, menu, slot, footer, legalNav, ...navigationScripts);
+          parsedDocument.body.replaceChildren(header, menu, slot, footer, ...navigationScripts);
           parsedDocument.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
             const href = anchor.getAttribute("href");
             if (href && href !== "#") anchor.setAttribute("href", `/${href}`);

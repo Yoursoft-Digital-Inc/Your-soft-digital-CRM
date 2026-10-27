@@ -42,7 +42,7 @@
   function focusSettingsControl() {
     const control = [...document.querySelectorAll('[data-zodo-cookie-settings]')]
       .find(element => !banner.contains(element) && element.getClientRects().length);
-    control?.focus();
+    control?.focus({ preventScroll: true });
   }
   window.ZodoPrivacy = {
     hasConsent: category => ['analytics', 'marketing'].includes(category) && Boolean(allowed(category)),

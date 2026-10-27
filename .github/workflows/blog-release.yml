@@ -1,0 +1,69 @@
+name: Publish ZODO blog only
+on:
+  push:
+    branches: [codex/publish-blog-20261027]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: roofing-crm-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/codex/publish-blog-20261027' && github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify scope and rollback tests
+        run: |
+          set -euo pipefail
+          python3 deployment/publish-privacy-test.py
+          python3 deployment/publish-blog-test.py
+          bash -n deployment/publish-blog.sh
+      - name: Package only blog source and publication helpers
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git archive --format=tar "$GITHUB_SHA" \
+            corporate-site/blog-content.mjs corporate-site/blog-render.mjs \
+            corporate-site/blog-content.css corporate-site/blog-runtime.js \
+            corporate-site/policy-layout.css corporate-site/build-blog-release.mjs \
+            deployment/publish-blog.py deployment/publish-privacy.py \
+            | gzip > "$RUNNER_TEMP/source.tgz"
+          printf 'ARCHIVE_SHA256=%s\n' "$(sha256sum "$RUNNER_TEMP/source.tgz" | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
+      - name: Install existing SSH transport
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends sshpass
+      - name: Publish scoped files with verified backup and rollback
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+          RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          ssh_options=(
+            -o StrictHostKeyChecking=yes
+            -o HostKeyAlias=zodo-admin-vps
+            -o HostKeyAlgorithms=ssh-ed25519
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/deployment/publish-privacy-known-hosts"
+            -o ConnectTimeout=20
+            -o ServerAliveInterval=15
+            -o ServerAliveCountMax=3
+          )
+          target="$VPS_USER@$VPS_HOST"
+          stage=$(sshpass -e ssh "${ssh_options[@]}" "$target" 'umask 077; mktemp -d /tmp/zodo-blog-release.XXXXXXXX')
+          [[ "$stage" =~ ^/tmp/zodo-blog-release\.[a-zA-Z0-9]+$ ]]
+          cleanup() {
+            printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
+              "if [ \"\$(id -u)\" = 0 ]; then rm -rf -- '$stage'; else sudo -S -p '' rm -rf -- '$stage'; fi" || true
+          }
+          trap cleanup EXIT
+          sshpass -e scp "${ssh_options[@]}" "$RUNNER_TEMP/source.tgz" deployment/publish-blog.sh "$target:$stage/"
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
+            "bash '$stage/publish-blog.sh' '$stage' '$RELEASE_ID' '$ARCHIVE_SHA256'"

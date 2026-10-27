@@ -81,6 +81,23 @@ def revalidate_html_documents(block: str) -> str:
     return block[:opening + 1] + policy + location + block[closing:]
 
 
+def serve_public_route_shells(block: str) -> str:
+    match = re.search(r"\blocation\s+(?:\^~\s+)?/\s*\{", block)
+    if not match:
+        return block
+    opening = block.find("{", match.start())
+    closing = matching_brace(block, opening)
+    location = block[opening + 1:closing]
+    if "zodo-public-route-shells" in location:
+        return block
+    fallback = re.compile(r"\btry_files\s+\$uri\s+(?:\$uri/\s+)?/index\.html\s*;")
+    if not fallback.search(location):
+        return block
+    location = fallback.sub("try_files $uri $uri/ /index.html;", location, count=1)
+    marker = "\n        # zodo-public-route-shells: serve generated page HTML before SPA fallback."
+    return block[:opening + 1] + marker + location + block[closing:]
+
+
 def remove_legacy_asset_locations(block: str) -> str:
     location_pattern = re.compile(
         r"\blocation\s+~\*\s+[^{}\n]+\{",
@@ -145,6 +162,24 @@ def harden_server(block: str) -> str:
         )
     )
     insertions: list[str] = []
+    if re.search(r"(?:^|\s)zodo\.ca(?:\s|$)", server_name.group(0)) and "zodo-apex-redirect" not in block:
+        insertions.extend([
+            "    # zodo-apex-redirect: use one canonical host for corporate pages.",
+            "    if ($host = zodo.ca) { return 301 https://www.zodo.ca$request_uri; }",
+        ])
+    if "zodo-text-compression" not in block:
+        gzip_directive = re.compile(r"^[ \t]*gzip[ \t]+(?:on|off);[ \t]*$", re.MULTILINE)
+        if gzip_directive.search(block):
+            block = gzip_directive.sub("    gzip on;", block, count=1)
+        else:
+            insertions.append("    gzip on;")
+        if not re.search(r"^[ \t]*gzip_vary[ \t]+", block, re.MULTILINE):
+            insertions.append("    gzip_vary on;")
+        if not re.search(r"^[ \t]*gzip_min_length[ \t]+", block, re.MULTILINE):
+            insertions.append("    gzip_min_length 1024;")
+        if not re.search(r"^[ \t]*gzip_types[ \t]+", block, re.MULTILINE):
+            insertions.append("    gzip_types text/plain text/css application/javascript application/json application/xml image/svg+xml;")
+        insertions.insert(0, "    # zodo-text-compression: compress marketing HTML, CSS, JS, XML and SVG.")
     if "zodo-security-headers.conf" not in block:
         insertions.append("    include /etc/nginx/snippets/zodo-security-headers.conf;")
     if serves_spa and "zodo-known-route-guard" not in block:
@@ -164,6 +199,8 @@ def harden_server(block: str) -> str:
 
     if serves_spa:
         block = revalidate_html_documents(block)
+        if "roofing.zodo.ca" in server_name.group(0):
+            block = serve_public_route_shells(block)
     return harden_location_headers(block)
 
 

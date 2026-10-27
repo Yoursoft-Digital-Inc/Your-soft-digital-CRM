@@ -811,7 +811,17 @@ span.solns {
     display: none;
   }
 
-  .wn-content-area {
+  .wn-archive-note {
+  margin: 0 0 28px;
+  padding: 16px 20px;
+  background: #eff6ff;
+  border-left: 4px solid #2563eb;
+  border-radius: 8px;
+  color: #344054;
+  line-height: 1.5;
+}
+
+.wn-content-area {
     width: 100%;
   }
 }
@@ -3131,6 +3141,22 @@ img.zodo-nav-icon {
   background-image:
     radial-gradient(#D1D5DB 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+.integrations-explainer {
+  max-width: 680px;
+  margin: 28px auto 18px;
+  color: #475467;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.integrations-request-link {
+  display: inline-block;
+  color: #1266c9;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .integrations-display {
@@ -7721,7 +7747,7 @@ width: 28px;
 
 /* Main Content Area */
 .wn-main {
-  padding: 12px 4px 40px 148px;
+  padding: 20px 24px 64px;
   display: flex;
   justify-content: center;
 }
@@ -13816,7 +13842,7 @@ BLOG DETAILS PAGE ENDS CSS HERE
 
 .pricing-cards-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 28px;
 }
 
@@ -14562,7 +14588,7 @@ BLOG DETAILS PAGE ENDS CSS HERE
 }
 
 .pricing-original-row {
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: flex-start;
   margin-bottom: 4px;

@@ -130,5 +130,34 @@ server {
             MODULE.harden_config("server { server_name roofing.zodo.ca;")
 
 
+    def test_apex_redirect_and_compression(self) -> None:
+        original = '''server {
+    server_name zodo.ca www.zodo.ca;
+    root /var/www/zodo-corporate;
+    location / { try_files $uri $uri/ /index.html; }
+}
+'''
+        hardened = MODULE.harden_config(original)
+        self.assertIn('if ($host = zodo.ca) { return 301 https://www.zodo.ca$request_uri; }', hardened)
+        self.assertIn('gzip on;', hardened)
+        self.assertIn('gzip_vary on;', hardened)
+        self.assertIn('image/svg+xml', hardened)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
+    def test_roofing_route_shells_are_served_before_spa_fallback(self) -> None:
+        original = '''server {
+    server_name roofing.zodo.ca;
+    root /var/www/zodo-crm/frontend/dist;
+    location / { try_files $uri /index.html; }
+}
+'''
+        hardened = MODULE.harden_config(original)
+        self.assertIn('gzip on;', hardened)
+        self.assertNotIn('zodo-apex-redirect', hardened)
+        self.assertIn('zodo-public-route-shells', hardened)
+        self.assertIn('try_files $uri $uri/ /index.html;', hardened)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
+
 if __name__ == "__main__":
     unittest.main()

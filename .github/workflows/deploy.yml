@@ -100,12 +100,16 @@ jobs:
             export VITE_SIGNUP_WHATSAPP_ENABLED="${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
             npx tsc --noEmit -p tsconfig.app.json --pretty false
             node --test tests/*.test.mjs
-            npm run build -- --outDir dist.next
+            npx vite build --outDir dist.next
+            node scripts/generate-public-shells.mjs dist.next
 
             echo "🏢 Building the standalone ZODO corporate site..."
             cd "$BUILD_DIR"
             export ZODO_WHATSAPP_ENABLED="${{ secrets.DEMO_WHATSAPP_ENABLED }}"
             node corporate-site/build.mjs
+            node corporate-site/test-build.mjs
+            node --test corporate-site/test-audit-fixes.mjs
+            python3 -m unittest discover -s deployment -p 'test_harden_nginx_config.py'
 
             echo "Verifying a private database backup before schema changes..."
             node --test deployment/prepare-release.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs

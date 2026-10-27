@@ -164,6 +164,41 @@ const rewriteAttributes = async (markup, sourceFile) => {
   return result + markup.slice(cursor);
 };
 
+const deferBelowFoldHomepageImages = (markup) => {
+  const marker = "SECTION 2: SOLUTIONS";
+  const sectionStart = markup.indexOf(marker);
+  if (sectionStart < 0) throw new Error("Homepage solutions section is missing.");
+  return markup.slice(0, sectionStart) + markup.slice(sectionStart).replace(/<img\b[^>]*>/gi, (tag) => {
+    const loading = /\bloading=/.test(tag) ? "" : ' loading="lazy"';
+    const decoding = /\bdecoding=/.test(tag) ? "" : ' decoding="async"';
+    return tag.replace(/\s*\/?>(?=$)/, (close) => `${loading}${decoding}${close}`);
+  });
+};
+
+const initialAnchorRoutes = new Map([
+  ["about us", "/about/"], ["contact", "/contact/"], ["contact us", "/contact/"],
+  ["what's new", "/whats-new/"], ["blog", "/blog/"], ["product", "/product/"],
+  ["solutions", "/solutions/"], ["view all solutions", "/solutions/"],
+  ["view all solutions we offer", "/solutions/"], ["integrations", "/#integrations"],
+  ["price", "/pricing/"], ["pricing", "/pricing/"],
+  ["privacy policy", "/privacy-policy/"], ["terms of service", "/terms-of-service/"],
+  ["careers", "/careers/"], ["view all industries", "/#solutions"],
+  ["all industries", "/#solutions"], ["get demo", "/book-demo/"],
+  ["sales crm", "https://sales.zodo.ca"], ["roofing crm", "https://roofing.zodo.ca"],
+  ["recruiter crm", "https://talentconnectors.ca"],
+]);
+const comingSoonIndustries = ["real estate crm", "clinic crm", "automotive crm", "interior design crm", "education crm"];
+
+const resolveInitialAnchorLinks = (markup) => markup.replace(/<a\b[^>]*href=["']#["'][^>]*>[\s\S]*?<\/a>/gi, (anchor) => {
+  const label = anchor.replace(/<[^>]*>/g, " ").replace(/[→←↑↓✓]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  if (comingSoonIndustries.some((name) => label.includes(name))) {
+    return anchor.replace(/\s*href=["']#["']/, "").replace(/<a\b/, '<a aria-disabled="true" tabindex="-1"');
+  }
+  const industry = ["sales crm", "roofing crm", "recruiter crm"].find((name) => label.includes(name));
+  const route = initialAnchorRoutes.get(industry || label) || (/\bpc-learn\b/.test(anchor) ? "/product/" : null);
+  return route ? anchor.replace(/href=["']#["']/, `href="${route}"`) : anchor;
+});
+
 const findDivElement = (markup, openingPattern) => {
   const opening = openingPattern.exec(markup);
   if (!opening || opening.index === undefined) return null;
@@ -226,9 +261,16 @@ const normalizePrimaryNavigation = (markup, route) => {
 
 const upsertMeta = (markup, route) => {
   const [title, description] = pageMeta.get(route);
-  const canonical = `https://www.zodo.ca${route === "/" ? "/" : route}`;
+  const canonical = `https://www.zodo.ca${route === "/" ? "/" : `${route}/`}`;
   const image = "https://www.zodo.ca/assets/zodolaptopniphonegkk.png";
   const escapedDescription = description.replace(/"/g, "&quot;");
+  const organization = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "ZODO",
+    url: "https://www.zodo.ca/",
+    logo: "https://www.zodo.ca/favicon.png",
+  });
   const meta = [
     `<meta name="description" content="${escapedDescription}">`,
     `<link rel="canonical" href="${canonical}">`,
@@ -251,7 +293,7 @@ const upsertMeta = (markup, route) => {
     .replace(/\s*<link\s+rel=["']canonical["'][^>]*>/gi, "")
     .replace(/\s*<meta\s+(?:property|name)=["'](?:og:|twitter:)[^>]*>/gi, "");
 
-  return updated.replace(/<\/head>/i, `  ${meta}\n  <link rel="icon" type="image/png" href="/favicon.png">\n  <link rel="stylesheet" href="/assets/responsive-overrides.css?v=${sharedAssetVersion}">\n</head>`);
+  return updated.replace(/<\/head>/i, `  ${meta}\n  <script type="application/ld+json">${organization}</script>\n  <link rel="icon" type="image/png" href="/favicon.png">\n  <link rel="stylesheet" href="/assets/responsive-overrides.css?v=${sharedAssetVersion}">\n</head>`);
 };
 
 const transformPage = async ({ source, output, route, detail }) => {
@@ -280,6 +322,8 @@ const transformPage = async ({ source, output, route, detail }) => {
     markup = markup.replace(/\s*<label\b[^>]*data-whatsapp-opt-in[^>]*>[\s\S]*?<\/label>/gi, "");
   }
   markup = await rewriteAttributes(markup, source);
+  markup = resolveInitialAnchorLinks(markup);
+  if (route === "/") markup = deferBelowFoldHomepageImages(markup);
   markup = upsertMeta(markup, route);
   if (route === "/contact") {
     markup = markup.replace("</head>", `<link rel="stylesheet" href="/assets/contact-dialog.css?v=${sharedAssetVersion}"></head>`);
@@ -380,7 +424,7 @@ for (const [output, destination, title] of redirects) await writeRedirect(output
 await writeFile(path.join(outputDir, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /login\nDisallow: /signin\nDisallow: /signup\nSitemap: https://www.zodo.ca/sitemap.xml\n`);
 await writeFile(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map(({ route }) => `  <url><loc>https://www.zodo.ca${route === "/" ? "/" : route}</loc><lastmod>2026-09-04</lastmod></url>`).join("\n")}
+${pages.map(({ route }) => `  <url><loc>https://www.zodo.ca${route === "/" ? "/" : `${route}/`}</loc><lastmod>2026-09-04</lastmod></url>`).join("\n")}
 </urlset>\n`);
 await writeFile(path.join(outputDir, "404.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - ZODO</title><meta name="robots" content="noindex"><link rel="icon" href="/assets/zodofavicon512by512gg.svg"><style>body{font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#111827;display:grid;min-height:100vh;place-items:center;margin:0;text-align:center}.box{max-width:32rem;padding:2rem}img{width:9rem}h1{font-size:2rem}p{color:#64748b;line-height:1.6}a{display:inline-block;margin-top:1rem;padding:.75rem 1.15rem;border-radius:10px;background:#2563eb;color:white;text-decoration:none;font-weight:700}</style></head><body><main class="box"><img src="/assets/zodofavicon512by512.svg" alt="ZODO"><h1>Page not found</h1><p>The page you requested is not available.</p><a href="/">Return home</a></main></body></html>`);
 

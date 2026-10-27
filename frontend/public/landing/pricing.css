@@ -221,7 +221,7 @@
 }
 .pricing-cards-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 28px;
 }
 .pricing-card {
@@ -810,7 +810,7 @@
 }
 
 .pricing-original-row {
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: flex-start;
   margin-bottom: 4px;

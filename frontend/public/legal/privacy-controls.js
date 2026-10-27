@@ -32,13 +32,17 @@
     reconcile();
     window.dispatchEvent(new CustomEvent('zodo:consent-change', { detail: { ...consent } }));
     banner.hidden = true;
-    launcher.hidden = false;
     if (dialog.open) {
       dialog.close();
-      // The first-visit banner is now hidden, so its settings button cannot receive restored focus.
-      if (!settingsOpener?.isConnected || !settingsOpener.getClientRects().length) launcher.focus();
+      // The first-visit banner is hidden, so restore focus to the footer settings control.
+      if (!settingsOpener?.isConnected || !settingsOpener.getClientRects().length) focusSettingsControl();
     }
-    else launcher.focus();
+    else focusSettingsControl();
+  }
+  function focusSettingsControl() {
+    const control = [...document.querySelectorAll('[data-zodo-cookie-settings]')]
+      .find(element => !banner.contains(element) && element.getClientRects().length);
+    control?.focus();
   }
   window.ZodoPrivacy = {
     hasConsent: category => ['analytics', 'marketing'].includes(category) && Boolean(allowed(category)),
@@ -57,12 +61,6 @@
   banner.setAttribute('aria-labelledby', 'zodo-consent-title');
   banner.innerHTML = '<h2 id="zodo-consent-title">Your privacy choices</h2><p>We use essential storage to operate this site. Optional analytics and advertising stay off unless you allow them. No optional trackers are currently enabled.</p><p><a href="/cookie-policy">Cookie Policy</a> · <a href="/privacy-policy">Privacy Policy</a></p><div class="zodo-consent-actions"><button type="button" data-choice="reject">Reject optional</button><button type="button" data-choice="accept">Accept optional</button><button type="button" data-zodo-cookie-settings>Choose settings</button></div>';
   banner.hidden = Boolean(consent);
-  const launcher = document.createElement('button');
-  launcher.type = 'button';
-  launcher.className = 'zodo-cookie-launcher';
-  launcher.textContent = 'Privacy & cookies';
-  launcher.setAttribute('data-zodo-cookie-settings', '');
-  launcher.hidden = !consent;
   const dialog = document.createElement('dialog');
   dialog.className = 'zodo-consent zodo-consent-dialog';
   dialog.setAttribute('aria-labelledby', 'zodo-settings-title');
@@ -98,12 +96,11 @@
     main.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   document.body.prepend(skip);
-  document.body.append(banner, launcher, dialog);
+  document.body.append(banner, dialog);
   const refresh = () => {
     consent = read();
     reconcile();
     banner.hidden = Boolean(consent);
-    launcher.hidden = !consent;
     if (dialog.open) {
       dialog.querySelector('[name="analytics"]').checked = Boolean(allowed('analytics'));
       dialog.querySelector('[name="marketing"]').checked = Boolean(allowed('marketing'));

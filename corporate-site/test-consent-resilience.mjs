@@ -26,8 +26,15 @@ try {
       await page.locator('.zodo-consent-banner [data-zodo-cookie-settings]').click();
       await page.locator(`dialog [data-choice="${choice}"]`).click();
       assert.equal(await page.locator('dialog').isVisible(), false, `${choice} must close settings`);
-      assert.equal(await page.locator('.zodo-cookie-launcher').evaluate(element => element === document.activeElement), true,
-        `${choice} from the first-visit settings must focus the visible launcher`);
+      assert.equal(await page.locator('.zodo-cookie-launcher').count(), 0,
+        `${choice} must not leave a floating privacy button after a choice`);
+      assert.equal(await page.locator('#footer-settings').evaluate(element => element === document.activeElement), true,
+        `${choice} from the first-visit settings must focus the footer control`);
+      await page.reload();
+      await page.addScriptTag({ content: runtime });
+      assert.equal(await page.locator('.zodo-consent-banner').isVisible(), false,
+        `${choice} must remain saved after a reload`);
+      assert.equal(await page.locator('.zodo-cookie-launcher').count(), 0);
     }
 
     // The React root precedes main in document order; the skip link must bypass navigation inside it.
@@ -52,9 +59,9 @@ try {
       window.ZodoPrivacy.register('later-analytics', 'analytics', () => () => window.cleanupCalls.push('analytics'));
       window.ZodoPrivacy.register('later-marketing', 'marketing', () => () => window.cleanupCalls.push('marketing'));
     });
-    await page.locator('.zodo-cookie-launcher').click();
+    await page.locator('#footer-settings').click();
     await page.locator('dialog [data-choice="accept"]').click();
-    await page.locator('.zodo-cookie-launcher').click();
+    await page.locator('#footer-settings').click();
     await page.locator('dialog [data-choice="reject"]').click();
     assert.deepEqual(await page.evaluate(() => window.cleanupCalls), ['broken', 'analytics', 'marketing'],
       'One broken provider must not prevent withdrawal cleanup for the remaining providers');

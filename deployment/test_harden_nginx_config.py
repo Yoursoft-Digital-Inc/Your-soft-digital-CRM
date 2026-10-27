@@ -52,7 +52,7 @@ server {
 """
 
         hardened = MODULE.harden_config(original)
-        self.assertEqual(hardened.count("zodo-security-headers.conf"), 5)
+        self.assertEqual(hardened.count("zodo-security-headers.conf"), 6)
         self.assertEqual(hardened.count("if ($zodo_known_route = 0)"), 1)
         self.assertEqual(hardened.count("zodo-known-route-guard"), 1)
         self.assertEqual(hardened.count("error_page 404 /404.html;"), 1)
@@ -99,7 +99,7 @@ server {
 """
 
         hardened = MODULE.harden_config(original)
-        self.assertEqual(hardened.count("zodo-security-headers.conf"), 5)
+        self.assertEqual(hardened.count("zodo-security-headers.conf"), 6)
         self.assertIn('add_header Cache-Control "no-cache, no-store, must-revalidate";', hardened)
         self.assertIn('max-age=31536000, immutable', hardened)
         self.assertNotIn('add_header Cache-Control "public, immutable";', hardened)
@@ -123,6 +123,24 @@ server {
         self.assertIn("zodo-static-assets-v2", hardened)
         self.assertIn('add_header Cache-Control "public, max-age=31536000, immutable";', hardened)
         self.assertNotIn("zodo-static-assets:", hardened)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
+    def test_adds_consent_assets_to_an_already_hardened_server(self) -> None:
+        original = """
+server {
+    server_name roofing.zodo.ca;
+    root /var/www/zodo-crm/frontend/dist;
+    # zodo-static-assets-v2
+    location ^~ /assets/ { try_files $uri =404; }
+    location / { try_files $uri $uri/ /index.html; }
+}
+"""
+        hardened = MODULE.harden_config(original)
+        self.assertEqual(hardened.count("location ^~ /legal/"), 1)
+        privacy = hardened.split("location ^~ /legal/", 1)[1].split("}", 1)[0]
+        self.assertIn('add_header Cache-Control "no-cache";', privacy)
+        self.assertIn('try_files $uri =404;', privacy)
+        self.assertIn('zodo-security-headers.conf', privacy)
         self.assertEqual(MODULE.harden_config(hardened), hardened)
 
     def test_rejects_unbalanced_input(self) -> None:

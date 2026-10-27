@@ -1206,9 +1206,9 @@ export default function CRMPage() {
             © 2024 Yoursoft Digital. All rights reserved. Made with 🍁 in Canada.
           </p>
           <div className="flex gap-6 text-sm text-gray-500">
-            <a href="https://www.zodo.ca/privacy-policy" className="hover:text-white transition-colors">Privacy</a>
+            <a href="/privacy-policy" className="hover:text-white transition-colors">Privacy</a>
             <a href="https://www.zodo.ca/terms-of-service" className="hover:text-white transition-colors">Terms</a>
-            <a href="https://www.zodo.ca/privacy-policy#cookies" className="hover:text-white transition-colors">Cookies</a>
+            <a href="/cookie-policy" className="hover:text-white transition-colors">Cookies</a>
           </div>
         </div>
       </div>

@@ -846,3 +846,7 @@
   font-size: 11px;
   font-weight: 700;
 }
+/* Readable small text on pricing controls, status badges and the blue callout. */
+.pricing-toggle-btn:not(.pricing-toggle-active) { color: #4b5563; }
+.pricing-popular-badge, .pricing-th-popular-badge { background-color: #15803d; }
+.pricing-cta-text p { color: #fff; }

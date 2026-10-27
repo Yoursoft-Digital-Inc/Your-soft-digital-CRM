@@ -142,5 +142,13 @@
   "/security": {
     "title": "Security at ZODO",
     "description": "Learn how ZODO protects customer accounts, business data, and application access."
+  },
+  "/cookie-policy": {
+    "title": "Cookie Policy | ZODO",
+    "description": "Browser storage and privacy choices at Yoursoft Digital Inc."
+  },
+  "/accessibility": {
+    "title": "Accessibility | ZODO",
+    "description": "Accessibility support and feedback at Yoursoft Digital Inc."
   }
 }

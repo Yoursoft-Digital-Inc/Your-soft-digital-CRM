@@ -17,7 +17,7 @@
 }
 
 .hiw-automation-kicker {
-  color: #3980dd;
+  color: #2364b5;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -89,15 +89,15 @@
   height: 36px;
   border: 5px solid #f5faff;
   border-radius: 50%;
-  background: #287bed;
+  background: #1d61bd;
   color: #fff;
   font-size: 10px;
   font-weight: 800;
   box-shadow: 0 4px 12px rgba(40, 123, 237, 0.24);
 }
 
-.hiw-automation-node--orange .hiw-automation-node-icon { background: #f39a22; box-shadow: 0 4px 12px rgba(243, 154, 34, 0.24); }
-.hiw-automation-node--green .hiw-automation-node-icon { background: #18ad6c; box-shadow: 0 4px 12px rgba(24, 173, 108, 0.24); }
+.hiw-automation-node--orange .hiw-automation-node-icon { background: #f39a22; color: #142b4d; box-shadow: 0 4px 12px rgba(243, 154, 34, 0.24); }
+.hiw-automation-node--green .hiw-automation-node-icon { background: #18ad6c; color: #142b4d; box-shadow: 0 4px 12px rgba(24, 173, 108, 0.24); }
 
 .hiw-automation-node strong,
 .hiw-automation-node small {

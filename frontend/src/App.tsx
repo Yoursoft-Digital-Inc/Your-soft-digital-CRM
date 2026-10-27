@@ -8,7 +8,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { GlobalAiFloatingButton } from "@/components/ai/GlobalAiFloatingButton";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { PublicRouteMeta } from "@/components/PublicRouteMeta";
-import { LandingAnalyticsBoundary } from "@/components/LandingAnalyticsBoundary";
 import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { SessionTakeoverGuard } from "@/components/SessionTakeoverGuard";
@@ -64,7 +63,7 @@ const SolutionCommercialRoofingPage = lazy(() => import("./pages/SolutionCommerc
 const SolutionStormRestorationPage = lazy(() => import("./pages/SolutionStormRestorationPage"));
 const SolutionMultiLocationPage = lazy(() => import("./pages/SolutionMultiLocationPage"));
 const AIEstimatorPage = lazy(() => import("./pages/AIEstimatorPage"));
-const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const LegalPolicyPage = lazy(() => import("./pages/LegalPolicyPage"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
 const SecurityInfoPage = lazy(() => import("./pages/SecurityInfoPage"));
 const CompareJobNimbusPage = lazy(() => import("./pages/CompareJobNimbusPage"));
@@ -256,6 +255,8 @@ const PUBLIC_SITE_PATHS = new Set([
   "/whats-new",
   "/blog",
   "/privacy-policy",
+  "/cookie-policy",
+  "/accessibility",
   "/terms-of-service",
   "/security",
   "/compare",
@@ -667,7 +668,9 @@ const AppRoutes = () => {
         <Route path="/blog" element={<StaticLandingPage fileName="blog.html" />} />
         <Route path="/blog/roofing-crm" element={<StaticLandingPage fileName="roofing-blog-details.html" />} />
         <Route path="/blog/:slug" element={<BlogArticlePage />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/privacy-policy" element={<LegalPolicyPage policy="privacy-policy" />} />
+        <Route path="/cookie-policy" element={<LegalPolicyPage policy="cookie-policy" />} />
+        <Route path="/accessibility" element={<LegalPolicyPage policy="accessibility" />} />
         <Route path="/terms-of-service" element={<TermsOfServicePage />} />
         <Route path="/security" element={<SecurityInfoPage />} />
         <Route path="/compare" element={<Navigate to="/compare/jobnimbus" replace />} />
@@ -1418,14 +1421,12 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <LandingAnalyticsBoundary>
             <WorkspaceBrandingProvider>
               <CopilotContextProvider>
                 <WorkspaceThemeSync />
                 <NotificationProvider><AppRoutes /></NotificationProvider>
               </CopilotContextProvider>
             </WorkspaceBrandingProvider>
-          </LandingAnalyticsBoundary>
         </BrowserRouter>
       </TooltipProvider>
     </ThemeProvider>

@@ -73,4 +73,4 @@ export function legalMain(page, assetBase = '../') {
     </div>
   </main>`;
 }
-export const legalLinks = '<nav class="zodo-legal-links" aria-label="Legal and accessibility"><a href="/privacy-policy">Privacy Policy</a><a href="/cookie-policy">Cookie Policy</a><a href="/accessibility">Accessibility</a><button type="button" data-zodo-cookie-settings>Cookie settings</button></nav>';
+export const legalLinks = '<nav class="footer-legal zodo-legal-links" aria-label="Legal and accessibility"><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a><a href="/cookie-policy">Cookie Policy</a><a href="/accessibility">Accessibility</a><button type="button" data-zodo-cookie-settings>Cookie settings</button></nav>';

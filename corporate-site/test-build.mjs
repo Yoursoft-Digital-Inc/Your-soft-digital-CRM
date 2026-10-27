@@ -98,6 +98,15 @@ for (const route of primaryPageRoutes) {
   assert.doesNotMatch(navbar, /\bnav-signin\b|>\s*(?:About Us|Blog(?: details?)?|Sign in|Pricing)\s*</i, `${route} contains an excluded navbar item`);
   const footer = html.match(/<section\b[^>]*class="section-footer"[\s\S]*?<\/section>/i)?.[0];
   assert.match(footer || "", /href="\/solutions"[^>]*>\s*→ Solutions<\/a>/, `${route} footer must link to the Solutions page`);
+  assert.match(footer || "", /<nav\b[^>]*class="[^"]*\bzodo-legal-links\b[^"]*"[\s\S]*?<\/nav>/,
+    `${route} must put legal links inside the existing footer`);
+  assert.equal((html.match(/class="[^"]*\bzodo-legal-links\b/g) || []).length, 1,
+    `${route} must not add another legal link strip outside the footer`);
+  for (const href of ['/privacy-policy', '/cookie-policy', '/accessibility']) {
+    assert.match(footer || "", new RegExp(`href="${href}"`), `${route} footer must link to ${href}`);
+  }
+  assert.match(footer || "", /data-zodo-cookie-settings/, `${route} footer must contain Cookie settings`);
+  assert.match(footer || "", /href="\/terms-of-service"/, `${route} footer must retain Terms of Service`);
 }
 
 const primaryPagesHtml = (

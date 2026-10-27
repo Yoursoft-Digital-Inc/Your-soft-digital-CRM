@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish only ZODO frontend/public files and narrow legal routing, with rollback.
+"""Publish ZODO frontend/public files and reviewed Nginx routing, with rollback.
 
 Run from the exact staged source archive; backend, database, uploads and live
 checkout/environment/dependencies are never changed. Backups stay outside webroots.
@@ -21,6 +21,7 @@ import subprocess
 import tempfile
 import time
 from urllib.parse import quote, unquote, urlsplit
+from harden_nginx_config import harden_config
 
 BACKUP_ROOT = Path('/var/backups/zodo-privacy')
 NGINX_ROOT = Path('/etc/nginx')
@@ -260,6 +261,10 @@ def validate_artifacts(source, product):
     return frontend, public
 
 
+def policy_shell(files, policy):
+    return files.get(policy + '/index.html', files['index.html'])
+
+
 def legal_location(server):
     matches = [node for node in server.children if node.words[0] == 'location' and '/legal/' in node.words[1:]]
     if matches:
@@ -344,13 +349,16 @@ def prepare_plan(source, product, release_id, dump):
                 add_check(host, route, contents)
                 check_resources(host, contents, public)
         for policy in POLICIES:
-            add_check(profile['host'], '/' + policy, frontend['index.html'])
+            add_check(profile['host'], '/' + policy, policy_shell(frontend, policy))
         route_source = (source / 'deployment/nginx/zodo-spa-routes.conf').read_text()
         require(all(value in route_source for value in ('cookie-policy', 'accessibility', 'legal')),
                 'Staged route source lacks the reviewed privacy routes')
         route_file = config_file(NGINX_ROOT / 'conf.d/zodo-spa-routes.conf')
-        changes[route_file] = patch_route_map(route_file.read_text()).encode()
+        changes[route_file] = route_source.encode()
         modified_configs.add(route_file)
+        headers_file = config_file(NGINX_ROOT / 'snippets/zodo-security-headers.conf')
+        changes[headers_file] = (source / 'deployment/nginx/zodo-security-headers.conf').read_bytes()
+        modified_configs.add(headers_file)
     else:
         # A unique versioned public destination avoids mutating an earlier release.
         version = hashlib.sha256(release_id.encode()).hexdigest()[:40]
@@ -383,10 +391,19 @@ def prepare_plan(source, product, release_id, dump):
         if addition:
             by_file.setdefault(selected.path, {}).setdefault(selected.end - 1, '')
             by_file[selected.path][selected.end - 1] += addition
+    if product == 'roofing':
+        by_file.setdefault(server.path, {})
+        by_file.setdefault(corporate_server.path, {})
     for name, offsets in by_file.items():
         contents = sources[name]
         for offset in sorted(offsets, reverse=True):
             contents = contents[:offset] + offsets[offset] + contents[offset:]
+        if product == 'roofing':
+            contents = harden_config(contents)
+            if name == server.path:
+                require('zodo-public-route-shells' in contents, 'Roofing route shells were not enabled')
+            if name == corporate_server.path:
+                require('zodo-apex-redirect' in contents, 'Corporate apex redirect was not enabled')
         path = config_file(name)
         require(path.read_text() == sources[name], 'Nginx source changed during inspection')
         changes[path] = contents.encode()
@@ -486,6 +503,8 @@ def verify_https(checks, local=True):
                          '--write-out', '\n%{http_code}\n%{url_effective}']
             if local:
                 arguments += ['--resolve', host + ':443:127.0.0.1']
+                if host == 'zodo.ca':
+                    arguments += ['--resolve', 'www.zodo.ca:443:127.0.0.1']
             arguments.append('https://' + host + quote(route, safe='/?=&%'))
             try:
                 result = subprocess.run(arguments, check=False, capture_output=True, timeout=request_budget + 0.25)
@@ -499,7 +518,8 @@ def verify_https(checks, local=True):
                 final_url = urlsplit(effective.decode())
                 # A redirect outside the exact requested origin/path is never a
                 # readiness condition, including during the retry window.
-                require(final_url.hostname == host and final_url.scheme == 'https' and
+                expected_host = 'www.zodo.ca' if host == 'zodo.ca' else host
+                require(final_url.hostname == expected_host and final_url.scheme == 'https' and
                         final_url.port in {None, 443} and final_url.username is None and final_url.password is None and
                         final_url.path.rstrip('/') == requested.path.rstrip('/') and final_url.query == requested.query,
                         'Unexpected HTTPS redirect: ' + host + route)

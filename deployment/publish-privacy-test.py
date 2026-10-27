@@ -190,14 +190,14 @@ class PublisherTests(unittest.TestCase):
 
     def test_https_hash_and_canonical_redirect_checks(self):
         checks = [{'host': 'zodo.ca', 'route': '/privacy-policy', 'sha256': release.sha(b'policy')}]
-        response = subprocess.CompletedProcess([], 0, b'policy\n200\nhttps://zodo.ca/privacy-policy/')
+        response = subprocess.CompletedProcess([], 0, b'policy\n200\nhttps://www.zodo.ca/privacy-policy/')
         with patch.object(release.subprocess, 'run', return_value=response):
             release.verify_https(checks)
         for url in ('https://other.ca/privacy-policy', 'https://zodo.ca/login', 'http://zodo.ca/privacy-policy'):
             response = subprocess.CompletedProcess([], 0, b'policy\n200\n' + url.encode())
             with patch.object(release.subprocess, 'run', return_value=response), self.assertRaises(ValueError):
                 release.verify_https(checks)
-        response = subprocess.CompletedProcess([], 0, b'old-policy\n200\nhttps://zodo.ca/privacy-policy')
+        response = subprocess.CompletedProcess([], 0, b'old-policy\n200\nhttps://www.zodo.ca/privacy-policy')
         with patch.object(release.subprocess, 'run', return_value=response), patch.object(release.time, 'sleep'), self.assertRaises(ValueError):
             release.verify_https(checks)
 
@@ -214,8 +214,8 @@ class PublisherTests(unittest.TestCase):
 
     def test_https_retries_stale_200_until_exact_hash(self):
         checks = [{'host': 'zodo.ca', 'route': '/privacy-policy', 'sha256': release.sha(b'current policy')}]
-        old = subprocess.CompletedProcess([], 0, b'stale private response body\n200\nhttps://zodo.ca/privacy-policy/')
-        current = subprocess.CompletedProcess([], 0, b'current policy\n200\nhttps://zodo.ca/privacy-policy/')
+        old = subprocess.CompletedProcess([], 0, b'stale private response body\n200\nhttps://www.zodo.ca/privacy-policy/')
+        current = subprocess.CompletedProcess([], 0, b'current policy\n200\nhttps://www.zodo.ca/privacy-policy/')
         with patch.object(release.subprocess, 'run', side_effect=[old, current]) as request, \
                 patch.object(release.time, 'sleep') as sleep, patch('builtins.print') as output:
             release.verify_https(checks)

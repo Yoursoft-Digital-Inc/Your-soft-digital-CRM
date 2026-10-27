@@ -11,6 +11,19 @@ SPEC.loader.exec_module(MODULE)
 
 
 class HardenNginxConfigTest(unittest.TestCase):
+    def test_existing_privacy_location_is_not_duplicated(self) -> None:
+        original = '''server {
+            listen 443 ssl;
+            server_name roofing.zodo.ca;
+            root /var/www/zodo-crm/frontend/dist;
+            location ^~ /legal/ { expires -1; try_files $uri =404; }
+            location / { try_files $uri /index.html; }
+        }'''
+        hardened = MODULE.harden_config(original)
+        self.assertEqual(hardened.count('location ^~ /legal/'), 1)
+        self.assertIn('zodo-public-route-shells', hardened)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
     def test_corporate_html_revalidates_while_assets_remain_cached(self) -> None:
         original = '''server {
             server_name zodo.ca www.zodo.ca;

@@ -200,7 +200,7 @@ def harden_server(block: str) -> str:
             "    error_page 404 /404.html;",
             "    location = /404.html { internal; }",
         ])
-    if serves_spa and "zodo-privacy-assets" not in block:
+    if serves_spa and "zodo-privacy-assets" not in block and not re.search(r"\blocation\s+\^~\s+/legal/\s*\{", block):
         insertions.append(PRIVACY_ASSET_LOCATION)
     if serves_spa and "zodo-static-assets-v2" not in block:
         insertions.append(STATIC_ASSET_LOCATIONS)

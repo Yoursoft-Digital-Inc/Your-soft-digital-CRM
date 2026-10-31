@@ -48,6 +48,26 @@ body {
   overflow-x: clip;
 }
 
+.canadian-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  background: #fff;
+  border-bottom: 1px solid #d1d5db;
+  color: #e32839;
+  font-family: Inter, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.canadian-topbar img { display: block; flex: none; width: 36px; height: 36px; }
+@media (max-width: 768px) {
+  .canadian-topbar { height: 38px; gap: 5px; font-size: 16px; }
+  .canadian-topbar img { width: 28px; height: 28px; }
+}
+
 .section-hero,
 .section-features,
 .section-testimonials {
@@ -160,7 +180,7 @@ canvas {
   }
 
   .section-hero {
-    height: min(1100px, calc(100svh - 76px));
+    height: min(1100px, calc(100svh - 122px));
     min-height: 0 !important;
     margin-inline: 10px;
     padding-bottom: 0 !important;

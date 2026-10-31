@@ -5,6 +5,7 @@ import { isDemoPath } from "@/features/demo/DemoContext";
 import { WorkspaceThemeToggle } from "@/components/WorkspaceThemeToggle";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface WorkspaceCommandBarProps {
   onOpenSearch: () => void;
@@ -169,6 +170,7 @@ const routeCopy = (pathname: string) => {
 export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }: WorkspaceCommandBarProps) {
   const location = useLocation();
   const demoMode = isDemoPath(location.pathname);
+  const isCalendar = /^\/(?:demo\/)?calendar(?:\/|$)/.test(location.pathname);
   const copy = useMemo(() => routeCopy(location.pathname), [location.pathname]);
   const [priority, setPriority] = useState("all");
   const profile = useWorkspaceProfile();
@@ -274,7 +276,19 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
         </button>
       ) : null}
 
-      {!hideAction ? (
+      {isCalendar ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" className="workspace-command-create" aria-label="Add calendar item" data-shortcut-ignore="true">
+              <Plus size={17} /><span>Add Event</span><ChevronDown size={13} aria-hidden />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem onClick={() => window.dispatchEvent(new CustomEvent("zodo:calendar-create", { detail: "work" }))}>Add Event</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => window.dispatchEvent(new CustomEvent("zodo:calendar-create", { detail: "meeting" }))}>Add Meeting</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : !hideAction ? (
         <button
           type="button"
           className="workspace-command-create"

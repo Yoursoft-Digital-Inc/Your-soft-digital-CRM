@@ -448,6 +448,10 @@ const AppRoutes = () => {
   }, []);
 
   const handleCreateShortcut = useCallback(async () => {
+    if (/^\/(?:demo\/)?calendar(?:\/|$)/.test(location.pathname)) {
+      window.dispatchEvent(new CustomEvent("zodo:calendar-create", { detail: "work" }));
+      return;
+    }
     const createRoute = resolveCreateRoute(location.pathname);
     if (createRoute) {
       if (

@@ -1,6 +1,6 @@
 // src/pages/Calendar.tsx
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { calendarInputDate, calendarRangeError } from "@/features/calendar/calendar-form";
 import "./calendar-reference.css";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
@@ -1281,12 +1281,16 @@ const EventFormDialog = ({
   onClose,
   event,
   selectedDate,
+  initialCategory,
+  events,
   onSubmit,
 }: {
   isOpen: boolean;
   onClose: () => void;
   event: CalendarEvent | null;
   selectedDate: Date;
+  initialCategory: string;
+  events: CalendarEvent[];
   onSubmit: (data: Partial<CalendarEvent>) => Promise<boolean>;
 }) => {
   const [formData, setFormData] = useState({
@@ -1308,8 +1312,10 @@ const EventFormDialog = ({
   const [selectedAttendees, setSelectedAttendees] = useState<Attendee[]>([]);
   const [teamMembers, setTeamMembers] = useState<Attendee[]>([]);
   const [searchAttendee, setSearchAttendee] = useState("");
+  const [attendeePickerOpen, setAttendeePickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(false);
 
   // Fetch employees when dialog opens
   useEffect(() => {
@@ -1350,18 +1356,29 @@ const EventFormDialog = ({
         notes: event.notes || "",
       });
       setSelectedAttendees(event.attendees || []);
+      setIsOnline(Boolean(event.meetingLink));
     } else {
-      const dateStr = calendarInputDate(selectedDate);
+      const nextStart = new Date(selectedDate);
+      const now = new Date();
+      nextStart.setHours(9, 0, 0, 0);
+      if (isSameDay(selectedDate, now)) {
+        nextStart.setHours(now.getHours() + 1, 0, 0, 0);
+        if (!isSameDay(nextStart, now) || nextStart.getHours() >= 21) {
+          if (isSameDay(nextStart, now)) nextStart.setDate(nextStart.getDate() + 1);
+          nextStart.setHours(9, 0, 0, 0);
+        }
+      }
+      const nextEnd = new Date(nextStart.getTime() + 60 * 60 * 1000);
       setFormData({
         title: "",
         description: "",
-        startDate: dateStr,
-        startTime: "09:00",
-        endDate: dateStr,
-        endTime: "10:00",
+        startDate: calendarInputDate(nextStart),
+        startTime: nextStart.toTimeString().slice(0, 5),
+        endDate: calendarInputDate(nextEnd),
+        endTime: nextEnd.toTimeString().slice(0, 5),
         allDay: false,
-        category: "work",
-        color: "#3B82F6",
+        category: initialCategory,
+        color: eventCategories.find((category) => category.id === initialCategory)?.color || "#3B82F6",
         location: "",
         meetingLink: "",
         priority: "medium",
@@ -1369,8 +1386,27 @@ const EventFormDialog = ({
         notes: "",
       });
       setSelectedAttendees([]);
+      setIsOnline(false);
     }
-  }, [event, selectedDate, isOpen]);
+  }, [event, selectedDate, initialCategory, isOpen]);
+
+  const scheduleDate = new Date(`${formData.startDate}T00:00:00`);
+  const start = new Date(`${formData.startDate}T${formData.startTime}`);
+  const end = new Date(`${formData.endDate}T${formData.endTime}`);
+  const scheduleEvents = events.filter((item) =>
+    item.id !== event?.id &&
+    item.status !== "cancelled" &&
+    item.start < new Date(scheduleDate.getFullYear(), scheduleDate.getMonth(), scheduleDate.getDate() + 1) &&
+    item.end > scheduleDate
+  );
+  const conflictStart = formData.allDay ? new Date(`${formData.startDate}T00:00:00`) : start;
+  const conflictEnd = formData.allDay ? new Date(`${formData.endDate}T00:00:00`) : end;
+  if (formData.allDay) conflictEnd.setDate(conflictEnd.getDate() + 1);
+  const conflictingEvents = scheduleEvents.filter((item) => item.start < conflictEnd && item.end > conflictStart);
+  const timelineStart = 7;
+  const timelineEnd = 21;
+  const timelineHourHeight = 48;
+  const timelinePosition = (date: Date) => ((date.getHours() + date.getMinutes() / 60) - timelineStart) * timelineHourHeight;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1381,6 +1417,10 @@ const EventFormDialog = ({
     const error = calendarRangeError(start, end);
     setFormError(error);
     if (error) return;
+    if (isOnline && !/^https?:\/\/\S+\.[^\s]+$/i.test(formData.meetingLink.trim())) {
+      setFormError("Add a valid video meeting link, including https://.");
+      return;
+    }
     setSaving(true);
     try {
     const saved = await onSubmit({
@@ -1392,7 +1432,7 @@ const EventFormDialog = ({
       category: formData.category,
       color: formData.color,
       location: formData.location,
-      meetingLink: formData.meetingLink,
+      meetingLink: isOnline ? formData.meetingLink.trim() : "",
       priority: formData.priority,
       isPrivate: formData.isPrivate,
       notes: formData.notes,
@@ -1418,8 +1458,8 @@ const EventFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0EEFF] sticky top-0 bg-white z-10">
+      <DialogContent className="calendar-editor-dialog max-w-none sm:max-w-[1080px] gap-0 p-0 overflow-hidden">
+        <div className="calendar-editor-header">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-[#0F172A]">
               {event ? "Edit Event" : "Create Event"}
@@ -1430,7 +1470,9 @@ const EventFormDialog = ({
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="calendar-editor-form">
+          <div className="calendar-editor-columns">
+            <div className="calendar-editor-fields">
           {/* Title */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">
@@ -1445,29 +1487,38 @@ const EventFormDialog = ({
             />
           </div>
 
-          {/* Description */}
+          {/* Attendees */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Description</Label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Add event description..."
-              rows={2}
-              className="rounded-md resize-none"
-            />
-          </div>
-
-          {/* All Day Toggle */}
-          <div className="flex items-center justify-between p-3 bg-[#F7F7FB] rounded-md">
-            <div className="flex items-center gap-3">
-              <CalendarDays size={18} className="text-[#94A3B8]" />
-              <span className="font-medium text-[#0F172A]">All Day Event</span>
+            <Label className="text-sm font-medium text-[#475569]">Invite team members</Label>
+            <div className="calendar-editor-attendees">
+              {selectedAttendees.map((attendee) => (
+                <span key={attendee.id} className="calendar-editor-attendee-chip">
+                  <Avatar className="h-5 w-5"><AvatarImage src={attendee.avatar} /><AvatarFallback className="text-[10px]">{getInitials(attendee.name)}</AvatarFallback></Avatar>
+                  <span>{attendee.name}</span>
+                  <button type="button" onClick={() => toggleAttendee(attendee)} aria-label={`Remove ${attendee.name}`}><X size={13} /></button>
+                </span>
+              ))}
+              <Popover open={attendeePickerOpen} onOpenChange={setAttendeePickerOpen}>
+                <PopoverTrigger asChild>
+                  <button type="button" className="calendar-editor-add-attendee"><Plus size={16} /> Add teammates</button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-[min(380px,calc(100vw-48px))] p-2 z-[80]">
+                  <Input autoFocus placeholder="Search teammates by name or email..." value={searchAttendee} onChange={(e) => setSearchAttendee(e.target.value)} className="h-9 mb-2" />
+                  <div className="max-h-52 overflow-y-auto space-y-1">
+                    {teamMembers.filter((member) => !selectedAttendees.some((attendee) => attendee.id === member.id))
+                      .filter((member) => !searchAttendee || member.name.toLowerCase().includes(searchAttendee.toLowerCase()) || member.email.toLowerCase().includes(searchAttendee.toLowerCase()))
+                      .map((member) => (
+                        <button key={member.id} type="button" onClick={() => { toggleAttendee(member); setSearchAttendee(""); }} className="w-full flex items-center gap-3 p-2 rounded-md hover:bg-[#F7F7FB] text-left">
+                          <Avatar className="h-8 w-8"><AvatarImage src={member.avatar} /><AvatarFallback className="text-xs">{getInitials(member.name)}</AvatarFallback></Avatar>
+                          <span className="flex-1 min-w-0"><strong className="block truncate text-sm">{member.name}</strong><small className="block truncate text-[#94A3B8]">{member.email}</small></span>
+                          <Plus size={16} className="text-[#6637F4]" />
+                        </button>
+                      ))}
+                    {teamMembers.filter((member) => !selectedAttendees.some((attendee) => attendee.id === member.id)).length === 0 && <p className="p-3 text-xs text-[#94A3B8]">No more teammates to add</p>}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
-            <Switch
-              checked={formData.allDay}
-              onCheckedChange={(checked) => setFormData({ ...formData, allDay: checked })}
-              className="data-[state=checked]:bg-[#6637F4]"
-            />
           </div>
 
           {/* Date & Time */}
@@ -1517,6 +1568,66 @@ const EventFormDialog = ({
             )}
           </div>
 
+          {/* All Day Toggle */}
+          <div className="flex items-center justify-between p-3 bg-[#F7F7FB] rounded-md">
+            <div className="flex items-center gap-3">
+              <CalendarDays size={18} className="text-[#94A3B8]" />
+              <span className="font-medium text-[#0F172A]">All Day Event</span>
+            </div>
+            <Switch
+              checked={formData.allDay}
+              onCheckedChange={(checked) => setFormData({ ...formData, allDay: checked })}
+              className="data-[state=checked]:bg-[#6637F4]"
+            />
+          </div>
+
+          {/* Location */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-[#475569]">Location</Label>
+            <AddressAutocompleteInput
+              value={formData.location}
+              onValueChange={(value) => setFormData({ ...formData, location: value })}
+              onSelectAddress={(details) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  location: details.formattedAddress || details.addressLine1 || prev.location,
+                }))
+              }
+              placeholder="Add location"
+              className="h-11 rounded-md"
+              iconClassName="text-[#475569]"
+            />
+          </div>
+
+          {/* Online meeting */}
+          <div className="calendar-editor-online">
+            <div className="flex items-center gap-3">
+              <Video size={18} className="text-[#6637F4]" />
+              <div><span className="font-medium text-[#0F172A]">Online meeting</span><p className="text-xs text-[#64748B]">Paste a video link to include it in the event</p></div>
+            </div>
+            <Switch checked={isOnline} onCheckedChange={setIsOnline} className="data-[state=checked]:bg-[#6637F4]" aria-label="Online meeting" />
+          </div>
+          {isOnline && (
+            <div className="space-y-2">
+              <Label htmlFor="calendar-meeting-link" className="text-sm font-medium text-[#475569]">Video meeting link</Label>
+              <Input id="calendar-meeting-link" type="url" value={formData.meetingLink} onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })} placeholder="https://meet.google.com/..." className="h-11 rounded-md" required />
+            </div>
+          )}
+
+          {/* Description */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-[#475569]">Description</Label>
+            <Textarea
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              placeholder="Add an agenda, preparation notes, or anything attendees should know..."
+              rows={8}
+              className="rounded-md resize-none"
+            />
+          </div>
+              <details className="calendar-editor-more">
+                <summary><Settings size={16} /> More options</summary>
+                <div className="space-y-5 pt-5">
           {/* Category & Color */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -1566,38 +1677,6 @@ const EventFormDialog = ({
             </div>
           </div>
 
-          {/* Location */}
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Location</Label>
-            <AddressAutocompleteInput
-              value={formData.location}
-              onValueChange={(value) => setFormData({ ...formData, location: value })}
-              onSelectAddress={(details) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  location: details.formattedAddress || details.addressLine1 || prev.location,
-                }))
-              }
-              placeholder="Add location"
-              className="h-11 rounded-md"
-              iconClassName="text-[#475569]"
-            />
-          </div>
-
-          {/* Meeting Link */}
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Meeting Link</Label>
-            <div className="relative">
-              <Video size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-              <Input
-                value={formData.meetingLink}
-                onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
-                placeholder="https://meet.google.com/..."
-                className="h-11 pl-10 rounded-md"
-              />
-            </div>
-          </div>
-
           {/* Priority */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">Priority</Label>
@@ -1631,77 +1710,6 @@ const EventFormDialog = ({
             </Select>
           </div>
 
-          {/* Attendees */}
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Attendees</Label>
-            <div className="border border-[rgba(15,23,42,0.06)] rounded-md p-3">
-              {/* Selected Attendees */}
-              {selectedAttendees.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {selectedAttendees.map((attendee) => (
-                    <div
-                      key={attendee.id}
-                      className="flex items-center gap-2 px-2 py-1 bg-[#6637F4]/10 rounded-md"
-                    >
-                      <Avatar className="h-5 w-5">
-                        <AvatarImage src={attendee.avatar} />
-                        <AvatarFallback className="text-xs">
-                          {getInitials(attendee.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="text-sm text-[#0F172A]">{attendee.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => toggleAttendee(attendee)}
-                        className="text-[#475569] hover:text-red-500"
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Available Attendees */}
-              <div className="mb-2">
-                <Input
-                  placeholder="Search team members..."
-                  value={searchAttendee}
-                  onChange={(e) => setSearchAttendee(e.target.value)}
-                  className="h-9 rounded-md text-sm"
-                />
-              </div>
-              <div className="space-y-1 max-h-[150px] overflow-y-auto">
-                {teamMembers
-                  .filter((m) => !selectedAttendees.find((a) => a.id === m.id))
-                  .filter((m) => !searchAttendee || m.name.toLowerCase().includes(searchAttendee.toLowerCase()) || m.email.toLowerCase().includes(searchAttendee.toLowerCase()))
-                  .map((member) => (
-                    <button
-                      key={member.id}
-                      type="button"
-                      onClick={() => toggleAttendee(member)}
-                      className="w-full flex items-center gap-3 p-2 rounded-md hover:bg-[#F7F7FB] transition-colors"
-                    >
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={member.avatar} />
-                        <AvatarFallback className="text-xs">
-                          {getInitials(member.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 text-left">
-                        <p className="text-sm font-medium text-[#0F172A]">{member.name}</p>
-                        <p className="text-xs text-[#94A3B8]">{member.email}</p>
-                      </div>
-                      <Plus size={16} className="text-[#475569]" />
-                    </button>
-                  ))}
-                {teamMembers.filter((m) => !selectedAttendees.find((a) => a.id === m.id)).length === 0 && (
-                  <p className="text-xs text-[#94A3B8] text-center py-3">No more team members to add</p>
-                )}
-              </div>
-            </div>
-          </div>
-
           {/* Private Event */}
           <div className="flex items-center justify-between p-3 bg-[#F7F7FB] rounded-md">
             <div className="flex items-center gap-3">
@@ -1729,9 +1737,44 @@ const EventFormDialog = ({
               className="rounded-md resize-none"
             />
           </div>
-
+                </div>
+              </details>
+            </div>
+            <aside className="calendar-editor-schedule" aria-label="Schedule for selected date">
+              <div className="calendar-editor-schedule-heading">
+                <div><span className="calendar-editor-eyebrow">SCHEDULE</span><h3>{Number.isNaN(scheduleDate.getTime()) ? "Select a date" : formatDate(scheduleDate)}</h3></div>
+                <CalendarDays size={19} />
+              </div>
+              <div className="calendar-editor-status" data-conflict={conflictingEvents.length > 0}>
+                {conflictingEvents.length > 0 ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+                <span>{conflictingEvents.length > 0 ? `${conflictingEvents.length} calendar conflict${conflictingEvents.length === 1 ? "" : "s"} at this time` : "No calendar conflicts at this time"}</span>
+              </div>
+              <p className="calendar-editor-schedule-note">Your calendar events for this day. Teammates’ availability is not shown.</p>
+              <div className="calendar-editor-timeline-scroll">
+                <div className="calendar-editor-timeline" style={{ height: (timelineEnd - timelineStart) * timelineHourHeight }}>
+                  {Array.from({ length: timelineEnd - timelineStart + 1 }, (_, index) => (
+                    <div className="calendar-editor-hour" key={index} style={{ top: index * timelineHourHeight }}>
+                      <span>{new Date(2020, 0, 1, timelineStart + index).toLocaleTimeString("en-US", { hour: "numeric", hour12: true })}</span>
+                    </div>
+                  ))}
+                  {!formData.allDay && formData.startDate === formData.endDate && !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && timelinePosition(end) > 0 && timelinePosition(start) < (timelineEnd - timelineStart) * timelineHourHeight && (
+                    <div className="calendar-editor-selection" style={{ top: Math.max(0, timelinePosition(start)), height: Math.max(24, Math.min((timelineEnd - timelineStart) * timelineHourHeight - Math.max(0, timelinePosition(start)), timelinePosition(end) - Math.max(0, timelinePosition(start)))) }}>
+                      <strong>{formData.title.trim() || "New event"}</strong><span>{formatTime(start)} – {formatTime(end)}</span>
+                    </div>
+                  )}
+                  {scheduleEvents.filter((item) => !item.allDay).map((item) => {
+                    const top = Math.max(0, timelinePosition(item.start));
+                    const bottom = Math.min((timelineEnd - timelineStart) * timelineHourHeight, timelinePosition(item.end));
+                    if (bottom <= top) return null;
+                    return <div key={item.id} className="calendar-editor-existing" style={{ top, height: Math.max(25, bottom - top), borderColor: item.color }} title={`${item.title}: ${formatTime(item.start)} – ${formatTime(item.end)}`}><strong>{item.title}</strong><span>{formatTime(item.start)} – {formatTime(item.end)}</span></div>;
+                  })}
+                </div>
+              </div>
+              {scheduleEvents.filter((item) => item.allDay).length > 0 && <p className="calendar-editor-all-day">{scheduleEvents.filter((item) => item.allDay).length} all-day event(s) on this date</p>}
+            </aside>
+          </div>
           {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
-          <DialogFooter className="pt-4 gap-3">
+          <DialogFooter className="calendar-editor-footer gap-3">
             <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
               Cancel
             </Button>
@@ -2068,6 +2111,19 @@ const CalendarPage = () => {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const [currentEvent, setCurrentEvent] = useState<CalendarEvent | null>(null);
+  const [newEventCategory, setNewEventCategory] = useState("work");
+
+  const openNewEvent = useCallback((category = "work") => {
+    setCurrentEvent(null);
+    setNewEventCategory(category);
+    setIsFormOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const onCreate = (action: Event) => openNewEvent((action as CustomEvent<string>).detail || "work");
+    window.addEventListener("zodo:calendar-create", onCreate);
+    return () => window.removeEventListener("zodo:calendar-create", onCreate);
+  }, [openNewEvent]);
 
   // Helper: map API response to frontend CalendarEvent type
   const mapApiEvent = (e: any): CalendarEvent => ({
@@ -2366,10 +2422,10 @@ const CalendarPage = () => {
                     <Button className="crm-toolbar-button crm-toolbar-button-primary"><Plus size={18} />Add Event<ChevronRight size={14} className="rotate-90 ml-0.5" /></Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="rounded-lg w-48">
-                    <DropdownMenuItem onClick={() => { setCurrentEvent(null); setIsFormOpen(true); }} className="gap-2 cursor-pointer"><CalendarIcon size={15} className="text-[#3B82F6]" />Add Event</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => { setCurrentEvent(null); setIsFormOpen(true); }} className="gap-2 cursor-pointer"><CheckCircle2 size={15} className="text-[#10B981]" />Add Task</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => { setCurrentEvent(null); setIsFormOpen(true); }} className="gap-2 cursor-pointer"><Users size={15} className="text-[#8B5CF6]" />Add Meeting</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => { setCurrentEvent(null); setIsFormOpen(true); }} className="gap-2 cursor-pointer"><Bell size={15} className="text-[#F59E0B]" />Add Reminder</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => openNewEvent("work")} className="gap-2 cursor-pointer"><CalendarIcon size={15} className="text-[#3B82F6]" />Add Event</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => openNewEvent("work")} className="gap-2 cursor-pointer"><CheckCircle2 size={15} className="text-[#10B981]" />Add Task</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => openNewEvent("meeting")} className="gap-2 cursor-pointer"><Users size={15} className="text-[#8B5CF6]" />Add Meeting</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => openNewEvent("work")} className="gap-2 cursor-pointer"><Bell size={15} className="text-[#F59E0B]" />Add Reminder</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -2441,7 +2497,7 @@ const CalendarPage = () => {
                   <div><Sparkles size={15} /><strong>Schedule intelligence</strong></div>
                   <p>{visibleAlerts.length > 0 ? visibleAlerts[0].message : "Your schedule looks balanced today."}</p>
                 </section>
-                <UpcomingEvents events={filteredEvents} onEventClick={handleEventClick} onAddEvent={() => { setCurrentEvent(null); setIsFormOpen(true); }} />
+                <UpcomingEvents events={filteredEvents} onEventClick={handleEventClick} onAddEvent={() => openNewEvent()} />
                 <section className="calendar-reference-focus">
                   <h3>Focus Time</h3>
                   <div><span>{focusHours.toFixed(1)}h</span><small>Available today</small></div>
@@ -2453,7 +2509,7 @@ const CalendarPage = () => {
                 <AnimatePresence mode="wait">
                   {viewMode === "month" && (
                     <motion.div key="month" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
-                      <MonthView currentDate={currentDate} events={filteredEvents} onDateClick={handleDateClick} onEventClick={handleEventClick} onAddEvent={(date) => { setSelectedDate(date); setCurrentEvent(null); setIsFormOpen(true); }} selectedCategories={selectedCategories} />
+                      <MonthView currentDate={currentDate} events={filteredEvents} onDateClick={handleDateClick} onEventClick={handleEventClick} onAddEvent={(date) => { setSelectedDate(date); openNewEvent(); }} selectedCategories={selectedCategories} />
                     </motion.div>
                   )}
                   {viewMode === "week" && (
@@ -2551,7 +2607,7 @@ const CalendarPage = () => {
                           <p className="text-[11px] text-[#475569] leading-relaxed">{suggestion.text}</p>
                           {suggestion.action && suggestion.action !== "Remind" && (
                             <div className="flex items-center gap-2 mt-1.5">
-                              <button onClick={() => { setCurrentEvent(null); setIsFormOpen(true); }} className="text-[10px] font-medium text-white bg-[#6637F4] hover:bg-[#6637F4]/90 px-2.5 py-1 rounded-md transition-colors duration-150">Add event</button>
+                              <button onClick={() => openNewEvent()} className="text-[10px] font-medium text-white bg-[#6637F4] hover:bg-[#6637F4]/90 px-2.5 py-1 rounded-md transition-colors duration-150">Add event</button>
                               <button onClick={() => { setViewMode("agenda"); setSidebarOpen(false); }} className="text-[10px] font-medium text-[#475569] hover:text-[#0F172A] bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-md transition-colors duration-150">View agenda</button>
                             </div>
                           )}
@@ -2567,7 +2623,7 @@ const CalendarPage = () => {
                   )}
                 </motion.div>
 
-                <button type="button" className="calendar-reference-quick-add" onClick={() => { setCurrentEvent(null); setIsFormOpen(true); }}>
+                <button type="button" className="calendar-reference-quick-add" onClick={() => openNewEvent()}>
                   <span><strong>Quick Add Event</strong><small>Create a new event in seconds</small></span>
                   <span><Plus size={18} /> Add Event</span>
                 </button>
@@ -2588,7 +2644,7 @@ const CalendarPage = () => {
       </main>
 
       {/* Dialogs */}
-      <EventFormDialog isOpen={isFormOpen} onClose={() => { setIsFormOpen(false); setCurrentEvent(null); }} event={currentEvent} selectedDate={selectedDate} onSubmit={currentEvent ? handleEditEvent : handleAddEvent} />
+      <EventFormDialog isOpen={isFormOpen} onClose={() => { setIsFormOpen(false); setCurrentEvent(null); }} event={currentEvent} selectedDate={selectedDate} initialCategory={newEventCategory} events={events} onSubmit={currentEvent ? handleEditEvent : handleAddEvent} />
       <EventDetailsDialog isOpen={isDetailsOpen} onClose={() => { setIsDetailsOpen(false); setCurrentEvent(null); }} event={currentEvent} onEdit={() => { setIsDetailsOpen(false); setIsFormOpen(true); }} onDelete={() => { setIsDeleteAlertOpen(true); }} />
       <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
         <AlertDialogContent className="rounded-md">

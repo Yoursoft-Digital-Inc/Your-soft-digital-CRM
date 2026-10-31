@@ -111,6 +111,46 @@
     "title": "Roofing Team Management Guide | ZODO",
     "description": "Coordinate roofing teams, schedules, job updates, and customer communication more clearly."
   },
+  "/blog/crm-for-small-business": {
+    "title": "A Practical CRM Guide for Small Business Owners | ZODO",
+    "description": "Build a useful CRM process around customer records, clear ownership, and the next action instead of adding more administration."
+  },
+  "/blog/sales-pipeline-stages": {
+    "title": "Sales Pipeline Stages That Reflect How Your Team Actually Sells | ZODO",
+    "description": "Define practical sales stages, clear exit criteria, and a review routine that reveals stalled opportunities without inflating your pipeline."
+  },
+  "/blog/lead-follow-up-process": {
+    "title": "Build a Lead Follow-Up Process Your Team Can Maintain | ZODO",
+    "description": "Create a manageable lead follow-up routine with clear ownership, useful messages, next-action dates, and sensible stop conditions."
+  },
+  "/blog/crm-automation-workflows": {
+    "title": "Five CRM Workflows Worth Automating First | ZODO",
+    "description": "Choose practical CRM automations for assignments, reminders, handoffs, missing information, and overdue work, with safeguards for each."
+  },
+  "/blog/customer-communication-playbook": {
+    "title": "A Customer Communication Playbook for Service Teams | ZODO",
+    "description": "Plan clear customer updates from the first enquiry through project changes and completion, with examples your service team can adapt."
+  },
+  "/blog/roofing-estimate-workflow": {
+    "title": "From Roofing Enquiry to Clear Estimate: A Repeatable Workflow | ZODO",
+    "description": "Organise roofing enquiries, assessment notes, estimate versions, and customer decisions with a repeatable administrative workflow."
+  },
+  "/blog/spreadsheet-to-crm-migration": {
+    "title": "Moving from Spreadsheets to a CRM Without Losing Context | ZODO",
+    "description": "Prepare a manageable CRM migration with an inventory, field mapping, a small pilot, and record-level checks before your team switches over."
+  },
+  "/blog/crm-data-quality": {
+    "title": "Keep CRM Data Useful Without Turning Cleanup into a Second Job | ZODO",
+    "description": "Improve CRM data quality with a small field standard, clear ownership, duplicate review, and a sustainable weekly maintenance routine."
+  },
+  "/blog/sales-to-project-handoff": {
+    "title": "The Sales-to-Project Handoff: What Delivery Teams Need to Know | ZODO",
+    "description": "Create a reliable handoff from a won opportunity to project delivery with accepted scope, customer commitments, unresolved risks, and clear ownership."
+  },
+  "/blog/crm-reports-for-business-owners": {
+    "title": "CRM Reports That Help Business Owners Decide What to Do Next | ZODO",
+    "description": "Use pipeline, follow-up, conversion, and handoff reports to ask better operational questions without confusing activity with business results."
+  },
   "/compare/jobnimbus": {
     "title": "ZODO vs JobNimbus for Roofing Teams",
     "description": "Compare ZODO and JobNimbus roofing workflows, estimating, and job management features."

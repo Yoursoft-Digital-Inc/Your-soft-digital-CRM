@@ -4,9 +4,20 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { renderPublicShell } from "../scripts/generate-public-shells.mjs";
+import { blogPosts } from "../../corporate-site/blog-content.mjs";
 
 const frontendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const metadata = JSON.parse(await readFile(path.join(frontendDir, "seo/public-route-meta.json"), "utf8"));
+
+test("published guides have roofing article metadata and sitemap routes", async () => {
+  const sitemap = await readFile(path.join(frontendDir, "public/sitemap-roofing.xml"), "utf8");
+  for (const post of blogPosts) {
+    const route = `/blog/${post.slug}`;
+    assert.equal(metadata[route]?.title, `${post.title} | ZODO`);
+    assert.equal(metadata[route]?.description, post.description);
+    assert.ok(sitemap.includes(`<loc>https://roofing.zodo.ca${route}/</loc>`), route);
+  }
+});
 
 test("every public route has a slash canonical in the Roofing sitemap", async () => {
   const sitemap = await readFile(path.join(frontendDir, "public/sitemap-roofing.xml"), "utf8");

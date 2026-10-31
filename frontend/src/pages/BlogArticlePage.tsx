@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { blogPosts, readMinutes, type BlogPost } from "../../../corporate-site/blog-content.mjs";
 
 import { Button } from "@/components/ui/button";
 import { LandingFooter } from "@/components/public-v2/LandingSections";
@@ -43,8 +44,75 @@ const articles = {
   },
 } as const;
 
+function PublishedGuide({ post }: { post: BlogPost }) {
+  const related = blogPosts.filter((candidate) => candidate.slug !== post.slug).slice(0, 3);
+  const image = `https://www.zodo.ca/assets/${post.image}`;
+
+  return (
+    <PublicV2Shell>
+      <MarketingNavbar />
+      <article>
+        <header className="border-b border-slate-200 bg-slate-50 py-12 md:py-20">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <Link to="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline">
+              <ArrowLeft className="h-4 w-4" /> All articles
+            </Link>
+            <p className="mt-10 text-xs font-bold uppercase tracking-[0.18em] text-blue-700">{post.category}</p>
+            <h1 className="mt-4 max-w-4xl text-4xl font-bold leading-tight text-slate-950 md:text-6xl">{post.title}</h1>
+            <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600">{post.description}</p>
+            <p className="mt-6 text-sm text-slate-500">{post.author} · {new Date(`${post.date}T12:00:00Z`).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })} · {readMinutes(post)} min read</p>
+            <img src={image} alt={post.imageAlt} className="mt-10 aspect-[12/5] w-full rounded-xl bg-white object-contain p-4 shadow-sm md:p-8" />
+          </div>
+        </header>
+
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 md:grid-cols-[220px_minmax(0,1fr)] md:py-20">
+          <nav aria-label="On this page" className="self-start border-l-2 border-blue-100 pl-4 md:sticky md:top-28">
+            <h2 className="mb-4 text-sm font-bold text-slate-900">On this page</h2>
+            {post.sections.map((section, index) => (
+              <a key={section.heading} href={`#section-${index + 1}`} className="mb-3 block text-sm leading-6 text-slate-600 hover:text-blue-700 hover:underline">{section.heading}</a>
+            ))}
+          </nav>
+          <div className="min-w-0 max-w-3xl text-slate-700">
+            <p className="mb-10 text-xl leading-9 text-slate-800">{post.intro}</p>
+            {post.sections.map((section, index) => (
+              <section key={section.heading} id={`section-${index + 1}`} className="mb-12 scroll-mt-28">
+                <h2 className="mb-5 text-3xl font-bold leading-tight text-slate-950">{section.heading}</h2>
+                {section.paragraphs.map((paragraph) => <p key={paragraph} className="mb-5 text-base leading-8">{paragraph}</p>)}
+                {section.items && <div className="mt-7 border-l-4 border-blue-500 bg-blue-50 px-6 py-5">
+                  <h3 className="mb-3 text-base font-bold text-slate-900">Put it into practice</h3>
+                  <ul className="list-disc space-y-2 pl-5 text-base leading-7">{section.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>}
+              </section>
+            ))}
+            <div className="border-t border-slate-200 pt-8">
+              <h2 className="text-2xl font-bold text-slate-950">Explore your workflow with ZODO</h2>
+              <p className="mt-3 text-base leading-8">Bring a real example from your business. See how ZODO fits your process and confirm the features available for your team.</p>
+              <Link to="/book-demo" className="mt-5 inline-flex items-center gap-2 font-semibold text-blue-700 hover:underline">Book a demo <ArrowUpRight className="h-4 w-4" /></Link>
+            </div>
+          </div>
+        </div>
+        <section className="border-t border-slate-200 bg-slate-50 py-14">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <h2 className="mb-6 text-2xl font-bold text-slate-950">Keep reading</h2>
+            <div className="grid gap-4 md:grid-cols-3">{related.map((candidate) => (
+              <Link key={candidate.slug} to={`/blog/${candidate.slug}`} className="rounded-lg border border-slate-200 bg-white p-5 hover:border-blue-300 hover:shadow-sm">
+                <span className="text-xs font-bold uppercase tracking-wide text-blue-700">{candidate.category}</span>
+                <h3 className="mt-2 text-lg font-bold leading-snug text-slate-900">{candidate.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600">{candidate.description}</p>
+              </Link>
+            ))}</div>
+          </div>
+        </section>
+      </article>
+      <LandingFooter />
+    </PublicV2Shell>
+  );
+}
+
 export default function BlogArticlePage() {
   const { slug = "" } = useParams();
+  const published = blogPosts.find((post) => post.slug === slug);
+  if (published) return <PublishedGuide post={published} />;
   const article = articles[slug as keyof typeof articles];
 
   if (!article) return <NotFound />;

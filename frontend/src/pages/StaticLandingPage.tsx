@@ -33,6 +33,7 @@ const LANDING_ASSET_REVISIONS: Record<string, string> = {
   "product-layout.css": "20260926b",
   "contact-dialog.css": "20260927",
   "contact-dialog.js": "20260927",
+  "blog.css": "20261101",
   "workflow-redesign.css": "20261008a",
   "automation-reference.css": "20261008a",
   "hero-graphics/proudly-canadian-company.svg": "20260920",

@@ -79,6 +79,24 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
+describe('onboarding address suggestions', () => {
+  test('returns free address matches while paid estimator providers are disabled', async () => {
+    (config.integrations as any).paidEstimatorUsageEnabled = false;
+    get.mockResolvedValue({ data: { features: [{ properties: {
+      housenumber: '123', street: 'Test Street', city: 'Toronto', state: 'Ontario',
+      postcode: 'M5V 1A1', country: 'Canada', countrycode: 'CA',
+    } }] } });
+
+    await expect(roofEstimatorService.autocompleteOnboardingAddress('123 Test')).resolves.toEqual([
+      { description: '123 Test Street, Toronto, Ontario M5V 1A1, Canada', placeId: '' },
+    ]);
+    expect(get).toHaveBeenCalledWith(
+      'https://photon.komoot.io/api/',
+      expect.objectContaining({ params: expect.objectContaining({ q: '123 Test', limit: 6 }) }),
+    );
+  });
+});
+
 describe('AI estimate generation', () => {
   test('uses configured model, bounded timeout, no paid retry, validated costs and actual token metrics', async () => {
     expect(await roofEstimatorService.generateEstimate(input)).toEqual(estimate);

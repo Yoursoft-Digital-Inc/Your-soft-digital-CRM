@@ -428,6 +428,29 @@ export class RoofEstimatorService {
         }
     }
 
+    async autocompleteOnboardingAddress(input: string): Promise<Array<{ description: string; placeId: string }>> {
+        try {
+            const response = await axios.get('https://photon.komoot.io/api/', {
+                params: { q: input, limit: 6, lang: 'en' },
+                headers: { 'User-Agent': 'ZODO-CRM/1.0 (support@zodo.ca)' },
+                timeout: 7000,
+            });
+            const features = Array.isArray(response.data?.features) ? response.data.features : [];
+            return features.flatMap((feature: { properties?: Record<string, string | undefined> }) => {
+                const address = feature.properties;
+                if (!address || !['CA', 'US'].includes((address.countrycode || '').toUpperCase())) return [];
+                const street = [address.housenumber, address.street].filter(Boolean).join(' ');
+                const region = [address.state, address.postcode].filter(Boolean).join(' ');
+                const description = [street || address.name, address.city || address.locality, region, address.country]
+                    .filter(Boolean).join(', ');
+                return description ? [{ description, placeId: '' }] : [];
+            });
+        } catch (err: any) {
+            logger.warn('Onboarding address suggestions unavailable', { message: err.message });
+            return [];
+        }
+    }
+
     /**
      * Autocomplete address using Google Places API
      */

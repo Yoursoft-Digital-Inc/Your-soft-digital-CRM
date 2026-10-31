@@ -755,6 +755,12 @@
   .calendar-reference-main { order: 2; }
   .calendar-reference-right { order: 3; }
 }
+@media (min-width: 1401px) and (max-width: 1600px) {
+  .calendar-reference-body { grid-template-columns: 280px minmax(0, 1fr) 280px; gap: 20px; }
+}
+@media (min-width: 1280px) and (max-width: 1400px) {
+  .calendar-reference-body { grid-template-columns: 260px minmax(0, 1fr) 260px; gap: 20px; }
+}
 @media (max-width: 1199px) {
   .calendar-reference-left { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calendar-reference-insight { grid-column: 1 / -1; }

@@ -317,6 +317,7 @@ const StatCard = ({
   subtitle,
   trend,
   icon: Icon,
+  artwork,
   color,
   delay = 0,
 }: {
@@ -325,6 +326,7 @@ const StatCard = ({
   subtitle: string;
   trend?: number;
   icon: React.ElementType;
+  artwork?: string;
   color: "teal" | "gold" | "navy" | "purple" | "green" | "red";
   delay?: number;
 }) => {
@@ -357,7 +359,7 @@ const StatCard = ({
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
-            <Icon size={18} className={colors.text} />
+            {artwork ? <img src={artwork} alt="" className="h-9 w-9 object-contain" /> : <Icon size={18} className={colors.text} />}
           </div>
           {trend !== undefined && (
             <div className={cn(
@@ -1507,6 +1509,7 @@ const ClientListPage = () => {
                   <h1 className="text-2xl font-bold text-[#0F172A] lg:text-4xl mb-2">
                   Client <span className="text-[#0891B2]">Directory</span>
                   </h1>
+                  <img src="/assets/zodo-reference/client-directory/purpleuser.svg" alt="" className="mb-2 hidden h-10 w-10 object-contain sm:block" />
                   {isMobile ? (
                     <button
                       type="button"
@@ -1568,6 +1571,7 @@ const ClientListPage = () => {
               subtitle="All registered clients"
               trend={12}
               icon={Users}
+              artwork="/assets/zodo-reference/client-directory/purpleuser.svg"
               color="teal"
               delay={0}
             />
@@ -1577,6 +1581,7 @@ const ClientListPage = () => {
               subtitle={`${Math.round((stats.active / stats.total) * 100)}% of total`}
               trend={8}
               icon={UserCheck}
+              artwork="/assets/zodo-reference/client-directory/active-client.svg"
               color="green"
               delay={0.1}
             />
@@ -1586,6 +1591,7 @@ const ClientListPage = () => {
               subtitle="Lifetime earnings"
               trend={15}
               icon={DollarSign}
+              artwork="/assets/zodo-reference/client-directory/total-revenue.svg"
               color="gold"
               delay={0.2}
             />
@@ -1595,6 +1601,7 @@ const ClientListPage = () => {
               subtitle="Pending payments"
               trend={-5}
               icon={AlertCircle}
+              artwork="/assets/zodo-reference/client-directory/outstanding.svg"
               color="red"
               delay={0.3}
             />
@@ -1604,6 +1611,7 @@ const ClientListPage = () => {
               subtitle="Total attributed"
               trend={10}
               icon={TrendingUp}
+              artwork="/assets/zodo-reference/client-directory/revenue-generated-zodo.svg"
               color="gold"
               delay={0.4}
             />
@@ -1613,6 +1621,7 @@ const ClientListPage = () => {
               subtitle="Avg rate"
               trend={6}
               icon={ArrowUpRight}
+              artwork="/assets/zodo-reference/client-directory/conversion-rate.svg"
               color="teal"
               delay={0.5}
             />

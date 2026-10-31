@@ -227,6 +227,7 @@ const StatCard = ({
   value,
   subtitle,
   icon: Icon,
+  artwork,
   color,
   delay = 0,
 }: {
@@ -234,6 +235,7 @@ const StatCard = ({
   value: string | number;
   subtitle: string;
   icon: React.ElementType;
+  artwork?: string;
   color: "teal" | "gold" | "navy" | "purple";
   delay?: number;
 }) => {
@@ -263,7 +265,7 @@ const StatCard = ({
           <p className="text-xs text-[#475569] mt-1">{subtitle}</p>
         </div>
         <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
-          <Icon size={18} className={colors.text} />
+          {artwork ? <img src={artwork} alt="" className="h-9 w-9 object-contain" /> : <Icon size={18} className={colors.text} />}
         </div>
       </div>
     </motion.div>
@@ -1726,6 +1728,7 @@ const ClientContactListPage = () => {
               value={stats.total}
               subtitle="All contacts"
               icon={Users}
+              artwork="/assets/zodo-reference/client-contract/purple user.svg"
               color="teal"
               delay={0}
             />
@@ -1734,6 +1737,7 @@ const ClientContactListPage = () => {
               value={stats.clients}
               subtitle="Active clients"
               icon={Building2}
+              artwork="/assets/zodo-reference/client-contract/green-user.svg"
               color="navy"
               delay={0.1}
             />
@@ -1742,6 +1746,7 @@ const ClientContactListPage = () => {
               value={stats.leads}
               subtitle="Potential clients"
               icon={UserPlus}
+              artwork="/assets/zodo-reference/client-contract/leadcontract.svg"
               color="gold"
               delay={0.2}
             />
@@ -1750,6 +1755,7 @@ const ClientContactListPage = () => {
               value={stats.primary}
               subtitle="Main contacts"
               icon={Star}
+              artwork="/assets/zodo-reference/client-contract/orange-user.svg"
               color="purple"
               delay={0.3}
             />

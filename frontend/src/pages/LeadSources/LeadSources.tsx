@@ -170,14 +170,14 @@ const StatCard = ({
     title,
     value,
     subtitle,
-    icon: Icon,
+    artwork,
     color,
     delay = 0,
 }: {
     title: string;
     value: string | number;
     subtitle: string;
-    icon: React.ElementType;
+    artwork: string;
     color: string;
     delay?: number;
 }) => (
@@ -185,20 +185,19 @@ const StatCard = ({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay }}
-        className="bg-white rounded-2xl p-5 border border-[rgba(15,23,42,0.06)] hover:shadow-lg transition-all duration-300 group"
+        className="zodo-reference-kpi flex min-h-40 flex-col justify-between rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-lg"
     >
-        <div className="flex items-start justify-between mb-3">
-            <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
-                style={{ backgroundColor: `${color}15` }}
-            >
-                <Icon size={20} style={{ color }} />
+        <div className="flex items-center gap-3">
+            <img src={artwork} alt="" className="h-12 w-12 flex-none object-contain" />
+            <div className="min-w-0">
+                <p className="text-xs font-medium text-[#77778f]">{title}</p>
+                <p className="text-xl font-bold text-[#1a1a2e]">{value}</p>
+                <p className="text-[11px] text-[#9999ad]">{subtitle}</p>
             </div>
-            <ArrowUpRight size={16} className="text-[#94A3B8] group-hover:text-[#6637F4] transition-colors" />
         </div>
-        <p className="text-2xl font-bold text-[#0F172A] mb-1">{value}</p>
-        <p className="text-sm text-[#475569]">{title}</p>
-        <p className="text-xs text-[#94A3B8] mt-1">{subtitle}</p>
+        <svg className="mt-3 h-7 w-full" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 28 Q20 20 40 24 T80 16 T120 18 T160 8" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />
+        </svg>
     </motion.div>
 );
 
@@ -488,6 +487,11 @@ const LeadSourcesPage = () => {
         return result;
     }, [sources, searchTerm, filterType, filterStatus]);
 
+    const topSources = useMemo(() => [...sources]
+        .filter((source) => source.totalLeads > 0)
+        .sort((a, b) => (b.convertedLeads / b.totalLeads) - (a.convertedLeads / a.totalLeads))
+        .slice(0, 3), [sources]);
+
     // Actions
     const handlePause = async (id: string) => {
         try {
@@ -611,12 +615,12 @@ const LeadSourcesPage = () => {
                                 : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
                         )}>
                             {[
-                                { title: "Total Sources", value: stats.totalSources, subtitle: "All channels", icon: Target, color: "#6637F4", delay: 0 },
-                                { title: "Active Sources", value: stats.activeSources, subtitle: "Receiving leads", icon: Activity, color: "#10B981", delay: 0.05 },
-                                { title: "Total Leads", value: stats.totalLeads, subtitle: "All time", icon: Users, color: "#6366F1", delay: 0.1 },
-                                { title: "Converted", value: stats.totalConverted, subtitle: "Won leads", icon: TrendingUp, color: "#F59E0B", delay: 0.15 },
-                                { title: "Revenue", value: `$${Math.round(stats.totalRevenue).toLocaleString()}`, subtitle: "Total attributed", icon: DollarSign, color: "#10B981", delay: 0.2 },
-                                { title: "Conversion", value: `${stats.avgConversionRate}%`, subtitle: "Avg rate", icon: BarChart3, color: "#EC4899", delay: 0.25 },
+                                { title: "Total Sources", value: stats.totalSources, subtitle: "All channels", artwork: "/assets/zodo-reference/lead-source/total-sources.svg", color: "#6637F4", delay: 0 },
+                                { title: "Active Sources", value: stats.activeSources, subtitle: "Receiving leads", artwork: "/assets/zodo-reference/lead-source/active-sources.svg", color: "#10B981", delay: 0.05 },
+                                { title: "Total Leads", value: stats.totalLeads, subtitle: "All time", artwork: "/assets/zodo-reference/lead-source/total-leads.svg", color: "#6366F1", delay: 0.1 },
+                                { title: "Converted", value: stats.totalConverted, subtitle: "Won leads", artwork: "/assets/zodo-reference/lead-source/converted.svg", color: "#F59E0B", delay: 0.15 },
+                                { title: "Revenue", value: `$${Math.round(stats.totalRevenue).toLocaleString()}`, subtitle: "Total attributed", artwork: "/assets/zodo-reference/lead-source/revenue-generated.svg", color: "#10B981", delay: 0.2 },
+                                { title: "Conversion", value: `${stats.avgConversionRate}%`, subtitle: "Avg rate", artwork: "/assets/zodo-reference/lead-source/conversion-rate.svg", color: "#EC4899", delay: 0.25 },
                             ].map((card) => (
                                 <div key={card.title} className={cn(isMobile && "min-w-[220px] flex-shrink-0")}>
                                     <StatCard {...card} />
@@ -741,6 +745,31 @@ const LeadSourcesPage = () => {
                                 </AnimatePresence>
                             </div>
                         )
+                    )}
+                    {!isLoading && topSources.length > 0 && (
+                        <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.45fr)]" aria-label="Lead source insights">
+                            <div className="rounded-2xl border border-[#ececf4] bg-white p-5">
+                                <h2 className="mb-4 text-sm font-bold text-[#1a1a2e]">Top Performing Sources</h2>
+                                <div className="space-y-4">
+                                    {topSources.map((source) => {
+                                        const rate = Math.round((source.convertedLeads / source.totalLeads) * 100);
+                                        return <div key={source.id} className="flex items-center gap-3">
+                                            <div className="min-w-0 flex-1">
+                                                <div className="mb-1.5 flex justify-between gap-3 text-xs"><strong className="truncate text-[#333348]">{source.name}</strong><span className="whitespace-nowrap text-[#77778f]">{rate}% conversion</span></div>
+                                                <div className="h-1.5 overflow-hidden rounded-full bg-[#f0edff]"><div className="h-full rounded-full bg-[#6c5ce7]" style={{ width: `${Math.max(0, Math.min(100, rate))}%` }} /></div>
+                                            </div>
+                                        </div>;
+                                    })}
+                                </div>
+                            </div>
+                            <div className="relative flex min-h-36 overflow-hidden rounded-2xl border border-[#e5e0ff] bg-[#f3f0ff] p-5">
+                                <div className="relative z-10 max-w-[65%]">
+                                    <h2 className="flex items-center gap-2 text-sm font-bold text-[#4939bd]"><img src="/assets/zodo-reference/lead-source/insight.svg" alt="" className="h-5 w-5" />Insights</h2>
+                                    <p className="mt-2 text-xs leading-5 text-[#56516e]">Your best performing source is <strong>{topSources[0].name}</strong> with {Math.round((topSources[0].convertedLeads / topSources[0].totalLeads) * 100)}% conversion.</p>
+                                </div>
+                                <img src="/assets/zodo-reference/lead-source/insight-chart.svg" alt="" className="absolute bottom-0 right-0 max-h-36 w-2/5 object-contain object-bottom" />
+                            </div>
+                        </section>
                     )}
                 </div>
             </main>

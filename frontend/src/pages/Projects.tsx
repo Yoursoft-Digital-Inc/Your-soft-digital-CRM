@@ -138,6 +138,7 @@ const StatCard = ({
   subtitle,
   trend,
   icon: Icon,
+  artwork,
   color,
   delay = 0,
 }: {
@@ -146,6 +147,7 @@ const StatCard = ({
   subtitle: string;
   trend?: number;
   icon: React.ElementType;
+  artwork?: string;
   color: "teal" | "gold" | "navy" | "green" | "red" | "purple";
   delay?: number;
 }) => {
@@ -159,6 +161,7 @@ const StatCard = ({
   };
 
   const colors = colorClasses[color];
+  const sparkColor = { teal: "#0284c7", gold: "#ff9f43", navy: "#6c5ce7", green: "#28c76f", red: "#ea5455", purple: "#6c5ce7" }[color];
 
   return (
     <motion.div
@@ -178,7 +181,7 @@ const StatCard = ({
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
-            <Icon size={18} className={colors.text} />
+            {artwork ? <img src={artwork} alt="" className="h-8 w-8 object-contain" /> : <Icon size={18} className={colors.text} />}
           </div>
           {trend !== undefined && (
             <div className={cn(
@@ -191,6 +194,9 @@ const StatCard = ({
           )}
         </div>
       </div>
+      <svg className="relative mt-4 h-7 w-full" viewBox="0 0 150 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 30 Q25 12 50 22 T100 14 T150 8" fill="none" stroke={sparkColor} strokeWidth="2" strokeLinecap="round" />
+      </svg>
     </motion.div>
   );
 };
@@ -1386,9 +1392,7 @@ export default function ProjectsPage() {
           {/* ============================================ */}
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-                <HardHat size={20} className="text-[#0891B2]" />
-              </div>
+              <img src="/assets/zodo-reference/roofing-project/bluehouse-roofingp.svg" alt="" className="h-12 w-12 object-contain" />
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Roofing Projects</h1>
                 <p className="text-sm text-[#94A3B8]">
@@ -1432,8 +1436,8 @@ export default function ProjectsPage() {
               { title: "In Production", value: productionCount, subtitle: "In field execution", icon: HardHat, color: "gold" as const, delay: 0.05 },
               { title: "Completed", value: completedCount, subtitle: "Finished / invoiced", icon: CheckCircle2, color: "green" as const, delay: 0.1 },
               { title: "Contract Value", value: formatCurrency(totalContractValue), subtitle: "Total booked revenue", icon: CircleDollarSign, color: "navy" as const, delay: 0.15 },
-              { title: "Actual Cost", value: formatCurrency(totalActualCost), subtitle: "Materials & labor", icon: AlertCircle, color: "red" as const, delay: 0.2 },
-              { title: "Gross Profit", value: formatCurrency(totalGrossProfit), subtitle: "Contract minus cost", icon: TrendingUp, color: "green" as const, delay: 0.25 },
+              { title: "Actual Cost", value: formatCurrency(totalActualCost), subtitle: "Materials & labor", icon: AlertCircle, artwork: "/assets/zodo-reference/roofing-project/annual-cost-zodo.svg", color: "red" as const, delay: 0.2 },
+              { title: "Gross Profit", value: formatCurrency(totalGrossProfit), subtitle: "Contract minus cost", icon: TrendingUp, artwork: "/assets/zodo-reference/roofing-project/green-growth.svg", color: "green" as const, delay: 0.25 },
             ].map((card) => (
               <div key={card.title} className={cn(isMobile && "min-w-[220px] flex-shrink-0")}>
                 <StatCard {...card} />

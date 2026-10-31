@@ -9,13 +9,13 @@ truth.
 | `dashboard.html` | `/dashboard` | `pages/Index.tsx` | dashboard, projects, clients, tasks | Dedicated reference UI complete |
 | `all-leads.html` | `/leads` | `pages/Leads/AllLeads.tsx` | `features/leads` | Dedicated reference UI complete |
 | `sales-pipeline.html` | `/leads/pipeline` | `pages/Leads/Pipeline.tsx` | `features/leads` | Dedicated reference UI complete |
-| `lead-sources.html` | `/leads/sources` | `pages/LeadSources/LeadSources.tsx` | lead-source service | Shared system + route migration |
-| `client-directory.html` | `/client-list` | `pages/ClientList.tsx` | client service | Reference KPI and analytics layout complete |
-| `client-contracts.html` | `/contacts`, client detail documents | `pages/ClientContactList.tsx`, `pages/ClientDetail.tsx` | contacts, clients, files | Shared system + route migration |
+| `lead-sources.html` | `/leads/sources` | `pages/LeadSources/LeadSources.tsx` | lead-source service | Reference KPI artwork and shared route styling |
+| `client-directory.html` | `/client-list` | `pages/ClientList.tsx` | client service | Reference KPI and analytics layout with supplied icons |
+| `client-contracts.html` | `/contacts`, client detail documents | `pages/ClientContactList.tsx`, `pages/ClientDetail.tsx` | contacts, clients, files | Reference contact KPI artwork and shared route styling |
 | `client-group.html` | `/clients/groups` | `pages/ClientGroups.tsx` | group service | Shared system + route migration |
 | `calendar.html` | `/calendar` | `pages/Calendar.tsx` | calendar service | Shared system + route migration |
 | `tasks.html` | `/tasks` | `pages/Tasks.tsx` | task service | Reference KPI and task-overview layout complete |
-| `roofing-projects.html` | `/projects`, `/jobs` | `pages/Projects.tsx` | project service | Shared system + route migration |
+| `roofing-projects.html` | `/projects`, `/jobs` | `pages/Projects.tsx` | project service | Reference page artwork and shared route styling |
 | `kanban.html` | `/kanban` | `pages/Kanban.tsx` | project service | Reference board layout and demo-local movement complete |
 | `file-manager.html` | `/filemanager` | `pages/FileManager.tsx` | file service | Shared system + route migration |
 | `inspection-report.html` | `/inspections` | `pages/Inspections/InspectionList.tsx` | inspection service | Shared system + route migration |
@@ -56,6 +56,8 @@ truth.
   writes, validation, errors, loading states, and cache synchronization.
 - `crm-reference-system.css` translates the shared reference language onto
   existing live components without importing the archive's static JavaScript.
+- Supplied SVG artwork lives in `frontend/public/assets/zodo-reference/` and is
+  used by the dashboard, lead sources, client directory, contacts, and projects.
 - Page-specific React layouts are retained where they carry real workflows;
   dedicated reference implementations remain in place for Dashboard, All
   Leads, Sales Pipeline, Analytics, and Zodo Mail.

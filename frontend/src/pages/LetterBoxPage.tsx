@@ -1574,6 +1574,8 @@ const EmailDetailView = ({
   onToggleLabel,
   onToggleImportant,
   onSnooze,
+  expanded = false,
+  onToggleExpanded,
 }: {
   email: Email;
   labels: EmailLabel[];
@@ -1593,6 +1595,8 @@ const EmailDetailView = ({
   onToggleLabel: (labelId: string) => void;
   onToggleImportant: () => void;
   onSnooze: () => void;
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
 }) => {
   const emailLabels = labels.filter((l) => email.labels.includes(l.id));
 
@@ -1610,6 +1614,11 @@ const EmailDetailView = ({
             <X size={14} />
           </button>
           <div className="zm-reader-btn-group">
+            {onToggleExpanded ? (
+              <button type="button" className="zm-reader-btn" onClick={onToggleExpanded} aria-label={expanded ? "Return to preview" : "Expand email"} title={expanded ? "Return to preview" : "Expand email"}>
+                {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              </button>
+            ) : null}
             <button type="button" className="zm-reader-btn" onClick={onArchive} aria-label="Archive email">
               <Archive size={13} />
             </button>
@@ -2249,6 +2258,7 @@ const LetterBoxPage = () => {
   const [selectedLabelId, setSelectedLabelId] = useState<string | null>(null);
   const [selectedEmails, setSelectedEmails] = useState<string[]>([]);
   const [activeEmail, setActiveEmail] = useState<Email | null>(null);
+  const [readerExpanded, setReaderExpanded] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortPreference, setSortPreference] = useState<"date" | "sender" | "subject">("date");
   const [unreadFirst, setUnreadFirst] = useState(false);
@@ -3534,14 +3544,14 @@ const LetterBoxPage = () => {
             )}
           </div>
         ) : (
-          <div className="zm-workspace">
+          <div className={cn("zm-workspace", !compactMailView && readerExpanded && activeEmail && "zm-workspace-reader-expanded")}>
             {compactMailView && activeEmail ? (
               <div className="zm-tablet-reader-overlay">
                 <div className="zm-reader-card">
                   <EmailDetailView
                     email={activeEmail}
                     labels={availableLabels}
-                    onClose={() => setActiveEmail(null)}
+                    onClose={() => { setActiveEmail(null); setReaderExpanded(false); }}
                     onReply={handleReply}
                     onReplyAll={handleReplyAll}
                     onForward={handleForward}
@@ -3791,7 +3801,9 @@ const LetterBoxPage = () => {
                       key={activeEmail.id}
                       email={activeEmail}
                       labels={availableLabels}
-                      onClose={() => setActiveEmail(null)}
+                      onClose={() => { setActiveEmail(null); setReaderExpanded(false); }}
+                      expanded={readerExpanded}
+                      onToggleExpanded={() => setReaderExpanded((current) => !current)}
                       onReply={handleReply}
                       onReplyAll={handleReplyAll}
                       onForward={handleForward}

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { roofEstimatorController } from './roof-estimator.controller';
 import {
     authenticate,
@@ -51,6 +52,12 @@ router.use(authenticate);
 router.use(loadEmployee);
 
 // ── Address autocomplete ──────────────────────────────────────────────────
+// CRM address fields use the free suggestion provider and work without estimator access.
+router.get(
+    '/address-suggestions',
+    validate(z.object({ query: z.object({ input: z.string().trim().min(3).max(250) }) })),
+    roofEstimatorController.autocompleteOnboardingAddress.bind(roofEstimatorController)
+);
 router.get(
     '/autocomplete',
     requireAnyPermission([PERMISSIONS.ROOF_ESTIMATOR_VIEW, PERMISSIONS.ROOF_ESTIMATOR_CREATE]),

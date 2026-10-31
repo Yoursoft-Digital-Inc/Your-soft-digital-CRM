@@ -2056,15 +2056,13 @@ export const LeadFormDialog = ({
 
               <div className="space-y-2">
                 <Label className="text-sm font-medium text-[#475569]">Location (General)</Label>
-                <div className="relative">
-                  <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-                  <Input
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    placeholder="Toronto, ON"
-                    className="h-11 pl-10 rounded-md"
-                  />
-                </div>
+                <AddressAutocompleteInput
+                  value={formData.location}
+                  onValueChange={(value) => setFieldValue("location", value)}
+                  onSelectAddress={(details) => setFieldValue("location", details.formattedAddress || details.addressLine1 || "")}
+                  placeholder="Toronto, ON"
+                  className="h-11 rounded-md"
+                />
               </div>
             </TabsContent>
 
@@ -2586,19 +2584,20 @@ export const LeadFormDialog = ({
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-[#475569]">Follow-Up Date</Label>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="space-y-2">
                     <Input
                       type="date"
                       value={followUpDateTimeParts.date}
                       onChange={(e) => updateDateTimeField("followUpDateTime", { date: e.target.value })}
-                      className="h-11 min-w-[220px] flex-[1.35_1_220px] rounded-md"
+                      className="h-11 w-full rounded-md"
                     />
+                    <div className="grid grid-cols-3 gap-2" aria-label="Follow-up time">
                     <Select
                       value={followUpDateTimeParts.hour}
                       onValueChange={(value) => updateDateTimeField("followUpDateTime", { hour: value })}
                       disabled={!followUpDateTimeParts.date}
                     >
-                      <SelectTrigger className="h-11 w-[92px] rounded-md">
+                      <SelectTrigger className="h-11 w-full min-w-0 rounded-md" aria-label="Follow-up hour">
                         <SelectValue placeholder="Hour" />
                       </SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2614,7 +2613,7 @@ export const LeadFormDialog = ({
                       onValueChange={(value) => updateDateTimeField("followUpDateTime", { minute: value })}
                       disabled={!followUpDateTimeParts.date}
                     >
-                      <SelectTrigger className="h-11 w-[92px] rounded-md">
+                      <SelectTrigger className="h-11 w-full min-w-0 rounded-md" aria-label="Follow-up minute">
                         <SelectValue placeholder="Min" />
                       </SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2630,7 +2629,7 @@ export const LeadFormDialog = ({
                       onValueChange={(value) => updateDateTimeField("followUpDateTime", { period: value as "AM" | "PM" })}
                       disabled={!followUpDateTimeParts.date}
                     >
-                      <SelectTrigger className="h-11 w-[96px] rounded-md">
+                      <SelectTrigger className="h-11 w-full min-w-0 rounded-md" aria-label="Follow-up AM or PM">
                         <SelectValue placeholder="AM/PM" />
                       </SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2638,23 +2637,25 @@ export const LeadFormDialog = ({
                         <SelectItem value="PM" className="rounded-md">PM</SelectItem>
                       </SelectContent>
                     </Select>
+                    </div>
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-[#475569]">Inspection Date</Label>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="space-y-2">
                     <Input
                       type="date"
                       value={inspectionDateTimeParts.date}
                       onChange={(e) => updateDateTimeField("inspectionAppointmentDate", { date: e.target.value })}
-                      className="h-11 min-w-[220px] flex-[1.35_1_220px] rounded-md"
+                      className="h-11 w-full rounded-md"
                     />
+                    <div className="grid grid-cols-3 gap-2" aria-label="Inspection time">
                     <Select
                       value={inspectionDateTimeParts.hour}
                       onValueChange={(value) => updateDateTimeField("inspectionAppointmentDate", { hour: value })}
                       disabled={!inspectionDateTimeParts.date}
                     >
-                      <SelectTrigger className="h-11 w-[92px] rounded-md">
+                      <SelectTrigger className="h-11 w-full min-w-0 rounded-md" aria-label="Inspection hour">
                         <SelectValue placeholder="Hour" />
                       </SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2670,7 +2671,7 @@ export const LeadFormDialog = ({
                       onValueChange={(value) => updateDateTimeField("inspectionAppointmentDate", { minute: value })}
                       disabled={!inspectionDateTimeParts.date}
                     >
-                      <SelectTrigger className="h-11 w-[92px] rounded-md">
+                      <SelectTrigger className="h-11 w-full min-w-0 rounded-md" aria-label="Inspection minute">
                         <SelectValue placeholder="Min" />
                       </SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2686,7 +2687,7 @@ export const LeadFormDialog = ({
                       onValueChange={(value) => updateDateTimeField("inspectionAppointmentDate", { period: value as "AM" | "PM" })}
                       disabled={!inspectionDateTimeParts.date}
                     >
-                      <SelectTrigger className="h-11 w-[96px] rounded-md">
+                      <SelectTrigger className="h-11 w-full min-w-0 rounded-md" aria-label="Inspection AM or PM">
                         <SelectValue placeholder="AM/PM" />
                       </SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2694,6 +2695,7 @@ export const LeadFormDialog = ({
                         <SelectItem value="PM" className="rounded-md">PM</SelectItem>
                       </SelectContent>
                     </Select>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -169,7 +169,7 @@ assert.match(about, /class="pp-cta about-demo-cta"/);
 const solutions = await readFile(path.join(dist, "solutions/index.html"), "utf8");
 assert.match(solutions, /Smart CRM solutions/);
 assert.match(solutions, /id="industry-solutions"/);
-assert.match(solutions, /\/assets\/solution-graphic-images\/solution-dashboard\.png/);
+assert.match(solutions, /\/assets\/zododashboard\.svg/);
 assert.match(solutions, /\/assets\/solutions-reference\.css/);
 assert.match(solutions, /href="https:\/\/roofing\.zodo\.ca" class="sol-card-link"/);
 assert.match(solutions, /href="https:\/\/sales\.zodo\.ca" class="sol-card-link"/);
@@ -231,7 +231,10 @@ assert.equal((pricingPage.match(/href="https:\/\/roofing\.zodo\.ca\/signup"/g) |
 assert.equal((pricingPage.match(/href="\/book-demo\?interest=roofing"/g) || []).length, 0);
 const heroPage = await readFile(path.join(dist, 'index.html'), 'utf8');
 assert.match(heroPage, /class="hero-brand-pair"/);
-assert.match(heroPage, /proudly-canadian-90px\.svg" alt="Proudly a Canadian company"/);
+assert.doesNotMatch(heroPage, /proudly-canadian-90px\.svg" alt="Proudly a Canadian company"/);
+assert.equal((heroPage.match(/class="hero-center-logo-card"/g) || []).length, 1);
+assert.match(heroPage, /100plusintegrations\.svg" alt="100 plus integrations" class="hero-integrations-svg"/);
+assert.match(heroPage, /class="canadian-topbar"[\s\S]*?canada-leaf-red\.svg[\s\S]*?Proudly Canadian/);
 assert.match(await readFile(path.join(dist, 'about/index.html'), 'utf8'), /roofing-dashboard-20260926\.jpg/);
 
 console.log(`Verified ${htmlFiles.length} generated HTML files and ${expectedRoutes.length} required outputs.`);

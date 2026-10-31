@@ -1108,7 +1108,15 @@ const InspectionDetail = () => {
                                         <div className="relative">
                                             <Input
                                                 value={measurements[field.key as keyof typeof measurements]}
-                                                onChange={(e) => setMeasurements(prev => ({ ...prev, [field.key]: e.target.value }))}
+                                                type="text"
+                                                inputMode="decimal"
+                                                onChange={(e) => {
+                                                    const next = e.target.value;
+                                                    const numericMeasurement = field.key === "pitch"
+                                                        ? /^\d*(?:\.\d*)?(?:\/\d*(?:\.\d*)?)?$/.test(next)
+                                                        : /^\d*(?:\.\d*)?$/.test(next);
+                                                    if (numericMeasurement) setMeasurements(prev => ({ ...prev, [field.key]: next }));
+                                                }}
                                                 className="h-9 rounded-lg border-gray-200 text-sm pr-8"
                                             />
                                             {field.suffix && (

@@ -115,6 +115,102 @@
 section.section-solutions { padding: 36px 32px 56px; }
 .section-solutions .dashboard-preview { left: auto; width: 100%; max-width: 1120px; margin-inline: auto; }
 .section-solutions .dashboard-img { display: block; width: 100%; height: auto; }
+/* Keep the tick attached to the center of the white card at every viewport. */
+.section-hero .leftoverlaycard .bluetick {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 48% !important;
+  height: auto !important;
+  z-index: 1;
+}
+.section-hero .leftoverlaycard .bluetick > img {
+  display: block;
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+/* Match the corporate footer's dot color and navigation hierarchy. */
+.section-footer {
+  background-image:
+    radial-gradient(circle at center, rgba(0, 0, 0, 0.09) 1.6px, transparent 1.6px),
+    radial-gradient(circle at 50% 50%, rgba(76, 76, 76, 0) 20%, rgba(255, 255, 255, 0.77) 100%);
+  background-size: 8px 8px, 100% 100%;
+}
+.section-footer .footer-col a { color: #6b7280; }
+.section-footer .footer-col a:hover,
+.section-footer .footer-col a:focus-visible { color: #111827; }
+@media (min-width: 769px) {
+  .section-footer .footer-col a { font-size: 19px; }
+}
+@media (max-width: 767px) {
+  .section-features .features-row-1 .feat-time-images {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-inline: 0 !important;
+    aspect-ratio: 1.5;
+    overflow: visible !important;
+  }
+  .section-features .feat-time-images .feat-img-weekly {
+    display: block !important;
+    width: 52% !important;
+    top: 8% !important;
+    bottom: auto !important;
+    left: -3% !important;
+    z-index: 2 !important;
+  }
+  .section-features .feat-time-images .feat-img-percent {
+    width: 52% !important;
+    top: 8% !important;
+    bottom: auto !important;
+    right: -3% !important;
+  }
+  .section-features .feat-time-images .feat-img-meetings { display: none !important; }
+  .section-features .feat-row2-left {
+    padding: 24px 0 0 !important;
+    overflow: hidden !important;
+  }
+  .section-features .feat-row2-left-inner { gap: 0 !important; }
+  .section-features .feat-row2-left-inner > :first-child {
+    width: auto !important;
+    align-self: flex-start;
+    margin: 0 24px 16px;
+  }
+  .section-features .doublearrow { width: 72px !important; }
+  .section-features .feat-row2-text {
+    order: 1 !important;
+    padding: 0 24px !important;
+  }
+  .section-features .feat-row2-text .feat-card-title {
+    font-size: 22px !important;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .section-features .feat-row2-cards {
+    order: 2 !important;
+    position: relative !important;
+    display: block !important;
+    height: auto !important;
+    aspect-ratio: 1.15;
+    margin: 12px 0 -1px;
+    overflow: hidden !important;
+  }
+  .section-features .feat-row2-cards > .feat-img-timeline {
+    position: absolute !important;
+    inset: 0 -17% auto auto !important;
+    width: 96% !important;
+    max-width: none !important;
+  }
+  .section-features .feat-row2-cards > .feat-img-tasks {
+    position: absolute !important;
+    inset: auto -16% -8% auto !important;
+    width: 108% !important;
+    max-width: none !important;
+  }
+}
 @media (max-width: 1199px) {
   .section-hero .hero-brand-pair { height: 76px; margin-bottom: 26px; gap: 8px; }
   .section-hero .hero-brand-pair .hero-center-logo-card { width: 56px; height: 56px; border-radius: 12px; }

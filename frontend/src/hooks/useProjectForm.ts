@@ -694,6 +694,13 @@ export function useProjectForm(editId?: string, templateId?: string) {
       return null;
     }
 
+    const selectedManagerId = form.getValues("projectManagerId");
+    if (!(managersQuery.data || []).some((manager) => manager.id === selectedManagerId)) {
+      form.setError("projectManagerId", { type: "validate", message: "Select a project manager from the current employee list" });
+      toast({ title: "Select a project manager", description: "Choose an employee from the list before creating the project.", variant: "destructive" });
+      return null;
+    }
+
     try {
       const created = await submitMutation.mutateAsync(form.getValues());
       toast({ title: isEditMode ? "Project updated" : "Project created", description: isEditMode ? "Roofing project updated successfully." : "Roofing project created successfully." });
@@ -707,7 +714,7 @@ export function useProjectForm(editId?: string, templateId?: string) {
       });
       return null;
     }
-  }, [form, submitMutation, toast]);
+  }, [form, managersQuery.data, submitMutation, toast]);
 
   return {
     form,

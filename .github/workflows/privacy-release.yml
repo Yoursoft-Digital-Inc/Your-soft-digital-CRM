@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/codex/privacy-accessibility' && github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM'
+    if: (github.ref == 'refs/heads/codex/privacy-accessibility' || github.ref == 'refs/heads/codex/support-ticket-sweep') && github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

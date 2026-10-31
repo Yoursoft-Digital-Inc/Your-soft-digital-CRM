@@ -129,7 +129,7 @@ export function Step6Review({
 
           <div className="rounded-md border border-[rgba(15,23,42,0.08)] p-3">
             <div className="mb-3 flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-[#0F172A]">Crew Assignment</h4>
+              <h4 className="text-sm font-semibold text-[#0F172A]">Crew Assignment{!values.assignCrewLater ? <span className="text-rose-600"> *</span> : null}</h4>
               <label className="inline-flex items-center gap-2 text-xs text-[#475569]">
                 <Checkbox checked={values.assignCrewLater} onCheckedChange={(checked) => setValue("assignCrewLater", Boolean(checked), { shouldValidate: true })} />
                 Assign crew later
@@ -151,6 +151,7 @@ export function Step6Review({
                   </SelectContent>
                 </Select>
                 <FieldError message={errors.crewId?.message} />
+                {!isCrewsLoading && crews.length === 0 ? <p className="text-xs text-[#64748B]">No active crews available. Add a crew or choose Assign crew later.</p> : null}
 
                 {selectedCrew ? (
                   <div className="rounded-md bg-slate-50 p-3 text-xs text-[#475569]">

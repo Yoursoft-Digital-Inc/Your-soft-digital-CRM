@@ -93,14 +93,17 @@ test("matches the reference leads workspace and keeps lead controls functional",
   await expect(page.getByText("Total Leads", { exact: true })).toBeVisible();
   await expect(page.getByText("Hot Leads", { exact: true })).toBeVisible();
   await expect(page.getByText("Leads by Source", { exact: true })).toBeVisible();
-  await expect(page.getByText("Sarah Johnson", { exact: true })).toBeVisible();
+  const leadsTable = page.getByTestId("demo-leads-table");
+  await expect(leadsTable.getByText("Sarah Johnson", { exact: true })).toBeVisible();
 
   const filterRail = page.getByRole("complementary", { name: "Lead filters and source summary" });
   await filterRail.getByRole("button", { name: /^Hot 2$/ }).click();
-  await expect(page.getByText("Michael Chen", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Sarah Johnson", { exact: true })).toBeVisible();
+  await expect(leadsTable.getByText("Michael Chen", { exact: true })).toHaveCount(0);
+  await expect(leadsTable.getByText("Sarah Johnson", { exact: true })).toBeVisible();
 
-  await page.getByTestId("all-leads-command-bar").getByRole("button", { name: /Add Lead/ }).click();
+  await expect(page.getByTestId("all-leads-command-bar").getByRole("button", { name: /Add Lead/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add Lead", exact: true })).toHaveCount(1);
+  await page.getByTestId("demo-create-lead-toolbar").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Add New Lead" })).toBeVisible();
 });
@@ -112,6 +115,9 @@ test("keeps the critical leads surface within a mobile viewport", async ({ page 
   await expect(page.getByTestId("all-leads-page")).toBeVisible();
   await expect(page.getByRole("heading", { name: "All Leads", exact: true })).toBeVisible();
   await expect(page.getByLabel("Search leads, clients, companies")).toBeVisible();
+  await expect(page.getByTestId("demo-create-lead-toolbar")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add Lead", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add", exact: true })).toHaveCount(1);
 
   const bounds = await page.locator("body").evaluate((element) => ({
     clientWidth: element.clientWidth,

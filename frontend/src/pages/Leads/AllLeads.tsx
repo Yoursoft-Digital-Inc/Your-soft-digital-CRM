@@ -108,7 +108,6 @@ import {
 } from "@contracts/contact";
 import {
   ListCardSkeleton,
-  MobileCreateFab,
   PullToRefreshIndicator,
   SwipeActionCard,
   usePullToRefresh,
@@ -5181,21 +5180,6 @@ const AllLeads = () => {
               <option value="cold">Cold</option>
             </select>
           </label>
-          {canCreateLeads ? (
-            <Button
-              type="button"
-              data-testid="demo-create-lead"
-              className="all-leads-command-add"
-              onClick={() => {
-                setCurrentLead(null);
-                setIsFormOpen(true);
-              }}
-            >
-              <Plus size={16} />
-              Add Lead
-              <ChevronDown size={14} />
-            </Button>
-          ) : null}
           <Link to="/notifications" className="all-leads-command-icon all-leads-notification" aria-label="Notifications">
             <Bell size={18} />
           </Link>
@@ -5785,18 +5769,6 @@ const AllLeads = () => {
                           Clear Filters
                         </Button>
                       )}
-                      {!hasActiveFilters && canCreateLeads && (
-                        <Button
-                          className="rounded-md bg-[#6637F4] hover:bg-[#6637F4]/90"
-                          onClick={() => {
-                            setCurrentLead(null);
-                            setIsFormOpen(true);
-                          }}
-                        >
-                          <Plus size={16} className="mr-2" />
-                          Add Lead
-                        </Button>
-                      )}
                     </div>
                   </div>
                 ) : (
@@ -6017,18 +5989,6 @@ const AllLeads = () => {
             </div>
           )}
 
-          {selectedLeads.size === 0 && canCreateLeads && (
-            <MobileCreateFab
-              onClick={() => {
-                setCurrentLead(null);
-                setIsFormOpen(true);
-              }}
-              ariaLabel="Add Lead"
-              className="bg-[#6637F4] shadow-[0_16px_36px_rgba(102,55,244,0.35)] hover:bg-[#6637F4]/90"
-            >
-              <Plus size={22} />
-            </MobileCreateFab>
-          )}
         </>
       )}
 

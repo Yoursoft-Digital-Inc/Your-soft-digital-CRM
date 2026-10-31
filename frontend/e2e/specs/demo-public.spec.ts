@@ -111,7 +111,7 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/leads");
     await expect(page.locator("[data-testid='demo-leads-table'] tbody tr")).toHaveCount(4);
-    await page.getByTestId("demo-create-lead").click();
+    await page.getByTestId("demo-create-lead-toolbar").click();
     await page.getByPlaceholder("John", { exact: true }).fill("Taylor");
     await page.getByPlaceholder("Doe", { exact: true }).fill("Morgan");
     await page.getByPlaceholder("john@company.com").fill("taylor.morgan@example.com");

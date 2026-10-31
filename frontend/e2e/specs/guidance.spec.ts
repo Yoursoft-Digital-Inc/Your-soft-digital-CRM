@@ -184,7 +184,7 @@ test("Sales demo completes local lead and task saves, opens details and keeps pr
   await page.setViewportSize({ width: 390, height: 844 });
   const network = await prepare(page, baseURL!, { run: { tour: "sales", step: "capture" } });
   await page.goto("/demo/leads");
-  await page.getByTestId("demo-create-lead").click();
+  await page.getByTestId("demo-create-lead-toolbar").click();
   const form = page.getByRole("dialog").locator("form");
   await form.getByRole("button", { name: "Next", exact: true }).click();
   await expect(card(page).getByRole("button", { name: "Next", exact: true })).toBeDisabled();

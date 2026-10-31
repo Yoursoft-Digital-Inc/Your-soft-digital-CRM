@@ -111,6 +111,8 @@ jobs:
             cd "$STAGE/source"
             node corporate-site/build.mjs
             node corporate-site/test-build.mjs
+            find "$STAGE/source/corporate-site/dist" -type d -exec chmod 755 {} +
+            find "$STAGE/source/corporate-site/dist" -type f -exec chmod 644 {} +
             WWW_CONFIG=""
             for candidate in /etc/nginx/sites-enabled/*; do
               if [ -f "$candidate" ] && grep -IqE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' "$candidate"; then

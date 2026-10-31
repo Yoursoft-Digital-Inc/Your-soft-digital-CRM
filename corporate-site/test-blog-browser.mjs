@@ -46,7 +46,7 @@ try {
     assert.equal(await page.getByRole("button", { name: category, exact: true }).getAttribute("aria-pressed"), "true");
   }
   await page.getByRole("button", { name: "All", exact: true }).click();
-  await page.getByRole("textbox", { name: "Search articles" }).fill("SPREADSHEETS");
+  await page.getByRole("searchbox", { name: "Search articles" }).fill("SPREADSHEETS");
   assert.equal(await visibleCards.count(), 1);
   await page.getByRole("button", { name: "Sales", exact: true }).click();
   assert.equal(await visibleCards.count(), 0);

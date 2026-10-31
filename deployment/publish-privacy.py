@@ -443,7 +443,7 @@ def write_order(path):
     return (path.suffix == '.html', path.name == 'index.html', str(path))
 
 
-def create_backup(changes, backup, roots, configs, checks, product, release_id, recovery_files=None):
+def create_backup(changes, backup, roots, configs, checks, product, release_id):
     require(not backup.exists(), 'Backup already exists; use a new release ID')
     require(not any(overlaps(backup, root) for root in roots), 'Backup overlaps public files')
     records = []
@@ -468,10 +468,6 @@ def create_backup(changes, backup, roots, configs, checks, product, release_id, 
     # Retain this reviewed implementation for deliberate recovery after staging is removed.
     shutil.copyfile(Path(__file__), backup / 'publish-privacy.py')
     os.chmod(backup / 'publish-privacy.py', 0o600)
-    for name, contents in (recovery_files or {}).items():
-        require(Path(name).name == name and name.endswith('.py') and name != 'publish-privacy.py', 'Invalid recovery helper name')
-        (backup / name).write_bytes(contents)
-        os.chmod(backup / name, 0o600)
     manifest = {'version': 1, 'product': product, 'release_id': release_id, 'status': 'prepared',
                 'roots': [str(root) for root in roots], 'configs': [str(path) for path in sorted(configs)],
                 'records': records, 'checks': checks}
@@ -570,8 +566,8 @@ def rollback(backup, reload=reload_nginx):
 
 
 def publish(changes, backup, roots, configs, checks, product, release_id,
-            reload=reload_nginx, verify=verify_https, recovery_files=None):
-    manifest = create_backup(changes, backup, roots, configs, checks, product, release_id, recovery_files)
+            reload=reload_nginx, verify=verify_https):
+    manifest = create_backup(changes, backup, roots, configs, checks, product, release_id)
     records = {Path(record['path']): record for record in manifest['records']}
     try:
         # Config is prepared on disk after static files; the running worker keeps its old config until reload.
@@ -650,7 +646,7 @@ def build_source(source, product, node_runtime=None, settings=None):
             env[key] = fallback
     subprocess.run(['npm', 'run', 'build'], cwd=source / 'frontend', env=env, check=True)
     subprocess.run(['node', 'corporate-site/build.mjs'], cwd=source, env=env, check=True)
-    for test in ('corporate-site/test-build.mjs', 'corporate-site/test-routing.mjs'):
+    for test in ('corporate-site/test-build.mjs', 'corporate-site/test-blog.mjs', 'corporate-site/test-routing.mjs'):
         if (source / test).is_file():
             subprocess.run(['node', test], cwd=source, env=env, check=True)
 

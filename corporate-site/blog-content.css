@@ -1,5 +1,8 @@
 .zb-index, .zb-article { width: min(1180px, calc(100% - 48px)); margin: 0 auto; color: #25283c; letter-spacing: 0; }
 .zb-index { padding: 32px 0 72px; }
+.zb-search { display: block; max-width: 420px; margin-bottom: 20px; color: #3d4055; font-size: 14px; font-weight: 650; }
+.zb-search input { display: block; box-sizing: border-box; width: 100%; margin-top: 8px; padding: 12px 14px; border: 1px solid #cbd2df; border-radius: 6px; background: #fff; color: #25283c; font: inherit; }
+.zb-search input:focus-visible { outline: 3px solid #2685a5; outline-offset: 2px; }
 .zb-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .zb-filters button, .zb-empty button { border: 1px solid #dbdeea; border-radius: 6px; background: #fff; padding: 10px 16px; color: #3d4055; font: inherit; cursor: pointer; }
 .zb-filters button[aria-pressed="true"] { background: #5b45c6; border-color: #5b45c6; color: #fff; }

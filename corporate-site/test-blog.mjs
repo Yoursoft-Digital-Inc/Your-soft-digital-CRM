@@ -10,6 +10,7 @@ const slugs = [
 ];
 const index = await readFile(new URL("blog/index.html", root), "utf8");
 const sitemap = await readFile(new URL("sitemap.xml", root), "utf8");
+assert.ok(index.includes('aria-label="Search articles"'), "Blog index needs article search");
 
 // Missing generated pages or index links must fail even if the template still builds.
 for (const slug of slugs) {

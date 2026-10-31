@@ -18,6 +18,7 @@ export function renderBlogIndex() {
   const posts = [...blogPosts, legacyPost];
   const categories = ["All", ...new Set(posts.map(post => post.category))];
   return `<section class="zb-index" data-blog-list aria-label="Blog articles">
+    <label class="zb-search">Search articles<input class="blog-search-input" type="search" aria-label="Search articles" placeholder="Search guides by topic"></label>
     <div class="zb-filters" role="group" aria-label="Filter articles by category">
       ${categories.map(category => `<button type="button" data-blog-filter="${escapeHtml(category)}" aria-pressed="${category === "All"}">${escapeHtml(category)}</button>`).join("")}
     </div>

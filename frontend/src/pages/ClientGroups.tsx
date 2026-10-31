@@ -206,6 +206,7 @@ interface ClientGroup {
   icon: string;
   type: "segment" | "tier" | "industry" | "region" | "custom";
   members: Client[];
+  memberDetailsAvailable?: boolean;
   memberCount: number;
   totalRevenue: number;
   avgRevenue: number;
@@ -737,7 +738,7 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
             <DropdownMenuItem onClick={onClick} className="rounded-md">
               <Eye size={14} className="mr-2" /> View Details
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onManageMembers} className="rounded-md">
+            <DropdownMenuItem onClick={onManageMembers} disabled={!group.memberDetailsAvailable} className="rounded-md" title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
               <Users size={14} className="mr-2" /> Manage Members
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onEdit} className="rounded-md">
@@ -747,10 +748,10 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
               <Copy size={14} className="mr-2" /> Duplicate
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onEmail} className="rounded-md">
+            <DropdownMenuItem onClick={onEmail} disabled={!group.memberDetailsAvailable} className="rounded-md" title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
               <Mail size={14} className="mr-2" /> Email Group
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onExportMembers} className="rounded-md">
+            <DropdownMenuItem onClick={onExportMembers} disabled={!group.memberDetailsAvailable} className="rounded-md" title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
               <Download size={14} className="mr-2" /> Export Members
             </DropdownMenuItem>
             {!group.isDefault && (
@@ -813,11 +814,11 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
             <p className="text-xs text-[#94A3B8]">Members</p>
           </div>
           <div className="text-center p-3 bg-[#F8FAFC] rounded-md">
-            <p className="text-lg font-bold text-[#0891B2]">{formatCurrency(group.totalRevenue)}</p>
+            <p className="text-lg font-bold text-[#0891B2]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
             <p className="text-xs text-[#94A3B8]">Total Revenue</p>
           </div>
           <div className="text-center p-3 bg-[#F8FAFC] rounded-md">
-            <p className="text-lg font-bold text-[#D97706]">{formatCurrency(group.avgRevenue)}</p>
+            <p className="text-lg font-bold text-[#D97706]">{group.memberDetailsAvailable ? formatCurrency(group.avgRevenue) : "—"}</p>
             <p className="text-xs text-[#94A3B8]">Avg Revenue</p>
           </div>
         </div>
@@ -894,7 +895,7 @@ const MobileGroupCard = ({
               </div>
               <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
                 <p className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Revenue</p>
-                <p className="mt-1 text-sm font-semibold text-[#0F172A]">{formatCurrency(group.totalRevenue)}</p>
+                <p className="mt-1 text-sm font-semibold text-[#0F172A]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
               </div>
             </div>
           </div>
@@ -914,12 +915,18 @@ const GroupTableRow = ({
   onEdit,
   onDelete,
   onManageMembers,
+  onDuplicate,
+  onEmail,
+  onExportMembers,
 }: {
   group: ClientGroup;
   onClick: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onManageMembers: () => void;
+  onDuplicate: () => void;
+  onEmail: () => void;
+  onExportMembers: () => void;
 }) => {
   const IconComponent = groupIcons[group.icon] || Users;
   const typeInfo = getTypeInfo(group.type);
@@ -980,13 +987,13 @@ const GroupTableRow = ({
       </TableCell>
       <TableCell>
         <span className="font-semibold text-[#0F172A]">
-          {formatCurrency(group.totalRevenue)}
+          {group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}
         </span>
       </TableCell>
       {!isTablet && (
         <TableCell>
           <span className="text-sm text-[#475569]">
-            {formatCurrency(group.avgRevenue)}
+            {group.memberDetailsAvailable ? formatCurrency(group.avgRevenue) : "—"}
           </span>
         </TableCell>
       )}
@@ -1013,7 +1020,7 @@ const GroupTableRow = ({
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onManageMembers}>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onManageMembers} disabled={!group.memberDetailsAvailable} title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
                   <Users size={16} className="text-[#475569]" />
                 </Button>
               </TooltipTrigger>
@@ -1035,13 +1042,13 @@ const GroupTableRow = ({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
-              <DropdownMenuItem className="rounded-md">
+              <DropdownMenuItem onClick={onEmail} disabled={!group.memberDetailsAvailable} className="rounded-md" title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
                 <Mail size={14} className="mr-2" /> Email Group
               </DropdownMenuItem>
-              <DropdownMenuItem className="rounded-md">
+              <DropdownMenuItem onClick={onExportMembers} disabled={!group.memberDetailsAvailable} className="rounded-md" title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
                 <Download size={14} className="mr-2" /> Export Members
               </DropdownMenuItem>
-              <DropdownMenuItem className="rounded-md">
+              <DropdownMenuItem onClick={onDuplicate} className="rounded-md">
                 <Copy size={14} className="mr-2" /> Duplicate
               </DropdownMenuItem>
               {!group.isDefault && (
@@ -1309,7 +1316,7 @@ const ManageMembersDialog = ({
   onClose: () => void;
   group: ClientGroup | null;
   allClients: Client[];
-  onUpdateMembers: (members: Client[]) => void;
+  onUpdateMembers: (members: Client[]) => Promise<boolean>;
 }) => {
   const { isMobile } = useIsMobile();
   const [selectedMembers, setSelectedMembers] = useState<Set<string>>(new Set());
@@ -1344,10 +1351,9 @@ const ManageMembersDialog = ({
     });
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const members = allClients.filter((c) => selectedMembers.has(c.id));
-    onUpdateMembers(members);
-    onClose();
+    if (await onUpdateMembers(members)) onClose();
   };
 
   const IconComponent = groupIcons[group.icon] || Users;
@@ -1515,12 +1521,16 @@ const GroupDetailsDialog = ({
   group,
   onEdit,
   onManageMembers,
+  onEmail,
+  onExportMembers,
 }: {
   isOpen: boolean;
   onClose: () => void;
   group: ClientGroup | null;
   onEdit: () => void;
   onManageMembers: () => void;
+  onEmail: () => void;
+  onExportMembers: () => void;
 }) => {
   const { isMobile } = useIsMobile();
   if (!group) return null;
@@ -1584,15 +1594,15 @@ const GroupDetailsDialog = ({
               <p className="text-sm text-[#94A3B8]">Total Members</p>
             </div>
             <div className="p-4 bg-green-50 rounded-md text-center">
-              <p className="text-xl sm:text-2xl font-bold text-green-600">{activeMembers}</p>
+              <p className="text-xl sm:text-2xl font-bold text-green-600">{group.memberDetailsAvailable ? activeMembers : "—"}</p>
               <p className="text-sm text-[#94A3B8]">Active</p>
             </div>
             <div className="p-4 bg-[#0891B2]/10 rounded-md text-center">
-              <p className="text-xl sm:text-2xl font-bold text-[#0891B2]">{formatCurrency(group.totalRevenue)}</p>
+              <p className="text-xl sm:text-2xl font-bold text-[#0891B2]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
               <p className="text-sm text-[#94A3B8]">Total Revenue</p>
             </div>
             <div className="p-4 bg-[#D97706]/10 rounded-md text-center">
-              <p className="text-xl sm:text-2xl font-bold text-[#D97706]">{avgProjects}</p>
+              <p className="text-xl sm:text-2xl font-bold text-[#D97706]">{group.memberDetailsAvailable ? avgProjects : "—"}</p>
               <p className="text-sm text-[#94A3B8]">Avg Projects</p>
             </div>
           </div>
@@ -1629,12 +1639,14 @@ const GroupDetailsDialog = ({
                 variant="outline"
                 size="sm"
                 onClick={onManageMembers}
+                disabled={!group.memberDetailsAvailable}
                 className="rounded-md"
               >
                 <UserPlus size={14} className="mr-1" />
                 Manage
               </Button>
             </div>
+            {!group.memberDetailsAvailable && <p className="mb-3 text-sm text-[#64748B]">Member names and activity are unavailable from the group API.</p>}
             <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
               <Table>
                 <TableHeader>
@@ -1686,7 +1698,7 @@ const GroupDetailsDialog = ({
               </Table>
               {group.memberCount > 5 && (
                 <div className="p-3 text-center border-t border-[rgba(15,23,42,0.06)]">
-                  <Button variant="link" size="sm" onClick={onManageMembers}>
+                  <Button variant="link" size="sm" onClick={onManageMembers} disabled={!group.memberDetailsAvailable}>
                     View all {group.memberCount} members
                   </Button>
                 </div>
@@ -1709,11 +1721,11 @@ const GroupDetailsDialog = ({
 
         <div className="border-t border-[rgba(15,23,42,0.06)] p-6 pt-0">
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Button variant="outline" className="rounded-md gap-2">
+          <Button variant="outline" className="rounded-md gap-2" onClick={onEmail} disabled={!group.memberDetailsAvailable} title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
             <Mail size={16} />
             Email Group
           </Button>
-          <Button variant="outline" className="rounded-md gap-2">
+          <Button variant="outline" className="rounded-md gap-2" onClick={onExportMembers} disabled={!group.memberDetailsAvailable} title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
             <Download size={16} />
             Export
           </Button>
@@ -1782,19 +1794,20 @@ const ClientGroupsPage = () => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
+      let clientsLoaded = true;
       const [groupsData, clientsData] = await Promise.all([
         getGroups(),
-        getClients().catch(() => []),
+        getClients().catch(() => { clientsLoaded = false; return []; }),
       ]);
 
       const normClients: Client[] = (clientsData as any[]).map((c: any) => ({
         id: c.id,
-        name: c.name || c.contactName || '',
-        email: c.email || c.contactEmail || '',
-        phone: c.phone || c.contactPhone || '',
-        company: c.company || c.name || '',
-        avatar: c.avatar,
-        status: c.status || 'active',
+        name: c.clientName || c.contactName || c.name || '',
+        email: c.primaryEmail || c.email || c.contactEmail || '',
+        phone: c.primaryPhone || c.phone || c.contactPhone || '',
+        company: c.companyName || c.company || c.clientName || c.name || '',
+        avatar: c.clientLogo || c.avatar,
+        status: String(c.status || 'active').toLowerCase() as Client['status'],
         totalRevenue: Number(c.totalRevenue || c.revenue || 0),
         projectsCount: Number(c.projectsCount || c.projects?.length || 0),
         lastActivity: new Date(c.updatedAt || c.lastActivity || Date.now()),
@@ -1803,14 +1816,16 @@ const ClientGroupsPage = () => {
       }));
 
       const normGroups: ClientGroup[] = (groupsData as any[]).map((g: any) => {
+        const memberDetailsAvailable = clientsLoaded && Array.isArray(g.members)
+          && g.members.every((member: any) => normClients.some((client) => client.id === (member.clientId || member.id)));
         const members = (g.members || []).map((m: any) => {
           const client = normClients.find(c => c.id === (m.clientId || m.id));
           return client || {
             id: m.clientId || m.id,
-            name: m.clientName || m.name || '',
-            email: m.email || '',
-            phone: m.phone || '',
-            company: m.company || '',
+            name: m.client?.clientName || m.clientName || m.name || '',
+            email: m.client?.primaryEmail || m.primaryEmail || m.email || '',
+            phone: m.client?.primaryPhone || m.primaryPhone || m.phone || '',
+            company: m.client?.companyName || m.companyName || m.company || '',
             status: 'active' as const,
             totalRevenue: 0,
             projectsCount: 0,
@@ -1827,7 +1842,8 @@ const ClientGroupsPage = () => {
           icon: g.icon || 'users',
           type: g.type || 'custom',
           members,
-          memberCount: g.memberCount ?? members.length,
+          memberDetailsAvailable,
+          memberCount: g.membersCount ?? g.memberCount ?? members.length,
           totalRevenue,
           avgRevenue: members.length > 0 ? totalRevenue / members.length : 0,
           isDefault: g.isDefault || false,
@@ -1939,6 +1955,10 @@ const ClientGroupsPage = () => {
   };
 
   const handleManageMembers = (group: ClientGroup) => {
+    if (!group.memberDetailsAvailable) {
+      toast({ title: "Member Details Unavailable", description: "The group API provides a count but not the member list yet." });
+      return;
+    }
     setCurrentGroup(group);
     setIsMembersOpen(true);
   };
@@ -1958,43 +1978,45 @@ const ClientGroupsPage = () => {
   };
 
   const handleExportGroups = () => {
-    const definitions = filteredGroups.map(({ name, description, color, icon, type }) => ({ name, description, color, icon, type }));
+    const definitions = filteredGroups.map(({ name, description, color }) => ({ name, description, color }));
     downloadFile("client-groups.json", JSON.stringify(definitions, null, 2), "application/json");
-    toast({ title: "Groups Exported", description: `${definitions.length} group definitions downloaded as JSON.` });
+    toast({ title: "Groups Exported", description: `${definitions.length} group names, descriptions, and colors downloaded as JSON.` });
   };
 
   const handleImportGroups = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    let imported = 0;
     try {
       if (file.size > 1024 * 1024) throw new Error("Choose a JSON file smaller than 1 MB.");
       const parsed: unknown = JSON.parse(await file.text());
       if (!Array.isArray(parsed) || parsed.length > 100) throw new Error("File must contain an array of up to 100 groups.");
       const existing = new Set(groups.map((group) => group.name.trim().toLowerCase()));
-      let imported = 0;
       let skipped = 0;
+      const candidates: Array<{ name: string; description?: string; color: string }> = [];
+      let ignoredPresentationFields = false;
       for (const item of parsed) {
         if (!item || typeof item !== "object") { skipped++; continue; }
         const definition = item as Record<string, unknown>;
         const name = typeof definition.name === "string" ? definition.name.trim() : "";
-        if (!name || name.length > 120 || existing.has(name.toLowerCase())) { skipped++; continue; }
-        const type = typeof definition.type === "string" && groupTypes.some((entry) => entry.id === definition.type) ? definition.type : "custom";
-        await createGroupApi({
-          name,
-          description: typeof definition.description === "string" ? definition.description.slice(0, 1000) : undefined,
-          color: typeof definition.color === "string" && /^#[0-9a-f]{6}$/i.test(definition.color) ? definition.color : "#8B5CF6",
-          icon: typeof definition.icon === "string" && definition.icon in groupIcons ? definition.icon : "users",
-          type,
-        });
+        if (!name || existing.has(name.toLowerCase())) { skipped++; continue; }
+        if (name.length > 100) throw new Error(`Group "${name.slice(0, 30)}" exceeds the 100-character name limit.`);
+        const description = typeof definition.description === "string" ? definition.description : undefined;
+        if (description && description.length > 500) throw new Error(`Group "${name}" exceeds the 500-character description limit.`);
+        ignoredPresentationFields ||= "icon" in definition || "type" in definition;
+        candidates.push({ name, description, color: typeof definition.color === "string" && /^#[0-9a-f]{6}$/i.test(definition.color) ? definition.color : "#8B5CF6" });
         existing.add(name.toLowerCase());
+      }
+      for (const candidate of candidates) {
+        await createGroupApi(candidate);
         imported++;
       }
       await fetchData();
-      toast({ title: "Import Completed", description: `${imported} groups imported${skipped ? `, ${skipped} skipped` : ""}.` });
+      toast({ title: "Import Completed", description: `${imported} groups imported${skipped ? `, ${skipped} skipped` : ""}.${ignoredPresentationFields ? " Icon and type fields were ignored because the server does not store them." : ""}` });
     } catch (error) {
       await fetchData();
-      toast({ title: "Import Failed", description: error instanceof Error ? error.message : "Could not import groups.", variant: "destructive" });
+      toast({ title: "Import Failed", description: `${error instanceof Error ? error.message : "Could not import groups."}${imported ? ` ${imported} groups were created before the error.` : ""}`, variant: "destructive" });
     }
   };
 
@@ -2009,13 +2031,15 @@ const ClientGroupsPage = () => {
   };
 
   const handleEmailGroup = (group: ClientGroup) => {
+    if (!group.memberDetailsAvailable) return;
     const recipients = group.members.map((member) => member.email).filter(Boolean);
     if (!recipients.length) { toast({ title: "No Email Recipients", description: "Add members with email addresses to this group first." }); return; }
     window.location.href = `mailto:?bcc=${encodeURIComponent(recipients.join(","))}`;
   };
 
   const handleExportMembers = (group: ClientGroup) => {
-    const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+    if (!group.memberDetailsAvailable) return;
+    const csvCell = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? "'" : "") + value.replace(/"/g, '""')}"`;
     const rows = [["Name", "Email", "Phone", "Company"], ...group.members.map(({ name, email, phone, company }) => [name, email, phone, company || ""])];
     downloadFile(`${group.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-members.csv`, rows.map((row) => row.map((value) => csvCell(value || "")).join(",")).join("\r\n"), "text/csv;charset=utf-8");
   };
@@ -2031,43 +2055,21 @@ const ClientGroupsPage = () => {
           icon: data.icon,
           type: data.type,
         });
-        setGroups((prev) =>
-          prev.map((g) =>
-            g.id === currentGroup.id
-              ? { ...g, ...data, updatedAt: new Date() }
-              : g
-          )
-        );
+        await fetchData();
         toast({
           title: "Group Updated",
           description: `"${data.name}" has been updated successfully.`,
         });
       } else {
         // Create new group via API
-        const created = await createGroupApi({
+        await createGroupApi({
           name: data.name || "",
           description: data.description,
           color: data.color,
           icon: data.icon,
           type: data.type,
         });
-        const newGroup: ClientGroup = {
-          id: (created as any).id || `group_${Date.now()}`,
-          name: data.name || "",
-          description: data.description,
-          color: data.color || "#3B82F6",
-          icon: data.icon || "users",
-          type: data.type || "custom",
-          members: [],
-          memberCount: 0,
-          totalRevenue: 0,
-          avgRevenue: 0,
-          isDefault: false,
-          isAutomatic: data.isAutomatic || false,
-          createdBy: "Current User",
-          createdAt: new Date(),
-        };
-        setGroups((prev) => [...prev, newGroup]);
+        await fetchData();
         toast({
           title: "Group Created",
           description: `"${data.name}" has been created successfully.`,
@@ -2079,31 +2081,25 @@ const ClientGroupsPage = () => {
     }
   };
 
-  const handleUpdateMembers = (members: Client[]) => {
-    if (!currentGroup) return;
-
-    const totalRevenue = members.reduce((acc, m) => acc + m.totalRevenue, 0);
-    const avgRevenue = members.length > 0 ? totalRevenue / members.length : 0;
-
-    setGroups((prev) =>
-      prev.map((g) =>
-        g.id === currentGroup.id
-          ? {
-            ...g,
-            members,
-            memberCount: members.length,
-            totalRevenue,
-            avgRevenue,
-            updatedAt: new Date(),
-          }
-          : g
-      )
-    );
-
-    toast({
-      title: "Members Updated",
-      description: `${members.length} members in "${currentGroup.name}".`,
-    });
+  const handleUpdateMembers = async (members: Client[]): Promise<boolean> => {
+    if (!currentGroup || !currentGroup.memberDetailsAvailable) return false;
+    const currentIds = new Set(currentGroup.members.map((member) => member.id));
+    const nextIds = new Set(members.map((member) => member.id));
+    const toAdd = members.filter((member) => !currentIds.has(member.id)).map((member) => member.id);
+    const toRemove = currentGroup.members.filter((member) => !nextIds.has(member.id)).map((member) => member.id);
+    try {
+      if (toAdd.length) await addGroupMembers(currentGroup.id, toAdd);
+      for (const clientId of toRemove) await removeGroupMember(currentGroup.id, clientId);
+      await fetchData();
+      toast({ title: "Members Updated", description: `${members.length} members in "${currentGroup.name}".` });
+      return true;
+    } catch {
+      await fetchData();
+      setIsMembersOpen(false);
+      setCurrentGroup(null);
+      toast({ title: "Update Failed", description: "Could not save all group membership changes. Please reopen the group, review its members, and try again.", variant: "destructive" });
+      return false;
+    }
   };
 
   const confirmDeleteGroup = async () => {
@@ -2234,7 +2230,7 @@ const ClientGroupsPage = () => {
                 {
                   title: "Total Clients",
                   value: stats.totalClients,
-                  subtitle: "Across all groups",
+                  subtitle: "In CRM",
                   sparklineData: groups.map((group) => group.memberCount),
                   icon: Users,
                   color: "#28C76F",
@@ -2251,8 +2247,8 @@ const ClientGroupsPage = () => {
                 },
                 {
                   title: "Total Revenue",
-                  value: formatCurrency(stats.totalRevenue),
-                  subtitle: "From all groups",
+                  value: groups.every((group) => group.memberDetailsAvailable) ? formatCurrency(stats.totalRevenue) : "—",
+                  subtitle: groups.every((group) => group.memberDetailsAvailable) ? "From all groups" : "Member details unavailable",
                   sparklineData: groups.map((group) => group.totalRevenue),
                   icon: CircleDollarSign,
                   color: "#22D3EE",
@@ -2260,8 +2256,8 @@ const ClientGroupsPage = () => {
                 },
                 {
                   title: "Top Group",
-                  value: stats.topGroup,
-                  subtitle: "by revenue",
+                  value: groups.every((group) => group.memberDetailsAvailable) ? stats.topGroup : "—",
+                  subtitle: groups.every((group) => group.memberDetailsAvailable) ? "by revenue" : "Member details unavailable",
                   sparklineData: groups.map((group) => group.totalRevenue),
                   icon: Crown,
                   color: "#FBBF24",
@@ -2561,6 +2557,9 @@ const ClientGroupsPage = () => {
                       onEdit={() => handleEditGroup(group)}
                       onDelete={() => handleDeleteGroup(group)}
                       onManageMembers={() => handleManageMembers(group)}
+                      onDuplicate={() => void handleDuplicateGroup(group)}
+                      onEmail={() => handleEmailGroup(group)}
+                      onExportMembers={() => handleExportMembers(group)}
                     />
                   ))}
                 </TableBody>
@@ -2669,8 +2668,10 @@ const ClientGroupsPage = () => {
         }}
         onManageMembers={() => {
           setIsDetailsOpen(false);
-          setIsMembersOpen(true);
+          if (currentGroup) handleManageMembers(currentGroup);
         }}
+        onEmail={() => { if (currentGroup) handleEmailGroup(currentGroup); }}
+        onExportMembers={() => { if (currentGroup) handleExportMembers(currentGroup); }}
       />
 
       <ManageMembersDialog

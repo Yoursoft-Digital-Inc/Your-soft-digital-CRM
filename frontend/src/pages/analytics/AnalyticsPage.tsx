@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import {
     Download, Filter, CalendarDays, RefreshCw, ChevronDown,
     ArrowUpRight, ArrowDownRight, TrendingUp, BarChart3,
@@ -57,6 +58,7 @@ import {
 export default function AnalyticsPage() {
     const location = useLocation();
     const demoMode = isDemoPath(location.pathname);
+    const canExportAnalytics = useCanPerformAction("analytics", "export");
     const [activeTab, setActiveTab] = useState<AnalyticsTab>("overview");
     const [dateRange, setDateRange] = useState("last_12_months");
     const { toast } = useToast();
@@ -286,6 +288,10 @@ export default function AnalyticsPage() {
     const barHeight = (val: number, max: number, maxPx: number) => (val / max) * maxPx;
 
     const handleExport = (type: string) => {
+        if (!canExportAnalytics) {
+            toast({ title: "Permission denied", description: "You do not have permission to export analytics.", variant: "destructive" });
+            return;
+        }
         const rows: Array<Array<string | number>> = [["Section", "Name", "Value", "Detail"]];
         const include = (section: string) => type === "analytics" || type === section;
         if (include("revenue") || include("revenue-trend")) {
@@ -314,7 +320,11 @@ export default function AnalyticsPage() {
             toast({ title: "No data to export", description: "There are no report rows for this selection." });
             return;
         }
-        const quote = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+        const quote = (value: string | number) => {
+            const text = String(value);
+            const safe = typeof value === "string" && /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
+            return `"${safe.replace(/"/g, '""')}"`;
+        };
         const blob = new Blob([rows.map((row) => row.map(quote).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -388,7 +398,7 @@ export default function AnalyticsPage() {
                             <button onClick={handlePrint} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white hover:bg-[#F8FAFC] text-[#475569]" title="Print">
                                 <Printer size={14} />
                             </button>
-                            <button onClick={() => handleExport("analytics")} className="flex items-center gap-2 h-9 px-4 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90">
+                            <button onClick={() => handleExport("analytics")} disabled={!canExportAnalytics} className="flex items-center gap-2 h-9 px-4 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90 disabled:cursor-not-allowed disabled:opacity-50">
                                 <Download size={14} /> Export
                             </button>
                         </div>
@@ -468,7 +478,7 @@ export default function AnalyticsPage() {
                                             <h3 className="font-semibold text-[#0F172A]">Revenue vs Target</h3>
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Monthly revenue performance against targets</p>
                                         </div>
-                                        <button onClick={() => handleExport("revenue")} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Export →</button>
+                                        <button onClick={() => handleExport("revenue")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="analytics-reference-chart-legend">
                                         <span><i className="revenue" />Revenue</span>
@@ -526,7 +536,7 @@ export default function AnalyticsPage() {
                                     <div className="bg-white rounded-lg card-shadow p-6">
                                         <div className="flex items-center justify-between mb-4">
                                             <h3 className="font-semibold text-[#0F172A]">Lead Sources</h3>
-                                            <button onClick={() => handleExport("lead-sources")} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Export →</button>
+                                            <button onClick={() => handleExport("lead-sources")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                         </div>
                                         <div className="space-y-3">
                                             {leadSources.map((src) => (
@@ -610,7 +620,7 @@ export default function AnalyticsPage() {
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Revenue growth over the past 12 months</p>
                                         </div>
                                         <div className="flex gap-2">
-                                            <button onClick={() => handleExport("revenue-trend")} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Export →</button>
+                                            <button onClick={() => handleExport("revenue-trend")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                         </div>
                                     </div>
                                     {/* Area-like chart using bars */}
@@ -697,7 +707,7 @@ export default function AnalyticsPage() {
                                 <div className="bg-white rounded-lg card-shadow p-6">
                                     <div className="flex items-center justify-between mb-4">
                                         <h3 className="font-semibold text-[#0F172A]">Top Deals in Pipeline</h3>
-                                        <button onClick={() => handleExport("top-deals")} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Export →</button>
+                                        <button onClick={() => handleExport("top-deals")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="responsive-table">
                                         <table className="w-full text-xs">
@@ -753,7 +763,7 @@ export default function AnalyticsPage() {
                                             <h3 className="font-semibold text-[#0F172A]">Pipeline Funnel</h3>
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Deal progression through pipeline stages</p>
                                         </div>
-                                        <button onClick={() => handleExport("pipeline")} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Export →</button>
+                                        <button onClick={() => handleExport("pipeline")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="space-y-3">
                                         {pipelineStages.map((stage, i) => (
@@ -823,7 +833,7 @@ export default function AnalyticsPage() {
                                             <h3 className="font-semibold text-[#0F172A]">Team Leaderboard</h3>
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Performance ranking by revenue generated</p>
                                         </div>
-                                        <button onClick={() => handleExport("team-performance")} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Export →</button>
+                                        <button onClick={() => handleExport("team-performance")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="responsive-table">
                                         <table className="w-full text-xs">
@@ -917,7 +927,7 @@ export default function AnalyticsPage() {
                                             <h3 className="font-semibold text-[#0F172A]">Revenue Forecast</h3>
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Quarterly revenue projections by confidence level</p>
                                         </div>
-                                        <button onClick={() => handleExport("forecast")} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Export →</button>
+                                        <button onClick={() => handleExport("forecast")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
 
                                     <div className="responsive-table">

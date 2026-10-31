@@ -14,7 +14,7 @@ implementation work, not a blanket claim that every ZIP screen is identical.
 | `lead-sources.html` | `/leads/sources` | `pages/LeadSources/LeadSources.tsx` | lead-source service | Reference KPI, overview, source donut, and table reviewed at 1280px |
 | `client-directory.html` | `/client-list` | `pages/ClientList.tsx` | client service | Reference KPI and analytics reviewed at 1280px; CSV import/export connected |
 | `client-contracts.html` | `/contacts`, client detail documents | `pages/ClientContactList.tsx`, `pages/ClientDetail.tsx` | contacts, clients, files | Reference KPI and type chart reviewed at 1280px; CSV import/export connected |
-| `client-group.html` | `/clients/groups` | `pages/ClientGroups.tsx` | group service | Reference KPI and cards reviewed at 1280px; demo has no groups |
+| `client-group.html` | `/clients/groups` | `pages/ClientGroups.tsx` | group service | Reference KPI and cards reviewed at 1280px; API now includes member identities and member edits persist |
 | `calendar.html` | `/calendar` | `pages/Calendar.tsx` | calendar service | Reference five KPI and three-column calendar reviewed at 1440px |
 | `tasks.html` | `/tasks` | `pages/Tasks.tsx` | task service | Reference KPI, quick filters, list, and overview reviewed at 1280px |
 | `roofing-projects.html` | `/projects`, `/jobs` | `pages/Projects.tsx` | project service | Reference KPI and board density reviewed at 1280px |

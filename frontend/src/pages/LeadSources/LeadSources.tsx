@@ -556,7 +556,7 @@ const LeadSourcesPage = () => {
 
     const handleExportSources = () => {
         const csvCell = (value: string | number) => {
-            const safe = String(value).replace(/^[=+@-]/, "'$&");
+            const safe = String(value).replace(/^(\s*)([=+@-])/, "$1'$2");
             return `"${safe.replace(/"/g, '""')}"`;
         };
         const rows = [["Source", "Type", "Status", "Leads", "Converted", "Revenue", "Conversion Rate"], ...filteredSources.map((source) => [source.name, source.category, source.status, source.totalLeads, source.convertedLeads, source.totalRevenue || 0, source.totalLeads ? Math.round(source.convertedLeads / source.totalLeads * 100) : 0])];

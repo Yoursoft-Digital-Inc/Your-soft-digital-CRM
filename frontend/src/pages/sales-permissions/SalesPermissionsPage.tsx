@@ -25,6 +25,7 @@ import {
   Users,
 } from "lucide-react";
 import api from "@/lib/axios";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { isDemoPath } from "@/features/demo/demo-safety";
 import {
   getRevenueOverTime,
@@ -146,6 +147,7 @@ function downloadRows(rows: (string | number)[][]) {
 export default function SalesPermissionsPage() {
   const location = useLocation();
   const demo = isDemoPath(location.pathname);
+  const canExportAnalytics = useCanPerformAction("analytics", "export");
   const rolesPath = demo ? "/demo/roles" : "/roles";
   const analyticsPath = demo ? "/demo/analytics" : "/analytics";
   const [preset, setPreset] = useState<DatePreset>("all");
@@ -314,13 +316,13 @@ export default function SalesPermissionsPage() {
         active: summary.openProjects,
         winRate: summary.winRate,
       };
-    const total = visibleReps.reduce((sum, rep) => sum + rep.totalProjects, 0);
     const won = visibleReps.reduce((sum, rep) => sum + rep.wonProjects, 0);
+    const lost = visibleReps.reduce((sum, rep) => sum + rep.lostProjects, 0);
     return {
       revenue: visibleReps.reduce((sum, rep) => sum + rep.revenue, 0),
       won,
       active: visibleReps.reduce((sum, rep) => sum + rep.openProjects, 0),
-      winRate: total ? Math.round((won / total) * 100) : 0,
+      winRate: won + lost ? Math.round((won / (won + lost)) * 1000) / 10 : 0,
     };
   }, [hasLocalFilter, summary, visibleReps]);
   const limitedCount = accessError
@@ -350,6 +352,7 @@ export default function SalesPermissionsPage() {
   }));
 
   const exportVisible = () => {
+    if (!canExportAnalytics) return;
     setExporting(true);
     try {
       downloadRows([
@@ -408,7 +411,7 @@ export default function SalesPermissionsPage() {
           <button
             type="button"
             onClick={exportVisible}
-            disabled={loading || exporting}
+            disabled={loading || exporting || !canExportAnalytics}
           >
             <Download size={16} />
             Export CSV

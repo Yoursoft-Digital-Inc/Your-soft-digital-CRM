@@ -41,7 +41,7 @@ export class GroupsController {
 
     async removeMembers(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            await groupsService.removeMembers(req.params.id, req.context.tenantId, req.body.clientIds);
+            await groupsService.removeMembers(req.params.id, req.context.tenantId, [req.params.clientId]);
             sendSuccess(res, null, 'Members removed');
         } catch (e) { next(e); }
     }

@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { endOfDay, format, startOfYear } from 'date-fns';
 import {
   AlertTriangle,
+  ArrowRight,
   BadgeCheck,
   Briefcase,
   Building2,
@@ -357,6 +359,8 @@ function ProfileSummaryArt() {
 }
 
 const ProfilePage: React.FC = () => {
+  const { pathname } = useLocation();
+  const dashboardPath = pathname.startsWith('/demo/') ? '/demo/dashboard' : '/dashboard';
   const [profile, setProfile] = useState<EmployeeProfileEntity | null>(null);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [attendanceSummary, setAttendanceSummary] = useState<AttendanceSummaryEntity>(EMPTY_SUMMARY);
@@ -839,6 +843,15 @@ const ProfilePage: React.FC = () => {
             </Card>
           </div>
         </div>
+        <section className="flex flex-col items-start justify-between gap-5 rounded-2xl bg-gradient-to-r from-[#6154de] to-[#8c67e9] px-6 py-7 text-white shadow-sm sm:flex-row sm:items-center sm:px-9">
+          <div>
+            <h2 className="text-xl font-bold leading-tight sm:text-2xl">Everything about this employee, all in one place</h2>
+            <p className="mt-2 text-sm text-white/85">Manage your profile, attendance, leave, and documents with ease.</p>
+          </div>
+          <Link to={dashboardPath} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#5d51d7] transition hover:bg-white/90">
+            Go to Dashboard <ArrowRight className="h-4 w-4" />
+          </Link>
+        </section>
       </div>
 
       <AddEmployeeDialog

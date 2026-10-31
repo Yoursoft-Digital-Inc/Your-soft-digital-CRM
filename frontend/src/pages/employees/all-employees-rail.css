@@ -1,0 +1,24 @@
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .all-employees-reference-page .ae-directory-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+  }
+  .all-employees-reference-page .ae-reference-insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .all-employees-reference-page .ae-employee-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+  }
+  .all-employees-reference-page .all-employees-reference-stats > div {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .all-employees-reference-page .all-employees-reference-stats > div > div {
+    min-width: 0;
+    padding: 10px;
+  }
+  .all-employees-reference-page .all-employees-reference-stats p:first-child {
+    font-size: 10px;
+  }
+}

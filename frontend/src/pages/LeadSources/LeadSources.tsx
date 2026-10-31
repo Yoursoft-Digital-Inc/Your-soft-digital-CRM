@@ -76,11 +76,13 @@ import {
     Zap,
     Activity,
     Filter,
+    Download,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { ListCardSkeleton, MobileCreateFab, SwipeActionCard } from "@/features/clients/components/responsive-helpers";
 import AddSourceDialog from "./AddSourceDialog";
+import "./lead-sources-reference.css";
 
 // ── TYPES ──────────────────────────────────────────────────────────
 interface LeadSourceItem {
@@ -491,6 +493,14 @@ const LeadSourcesPage = () => {
         .filter((source) => source.totalLeads > 0)
         .sort((a, b) => (b.convertedLeads / b.totalLeads) - (a.convertedLeads / a.totalLeads))
         .slice(0, 3), [sources]);
+    const sourceBreakdown = [...sources].filter((source) => source.totalLeads > 0).sort((a, b) => b.totalLeads - a.totalLeads);
+    const sourceCountTotal = sourceBreakdown.reduce((sum, source) => sum + source.totalLeads, 0);
+    let sourceAngle = 0;
+    const sourceGradient = sourceBreakdown.map((source) => {
+        const start = sourceAngle;
+        sourceAngle += sourceCountTotal ? (source.totalLeads / sourceCountTotal) * 100 : 0;
+        return `${source.color || sourceTypeColors[source.sourceType] || "#6637F4"} ${start}% ${sourceAngle}%`;
+    }).join(", ");
 
     // Actions
     const handlePause = async (id: string) => {
@@ -544,9 +554,23 @@ const LeadSourcesPage = () => {
         fetchData();
     };
 
+    const handleExportSources = () => {
+        const csvCell = (value: string | number) => {
+            const safe = String(value).replace(/^(\s*)([=+@-])/, "$1'$2");
+            return `"${safe.replace(/"/g, '""')}"`;
+        };
+        const rows = [["Source", "Type", "Status", "Leads", "Converted", "Revenue", "Conversion Rate"], ...filteredSources.map((source) => [source.name, source.category, source.status, source.totalLeads, source.convertedLeads, source.totalRevenue || 0, source.totalLeads ? Math.round(source.convertedLeads / source.totalLeads * 100) : 0])];
+        const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "lead-sources.csv";
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
     // ── RENDER ─────────────────────────────────────────────────────
     return (
-        <div className="min-h-screen bg-[#F7F7FB]">
+        <div className="lead-sources-reference-page min-h-screen bg-[#F7F7FB]">
             <main className="flex-1 transition-all duration-300">
                 {/* Header */}
                 <header className="crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]">
@@ -575,7 +599,7 @@ const LeadSourcesPage = () => {
                     </div>
                 </header>
 
-                <div className="p-4 md:p-6 space-y-6">
+                <div className="lead-sources-content p-4 md:p-6 space-y-6">
                     {/* Page Hero */}
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -610,6 +634,7 @@ const LeadSourcesPage = () => {
                     {/* Stats Cards */}
                     {stats && (
                         <div className={cn(
+                            "lead-sources-stats",
                             isMobile
                                 ? "flex gap-3 overflow-x-auto pb-2"
                                 : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
@@ -634,7 +659,7 @@ const LeadSourcesPage = () => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
-                        className="bg-white rounded-2xl p-4 border border-[rgba(15,23,42,0.06)] flex flex-wrap items-center gap-3"
+                        className="lead-sources-filter-bar bg-white rounded-2xl p-4 border border-[rgba(15,23,42,0.06)] flex flex-wrap items-center gap-3"
                     >
                         <div className="relative flex-1 min-w-[200px]">
                             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
@@ -681,6 +706,8 @@ const LeadSourcesPage = () => {
                         )}
                     </motion.div>
 
+                    <section className="lead-sources-overview" aria-label="Lead sources overview">
+                      <div className="lead-sources-overview-head"><h2>Lead Sources Overview</h2><p>Performance by channel</p></div>
                     {/* Source Cards Grid */}
                     {isLoading ? (
                         <ListCardSkeleton rows={4} />
@@ -725,9 +752,9 @@ const LeadSourcesPage = () => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div className="lead-sources-overview-grid grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <AnimatePresence>
-                                    {filteredSources.map((source) => (
+                                    {filteredSources.slice(0, 4).map((source) => (
                                         <SourceCard
                                             key={source.id}
                                             source={source}
@@ -746,8 +773,23 @@ const LeadSourcesPage = () => {
                             </div>
                         )
                     )}
+                    </section>
+                    <aside className="lead-sources-donut-card" aria-label="Leads by source">
+                        <h2>Leads by Source</h2>
+                        <div className="lead-sources-donut" role="img" aria-label={sourceBreakdown.length ? sourceBreakdown.map((source) => `${source.name}: ${source.totalLeads}`).join(", ") : "No leads by source"} style={{ background: sourceGradient ? `conic-gradient(${sourceGradient})` : "#e9e9f2" }}>
+                            <span><strong>{sourceCountTotal}</strong><small>Total Leads</small></span>
+                        </div>
+                        <div className="lead-sources-donut-legend">{sourceBreakdown.length ? sourceBreakdown.map((source) => <div key={source.id}><i style={{ background: source.color || sourceTypeColors[source.sourceType] || "#6637F4" }}/><span>{source.name}</span><strong>{source.totalLeads} ({Math.round(source.totalLeads / sourceCountTotal * 100)}%)</strong></div>) : <p>No leads attributed yet.</p>}</div>
+                    </aside>
+                    <section className="lead-sources-table-card" aria-label="All lead sources">
+                        <div className="lead-sources-table-head"><div><h2>All Lead Sources</h2><p>{filteredSources.length} channels</p></div><Button variant="outline" size="sm" onClick={handleExportSources}><Download size={14}/> Export</Button></div>
+                        <div className="lead-sources-table-scroll"><table><thead><tr><th>Source</th><th>Type</th><th>Status</th><th>Leads</th><th>Converted</th><th>Revenue</th><th>Conv. Rate</th><th>Actions</th></tr></thead><tbody>{filteredSources.map((source) => {
+                            const SourceIcon = sourceTypeIcons[source.sourceType] || Globe;
+                            return <tr key={source.id}><td><span className="lead-sources-row-name"><i style={{ color: source.color || sourceTypeColors[source.sourceType] }}><SourceIcon size={16}/></i>{source.name}</span></td><td>{source.category}</td><td><span className="lead-sources-row-status">{source.status.toLowerCase()}</span></td><td>{source.totalLeads}</td><td>{source.convertedLeads}</td><td>${Math.round(source.totalRevenue || 0).toLocaleString()}</td><td>{source.totalLeads ? Math.round(source.convertedLeads / source.totalLeads * 100) : 0}%</td><td><button type="button" aria-label={`View ${source.name}`} onClick={() => navigate(`/lead-sources/${source.id}`)}><Eye size={15}/></button></td></tr>;
+                        })}{filteredSources.length === 0 && <tr><td colSpan={8}>No lead sources match the current filters.</td></tr>}</tbody></table></div>
+                    </section>
                     {!isLoading && topSources.length > 0 && (
-                        <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.45fr)]" aria-label="Lead source insights">
+                        <section className="lead-sources-insights grid gap-4" aria-label="Lead source insights">
                             <div className="rounded-2xl border border-[#ececf4] bg-white p-5">
                                 <h2 className="mb-4 text-sm font-bold text-[#1a1a2e]">Top Performing Sources</h2>
                                 <div className="space-y-4">

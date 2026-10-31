@@ -447,6 +447,7 @@ const StatCard = ({
   icon: Icon,
   color,
   trend,
+  series = [],
   delay = 0,
 }: {
   title: string;
@@ -455,6 +456,7 @@ const StatCard = ({
   icon: LucideIcon;
   color: "teal" | "gold" | "navy" | "purple" | "green" | "red" | "blue";
   trend?: { value: number; positive: boolean };
+  series?: number[];
   delay?: number;
 }) => {
   const colorClasses = {
@@ -468,6 +470,16 @@ const StatCard = ({
   };
 
   const colors = colorClasses[color];
+  const barColors = {
+    teal: "#7fb3f5",
+    gold: "#ffcf99",
+    navy: "#b7a6fb",
+    purple: "#b7a6fb",
+    green: "#7ddba8",
+    red: "#f5a3a8",
+    blue: "#7fb3f5",
+  };
+  const maxSeriesValue = Math.max(...series, 0);
 
 
   return (
@@ -501,7 +513,19 @@ const StatCard = ({
           <Icon size={18} className={colors.text} />
         </div>
       </div>
-      <div className="mt-4 h-8" aria-hidden="true" />
+      <div className="mt-4 flex h-9 items-end gap-1" aria-label="Amounts from recent invoices" role="img">
+        {series.map((amount, index) => (
+          <span
+            key={index}
+            className="min-w-0 flex-1 rounded-t-[3px]"
+            style={{
+              height: `${maxSeriesValue > 0 ? 4 + Math.max(amount, 0) / maxSeriesValue * 32 : 4}px`,
+              backgroundColor: barColors[color],
+              opacity: amount > 0 ? 0.35 + index * 0.08 : 0.2,
+            }}
+          />
+        ))}
+      </div>
     </motion.div>
   );
 };
@@ -1823,6 +1847,21 @@ const InvoicePage = () => {
     return { total, paid, pending, overdue, overdueCount, count: invoices.length };
   }, [invoices]);
 
+  const invoiceCardSeries = useMemo(() => {
+    const recent = [...invoices]
+      .sort((a, b) => new Date(a.invoiceDate).getTime() - new Date(b.invoiceDate).getTime())
+      .slice(-8);
+    const padded: (Invoice | null)[] = [...Array.from({ length: 8 - recent.length }, () => null), ...recent];
+    const outstanding = (invoice: Invoice) => Math.max((invoice.total || 0) - (invoice.amountPaid || 0), 0);
+    return {
+      total: padded.map((invoice) => invoice?.total || 0),
+      paid: padded.map((invoice) => invoice?.amountPaid || 0),
+      pending: padded.map((invoice) => invoice && invoice.status !== "Paid" && invoice.status !== "Cancelled" ? outstanding(invoice) : 0),
+      overdue: padded.map((invoice) => invoice && isOverdue(invoice.dueDate, invoice.status) ? outstanding(invoice) : 0),
+      collection: padded.map((invoice) => invoice?.total ? (invoice.amountPaid || 0) / invoice.total : 0),
+    };
+  }, [invoices]);
+
   const recordedPayments = useMemo(() => invoices.flatMap((invoice) =>
     (invoice.payments || []).map((payment) => ({ ...payment, invoiceNumber: invoice.invoiceNumber, currency: invoice.currency })),
   ), [invoices]);
@@ -1912,28 +1951,34 @@ const InvoicePage = () => {
   };
 
   const handleExport = () => {
-    const data = filteredInvoices.map((inv) => ({
-      "Invoice #": inv.invoiceNumber,
-      Client: inv.clientName,
-      Date: formatDate(inv.invoiceDate),
-      "Due Date": inv.dueDate ? formatDate(inv.dueDate) : "-",
-      Status: inv.status,
-      Total: inv.total,
-      Paid: inv.amountPaid || 0,
-      Due: (inv.total || 0) - (inv.amountPaid || 0),
-    }));
+    const rows = [
+      ["Invoice #", "Client", "Date", "Due Date", "Status", "Total", "Paid", "Due"],
+      ...filteredInvoices.map((inv) => [
+        inv.invoiceNumber,
+        inv.clientName,
+        formatDate(inv.invoiceDate),
+        inv.dueDate ? formatDate(inv.dueDate) : "-",
+        inv.status,
+        inv.total,
+        inv.amountPaid || 0,
+        (inv.total || 0) - (inv.amountPaid || 0),
+      ]),
+    ];
+    const csv = rows.map((row) => row.map((value) => {
+      const text = String(value ?? "");
+      const safe = typeof value === "string" && /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+      return `"${safe.replace(/"/g, '""')}"`;
+    }).join(",")).join("\r\n");
 
-    const csv = [
-      Object.keys(data[0] || {}).join(","),
-      ...data.map((row) => Object.values(row).join(",")),
-    ].join("\n");
-
-    const blob = new Blob([csv], { type: "text/csv" });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "invoices.csv";
+    document.body.appendChild(a);
     a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     toast({
       title: "Exported",
@@ -2118,6 +2163,7 @@ const InvoicePage = () => {
               subtitle={`${stats.count} invoices`}
               icon={Receipt}
               color="teal"
+              series={invoiceCardSeries.total}
               delay={0}
             />
             </div>
@@ -2128,6 +2174,7 @@ const InvoicePage = () => {
               subtitle="Received payments"
               icon={CheckCircle2}
               color="green"
+              series={invoiceCardSeries.paid}
               delay={0.1}
             />
             </div>
@@ -2138,6 +2185,7 @@ const InvoicePage = () => {
               subtitle="Awaiting payment"
               icon={Clock3}
               color="gold"
+              series={invoiceCardSeries.pending}
               delay={0.2}
             />
             </div>
@@ -2148,6 +2196,7 @@ const InvoicePage = () => {
               subtitle={`${stats.overdueCount} invoices overdue`}
               icon={AlertTriangle}
               color="red"
+              series={invoiceCardSeries.overdue}
               delay={0.3}
             />
             </div>
@@ -2158,6 +2207,7 @@ const InvoicePage = () => {
               subtitle="Payment success rate"
               icon={TrendingUp}
               color="purple"
+              series={invoiceCardSeries.collection}
               delay={0.4}
             />
             </div>
@@ -2318,9 +2368,9 @@ const InvoicePage = () => {
               ) : null}
             </div>
           ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4 lg:gap-6">
             {/* Main Content - 3 columns */}
-            <div className="col-span-full lg:col-span-3 space-y-4">
+            <div className="col-span-full 2xl:col-span-3 space-y-4">
               {/* Filters & Actions Bar */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}

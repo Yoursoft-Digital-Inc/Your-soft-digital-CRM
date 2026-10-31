@@ -648,7 +648,7 @@ const StatCard = ({
             {typeof value === "number" ? value.toLocaleString() : value}
             {suffix}
           </p>
-          {change !== undefined && (
+          {change !== undefined ? (
             <div className="kpi-trend up">
               {change >= 0 ? (
                 <ArrowUpRight size={12} />
@@ -658,7 +658,7 @@ const StatCard = ({
               <span>{Math.abs(change)}%</span>
               {changeLabel && <span className="kpi-trend-label">{changeLabel}</span>}
             </div>
-          )}
+          ) : changeLabel ? <div className="kpi-trend-label al-kpi-caption">{changeLabel}</div> : null}
         </div>
       </div>
 
@@ -5087,15 +5087,58 @@ const AllLeads = () => {
   const wonCount = leads.filter((l) => l.status === "WON").length;
   const lostCount = leads.filter((l) => l.status === "LOST").length;
   const totalValue = leads.reduce((acc, l) => acc + l.potentialValue, 0);
-  const leadSourceSummary = Object.entries(
+  const leadSourceCounts = Object.entries(
     leads.reduce<Record<string, number>>((summary, lead) => {
       const source = lead.leadSourceName || "other";
       summary[source] = (summary[source] || 0) + 1;
       return summary;
     }, {})
-  )
-    .sort(([, left], [, right]) => right - left)
-    .slice(0, 4);
+  ).sort(([, left], [, right]) => right - left);
+  const leadSourceSummary = leadSourceCounts.slice(0, 4);
+  const sourceChart = leadSourceSummary.map(([source, count]) => ({
+    label: getSourceInfo(source).name,
+    count,
+    color: getSourceInfo(source).color,
+  }));
+  const otherSourceCount = leadSourceCounts.slice(4).reduce((sum, [, count]) => sum + count, 0);
+  if (otherSourceCount) sourceChart.push({ label: "Other", count: otherSourceCount, color: "#a4a6bb" });
+  let sourceOffset = 0;
+  const sourceGradient = sourceChart.map(({ count, color }) => {
+    const start = sourceOffset;
+    sourceOffset += leads.length ? (count / leads.length) * 100 : 0;
+    return `${color} ${start}% ${sourceOffset}%`;
+  }).join(", ");
+  const wonRate = leads.length ? Math.round((wonCount / leads.length) * 100) : 0;
+  const openCount = Math.max(0, leads.length - wonCount - lostCount);
+  const conversionGradient = leads.length
+    ? `#28c76f 0% ${(wonCount / leads.length) * 100}%, #5b8def ${(wonCount / leads.length) * 100}% ${((wonCount + openCount) / leads.length) * 100}%, #ea5455 ${((wonCount + openCount) / leads.length) * 100}% 100%`
+    : "#e8e8f2 0% 100%";
+  const activityDays = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date();
+    day.setHours(0, 0, 0, 0);
+    day.setDate(day.getDate() - 6 + index);
+    const nextDay = new Date(day);
+    nextDay.setDate(day.getDate() + 1);
+    return { label: day.toLocaleDateString(undefined, { weekday: "short" }), count: leads.filter((lead) => {
+      const created = new Date(lead.createdAt);
+      return created >= day && created < nextDay;
+    }).length };
+  });
+  const activityMax = Math.max(1, ...activityDays.map((day) => day.count));
+  const activityPoints = activityDays.map((day, index) => `${8 + index * 40.7},${82 - (day.count / activityMax) * 66}`).join(" ");
+  const recentLeads = [...leads].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 3);
+  const monthlyBuckets = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - 6 + index);
+    return { year: date.getFullYear(), month: date.getMonth() };
+  });
+  const monthlySeries = (matches: (lead: Lead) => boolean, amount = false) => monthlyBuckets.map(({ year, month }) =>
+    leads.filter((lead) => {
+      const created = new Date(lead.createdAt);
+      return created.getFullYear() === year && created.getMonth() === month && matches(lead);
+    }).reduce((sum, lead) => sum + (amount ? lead.potentialValue : 1), 0)
+  );
   const hasActiveFilters =
     Boolean(searchQuery) ||
     selectedSource !== "all" ||
@@ -5252,12 +5295,16 @@ const AllLeads = () => {
               {
                 title: "Total Leads",
                 value: leads.length,
+                changeLabel: "Created by month",
+                sparklineData: monthlySeries(() => true),
                 icon: Target,
                 color: "#6637F4",
               },
               {
                 title: "Hot Leads",
                 value: hotCount,
+                changeLabel: "Created by month",
+                sparklineData: monthlySeries((lead) => lead.temperature === "HOT"),
                 icon: Flame,
                 color: "#EF4444",
                 delay: 0.1,
@@ -5265,6 +5312,8 @@ const AllLeads = () => {
               {
                 title: "Qualified",
                 value: qualifiedCount,
+                changeLabel: "Created by month",
+                sparklineData: monthlySeries((lead) => lead.status === "QUALIFIED"),
                 icon: UserCheck,
                 color: "#F59E0B",
                 delay: 0.2,
@@ -5272,6 +5321,8 @@ const AllLeads = () => {
               {
                 title: "Won Deals",
                 value: wonCount,
+                changeLabel: "Created by month",
+                sparklineData: monthlySeries((lead) => lead.status === "WON"),
                 icon: CheckCircle2,
                 color: "#10B981",
                 delay: 0.3,
@@ -5279,6 +5330,8 @@ const AllLeads = () => {
               {
                 title: "Total Value",
                 value: formatCurrency(totalValue),
+                changeLabel: "Created by month",
+                sparklineData: monthlySeries(() => true, true),
                 icon: DollarSign,
                 color: "#FBBF24",
                 delay: 0.4,
@@ -5318,7 +5371,11 @@ const AllLeads = () => {
               <section className="all-leads-rail-card all-leads-source-card">
                 <div className="all-leads-source-heading">
                   <h2><PieChart size={15} /> Leads by Source</h2>
-                  <span>{leads.length}<small>Total</small></span>
+                </div>
+                <div className="all-leads-source-donut-row">
+                  <div className="al-live-donut" role="img" aria-label={`Leads by source: ${sourceChart.map(({ label, count }) => `${label} ${count}`).join(", ") || "No leads"}`} style={{ background: sourceGradient ? `conic-gradient(${sourceGradient})` : "#e8e8f2" }}>
+                    <div className="al-live-donut-center"><strong>{leads.length}</strong><span>Total</span></div>
+                  </div>
                 </div>
                 {leadSourceSummary.length > 0 ? leadSourceSummary.map(([source, count]) => {
                   const sourceInfo = getSourceInfo(source);
@@ -5421,8 +5478,8 @@ const AllLeads = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                    <div className="relative flex-1 sm:max-w-md">
+                  <div className="all-leads-filter-toolbar flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                    <div className="all-leads-search-field relative flex-1 sm:max-w-md">
                       <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
                       <Input
                         value={searchQuery}
@@ -5874,6 +5931,48 @@ const AllLeads = () => {
             )}
           </motion.div>
           </div>
+
+          <section className="all-leads-analytics-grid" aria-label="Lead analytics">
+            <article className="all-leads-analytics-card">
+              <div className="all-leads-analytics-head"><h2>Lead Activity</h2><span>Last 7 days</span></div>
+              <svg className="all-leads-activity-chart" viewBox="0 0 260 96" preserveAspectRatio="none" role="img" aria-label={`Leads created in the last seven days: ${activityDays.map((day) => `${day.label} ${day.count}`).join(", ")}`}>
+                <defs><linearGradient id="al-live-activity-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6c5ce7" stopOpacity="0.16"/><stop offset="100%" stopColor="#6c5ce7" stopOpacity="0"/></linearGradient></defs>
+                <polygon points={`8,96 ${activityPoints} 252,96`} fill="url(#al-live-activity-fill)"/>
+                <polyline points={activityPoints} fill="none" stroke="#6c5ce7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                {activityDays.map((day, index) => <circle key={index} cx={8 + index * 40.7} cy={82 - (day.count / activityMax) * 66} r="3" fill="white" stroke="#6c5ce7" strokeWidth="2"/>)}
+              </svg>
+              <div className="all-leads-activity-labels">{activityDays.map((day, index) => <span key={index}>{day.label}</span>)}</div>
+            </article>
+
+            <article className="all-leads-analytics-card">
+              <div className="all-leads-analytics-head"><h2>Conversion Rate</h2></div>
+              <div className="all-leads-conversion-body">
+                <div className="al-live-donut" role="img" aria-label={`${wonRate}% won, ${wonCount} won, ${openCount} open, ${lostCount} lost`} style={{ background: `conic-gradient(${conversionGradient})` }}><div className="al-live-donut-center"><strong>{wonRate}%</strong><span>Won</span></div></div>
+                <ul className="all-leads-conversion-list">
+                  <li><i style={{ background: "#28c76f" }}/><strong>{wonCount}</strong> Won</li>
+                  <li><i style={{ background: "#5b8def" }}/><strong>{openCount}</strong> Open</li>
+                  <li><i style={{ background: "#ea5455" }}/><strong>{lostCount}</strong> Lost</li>
+                </ul>
+              </div>
+            </article>
+
+            <article className="all-leads-analytics-card">
+              <div className="all-leads-analytics-head"><h2>Top Sources</h2></div>
+              <div className="all-leads-top-sources">{leadSourceSummary.length ? leadSourceSummary.slice(0, 3).map(([source, count]) => {
+                const sourceInfo = getSourceInfo(source);
+                const SourceIcon = sourceInfo.icon;
+                const percentage = leads.length ? Math.round(count / leads.length * 100) : 0;
+                return <button type="button" key={source} className="all-leads-top-source" onClick={() => setSelectedSource(source)}><span className="all-leads-top-source-icon" style={{ background: sourceInfo.color }}><SourceIcon size={16}/></span><span className="all-leads-top-source-detail"><span><b>{sourceInfo.name}</b><small>{count} ({percentage}%)</small></span><i><em style={{ width: `${percentage}%`, background: sourceInfo.color }}/></i></span></button>;
+              }) : <p className="all-leads-source-empty">Sources appear as leads are added.</p>}</div>
+            </article>
+
+            <article className="all-leads-analytics-card">
+              <div className="all-leads-analytics-head"><h2>Recent Leads</h2><button type="button" onClick={() => { setActiveTab("all"); setSearchQuery(""); }}>View All</button></div>
+              <div className="all-leads-recent-list">{recentLeads.length ? recentLeads.map((lead) => <button type="button" key={lead.id} className="all-leads-recent-row" onClick={() => { setSidePanelLead(lead); setIsSidePanelOpen(true); }}><span className="all-leads-recent-avatar">{(lead.firstName?.[0] || "").toUpperCase()}{(lead.lastName?.[0] || "").toUpperCase()}</span><strong>{lead.firstName} {lead.lastName}</strong><span className="all-leads-recent-status">{lead.status.replace(/_/g, " ")}</span><time>{new Date(lead.createdAt).toLocaleDateString()}</time></button>) : <p className="all-leads-source-empty">Recent leads appear here.</p>}</div>
+            </article>
+
+            {canCreateLeads && <article className="all-leads-grow-card"><h2>Grow your business</h2><p>Capture more leads and close more deals with ZODO CRM.</p><button type="button" onClick={() => { setCurrentLead(null); setIsFormOpen(true); }}>Add New Lead <ArrowRight size={15}/></button><Target className="all-leads-grow-mark" size={92} strokeWidth={1.25}/></article>}
+          </section>
         </div>
       </main>
 

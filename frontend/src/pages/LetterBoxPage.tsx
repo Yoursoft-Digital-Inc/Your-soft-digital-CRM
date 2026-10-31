@@ -2240,7 +2240,7 @@ const LetterBoxPage = () => {
   const { toast } = useToast();
   const location = useLocation();
   const demoMode = isDemoPath(location.pathname);
-  const compactMailView = !isMobile && width <= 1350;
+  const compactMailView = !isMobile && width <= 1200;
 
   // State
   const [emails, setEmails] = useState<Email[]>([]);
@@ -3646,8 +3646,7 @@ const LetterBoxPage = () => {
               <div className="zm-storage-card">
                 <div className="zm-storage-art"><ZodoMailStorageArtwork /></div>
                 <span className="zm-storage-title">Storage Used</span>
-                <span className="zm-storage-sub">2.4 GB of 10 GB</span>
-                <div className="zm-progress-track"><div className="zm-progress-fill" /></div>
+                <span className="zm-storage-sub">View mailbox settings</span>
                 <button type="button" className="zm-storage-btn" onClick={() => setShowMailboxSettings(true)}>
                   Manage Storage
                 </button>
@@ -3666,28 +3665,28 @@ const LetterBoxPage = () => {
                       <div className="zm-stat-icon-box zm-ico-purple"><Mail size={14} /></div>
                       <div className="zm-stat-info">
                         <span className="zm-stat-title">Inbox</span>
-                        <span className="zm-stat-val-row"><span className="zm-stat-num">{unreadCount}</span><span className="zm-stat-trend">+12%</span></span>
+                        <span className="zm-stat-val-row"><span className="zm-stat-num">{unreadCount}</span></span>
                       </div>
                     </div>
                     <div className="zm-stat-box">
                       <div className="zm-stat-icon-box zm-ico-pink"><Star size={14} /></div>
                       <div className="zm-stat-info">
                         <span className="zm-stat-title">Important</span>
-                        <span className="zm-stat-val-row"><span className="zm-stat-num">{emails.filter((email) => email.important).length}</span><span className="zm-stat-trend">+8%</span></span>
+                        <span className="zm-stat-val-row"><span className="zm-stat-num">{emails.filter((email) => email.important).length}</span></span>
                       </div>
                     </div>
                     <div className="zm-stat-box">
                       <div className="zm-stat-icon-box zm-ico-blue"><Send size={14} /></div>
                       <div className="zm-stat-info">
                         <span className="zm-stat-title">Sent</span>
-                        <span className="zm-stat-val-row"><span className="zm-stat-num">{emails.filter((email) => email.folder === "sent").length}</span><span className="zm-stat-trend">+5%</span></span>
+                        <span className="zm-stat-val-row"><span className="zm-stat-num">{emails.filter((email) => email.folder === "sent").length}</span></span>
                       </div>
                     </div>
                     <div className="zm-stat-box">
                       <div className="zm-stat-icon-box zm-ico-orange"><Cloud size={14} /></div>
                       <div className="zm-stat-info">
                         <span className="zm-stat-title">Storage</span>
-                        <span className="zm-stat-val-row"><span className="zm-stat-num text-[14px]">2.4 GB</span></span>
+                        <span className="zm-stat-val-row"><span className="zm-stat-num text-[14px]">Settings</span></span>
                       </div>
                     </div>
                   </div>

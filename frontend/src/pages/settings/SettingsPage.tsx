@@ -16,6 +16,7 @@ import {
   Globe2,
   Loader2,
   Mail,
+  Plug,
   RefreshCw,
   Save,
   Settings,
@@ -85,6 +86,7 @@ import { BillingPlanSelectionNotice } from "@/components/billing/BillingPlanSele
 import { SuspendUsersDialog } from "@/features/users/components/SuspendUsersDialog";
 import { useHasPermission } from "@/hooks/usePermissionAccess";
 import { useStripeBilling } from "@/features/billing/useStripeBilling";
+import "./settings-module-reference.css";
 import { getBillingAccessContext } from "@/features/billing/services/stripe-billing-service";
 
 type SettingsTab = "general" | "company" | "billing" | "email" | "security" | "notifications" | "team";
@@ -125,7 +127,7 @@ const settingsTabs: SettingsTabItem[] = [
 ];
 
 const routeMap: Record<string, SettingsTab> = {
-  "/settings": "general",
+  "/settings": "email",
   "/settings/general": "general",
   "/settings/company": "company",
   "/settings/billing": "billing",
@@ -522,7 +524,7 @@ export default function SettingsPage() {
           label: "Integrations",
           description: "Connected apps and external tools",
           icon: Globe2,
-          path: "/settings/integrations",
+          path: "/workspace/integrations",
         },
       ],
     },
@@ -1103,6 +1105,10 @@ export default function SettingsPage() {
                   </button>
                 );
               })}
+              <button type="button" onClick={() => navigate(`${demoMode ? "/demo" : ""}/workspace/integrations`)} className="flex w-full items-start gap-3 rounded-md px-4 py-3 text-left text-[#334155] transition hover:bg-[#F8FAFC]">
+                <div className="rounded-md bg-[#F1F5F9] p-2.5"><Plug size={18} /></div>
+                <div><div className="text-sm font-semibold">Integrations</div><div className="mt-0.5 text-xs text-[#64748B]">Connected apps and tools</div></div>
+              </button>
             </div>
           </div>
         </aside>
@@ -1229,7 +1235,13 @@ export default function SettingsPage() {
           {activeTab === "company" && (
             <div className="space-y-6">
               {company ? (
-                <div className={cardClass}>
+                <div className="settings-module-stack">
+                  <section className="settings-module-hero settings-company-hero">
+                    <span className="settings-module-hero-icon"><Building2 size={23} /></span>
+                    <div><span className="settings-module-eyebrow">COMPANY PROFILE</span><h2>Your brand, everywhere</h2><p>Keep your company identity and contact details consistent across the workspace.</p></div>
+                    <span className="settings-module-hero-mark" aria-hidden="true"><Building2 size={82} strokeWidth={1.2} /></span>
+                  </section>
+                <div className={`${cardClass} settings-company-card`}>
                   <SectionHeader title="Company Profile" description="Control how your workspace looks and how customers can contact you." />
                   <div className="mt-6 grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)]">
                     <div className="rounded-md border border-dashed border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-5">
@@ -1297,6 +1309,7 @@ export default function SettingsPage() {
                   <div className="mt-6 flex justify-end">
                     <SaveButton onClick={handleSaveCompany} loading={savingSection === "company"} />
                   </div>
+                </div>
                 </div>
               ) : (
                 <AccessDeniedCard label="company profile settings" />
@@ -1563,6 +1576,11 @@ export default function SettingsPage() {
           {activeTab === "email" && (
             emailSettings ? (
               <div className="space-y-6">
+                <section className="settings-module-hero settings-email-hero">
+                  <span className="settings-module-hero-icon"><Mail size={23} /></span>
+                  <div><span className="settings-module-eyebrow">EMAIL SETTINGS</span><h2>Your personal mailbox</h2><p>Manage sending, inbox sync, and templates from one place.</p></div>
+                  <span className="settings-module-hero-mark" aria-hidden="true"><Mail size={82} strokeWidth={1.2} /></span>
+                </section>
                 <div className={cardClass}>
                   <div className="flex items-start gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
                     <Mail size={18} className="mt-0.5 text-[#0891B2]" />
@@ -1753,6 +1771,11 @@ export default function SettingsPage() {
           {activeTab === "security" && (
             security ? (
               <div className="space-y-6">
+                <section className="settings-module-hero settings-security-hero">
+                  <span className="settings-module-hero-icon"><Shield size={23} /></span>
+                  <div><span className="settings-module-eyebrow">SECURITY</span><h2>Secure &amp; protected</h2><p>Review your sign in policy, active sessions, and workspace audit events.</p><div className="settings-module-hero-facts"><span><CheckCircle2 size={14} /> Two-step verification {security.enforce2FA ? "required" : "optional"}</span><span><Clock3 size={14} /> {sessions.length} active {sessions.length === 1 ? "session" : "sessions"}</span></div></div>
+                  <span className="settings-module-hero-mark" aria-hidden="true"><Shield size={92} strokeWidth={1.2} /></span>
+                </section>
                 <div className={cardClass}>
                   <SectionHeader title="Security Policy" description="Set the authentication requirements and access guardrails for this workspace." />
                   <div className="mt-6 grid gap-6 lg:grid-cols-2">

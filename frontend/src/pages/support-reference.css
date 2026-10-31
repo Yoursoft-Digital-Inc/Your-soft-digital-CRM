@@ -1,0 +1,23 @@
+.support-reference-page[data-active-tab="faq"] .support-reference-module-tabs {
+  display: block !important;
+}
+
+@media (min-width: 768px) {
+  .support-reference-page[data-active-tab="faq"] > div > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .support-reference-page[data-active-tab="faq"] .support-reference-module-tabs {
+    order: -1;
+    margin-bottom: 16px;
+    padding: 7px;
+    border-color: #e7e5f4;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .support-reference-page[data-active-tab="faq"] .support-reference-module-tabs > div {
+    gap: 7px;
+  }
+}

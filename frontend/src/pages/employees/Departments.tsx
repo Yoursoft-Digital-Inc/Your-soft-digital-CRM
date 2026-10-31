@@ -7,7 +7,7 @@ import {
   Download,
   Building2,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -34,6 +34,7 @@ import {
   usePullToRefresh,
 } from '@/features/clients/components/responsive-helpers';
 import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
+import { isDemoPath, showDemoBlockedToast } from '@/features/demo/demo-safety';
 import {
   getDepartments as fetchDepartments,
   getEmployees,
@@ -162,13 +163,17 @@ const mapEmployeeData = (data: ApiEmployee[]): Employee[] =>
 
 const DepartmentsPage: React.FC = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const demoMode = isDemoPath(pathname);
   const { isMobile } = useIsMobile();
-  const isAdminUser = isStoredEmployeeAdmin(getStoredEmployee());
+  const isAdminUser = demoMode || isStoredEmployeeAdmin(getStoredEmployee());
   const canCreateDepartment = useCanPerformAction('employees', 'create');
   const [departments, setDepartments] = useState<Department[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [headFilter, setHeadFilter] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'table'>('grid');
   const [sortBy, setSortBy] = useState('name');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -176,13 +181,17 @@ const DepartmentsPage: React.FC = () => {
   const effectiveViewMode = isMobile ? 'grid' : viewMode;
 
   const openCreateDepartment = useCallback(() => {
+    if (demoMode) {
+      showDemoBlockedToast('Demo departments are read only');
+      return;
+    }
     if (!isAdminUser || !canCreateDepartment) {
       toast.error('You do not have permission to add departments.');
       return;
     }
     setEditingDepartment(undefined);
     setIsAddDialogOpen(true);
-  }, [isAdminUser, canCreateDepartment]);
+  }, [demoMode, isAdminUser, canCreateDepartment]);
 
   useEffect(() => {
     window.addEventListener('zodo:departments-create', openCreateDepartment);
@@ -234,9 +243,18 @@ const DepartmentsPage: React.FC = () => {
     totalBudget: departments.reduce((sum, department) => sum + department.budget, 0),
     activeManagers: departments.filter((department) => department.headId).length,
   }), [departments]);
+  const activeDepartmentCount = departments.filter((department) => department.isActive).length;
+  const activeDepartmentShare = departments.length ? Math.round((activeDepartmentCount / departments.length) * 100) : 0;
 
   const filteredDepartments = useMemo(() => {
     let result = [...departments];
+
+    if (statusFilter !== 'all') {
+      result = result.filter((department) => department.isActive === (statusFilter === 'active'));
+    }
+    if (headFilter !== 'all') {
+      result = result.filter((department) => department.headId === headFilter);
+    }
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
@@ -266,14 +284,19 @@ const DepartmentsPage: React.FC = () => {
     }
 
     return result;
-  }, [departments, searchQuery, sortBy]);
+  }, [departments, headFilter, searchQuery, sortBy, statusFilter]);
 
   const handleEditDepartment = (department: Department) => {
+    if (demoMode) return;
     setEditingDepartment(department);
     setIsAddDialogOpen(true);
   };
 
   const handleDeleteDepartment = async (department: Department) => {
+    if (demoMode) {
+      showDemoBlockedToast('Demo departments are read only');
+      return;
+    }
     if (department.employeeCount > 0) {
       toast.error(`Cannot delete ${department.name}. It has ${department.employeeCount} employees.`);
       return;
@@ -289,7 +312,7 @@ const DepartmentsPage: React.FC = () => {
   };
 
   const handleViewEmployees = (department: Department) => {
-    navigate(`/employees?department=${encodeURIComponent(department.name)}`);
+    navigate(`${demoMode ? '/demo' : ''}/employees?department=${encodeURIComponent(department.name)}`);
   };
 
   const { handlers: pullHandlers, pullDistance, isRefreshing } = usePullToRefresh({
@@ -300,6 +323,10 @@ const DepartmentsPage: React.FC = () => {
   });
 
   const handleAddDepartment = async (data: DepartmentFormPayload) => {
+    if (demoMode) {
+      showDemoBlockedToast('Demo departments are read only');
+      return;
+    }
     const payload = {
       ...data,
       budget: Number(data.budget),
@@ -394,11 +421,13 @@ const DepartmentsPage: React.FC = () => {
         <section className="departments-reference-overview hidden md:flex">
           <div>
             <strong>Department Overview</strong>
-            <span><i style={{ background: '#6c5ce7' }} />Active <b>{departments.filter((department) => department.isActive).length}</b></span>
-            <span><i style={{ background: '#ec4899' }} />On Leave <b>0</b></span>
-            <span><i style={{ background: '#f59e0b' }} />Inactive <b>{departments.filter((department) => !department.isActive).length}</b></span>
+            <span><i style={{ background: '#6c5ce7' }} />Active <b>{activeDepartmentCount}</b></span>
+            <span><i style={{ background: '#f59e0b' }} />Inactive <b>{departments.length - activeDepartmentCount}</b></span>
           </div>
-          <div className="departments-reference-donut"><Building2 size={24} /></div>
+          <div
+            className="departments-reference-donut"
+            style={{ background: `radial-gradient(circle, #fff 55%, transparent 57%), conic-gradient(#6c5ce7 0 ${activeDepartmentShare}%, #f59e0b ${activeDepartmentShare}% 100%)` }}
+          ><Building2 size={24} /></div>
         </section>
       </div>
 
@@ -413,8 +442,31 @@ const DepartmentsPage: React.FC = () => {
           />
         </div>
 
+        <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}>
+          <SelectTrigger className="w-full bg-white sm:w-[130px]">
+            <SelectValue placeholder="All Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select value={headFilter} onValueChange={setHeadFilter}>
+          <SelectTrigger className="w-full bg-white sm:w-[130px]">
+            <SelectValue placeholder="All Heads" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Heads</SelectItem>
+            {departments.filter((department, index) => department.headId && departments.findIndex((item) => item.headId === department.headId) === index).map((department) => (
+              <SelectItem key={department.id} value={department.headId!}>{department.headName || department.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
         <Select value={sortBy} onValueChange={setSortBy}>
-          <SelectTrigger className="w-full bg-white sm:w-[180px]">
+          <SelectTrigger className="w-full bg-white sm:w-[140px]">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
@@ -458,6 +510,7 @@ const DepartmentsPage: React.FC = () => {
               >
                 <DepartmentCard
                   department={department}
+                  readOnly={demoMode}
                   totalEmployees={stats.totalEmployees}
                   onEdit={handleEditDepartment}
                   onDelete={handleDeleteDepartment}
@@ -469,6 +522,7 @@ const DepartmentsPage: React.FC = () => {
               <DepartmentCard
                 key={department.id}
                 department={department}
+                readOnly={demoMode}
                 totalEmployees={stats.totalEmployees}
                 onEdit={handleEditDepartment}
                 onDelete={handleDeleteDepartment}

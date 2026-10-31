@@ -5,6 +5,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { cn } from "@/lib/utils";
+import "./help-center-reference.css";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { TutorialDialog } from "@/components/help/TutorialDialog";
@@ -330,8 +331,6 @@ const feedbackSubmitted = false;
                 {/* Main Content */}
                 <main className="flex-1 p-6 overflow-auto">
                     <div className="max-w-6xl mx-auto space-y-8 page-enter">
-                        <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4"><h2 className="text-base font-semibold">Learn in your workspace</h2><button data-guidance="help-tour" onClick={openProductTour} className="crm-toolbar-button crm-toolbar-button-primary"><HelpCircle size={16} />Product Tour</button></div>
-                        <div data-guidance="checklist-slot" />
                         {/* ============================================ */}
                         {/* HERO SEARCH */}
                         {/* ============================================ */}
@@ -511,6 +510,11 @@ const feedbackSubmitted = false;
                                 ))}
                             </div>
                         </div>
+
+                        <section className="help-reference-workspace-tools">
+                            <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">Learn in your workspace</h2><button data-guidance="help-tour" onClick={openProductTour} className="crm-toolbar-button crm-toolbar-button-primary"><HelpCircle size={16} />Product Tour</button></div>
+                            <div data-guidance="checklist-slot" />
+                        </section>
 
                         {/* ============================================ */}
                         {/* KNOWLEDGE BASE */}

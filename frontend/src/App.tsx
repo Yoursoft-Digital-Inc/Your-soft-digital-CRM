@@ -138,6 +138,7 @@ const NotificationsPage = lazy(() => import("./pages/Notifications"));
 const SupportPage = lazy(() => import("./pages/Support"));
 const DocumentsPage = lazy(() => import("./pages/Documents"));
 const RolesPage = lazy(() => import("./pages/roles/RolesPage"));
+const SalesPermissionsPage = lazy(() => import("./pages/sales-permissions/SalesPermissionsPage"));
 
 import { isDemoPath } from "@/features/demo/demo-safety";
 import "@/styles/crm-reference-system.css";
@@ -340,6 +341,7 @@ const AppRoutes = () => {
     crmRoutePath === "/leads" ||
     crmRoutePath === "/leads/pipeline" ||
     crmRoutePath === "/analytics" ||
+    crmRoutePath === "/analytics/sales-permissions" ||
     crmRoutePath === "/letterbox";
   const companyName = demoMode ? "Your Soft Digital Demo Co." : branding?.companyName?.trim() || "ZODO CRM";
   const companyLogoUrl = branding?.logoUrl || null;
@@ -1271,6 +1273,14 @@ const AppRoutes = () => {
           element={
             <AccessGuard featureId="analytics" permissionModule="analytics" action="view">
               <AnalyticsPage />
+            </AccessGuard>
+          }
+        />
+        <Route
+          path="/analytics/sales-permissions"
+          element={
+            <AccessGuard featureId="analytics" permissionModule="analytics" action="view">
+              <SalesPermissionsPage />
             </AccessGuard>
           }
         />

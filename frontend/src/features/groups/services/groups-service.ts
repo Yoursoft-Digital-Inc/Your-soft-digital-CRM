@@ -8,7 +8,8 @@ export interface GroupEntity {
     color?: string;
     icon?: string;
     type?: string;
-    members?: Array<{ id: string; clientName?: string;[key: string]: unknown }>;
+    members?: Array<{ clientId: string; clientName?: string }>;
+    membersCount?: number;
     memberCount?: number;
     createdAt?: string;
     updatedAt?: string;

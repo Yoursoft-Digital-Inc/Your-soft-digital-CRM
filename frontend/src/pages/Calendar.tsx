@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { calendarInputDate, calendarRangeError } from "@/features/calendar/calendar-form";
+import "./calendar-reference.css";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -450,9 +451,11 @@ const MiniCalendar = ({
 const UpcomingEvents = ({
   events,
   onEventClick,
+  onAddEvent,
 }: {
   events: CalendarEvent[];
   onEventClick: (event: CalendarEvent) => void;
+  onAddEvent: () => void;
 }) => {
   const upcomingEvents = events
     .filter((e) => e.start >= new Date() && e.status !== "cancelled")
@@ -471,7 +474,7 @@ const UpcomingEvents = ({
           <p className="text-sm font-semibold text-[#0F172A] mb-1">No upcoming events</p>
           <p className="text-xs text-[#94A3B8] mb-4">Your schedule is clear!</p>
           <button
-            onClick={() => onEventClick({} as CalendarEvent)}
+            onClick={onAddEvent}
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6637F4] hover:bg-[#6637F4]/90 text-white text-sm font-medium rounded-lg transition-colors duration-150"
           >
             <Plus size={14} />
@@ -2057,6 +2060,8 @@ const CalendarPage = () => {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
+  const [dismissedSuggestions, setDismissedSuggestions] = useState<string[]>([]);
+  const [showAllSuggestions, setShowAllSuggestions] = useState(false);
 
   // Dialog states
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -2316,9 +2321,10 @@ const CalendarPage = () => {
   if (pendingRsvpCount > 2) aiSuggestions.push({ icon: Users, text: `${pendingRsvpCount} events need RSVPs. Send reminders.`, action: "Remind" });
   if (thisWeekCount === 0) aiSuggestions.push({ icon: CalendarDays, text: "Empty week ahead. Schedule planning sessions.", action: "Plan" });
   if (aiSuggestions.length === 0) aiSuggestions.push({ icon: CheckCircle2, text: "Schedule looks balanced. No action needed.", action: "" });
+  const visibleSuggestions = aiSuggestions.filter((suggestion) => !dismissedSuggestions.includes(suggestion.text));
 
   return (
-    <div className="min-h-screen bg-[#F7F7FB]">
+    <div className="calendar-reference-page min-h-screen bg-[#F7F7FB]">
 
       <main className="flex-1">
         {/* Header */}
@@ -2374,14 +2380,13 @@ const CalendarPage = () => {
         <div className="p-6 space-y-5 page-enter">
 
           {/* ===== AI SCHEDULING INTELLIGENCE BAR ===== */}
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-lg border-l-[3px] border-l-[#6637F4] overflow-hidden" style={{ boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 8px 20px rgba(15,23,42,0.05)' }}>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="calendar-reference-overview bg-white rounded-lg border-l-[3px] border-l-[#6637F4] overflow-hidden" style={{ boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 8px 20px rgba(15,23,42,0.05)' }}>
             <div className="flex items-center justify-between px-5 pt-3.5 pb-2">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-md bg-[#6637F4]/8 flex items-center justify-center"><Sparkles size={14} className="text-[#6637F4]" /></div>
-                <span className="text-xs font-semibold text-[#0F172A]">AI Schedule Intelligence</span>
-                <span className="ai-tag">AI</span>
+                <span className="text-xs font-semibold text-[#0F172A]">Calendar overview</span>
               </div>
-              <span className="text-[10px] text-[#94A3B8]">Updated just now</span>
+              <span className="text-[10px] text-[#94A3B8]">Based on your events</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 divide-x divide-[rgba(15,23,42,0.06)]">
               <div className="px-4 py-3 border-l-[3px] border-l-[#3B82F6] cursor-pointer hover:bg-[#F7F7FB] transition-all duration-150 rounded-r-md">
@@ -2404,11 +2409,6 @@ const CalendarPage = () => {
                 <div className="flex items-center gap-1 mb-1"><CalendarRange size={11} className="text-[#94A3B8]" /><span className="text-[10px] text-[#94A3B8] uppercase tracking-wider font-medium">This Week</span></div>
                 <span className="text-lg font-bold text-[#0F172A]" style={{ fontVariantNumeric: 'tabular-nums' }}>{thisWeekCount}</span>
                 <span className="text-[10px] text-[#94A3B8] ml-1">events</span>
-              </div>
-              <div className="px-4 py-3 border-l-[3px] border-l-[#FF2E2D] cursor-pointer hover:bg-[#F7F7FB] transition-all duration-150 rounded-r-md">
-                <div className="flex items-center gap-1 mb-1"><AlertCircle size={11} className="text-[#94A3B8]" /><span className="text-[10px] text-[#94A3B8] uppercase tracking-wider font-medium">High Priority</span></div>
-                <span className={cn("text-lg font-bold", highPriorityCount > 0 ? "text-[#FF2E2D]" : "text-[#01C44A]")} style={{ fontVariantNumeric: 'tabular-nums' }}>{highPriorityCount}</span>
-                <span className="text-[10px] text-[#94A3B8] ml-1">upcoming</span>
               </div>
               <div className="px-4 py-3 border-l-[3px] border-l-[#6637F4] cursor-pointer hover:bg-[#F7F7FB] transition-all duration-150 rounded-r-md">
                 <div className="flex items-center gap-1 mb-1"><Clock size={11} className="text-[#94A3B8]" /><span className="text-[10px] text-[#94A3B8] uppercase tracking-wider font-medium">Next Free</span></div>
@@ -2435,9 +2435,21 @@ const CalendarPage = () => {
           {isLoading ? (
             <CalendarSkeleton />
           ) : (
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 lg:gap-6">
+            <div className="calendar-reference-body">
+              <aside className="calendar-reference-left" aria-label="Schedule context">
+                <section className="calendar-reference-insight">
+                  <div><Sparkles size={15} /><strong>Schedule intelligence</strong></div>
+                  <p>{visibleAlerts.length > 0 ? visibleAlerts[0].message : "Your schedule looks balanced today."}</p>
+                </section>
+                <UpcomingEvents events={filteredEvents} onEventClick={handleEventClick} onAddEvent={() => { setCurrentEvent(null); setIsFormOpen(true); }} />
+                <section className="calendar-reference-focus">
+                  <h3>Focus Time</h3>
+                  <div><span>{focusHours.toFixed(1)}h</span><small>Available today</small></div>
+                  <div className="calendar-reference-focus-track"><span style={{ width: `${Math.min(100, (focusHours / 8) * 100)}%` }} /></div>
+                </section>
+              </aside>
               {/* Main Calendar View */}
-              <div className="col-span-full xl:col-span-3 overflow-x-auto">
+              <div className="calendar-reference-main overflow-x-auto">
                 <AnimatePresence mode="wait">
                   {viewMode === "month" && (
                     <motion.div key="month" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
@@ -2488,7 +2500,7 @@ const CalendarPage = () => {
 
               {/* Right Sidebar */}
               <div className={cn(
-                "col-span-full xl:col-span-1 space-y-5",
+                "calendar-reference-right space-y-5",
                 "max-xl:fixed max-xl:right-0 max-xl:top-0 max-xl:bottom-0 max-xl:w-80 max-xl:z-50 max-xl:bg-[#F7F7FB] max-xl:p-5 max-xl:overflow-y-auto max-xl:shadow-2xl",
                 "max-xl:transition-transform max-xl:duration-300 max-xl:ease-in-out",
                 sidebarOpen ? "max-xl:translate-x-0" : "max-xl:translate-x-full"
@@ -2529,40 +2541,40 @@ const CalendarPage = () => {
                 {/* AI Scheduling Suggestions */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="bg-white rounded-lg border border-[rgba(15,23,42,0.06)] overflow-hidden" style={{ boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04)' }}>
                   <div className="px-4 py-3 border-b border-[rgba(15,23,42,0.06)]">
-                    <div className="flex items-center gap-2"><Sparkles size={13} className="text-[#6637F4]" /><span className="text-xs font-semibold text-[#0F172A]">AI Suggestions</span><span className="ai-tag">AI</span></div>
+                    <div className="flex items-center gap-2"><Sparkles size={13} className="text-[#6637F4]" /><span className="text-xs font-semibold text-[#0F172A]">Scheduling Suggestions</span></div>
                   </div>
                   <div className="divide-y divide-[rgba(15,23,42,0.04)]">
-                    {aiSuggestions.slice(0, 3).map((suggestion, i) => (
+                    {(showAllSuggestions ? visibleSuggestions : visibleSuggestions.slice(0, 3)).map((suggestion, i) => (
                       <div key={i} className="px-4 py-2.5 flex items-start gap-2.5 hover:bg-[#F7F7FB] transition-all duration-150 border-l-[3px] border-l-[#6637F4]">
                         <suggestion.icon size={13} className="text-[#6637F4] mt-0.5 flex-shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-[11px] text-[#475569] leading-relaxed">{suggestion.text}</p>
-                          {suggestion.action && (
+                          {suggestion.action && suggestion.action !== "Remind" && (
                             <div className="flex items-center gap-2 mt-1.5">
-                              <button onClick={() => { setCurrentEvent(null); setIsFormOpen(true); toast({ title: "Accepted", description: suggestion.text }); }} className="text-[10px] font-medium text-white bg-[#6637F4] hover:bg-[#6637F4]/90 px-2.5 py-1 rounded-md transition-colors duration-150">Accept</button>
-                              <button onClick={() => { toast({ title: "Reschedule", description: "Opening reschedule options..." }); }} className="text-[10px] font-medium text-[#475569] hover:text-[#0F172A] bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-md transition-colors duration-150">Reschedule</button>
+                              <button onClick={() => { setCurrentEvent(null); setIsFormOpen(true); }} className="text-[10px] font-medium text-white bg-[#6637F4] hover:bg-[#6637F4]/90 px-2.5 py-1 rounded-md transition-colors duration-150">Add event</button>
+                              <button onClick={() => { setViewMode("agenda"); setSidebarOpen(false); }} className="text-[10px] font-medium text-[#475569] hover:text-[#0F172A] bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-md transition-colors duration-150">View agenda</button>
                             </div>
                           )}
                         </div>
-                        <button className="text-[#94A3B8] hover:text-[#475569] transition-colors duration-150 mt-0.5 flex-shrink-0" aria-label="Dismiss suggestion"><X size={12} /></button>
+                        <button onClick={() => setDismissedSuggestions((current) => [...current, suggestion.text])} className="text-[#94A3B8] hover:text-[#475569] transition-colors duration-150 mt-0.5 flex-shrink-0" aria-label="Dismiss suggestion"><X size={12} /></button>
                       </div>
                     ))}
                   </div>
-                  {aiSuggestions.length > 3 && (
+                  {visibleSuggestions.length > 3 && !showAllSuggestions && (
                     <div className="px-4 py-2.5 border-t border-[rgba(15,23,42,0.06)]">
-                      <button className="text-[11px] font-medium text-[#6637F4] hover:underline">See {aiSuggestions.length - 3} more suggestions →</button>
+                      <button onClick={() => setShowAllSuggestions(true)} className="text-[11px] font-medium text-[#6637F4] hover:underline">See {visibleSuggestions.length - 3} more suggestions →</button>
                     </div>
                   )}
                 </motion.div>
 
+                <button type="button" className="calendar-reference-quick-add" onClick={() => { setCurrentEvent(null); setIsFormOpen(true); }}>
+                  <span><strong>Quick Add Event</strong><small>Create a new event in seconds</small></span>
+                  <span><Plus size={18} /> Add Event</span>
+                </button>
+
                 {/* Mini Calendar */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
                   <MiniCalendar selectedDate={selectedDate} onDateSelect={(date) => { setSelectedDate(date); setCurrentDate(date); }} events={events} />
-                </motion.div>
-
-                {/* Upcoming Events */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                  <UpcomingEvents events={filteredEvents} onEventClick={handleEventClick} />
                 </motion.div>
 
                 {/* Category Filter */}

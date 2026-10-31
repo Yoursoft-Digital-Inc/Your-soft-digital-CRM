@@ -33,6 +33,7 @@ import { formatCurrency, getInitials } from './utils';
 
 interface DepartmentCardProps {
   department: Department;
+  readOnly?: boolean;
   onEdit?: (department: Department) => void;
   onDelete?: (department: Department) => void;
   onViewEmployees?: (department: Department) => void;
@@ -42,6 +43,7 @@ interface DepartmentCardProps {
 
 export const DepartmentCard: React.FC<DepartmentCardProps> = ({
   department,
+  readOnly = false,
   onEdit,
   onDelete,
   onViewEmployees,
@@ -67,7 +69,7 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
         <Users className="mr-2 h-4 w-4" />
         View Employees
       </Button>
-      <Button
+      {!readOnly && <Button
         variant="ghost"
         className="w-full justify-start rounded-md"
         onClick={() => {
@@ -77,8 +79,8 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
       >
         <Edit className="mr-2 h-4 w-4" />
         Edit Department
-      </Button>
-      <Button
+      </Button>}
+      {!readOnly && <Button
         variant="ghost"
         className="w-full justify-start rounded-md text-red-600 hover:bg-red-50 hover:text-red-700"
         onClick={() => {
@@ -88,7 +90,7 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
       >
         <Trash2 className="mr-2 h-4 w-4" />
         Delete Department
-      </Button>
+      </Button>}
     </>
   );
 
@@ -163,18 +165,18 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
                   <Users className="mr-2 h-4 w-4" />
                   View Employees
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onEdit?.(department)}>
+                {!readOnly && <DropdownMenuItem onClick={() => onEdit?.(department)}>
                   <Edit className="mr-2 h-4 w-4" />
                   Edit Department
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem 
+                </DropdownMenuItem>}
+                {!readOnly && <DropdownMenuSeparator />}
+                {!readOnly && <DropdownMenuItem
                   onClick={() => onDelete?.(department)}
                   className="text-red-600"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
-                </DropdownMenuItem>
+                </DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           )}

@@ -87,11 +87,11 @@ export const demoMail = [
 ];
 
 export const demoEmployees = [
-  { id: "emp-ava", name: "Ava Thompson", role: "Estimator", status: "Active" },
-  { id: "emp-marcus", name: "Marcus Reed", role: "Crew Lead", status: "Active" },
-  { id: "emp-lena", name: "Lena Ortiz", role: "Office Admin", status: "Active" },
-  { id: "emp-noah", name: "Noah Brooks", role: "Installer", status: "Active" },
-  { id: "emp-eli", name: "Eli Martin", role: "Installer", status: "Active" },
+  { id: "emp-ava", name: "Ava Thompson", role: "Estimator", department: "Estimating", email: "ava@example.test", joinedAt: "2025-01-15", status: "Active" },
+  { id: "emp-marcus", name: "Marcus Reed", role: "Crew Lead", department: "Field Operations", email: "marcus@example.test", joinedAt: "2025-02-20", status: "Active" },
+  { id: "emp-lena", name: "Lena Ortiz", role: "Office Admin", department: "Administration", email: "lena@example.test", joinedAt: "2025-03-10", status: "Active" },
+  { id: "emp-noah", name: "Noah Brooks", role: "Installer", department: "Field Operations", email: "noah@example.test", joinedAt: "2025-05-06", status: "Active" },
+  { id: "emp-eli", name: "Eli Martin", role: "Installer", department: "Field Operations", email: "eli@example.test", joinedAt: "2025-06-18", status: "Active" },
 ];
 
 export const demoRoles = [

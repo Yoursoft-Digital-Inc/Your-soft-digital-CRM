@@ -30,13 +30,14 @@ export interface GroupResponseDto {
     autoUpdateEnabled: boolean;
     autoUpdateRules: Record<string, unknown> | null;
     membersCount: number;
+    members: { clientId: string; clientName: string }[];
     createdAt: Date;
     updatedAt: Date;
 }
 
 type ClientGroupWithRelations = ClientGroup & {
     _count?: { members: number };
-    members?: { id: string; clientId: string; addedManually: boolean }[];
+    members?: { clientId: string; client?: { clientName: string } }[];
 };
 
 export function toGroupResponseDto(g: ClientGroupWithRelations): GroupResponseDto {
@@ -48,6 +49,10 @@ export function toGroupResponseDto(g: ClientGroupWithRelations): GroupResponseDt
         autoUpdateEnabled: g.autoUpdateEnabled,
         autoUpdateRules: (g.autoUpdateRules as Record<string, unknown>) || null,
         membersCount: g._count?.members || 0,
+        members: (g.members || []).map((member) => ({
+            clientId: member.clientId,
+            clientName: member.client?.clientName || '',
+        })),
         createdAt: g.createdAt,
         updatedAt: g.updatedAt,
     };

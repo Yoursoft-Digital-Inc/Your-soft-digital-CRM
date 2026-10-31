@@ -55,6 +55,7 @@ import {
   getAttendanceStatusConfig,
 } from '@/components/employees';
 import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
+import { isDemoPath, showDemoBlockedToast } from '@/features/demo/demo-safety';
 import {
   ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS,
   ATTENDANCE_LOCATION_ACTION_MAX_AGE_MS,
@@ -336,7 +337,8 @@ const AttendancePage: React.FC = () => {
   const { isMobile } = useIsMobile();
   const storedEmployee = getStoredEmployee();
   const currentEmployeeId = typeof storedEmployee?.id === 'string' ? storedEmployee.id : undefined;
-  const isAdminUser = isStoredEmployeeAdmin(storedEmployee);
+  const demoMode = typeof window !== 'undefined' && isDemoPath(window.location.pathname);
+  const isAdminUser = demoMode || isStoredEmployeeAdmin(storedEmployee);
 
   const [employees, setEmployees] = useState<EmployeeOption[]>([]);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
@@ -971,6 +973,7 @@ const AttendancePage: React.FC = () => {
   }, [locationState.accuracy, locationState.capturedAt, locationState.lat, locationState.lng, locationState.status, refreshCurrentLocation]);
 
   const handleCheckIn = async (isRemote: boolean) => {
+    if (demoMode) return showDemoBlockedToast('Demo attendance is read only');
     setIsActionLoading(true);
     try {
       const coordinates = await resolveAttendanceLocation(true, {
@@ -999,6 +1002,7 @@ const AttendancePage: React.FC = () => {
   };
 
   const handleCheckOut = async () => {
+    if (demoMode) return showDemoBlockedToast('Demo attendance is read only');
     setIsActionLoading(true);
     try {
       const coordinates = await resolveAttendanceLocation(false, {
@@ -1023,6 +1027,7 @@ const AttendancePage: React.FC = () => {
   };
 
   const handleBreakStart = async () => {
+    if (demoMode) return showDemoBlockedToast('Demo attendance is read only');
     setIsActionLoading(true);
     try {
       const nextStatus = await startAttendanceBreak();
@@ -1037,6 +1042,7 @@ const AttendancePage: React.FC = () => {
   };
 
   const handleBreakEnd = async () => {
+    if (demoMode) return showDemoBlockedToast('Demo attendance is read only');
     setIsActionLoading(true);
     try {
       const nextStatus = await endAttendanceBreak();
@@ -1051,6 +1057,7 @@ const AttendancePage: React.FC = () => {
   };
 
   const handleEditRecord = (record: AttendanceRecord) => {
+    if (demoMode) return showDemoBlockedToast('Demo attendance is read only');
     if (isLeaveAttendanceRecord(record)) {
       toast.info('Approved leave days are generated from leave requests and cannot be edited here.');
       return;

@@ -33,13 +33,22 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { downloadFile } from "@/features/files/services/files-service";
 import {
     Search,
     Plus,
     Download,
-    Upload,
     Eye,
     Pencil,
     Trash2,
@@ -50,7 +59,6 @@ import {
     CheckCircle2,
     AlertCircle,
     ClipboardList,
-    Target,
     FileText,
     UserCheck,
     MapPin,
@@ -64,13 +72,15 @@ import {
     Loader2,
 } from "lucide-react";
 import { ComposeEmailSheet } from "@/features/emails/components/ComposeEmailSheet";
-import { getAllInspections, type InspectionEntity } from "@/features/leads/services/inspections-service";
+import { deleteInspection, getAllInspections, type InspectionEntity } from "@/features/leads/services/inspections-service";
 import type { CompanyProfile } from "@/features/settings/services/settings-service";
 import { getCompanyProfile } from "@/features/settings/services/settings-service";
 import InspectionReportPreviewDialog from "@/components/inspections/InspectionReportPreviewDialog";
 import { ensureInspectionReportFile } from "@/features/leads/utils/ensure-inspection-report-file";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { cn } from "@/lib/utils";
+import "./inspection-list-reference.css";
 
 // ============================================
 // TYPES
@@ -242,7 +252,7 @@ const StatCard = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay }}
         whileHover={{ y: -4 }}
-        className="relative min-w-[220px] sm:min-w-0 bg-white rounded-lg p-5 border border-gray-100 hover:border-cyan-200 hover:shadow-lg transition-all overflow-hidden group"
+        className="inspection-list-stat-card relative min-w-[220px] sm:min-w-0 bg-white rounded-lg p-5 border border-gray-100 hover:border-cyan-200 hover:shadow-lg transition-all overflow-hidden group"
     >
         <div
             className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all"
@@ -283,6 +293,8 @@ const InspectionList = () => {
     const navigate = useNavigate();
     const { toast } = useToast();
     const { isMobile, isTablet } = useIsMobile();
+    const canUpdateInspections = useCanPerformAction("leads", "update");
+    const canDeleteInspections = useCanPerformAction("leads", "delete");
 
     // State
     const [inspectionRecords, setInspectionRecords] = useState<InspectionEntity[]>([]);
@@ -291,8 +303,12 @@ const InspectionList = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [filterInspector, setFilterInspector] = useState("all");
     const [filterStatus, setFilterStatus] = useState("all");
+    const [filterInspectionType, setFilterInspectionType] = useState("all");
     const [filterDamageType, setFilterDamageType] = useState("all");
     const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+    const [pendingDelete, setPendingDelete] = useState<Inspection[] | null>(null);
+    const [deleting, setDeleting] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const [reportGeneratingId, setReportGeneratingId] = useState<string | null>(null);
     const [reportPreviewOpen, setReportPreviewOpen] = useState(false);
     const [reportPreviewUrl, setReportPreviewUrl] = useState<string | null>(null);
@@ -318,8 +334,10 @@ const InspectionList = () => {
                 setLoading(true);
                 const data = await getAllInspections();
                 setInspectionRecords(data);
+                setLoadError(false);
             } catch {
                 setInspectionRecords([]);
+                setLoadError(true);
             } finally {
                 setLoading(false);
             }
@@ -522,6 +540,10 @@ const InspectionList = () => {
         return Array.from(names).filter(Boolean);
     }, [inspections]);
 
+    const inspectionTypes = useMemo(() => {
+        return Array.from(new Set(inspections.map((inspection) => inspection.inspectionType))).filter(Boolean).sort();
+    }, [inspections]);
+
     const stats = useMemo(() => {
         const now = new Date();
         return {
@@ -556,15 +578,18 @@ const InspectionList = () => {
             list = list.filter(
                 (i) =>
                     i.customerName.toLowerCase().includes(q) ||
+                    i.id.toLowerCase().includes(q) ||
                     i.address.toLowerCase().includes(q) ||
                     i.inspectorName.toLowerCase().includes(q) ||
-                    i.customerEmail.toLowerCase().includes(q)
+                    i.customerEmail.toLowerCase().includes(q) ||
+                    i.inspectionType.toLowerCase().includes(q)
             );
         }
 
         // Filters
         if (filterInspector !== "all") list = list.filter((i) => i.inspectorName === filterInspector);
         if (filterStatus !== "all") list = list.filter((i) => i.status === filterStatus);
+        if (filterInspectionType !== "all") list = list.filter((i) => i.inspectionType === filterInspectionType);
         if (filterDamageType !== "all") {
             if (filterDamageType === "storm") list = list.filter((i) => i.stormDamage);
             else if (filterDamageType === "hail") list = list.filter((i) => i.damageRating === "HIGH");
@@ -572,7 +597,7 @@ const InspectionList = () => {
         }
 
         return list;
-    }, [inspections, activeTab, searchQuery, filterInspector, filterStatus, filterDamageType]);
+    }, [inspections, activeTab, searchQuery, filterInspector, filterStatus, filterInspectionType, filterDamageType]);
 
     const toggleSelectAll = () => {
         if (selectedRows.size === filteredInspections.length) {
@@ -599,6 +624,62 @@ const InspectionList = () => {
         { id: "completed", label: "Completed", count: stats.completed },
     ];
 
+    const exportInspections = () => {
+        const rows = [
+            ["Inspection ID", "Client", "Property Address", "Inspector", "Type", "Date", "Status", "Damage Rating"],
+            ...filteredInspections.map((inspection) => [
+                inspection.id,
+                inspection.customerName,
+                inspection.address,
+                inspection.inspectorName,
+                inspection.inspectionType,
+                formatDate(inspection.date),
+                statusConfig[inspection.status].label,
+                inspection.damageRating || "",
+            ]),
+        ];
+        const csv = rows.map((row) => row.map((value) => {
+            const text = String(value);
+            const safe = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+            return `"${safe.replace(/"/g, '""')}"`;
+        }).join(",")).join("\r\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "inspections.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    const confirmDelete = async () => {
+        if (!pendingDelete?.length || deleting || !canDeleteInspections) return;
+        setDeleting(true);
+        const deletedIds: string[] = [];
+        try {
+            for (const inspection of pendingDelete) {
+                await deleteInspection(inspection.id);
+                deletedIds.push(inspection.id);
+            }
+            toast({ title: deletedIds.length === 1 ? "Inspection deleted" : `${deletedIds.length} inspections deleted` });
+        } catch {
+            toast({
+                title: "Could not delete every inspection",
+                description: `${deletedIds.length} of ${pendingDelete.length} removed. Check your access and try again.`,
+                variant: "destructive",
+            });
+        } finally {
+            if (deletedIds.length) {
+                const removed = new Set(deletedIds);
+                setInspectionRecords((records) => records.filter((record) => !removed.has(record.id)));
+                setSelectedRows((rows) => new Set([...rows].filter((id) => !removed.has(id))));
+            }
+            setPendingDelete(null);
+            setDeleting(false);
+        }
+    };
+
     const renderInspectionActions = (inspection: Inspection, compact = false) => (
         <div className={cn("flex items-center", compact ? "gap-1.5" : "gap-1")}>
             <TooltipProvider>
@@ -624,7 +705,7 @@ const InspectionList = () => {
                     <TooltipContent>View PDF</TooltipContent>
                 </Tooltip>
             </TooltipProvider>
-            <TooltipProvider>
+            {canUpdateInspections && <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button
@@ -641,7 +722,7 @@ const InspectionList = () => {
                     </TooltipTrigger>
                     <TooltipContent>Edit</TooltipContent>
                 </Tooltip>
-            </TooltipProvider>
+            </TooltipProvider>}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button
@@ -668,16 +749,16 @@ const InspectionList = () => {
                         )}
                         Email Report
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="rounded-lg text-red-600">
+                    {canDeleteInspections && <DropdownMenuItem className="rounded-lg text-red-600" onClick={() => setPendingDelete([inspection])}>
                         <Trash2 size={14} className="mr-2" /> Delete
-                    </DropdownMenuItem>
+                    </DropdownMenuItem>}
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>
     );
 
     return (
-        <div className="min-h-screen bg-[#F9FAFB]">
+        <div className="inspection-list-page min-h-screen bg-[#F9FAFB]">
             {/* Header */}
             <header className="crm-module-header bg-white border-b border-gray-100 sticky top-0 z-10">
                 <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
@@ -693,37 +774,36 @@ const InspectionList = () => {
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon" className="crm-toolbar-button crm-toolbar-button-secondary crm-toolbar-icon-button">
-                                            <Upload size={16} className="text-gray-500" />
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Import</TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon" className="crm-toolbar-button crm-toolbar-button-secondary crm-toolbar-icon-button">
+                                        <Button variant="outline" size="icon" className="crm-toolbar-button crm-toolbar-button-secondary crm-toolbar-icon-button" onClick={exportInspections} disabled={loading || loadError}>
                                             <Download size={16} className="text-gray-500" />
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>Export</TooltipContent>
                                 </Tooltip>
                             </TooltipProvider>
-                            <Button
+                            {canUpdateInspections && <Button
                                 className="crm-toolbar-button crm-toolbar-button-primary gap-2"
                                 onClick={() => navigate("/inspections/new")}
                             >
                                 <Plus size={16} />
                                 <span className="hidden sm:inline">Schedule Inspection</span>
                                 <span className="sm:hidden">Schedule</span>
-                            </Button>
+                            </Button>}
                         </div>
                     </div>
                 </div>
             </header>
 
             <div className="p-4 sm:p-6 lg:p-8">
+                <div className="inspection-list-reference-heading mb-5 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0891B2]">Reports</p>
+                        <h2 className="mt-1 text-2xl font-bold text-[#0F172A]">Inspection List</h2>
+                        <p className="mt-1 text-sm text-[#64748B]">Manage reports, damage assessments, and client information.</p>
+                    </div>
+                    <span className="rounded-full bg-[#eef8fb] px-3 py-1 text-xs font-semibold text-[#087c9b]">{stats.total} total</span>
+                </div>
+                {loadError && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">Inspections could not be loaded. Refresh the page to try again.</div>}
                 {/* Stats Cards */}
                 <div
                     className={cn(
@@ -734,7 +814,7 @@ const InspectionList = () => {
                     )}
                 >
                     <StatCard title="Total Inspections" value={stats.total} icon={ClipboardList} color="#3B82F6" />
-                    <StatCard title="Today" value={stats.todayScheduled} icon={CalendarDays} color="#F59E0B" delay={0.1} />
+                    <StatCard title="This Week" value={stats.thisWeek} icon={CalendarDays} color="#3B82F6" delay={0.1} />
                     <StatCard title="Pending Report" value={stats.pendingReport} icon={FileText} color="#F97316" delay={0.2} />
                     <StatCard title="Completed" value={stats.completed} icon={CheckCircle2} color="#10B981" delay={0.3} />
                     <StatCard title="Follow Up" value={stats.followUp} icon={AlertCircle} color="#EF4444" delay={0.4} />
@@ -744,7 +824,7 @@ const InspectionList = () => {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm"
+                    className="inspection-list-workspace bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm"
                 >
                     {/* Tabs */}
                     <div className="px-4 pt-4 border-b border-gray-100">
@@ -780,7 +860,7 @@ const InspectionList = () => {
                                 <Input
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search inspections..."
+                                    placeholder="Search by ID, client, inspector, or address..."
                                     className="pl-9 h-10 rounded-lg border-gray-200"
                                 />
                             </div>
@@ -812,16 +892,25 @@ const InspectionList = () => {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={filterDamageType} onValueChange={setFilterDamageType}>
+                                <Select value={filterInspectionType} onValueChange={setFilterInspectionType}>
                                     <SelectTrigger className={cn("h-10 rounded-lg border-gray-200 text-sm", isMobile ? "w-full" : "w-[170px]")}>
-                                        <SelectValue placeholder="Damage Type" />
+                                        <SelectValue placeholder="Inspection Type" />
                                     </SelectTrigger>
                                     <SelectContent className="rounded-lg">
                                         <SelectItem value="all" className="rounded-lg">All Types</SelectItem>
+                                        {inspectionTypes.map((type) => <SelectItem key={type} value={type} className="rounded-lg">{type}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                                <Select value={filterDamageType} onValueChange={setFilterDamageType}>
+                                    <SelectTrigger className={cn("h-10 rounded-lg border-gray-200 text-sm", isMobile ? "w-full" : "w-[180px]")}>
+                                        <SelectValue placeholder="Damage / Claims" />
+                                    </SelectTrigger>
+                                    <SelectContent className="rounded-lg">
+                                        <SelectItem value="all" className="rounded-lg">All Damage / Claims</SelectItem>
                                         <SelectItem value="storm" className="rounded-lg">
                                             <div className="flex items-center gap-2"><Flame size={14} className="text-red-500" /> Storm Damage</div>
                                         </SelectItem>
-                                        <SelectItem value="hail" className="rounded-lg">High Damage</SelectItem>
+                                        <SelectItem value="hail" className="rounded-lg">High Damage Rating</SelectItem>
                                         <SelectItem value="insurance" className="rounded-lg">Insurance Claims</SelectItem>
                                     </SelectContent>
                                 </Select>
@@ -844,10 +933,10 @@ const InspectionList = () => {
                                 <Button size="sm" variant="outline" className="rounded-lg text-xs h-7" onClick={() => setSelectedRows(new Set())}>
                                     Clear
                                 </Button>
-                                <Button size="sm" variant="outline" className="rounded-lg text-xs h-7">
+                                {canDeleteInspections && <Button size="sm" variant="outline" className="rounded-lg text-xs h-7 text-red-600" onClick={() => setPendingDelete(inspections.filter((inspection) => selectedRows.has(inspection.id)))}>
                                     <Trash2 size={12} className="mr-1" />
                                     Delete
-                                </Button>
+                                </Button>}
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -906,6 +995,7 @@ const InspectionList = () => {
                                                 >
                                                     <div className="flex items-start justify-between gap-3">
                                                         <div className="min-w-0 flex-1">
+                                                            <p className="mb-2 truncate text-xs font-semibold text-[#6153c6]" title={inspection.id}>Inspection {inspection.id}</p>
                                                             <div className="flex items-center gap-3">
                                                                 <Avatar className="h-10 w-10">
                                                                     <AvatarFallback className="bg-blue-50 text-[#1E40AF] font-medium text-xs">
@@ -954,6 +1044,7 @@ const InspectionList = () => {
                                                         <Badge variant="secondary" className="rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-100">
                                                             {inspection.inspectionType}
                                                         </Badge>
+                                                        {inspection.damageRating && <Badge variant="secondary" className="rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-50">Damage: {inspection.damageRating}</Badge>}
                                                         {inspection.stormDamage && (
                                                             <Badge variant="secondary" className="rounded-lg bg-red-50 text-red-600 hover:bg-red-50">
                                                                 Storm Damage
@@ -992,18 +1083,21 @@ const InspectionList = () => {
                                             className="data-[state=checked]:bg-[#1E40AF] data-[state=checked]:border-[#1E40AF]"
                                         />
                                     </TableHead>
-                                    <TableHead className="font-semibold text-gray-600">Customer</TableHead>
+                                    <TableHead className="font-semibold text-gray-600">Inspection ID</TableHead>
+                                    <TableHead className="font-semibold text-gray-600">Client</TableHead>
                                     <TableHead className="font-semibold text-gray-600">Address</TableHead>
                                     <TableHead className="font-semibold text-gray-600">Inspector</TableHead>
+                                    <TableHead className="font-semibold text-gray-600">Type</TableHead>
                                     <TableHead className="font-semibold text-gray-600">Date / Time</TableHead>
                                     <TableHead className="font-semibold text-gray-600">Status</TableHead>
+                                    <TableHead className="font-semibold text-gray-600">Damage Rating</TableHead>
                                     <TableHead className="w-28 font-semibold text-gray-600">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {loading ? (
                                     <TableRow>
-                                        <TableCell colSpan={7} className="text-center py-16">
+                                        <TableCell colSpan={10} className="text-center py-16">
                                             <div className="flex flex-col items-center">
                                                 <div className="w-8 h-8 border-2 border-[#1E40AF] border-t-transparent rounded-full animate-spin mb-3" />
                                                 <p className="text-gray-400">Loading inspections...</p>
@@ -1012,7 +1106,7 @@ const InspectionList = () => {
                                     </TableRow>
                                 ) : filteredInspections.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={7} className="text-center py-16">
+                                        <TableCell colSpan={10} className="text-center py-16">
                                             <div className="flex flex-col items-center">
                                                 <ClipboardList size={48} className="text-gray-300 mb-3" />
                                                 <p className="text-gray-400 font-medium">No inspections found</p>
@@ -1036,6 +1130,9 @@ const InspectionList = () => {
                                                         onCheckedChange={() => toggleSelectRow(inspection.id)}
                                                         className="data-[state=checked]:bg-[#1E40AF] data-[state=checked]:border-[#1E40AF]"
                                                     />
+                                                </TableCell>
+                                                <TableCell className="whitespace-nowrap text-sm font-semibold text-[#4338CA]" title={inspection.id}>
+                                                    {inspection.id.length > 14 ? `${inspection.id.slice(0, 12)}…` : inspection.id}
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="flex items-center gap-3">
@@ -1068,6 +1165,7 @@ const InspectionList = () => {
                                                         <span className="text-sm text-gray-700">{inspection.inspectorName}</span>
                                                     </div>
                                                 </TableCell>
+                                                <TableCell><Badge variant="secondary" className="whitespace-nowrap rounded-full bg-[#f2efff] text-[#6153c6]">{inspection.inspectionType}</Badge></TableCell>
                                                 <TableCell>
                                                     <div>
                                                         <p className="text-sm font-medium text-gray-700">{formatDate(inspection.date)}</p>
@@ -1083,6 +1181,7 @@ const InspectionList = () => {
                                                         {status.label}
                                                     </span>
                                                 </TableCell>
+                                                <TableCell><span className="text-sm font-medium text-gray-700">{inspection.damageRating || "—"}</span></TableCell>
                                                 <TableCell onClick={(e) => e.stopPropagation()}>
                                                     {renderInspectionActions(inspection)}
                                                 </TableCell>
@@ -1095,6 +1194,26 @@ const InspectionList = () => {
                     </div>
                 </motion.div>
             </div>
+
+            <AlertDialog open={pendingDelete !== null} onOpenChange={(open) => { if (!open && !deleting) setPendingDelete(null); }}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Delete {pendingDelete?.length === 1 ? "inspection" : "inspections"}?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            {pendingDelete?.length === 1
+                                ? "This inspection record will be permanently removed."
+                                : `${pendingDelete?.length || 0} selected inspection records will be permanently removed.`}
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction disabled={deleting || !canDeleteInspections} className="bg-red-600 hover:bg-red-700" onClick={(event) => { event.preventDefault(); void confirmDelete(); }}>
+                            {deleting ? <Loader2 size={15} className="mr-2 animate-spin" /> : <Trash2 size={15} className="mr-2" />}
+                            {deleting ? "Deleting..." : "Delete"}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             <InspectionReportPreviewDialog
                 open={reportPreviewOpen}

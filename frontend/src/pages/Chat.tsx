@@ -243,6 +243,7 @@ export default function ChatPage() {
   const selectedIdRef = useRef(selectedConversationId);
   selectedIdRef.current = selectedConversationId;
   const messageRevisionRef = useRef(0);
+  const autoOpenedConversationRef = useRef(false);
 
   useEffect(() => {
     if (isMobile) setShowInfoPanel(false);
@@ -378,6 +379,14 @@ export default function ChatPage() {
     const requestedConversationId = searchParams.get("conversationId");
     setSelectedConversationId(requestedConversationId);
   }, [searchParams]);
+
+  useEffect(() => {
+    if (isMobile || autoOpenedConversationRef.current || searchParams.has("conversationId") || conversations.length === 0) return;
+    autoOpenedConversationRef.current = true;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("conversationId", conversations[0].id);
+    setSearchParams(nextParams, { replace: true });
+  }, [conversations, isMobile, searchParams, setSearchParams]);
 
   useEffect(() => {
     if (!selectedConversationId || !currentUser) {

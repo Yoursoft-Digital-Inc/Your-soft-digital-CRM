@@ -1,0 +1,37 @@
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-board [data-testid^="demo-kanban-card-"] {
+  padding: 12px 13px;
+  border-color: #e8e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(30, 30, 63, 0.03);
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-board [data-testid^="demo-kanban-card-"] > div:first-child {
+  margin-bottom: 5px;
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-board [data-testid^="demo-kanban-card-"] h4 {
+  margin-bottom: 5px;
+  color: #20243d;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-board [data-testid^="demo-kanban-card-"] p {
+  margin-bottom: 7px;
+  color: #7584a0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-board [data-testid^="demo-kanban-card-"] > div:nth-last-child(2) {
+  margin-bottom: 7px;
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-board [data-testid^="demo-kanban-card-"] > div:last-child {
+  padding-top: 7px;
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-board [data-testid^="demo-kanban-card-"] > div:last-child span {
+  color: #687894;
+  font-size: 10px;
+}

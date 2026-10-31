@@ -79,6 +79,7 @@ import {
   FolderKanban,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import "./kanban-reference.css";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { getKanbanTasks, createTask, updateTask, updateTaskStatus, deleteTask } from "@/features/tasks";
@@ -292,7 +293,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
 
         {(canUpdate || canDelete) && <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`} className="inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]">
+            <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`} className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]">
               {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-[#475569]" />}
             </button>
           </DropdownMenuTrigger>
@@ -1303,7 +1304,7 @@ const KanbanPage: React.FC = () => {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]" data-testid="demo-kanban">
+    <div className="kanban-reference-board flex min-h-screen flex-col bg-[#F8FAFC]" data-testid="demo-kanban">
 
       <main
         className={cn(
@@ -1435,13 +1436,7 @@ const KanbanPage: React.FC = () => {
                     <span className="text-[#0891B2]">Kanban</span> Board
                   </h1>
                 </div>
-                <p className="text-[#475569] text-lg max-w-xl">
-                  Drag and drop tasks to organize your workflow. You have{" "}
-                  <span className="text-[#0891B2] font-semibold">
-                    {totalTasks} tasks
-                  </span>{" "}
-                  across all columns.
-                </p>
+                <p className="text-[#475569] text-lg max-w-xl">Visualize, manage and move tasks effortlessly across your workflow.</p>
               </div>
 
             </div>

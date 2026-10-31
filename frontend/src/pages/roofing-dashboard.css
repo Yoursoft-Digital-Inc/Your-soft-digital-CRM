@@ -33,3 +33,9 @@ html:not(.dark) .zrd-clients .tone-0 { color: #087990; }
 html:not(.dark) .zrd-clients .tone-1 { color: #157347; }
 html:not(.dark) .zrd-clients .tone-2 { color: #5546c7; }
 html:not(.dark) .zrd-clients .tone-3 { color: #b42324; }
+
+.zrd-checklist:not(:empty) { margin-bottom: 22px; }
+
+@media (min-width: 768px) {
+  .zrd-page .zrd-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

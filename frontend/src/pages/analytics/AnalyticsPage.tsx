@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
     Download, Filter, CalendarDays, RefreshCw, ChevronDown,
     ArrowUpRight, ArrowDownRight, TrendingUp, BarChart3,
-    Info, Maximize2, Share2, Printer, Loader2,
+    Info, Maximize2, Share2, Printer, Loader2, ShieldCheck,
     Clock, Zap, Eye, MousePointerClick,
     type LucideIcon,
 } from "lucide-react";
@@ -42,7 +42,7 @@ import {
     getActivityMetricsApi,
     getTeamPerformanceApi,
 } from "@/features/analytics";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import {
     Area,
@@ -62,15 +62,16 @@ export default function AnalyticsPage() {
     const { toast } = useToast();
     const [loading, setLoading] = useState(true);
 
-    // Data state — fallback to ./data defaults
-    const [kpiCards, setKpiCards] = useState<KpiCard[]>(defaultKpiCards);
-    const [revenueData, setRevenueData] = useState<RevenueDataPoint[]>(defaultRevenueData);
-    const [pipelineStages, setPipelineStages] = useState<PipelineStage[]>(defaultPipelineStages);
-    const [topDeals, setTopDeals] = useState<TopDeal[]>(defaultTopDeals);
-    const [teamPerformance, setTeamPerformance] = useState<TeamPerformance[]>(defaultTeamPerformance);
-    const [leadSources, setLeadSources] = useState<LeadSource[]>(defaultLeadSources);
-    const [activityMetrics, setActivityMetrics] = useState<ActivityMetric[]>(defaultActivityMetrics);
-    const [forecastData, setForecastData] = useState<ForecastQuarter[]>(defaultForecastData);
+    // Sample values belong to the demo only. Live pages start with empty data.
+    const emptyKpiCards = useMemo(() => defaultKpiCards.map((card) => ({ ...card, value: "—", change: "" })), []);
+    const [kpiCards, setKpiCards] = useState<KpiCard[]>(demoMode ? defaultKpiCards : emptyKpiCards);
+    const [revenueData, setRevenueData] = useState<RevenueDataPoint[]>(demoMode ? defaultRevenueData : []);
+    const [pipelineStages, setPipelineStages] = useState<PipelineStage[]>(demoMode ? defaultPipelineStages : []);
+    const [topDeals, setTopDeals] = useState<TopDeal[]>(demoMode ? defaultTopDeals : []);
+    const [teamPerformance, setTeamPerformance] = useState<TeamPerformance[]>(demoMode ? defaultTeamPerformance : []);
+    const [leadSources, setLeadSources] = useState<LeadSource[]>(demoMode ? defaultLeadSources : []);
+    const [activityMetrics, setActivityMetrics] = useState<ActivityMetric[]>(demoMode ? defaultActivityMetrics : []);
+    const [forecastData, setForecastData] = useState<ForecastQuarter[]>(demoMode ? defaultForecastData : []);
 
     // Fetch from backend
     const fetchAnalytics = useCallback(async () => {
@@ -111,6 +112,14 @@ export default function AnalyticsPage() {
         }
         try {
             setLoading(true);
+            setKpiCards(emptyKpiCards);
+            setRevenueData([]);
+            setPipelineStages([]);
+            setTopDeals([]);
+            setTeamPerformance([]);
+            setLeadSources([]);
+            setActivityMetrics([]);
+            setForecastData([]);
             const [kpis, revenue, pipeline, leads, revTrend, overviewKpis, revTarget, actMetrics, teamPerf] = await Promise.allSettled([
                 getDashboardKPIs(),       // 0: object { leads, clients, revenue, ... }
                 getRevenueReport(),       // 1: object { total, thisMonth, lastMonth, outstanding, growth }
@@ -132,7 +141,7 @@ export default function AnalyticsPage() {
                 const dashData = kpis.status === 'fulfilled' ? kpis.value as any : null;
                 const revenueGrowth = dashData?.revenue?.growth ?? 0;
 
-                setKpiCards(prev => prev.map((card, i) => {
+                setKpiCards(emptyKpiCards.map((card, i) => {
                     if (i === 0) return { ...card, value: fmt(ok.totalRevenue || 0), change: `${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth}%`, trend: revenueGrowth >= 0 ? 'up' as const : 'down' as const };
                     if (i === 1) return { ...card, value: String(ok.dealsWon || 0) };
                     if (i === 2) return { ...card, value: `${ok.conversionRate || 0}%` };
@@ -142,7 +151,7 @@ export default function AnalyticsPage() {
             } else if (kpis.status === 'fulfilled' && kpis.value) {
                 // Fallback: use dashboard KPIs
                 const d = kpis.value as any;
-                setKpiCards(prev => prev.map((card, i) => {
+                setKpiCards(emptyKpiCards.map((card, i) => {
                     if (i === 0) return { ...card, value: fmt(d.revenue?.total || 0), change: `${(d.revenue?.growth ?? 0) >= 0 ? '+' : ''}${d.revenue?.growth ?? 0}%`, trend: (d.revenue?.growth ?? 0) >= 0 ? 'up' as const : 'down' as const };
                     if (i === 1) return { ...card, value: String(d.leads?.converted || 0) };
                     if (i === 2) return { ...card, value: `${d.leads?.conversionRate || 0}%` };
@@ -265,18 +274,57 @@ export default function AnalyticsPage() {
         } finally {
             setLoading(false);
         }
-    }, [dateRange, demoMode]);
+    }, [dateRange, demoMode, emptyKpiCards]);
 
     useEffect(() => { fetchAnalytics(); }, [fetchAnalytics]);
 
     // Chart helpers
     const maxRevenue = revenueData.length > 0 ? Math.max(...revenueData.map((d) => Math.max(d.revenue, d.target))) : 1;
     const totalLeads = leadSources.reduce((s, l) => s + l.leads, 0);
+    const totalPipelineDeals = pipelineStages.reduce((sum, stage) => sum + stage.count, 0);
 
     const barHeight = (val: number, max: number, maxPx: number) => (val / max) * maxPx;
 
     const handleExport = (type: string) => {
-        toast({ title: "Export Started", description: `Exporting ${type} report as CSV…` });
+        const rows: Array<Array<string | number>> = [["Section", "Name", "Value", "Detail"]];
+        const include = (section: string) => type === "analytics" || type === section;
+        if (include("revenue") || include("revenue-trend")) {
+            revenueData.forEach((point) => rows.push(["Revenue", point.month, point.revenue, `Target: ${point.target}; Deals: ${point.deals}`]));
+        }
+        if (include("pipeline")) {
+            pipelineStages.forEach((stage) => rows.push(["Pipeline", stage.name, stage.count, `Value: ${stage.value}; Conversion: ${stage.conversion}%`]));
+        }
+        if (include("lead-sources")) {
+            leadSources.forEach((source) => rows.push(["Lead Sources", source.name, source.leads, `Converted: ${source.converted}; Revenue: ${source.revenue}`]));
+        }
+        if (include("top-deals")) {
+            topDeals.forEach((deal) => rows.push(["Top Deals", deal.name, deal.value, `Company: ${deal.company}; Stage: ${deal.stage}`]));
+        }
+        if (include("team-performance")) {
+            teamPerformance.forEach((member) => rows.push(["Team Performance", member.name, member.revenue, `Deals won: ${member.dealsWon}; Win rate: ${member.winRate}%`]));
+        }
+        if (include("forecast")) {
+            forecastData.forEach((quarter) => rows.push(["Forecast", quarter.quarter, quarter.committed, `Target: ${quarter.target}; Best case: ${quarter.bestCase}`]));
+        }
+        if (include("analytics")) {
+            kpiCards.forEach((card) => rows.push(["Overview", card.label, card.value, card.change]));
+            activityMetrics.forEach((metric) => rows.push(["Activity", metric.label, metric.thisMonth, `Today: ${metric.today}; This week: ${metric.thisWeek}`]));
+        }
+        if (rows.length === 1) {
+            toast({ title: "No data to export", description: "There are no report rows for this selection." });
+            return;
+        }
+        const quote = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+        const blob = new Blob([rows.map((row) => row.map(quote).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `analytics-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast({ title: "Report downloaded", description: `Saved ${rows.length - 1} ${type} rows as CSV.` });
     };
 
     const handleRefresh = () => {
@@ -284,8 +332,13 @@ export default function AnalyticsPage() {
         toast({ title: "Data Refreshed", description: "Analytics data has been updated." });
     };
 
-    const handleShare = () => {
-        toast({ title: "Share Link Copied", description: "Dashboard share link copied to clipboard." });
+    const handleShare = async () => {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            toast({ title: "Share link copied", description: "The analytics page link is on your clipboard." });
+        } catch {
+            toast({ title: "Could not copy link", description: "Copy the address from your browser instead.", variant: "destructive" });
+        }
     };
 
     const handlePrint = () => {
@@ -342,7 +395,7 @@ export default function AnalyticsPage() {
                     </div>
 
                     {/* Tabs */}
-                    <div className="flex items-center gap-1 mt-4 border-b border-[rgba(15,23,42,0.06)] -mb-4 -mx-6 px-6">
+                    <div className="flex items-center gap-1 mt-4 border-b border-[rgba(15,23,42,0.06)] -mb-4 -mx-6 px-6 overflow-x-auto whitespace-nowrap">
                         {analyticsTabs.map((tab) => (
                             <button
                                 key={tab.id}
@@ -358,6 +411,12 @@ export default function AnalyticsPage() {
                                 {tab.label}
                             </button>
                         ))}
+                        <Link
+                            to={demoMode ? "/demo/analytics/sales-permissions" : "/analytics/sales-permissions"}
+                            className="flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-[#475569] transition-colors hover:text-[#0F172A]"
+                        >
+                            <ShieldCheck size={16} /> Sales &amp; Permissions
+                        </Link>
                     </div>
                 </header>
 
@@ -376,12 +435,12 @@ export default function AnalyticsPage() {
                                                 <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${kpi.color}15` }}>
                                                     <kpi.icon size={20} style={{ color: kpi.color }} />
                                                 </div>
-                                                <span className={cn("flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full",
+                                                {kpi.change && <span className={cn("flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full",
                                                     kpi.trend === "up" ? "bg-[#16A34A]/10 text-[#16A34A]" : "bg-[#DC2626]/10 text-[#DC2626]"
                                                 )}>
                                                     {kpi.trend === "up" ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
                                                     {kpi.change}
-                                                </span>
+                                                </span>}
                                             </div>
                                             <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{kpi.value}</p>
                                             <p className="text-xs text-[#94A3B8] mt-1">{kpi.label}</p>
@@ -445,8 +504,24 @@ export default function AnalyticsPage() {
                                     </div>
                                 </div>
 
-                                {/* Lead Sources + Activity */}
+                                {/* Pipeline and lead sources */}
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    <div className="bg-white rounded-lg card-shadow p-6">
+                                        <h3 className="font-semibold text-[#0F172A]">Sales Pipeline Overview</h3>
+                                        <p className="text-xs text-[#94A3B8] mt-0.5">Distribution of deals across pipeline stages</p>
+                                        <div className="space-y-3 mt-5">
+                                            {pipelineStages.slice(0, 4).map((stage) => (
+                                                <div key={stage.name} className="flex items-center gap-3 text-xs">
+                                                    <span className="w-24 truncate text-[#475569]" title={stage.name}>{stage.name}</span>
+                                                    <div className="flex-1 h-2 rounded-full bg-[#F1F5F9] overflow-hidden">
+                                                        <div className="h-full rounded-full" style={{ width: `${totalPipelineDeals > 0 ? (stage.count / totalPipelineDeals) * 100 : 0}%`, backgroundColor: stage.color }} />
+                                                    </div>
+                                                    <strong className="w-7 text-right text-[#0F172A]">{stage.count}</strong>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <button onClick={() => setActiveTab("pipeline")} className="mt-5 text-xs text-[#6c5ce7] font-semibold hover:underline">View Pipeline Details →</button>
+                                    </div>
                                     {/* Lead Sources */}
                                     <div className="bg-white rounded-lg card-shadow p-6">
                                         <div className="flex items-center justify-between mb-4">
@@ -463,6 +538,29 @@ export default function AnalyticsPage() {
                                                     <div className="w-full h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
                                                         <div className="h-full rounded-full transition-all" style={{ width: `${(src.leads / totalLeads) * 100}%`, backgroundColor: src.color }} />
                                                     </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                {/* Reps and activity */}
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    <div className="bg-white rounded-lg card-shadow p-6">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div>
+                                                <h3 className="font-semibold text-[#0F172A]">Top Performing Reps</h3>
+                                                <p className="text-xs text-[#94A3B8] mt-0.5">Ranked by revenue generated</p>
+                                            </div>
+                                            <button onClick={() => setActiveTab("team")} className="text-xs text-[#6c5ce7] font-medium hover:underline">View All →</button>
+                                        </div>
+                                        <div className="space-y-3">
+                                            {teamPerformance.slice(0, 4).map((member, index) => (
+                                                <div key={member.id || member.name} className="flex items-center gap-3 text-xs">
+                                                    <span className="w-5 text-[#94A3B8]">{index + 1}</span>
+                                                    <span className="flex-1 truncate font-medium text-[#0F172A]">{member.name}</span>
+                                                    <strong className="text-[#0F172A]">{member.revenue}</strong>
                                                 </div>
                                             ))}
                                         </div>

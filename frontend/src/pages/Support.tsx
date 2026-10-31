@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
+import "./support-reference.css";
 import useIsMobile from "@/hooks/useIsMobile";
 import { TicketAttachments } from "@/components/support/TicketAttachments";
 import { supportArticles, supportFaqs, supportFaqCategories, getSupportTicketCounts, type SupportArticle } from "@/components/support/help-content";
@@ -219,7 +220,7 @@ const SupportPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const initialTab = location.pathname.includes("knowledge-base") ? "kb" : location.pathname.includes("faq") ? "faq" : "tickets";
+  const initialTab = location.pathname.includes("tickets") ? "tickets" : location.pathname.includes("knowledge-base") ? "kb" : "faq";
   const [activeTab, setActiveTab] = useState<"tickets" | "kb" | "faq">(initialTab);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [isLoading, setIsLoading] = useState(true);

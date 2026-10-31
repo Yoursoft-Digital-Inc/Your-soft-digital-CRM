@@ -1407,8 +1407,21 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
 }
 
 @media (max-width: 1350px) and (min-width: 1201px) {
+  .zodo-mail-reference .zm-mail-sidebar {
+    width: 210px;
+    min-width: 210px;
+  }
+
+  .zodo-mail-reference .zm-main-area {
+    flex: 0 0 300px;
+    width: 300px;
+  }
+
   .zodo-mail-reference .zm-right-panel {
-    display: none;
+    display: flex;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
   }
 }
 

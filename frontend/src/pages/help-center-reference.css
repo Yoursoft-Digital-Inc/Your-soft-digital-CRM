@@ -1,0 +1,26 @@
+@media (min-width: 768px) {
+  .help-reference-page main {
+    padding-top: 42px;
+  }
+
+  .help-reference-page main > div {
+    max-width: 932px;
+  }
+}
+
+.help-reference-workspace-tools {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e7e5f4;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.help-reference-workspace-tools > div:first-child h2 {
+  color: #1e1e3f;
+}
+
+.help-reference-workspace-tools > [data-guidance="checklist-slot"]:empty {
+  display: none;
+}

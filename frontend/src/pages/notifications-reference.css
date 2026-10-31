@@ -1,0 +1,55 @@
+.notifications-reference-prompt {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-height: 170px;
+  padding: 16px 20px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #8062f6, #5d3cde);
+  color: #fff;
+}
+
+.notifications-reference-prompt > div {
+  position: relative;
+  z-index: 1;
+  max-width: 170px;
+}
+
+.notifications-reference-prompt h2 {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.notifications-reference-prompt p {
+  margin: 5px 0 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.notifications-reference-prompt button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  color: #5d3cde;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.notifications-reference-prompt button:hover {
+  background: #f3f0ff;
+}
+
+.notifications-reference-prompt > svg {
+  position: absolute;
+  right: 12px;
+  bottom: 18px;
+  color: #ffd56f;
+  filter: drop-shadow(0 9px 8px rgba(40, 22, 116, 0.25));
+}

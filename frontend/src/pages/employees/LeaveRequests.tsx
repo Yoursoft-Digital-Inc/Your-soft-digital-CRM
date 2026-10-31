@@ -40,6 +40,8 @@ import {
   LeaveType,
 } from '@/components/employees';
 import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
+import { isDemoPath, showDemoBlockedToast } from '@/features/demo/demo-safety';
+import './leave-reference.css';
 import {
   AttendanceEntity,
   LeaveRequestEntity,
@@ -164,7 +166,8 @@ const LeaveRequestsPage: React.FC = () => {
   const { isMobile } = useIsMobile();
   const storedEmployee = getStoredEmployee();
   const currentEmployeeId = typeof storedEmployee?.id === 'string' ? storedEmployee.id : undefined;
-  const isAdminUser = isStoredEmployeeAdmin(storedEmployee);
+  const demoMode = typeof window !== 'undefined' && isDemoPath(window.location.pathname);
+  const isAdminUser = demoMode || isStoredEmployeeAdmin(storedEmployee);
 
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -173,7 +176,10 @@ const LeaveRequestsPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [activeTab, setActiveTab] = useState('all');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const openCreateLeaveRequest = useCallback(() => setIsAddDialogOpen(true), []);
+  const openCreateLeaveRequest = useCallback(() => {
+    if (demoMode) return showDemoBlockedToast('Demo leave requests are read only');
+    setIsAddDialogOpen(true);
+  }, [demoMode]);
 
   useEffect(() => {
     window.addEventListener('zodo:leave-requests-create', openCreateLeaveRequest);
@@ -348,6 +354,7 @@ const LeaveRequestsPage: React.FC = () => {
   };
 
   const handleApprove = async (request: LeaveRequest) => {
+    if (demoMode) return showDemoBlockedToast('Demo leave requests are read only');
     setIsActionLoading(true);
     try {
       await reviewLeaveRequest(request.id, { status: 'approved' });
@@ -361,6 +368,7 @@ const LeaveRequestsPage: React.FC = () => {
   };
 
   const handleReject = async (request: LeaveRequest) => {
+    if (demoMode) return showDemoBlockedToast('Demo leave requests are read only');
     setIsActionLoading(true);
     try {
       await reviewLeaveRequest(request.id, {
@@ -382,6 +390,7 @@ const LeaveRequestsPage: React.FC = () => {
   };
 
   const handleAddLeaveRequest = async (data: LeaveRequestFormValues) => {
+    if (demoMode) return showDemoBlockedToast('Demo leave requests are read only');
     try {
       await createLeaveRequest(data);
       await refreshData(false);
@@ -399,7 +408,7 @@ const LeaveRequestsPage: React.FC = () => {
   ), [leaveRequests]);
 
   return (
-    <div className="leave-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" data-workspace-create-event="zodo:leave-requests-create">
+    <div className={`leave-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6 ${isAdminUser ? 'leave-reference-admin' : ''}`} data-workspace-create-event="zodo:leave-requests-create">
       <div className="leave-reference-page-head flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Leave Requests</h1>
@@ -440,8 +449,8 @@ const LeaveRequestsPage: React.FC = () => {
         <LeaveReferenceArt />
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="lg:col-span-3 space-y-6">
+      <div className="leave-reference-content grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="leave-reference-main lg:col-span-3 space-y-6">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
               <TabsList className="w-full justify-start overflow-x-auto bg-white sm:w-auto">
@@ -538,15 +547,15 @@ const LeaveRequestsPage: React.FC = () => {
             {(['all', 'pending', 'approved', 'rejected'] as const).map((tab) => (
               <TabsContent key={tab} value={tab} className="mt-0">
                 {effectiveViewMode === 'cards' ? (
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="leave-reference-cards grid grid-cols-1 gap-4 md:grid-cols-2">
                     {filteredRequests.map((request, index) => (
                       <LeaveRequestCard
                         key={request.id}
                         request={request}
-                        onApprove={isAdminUser ? handleApprove : undefined}
-                        onReject={isAdminUser ? handleReject : undefined}
+                        onApprove={isAdminUser && !demoMode ? handleApprove : undefined}
+                        onReject={isAdminUser && !demoMode ? handleReject : undefined}
                         onViewDetails={handleViewDetails}
-                        showActions={isAdminUser && request.status === 'pending' && !isActionLoading}
+                        showActions={isAdminUser && !demoMode && request.status === 'pending' && !isActionLoading}
                         index={index}
                       />
                     ))}
@@ -554,10 +563,10 @@ const LeaveRequestsPage: React.FC = () => {
                 ) : (
                   <LeaveRequestTable
                     requests={filteredRequests}
-                    onApprove={isAdminUser ? handleApprove : undefined}
-                    onReject={isAdminUser ? handleReject : undefined}
+                    onApprove={isAdminUser && !demoMode ? handleApprove : undefined}
+                    onReject={isAdminUser && !demoMode ? handleReject : undefined}
                     onViewDetails={handleViewDetails}
-                    showActions={isAdminUser && !isActionLoading}
+                    showActions={isAdminUser && !demoMode && !isActionLoading}
                   />
                 )}
               </TabsContent>
@@ -597,7 +606,7 @@ const LeaveRequestsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="leave-reference-aside space-y-6">
           <LeaveBalanceCard balances={leaveBalances} />
 
           <motion.div

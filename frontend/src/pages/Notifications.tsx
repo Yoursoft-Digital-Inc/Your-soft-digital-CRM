@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
+import "./notifications-reference.css";
 import useIsMobile from "@/hooks/useIsMobile";
 import {
   Bell, BellOff, BellRing, Search, X, CheckCheck, Trash2,
@@ -586,6 +587,11 @@ const NotificationsPage = () => {
                 </button>
               ))}
               <button type="button" className="notifications-reference-all-categories" onClick={() => setCategoryFilter("all")}>View All Categories <ArrowRight size={14} /></button>
+            </section>
+
+            <section className="notifications-reference-prompt">
+              <div><h2>Never miss an update!</h2><p>Choose the alerts that matter to your team.</p><button type="button" onClick={openPreferences}>Manage Preferences <ArrowRight size={13} /></button></div>
+              <BellRing size={56} aria-hidden="true" />
             </section>
 
             <section className="notifications-reference-sync"><RefreshCw size={17} /><Button variant="ghost" disabled={loading || saving} onClick={fetchNotifications}>Refresh notifications</Button></section>

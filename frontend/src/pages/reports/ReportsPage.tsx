@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import "./sales-performance-reference.css";
 import { cn } from "@/lib/utils";
 import {
   BarChart3, Target, Clock, Download, Filter,
@@ -8,7 +9,7 @@ import {
   Loader2, RefreshCw, ArrowUpRight, ArrowDownRight,
 } from "lucide-react";
 import {
-  BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  BarChart, Bar, LineChart, Line, PieChart, Pie, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell,
 } from "recharts";
 import {
@@ -54,7 +55,7 @@ function formatNumber(v: number): string {
 
 // ─── Chart colors ───────────────────────────────────────────────────────────────
 
-const BAR_COLORS = ["#0891B2", "#0E7490", "#14B8A6", "#06B6D4", "#22D3EE", "#67E8F9", "#0D9488", "#2DD4BF"];
+const BAR_COLORS = ["#6C5CE7", "#8A6CF6", "#A78BFA", "#B3A0FC", "#7C5CF0", "#9B87E8", "#C3B4F9", "#D9D2F6"];
 
 // ─── Component ──────────────────────────────────────────────────────────────────
 
@@ -153,6 +154,13 @@ export default function ReportsPage() {
     () => [...repPerf].sort((left, right) => right.revenue - left.revenue)[0] || null,
     [repPerf],
   );
+  const pipelineBreakdown = summary ? [
+    { name: "Open", value: summary.openProjects, color: "#6C5CE7" },
+    { name: "Won", value: summary.completedProjects, color: "#28C76F" },
+    { name: "Lost", value: summary.cancelledProjects, color: "#F5A623" },
+    { name: "Other", value: Math.max(0, summary.totalProjects - summary.openProjects - summary.completedProjects - summary.cancelledProjects), color: "#B3A0FC" },
+  ].filter((item) => item.value > 0) : [];
+  const repPipelineValue = repPerf.reduce((sum, rep) => sum + rep.pipeline, 0);
 
   const statCards = summary
     ? (
@@ -261,7 +269,7 @@ export default function ReportsPage() {
         {!loading && summary && (
           <>
             {/* Stat Cards */}
-            <div className="reports-reference-stats grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className={cn("reports-reference-stats grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4", !isRevenueReport && "reports-reference-stats-sales")}>
               {statCards.map((card, idx) => (
                 <motion.div
                   key={card.label}
@@ -280,10 +288,15 @@ export default function ReportsPage() {
                   <p className="mt-3 break-words text-xs text-[#64748B]">{card.context}</p>
                 </motion.div>
               ))}
+              {!isRevenueReport && (
+                <div className="reports-reference-illustration" aria-hidden="true">
+                  <img src="/assets/zodo-reference/sales-performance-robot.svg" alt="" />
+                </div>
+              )}
             </div>
 
             {/* Charts Row */}
-            <div className="reports-reference-charts grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <div className={cn("reports-reference-charts grid grid-cols-1 gap-6 xl:grid-cols-2", !isRevenueReport && "reports-reference-charts-sales")}>
               {/* Revenue Over Time */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -313,7 +326,7 @@ export default function ReportsPage() {
                         contentStyle={{ background: "#fff", border: "1px solid rgba(15,23,42,0.06)", borderRadius: 6, fontSize: 12 }}
                         formatter={(value: number) => [`$${value.toLocaleString()}`, "Revenue"]}
                       />
-                      <Line type="monotone" dataKey="revenue" stroke="#0891B2" strokeWidth={2.5} dot={{ r: 4, fill: "#0891B2" }} activeDot={{ r: 6 }} />
+                      <Line type="monotone" dataKey="revenue" stroke="#6C5CE7" strokeWidth={2.5} dot={{ r: 4, fill: "#6C5CE7" }} activeDot={{ r: 6 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
@@ -364,6 +377,38 @@ export default function ReportsPage() {
                   <div className="flex h-[280px] items-center justify-center text-sm text-[#94A3B8]">No rep data available</div>
                 )}
               </motion.div>
+              {!isRevenueReport && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="reports-reference-pipeline rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm"
+                >
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#0F172A]">Sales Pipeline Overview</h3>
+                    <p className="mt-0.5 text-xs text-[#94A3B8]">Projects in the selected scope</p>
+                  </div>
+                  {pipelineBreakdown.length > 0 ? (
+                    <div className="reports-reference-pipeline-body">
+                      <div className="reports-reference-pipeline-chart">
+                        <ResponsiveContainer width="100%" height={220}>
+                          <PieChart>
+                            <Pie data={pipelineBreakdown} dataKey="value" nameKey="name" innerRadius={64} outerRadius={84} stroke="#fff" strokeWidth={3}>
+                              {pipelineBreakdown.map((stage) => <Cell key={stage.name} fill={stage.color} />)}
+                            </Pie>
+                            <Tooltip formatter={(value: number) => [value.toLocaleString(), "Projects"]} />
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <div className="reports-reference-pipeline-center"><strong>{formatCurrency(repPipelineValue)}</strong><span>Rep pipeline</span></div>
+                      </div>
+                      <div className="reports-reference-pipeline-legend">
+                        {pipelineBreakdown.map((stage) => <div key={stage.name}><i style={{ background: stage.color }} /><span>{stage.name}</span><strong>{stage.value}</strong></div>)}
+                      </div>
+                    </div>
+                  ) : <div className="reports-reference-pipeline-empty">No projects in this period</div>}
+                  <Link to={location.pathname.startsWith("/demo/") ? "/demo/leads/pipeline" : "/leads/pipeline"} className="reports-reference-pipeline-link">View Pipeline Details <ArrowUpRight size={14} /></Link>
+                </motion.div>
+              )}
             </div>
 
             {/* Sales Rep Performance Table */}

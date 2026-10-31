@@ -7,8 +7,9 @@ import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/li
 import {
     Shield, Plus, Search, CheckCircle2, XCircle, Clock,
     Copy, Trash2, Lock, Users,
-    Download, Check, X, Info, Loader2,
+    Download, Check, X, Info, Loader2, Crown, UserRound, BriefcaseBusiness, Eye,
 } from "lucide-react";
+import "./roles-reference.css";
 import {
     rolesTabs,
     type RolesTab,
@@ -42,7 +43,7 @@ const MODULE_COLORS: Record<string, string> = {
 };
 
 const ROLE_COLORS: Record<string, string> = {
-    Owner: "#DC2626", Admin: "#D97706", Manager: "#0891B2", Staff: "#16A34A", Viewer: "#94A3B8",
+    Owner: "#6C5CE7", Admin: "#6C5CE7", Manager: "#2F7CF6", Staff: "#16A34A", Viewer: "#94A3B8",
 };
 
 /** Build permission map from role's permissions array: { module: [action1, action2] } */
@@ -481,31 +482,32 @@ export default function RolesPage() {
                                         const permCount = (role.permissions || []).length;
                                         const maxPerms = allPermissions.length;
                                         const color = ROLE_COLORS[role.name] || "#0891B2";
+                                        const RoleIcon = role.name === "Owner" || role.name === "Admin" ? Crown : role.name === "Manager" ? BriefcaseBusiness : role.name === "Viewer" ? Eye : UserRound;
                                         const usersCount = role.employeesCount || 0;
                                         return (
                                             <div key={role.id} className="roles-reference-role-card bg-white rounded-lg card-shadow p-5 hover:shadow-md transition-shadow">
-                                                <div className="flex items-start justify-between mb-3">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
-                                                        <h4 className="font-semibold text-sm text-[#0F172A]">{role.name}</h4>
-                                                        {role.isSystemRole && <span className="px-1.5 py-0.5 rounded bg-[#0891B2]/10 text-[#0891B2] text-[9px] font-bold uppercase">System</span>}
+                                                <div className="roles-module-card-head mb-3">
+                                                    <span className="roles-module-card-icon" style={{ color, backgroundColor: `${color}1c` }}><RoleIcon size={23} strokeWidth={2.3} /></span>
+                                                    <div className="roles-module-card-identity">
+                                                        <div className="flex items-center gap-2"><h4 className="font-semibold text-sm text-[#0F172A]">{role.name}</h4>{role.isSystemRole && <span className="roles-module-system">System</span>}</div>
+                                                        <p className="roles-module-card-description">{role.description || "No description"}</p>
                                                     </div>
                                                 </div>
-                                                <p className="text-xs text-[#94A3B8] mb-3">{role.description || "No description"}</p>
 
                                                 {/* Permission count bar */}
-                                                <div className="mb-3">
+                                                <div className="roles-module-card-access mb-3">
                                                     <div className="flex justify-between text-[10px] mb-1">
-                                                        <span className="text-[#94A3B8]">Permissions</span>
-                                                        <span className="text-[#0F172A] font-medium">{permCount}/{maxPerms}</span>
+                                                        <span className="text-[#94A3B8]">Access Level</span>
+                                                        <span className="text-[#0F172A] font-medium">{maxPerms > 0 ? Math.round(permCount / maxPerms * 100) : 0}%</span>
                                                     </div>
                                                     <div className="w-full h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
                                                         <div className="h-full rounded-full" style={{ width: `${maxPerms > 0 ? (permCount / maxPerms) * 100 : 0}%`, backgroundColor: color }} />
                                                     </div>
                                                 </div>
 
-                                                <div className="flex items-center justify-between text-[10px] text-[#94A3B8] mb-3">
-                                                    <span>{usersCount} user{usersCount !== 1 ? "s" : ""} assigned</span>
+                                                <div className="roles-module-card-meta mb-3">
+                                                    <span><Users size={12} /> {usersCount} user{usersCount !== 1 ? "s" : ""} assigned</span>
+                                                    <span><Lock size={12} /> {permCount} permissions</span>
                                                     <span>Created {new Date(role.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
                                                 </div>
 

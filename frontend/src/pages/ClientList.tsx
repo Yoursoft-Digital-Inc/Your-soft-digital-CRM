@@ -1,5 +1,5 @@
 // src/pages/ClientList.tsx
-import { forwardRef, useEffect, useState, useMemo } from "react";
+import { forwardRef, useEffect, useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
@@ -85,7 +85,6 @@ import {
   UserX,
   Clock,
   ArrowUpRight,
-  ArrowDownRight,
   Sparkles,
   RefreshCw,
   X,
@@ -103,7 +102,8 @@ import {
   MoreVertical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getClients, deleteClient } from "@/services/clientService";
+import { getCanadianPhoneError, getEmailAddressError, getPersonNameError } from "@contracts/contact";
+import { getClients, createClient, deleteClient } from "@/services/clientService";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import {
@@ -311,11 +311,35 @@ const mapClientFromApi = (client: any): Client => ({
 // STAT CARD COMPONENT
 // ============================================
 
+const parseClientCsv = (content: string): string[][] => {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < content.length; index += 1) {
+    const character = content[index];
+    if (character === '"') {
+      if (quoted && content[index + 1] === '"') { field += '"'; index += 1; }
+      else quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(field); field = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && content[index + 1] === "\n") index += 1;
+      row.push(field);
+      if (row.some((value) => value.trim())) rows.push(row);
+      row = []; field = "";
+    } else field += character;
+  }
+  if (quoted) throw new Error("CSV has an unclosed quoted field.");
+  row.push(field);
+  if (row.some((value) => value.trim())) rows.push(row);
+  return rows;
+};
+
 const StatCard = ({
   title,
   value,
   subtitle,
-  trend,
   icon: Icon,
   artwork,
   color,
@@ -324,7 +348,6 @@ const StatCard = ({
   title: string;
   value: string | number;
   subtitle: string;
-  trend?: number;
   icon: React.ElementType;
   artwork?: string;
   color: "teal" | "gold" | "navy" | "purple" | "green" | "red";
@@ -361,15 +384,6 @@ const StatCard = ({
           <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
             {artwork ? <img src={artwork} alt="" className="h-9 w-9 object-contain" /> : <Icon size={18} className={colors.text} />}
           </div>
-          {trend !== undefined && (
-            <div className={cn(
-              "flex items-center gap-1 text-xs font-medium",
-              trend >= 0 ? "text-emerald-600" : "text-red-600"
-            )}>
-              {trend >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-              {Math.abs(trend)}%
-            </div>
-          )}
         </div>
       </div>
       <svg className="mt-3 h-8 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
@@ -1045,6 +1059,7 @@ const ClientListPage = () => {
   const canCreateClients = useCanPerformAction("clients", "create");
   const canUpdateClients = useCanPerformAction("clients", "update");
   const canDeleteClients = useCanPerformAction("clients", "delete");
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   const showPermissionDenied = (description: string) => {
     toast({
@@ -1057,6 +1072,7 @@ const ClientListPage = () => {
   // State
   const [clients, setClients] = useState<Client[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isImporting, setIsImporting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [selectedClients, setSelectedClients] = useState<Array<Client["id"]>>(
@@ -1358,6 +1374,7 @@ const ClientListPage = () => {
   const handleExport = () => {
     const columns: Array<{ label: string; key: keyof Client }> = [
       { label: "Client", key: "clientName" },
+      { label: "Type", key: "clientType" },
       { label: "Company", key: "companyName" },
       { label: "Contact", key: "primaryContactName" },
       { label: "Email", key: "primaryEmail" },
@@ -1394,6 +1411,74 @@ const ClientListPage = () => {
     });
   };
 
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!canCreateClients) {
+      showPermissionDenied("You do not have permission to create clients.");
+      return;
+    }
+    let imported = 0;
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Choose a CSV smaller than 1 MB.");
+      const [header, ...rows] = parseClientCsv(await file.text());
+      if (!header || !rows.length || rows.length > 100) throw new Error("CSV must contain 1 to 100 client rows.");
+      const columns = header.map((value) => value.trim().toLowerCase());
+      const field = (row: string[], label: string) => (row[columns.indexOf(label)] || "").trim();
+      if (!columns.includes("client") || !columns.includes("email") || !columns.includes("phone")) {
+        throw new Error("CSV needs Client, Email, and Phone columns. You can use an exported client CSV as a template.");
+      }
+      const existingEmails = new Set(clients.map((client) => client.primaryEmail?.toLowerCase()).filter(Boolean));
+      const candidates = rows.map((row, index) => {
+        const name = field(row, "client");
+        const email = field(row, "email").toLowerCase();
+        const phone = field(row, "phone");
+        const type = field(row, "type").toUpperCase();
+        const contact = field(row, "contact") === "-" ? "" : field(row, "contact");
+        const status = field(row, "status").toUpperCase();
+        if (!name) throw new Error(`Row ${index + 2}: Client name is required.`);
+        const validationError = getEmailAddressError(email, "Email", { required: true })
+          || getCanadianPhoneError(phone, "Phone", { required: true })
+          || getPersonNameError(contact, "Contact name");
+        if (validationError) throw new Error(`Row ${index + 2}: ${validationError}`);
+        if (type && !["BUSINESS", "INDIVIDUAL"].includes(type)) throw new Error(`Row ${index + 2}: Type must be Business or Individual.`);
+        if (type === "INDIVIDUAL") {
+          const nameError = getPersonNameError(name, "Client name", { required: true });
+          if (nameError) throw new Error(`Row ${index + 2}: ${nameError}`);
+        }
+        if (status && !["ACTIVE", "INACTIVE"].includes(status)) throw new Error(`Row ${index + 2}: Status must be Active or Inactive.`);
+        return { name, email, phone, type: type || "BUSINESS", company: field(row, "company"), contact, city: field(row, "city"), status: status || "ACTIVE" };
+      });
+      setIsImporting(true);
+      let skipped = 0;
+      for (const candidate of candidates) {
+        if (existingEmails.has(candidate.email)) { skipped += 1; continue; }
+        await createClient({
+          clientName: candidate.name,
+          clientType: candidate.type,
+          companyName: candidate.company || null,
+          primaryEmail: candidate.email,
+          primaryPhone: candidate.phone,
+          status: candidate.status,
+          contactName: candidate.contact || null,
+          city: candidate.city || null,
+          country: "Canada",
+          currency: "CAD",
+        });
+        existingEmails.add(candidate.email);
+        imported += 1;
+      }
+      await fetchClients();
+      toast({ title: "Import complete", description: `${imported} clients imported${skipped ? `, ${skipped} duplicates skipped` : ""}.` });
+    } catch (error) {
+      if (imported) await fetchClients();
+      toast({ title: "Import failed", description: `${error instanceof Error ? error.message : "Could not import clients."}${imported ? ` ${imported} rows were imported before the error.` : ""}`, variant: "destructive" });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   const clearFilters = () => {
     setFilters({
       status: "all",
@@ -1424,6 +1509,7 @@ const ClientListPage = () => {
         )}
       >
         <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
+        <input ref={importInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => void handleImport(event)} />
         {/* ============================================ */}
         {/* HEADER */}
         {/* ============================================ */}
@@ -1554,10 +1640,13 @@ const ClientListPage = () => {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
+                  type="button"
+                  disabled={isImporting || !canCreateClients}
+                  onClick={() => importInputRef.current?.click()}
                   className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-sm border border-[rgba(15,23,42,0.06)] text-[#0F172A] rounded-md hover:bg-white/20 transition-colors"
                 >
-                  <Upload size={16} />
-                  Import
+                  {isImporting ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                  {isImporting ? "Importing..." : "Import"}
                 </motion.button>
               </div>
             </div>
@@ -1569,7 +1658,6 @@ const ClientListPage = () => {
               title="Total Clients"
               value={stats.total}
               subtitle="All registered clients"
-              trend={12}
               icon={Users}
               artwork="/assets/zodo-reference/client-directory/purpleuser.svg"
               color="teal"
@@ -1578,8 +1666,7 @@ const ClientListPage = () => {
             <StatCard
               title="Active Clients"
               value={stats.active}
-              subtitle={`${Math.round((stats.active / stats.total) * 100)}% of total`}
-              trend={8}
+              subtitle={`${stats.total ? Math.round((stats.active / stats.total) * 100) : 0}% of total`}
               icon={UserCheck}
               artwork="/assets/zodo-reference/client-directory/active-client.svg"
               color="green"
@@ -1589,7 +1676,6 @@ const ClientListPage = () => {
               title="Total Revenue"
               value={formatCurrency(stats.totalRevenue)}
               subtitle="Lifetime earnings"
-              trend={15}
               icon={DollarSign}
               artwork="/assets/zodo-reference/client-directory/total-revenue.svg"
               color="gold"
@@ -1599,7 +1685,6 @@ const ClientListPage = () => {
               title="Outstanding"
               value={formatCurrency(stats.totalOutstanding)}
               subtitle="Pending payments"
-              trend={-5}
               icon={AlertCircle}
               artwork="/assets/zodo-reference/client-directory/outstanding.svg"
               color="red"
@@ -1609,7 +1694,6 @@ const ClientListPage = () => {
               title="Revenue Generated"
               value={formatCurrency(stats.totalRevenue)}
               subtitle="Total attributed"
-              trend={10}
               icon={TrendingUp}
               artwork="/assets/zodo-reference/client-directory/revenue-generated-zodo.svg"
               color="gold"
@@ -1619,7 +1703,6 @@ const ClientListPage = () => {
               title="Conversion Rate"
               value={`${stats.total ? Math.round((stats.active / stats.total) * 100) : 0}%`}
               subtitle="Avg rate"
-              trend={6}
               icon={ArrowUpRight}
               artwork="/assets/zodo-reference/client-directory/conversion-rate.svg"
               color="teal"

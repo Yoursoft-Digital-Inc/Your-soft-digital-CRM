@@ -347,7 +347,57 @@
   font-size: 11px;
 }
 
+.all-leads-reference .al-kpi-caption { margin-top: 5px; color: #9292aa; font-size: 10px; }
+.all-leads-source-donut-row { display: flex; justify-content: center; padding: 3px 0 12px; }
+.al-live-donut { position: relative; width: 118px; height: 118px; flex: 0 0 118px; border-radius: 50%; }
+.al-live-donut-center { position: absolute; inset: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #1a1a2e; }
+.al-live-donut-center strong { font-size: 21px; line-height: 1.1; }
+.al-live-donut-center span { margin-top: 2px; color: #9999ad; font-size: 11px; }
+
+.all-leads-analytics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.all-leads-analytics-card { min-width: 0; min-height: 180px; padding: 17px; border: 1px solid #e7e8ef; border-radius: 12px; background: #fff; box-shadow: 0 5px 18px rgba(44, 45, 72, .035); }
+.all-leads-analytics-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.all-leads-analytics-head h2 { color: #29293f; font-size: 14px; font-weight: 700; }
+.all-leads-analytics-head span, .all-leads-analytics-head button { color: #777997; font-size: 11px; }
+.all-leads-analytics-head button { color: #6545d5; font-weight: 600; }
+.all-leads-activity-chart { display: block; width: 100%; height: 100px; }
+.all-leads-activity-labels { display: flex; justify-content: space-between; color: #9899ad; font-size: 10px; }
+.all-leads-conversion-body { display: flex; align-items: center; gap: 18px; }
+.all-leads-conversion-body .al-live-donut { width: 112px; height: 112px; flex-basis: 112px; }
+.all-leads-conversion-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; color: #77788d; font-size: 12px; }
+.all-leads-conversion-list li { display: flex; align-items: center; gap: 7px; }
+.all-leads-conversion-list i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.all-leads-conversion-list strong { color: #27273d; }
+.all-leads-top-sources { display: grid; gap: 12px; }
+.all-leads-top-source { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+.all-leads-top-source-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 8px; color: #fff; }
+.all-leads-top-source-detail { flex: 1; min-width: 0; }
+.all-leads-top-source-detail > span { display: flex; justify-content: space-between; gap: 5px; margin-bottom: 5px; }
+.all-leads-top-source-detail b { overflow: hidden; color: #43445d; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.all-leads-top-source-detail small { color: #828399; font-size: 10px; white-space: nowrap; }
+.all-leads-top-source-detail > i { display: block; height: 5px; overflow: hidden; border-radius: 5px; background: #efeff7; }
+.all-leads-top-source-detail em { display: block; height: 100%; border-radius: inherit; }
+.all-leads-recent-list { display: grid; }
+.all-leads-recent-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; text-align: left; }
+.all-leads-recent-avatar { display: flex; align-items: center; justify-content: center; flex: 0 0 27px; width: 27px; height: 27px; border-radius: 50%; background: #ede9fe; color: #6545d5; font-size: 10px; font-weight: 700; }
+.all-leads-recent-row strong { overflow: hidden; flex: 1; color: #33334c; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.all-leads-recent-status { padding: 3px 6px; border-radius: 12px; background: #f2efff; color: #6545d5; font-size: 9px; text-transform: capitalize; }
+.all-leads-recent-row time { color: #9999ad; font-size: 9px; white-space: nowrap; }
+.all-leads-grow-card { position: relative; min-height: 180px; overflow: hidden; padding: 18px; border-radius: 12px; background: linear-gradient(135deg, #684de0, #8b6ef2); color: #fff; }
+.all-leads-grow-card h2 { position: relative; z-index: 1; font-size: 15px; font-weight: 700; }
+.all-leads-grow-card p { position: relative; z-index: 1; max-width: 210px; margin-top: 8px; font-size: 11px; line-height: 1.5; }
+.all-leads-grow-card button { position: relative; z-index: 1; display: flex; align-items: center; gap: 7px; margin-top: 17px; padding: 8px 11px; border-radius: 7px; background: #fff; color: #6343d3; font-size: 11px; font-weight: 700; }
+.all-leads-grow-mark { position: absolute; right: 10px; bottom: -17px; color: rgba(255,255,255,.25); }
+
 .all-leads-main-card { border-color: #e7e8ef !important; }
+
+.all-leads-filter-toolbar { flex-wrap: wrap; }
+.all-leads-filter-toolbar .all-leads-search-field { flex: 1 1 290px; min-width: 190px; max-width: 340px; }
+.all-leads-filter-toolbar > div:nth-child(2) { display: contents; }
+.all-leads-filter-toolbar > div:nth-child(2) > button:nth-child(1) { width: 120px; }
+.all-leads-filter-toolbar > div:nth-child(2) > button:nth-child(2) { width: 114px; }
+.all-leads-filter-toolbar > div:nth-child(2) > button:nth-child(3) { width: 80px; }
+.all-leads-main-card .responsive-table { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #c8c2e3 transparent; }
 
 .all-leads-main-card > div:first-child {
   padding: 14px 16px;
@@ -396,9 +446,14 @@
 .all-leads-main-card tbody tr { border-bottom-color: #eeeef3; }
 .all-leads-main-card tbody tr:hover { background: #fafafe; }
 
+@media (max-width: 1360px) {
+  .all-leads-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+
 @media (max-width: 1180px) {
   .all-leads-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .all-leads-workspace-grid { grid-template-columns: 230px minmax(0, 1fr); }
+  .all-leads-analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
@@ -438,4 +493,5 @@
   .all-leads-filter-rail { gap: 10px; }
   .all-leads-rail-card { min-width: 235px; }
   .all-leads-main-card > div:first-child { padding: 12px; }
+  .all-leads-analytics-grid { grid-template-columns: 1fr; }
 }

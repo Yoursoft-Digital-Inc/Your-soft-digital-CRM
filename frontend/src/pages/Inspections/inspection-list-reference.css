@@ -1,0 +1,103 @@
+.inspection-list-page {
+  background: #f0f2f8;
+}
+
+.inspection-list-page .inspection-list-reference-heading {
+  padding-top: 4px;
+}
+
+.inspection-list-page .inspection-list-reference-heading h2 {
+  color: #1e1e3f;
+  letter-spacing: -0.03em;
+}
+
+.inspection-list-page .inspection-list-stat-card {
+  border-color: #ececf4;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(30, 30, 63, 0.04);
+}
+
+.inspection-list-page .inspection-list-stat-card > div:first-child {
+  display: none;
+}
+
+.inspection-list-page .inspection-list-stat-card > div:last-child {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+.inspection-list-page .inspection-list-stat-card > div:last-child > div:first-child {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+
+.inspection-list-page .inspection-list-stat-card > div:last-child > div:last-child {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 50%;
+}
+
+.inspection-list-page .inspection-list-stat-card p {
+  margin: 0;
+  color: #4b4b60;
+  font-size: 12px;
+}
+
+.inspection-list-page .inspection-list-stat-card p.text-2xl {
+  color: #1e1e3f;
+  font-size: 22px;
+}
+
+.inspection-list-page .inspection-list-workspace {
+  border-color: #ececf4;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(30, 30, 63, 0.04);
+}
+
+.inspection-list-page .inspection-list-workspace table {
+  min-width: 1180px;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.inspection-list-page .inspection-list-workspace thead {
+  background: transparent;
+}
+
+.inspection-list-page .inspection-list-workspace thead tr {
+  border: 0;
+}
+
+.inspection-list-page .inspection-list-workspace tbody tr {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(30, 30, 63, 0.04);
+}
+
+.inspection-list-page .inspection-list-workspace tbody tr:hover {
+  background: #fbfaff;
+  box-shadow: 0 8px 18px rgba(108, 92, 231, 0.09);
+}
+
+.inspection-list-page .inspection-list-workspace tbody td {
+  border-block: 1px solid #ececf4;
+}
+
+.inspection-list-page .inspection-list-workspace tbody td:first-child {
+  border-left: 1px solid #ececf4;
+  border-radius: 12px 0 0 12px;
+}
+
+.inspection-list-page .inspection-list-workspace tbody td:last-child {
+  border-right: 1px solid #ececf4;
+  border-radius: 0 12px 12px 0;
+}
+
+@media (max-width: 1023px) {
+  .inspection-list-page .inspection-list-workspace table {
+    min-width: 0;
+  }
+}

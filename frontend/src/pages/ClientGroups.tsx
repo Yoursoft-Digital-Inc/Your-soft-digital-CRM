@@ -1,7 +1,8 @@
 
 // src/pages/ClientGroups.tsx
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import "./client-groups-reference.css";
 import {
   getGroups,
   createGroup as createGroupApi,
@@ -605,6 +606,7 @@ const StatCard = ({
   icon: Icon,
   color,
   trend,
+  sparklineData = [],
   delay = 0,
 }: {
   title: string;
@@ -613,15 +615,21 @@ const StatCard = ({
   icon: LucideIcon;
   color: string;
   trend?: { value: number; label: string };
+  sparklineData?: number[];
   delay?: number;
 }) => {
+  const values = sparklineData.length > 1 ? sparklineData : [0, 0, 0, 0, 0];
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const range = max - min || 1;
+  const points = values.map((entry, index) => `${index * (160 / (values.length - 1))},${32 - ((entry - min) / range) * 26}`).join(" ");
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="client-groups-stat-card relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all overflow-hidden group"
     >
       <div
         className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all"
@@ -661,6 +669,7 @@ const StatCard = ({
           <Icon size={22} style={{ color }} />
         </div>
       </div>
+      <svg className="client-groups-stat-sparkline" viewBox="0 0 160 38" preserveAspectRatio="none" role="img" aria-label={`${title} values across groups`}><polyline points={points} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </motion.div>
   );
 };
@@ -675,6 +684,9 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
   onEdit: () => void;
   onDelete: () => void;
   onManageMembers: () => void;
+  onDuplicate: () => void;
+  onEmail: () => void;
+  onExportMembers: () => void;
   delay?: number;
 }>(({
   group,
@@ -682,6 +694,9 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
   onEdit,
   onDelete,
   onManageMembers,
+  onDuplicate,
+  onEmail,
+  onExportMembers,
   delay = 0,
 }, ref) => {
   const IconComponent = groupIcons[group.icon] || Users;
@@ -694,13 +709,13 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all group cursor-pointer"
+      className="client-groups-card relative bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all group cursor-pointer"
       onClick={onClick}
     >
       {/* Color Header */}
       <div
-        className="h-2"
-        style={{ backgroundColor: group.color }}
+        className="client-groups-card-banner"
+        style={{ background: `linear-gradient(125deg, ${group.color}ae, ${group.color})` }}
       />
 
       {/* Actions */}
@@ -728,14 +743,14 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
             <DropdownMenuItem onClick={onEdit} className="rounded-md">
               <Pencil size={14} className="mr-2" /> Edit Group
             </DropdownMenuItem>
-            <DropdownMenuItem className="rounded-md">
+            <DropdownMenuItem onClick={onDuplicate} className="rounded-md">
               <Copy size={14} className="mr-2" /> Duplicate
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="rounded-md">
+            <DropdownMenuItem onClick={onEmail} className="rounded-md">
               <Mail size={14} className="mr-2" /> Email Group
             </DropdownMenuItem>
-            <DropdownMenuItem className="rounded-md">
+            <DropdownMenuItem onClick={onExportMembers} className="rounded-md">
               <Download size={14} className="mr-2" /> Export Members
             </DropdownMenuItem>
             {!group.isDefault && (
@@ -1758,6 +1773,7 @@ const ClientGroupsPage = () => {
   const [currentGroup, setCurrentGroup] = useState<ClientGroup | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [isOffline, setIsOffline] = useState(
     typeof window !== "undefined" ? !window.navigator.onLine : false
   );
@@ -1932,6 +1948,78 @@ const ClientGroupsPage = () => {
     setIsDeleteAlertOpen(true);
   };
 
+  const downloadFile = (name: string, body: string, mimeType: string) => {
+    const url = URL.createObjectURL(new Blob([body], { type: mimeType }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleExportGroups = () => {
+    const definitions = filteredGroups.map(({ name, description, color, icon, type }) => ({ name, description, color, icon, type }));
+    downloadFile("client-groups.json", JSON.stringify(definitions, null, 2), "application/json");
+    toast({ title: "Groups Exported", description: `${definitions.length} group definitions downloaded as JSON.` });
+  };
+
+  const handleImportGroups = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Choose a JSON file smaller than 1 MB.");
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!Array.isArray(parsed) || parsed.length > 100) throw new Error("File must contain an array of up to 100 groups.");
+      const existing = new Set(groups.map((group) => group.name.trim().toLowerCase()));
+      let imported = 0;
+      let skipped = 0;
+      for (const item of parsed) {
+        if (!item || typeof item !== "object") { skipped++; continue; }
+        const definition = item as Record<string, unknown>;
+        const name = typeof definition.name === "string" ? definition.name.trim() : "";
+        if (!name || name.length > 120 || existing.has(name.toLowerCase())) { skipped++; continue; }
+        const type = typeof definition.type === "string" && groupTypes.some((entry) => entry.id === definition.type) ? definition.type : "custom";
+        await createGroupApi({
+          name,
+          description: typeof definition.description === "string" ? definition.description.slice(0, 1000) : undefined,
+          color: typeof definition.color === "string" && /^#[0-9a-f]{6}$/i.test(definition.color) ? definition.color : "#8B5CF6",
+          icon: typeof definition.icon === "string" && definition.icon in groupIcons ? definition.icon : "users",
+          type,
+        });
+        existing.add(name.toLowerCase());
+        imported++;
+      }
+      await fetchData();
+      toast({ title: "Import Completed", description: `${imported} groups imported${skipped ? `, ${skipped} skipped` : ""}.` });
+    } catch (error) {
+      await fetchData();
+      toast({ title: "Import Failed", description: error instanceof Error ? error.message : "Could not import groups.", variant: "destructive" });
+    }
+  };
+
+  const handleDuplicateGroup = async (group: ClientGroup) => {
+    try {
+      await createGroupApi({ name: `${group.name} Copy`, description: group.description, color: group.color, icon: group.icon, type: group.type });
+      await fetchData();
+      toast({ title: "Group Duplicated", description: `Created a copy of ${group.name}.` });
+    } catch {
+      toast({ title: "Duplicate Failed", description: "Could not create a copy of this group.", variant: "destructive" });
+    }
+  };
+
+  const handleEmailGroup = (group: ClientGroup) => {
+    const recipients = group.members.map((member) => member.email).filter(Boolean);
+    if (!recipients.length) { toast({ title: "No Email Recipients", description: "Add members with email addresses to this group first." }); return; }
+    window.location.href = `mailto:?bcc=${encodeURIComponent(recipients.join(","))}`;
+  };
+
+  const handleExportMembers = (group: ClientGroup) => {
+    const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+    const rows = [["Name", "Email", "Phone", "Company"], ...group.members.map(({ name, email, phone, company }) => [name, email, phone, company || ""])];
+    downloadFile(`${group.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-members.csv`, rows.map((row) => row.map((value) => csvCell(value || "")).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+  };
+
   const handleFormSubmit = async (data: Partial<ClientGroup>) => {
     try {
       if (currentGroup) {
@@ -2045,7 +2133,7 @@ const ClientGroupsPage = () => {
     Boolean(searchQuery) || selectedType !== "all" || sortBy !== "name";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]" {...handlers}>
+    <div className="client-groups-reference-page min-h-screen bg-[#F8FAFC]" {...handlers}>
       {isMobile ? (
         <PullToRefreshIndicator
           pullDistance={pullDistance}
@@ -2054,6 +2142,7 @@ const ClientGroupsPage = () => {
       ) : null}
 
       <main className="w-full min-w-0 overflow-x-hidden overflow-y-auto pb-24 md:pb-0">
+        <input ref={importInputRef} type="file" accept=".json,application/json" className="hidden" onChange={(event) => void handleImportGroups(event)} />
         {/* Header */}
         <div className="crm-module-header sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-[rgba(15,23,42,0.06)]">
           <div className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
@@ -2078,13 +2167,13 @@ const ClientGroupsPage = () => {
 
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 xl:justify-end">
                 {!isMobile && (
-                  <Button variant="outline" className="rounded-md gap-2">
+                  <Button variant="outline" className="rounded-md gap-2" onClick={() => importInputRef.current?.click()}>
                     <Upload size={16} />
                     Import
                   </Button>
                 )}
                 {!isMobile && (
-                  <Button variant="outline" className="rounded-md gap-2">
+                  <Button variant="outline" className="rounded-md gap-2" onClick={handleExportGroups}>
                     <Download size={16} />
                     Export
                   </Button>
@@ -2126,7 +2215,7 @@ const ClientGroupsPage = () => {
             {/* Stats */}
             <div
               className={cn(
-                "gap-3 sm:gap-4",
+                "client-groups-stats gap-3 sm:gap-4",
                 isMobile
                   ? "flex overflow-x-auto pb-1"
                   : "grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5"
@@ -2136,6 +2225,8 @@ const ClientGroupsPage = () => {
                 {
                   title: "Total Groups",
                   value: stats.totalGroups,
+                  subtitle: "All groups",
+                  sparklineData: [0, ...groups.slice().sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).map((_, index) => index + 1)],
                   icon: Layers,
                   color: "#8B5CF6",
                   delay: 0,
@@ -2143,21 +2234,26 @@ const ClientGroupsPage = () => {
                 {
                   title: "Total Clients",
                   value: stats.totalClients,
+                  subtitle: "Across all groups",
+                  sparklineData: groups.map((group) => group.memberCount),
                   icon: Users,
-                  color: "#3B82F6",
+                  color: "#28C76F",
                   delay: 0.05,
                 },
                 {
                   title: "Avg Group Size",
                   value: stats.avgGroupSize,
                   subtitle: "clients per group",
+                  sparklineData: groups.map((group) => group.memberCount),
                   icon: Target,
-                  color: "#10B981",
+                  color: "#0EA5E9",
                   delay: 0.1,
                 },
                 {
                   title: "Total Revenue",
                   value: formatCurrency(stats.totalRevenue),
+                  subtitle: "From all groups",
+                  sparklineData: groups.map((group) => group.totalRevenue),
                   icon: CircleDollarSign,
                   color: "#22D3EE",
                   delay: 0.15,
@@ -2166,6 +2262,7 @@ const ClientGroupsPage = () => {
                   title: "Top Group",
                   value: stats.topGroup,
                   subtitle: "by revenue",
+                  sparklineData: groups.map((group) => group.totalRevenue),
                   icon: Crown,
                   color: "#FBBF24",
                   delay: 0.2,
@@ -2429,6 +2526,9 @@ const ClientGroupsPage = () => {
                     onEdit={() => handleEditGroup(group)}
                     onDelete={() => handleDeleteGroup(group)}
                     onManageMembers={() => handleManageMembers(group)}
+                    onDuplicate={() => void handleDuplicateGroup(group)}
+                    onEmail={() => handleEmailGroup(group)}
+                    onExportMembers={() => handleExportMembers(group)}
                     delay={index * 0.05}
                   />
                 ))}

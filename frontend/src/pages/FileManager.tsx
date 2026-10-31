@@ -1,6 +1,7 @@
 // src/pages/FileManager.tsx
 
 import React, { useRef, useState, useCallback, useMemo, useEffect } from "react";
+import "./file-manager-reference.css";
 import { useSearchParams } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { motion, AnimatePresence } from "framer-motion";
@@ -635,6 +636,7 @@ const StatCard = ({
   };
 
   const colors = colorClasses[color];
+  const sparkColor = { teal: "#39aaf8", gold: "#ff9f43", navy: "#6c5ce7", purple: "#f45a91", green: "#28c76f", blue: "#8b7cf6" }[color];
 
   return (
     <motion.div
@@ -667,7 +669,7 @@ const StatCard = ({
           <Icon size={18} className={colors.text} />
         </div>
       </div>
-      <svg className="file-manager-stat-sparkline" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="file-manager-stat-sparkline" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true" style={{ stroke: sparkColor }}>
         <path d="M0 25 23 21 46 26 69 17 92 23 115 13 138 19 160 10" />
         <circle cx="23" cy="21" r="2.4" />
         <circle cx="69" cy="17" r="2.4" />
@@ -2520,6 +2522,7 @@ const FileManagerPage = () => {
               New Folder
             </Button>
 
+            <div className="file-manager-navigation-card">
             {/* Navigation */}
             <nav className="flex-1 space-y-1">
               {[
@@ -2529,10 +2532,11 @@ const FileManagerPage = () => {
                 { id: "shared", icon: Share2, label: "Shared", count: stats.sharedItems },
                 { id: "trash", icon: Trash2, label: "Trash", count: null },
               ].map((item) => (
+                <React.Fragment key={item.id}>
                 <motion.button
-                  key={item.id}
                   whileHover={{ x: 4 }}
                   onClick={() => handleTabChange(item.id)}
+                  data-active={activeTab === item.id}
                   className={cn(
                     "w-full flex items-center justify-between px-4 py-3 rounded-md transition-all",
                     activeTab === item.id
@@ -2555,6 +2559,13 @@ const FileManagerPage = () => {
                     </span>
                   )}
                 </motion.button>
+                {item.id === "all" && (
+                  <div className="file-manager-navigation-storage" aria-label={`${formatBytes(storageUsed)} of ${formatBytes(storageTotal)} used`}>
+                    <Progress value={storagePercentage} className="h-1.5" />
+                    <span>{formatBytes(storageUsed)} of {formatBytes(storageTotal)} used</span>
+                  </div>
+                )}
+                </React.Fragment>
               ))}
             </nav>
 
@@ -2580,6 +2591,7 @@ const FileManagerPage = () => {
                   </button>
                 ))}
               </div>
+            </div>
             </div>
 
             {/* Storage Info */}

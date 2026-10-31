@@ -1,5 +1,5 @@
 // src/pages/ClientContactList.tsx
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -109,11 +109,12 @@ import {
   Twitter,
   CheckCircle2,
   Clock,
-  FileSpreadsheet,
   FileText,
   Columns,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
+import "./client-contacts-reference.css";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
   ListCardSkeleton,
@@ -129,6 +130,31 @@ import {
 // ============================================
 // TYPES
 // ============================================
+
+const parseContactsCsv = (content: string): string[][] => {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < content.length; index += 1) {
+    const character = content[index];
+    if (character === '"') {
+      if (quoted && content[index + 1] === '"') { field += '"'; index += 1; }
+      else quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(field); field = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && content[index + 1] === "\n") index += 1;
+      row.push(field);
+      if (row.some((value) => value.trim())) rows.push(row);
+      row = []; field = "";
+    } else field += character;
+  }
+  if (quoted) throw new Error("CSV has an unclosed quoted field.");
+  row.push(field);
+  if (row.some((value) => value.trim())) rows.push(row);
+  return rows;
+};
 
 interface Contact {
   id: string;
@@ -268,6 +294,10 @@ const StatCard = ({
           {artwork ? <img src={artwork} alt="" className="h-9 w-9 object-contain" /> : <Icon size={18} className={colors.text} />}
         </div>
       </div>
+      <svg className="mt-3 h-8 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7 L220 32 L0 32 Z" fill="currentColor" className={colors.text} opacity=".06" />
+      </svg>
     </motion.div>
   );
 };
@@ -1233,11 +1263,14 @@ const ClientContactListPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isMobile, isTablet } = useIsMobile();
+  const canCreateContacts = useCanPerformAction("contacts", "create");
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   // State
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [clients, setClients] = useState<{ id: string; clientName: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isImporting, setIsImporting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [selectedContacts, setSelectedContacts] = useState<Contact['id'][]>([]);
@@ -1545,6 +1578,79 @@ const ClientContactListPage = () => {
     window.location.href = `tel:${contact.contactNo}`;
   };
 
+  const handleExportContacts = () => {
+    const cell = (value: unknown) => {
+      const text = String(value ?? "");
+      const safe = /^\s*[=+@-]/.test(text) ? `'${text}` : text;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const rows = [
+      ["Contact", "Company", "Role", "Email", "Phone", "Type", "Primary"],
+      ...filteredContacts.map((contact) => [contact.contactPerson, contact.clientName, contact.designation, contact.contactEmail, contact.contactNo, contact.type, contact.isPrimary ? "Yes" : "No"]),
+    ];
+    const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "client-contacts.csv";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast({ title: "Exported", description: `${filteredContacts.length} contacts exported to CSV.` });
+  };
+
+  const handleImportContacts = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!canCreateContacts) {
+      toast({ title: "Permission denied", description: "You do not have permission to create contacts.", variant: "destructive" });
+      return;
+    }
+    let imported = 0;
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Choose a CSV smaller than 1 MB.");
+      const [header, ...rows] = parseContactsCsv(await file.text());
+      if (!header || !rows.length || rows.length > 100) throw new Error("CSV must contain 1 to 100 contact rows.");
+      const columns = header.map((value) => value.trim().toLowerCase());
+      const field = (row: string[], label: string) => (row[columns.indexOf(label)] || "").trim();
+      if (!columns.includes("contact") || !columns.includes("email")) throw new Error("CSV needs Contact and Email columns. Export contacts to get a template.");
+      const existing = new Set(contacts.map((contact) => contact.contactEmail.toLowerCase()).filter(Boolean));
+      const candidates = rows.map((row, index) => {
+        const name = field(row, "contact");
+        const email = field(row, "email").toLowerCase();
+        const phone = field(row, "phone");
+        const validationError = getPersonNameError(name, "Contact name", { required: true })
+          || getEmailAddressError(email, "Email", { required: true })
+          || getCanadianPhoneError(phone, "Phone");
+        if (validationError) throw new Error(`Row ${index + 2}: ${validationError}`);
+        return { name, email, company: field(row, "company"), role: field(row, "role"), phone, type: field(row, "type"), primary: field(row, "primary") };
+      });
+      setIsImporting(true);
+      let skipped = 0;
+      for (const candidate of candidates) {
+        if (existing.has(candidate.email)) { skipped += 1; continue; }
+        const client = clients.find((entry) => entry.clientName.toLowerCase() === candidate.company.toLowerCase());
+        await api.post("/contacts", {
+          contactName: candidate.name,
+          email: candidate.email,
+          companyId: client?.id,
+          jobTitle: candidate.role || undefined,
+          officePhone: candidate.phone || undefined,
+          type: candidate.type.toUpperCase() === "LEAD" ? "LEAD" : "CLIENT",
+          isPrimaryContact: /^(yes|true|1)$/i.test(candidate.primary),
+        });
+        existing.add(candidate.email);
+        imported += 1;
+      }
+      await fetchContacts();
+      toast({ title: "Import complete", description: `${imported} contacts imported${skipped ? `, ${skipped} duplicates skipped` : ""}.` });
+    } catch (error) {
+      if (imported) await fetchContacts();
+      toast({ title: "Import failed", description: `${error instanceof Error ? error.message : "Could not import contacts."}${imported ? ` ${imported} rows were imported before the error.` : ""}`, variant: "destructive" });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   const openContactClientDetail = (contact: Contact) => {
     if (!contact.clientId) {
       toast({
@@ -1579,7 +1685,7 @@ const ClientContactListPage = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#F8FAFC]"
+      className="client-contacts-reference-page min-h-screen bg-[#F8FAFC]"
       onTouchStart={handlers.onTouchStart}
       onTouchMove={handlers.onTouchMove}
       onTouchEnd={handlers.onTouchEnd}
@@ -1591,6 +1697,7 @@ const ClientContactListPage = () => {
         )}
       >
         <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
+        <input ref={importInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => void handleImportContacts(event)} />
         {/* Header */}
         <header className="crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]/50">
           <div className="flex h-20 items-center justify-between px-6">
@@ -1698,13 +1805,9 @@ const ClientContactListPage = () => {
                     </motion.button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="rounded-md">
-                    <DropdownMenuItem className="rounded-md">
+                    <DropdownMenuItem onClick={handleExportContacts} className="rounded-md">
                       <FileText size={14} className="mr-2" />
                       Export as CSV
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="rounded-md">
-                      <FileSpreadsheet size={14} className="mr-2" />
-                      Export as Excel
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -1712,17 +1815,20 @@ const ClientContactListPage = () => {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
+                  type="button"
+                  disabled={isImporting || !canCreateContacts}
+                  onClick={() => importInputRef.current?.click()}
                   className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-sm border border-[rgba(15,23,42,0.06)] text-[#0F172A] rounded-md hover:bg-white/20 transition-colors"
                 >
-                  <Upload size={16} />
-                  Import
+                  {isImporting ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                  {isImporting ? "Importing..." : "Import"}
                 </motion.button>
               </div>
             </div>
           </motion.div>
 
           {/* Stats */}
-          <div className={cn("gap-4", isMobile ? "flex overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none]" : "grid grid-cols-2 md:grid-cols-4")}>
+          <div className="contact-reference-stats grid grid-cols-2 gap-4 xl:grid-cols-4">
             <StatCard
               title="Total Contacts"
               value={stats.total}
@@ -1760,6 +1866,27 @@ const ClientContactListPage = () => {
               delay={0.3}
             />
           </div>
+
+          <section className="contact-type-summary" aria-label="Contacts by type">
+            <h2>Contacts by Type</h2>
+            {(() => {
+              const primary = contacts.filter((contact) => contact.isPrimary).length;
+              const lead = contacts.filter((contact) => !contact.isPrimary && contact.type === "Lead").length;
+              const other = Math.max(contacts.length - primary - lead, 0);
+              const total = contacts.length;
+              const primaryEnd = total ? primary / total * 100 : 0;
+              const leadEnd = total ? (primary + lead) / total * 100 : 0;
+              const segments = [
+                { label: "Primary", count: primary, color: "#6b59de" },
+                { label: "Lead", count: lead, color: "#f1a348" },
+                { label: "Other", count: other, color: "#45aeea" },
+              ];
+              return <div className="contact-type-summary-body">
+                <div className="contact-type-donut" role="img" aria-label={segments.map((segment) => `${segment.label}: ${segment.count}`).join(", ")} style={{ background: total ? `conic-gradient(#6b59de 0 ${primaryEnd}%, #f1a348 ${primaryEnd}% ${leadEnd}%, #45aeea ${leadEnd}% 100%)` : "#edf0f6" }}><span><strong>{total}</strong><small>Total</small></span></div>
+                <div className="contact-type-legend">{segments.map((segment) => <div key={segment.label}><i style={{ background: segment.color }} /><span>{segment.label}</span><strong>{segment.count} ({total ? Math.round(segment.count / total * 100) : 0}%)</strong></div>)}</div>
+              </div>;
+            })()}
+          </section>
 
           {/* Toolbar */}
           <motion.div
@@ -1988,7 +2115,7 @@ const ClientContactListPage = () => {
               </div>
             ) : isMobile ? (
               <div className="space-y-3 p-3">
-                <AnimatePresence mode="popLayout">
+                <AnimatePresence>
                   {paginatedContacts.map((contact) => (
                     <MobileContactCard
                       key={contact.id}

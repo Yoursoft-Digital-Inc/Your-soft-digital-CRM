@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   Building2,
 } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/useIsMobile';
@@ -47,6 +47,9 @@ import {
 } from '@/features/clients/components/responsive-helpers';
 import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
 import { getDepartments, getEmployees } from '@/features/users';
+import { isDemoPath } from '@/features/demo/demo-safety';
+import { demoEmployees } from '@/features/demo/demo-data';
+import './all-employees-rail.css';
 import api from '@/lib/axios';
 import { API_ORIGIN } from '@/services/api/config';
 import {
@@ -359,10 +362,49 @@ const mapEmployeeData = (data: ApiEmployee[], departments: Department[]): Employ
   });
 };
 
+const demoDepartmentNames = [...new Set(demoEmployees.map((employee) => employee.department))];
+const demoDepartments: Department[] = demoDepartmentNames.map((name) => ({
+  id: `demo-${name.toLowerCase().replace(/\s+/g, '-')}`,
+  name,
+  code: '',
+  description: '',
+  employeeCount: demoEmployees.filter((employee) => employee.department === name).length,
+  budget: 0,
+  color: '#6c5ce7',
+  createdAt: new Date('2025-01-01'),
+  isActive: true,
+}));
+const demoDirectoryEmployees: Employee[] = demoEmployees.map((employee) => {
+  const [firstName, ...lastNameParts] = employee.name.split(' ');
+  const joinDate = new Date(employee.joinedAt);
+  return {
+    id: employee.id,
+    employeeId: employee.id.toUpperCase(),
+    firstName,
+    lastName: lastNameParts.join(' '),
+    email: employee.email,
+    phone: '',
+    position: employee.role,
+    departmentId: demoDepartments.find((department) => department.name === employee.department)?.id || '',
+    departmentName: employee.department,
+    status: employee.status.toLowerCase() as EmployeeStatus,
+    employmentType: 'full-time',
+    joinDate,
+    salary: 0,
+    skills: [],
+    address: { street: '', city: '', state: '', zipCode: '', country: '' },
+    emergencyContact: { name: '', relationship: '', phone: '' },
+    documents: [],
+    performance: { rating: 0, lastReviewDate: joinDate, nextReviewDate: joinDate },
+  };
+});
+
 const AllEmployeesPage: React.FC = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const demoMode = isDemoPath(pathname);
   const { isMobile } = useIsMobile();
-  const isAdminUser = isStoredEmployeeAdmin(getStoredEmployee());
+  const isAdminUser = demoMode || isStoredEmployeeAdmin(getStoredEmployee());
   const canCreateEmployee = useCanPerformAction('employees', 'create');
   const [searchParams] = useSearchParams();
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -388,13 +430,17 @@ const AllEmployeesPage: React.FC = () => {
   const effectiveViewMode = isMobile ? 'grid' : viewMode;
 
   const openCreateEmployee = useCallback(() => {
+    if (demoMode) {
+      toast.info('Employee changes are unavailable in the public demo.');
+      return;
+    }
     if (!isAdminUser || !canCreateEmployee) {
       toast.error('You do not have permission to add employees.');
       return;
     }
     setEditingEmployee(undefined);
     setIsAddDialogOpen(true);
-  }, [isAdminUser, canCreateEmployee]);
+  }, [demoMode, isAdminUser, canCreateEmployee]);
 
   useEffect(() => {
     window.addEventListener('zodo:employees-create', openCreateEmployee);
@@ -402,12 +448,17 @@ const AllEmployeesPage: React.FC = () => {
   }, [openCreateEmployee]);
 
   useEffect(() => {
-    if (!isAdminUser) {
+    if (!isAdminUser && !demoMode) {
       navigate('/employees/attendance', { replace: true });
     }
-  }, [isAdminUser, navigate]);
+  }, [isAdminUser, demoMode, navigate]);
 
   const refreshData = useCallback(async (showErrorToast = true) => {
+    if (demoMode) {
+      setDepartments(demoDepartments);
+      setEmployees(demoDirectoryEmployees);
+      return { mappedDepartments: demoDepartments, mappedEmployees: demoDirectoryEmployees };
+    }
     if (!isAdminUser) {
       return null;
     }
@@ -429,7 +480,7 @@ const AllEmployeesPage: React.FC = () => {
       }
       return null;
     }
-  }, [isAdminUser]);
+  }, [demoMode, isAdminUser]);
 
   useEffect(() => {
     if (!isAdminUser) {
@@ -569,16 +620,25 @@ const AllEmployeesPage: React.FC = () => {
   };
 
   const handleEditEmployee = (employee: Employee) => {
+    if (demoMode) {
+      toast.info('Employee changes are unavailable in the public demo.');
+      return;
+    }
     setEditingEmployee(employee);
     setIsAddDialogOpen(true);
   };
 
   const handleDeleteEmployee = (employee: Employee) => {
+    if (demoMode) {
+      toast.info('Employee changes are unavailable in the public demo.');
+      return;
+    }
     setEmployeeToDelete(employee);
     setIsDeleteDialogOpen(true);
   };
 
   const confirmDeleteEmployee = async () => {
+    if (demoMode) return;
     if (!employeeToDelete) {
       return;
     }
@@ -599,10 +659,15 @@ const AllEmployeesPage: React.FC = () => {
   };
 
   const handleBulkDelete = () => {
+    if (demoMode) {
+      toast.info('Employee changes are unavailable in the public demo.');
+      return;
+    }
     setIsBulkDeleteDialogOpen(true);
   };
 
   const confirmBulkDelete = async () => {
+    if (demoMode) return;
     const idsToDelete = [...selectedIds];
     if (idsToDelete.length === 0) {
       return;
@@ -624,6 +689,10 @@ const AllEmployeesPage: React.FC = () => {
   };
 
   const handleAddEmployee = async (data: EmployeeFormPayload) => {
+    if (demoMode) {
+      toast.info('Employee changes are unavailable in the public demo.');
+      return false;
+    }
     const department = departments.find((item) => item.id === data.departmentId);
     const payload = buildEmployeePayload(data, department?.name);
 
@@ -714,6 +783,10 @@ const AllEmployeesPage: React.FC = () => {
   };
 
   const handleBulkEmail = () => {
+    if (demoMode) {
+      toast.info('Emailing sample employees is unavailable in the public demo.');
+      return;
+    }
     const selectedEmployees = employees.filter((employee) => selectedIds.includes(employee.id));
     const emails = selectedEmployees.map((employee) => employee.email).join(',');
     window.location.href = `mailto:${emails}`;
@@ -951,7 +1024,7 @@ const AllEmployeesPage: React.FC = () => {
       <EmployeeReferenceOverview
         employees={employees}
         departments={departments}
-        onViewDepartments={() => navigate('/employees/departments')}
+        onViewDepartments={() => navigate(demoMode ? '/demo/employees/departments' : '/employees/departments')}
         onSelectDepartment={(id) => setFilters((current) => ({ ...current, departments: [id] }))}
       />
       </div>
@@ -978,6 +1051,7 @@ const AllEmployeesPage: React.FC = () => {
 
       <EmployeeDetailPanel
         employee={selectedEmployee}
+        readOnly={demoMode}
         isOpen={isDetailPanelOpen}
         onClose={() => {
           setIsDetailPanelOpen(false);

@@ -10,11 +10,11 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleDollarSign,
-  ClipboardList,
   Eye,
   Filter,
   HardHat,
   FolderKanban,
+  FolderOpen,
   LayoutGrid,
   List,
   MoreHorizontal,
@@ -26,6 +26,7 @@ import {
   SlidersHorizontal,
   Trash2,
   TrendingUp,
+  Truck,
   MapPin,
   Calendar,
   DollarSign,
@@ -169,10 +170,8 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all overflow-hidden group"
+      className="relative bg-white rounded-md p-4 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all overflow-hidden group"
     >
-      <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
-
       <div className="relative flex items-start justify-between">
         <div>
           <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
@@ -180,7 +179,7 @@ const StatCard = ({
           <p className="text-xs text-[#475569] mt-1">{subtitle}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
+          <div className={cn("w-12 h-12 rounded-full flex items-center justify-center", colors.light)}>
             {artwork ? <img src={artwork} alt="" className="h-8 w-8 object-contain" /> : <Icon size={18} className={colors.text} />}
           </div>
           {trend !== undefined && (
@@ -194,7 +193,7 @@ const StatCard = ({
           )}
         </div>
       </div>
-      <svg className="relative mt-4 h-7 w-full" viewBox="0 0 150 40" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="relative mt-2 h-6 w-full" viewBox="0 0 150 40" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 30 Q25 12 50 22 T100 14 T150 8" fill="none" stroke={sparkColor} strokeWidth="2" strokeLinecap="round" />
       </svg>
     </motion.div>
@@ -680,7 +679,7 @@ const ProjectKanbanBoard = ({
   const stageBreakdown = buildStageBreakdown(projects);
 
   return (
-    <div className="overflow-x-auto p-4 md:p-6">
+    <div className="overflow-x-auto py-1">
       <div className="flex min-w-max gap-4">
         {ROOFING_STAGE_ORDER.map((stageKey) => {
           const stageMeta = getRoofingStageMeta(stageKey);
@@ -691,7 +690,7 @@ const ProjectKanbanBoard = ({
           return (
             <section
               key={stageKey}
-              className="flex h-[calc(100vh-360px)] min-h-[520px] w-[320px] flex-col rounded-md border border-[rgba(15,23,42,0.08)] bg-[#F8FAFC]"
+              className="flex h-[calc(100vh-360px)] min-h-[520px] w-[282px] flex-col rounded-md border border-[rgba(15,23,42,0.08)] bg-[#F8FAFC]"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -1386,7 +1385,7 @@ export default function ProjectsPage() {
           </div>
         </header>
 
-        <div className="px-6 py-6 max-w-[1600px] mx-auto">
+        <div className="px-4 pt-4 pb-6 md:px-0 md:pt-0 max-w-[1600px] mx-auto">
           {/* ============================================ */}
           {/*  TITLE SECTION */}
           {/* ============================================ */}
@@ -1395,9 +1394,7 @@ export default function ProjectsPage() {
               <img src="/assets/zodo-reference/roofing-project/bluehouse-roofingp.svg" alt="" className="h-12 w-12 object-contain" />
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Roofing Projects</h1>
-                <p className="text-sm text-[#94A3B8]">
-                  {allProjects.length} total projects • Manage inspections, insurance, permits, and production
-                </p>
+                <p className="text-sm text-[#94A3B8]">Manage roofing jobs, track progress and deliver exceptional results</p>
               </div>
             </div>
           </div>
@@ -1429,13 +1426,13 @@ export default function ProjectsPage() {
           {/* ============================================ */}
           <div className={cn(
             "mb-6",
-            isMobile ? "flex gap-3 overflow-x-auto pb-2" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+            isMobile ? "flex gap-3 overflow-x-auto pb-2" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           )}>
             {[
-              { title: "Total Jobs", value: metricsProjects.length, subtitle: "Across portfolio", icon: ClipboardList, color: "teal" as const, delay: 0 },
-              { title: "In Production", value: productionCount, subtitle: "In field execution", icon: HardHat, color: "gold" as const, delay: 0.05 },
+              { title: "Total Jobs", value: metricsProjects.length, subtitle: "Across portfolio", icon: FolderOpen, color: "teal" as const, delay: 0 },
+              { title: "In Production", value: productionCount, subtitle: "In field execution", icon: Truck, color: "gold" as const, delay: 0.05 },
               { title: "Completed", value: completedCount, subtitle: "Finished / invoiced", icon: CheckCircle2, color: "green" as const, delay: 0.1 },
-              { title: "Contract Value", value: formatCurrency(totalContractValue), subtitle: "Total booked revenue", icon: CircleDollarSign, color: "navy" as const, delay: 0.15 },
+              { title: "Contract Value", value: formatCurrency(totalContractValue), subtitle: "Total booked revenue", icon: CircleDollarSign, color: "purple" as const, delay: 0.15 },
               { title: "Actual Cost", value: formatCurrency(totalActualCost), subtitle: "Materials & labor", icon: AlertCircle, artwork: "/assets/zodo-reference/roofing-project/annual-cost-zodo.svg", color: "red" as const, delay: 0.2 },
               { title: "Gross Profit", value: formatCurrency(totalGrossProfit), subtitle: "Contract minus cost", icon: TrendingUp, artwork: "/assets/zodo-reference/roofing-project/green-growth.svg", color: "green" as const, delay: 0.25 },
             ].map((card) => (
@@ -1448,7 +1445,7 @@ export default function ProjectsPage() {
           {/* ============================================ */}
           {/* TOOLBAR — matches Client List toolbar */}
           {/* ============================================ */}
-          <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 mb-6">
+          <div className="mb-5">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 
               {/* Left side: Search + Filters */}
@@ -1605,7 +1602,7 @@ export default function ProjectsPage() {
           {/* ============================================ */}
           {/* PROJECT LIST / GRID */}
           {/* ============================================ */}
-          <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
+          <div className={cn("overflow-hidden", viewMode === "kanban" && jobsTab !== "templates" ? "bg-transparent" : "bg-white rounded-md border border-[rgba(15,23,42,0.06)]")}>
             {projectsQuery.isLoading ? (
               <div className="p-6">
                 <ProjectsLoadingGrid />

@@ -54,6 +54,7 @@ interface EmployeeDetailPanelProps {
   onEdit?: (employee: Employee) => void;
   onDelete?: (employee: Employee) => void;
   onRefresh?: () => Promise<void> | void;
+  readOnly?: boolean;
 }
 
 export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
@@ -63,6 +64,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
   onEdit,
   onDelete,
   onRefresh,
+  readOnly = false,
 }) => {
   const documentInputRef = useRef<HTMLInputElement | null>(null);
   const [isDocumentUploading, setIsDocumentUploading] = useState(false);
@@ -84,6 +86,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
   const employeeName = `${employee.firstName} ${employee.lastName}`.trim();
 
   const handleSendEmail = () => {
+    if (readOnly) return;
     if (!employee.email) {
       toast.error('This employee does not have an email address.');
       return;
@@ -93,6 +96,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
   };
 
   const openMeetingDialog = () => {
+    if (readOnly) return;
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     setMeetingDate(tomorrow.toISOString().split('T')[0]);
@@ -108,6 +112,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
 
   const handleScheduleMeeting = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (readOnly) return;
     if (!meetingDate || !meetingTime) {
       return;
     }
@@ -139,6 +144,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
   };
 
   const handleUploadDocument = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (readOnly) return;
     const file = event.target.files?.[0];
     if (!file) {
       return;
@@ -233,7 +239,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                     <p className="text-[#475569]">{employee.position}</p>
                     <p className="text-sm text-[#94A3B8]">{employee.employeeId}</p>
                   </div>
-                  <div className="flex gap-2">
+                  {!readOnly && <div className="flex gap-2">
                     <Button 
                       variant="outline" 
                       size="icon"
@@ -249,7 +255,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
-                  </div>
+                  </div>}
                 </div>
 
                 <div className="flex gap-2 mb-6">
@@ -439,7 +445,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                       className="hidden"
                       onChange={handleUploadDocument}
                     />
-                    <div className="flex justify-end">
+                    {!readOnly && <div className="flex justify-end">
                       <Button
                         type="button"
                         variant="outline"
@@ -450,7 +456,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         {isDocumentUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                         Upload Document
                       </Button>
-                    </div>
+                    </div>}
                     {employee.documents.length > 0 ? (
                       employee.documents.map((doc) => (
                         <div
@@ -477,7 +483,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                       <div className="text-center py-8">
                         <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                         <p className="text-[#475569]">No documents uploaded</p>
-                        <Button
+                        {!readOnly && <Button
                           type="button"
                           variant="outline"
                           className="mt-4 gap-2"
@@ -486,7 +492,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         >
                           {isDocumentUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                           Upload Document
-                        </Button>
+                        </Button>}
                       </div>
                     )}
                   </TabsContent>
@@ -494,7 +500,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
               </div>
 
               {/* Footer Actions */}
-              <div className="border-t p-4 bg-white/5">
+              {readOnly ? <div className="border-t p-4 text-center text-xs text-[#64748B]">Demo profile · Sample data only</div> : <div className="border-t p-4 bg-white/5">
                 <div className="flex gap-3">
                   <Button variant="outline" className="flex-1 gap-2" onClick={handleSendEmail}>
                     <Mail className="w-4 h-4" />
@@ -509,7 +515,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                     Schedule Meeting
                   </Button>
                 </div>
-              </div>
+              </div>}
             </div>
           </motion.div>
           <ComposeEmailSheet

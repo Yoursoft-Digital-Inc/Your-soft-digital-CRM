@@ -27,6 +27,11 @@
   }
   document.querySelectorAll('[data-update-subscribe]').forEach(button => button.addEventListener('click', () => open()));
   const handleLink = () => {
+    if (location.hash === '#subscribe-updates') {
+      history.replaceState(null, '', location.pathname + location.search);
+      open();
+      return;
+    }
     const match = location.hash.match(/^#(confirm|unsubscribe)-updates=([a-f0-9]{64})$/);
     if (match) { history.replaceState(null, '', location.pathname + location.search); open(match[1], match[2]); }
   };

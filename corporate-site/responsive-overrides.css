@@ -2634,6 +2634,22 @@ section.section-solutions .pill-btn.solns { color: #4b5563; }
 .about-page-wrapper .partner-logo { opacity: 1; color: #4b5563; }
 
 /* Reopened tickets: center the completion mark on its card and align About labels. */
+@media (min-width: 1200px) {
+  .section-hero .leftoverlaycard {
+    position: absolute;
+    top: 90px;
+    left: -16px;
+    width: 190px;
+    height: auto;
+    z-index: 7;
+  }
+  .section-hero .leftoverlaycard > .leftoverlaycard-svg {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
 .section-hero .leftoverlaycard .bluetick {
   position: absolute !important;
   top: 50% !important;

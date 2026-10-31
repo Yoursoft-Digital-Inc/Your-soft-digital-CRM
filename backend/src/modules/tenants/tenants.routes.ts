@@ -17,7 +17,7 @@ router.patch('/business-type', requireAdmin(), tenantsController.updateBusinessT
 router.get('/onboarding', requireAdmin(), tenantsController.getOnboarding.bind(tenantsController));
 router.get('/onboarding/address-suggestions', requireAdmin(), validate(z.object({
     query: z.object({ input: z.string().trim().min(3).max(250) }),
-})), roofEstimatorController.autocomplete.bind(roofEstimatorController));
+})), roofEstimatorController.autocompleteOnboardingAddress.bind(roofEstimatorController));
 router.put('/onboarding', requireAdmin(), validate(tenantOnboardingSchema), tenantsController.completeOnboarding.bind(tenantsController));
 
 router.get('/', requirePermission(PERMISSIONS.TENANTS_VIEW), validate(tenantQuerySchema), tenantsController.getMany.bind(tenantsController));

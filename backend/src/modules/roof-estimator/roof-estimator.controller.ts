@@ -31,6 +31,15 @@ import { ErrorCodes } from '../../common/errors/errorCodes';
 export class RoofEstimatorController {
     // ── Address & Satellite (existing) ─────────────────────────────────────
 
+    async autocompleteOnboardingAddress(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const suggestions = await roofEstimatorService.autocompleteOnboardingAddress(req.query.input as string);
+            sendSuccess(res, suggestions, 'Address suggestions');
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async autocomplete(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
             const input = req.query.input as string;

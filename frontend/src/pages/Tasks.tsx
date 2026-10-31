@@ -150,6 +150,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { format } from "date-fns";
+import "./tasks-reference.css";
 
 // ============================================
 // TYPES
@@ -463,61 +464,37 @@ const StatCard = ({
   trend?: { value: number; label: string };
   delay?: number;
 }) => {
+  const tone = title === "Total Tasks" ? "purple" : title === "To Do" || title === "Completed" ? "green" : title === "In Progress" ? "blue" : "red";
+  const ring = title === "To Do" || title === "In Progress";
+  const line = title === "To Do" || title === "In Progress" || title === "Overdue";
+  const squiggle = title === "Total Tasks" || title === "Completed";
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#6637F4]/30 hover:shadow-lg  transition-all overflow-hidden group"
-    >
-      <div
-        className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all"
-        style={{ backgroundColor: color }}
-      />
-
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <p className="text-2xl font-bold text-[#0F172A]">{value}</p>
-          {subtitle && <p className="text-xs text-[#475569] mt-1">{subtitle}</p>}
-          {trend && (
-            <div className="flex items-center gap-1 mt-2">
-              {trend.value >= 0 ? (
-                <ArrowUpRight size={14} className="text-green-500" />
-              ) : (
-                <ArrowDownRight size={14} className="text-red-500" />
-              )}
-              <span
-                className={cn(
-                  "text-xs font-semibold",
-                  trend.value >= 0 ? "text-green-600" : "text-red-600"
-                )}
-              >
-                {Math.abs(trend.value)}%
-              </span>
-              <span className="text-xs text-[#475569]">{trend.label}</span>
-            </div>
-          )}
+    <motion.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }} className="tk-stat-card">
+      <div className="tk-stat-top">
+        <span className={`tk-stat-icon ${tone}`}><Icon size={16} strokeWidth={2.2} /></span>
+        <div className="tk-stat-text">
+          <span className="tk-stat-title">{title}</span>
+          <strong className="tk-stat-value">{value}</strong>
+          {subtitle && <span className="tk-stat-sub">{subtitle}</span>}
+          {trend && <span className="tk-stat-trend"><ArrowUpRight size={11} />{Math.abs(trend.value)}% {trend.label}</span>}
         </div>
-        <div
-          className="w-12 h-12 rounded-md flex items-center justify-center"
-          style={{ backgroundColor: `${color}15` }}
-        >
-          <Icon size={22} style={{ color }} />
-        </div>
+        {ring && <svg className="tk-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#e9e9f2" strokeWidth="3.5"/><circle cx="20" cy="20" r="16" fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={title === "To Do" ? "75 100" : "28 100"} transform="rotate(-90 20 20)"/></svg>}
       </div>
-    </motion.div>
+      {line && <span className={`tk-line ${tone}`} />}
+      {squiggle && <svg className="tk-squiggle" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q 10 2 20 8 T 40 8 T 60 8 T 80 8 T 100 8 T 120 8 T 140 8 T 160 8 T 180 8 T 200 8" fill="none" stroke={color} strokeWidth="2"/></svg>}
+    </motion.article>
   );
 };
 
 const TaskOverview = ({
+  tasks,
   total,
   todo,
   inProgress,
   overdue,
   completed,
 }: {
+  tasks: Task[];
   total: number;
   todo: number;
   inProgress: number;
@@ -526,39 +503,40 @@ const TaskOverview = ({
 }) => {
   const safeTotal = Math.max(total, 1);
   const stops = [
-    { label: "To Do", value: todo, color: "#4f83e3" },
-    { label: "In Progress", value: inProgress, color: "#42b8ba" },
-    { label: "Overdue", value: overdue, color: "#d95359" },
-    { label: "Completed", value: completed, color: "#52bd7c" },
+    { label: "To Do", value: todo, color: "#3f8cf3" },
+    { label: "In Progress", value: inProgress, color: "#14b8a6" },
+    { label: "Overdue", value: overdue, color: "#e5484d" },
+    { label: "Completed", value: completed, color: "#28c76f" },
   ];
+  // Overdue overlaps status totals in the legend, so the chart uses exclusive slices.
+  const chartStops = [
+    { value: tasks.filter(isOverdue).length, color: "#e5484d" },
+    { value: tasks.filter((task) => task.status === "todo" && !isOverdue(task)).length, color: "#3f8cf3" },
+    { value: tasks.filter((task) => task.status === "in_progress" && !isOverdue(task)).length, color: "#14b8a6" },
+    { value: tasks.filter((task) => task.status === "in_review" && !isOverdue(task)).length, color: "#8b5cf6" },
+    { value: completed, color: "#28c76f" },
+  ];
+  const chartTotal = Math.max(1, chartStops.reduce((sum, item) => sum + item.value, 0));
   let cursor = 0;
-  const gradient = stops.map((item) => {
+  const gradient = total === 0 ? "#e8e8f0 0deg 360deg" : chartStops.map((item) => {
     const start = cursor;
-    cursor += (item.value / safeTotal) * 360;
+    cursor += (item.value / chartTotal) * 360;
     return `${item.color} ${start}deg ${cursor}deg`;
   }).join(", ");
 
   return (
-    <aside className="tk-overview rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-bold text-[#1a1a2e]">Task Overview</h2>
-        <span className="rounded-lg border border-[#e8e8f0] px-2.5 py-1 text-[11px] text-[#77778f]">All Tasks</span>
+    <section className="tk-side-card tk-overview">
+      <div className="tk-side-head tk-overview-head">
+        <h2>Task Overview</h2>
+        <span className="tk-mini-select">All Tasks</span>
       </div>
-      <div className="mx-auto grid h-40 w-40 place-items-center rounded-full" style={{ background: `conic-gradient(${gradient || "#e8e8f0 0deg 360deg"})` }}>
-        <div className="grid h-[112px] w-[112px] place-items-center rounded-full bg-white text-center">
-          <div><strong className="block text-2xl text-[#1a1a2e]">{total}</strong><span className="text-xs text-[#9999ad]">Tasks</span></div>
+      <div className="tk-overview-body">
+        <div className="tk-donut" style={{ "--tk-donut": `conic-gradient(${gradient || "#e8e8f0 0deg 360deg"})` } as React.CSSProperties} role="img" aria-label={`Task overview chart: ${total} tasks`}>
+          <strong className="tk-donut-value">{total}</strong><span className="tk-donut-label">Tasks</span>
         </div>
+        <ul className="tk-legend">{stops.map((item) => <li key={item.label}><i className="tk-dot" style={{backgroundColor:item.color}}/><span>{item.label}</span><strong className="tk-legend-val">{item.value} ({Math.round((item.value / safeTotal) * 100)}%)</strong></li>)}</ul>
       </div>
-      <div className="mt-5 space-y-2.5">
-        {stops.map((item) => (
-          <div key={item.label} className="flex items-center gap-2 text-xs text-[#6f6f86]">
-            <i className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
-            <span className="flex-1">{item.label}</span>
-            <strong className="text-[#1a1a2e]">{item.value} ({Math.round((item.value / safeTotal) * 100)}%)</strong>
-          </div>
-        ))}
-      </div>
-    </aside>
+    </section>
   );
 };
 
@@ -567,17 +545,8 @@ const TaskOverview = ({
 // ============================================
 
 const TaskListItem = ({
-  task,
-  onToggleComplete,
-  onToggleStar,
-  onDuplicate,
-  onArchive,
-  onClick,
-  onEdit,
-  onDelete,
-  canCreate = true,
-  canUpdate = true,
-  canDelete = true,
+  task, onToggleComplete, onToggleStar, onDuplicate, onArchive, onClick, onEdit, onDelete,
+  canCreate = true, canUpdate = true, canDelete = true,
 }: {
   task: Task;
   onToggleComplete: () => void;
@@ -591,237 +560,58 @@ const TaskListItem = ({
   canUpdate?: boolean;
   canDelete?: boolean;
 }) => {
-  const statusInfo = getStatusInfo(task.status);
   const priorityInfo = getPriorityInfo(task.priority);
   const categoryInfo = getCategoryInfo(task.category);
   const CategoryIcon = categoryInfo.icon;
-  const subtaskProgress = getSubtaskProgress(task.subtasks);
   const overdue = isOverdue(task);
-  const dueToday = isDueToday(task);
-
+  const statusLabel = overdue ? "Overdue" : getStatusInfo(task.status).name;
+  const statusTone = overdue ? "overdue" : task.status === "in_progress" ? "progress" : task.status === "in_review" ? "review" : task.status === "completed" ? "completed" : "todo";
+  const priorityTone = task.priority === "urgent" ? "high" : task.priority;
+  const assignee = task.assignees?.[0];
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      whileHover={{ backgroundColor: "#F7F7FB" }}
-      className={cn(
-        "group flex items-start gap-4 p-4 border-b border-[rgba(15,23,42,0.06)] cursor-pointer transition-all",
-        task.status === "completed" && "opacity-60"
-      )}
-      onClick={onClick}
-    >
-      {/* Checkbox */}
-      <div className="pt-0.5" onClick={(e) => e.stopPropagation()}>
-        <button
-          onClick={onToggleComplete}
-          disabled={!canUpdate}
-          className={cn(
-            "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
-            task.status === "completed"
-              ? "bg-green-500 border-green-500 text-[#0F172A]"
-              : canUpdate
-                ? "border-slate-300 hover:border-[#6637F4]"
-                : "border-slate-300 cursor-default"
-          )}
-        >
-          {task.status === "completed" && <Check size={12} />}
-        </button>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 min-w-0">
-            {/* Title & Star */}
-            <div className="flex items-center gap-2">
-              <h3
-                className={cn(
-                  "font-medium text-[#0F172A] truncate",
-                  task.status === "completed" && "line-through text-[#475569]"
-                )}
-              >
-                {task.title}
-              </h3>
-              {canUpdate ? (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleStar();
-                  }}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  {task.isStarred ? (
-                    <Star size={16} className="text-yellow-500 fill-yellow-500" />
-                  ) : (
-                    <Star size={16} className="text-[#475569] hover:text-yellow-500" />
-                  )}
-                </button>
-              ) : null}
-              {task.isRecurring && (
-                <Repeat size={14} className="text-[#475569]" />
-              )}
-            </div>
-
-            {/* Meta Info */}
-            <div className="flex items-center flex-wrap gap-3 mt-2">
-              {/* Project */}
-              {task.project && (
-                <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium"
-                  style={{
-                    backgroundColor: `${task.projectColor}15`,
-                    color: task.projectColor,
-                  }}
-                >
-                  <Hash size={10} />
-                  {task.project}
-                </span>
-              )}
-
-              {/* Priority */}
-              <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium"
-                style={{
-                  backgroundColor: priorityInfo.bgColor,
-                  color: priorityInfo.color,
-                }}
-              >
-                <Flag size={10} />
-                {priorityInfo.name}
-              </span>
-
-              {/* Due Date */}
-              {task.dueDate && (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium",
-                    overdue && "bg-red-100 text-red-600",
-                    dueToday && !overdue && "bg-yellow-100 text-yellow-600",
-                    !overdue && !dueToday && "bg-white/5 text-[#475569]"
-                  )}
-                >
-                  <CalendarIcon size={10} />
-                  {overdue ? "Overdue" : dueToday ? "Today" : formatShortDate(task.dueDate)}
-                </span>
-              )}
-
-              {/* Subtasks */}
-              {task.subtasks && task.subtasks.length > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs text-[#94A3B8]">
-                  <ListChecks size={12} />
-                  {task.subtasks.filter((st) => st.completed).length}/{task.subtasks.length}
-                </span>
-              )}
-
-              {/* Attachments */}
-              {task.attachments && task.attachments > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs text-[#94A3B8]">
-                  <Paperclip size={12} />
-                  {task.attachments}
-                </span>
-              )}
-
-              {/* Comments */}
-              {task.comments && task.comments > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs text-[#94A3B8]">
-                  <MessageSquare size={12} />
-                  {task.comments}
-                </span>
-              )}
-            </div>
-
-            {/* AI Insight Badges */}
-            {(() => {
-              const insights = getTaskInsights(task);
-              return insights.length > 0 ? (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {insights.map((type) => (
-                    <AiInsightBadge key={type} type={type} size="sm" />
-                  ))}
-                </div>
-              ) : null;
-            })()}
-
-            {/* Subtask Progress */}
-            {task.subtasks && task.subtasks.length > 0 && (
-              <div className="mt-2 max-w-[200px]">
-                <Progress value={subtaskProgress} className="h-1.5" />
-              </div>
-            )}
-          </div>
-
-          {/* Right Side */}
-          <div className="flex items-center gap-3">
-            {/* Assignees */}
-            {task.assignees && task.assignees.length > 0 && (
-              <div className="flex -space-x-2">
-                {task.assignees.slice(0, 3).map((assignee) => (
-                  <Avatar key={assignee.id} className="h-7 w-7 border-2 border-white">
-                    <AvatarImage src={assignee.avatar} />
-                    <AvatarFallback className="text-xs bg-slate-200">
-                      {getInitials(assignee.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                ))}
-                {task.assignees.length > 3 && (
-                  <div className="h-7 w-7 rounded-full bg-white/5 border-2 border-white flex items-center justify-center text-xs font-medium text-[#475569]">
-                    +{task.assignees.length - 3}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Actions */}
-            <div
-              className="opacity-0 group-hover:opacity-100 transition-opacity"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                    <MoreHorizontal size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48 rounded-md">
-                  <DropdownMenuItem onClick={onClick} className="rounded-md">
-                    <Eye size={14} className="mr-2" /> View Details
-                  </DropdownMenuItem>
-                  {canUpdate ? (
-                    <DropdownMenuItem onClick={onEdit} className="rounded-md">
-                      <Pencil size={14} className="mr-2" /> Edit Task
-                    </DropdownMenuItem>
-                  ) : null}
-                  {canUpdate ? (
-                    <DropdownMenuItem onClick={onToggleStar} className="rounded-md">
-                      <Star size={14} className="mr-2" />
-                      {task.isStarred ? "Remove Star" : "Add Star"}
-                    </DropdownMenuItem>
-                  ) : null}
-                  {canUpdate || canCreate || canDelete ? <DropdownMenuSeparator /> : null}
-                  {canCreate ? (
-                    <DropdownMenuItem onClick={onDuplicate} className="rounded-md">
-                      <Copy size={14} className="mr-2" /> Duplicate
-                    </DropdownMenuItem>
-                  ) : null}
-                  {canUpdate ? (
-                    <DropdownMenuItem onClick={onArchive} className="rounded-md">
-                      <Archive size={14} className="mr-2" /> Archive
-                    </DropdownMenuItem>
-                  ) : null}
-                  {(canDelete && (canUpdate || canCreate)) ? <DropdownMenuSeparator /> : null}
-                  {canDelete ? (
-                    <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600">
-                      <Trash2 size={14} className="mr-2" /> Delete
-                    </DropdownMenuItem>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
+    <motion.article initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+      className={cn("tk-row", task.status === "completed" && "done")}
+      onClick={onClick} role="group" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") onClick(); }}>
+      <span className="tk-check" onClick={(event) => event.stopPropagation()}>
+        <input type="checkbox" className="tk-row-check" checked={task.status === "completed"}
+          disabled={!canUpdate} onChange={onToggleComplete} aria-label={`Mark ${task.title} as ${task.status === "completed" ? "incomplete" : "complete"}`} />
+      </span>
+      <span className="tk-row-icon" style={{ backgroundColor: `${categoryInfo.color}1c`, color: categoryInfo.color }}>
+        <CategoryIcon size={16} />
+      </span>
+      <div className="tk-row-main">
+        <div className="tk-row-titleline">
+          <span className="tk-row-title">{task.title}</span>
+          {canUpdate && <button type="button" className={cn("tk-star", task.isStarred && "starred show")} aria-label={task.isStarred ? "Remove star" : "Star task"} aria-pressed={task.isStarred}
+            onClick={(event) => { event.stopPropagation(); onToggleStar(); }}><Star size={14} fill={task.isStarred ? "currentColor" : "none"}/></button>}
+          {task.isRecurring && <Repeat size={12} className="text-[#8a8aa8]" aria-label="Recurring task" />}
+        </div>
+        <div className="tk-row-badges">
+          {task.project && <span className="tk-badge project"><Hash size={10}/>{task.project}</span>}
+          <span className={`tk-badge ${priorityTone}`}><Flag size={10}/>{priorityInfo.name}</span>
+          <span className={`tk-badge ${statusTone}`}><Circle size={10}/>{statusLabel}</span>
+          {task.subtasks?.length ? <span className="tk-badge todo"><ListChecks size={10}/>{task.subtasks.filter(item => item.completed).length}/{task.subtasks.length}</span> : null}
+          {task.attachments ? <span className="tk-badge todo"><Paperclip size={10}/>{task.attachments}</span> : null}
+          {task.comments ? <span className="tk-badge todo"><MessageSquare size={10}/>{task.comments}</span> : null}
         </div>
       </div>
-    </motion.div>
+      <div className={cn("tk-row-due", overdue && "red")}>{task.dueDate ? <><span>{overdue ? "Overdue" : "Due"}: {format(task.dueDate, "d MMM yyyy")}</span><span className="tk-due-sub">{task.estimatedTime ? formatTime(task.estimatedTime) : ""}</span></> : <span>No due date</span>}</div>
+      <span className="tk-row-avatar" title={assignee?.name || task.createdBy}>{getInitials(assignee?.name || task.createdBy)}</span>
+      <div onClick={(event) => event.stopPropagation()}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild><button type="button" className="tk-row-more" aria-label={`More actions for ${task.title}`}><MoreVertical size={16}/></button></DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48 rounded-xl">
+            <DropdownMenuItem onClick={onClick}><Eye size={14} className="mr-2"/>View Details</DropdownMenuItem>
+            {canUpdate && <DropdownMenuItem onClick={onEdit}><Pencil size={14} className="mr-2"/>Edit Task</DropdownMenuItem>}
+            {canUpdate && <DropdownMenuItem onClick={onToggleStar}><Star size={14} className="mr-2"/>{task.isStarred ? "Remove Star" : "Add Star"}</DropdownMenuItem>}
+            {(canUpdate || canCreate) && <DropdownMenuSeparator/>}
+            {canCreate && <DropdownMenuItem onClick={onDuplicate}><Copy size={14} className="mr-2"/>Duplicate</DropdownMenuItem>}
+            {canUpdate && <DropdownMenuItem onClick={onArchive}><Archive size={14} className="mr-2"/>Archive</DropdownMenuItem>}
+            {canDelete && <DropdownMenuItem onClick={onDelete} className="text-red-600"><Trash2 size={14} className="mr-2"/>Delete</DropdownMenuItem>}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </motion.article>
   );
 };
 
@@ -2235,11 +2025,11 @@ const TaskSidebar = ({
   onCreateProject: () => void;
 }) => {
   return (
-    <div className="space-y-6">
+    <div className="tk-left-col-inner">
       {/* Quick Filters */}
-      <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4">
-        <h3 className="font-semibold text-[#0F172A] mb-3">Quick Filters</h3>
-        <div className="space-y-1">
+      <div className="tk-side-card">
+        <h3 className="tk-side-head"><Filter size={14}/> Quick Filters</h3>
+        <div className="tk-qf-list">
           <button
             onClick={() => {
               onSelectProject("");
@@ -2247,9 +2037,9 @@ const TaskSidebar = ({
               onSelectQuickFilter("");
             }}
             className={cn(
-              "w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors",
+              "tk-qf-item",
               !selectedProject && !selectedCategory && !quickFilter && !showStarredOnly
-                ? "bg-[#6637F4]/10 text-[#6637F4]"
+                ? "active"
                 : "hover:bg-[#F7F7FB] text-[#475569]"
             )}
           >
@@ -2257,14 +2047,14 @@ const TaskSidebar = ({
               <Inbox size={16} />
               <span className="font-medium">All Tasks</span>
             </div>
-            <span className="text-sm">{taskCounts.all}</span>
+            <span className="tk-qf-count">{taskCounts.all}</span>
           </button>
           <button
             onClick={onToggleStarredOnly}
             className={cn(
-              "w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors",
+              "tk-qf-item",
               showStarredOnly
-                ? "bg-yellow-50 text-yellow-600"
+                ? "active"
                 : "hover:bg-[#F7F7FB] text-[#475569]"
             )}
           >
@@ -2272,14 +2062,14 @@ const TaskSidebar = ({
               <Star size={16} />
               <span className="font-medium">Starred</span>
             </div>
-            <span className="text-sm">{taskCounts.starred}</span>
+            <span className="tk-qf-count">{taskCounts.starred}</span>
           </button>
           <button
             onClick={() => onSelectQuickFilter("today")}
             className={cn(
-              "w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors",
+              "tk-qf-item",
               quickFilter === "today"
-                ? "bg-[#6637F4]/10 text-[#6637F4]"
+                ? "active"
                 : "hover:bg-[#F7F7FB] text-[#475569]"
             )}
           >
@@ -2287,14 +2077,14 @@ const TaskSidebar = ({
               <CalendarIcon size={16} />
               <span className="font-medium">Today</span>
             </div>
-            <span className="text-sm">{taskCounts.today}</span>
+            <span className="tk-qf-count">{taskCounts.today}</span>
           </button>
           <button
             onClick={() => onSelectQuickFilter("upcoming")}
             className={cn(
-              "w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors",
+              "tk-qf-item",
               quickFilter === "upcoming"
-                ? "bg-[#6637F4]/10 text-[#6637F4]"
+                ? "active"
                 : "hover:bg-[#F7F7FB] text-[#475569]"
             )}
           >
@@ -2302,61 +2092,61 @@ const TaskSidebar = ({
               <CalendarDays size={16} />
               <span className="font-medium">Upcoming</span>
             </div>
-            <span className="text-sm">{taskCounts.upcoming}</span>
+            <span className="tk-qf-count">{taskCounts.upcoming}</span>
           </button>
           <button
             onClick={() => onSelectQuickFilter("overdue")}
             className={cn(
-              "w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors",
+              "tk-qf-item",
               quickFilter === "overdue"
-                ? "bg-red-50 text-red-600"
-                : "hover:bg-red-50 text-red-600"
+                ? "active tk-qf-red"
+                : "tk-qf-red"
             )}
           >
             <div className="flex items-center gap-2">
               <AlertCircle size={16} />
               <span className="font-medium">Overdue</span>
             </div>
-            <span className="text-sm">{taskCounts.overdue}</span>
+            <span className="tk-qf-count">{taskCounts.overdue}</span>
           </button>
         </div>
       </div>
 
       {/* Projects */}
-      <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-[#0F172A]">Projects</h3>
-          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md" onClick={onCreateProject}>
+      <div className="tk-side-card">
+        <div className="tk-side-head tk-projects-head">
+          <h3>Projects</h3>
+          <Button variant="ghost" size="icon" className="tk-proj-add" onClick={onCreateProject}>
             <Plus size={14} />
           </Button>
         </div>
-        <div className="space-y-1">
+        <div className="tk-proj-list">
           {projects.map((project) => (
             <button
               key={project.id}
               onClick={() => onSelectProject(project.id === selectedProject ? "" : project.id)}
               className={cn(
-                "w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors",
+                "tk-proj-item",
                 selectedProject === project.id
-                  ? "bg-[#6637F4]/10 text-[#6637F4]"
+                  ? "active"
                   : "hover:bg-[#F7F7FB] text-[#475569]"
               )}
             >
               <div className="flex items-center gap-2">
                 <div
-                  className="w-3 h-3 rounded-full"
+                  className="tk-dot"
                   style={{ backgroundColor: project.color }}
                 />
                 <span className="font-medium text-sm truncate">{project.name}</span>
               </div>
-              <span className="text-xs text-[#475569]">{project.taskCount}</span>
+              <span className="tk-proj-count">{project.taskCount}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Categories */}
-      <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4">
+      <div className="tk-side-card tk-advanced-card">
         <h3 className="font-semibold text-[#0F172A] mb-3">Categories</h3>
         <div className="space-y-1">
           {taskCategories.map((category) => (
@@ -2366,7 +2156,7 @@ const TaskSidebar = ({
               className={cn(
                 "w-full flex items-center gap-2 px-3 py-2 rounded-md transition-colors",
                 selectedCategory === category.id
-                  ? "bg-[#6637F4]/10 text-[#6637F4]"
+                  ? "active"
                   : "hover:bg-[#F7F7FB] text-[#475569]"
               )}
             >
@@ -2378,7 +2168,7 @@ const TaskSidebar = ({
       </div>
 
       {/* Options */}
-      <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4">
+      <div className="tk-side-card tk-advanced-card">
         <h3 className="font-semibold text-[#0F172A] mb-3">Options</h3>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -2502,7 +2292,7 @@ const TasksPage = () => {
 
   // Filter and sort tasks
   const filteredTasks = useMemo(() => {
-    let result = [...tasks];
+    let result = tasks.filter((task) => task.status !== "cancelled");
 
     // Filter by tab
     if (activeTab === "todo") {
@@ -2813,90 +2603,40 @@ const TasksPage = () => {
   const inProgressCount = tasks.filter((t) => t.status === "in_progress").length;
   const inReviewCount = tasks.filter((t) => t.status === "in_review").length;
   const completedCount = tasks.filter((t) => t.status === "completed").length;
+  const suggestedTask = tasks.filter(isOverdue).sort((a, b) => (a.dueDate?.getTime() || 0) - (b.dueDate?.getTime() || 0))[0];
+  const weekStart = new Date();
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  weekStart.setHours(0, 0, 0, 0);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 7);
+  const plannedFocusMinutes = tasks.filter((task) => task.status !== "completed" && task.status !== "cancelled" && task.dueDate && task.dueDate >= weekStart && task.dueDate < weekEnd)
+    .reduce((minutes, task) => minutes + (task.estimatedTime || 0), 0);
+  const availableFocusHours = Math.max(0, (600 - plannedFocusMinutes) / 60);
+  const availableFocusPercent = Math.round(availableFocusHours * 10);
 
   return (
-    <div className="min-h-screen bg-[#F7F7FB]">
+    <div className="tasks-reference min-h-screen bg-[#f7f7fb]">
 
-      <main className="flex-1">
-        {/* Header */}
-        <header className="crm-module-header sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]">
-          <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-            <div className="crm-toolbar-row">
-              <div className="crm-toolbar-meta">
-                <h1 className="crm-toolbar-title">Tasks</h1>
-                <p className="crm-toolbar-copy">Manage and track your tasks</p>
+      <main className="tk-page">
+        <div className="tk-page-content">
+          <div className="tk-head">
+            <div><h1 className="tk-title">Tasks</h1><p className="tk-subtitle">Manage and track your tasks efficiently</p></div>
+            <div className="tk-head-actions">
+              <div className="tk-view-switch" role="group" aria-label="View mode">
+                <button type="button" className={cn("tk-view-btn", viewMode === "list" && "active")} aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")}><List size={14}/> List</button>
+                <button type="button" className={cn("tk-view-btn", viewMode === "grid" && "active")} aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")}><LayoutGrid size={14}/> Grid</button>
+                <button type="button" className={cn("tk-view-btn", viewMode === "kanban" && "active")} aria-pressed={viewMode === "kanban"} onClick={() => setViewMode("kanban")}><KanbanSquare size={14}/> Kanban</button>
               </div>
-
-              <div className="crm-toolbar-actions gap-2 sm:gap-3">
-                {/* Mobile sidebar toggle */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="crm-toolbar-button crm-toolbar-button-secondary lg:hidden"
-                  onClick={() => setShowMobileSidebar(!showMobileSidebar)}
-                >
-                  <Filter size={16} className="mr-1" />
-                  Filters
-                </Button>
-
-                {/* View Mode Toggle */}
-                <div className="crm-toolbar-segment hidden sm:flex">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    data-active={viewMode === "list"}
-                    className="crm-toolbar-segment-button"
-                    onClick={() => setViewMode("list")}
-                  >
-                    <List size={16} className="mr-1" />
-                    <span className="hidden md:inline">List</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    data-active={viewMode === "grid"}
-                    className="crm-toolbar-segment-button"
-                    onClick={() => setViewMode("grid")}
-                  >
-                    <LayoutGrid size={16} className="mr-1" />
-                    <span className="hidden md:inline">Grid</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    data-active={viewMode === "kanban"}
-                    className="crm-toolbar-segment-button"
-                    onClick={() => setViewMode("kanban")}
-                  >
-                    <KanbanSquare size={16} className="mr-1" />
-                    <span className="hidden md:inline">Kanban</span>
-                  </Button>
-                </div>
-
-                <CoachMark label="About follow-up tasks">Choose an owner and a due date, then save the task. A click on Add Task alone does not create a record.</CoachMark>
-                <Button
-                  data-testid="demo-add-task"
-                  onClick={() => {
-                    setCurrentTask(null);
-                    setIsFormOpen(true);
-                  }}
-                  className="crm-toolbar-button crm-toolbar-button-primary gap-1 sm:gap-2"
-                  size="sm"
-                >
-                  <Plus size={18} />
-                  <span className="hidden sm:inline">Add Task</span>
-                </Button>
-              </div>
+              <button type="button" className="tk-mobile-filter" onClick={() => setShowMobileSidebar(!showMobileSidebar)}><Filter size={15}/> Filters</button>
+              <span className="tk-coachmark"><CoachMark label="About follow-up tasks">Choose an owner and a due date, then save the task. A click on Add Task alone does not create a record.</CoachMark></span>
+              <button type="button" data-testid="demo-add-task" className="tk-addtask-btn" onClick={() => { setCurrentTask(null); setIsFormOpen(true); }}><Plus size={15}/> Add Task <ChevronDown size={12}/></button>
             </div>
           </div>
-        </header>
-
-        <div className="p-4 sm:p-6 lg:p-8">
           {/* Stats Cards */}
-          <div className="tk-stat-grid grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 mb-6 lg:mb-8">
+          <div className="tk-stats">
             <StatCard
               title="Total Tasks"
-              value={tasks.length}
+              value={taskCounts.all}
               subtitle={`${taskCounts.completed} completed`}
               icon={ListTodo}
               color="#6637F4"
@@ -2905,7 +2645,7 @@ const TasksPage = () => {
               title="To Do"
               value={todoCount}
               icon={Circle}
-              color="#64748B"
+              color="#28c76f"
               delay={0.1}
             />
             <StatCard
@@ -2931,11 +2671,11 @@ const TasksPage = () => {
             />
           </div>
 
-          <div className="tk-workspace-grid grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4">
+          <div className="tk-layout">
             {/* Sidebar — hidden on mobile unless toggled */}
             <div className={cn(
-              "lg:col-span-3 xl:col-span-3",
-              showMobileSidebar ? "block" : "hidden lg:block"
+              "tk-left-col",
+              showMobileSidebar && "tk-mobile-open"
             )}>
               <TaskSidebar
                 selectedProject={selectedProject}
@@ -2955,50 +2695,50 @@ const TasksPage = () => {
             </div>
 
             {/* Main Content */}
-            <div className="lg:col-span-6 xl:col-span-6">
+            <div className="tk-center-col">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+                className={cn("tk-list-card", viewMode === "grid" && "tk-view-grid")}
               >
                 {/* Tabs & Filters */}
-                <div className="p-3 sm:p-4 border-b border-[rgba(15,23,42,0.06)]">
+                <div className="tk-list-header">
                   <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <div className="flex items-center justify-between mb-3 sm:mb-4 overflow-x-auto">
-                      <TabsList className="bg-white/5 rounded-md p-1 flex-shrink-0">
-                        <TabsTrigger value="all" className="rounded-md data-[state=active]:bg-white">
-                          All ({filteredTasks.length})
+                    <div className="tk-tabs-wrap">
+                      <TabsList className="tk-tabs">
+                        <TabsTrigger value="all" className="tk-tab">
+                          All ({taskCounts.all})
                         </TabsTrigger>
-                        <TabsTrigger value="todo" className="rounded-md data-[state=active]:bg-white">
+                        <TabsTrigger value="todo" className="tk-tab">
                           To Do ({todoCount})
                         </TabsTrigger>
-                        <TabsTrigger value="in_progress" className="rounded-md data-[state=active]:bg-white">
+                        <TabsTrigger value="in_progress" className="tk-tab">
                           In Progress ({inProgressCount})
                         </TabsTrigger>
-                        <TabsTrigger value="in_review" className="rounded-md data-[state=active]:bg-white">
+                        <TabsTrigger value="in_review" className="tk-tab">
                           In Review ({inReviewCount})
                         </TabsTrigger>
-                        <TabsTrigger value="completed" className="rounded-md data-[state=active]:bg-white">
+                        <TabsTrigger value="completed" className="tk-tab">
                           Completed ({completedCount})
                         </TabsTrigger>
                       </TabsList>
                     </div>
 
                     {/* Search & Sort */}
-                    <div className="flex items-center gap-3">
-                      <div className="relative flex-1">
-                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                    <div className="tk-list-tools">
+                      <div className="tk-list-search">
+                        <Search size={15} />
                         <Input
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search tasks..."
-                          className="pl-9 h-10 rounded-md border-[rgba(15,23,42,0.06)]"
+                          className="tk-list-search-input"
                         />
                       </div>
 
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="outline" className="rounded-md gap-2">
+                          <Button variant="outline" className="tk-sort-btn">
                             {sortOrder === "asc" ? <SortAsc size={16} /> : <SortDesc size={16} />}
                             Sort
                           </Button>
@@ -3181,14 +2921,32 @@ const TasksPage = () => {
               </motion.div>
             </div>
 
-            <div className="hidden lg:block lg:col-span-3">
+            <div className="tk-right-col">
               <TaskOverview
-                total={tasks.length}
+                tasks={tasks.filter((task) => task.status !== "cancelled")}
+                total={taskCounts.all}
                 todo={todoCount}
                 inProgress={inProgressCount}
                 overdue={taskCounts.overdue}
                 completed={completedCount}
               />
+              <section className="tk-ai-card">
+                <div className="tk-ai-head"><Sparkles size={17}/> AI Suggestions <span className="tk-ai-badge">AI</span></div>
+                <p>{suggestedTask ? `“${suggestedTask.title}” is overdue. Review it or choose a new due date.` : `You have ${availableFocusHours.toFixed(1)}h of focus time available this week. Schedule deep work sessions.`}</p>
+                <div className="tk-ai-actions">
+                  <button type="button" className="tk-ai-accept" onClick={() => { if (suggestedTask) { setCurrentTask(suggestedTask); setIsDetailsOpen(true); } else { setCurrentTask(null); setIsFormOpen(true); } }}>Accept</button>
+                  <button type="button" className="tk-ai-resched" onClick={() => { if (suggestedTask) { setCurrentTask(suggestedTask); setIsFormOpen(true); } else navigate("/calendar"); }}>Reschedule</button>
+                </div>
+              </section>
+              <section className="tk-side-card tk-focus-card">
+                <h2 className="tk-side-head">Focus Time</h2>
+                <div className="tk-focus-body">
+                  <div><div className="tk-focus-value"><strong>{availableFocusHours.toFixed(1)}h</strong> / 10h</div><span className="tk-focus-sub">available this week</span></div>
+                  <svg className="tk-ring big" viewBox="0 0 60 60" role="img" aria-label={`${availableFocusPercent}% focus time available`}><circle cx="30" cy="30" r="26" fill="none" stroke="#e9e9f2" strokeWidth="5"/><circle cx="30" cy="30" r="26" fill="none" stroke="#28c76f" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${availableFocusPercent * 1.634} 163.4`} transform="rotate(-90 30 30)"/><text x="30" y="34" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="12" fontWeight="700" fill="#141428">{availableFocusPercent}%</text></svg>
+                </div>
+                <div className="tk-focus-bar"><span style={{ width: `${availableFocusPercent}%` }}/></div>
+                <div className="tk-focus-quote"><span>“Focus on progress, not perfection.”</span></div>
+              </section>
             </div>
           </div>
         </div>

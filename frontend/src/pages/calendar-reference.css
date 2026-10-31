@@ -761,6 +761,14 @@
 @media (min-width: 1280px) and (max-width: 1400px) {
   .calendar-reference-body { grid-template-columns: 260px minmax(0, 1fr) 260px; gap: 20px; }
 }
+@media (min-width: 1280px) and (max-width: 1600px) {
+  .calendar-reference-day {
+    min-width: 0;
+    width: 100%;
+    min-height: clamp(70px, 6vw, 90px);
+    aspect-ratio: auto;
+  }
+}
 @media (max-width: 1199px) {
   .calendar-reference-left { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calendar-reference-insight { grid-column: 1 / -1; }

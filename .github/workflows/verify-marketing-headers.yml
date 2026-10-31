@@ -2,11 +2,30 @@ name: Verify marketing security headers
 
 on:
   workflow_dispatch:
+    inputs:
+      inspect_deploy_drift:
+        description: 'Inspect the tracked VPS change blocking full deployments'
+        type: boolean
+        default: false
 
 jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
+      - name: Inspect deploy drift
+        if: inputs.inspect_deploy_drift
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script_stop: true
+          script: |
+            set -eu
+            cd /var/www/zodo-crm
+            git status --short
+            git diff -- backend/src/modules/super-admin/admin-sales-gateway.ts
       - name: Inspect active header configuration
         uses: appleboy/ssh-action@v1.0.3
         with:

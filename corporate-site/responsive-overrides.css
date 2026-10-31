@@ -2635,6 +2635,13 @@ section.section-solutions .pill-btn.solns { color: #4b5563; }
 
 /* Reopened tickets: center the completion mark on its card and align About labels. */
 @media (min-width: 1200px) {
+  .section-hero .integrations-svg-group {
+    right: 0 !important;
+    width: min(300px, 24vw) !important;
+  }
+  .section-hero .hero-integrations-svg { width: 100% !important; }
+}
+@media (min-width: 1200px) {
   .section-hero .leftoverlaycard {
     position: absolute;
     top: 90px;

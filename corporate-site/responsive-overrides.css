@@ -2650,12 +2650,54 @@ section.section-solutions .pill-btn.solns { color: #4b5563; }
   height: auto !important;
   margin: 0 !important;
 }
-.about-page-wrapper .about-badge {
+.about-page-wrapper .about-badge,
+.about-page-wrapper .pp-hero-label {
   display: block;
   width: fit-content;
-  margin-inline: auto;
+  margin: 0 auto 16px;
+  padding: 13px 18px;
+  border: 1px solid #bcbcbc;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  text-transform: none;
   text-align: center;
 }
+.about-page-wrapper .journey-image-wrapper { background: #f8fafc; }
+.about-page-wrapper .journey-image {
+  object-fit: contain;
+  transform: none !important;
+}
+/* Match the Book Demo dots on the Product CTA banner (not the hero). */
+.pp-cta-inner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(220px, 35%);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.25) 2px, transparent 3px);
+  background-size: 16px 16px;
+  pointer-events: none;
+}
+.pp-cta-inner > * { position: relative; z-index: 1; }
+.navbar-container .nav-item--industries .nav-link--dropdown:hover,
+.navbar-container .nav-item--industries .nav-link--dropdown:focus-visible,
+.navbar-container.industries-open .nav-item--industries .nav-link--dropdown {
+  color: #2563eb;
+  border-bottom: 2px solid #2563eb;
+}
+.pp-integration-item--more { display: block; color: inherit; text-decoration: none; }
+.pp-integration-item--more:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+/* The reference mobile clock is approximately 64px across at phone widths. */
+@media (max-width: 767px) {
+  .section-hero .reminders-group > .clock { width: clamp(52px, 16.4vw, 64px) !important; }
+}
+/* Keep the settings entry in the footer, clear of the yellow AI artwork. */
+.zodo-cookie-launcher { display: none !important; }
 .section-footer .footer-col a { color: #6b7280; }
 .section-footer .footer-col a:hover,
 .section-footer .footer-col a:focus-visible { color: #111827; }

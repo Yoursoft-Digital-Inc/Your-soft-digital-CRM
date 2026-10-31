@@ -1480,3 +1480,33 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
 .dark .zodo-mail-reference .zm-tablet-reader-overlay {
   background: #11111f;
 }
+
+/* Expand the reader without losing the selected inbox message or its actions. */
+.zodo-mail-reference .zm-workspace-reader-expanded > .zm-mail-sidebar,
+.zodo-mail-reference .zm-workspace-reader-expanded > .zm-main-area {
+  display: none;
+}
+.zodo-mail-reference .zm-workspace-reader-expanded > .zm-right-panel {
+  display: flex;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.zodo-mail-reference .zm-workspace-reader-expanded .zm-reader-card {
+  padding: clamp(20px, 3vw, 44px);
+}
+.zodo-mail-reference .zm-reader-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zodo-mail-reference .zm-reader-body img,
+.zodo-mail-reference .zm-reader-body video,
+.zodo-mail-reference .zm-reader-body iframe {
+  max-width: 100% !important;
+  height: auto;
+}
+.zodo-mail-reference .zm-reader-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}

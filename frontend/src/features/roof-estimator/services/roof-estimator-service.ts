@@ -528,8 +528,17 @@ export async function updateEstimateSettings(data: Partial<EstimateSettings>): P
 }
 
 export async function autocompleteAddress(input: string): Promise<Array<{ description: string; placeId: string }>> {
-    const res = await api.get("/roof-estimator/autocomplete", { params: { input } });
-    return res.data?.data || [];
+    try {
+        const res = await api.get("/roof-estimator/address-suggestions", { params: { input } });
+        return res.data?.data || [];
+    } catch (error: unknown) {
+        // The existing admin onboarding route keeps address entry working while
+        // the backend endpoint rolls out separately from the public frontend.
+        if (!error || typeof error !== "object" || !("response" in error) ||
+            (error as { response?: { status?: number } }).response?.status !== 404) throw error;
+        const res = await api.get("/tenants/onboarding/address-suggestions", { params: { input } });
+        return res.data?.data || [];
+    }
 }
 
 export async function fetchParcelBoundary(latitude: number, longitude: number): Promise<ParcelBoundaryResult> {

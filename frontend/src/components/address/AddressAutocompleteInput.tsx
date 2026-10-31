@@ -117,6 +117,11 @@ export default function AddressAutocompleteInput({
 
     if (!onSelectAddress) return;
 
+    if (!suggestion.placeId) {
+      await onSelectAddress(createFallbackDetails(suggestion));
+      return;
+    }
+
     try {
       const details = await getPlaceDetails(suggestion.placeId);
       await onSelectAddress(details || createFallbackDetails(suggestion));

@@ -1610,6 +1610,15 @@ const EmailDetailView = ({
             <X size={14} />
           </button>
           <div className="zm-reader-btn-group">
+            <button
+              type="button"
+              className="zm-reader-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent("zodo:shortcut-open-ai"))}
+              aria-label="Ask ZodoBot"
+              title="Ask ZodoBot"
+            >
+              <Bot size={13} />
+            </button>
             <button type="button" className="zm-reader-btn" onClick={onArchive} aria-label="Archive email">
               <Archive size={13} />
             </button>
@@ -3782,7 +3791,7 @@ const LetterBoxPage = () => {
               </div>
             </main>
 
-            <aside className="zm-right-panel" aria-label="Email reader">
+            <aside className={cn("zm-right-panel", activeEmail && "zm-right-panel-reading")} aria-label="Email reader">
               <div className="zm-reader-card">
                 <AnimatePresence mode="wait">
                   {activeEmail ? (

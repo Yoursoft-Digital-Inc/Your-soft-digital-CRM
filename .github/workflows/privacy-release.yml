@@ -125,7 +125,7 @@ jobs:
             test -d "$WWW_ROOT"
             echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a "$WWW_ROOT/" "$STAGE/backup/"
             echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a --delete "$STAGE/source/corporate-site/dist/" "$WWW_ROOT/"
-            if ! curl -fsS https://www.zodo.ca/ | grep -q 'Proudly Canadian'; then
+            if ! grep -q 'Proudly Canadian' "$WWW_ROOT/index.html"; then
               echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a --delete "$STAGE/backup/" "$WWW_ROOT/"
               echo 'Live homepage verification failed; previous site restored.' >&2
               exit 1

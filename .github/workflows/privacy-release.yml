@@ -86,49 +86,52 @@ jobs:
     if: ${{ inputs.corporate_site_only && (github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM' || github.repository == 'Yoursoft-Digital-Inc/Your-soft-digital-CRM') }}
     runs-on: ubuntu-24.04
     steps:
-      - name: Publish static site without changing the VPS checkout
-        uses: appleboy/ssh-action@v1.0.3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          password: ${{ secrets.VPS_PASSWORD }}
-          port: 22
-          script_stop: true
-          command_timeout: 10m
-          script: |
-            set -eu
-            umask 077
-            cd /var/www/zodo-crm
-            exec 9>/tmp/zodo-roofing-deploy.lock
-            flock -w 600 9
-            RELEASE_SHA='${{ github.sha }}'
-            git fetch origin '${{ github.ref_name }}'
-            test "$(git rev-parse FETCH_HEAD)" = "$RELEASE_SHA"
-            STAGE="$(mktemp -d /tmp/zodo-corporate.XXXXXXXX)"
-            trap 'rm -rf "$STAGE"' EXIT
-            mkdir "$STAGE/source" "$STAGE/backup"
-            git archive "$RELEASE_SHA" | tar -x -C "$STAGE/source"
-            cd "$STAGE/source"
-            node corporate-site/build.mjs
-            node corporate-site/test-build.mjs
-            find "$STAGE/source/corporate-site/dist" -type d -exec chmod 755 {} +
-            find "$STAGE/source/corporate-site/dist" -type f -exec chmod 644 {} +
-            WWW_CONFIG=""
-            for candidate in /etc/nginx/sites-enabled/*; do
-              if [ -f "$candidate" ] && grep -IqE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' "$candidate"; then
-                WWW_CONFIG="$candidate"
-                break
-              fi
-            done
-            test -n "$WWW_CONFIG"
-            WWW_ROOT="$(awk '/^[[:space:]]*root[[:space:]]+/ { gsub(";", "", $2); print $2; exit }' "$(readlink -f "$WWW_CONFIG")")"
-            test -n "$WWW_ROOT"
-            test "$WWW_ROOT" != /var/www/zodo-crm/frontend/dist
-            test -d "$WWW_ROOT"
-            echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a "$WWW_ROOT/" "$STAGE/backup/"
-            echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a --delete "$STAGE/source/corporate-site/dist/" "$WWW_ROOT/"
-            if ! grep -q 'Proudly Canadian' "$WWW_ROOT/index.html"; then
-              echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a --delete "$STAGE/backup/" "$WWW_ROOT/"
-              echo 'Live homepage verification failed; previous site restored.' >&2
-              exit 1
+          persist-credentials: false
+      - name: Build corporate site
+        run: |
+          node corporate-site/build.mjs
+          node corporate-site/test-build.mjs
+          chmod -R a+rX corporate-site/dist
+          tar -czf /tmp/zodo-corporate.tgz -C corporate-site/dist .
+      - name: Install SSH transport
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends sshpass
+      - name: Publish static site
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          opts=(-o StrictHostKeyChecking=yes -o HostKeyAlias=zodo-admin-vps -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile="$GITHUB_WORKSPACE/deployment/publish-privacy-known-hosts" -o ConnectTimeout=20)
+          target="$VPS_USER@$VPS_HOST"
+          stage="/tmp/zodo-corporate-${{ github.sha }}"
+          sshpass -e ssh "${opts[@]}" "$target" "mkdir -p '$stage'"
+          sshpass -e scp "${opts[@]}" /tmp/zodo-corporate.tgz "$target:$stage/site.tgz"
+          sshpass -e ssh "${opts[@]}" "$target" "STAGE='$stage' SSHPASS=$(printf %q "$SSHPASS") bash -s" <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          exec 9>/tmp/zodo-roofing-deploy.lock
+          flock -w 600 9
+          mkdir -p "$STAGE/site" "$STAGE/backup"
+          tar -xzf "$STAGE/site.tgz" -C "$STAGE/site"
+          WWW_CONFIG=""
+          for candidate in /etc/nginx/sites-enabled/*; do
+            if [ -f "$candidate" ] && grep -IqE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' "$candidate"; then
+              WWW_CONFIG="$candidate"
+              break
             fi
+          done
+          test -n "$WWW_CONFIG"
+          WWW_ROOT="$(awk '/^[[:space:]]*root[[:space:]]+/ { gsub(";", "", $2); print $2; exit }' "$(readlink -f "$WWW_CONFIG")")"
+          test -n "$WWW_ROOT"
+          test "$WWW_ROOT" != /var/www/zodo-crm/frontend/dist
+          test -d "$WWW_ROOT"
+          printf '%s\n' "$SSHPASS" | sudo -S rsync -a "$WWW_ROOT/" "$STAGE/backup/"
+          printf '%s\n' "$SSHPASS" | sudo -S rsync -a --delete "$STAGE/site/" "$WWW_ROOT/"
+          if ! grep -q 'Proudly Canadian' "$WWW_ROOT/index.html"; then
+            printf '%s\n' "$SSHPASS" | sudo -S rsync -a --delete "$STAGE/backup/" "$WWW_ROOT/"
+            exit 1
+          fi
+          REMOTE

@@ -3,6 +3,11 @@ on:
   push:
     branches: [codex/privacy-accessibility]
   workflow_dispatch:
+    inputs:
+      corporate_site_only:
+        description: Publish only the ZODO corporate static site
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -10,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: (github.ref == 'refs/heads/codex/privacy-accessibility' || github.ref == 'refs/heads/codex/support-ticket-sweep') && github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM'
+    if: ${{ !inputs.corporate_site_only && (github.ref == 'refs/heads/codex/privacy-accessibility' || github.ref == 'refs/heads/codex/support-ticket-sweep') && github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -76,3 +81,52 @@ jobs:
           sshpass -e scp "${ssh_options[@]}" "$RUNNER_TEMP/build-settings.json" "$target:$stage/"
           printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" \
             "bash '$stage/publish-privacy.sh' roofing '$stage' '$RELEASE_ID' '$ARCHIVE_SHA256'"
+
+  corporate_site:
+    if: ${{ inputs.corporate_site_only && github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Publish static site without changing the VPS checkout
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script_stop: true
+          command_timeout: 10m
+          script: |
+            set -eu
+            umask 077
+            cd /var/www/zodo-crm
+            exec 9>/tmp/zodo-roofing-deploy.lock
+            flock -w 600 9
+            RELEASE_SHA='${{ github.sha }}'
+            git fetch origin '${{ github.ref_name }}'
+            test "$(git rev-parse FETCH_HEAD)" = "$RELEASE_SHA"
+            STAGE="$(mktemp -d /tmp/zodo-corporate.XXXXXXXX)"
+            trap 'rm -rf "$STAGE"' EXIT
+            mkdir "$STAGE/source" "$STAGE/backup"
+            git archive "$RELEASE_SHA" | tar -x -C "$STAGE/source"
+            cd "$STAGE/source"
+            node corporate-site/build.mjs
+            node corporate-site/test-build.mjs
+            WWW_CONFIG=""
+            for candidate in /etc/nginx/sites-enabled/*; do
+              if [ -f "$candidate" ] && grep -IqE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' "$candidate"; then
+                WWW_CONFIG="$candidate"
+                break
+              fi
+            done
+            test -n "$WWW_CONFIG"
+            WWW_ROOT="$(awk '/^[[:space:]]*root[[:space:]]+/ { gsub(";", "", $2); print $2; exit }' "$(readlink -f "$WWW_CONFIG")")"
+            test -n "$WWW_ROOT"
+            test "$WWW_ROOT" != /var/www/zodo-crm/frontend/dist
+            test -d "$WWW_ROOT"
+            echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a "$WWW_ROOT/" "$STAGE/backup/"
+            echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a --delete "$STAGE/source/corporate-site/dist/" "$WWW_ROOT/"
+            if ! curl -fsS https://www.zodo.ca/ | grep -q 'Proudly Canadian'; then
+              echo '${{ secrets.VPS_PASSWORD }}' | sudo -S rsync -a --delete "$STAGE/backup/" "$WWW_ROOT/"
+              echo 'Live homepage verification failed; previous site restored.' >&2
+              exit 1
+            fi

@@ -116,9 +116,9 @@ import {
   LayoutGrid,
   List,
   Columns,
-  PanelRight,
   SlidersHorizontal,
   ChartNoAxesColumn,
+  Flag,
   type LucideIcon,
 } from "lucide-react";
 
@@ -455,81 +455,42 @@ const UpcomingEvents = ({
   events,
   onEventClick,
   onAddEvent,
+  onViewAll,
 }: {
   events: CalendarEvent[];
   onEventClick: (event: CalendarEvent) => void;
   onAddEvent: () => void;
+  onViewAll: () => void;
 }) => {
   const upcomingEvents = events
-    .filter((e) => e.start >= new Date() && e.status !== "cancelled")
-    .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .slice(0, 5);
+    .filter((event) => event.start >= new Date() && event.status !== "cancelled")
+    .sort((first, second) => first.start.getTime() - second.start.getTime());
 
   return (
-    <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4" style={{ boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04)' }}>
-      <h3 className="font-semibold text-[#0F172A] mb-4">Upcoming Events</h3>
-
+    <section className="calendar-reference-widget calendar-reference-upcoming">
+      <div className="calendar-reference-widget-head">
+        <h3>Upcoming Events</h3>
+        <button type="button" onClick={onViewAll}>View All</button>
+      </div>
       {upcomingEvents.length === 0 ? (
-        <div className="text-center py-8 px-4 bg-gradient-to-b from-[#F0EEFF] to-white rounded-xl">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#6637F4]/10 flex items-center justify-center">
-            <CalendarIcon size={32} className="text-[#6637F4]" />
-          </div>
-          <p className="text-sm font-semibold text-[#0F172A] mb-1">No upcoming events</p>
-          <p className="text-xs text-[#94A3B8] mb-4">Your schedule is clear!</p>
-          <button
-            onClick={onAddEvent}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6637F4] hover:bg-[#6637F4]/90 text-white text-sm font-medium rounded-lg transition-colors duration-150"
-          >
-            <Plus size={14} />
-            Schedule Event
-          </button>
+        <div className="calendar-reference-empty">
+          <p>No upcoming events</p>
+          <button type="button" onClick={onAddEvent}><Plus size={13} /> Schedule Event</button>
         </div>
       ) : (
-        <div className="space-y-3">
-          {upcomingEvents.map((event) => {
-            const categoryInfo = getCategoryInfo(event.category);
-            const CategoryIcon = categoryInfo.icon;
-
-            return (
-              <motion.div
-                key={event.id}
-                whileHover={{ x: 4 }}
-                onClick={() => onEventClick(event)}
-                className="flex items-start gap-3 p-3 rounded-md hover:bg-[#F7F7FB] cursor-pointer transition-colors"
-              >
-                <div
-                  className="w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: `${event.color}15` }}
-                >
-                  <CategoryIcon size={18} style={{ color: event.color }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-[#0F172A] truncate">{event.title}</p>
-                  <div className="flex items-center gap-2 text-xs text-[#94A3B8] mt-1">
-                    <Clock size={12} />
-                    <span>
-                      {isToday(event.start) ? "Today" : formatShortDate(event.start)}
-                      {!event.allDay && `, ${formatTime(event.start)}`}
-                    </span>
-                  </div>
-                  {event.location && (
-                    <div className="flex items-center gap-2 text-xs text-[#475569] mt-1">
-                      <MapPin size={12} />
-                      <span className="truncate">{event.location}</span>
-                    </div>
-                  )}
-                </div>
-                {event.priority === "high" && (
-                  <span className="px-2 py-0.5 bg-red-100 text-red-600 text-xs font-medium rounded">
-                    High
-                  </span>
-                )}
-              </motion.div>
-            );
-          })}
+        <div className="calendar-reference-event-list">
+          {upcomingEvents.slice(0, 3).map((event) => (
+            <button type="button" key={event.id} onClick={() => onEventClick(event)} className="calendar-reference-event-item">
+              <span className="calendar-reference-event-dot" style={{ backgroundColor: event.color || "#6c5ce7" }} />
+              <span className="calendar-reference-event-copy">
+                <strong title={event.title}>{event.title}</strong>
+                <small>{isToday(event.start) ? "Today" : formatShortDate(event.start)} · {event.allDay ? "All day" : `${formatTime(event.start)} - ${formatTime(event.end)}`}</small>
+              </span>
+            </button>
+          ))}
         </div>
       )}
-    </div>
+    </section>
   );
 };
 
@@ -2081,7 +2042,6 @@ const CalendarPage = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<"month" | "week" | "day" | "agenda">("month");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
     new Set(eventCategories.map((c) => c.id))
@@ -2090,7 +2050,6 @@ const CalendarPage = () => {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
   const [dismissedSuggestions, setDismissedSuggestions] = useState<string[]>([]);
-  const [showAllSuggestions, setShowAllSuggestions] = useState(false);
 
   // Dialog states
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -2338,6 +2297,7 @@ const CalendarPage = () => {
   ];
   eventTypes.push({ label: "Others", color: "#0ea5e9", count: Math.max(0, activeEvents.length - eventTypes.reduce((sum, item) => sum + item.count, 0)) });
   const productivityScore = Math.round((focusHours / 8) * 100);
+  const weeklyLine = weeklyActivity.map((count, day) => `${day * 50},${65 - (count / Math.max(1, ...weeklyActivity)) * 48}`).join(" ");
 
   // Detect back-to-back meetings (within 15 min gap)
   const sortedTodayMeetings = todayEvents.filter((e) => e.type === "meeting" || e.category === "meeting").sort((a, b) => a.start.getTime() - b.start.getTime());
@@ -2394,7 +2354,6 @@ const CalendarPage = () => {
               <h1>{getPeriodTitle()}</h1>
             </div>
             <div className="calendar-reference-views">
-              <label className="calendar-reference-toolbar-search"><Search size={15} /><Input aria-label="Filter calendar events" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search events..." /></label>
               {(["month", "week", "day", "agenda"] as const).map((mode) => {
                 const icons = { month: Columns, week: CalendarIcon, day: Clock, agenda: List };
                 const Icon = icons[mode];
@@ -2405,11 +2364,11 @@ const CalendarPage = () => {
           </div>
 
           <section className="calendar-reference-stats" aria-label="Calendar statistics">
-            <article className="calendar-reference-stat"><div><span>Total Events</span><strong>{todayCount}</strong><small>Today</small></div><span className="calendar-reference-stat-icon purple"><CalendarIcon size={19} /></span></article>
-            <article className="calendar-reference-stat"><div><span>Meetings</span><strong>{meetingCount}</strong><small>{totalMeetingHours.toFixed(1)}h Today</small></div><span className="calendar-reference-stat-icon green"><Users size={19} /></span></article>
-            <article className="calendar-reference-stat"><div><span>Focus Time</span><strong>{focusHours.toFixed(1)}h</strong><small>Available today</small></div><span className="calendar-reference-stat-ring" style={{ background: `conic-gradient(#28c76f ${(focusHours / 8) * 100}%, #e8f8ef 0)` }}><b>{Math.round((focusHours / 8) * 100)}%</b></span></article>
-            <article className="calendar-reference-stat"><div><span>This Week</span><strong>{thisWeekCount}</strong><small>Events</small></div><span className="calendar-reference-stat-icon orange"><ChartNoAxesColumn size={19} /></span></article>
-            <article className="calendar-reference-stat"><div><span>Next Free Slot</span><strong className="calendar-reference-free-slot">{getNextFreeSlot()}</strong><small>Based on today's calendar</small></div><span className="calendar-reference-stat-icon purple"><Clock size={19} /></span></article>
+            <article className="calendar-reference-stat"><div><span>Total Events</span><strong>{todayCount}</strong><small>Today</small></div><span className="calendar-reference-stat-icon purple"><CalendarIcon size={19} /></span><svg className="calendar-reference-stat-decor" viewBox="0 0 60 50" aria-hidden="true"><rect x="10" y="8" width="40" height="36" rx="6" fill="#f3f0ff" /><rect x="18" y="4" width="6" height="8" rx="2" fill="#c4b5fd" /><rect x="36" y="4" width="6" height="8" rx="2" fill="#c4b5fd" /><line x1="10" y1="18" x2="50" y2="18" stroke="#c4b5fd" strokeWidth="2" /><circle cx="44" cy="38" r="8" fill="#6c5ce7" /><text x="44" y="41" fontSize="8" fill="#fff" fontWeight="700" textAnchor="middle">+</text></svg></article>
+            <article className="calendar-reference-stat"><div><span>Meetings</span><strong>{meetingCount}</strong><small>{totalMeetingHours.toFixed(1)}h Today</small></div><span className="calendar-reference-stat-icon green"><Users size={19} /></span><svg className="calendar-reference-stat-decor" viewBox="0 0 60 50" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="#e8f8ef" /><circle cx="38" cy="22" r="10" fill="#e8f8ef" /><circle cx="30" cy="34" r="10" fill="#e8f8ef" /></svg></article>
+            <article className="calendar-reference-stat"><div><span>Focus Time</span><strong>{focusHours.toFixed(1)}h</strong><small>Available</small></div><span className="calendar-reference-stat-ring" style={{ background: `conic-gradient(#28c76f ${(focusHours / 8) * 100}%, #e8f8ef 0)` }}><b>{Math.round((focusHours / 8) * 100)}%</b></span></article>
+            <article className="calendar-reference-stat"><div><span>This Week</span><strong>{thisWeekCount}</strong><small>Events</small></div><span className="calendar-reference-stat-icon orange"><ChartNoAxesColumn size={19} /></span><svg className="calendar-reference-stat-decor" viewBox="0 0 60 50" aria-hidden="true"><rect x="8" y="30" width="8" height="14" rx="2" fill="#fff8eb" /><rect x="20" y="18" width="8" height="26" rx="2" fill="#fff8eb" /><rect x="32" y="24" width="8" height="20" rx="2" fill="#fff8eb" /><rect x="44" y="12" width="8" height="32" rx="2" fill="#ff9f43" /></svg></article>
+            <article className="calendar-reference-stat"><div><span>Next Free Slot</span><strong className="calendar-reference-free-slot">{getNextFreeSlot().replace(/^Tomorrow /, "")}</strong><small>{getNextFreeSlot().startsWith("Tomorrow") ? "Tomorrow" : "Today"}</small></div><span className="calendar-reference-stat-icon purple"><Clock size={19} /></span><svg className="calendar-reference-stat-decor" viewBox="0 0 60 50" aria-hidden="true"><circle cx="30" cy="26" r="16" fill="#f3f0ff" /><path d="M30 14 L30 26 L40 32" stroke="#6c5ce7" strokeWidth="3" fill="none" strokeLinecap="round" /></svg></article>
           </section>
 
           {/* ===== SMART ALERTS ===== */}
@@ -2435,13 +2394,25 @@ const CalendarPage = () => {
                 <section className="calendar-reference-insight">
                   <div><strong><Sparkles size={15} /> AI Schedule Intelligence</strong><span>AI</span></div>
                   <p>{visibleAlerts.length > 0 ? visibleAlerts[0].message : "Your schedule looks balanced today."}</p>
-                  <div className="calendar-reference-ai-art" aria-hidden="true"><Sparkles size={50} /></div>
+                  <div className="calendar-reference-ai-art" aria-hidden="true"><svg viewBox="0 0 100 90">
+                    <rect x="30" y="20" width="40" height="54" rx="12" fill="#fff" stroke="#a78bfa" strokeWidth="2" />
+                    <circle cx="50" cy="40" r="10" fill="#f3f0ff" stroke="#6c5ce7" strokeWidth="2" />
+                    <circle cx="46" cy="38" r="2" fill="#6c5ce7" /><circle cx="54" cy="38" r="2" fill="#6c5ce7" />
+                    <path d="M46 46 Q50 50 54 46" stroke="#6c5ce7" strokeWidth="2" fill="none" strokeLinecap="round" />
+                    <rect x="38" y="56" width="24" height="4" rx="2" fill="#a78bfa" />
+                    <rect x="38" y="64" width="16" height="4" rx="2" fill="#c4b5fd" />
+                    <path d="M20 55 Q16 45 22 38" stroke="#c4b5fd" strokeWidth="3" fill="none" strokeLinecap="round" />
+                    <circle cx="18" cy="36" r="4" fill="#a78bfa" />
+                    <path d="M80 55 Q84 45 78 38" stroke="#c4b5fd" strokeWidth="3" fill="none" strokeLinecap="round" />
+                    <circle cx="82" cy="36" r="4" fill="#a78bfa" />
+                  </svg></div>
                 </section>
-                <UpcomingEvents events={filteredEvents} onEventClick={handleEventClick} onAddEvent={() => openNewEvent()} />
+                <UpcomingEvents events={filteredEvents} onEventClick={handleEventClick} onAddEvent={() => openNewEvent()} onViewAll={() => setViewMode("agenda")} />
                 <section className="calendar-reference-focus">
                   <h3>Focus Time</h3>
                   <div className="calendar-reference-focus-row"><span className="calendar-reference-focus-ring" style={{ background: `conic-gradient(#28c76f ${(focusHours / 8) * 100}%, #e8f8ef 0)` }}><b>{Math.round((focusHours / 8) * 100)}%</b></span><div><span>{focusHours.toFixed(1)}h <em>/ 8h</em></span><small>Available today</small></div></div>
                   <div className="calendar-reference-focus-track"><span style={{ width: `${Math.min(100, (focusHours / 8) * 100)}%` }} /></div>
+                  <p className="calendar-reference-focus-quote">“Focus on progress, not perfection.”</p>
                 </section>
               </aside>
               {/* Main Calendar View */}
@@ -2470,112 +2441,69 @@ const CalendarPage = () => {
                 </AnimatePresence>
               </div>
 
-              {/* Sidebar Toggle Button (visible below xl) */}
-              <div className="xl:hidden fixed bottom-6 right-6 z-40">
-                <button
-                  onClick={() => setSidebarOpen(!sidebarOpen)}
-                  className="w-12 h-12 rounded-full bg-[#6637F4] text-white shadow-lg hover:bg-[#6637F4]/90 flex items-center justify-center transition-all duration-200 hover:scale-105"
-                  aria-label="Toggle sidebar"
-                >
-                  <PanelRight size={20} />
-                </button>
-              </div>
+              <aside className="calendar-reference-right" aria-label="Calendar overview and suggestions">
+                <section className="calendar-reference-widget calendar-reference-summary">
+                  <div className="calendar-reference-widget-head"><h3>Overview</h3><button type="button" onClick={fetchCalendarEvents} aria-label="Refresh calendar overview"><RefreshCw size={13} /></button></div>
+                  <div className="calendar-reference-overview-grid">
+                    <div className="calendar-reference-overview-item"><span className="calendar-reference-overview-icon purple"><CalendarIcon size={15} /></span><span><strong>{todayCount}</strong><small>Today</small></span></div>
+                    <div className="calendar-reference-overview-item"><span className="calendar-reference-overview-icon purple"><ChartNoAxesColumn size={15} /></span><span><strong>{thisWeekCount}</strong><small>This Week</small></span></div>
+                    <div className="calendar-reference-overview-item"><span className="calendar-reference-overview-icon orange"><Clock size={15} /></span><span><strong>{upcomingCount}</strong><small>Upcoming</small></span></div>
+                    <div className="calendar-reference-overview-item"><span className="calendar-reference-overview-icon red"><Flag size={15} /></span><span><strong>{highPriorityCount}</strong><small>High Priority</small></span></div>
+                  </div>
+                </section>
 
-              {/* Sidebar Overlay (below xl) */}
-              <AnimatePresence>
-                {sidebarOpen && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="xl:hidden fixed inset-0 bg-black/30 z-40"
-                    onClick={() => setSidebarOpen(false)}
-                  />
+                {visibleSuggestions[0] && (
+                  <section className="calendar-reference-widget calendar-reference-suggestion">
+                    <div className="calendar-reference-widget-head">
+                      <h3><Sparkles size={14} /> AI Suggestions</h3>
+                      <span className="calendar-reference-suggestion-badge">AI</span>
+                      <button type="button" aria-label="Dismiss suggestion" onClick={() => setDismissedSuggestions((current) => [...current, visibleSuggestions[0].text])}><X size={13} /></button>
+                    </div>
+                    <p><CalendarIcon size={15} /> {visibleSuggestions[0].text}</p>
+                    <div className="calendar-reference-suggestion-actions">
+                      <button type="button" onClick={() => openNewEvent()}>Add Event</button>
+                      <button type="button" onClick={() => { setViewMode("agenda"); }}>View Agenda</button>
+                    </div>
+                  </section>
                 )}
-              </AnimatePresence>
-
-              {/* Right Sidebar */}
-              <div className={cn(
-                "calendar-reference-right space-y-5",
-                "max-xl:fixed max-xl:right-0 max-xl:top-0 max-xl:bottom-0 max-xl:w-80 max-xl:z-50 max-xl:bg-[#F7F7FB] max-xl:p-5 max-xl:overflow-y-auto max-xl:shadow-2xl",
-                "max-xl:transition-transform max-xl:duration-300 max-xl:ease-in-out",
-                sidebarOpen ? "max-xl:translate-x-0" : "max-xl:translate-x-full"
-              )}>
-
-                {/* Close button (mobile sidebar) */}
-                <div className="xl:hidden flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-[#0F172A]">Sidebar</h3>
-                  <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-gray-200 transition-colors"><X size={18} /></button>
-                </div>
-
-                {/* Quick Stats - Enhanced */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-lg border border-[rgba(15,23,42,0.06)] p-4" style={{ boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04)' }}>
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-semibold text-sm text-[#0F172A]">Overview</h3>
-                    <button onClick={fetchCalendarEvents} className="p-1 rounded hover:bg-[#F1F5F9] text-[#94A3B8] hover:text-[#475569] transition-colors"><RefreshCw size={13} /></button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-3 bg-[#3B82F6]/8 rounded-lg text-center border-l-4 border-l-[#3B82F6] hover:shadow-md hover:scale-[1.02] transition-all duration-150 cursor-pointer">
-                      <p className="text-xl font-bold text-[#3B82F6] cursor-pointer hover:underline" style={{ fontVariantNumeric: 'tabular-nums' }}>{todayCount}</p>
-                      <p className="text-[10px] text-[#94A3B8] font-medium">Today</p>
-                    </div>
-                    <div className="p-3 bg-[#6637F4]/8 rounded-lg text-center border-l-4 border-l-[#6637F4] hover:shadow-md hover:scale-[1.02] transition-all duration-150 cursor-pointer">
-                      <p className="text-xl font-bold text-[#6637F4] cursor-pointer hover:underline" style={{ fontVariantNumeric: 'tabular-nums' }}>{thisWeekCount}</p>
-                      <p className="text-[10px] text-[#94A3B8] font-medium">This Week</p>
-                    </div>
-                    <div className="p-3 bg-[#D97706]/8 rounded-lg text-center border-l-4 border-l-[#F97316] hover:shadow-md hover:scale-[1.02] transition-all duration-150 cursor-pointer">
-                      <p className="text-xl font-bold text-[#D97706] cursor-pointer hover:underline" style={{ fontVariantNumeric: 'tabular-nums' }}>{upcomingCount}</p>
-                      <p className="text-[10px] text-[#94A3B8] font-medium">Upcoming</p>
-                    </div>
-                    <div className="p-3 bg-[#FF2E2D]/8 rounded-lg text-center border-l-4 border-l-[#FF2E2D] hover:shadow-md hover:scale-[1.02] transition-all duration-150 cursor-pointer">
-                      <p className="text-xl font-bold text-[#FF2E2D] cursor-pointer hover:underline" style={{ fontVariantNumeric: 'tabular-nums' }}>{highPriorityCount}</p>
-                      <p className="text-[10px] text-[#94A3B8] font-medium">High Priority</p>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* AI Scheduling Suggestions */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="bg-white rounded-lg border border-[rgba(15,23,42,0.06)] overflow-hidden" style={{ boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04)' }}>
-                  <div className="px-4 py-3 border-b border-[rgba(15,23,42,0.06)]">
-                    <div className="flex items-center gap-2"><Sparkles size={13} className="text-[#6637F4]" /><span className="text-xs font-semibold text-[#0F172A]">Scheduling Suggestions</span></div>
-                  </div>
-                  <div className="divide-y divide-[rgba(15,23,42,0.04)]">
-                    {(showAllSuggestions ? visibleSuggestions : visibleSuggestions.slice(0, 3)).map((suggestion, i) => (
-                      <div key={i} className="px-4 py-2.5 flex items-start gap-2.5 hover:bg-[#F7F7FB] transition-all duration-150 border-l-[3px] border-l-[#6637F4]">
-                        <suggestion.icon size={13} className="text-[#6637F4] mt-0.5 flex-shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[11px] text-[#475569] leading-relaxed">{suggestion.text}</p>
-                          {suggestion.action && suggestion.action !== "Remind" && (
-                            <div className="flex items-center gap-2 mt-1.5">
-                              <button onClick={() => openNewEvent()} className="text-[10px] font-medium text-white bg-[#6637F4] hover:bg-[#6637F4]/90 px-2.5 py-1 rounded-md transition-colors duration-150">Add event</button>
-                              <button onClick={() => { setViewMode("agenda"); setSidebarOpen(false); }} className="text-[10px] font-medium text-[#475569] hover:text-[#0F172A] bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-md transition-colors duration-150">View agenda</button>
-                            </div>
-                          )}
-                        </div>
-                        <button onClick={() => setDismissedSuggestions((current) => [...current, suggestion.text])} className="text-[#94A3B8] hover:text-[#475569] transition-colors duration-150 mt-0.5 flex-shrink-0" aria-label="Dismiss suggestion"><X size={12} /></button>
-                      </div>
-                    ))}
-                  </div>
-                  {visibleSuggestions.length > 3 && !showAllSuggestions && (
-                    <div className="px-4 py-2.5 border-t border-[rgba(15,23,42,0.06)]">
-                      <button onClick={() => setShowAllSuggestions(true)} className="text-[11px] font-medium text-[#6637F4] hover:underline">See {visibleSuggestions.length - 3} more suggestions →</button>
-                    </div>
-                  )}
-                </motion.div>
 
                 <button type="button" className="calendar-reference-quick-add" onClick={() => openNewEvent()}>
                   <span><strong>Quick Add Event</strong><small>Create a new event in seconds</small><span><Plus size={14} /> Add Event</span></span>
-                  <CalendarIcon size={62} strokeWidth={1.3} />
+                  <svg viewBox="0 0 90 90" aria-hidden="true">
+                    <rect x="20" y="18" width="56" height="56" rx="10" fill="#f3f0ff" stroke="#c4b5fd" strokeWidth="2" />
+                    <rect x="28" y="12" width="8" height="12" rx="3" fill="#a78bfa" /><rect x="60" y="12" width="8" height="12" rx="3" fill="#a78bfa" />
+                    <line x1="20" y1="32" x2="76" y2="32" stroke="#c4b5fd" strokeWidth="2" />
+                    <circle cx="72" cy="68" r="14" fill="#6c5ce7" />
+                    <line x1="72" y1="62" x2="72" y2="74" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+                    <line x1="66" y1="68" x2="78" y2="68" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
                 </button>
 
-              </div>
+              </aside>
             </div>
           )}
           <section className="calendar-reference-analytics" aria-label="Calendar analytics">
-            <article className="calendar-reference-analytics-card"><div className="calendar-reference-analytics-head"><h3>Weekly Activity</h3>{weeklyChange !== null && <span>{weeklyChange >= 0 ? "+" : ""}{weeklyChange}% vs last week</span>}</div><div className="calendar-reference-activity">{weeklyActivity.map((count, day) => <div key={day}><span style={{ height: `${Math.max(5, count / Math.max(1, ...weeklyActivity) * 100)}%` }} title={`${count} events`} /><small>{["S", "M", "T", "W", "T", "F", "S"][day]}</small></div>)}</div></article>
-            <article className="calendar-reference-analytics-card"><div className="calendar-reference-analytics-head"><h3>Events By Type</h3></div><div className="calendar-reference-donut-row"><div className="calendar-reference-donut" style={{ background: activeEvents.length ? `conic-gradient(${eventTypes.map((item, index) => `${item.color} ${eventTypes.slice(0, index).reduce((sum, value) => sum + value.count, 0) / activeEvents.length * 100}% ${(eventTypes.slice(0, index).reduce((sum, value) => sum + value.count, 0) + item.count) / activeEvents.length * 100}%`).join(", ")})` : "#f0f0f5" }}><div><strong>{activeEvents.length}</strong><small>Total</small></div></div><ul>{eventTypes.map((item) => <li key={item.label}><i style={{ background: item.color }} />{item.label}<b>{item.count} ({activeEvents.length ? Math.round(item.count / activeEvents.length * 100) : 0}%)</b></li>)}</ul></div></article>
-            <article className="calendar-reference-analytics-card"><div className="calendar-reference-analytics-head"><h3>Productivity Score</h3></div><div className="calendar-reference-score"><div className="calendar-reference-score-ring" style={{ background: `conic-gradient(#6c5ce7 ${productivityScore}%, #f0f0f5 0)` }}><div><strong>{productivityScore}</strong><small>{productivityScore >= 70 ? "Balanced" : "Busy"}</small></div></div><p>Focus time available today</p></div></article>
-            <article className="calendar-reference-analytics-card"><div className="calendar-reference-analytics-head"><h3>Time Distribution</h3></div><div className="calendar-reference-donut-row"><div className="calendar-reference-donut" style={{ background: `conic-gradient(#28c76f ${productivityScore}%, #6c5ce7 0)` }}><div><strong>{focusHours.toFixed(1)}h</strong><small>Available</small></div></div><ul><li><i style={{ background: "#28c76f" }} />Focus Time<b>{focusHours.toFixed(1)}h</b></li><li><i style={{ background: "#6c5ce7" }} />Meetings<b>{totalMeetingHours.toFixed(1)}h</b></li></ul></div></article>
+            <article className="calendar-reference-analytics-card">
+              <div className="calendar-reference-analytics-head"><h3>Weekly Activity</h3>{weeklyChange !== null && <span>{weeklyChange >= 0 ? "+" : ""}{weeklyChange}% <small>vs last week</small></span>}</div>
+              <div className="calendar-reference-line-chart"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Events by day this week">
+                <defs><linearGradient id="calendarActivityFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6c5ce7" stopOpacity=".2" /><stop offset="100%" stopColor="#6c5ce7" stopOpacity="0" /></linearGradient></defs>
+                <polygon points={`0,80 ${weeklyLine} 300,80`} fill="url(#calendarActivityFill)" /><polyline points={weeklyLine} fill="none" stroke="#6c5ce7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg></div>
+            </article>
+            <article className="calendar-reference-analytics-card">
+              <div className="calendar-reference-analytics-head"><h3>Events By Type</h3></div>
+              <div className="calendar-reference-donut" style={{ background: activeEvents.length ? `conic-gradient(${eventTypes.map((item, index) => `${item.color} ${eventTypes.slice(0, index).reduce((sum, value) => sum + value.count, 0) / activeEvents.length * 100}% ${(eventTypes.slice(0, index).reduce((sum, value) => sum + value.count, 0) + item.count) / activeEvents.length * 100}%`).join(", ")})` : "#f0f0f5" }}><div><strong>{activeEvents.length}</strong><small>Total</small></div></div>
+              <ul className="calendar-reference-legend">{eventTypes.map((item) => <li key={item.label}><i style={{ background: item.color }} />{item.label}<b>{item.count} ({activeEvents.length ? Math.round(item.count / activeEvents.length * 100) : 0}%)</b></li>)}</ul>
+            </article>
+            <article className="calendar-reference-analytics-card">
+              <div className="calendar-reference-analytics-head"><h3>Productivity Score</h3></div>
+              <div className="calendar-reference-score"><div className="calendar-reference-score-ring" style={{ background: `conic-gradient(#6c5ce7 ${productivityScore}%, #f0f0f5 0)` }}><div><strong>{productivityScore}</strong><small>{productivityScore >= 70 ? "Balanced" : "Busy"}</small></div></div><p>Focus time available today</p></div>
+            </article>
+            <article className="calendar-reference-analytics-card">
+              <div className="calendar-reference-analytics-head"><h3>Time Distribution</h3></div>
+              <div className="calendar-reference-donut" style={{ background: `conic-gradient(#28c76f ${productivityScore}%, #6c5ce7 0)` }}><div><strong>{focusHours.toFixed(1)}h</strong><small>Available</small></div></div>
+              <ul className="calendar-reference-legend"><li><i style={{ background: "#28c76f" }} />Focus Time<b>{focusHours.toFixed(1)}h ({productivityScore}%)</b></li><li><i style={{ background: "#6c5ce7" }} />Meetings<b>{totalMeetingHours.toFixed(1)}h ({100 - productivityScore}%)</b></li></ul>
+            </article>
           </section>
         </div>
       </main>
@@ -2584,6 +2512,7 @@ const CalendarPage = () => {
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
         <DialogContent className="max-w-[640px] max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Calendar settings</DialogTitle><DialogDescription>Choose a date and filter event categories.</DialogDescription></DialogHeader>
+          <label className="calendar-reference-dialog-search"><Search size={15} /><Input aria-label="Filter calendar events" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search events..." /></label>
           <div className="grid gap-4 sm:grid-cols-2">
             <MiniCalendar selectedDate={selectedDate} onDateSelect={(date) => { setSelectedDate(date); setCurrentDate(date); setSettingsOpen(false); }} events={events} />
             <CategoryFilter selectedCategories={selectedCategories} onToggleCategory={toggleCategory} />

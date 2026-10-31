@@ -317,7 +317,7 @@ test.describe("public CRM demo", () => {
     await page.getByTestId("demo-experience-sales").click();
     await page.getByTestId("guidance-card").getByRole("button", { name: "Skip tour", exact: true }).click();
     await page.goto("/demo/calendar");
-    await page.getByRole("button", { name: "agenda" }).click();
+    await page.getByRole("button", { name: "Agenda", exact: true }).click();
     await page.getByRole("heading", { name: "Johnson Residence roof inspection", exact: true }).click();
     await expect(page.getByRole("dialog")).toContainText("Johnson Residence roof inspection");
   });

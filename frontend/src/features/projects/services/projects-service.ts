@@ -372,26 +372,6 @@ export async function searchProjectClients(search: string): Promise<ProjectClien
 }
 
 export async function getProjectManagers(): Promise<ProjectUserOption[]> {
-  try {
-    const response = await api.get("/users", { params: { role: "PROJECT_MANAGER", page: 1, limit: 100 } });
-    const rows = extractApiArray<Record<string, unknown>>(response.data);
-    if (rows.length > 0) {
-      return rows
-        .map((row) => {
-          const roleRecord = row.role as Record<string, unknown> | undefined;
-          return {
-            id: safeString(row.id),
-            name: [safeString(row.firstName), safeString(row.lastName)].filter(Boolean).join(" ").trim() || safeString(row.email) || "User",
-            email: safeString(row.email) || null,
-            role: safeString(roleRecord?.name ?? row.role),
-          };
-        })
-        .filter((row) => row.id.length > 0);
-    }
-  } catch {
-    // fallback below
-  }
-
   const response = await api.get("/employees", { params: { page: 1, limit: 200 } });
   return extractApiArray<Record<string, unknown>>(response.data)
     .map((row) => {
@@ -399,47 +379,31 @@ export async function getProjectManagers(): Promise<ProjectUserOption[]> {
       const position = safeString(row.position);
       const roleName = safeString((row.role as Record<string, unknown> | undefined)?.name);
       return {
-        id: safeString(user.id ?? row.userId ?? row.id),
+        id: safeString(row.id),
+        name: [safeString(user.firstName), safeString(user.lastName)].filter(Boolean).join(" ").trim() || safeString(user.email) || "Employee",
+        email: safeString(user.email) || null,
+        role: position || roleName || null,
+      };
+    })
+    .filter((row) => row.id.length > 0);
+}
+
+export async function getSalesReps(): Promise<ProjectUserOption[]> {
+  const response = await api.get("/employees", { params: { page: 1, limit: 200 } });
+  return extractApiArray<Record<string, unknown>>(response.data)
+    .map((row) => {
+      const user = (row.user as Record<string, unknown> | undefined) || {};
+      const position = safeString(row.position);
+      const roleName = safeString((row.role as Record<string, unknown> | undefined)?.name);
+      return {
+        id: safeString(row.id),
         name: [safeString(user.firstName), safeString(user.lastName)].filter(Boolean).join(" ").trim() || safeString(user.email) || "Employee",
         email: safeString(user.email) || null,
         role: position || roleName || null,
       };
     })
     .filter((row) => row.id.length > 0)
-    .filter((row) => /project|manager|pm/i.test(row.role || ""));
-}
-
-export async function getSalesReps(): Promise<ProjectUserOption[]> {
-  try {
-    const response = await api.get("/users", { params: { role: "SALES_REP", page: 1, limit: 100 } });
-    return extractApiArray<Record<string, unknown>>(response.data)
-      .map((row) => {
-        const roleRecord = row.role as Record<string, unknown> | undefined;
-        return {
-          id: safeString(row.id),
-          name: [safeString(row.firstName), safeString(row.lastName)].filter(Boolean).join(" ").trim() || safeString(row.email) || "User",
-          email: safeString(row.email) || null,
-          role: safeString(roleRecord?.name ?? row.role),
-        };
-      })
-      .filter((row) => row.id.length > 0);
-  } catch {
-    const response = await api.get("/employees", { params: { page: 1, limit: 200 } });
-    return extractApiArray<Record<string, unknown>>(response.data)
-      .map((row) => {
-        const user = (row.user as Record<string, unknown> | undefined) || {};
-        const position = safeString(row.position);
-        const roleName = safeString((row.role as Record<string, unknown> | undefined)?.name);
-        return {
-          id: safeString(user.id ?? row.userId ?? row.id),
-          name: [safeString(user.firstName), safeString(user.lastName)].filter(Boolean).join(" ").trim() || safeString(user.email) || "Employee",
-          email: safeString(user.email) || null,
-          role: position || roleName || null,
-        };
-      })
-      .filter((row) => row.id.length > 0)
-      .filter((row) => /sales|rep|account/i.test(row.role || ""));
-  }
+    .filter((row) => /sales|rep|account/i.test(row.role || ""));
 }
 
 export async function getCrews(params?: { startDate?: string; endDate?: string }): Promise<CrewOption[]> {

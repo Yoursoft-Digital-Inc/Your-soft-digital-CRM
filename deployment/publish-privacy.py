@@ -646,7 +646,7 @@ def build_source(source, product, node_runtime=None, settings=None):
             env[key] = fallback
     subprocess.run(['npm', 'run', 'build'], cwd=source / 'frontend', env=env, check=True)
     subprocess.run(['node', 'corporate-site/build.mjs'], cwd=source, env=env, check=True)
-    for test in ('corporate-site/test-build.mjs', 'corporate-site/test-routing.mjs'):
+    for test in ('corporate-site/test-build.mjs', 'corporate-site/test-blog.mjs', 'corporate-site/test-routing.mjs'):
         if (source / test).is_file():
             subprocess.run(['node', test], cwd=source, env=env, check=True)
 

@@ -1,8 +1,12 @@
 import { legalContent, legalMain, legalLinks } from "./legal-content.mjs";
 import { createHash } from "node:crypto";
-import { access, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { access, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { blogPosts } from "./blog-content.mjs";
 import { productDetails, renderProductDetail, renderCareers } from "./product-pages.mjs";
 import { renderFeed } from './updates-feed.mjs';
 
@@ -34,6 +38,7 @@ const sharedAssetVersion = createHash("sha256")
   .digest("hex")
   .slice(0, 12);
 const whatsappEnabled = process.env.ZODO_WHATSAPP_ENABLED === "true";
+const runFile = promisify(execFile);
 
 const policies = legalContent("corporate");
 const pages = [
@@ -427,8 +432,22 @@ for (const [output, destination, title] of redirects) await writeRedirect(output
 await writeFile(path.join(outputDir, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /login\nDisallow: /signin\nDisallow: /signup\nSitemap: https://www.zodo.ca/sitemap.xml\n`);
 await writeFile(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map(({ route }) => `  <url><loc>https://www.zodo.ca${route === "/" ? "/" : `${route}/`}</loc><lastmod>2026-09-04</lastmod></url>`).join("\n")}
+${[...pages.map(({ route }) => ({ route, date: "2026-09-04", article: false })), ...blogPosts.map(({ slug, date }) => ({ route: `/blog/${slug}`, date, article: true }))].map(({ route, date, article }) => `  <url><loc>https://www.zodo.ca${route === "/" ? "/" : `${route}${article ? "" : "/"}`}</loc><lastmod>${date}</lastmod></url>`).join("\n")}
 </urlset>\n`);
 await writeFile(path.join(outputDir, "404.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found - ZODO</title><meta name="robots" content="noindex"><link rel="icon" href="/assets/zodofavicon512by512gg.svg"><style>body{font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#111827;display:grid;min-height:100vh;place-items:center;margin:0;text-align:center}.box{max-width:32rem;padding:2rem}img{width:9rem}h1{font-size:2rem}p{color:#64748b;line-height:1.6}a{display:inline-block;margin-top:1rem;padding:.75rem 1.15rem;border-radius:10px;background:#2563eb;color:white;text-decoration:none;font-weight:700}</style></head><body><main class="box"><img src="/assets/zodofavicon512by512.svg" alt="ZODO"><h1>Page not found</h1><p>The page you requested is not available.</p><a href="/">Return home</a></main></body></html>`);
+
+// Keep articles in the normal build: a full deployment syncs this directory with --delete.
+const blogStage = await mkdtemp(path.join(tmpdir(), "zodo-blog-build-"));
+try {
+  await runFile(process.execPath, [path.join(siteDir, "build-blog-release.mjs"), outputDir, blogStage]);
+  const manifest = JSON.parse(await readFile(path.join(blogStage, "release-manifest.json"), "utf8"));
+  for (const relative of Object.keys(manifest.files)) {
+    const target = path.join(outputDir, relative);
+    await mkdir(path.dirname(target), { recursive: true });
+    await cp(path.join(blogStage, relative), target);
+  }
+} finally {
+  await rm(blogStage, { recursive: true, force: true });
+}
 
 console.log(`Built ${pages.length} ZODO pages in ${outputDir}`);

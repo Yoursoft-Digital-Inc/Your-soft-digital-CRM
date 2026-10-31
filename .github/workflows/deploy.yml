@@ -108,6 +108,7 @@ jobs:
             export ZODO_WHATSAPP_ENABLED="${{ secrets.DEMO_WHATSAPP_ENABLED }}"
             node corporate-site/build.mjs
             node corporate-site/test-build.mjs
+            node corporate-site/test-blog.mjs
             node --test corporate-site/test-audit-fixes.mjs
             python3 -m unittest discover -s deployment -p 'test_harden_nginx_config.py'
 

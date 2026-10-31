@@ -2632,3 +2632,52 @@ section.section-solutions .pill-btn.solns { color: #4b5563; }
 /* Keep About page labels readable without reducing the entire logo group opacity. */
 .about-page-wrapper .pp-hero-label { color: #2456ae; }
 .about-page-wrapper .partner-logo { opacity: 1; color: #4b5563; }
+
+/* Reopened tickets: center the completion mark on its card and align About labels. */
+.section-hero .leftoverlaycard .bluetick {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 48% !important;
+  height: auto !important;
+  z-index: 1;
+}
+.section-hero .leftoverlaycard .bluetick > img {
+  display: block;
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+.about-page-wrapper .about-badge {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  text-align: center;
+}
+.section-footer .footer-col a { color: #6b7280; }
+.section-footer .footer-col a:hover,
+.section-footer .footer-col a:focus-visible { color: #111827; }
+.privacy-breadcrumb li:not([aria-current="page"]),
+.privacy-breadcrumb li:not([aria-current="page"]) a { color: #6b7280; }
+#terms-hero-title,
+#terms-hero-title .pricing-title-blue { color: #2563eb; }
+.careers-page .career-section-label {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 16px;
+  padding: 6px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  color: #2563eb;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (min-width: 769px) {
+  .about-page-wrapper .product-grid-calendar-icon { display: none !important; }
+}
+@media (max-width: 768px) {
+  .about-page-wrapper .product-grid-calendar-icon { display: flex !important; }
+}

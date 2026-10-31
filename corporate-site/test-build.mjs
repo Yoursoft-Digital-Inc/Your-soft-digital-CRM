@@ -169,7 +169,7 @@ assert.match(about, /class="pp-cta about-demo-cta"/);
 const solutions = await readFile(path.join(dist, "solutions/index.html"), "utf8");
 assert.match(solutions, /Smart CRM solutions/);
 assert.match(solutions, /id="industry-solutions"/);
-assert.match(solutions, /\/assets\/solution-graphic-images\/solution-dashboard\.png/);
+assert.match(solutions, /\/assets\/zododashboard\.svg/);
 assert.match(solutions, /\/assets\/solutions-reference\.css/);
 assert.match(solutions, /href="https:\/\/roofing\.zodo\.ca" class="sol-card-link"/);
 assert.match(solutions, /href="https:\/\/sales\.zodo\.ca" class="sol-card-link"/);

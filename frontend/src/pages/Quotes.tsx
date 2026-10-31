@@ -739,7 +739,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                       </div>
                       <div className="space-y-3">
                         <div>
-                          <Label className="text-xs text-[#475569]">Description</Label>
+                          <Label className="text-xs text-[#475569]">Description <span aria-hidden="true" className="text-red-500">*</span></Label>
                           <Input
                             value={item.description}
                             onChange={e => updateItem(idx, "description", e.target.value)}
@@ -781,7 +781,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                 <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-x-auto">
                   <table className="w-full min-w-[640px] text-sm">
                     <thead><tr className="bg-[#F8FAFC] text-[#475569]">
-                      <th className="text-left px-3 py-2 text-xs font-medium">Description</th>
+                      <th className="text-left px-3 py-2 text-xs font-medium">Description <span aria-hidden="true" className="text-red-500">*</span></th>
                       <th className="text-center px-3 py-2 text-xs font-medium w-20">Qty</th>
                       <th className="text-right px-3 py-2 text-xs font-medium w-32">Rate</th>
                       <th className="text-right px-3 py-2 text-xs font-medium w-32">Amount</th>

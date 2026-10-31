@@ -1948,7 +1948,7 @@ const Pipeline = () => {
 
       {/* Schedule Meeting Dialog (Qualified Prompt) */}
       <Dialog open={meetingDialogOpen} onOpenChange={(open) => { if (!open) handleMeetingCancel(); }}>
-        <DialogContent className="sm:max-w-[520px] rounded-xl p-0 overflow-hidden">
+        <DialogContent className="sm:max-w-[520px] max-h-[calc(100dvh-2rem)] flex flex-col rounded-xl p-0 overflow-hidden">
           <div className="bg-gradient-to-r from-[#6637F4] to-[#06B6D4] p-6 text-white">
             <DialogHeader>
               <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
@@ -1962,7 +1962,7 @@ const Pipeline = () => {
             </DialogHeader>
           </div>
 
-          <form onSubmit={handleMeetingSchedule} className="p-6 space-y-5">
+          <form onSubmit={handleMeetingSchedule} className="min-h-0 overflow-y-auto overscroll-contain p-6 space-y-5">
             {/* Meeting Type */}
             <div>
               <Label className="text-sm font-semibold text-[#0F172A] mb-3 block">Meeting Type</Label>

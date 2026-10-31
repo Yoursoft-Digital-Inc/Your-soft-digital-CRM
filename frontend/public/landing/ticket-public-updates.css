@@ -115,6 +115,23 @@
 section.section-solutions { padding: 36px 32px 56px; }
 .section-solutions .dashboard-preview { left: auto; width: 100%; max-width: 1120px; margin-inline: auto; }
 .section-solutions .dashboard-img { display: block; width: 100%; height: auto; }
+/* Keep the tick attached to the center of the white card at every viewport. */
+.section-hero .leftoverlaycard .bluetick {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 48% !important;
+  height: auto !important;
+  z-index: 1;
+}
+.section-hero .leftoverlaycard .bluetick > img {
+  display: block;
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+}
 @media (max-width: 1199px) {
   .section-hero .hero-brand-pair { height: 76px; margin-bottom: 26px; gap: 8px; }
   .section-hero .hero-brand-pair .hero-center-logo-card { width: 56px; height: 56px; border-radius: 12px; }

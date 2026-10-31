@@ -9,7 +9,7 @@ export function ConsentMapPreview({ query }: { query: string }) {
     return <div className="space-y-2">
       <iframe
         title="Job site map preview"
-        src={`https://maps.google.com/maps?q=${query}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
+        src={`https://maps.google.com/maps?q=${encodeURIComponent(query.trim())}&z=14&output=embed`}
         width="100%"
         height="260"
         loading="lazy"

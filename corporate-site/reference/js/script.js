@@ -587,21 +587,33 @@
     });
   });
 
-  if ('IntersectionObserver' in window && termsSections.length) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const id = entry.target.id;
-        termsNavLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-        });
+  if (termsSections.length) {
+    let pendingTermsScroll = false;
+    const updateActiveTermsSection = () => {
+      pendingTermsScroll = false;
+      const readingLine = 110;
+      let activeSection = termsSections[0];
+      for (const section of termsSections) {
+        if (section.getBoundingClientRect().top <= readingLine) activeSection = section;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        activeSection = termsSections[termsSections.length - 1];
+      }
+      termsNavLinks.forEach(link => {
+        const isActive = link.getAttribute('href') === `#${activeSection.id}`;
+        link.classList.toggle('active', isActive);
+        if (isActive) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
-    }, {
-      rootMargin: '-25% 0px -55% 0px',
-      threshold: 0.1
-    });
-
-    termsSections.forEach(section => observer.observe(section));
+    };
+    const scheduleTermsScrollUpdate = () => {
+      if (pendingTermsScroll) return;
+      pendingTermsScroll = true;
+      window.requestAnimationFrame(updateActiveTermsSection);
+    };
+    window.addEventListener('scroll', scheduleTermsScrollUpdate, { passive: true });
+    window.addEventListener('resize', scheduleTermsScrollUpdate);
+    updateActiveTermsSection();
   }
 })();
 /* ============================================================

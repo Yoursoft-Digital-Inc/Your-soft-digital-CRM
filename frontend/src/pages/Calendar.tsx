@@ -1362,10 +1362,11 @@ const EventFormDialog = ({
       const now = new Date();
       nextStart.setHours(9, 0, 0, 0);
       if (isSameDay(selectedDate, now)) {
-        nextStart.setHours(now.getHours() + 1, 0, 0, 0);
-        if (!isSameDay(nextStart, now) || nextStart.getHours() >= 21) {
-          if (isSameDay(nextStart, now)) nextStart.setDate(nextStart.getDate() + 1);
+        if (now.getHours() >= 20) {
+          nextStart.setDate(nextStart.getDate() + 1);
           nextStart.setHours(9, 0, 0, 0);
+        } else if (now.getHours() >= 8) {
+          nextStart.setHours(now.getHours() + 1, 0, 0, 0);
         }
       }
       const nextEnd = new Date(nextStart.getTime() + 60 * 60 * 1000);

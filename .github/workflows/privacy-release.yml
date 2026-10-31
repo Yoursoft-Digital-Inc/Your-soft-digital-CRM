@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: ${{ !inputs.corporate_site_only && (github.ref == 'refs/heads/codex/privacy-accessibility' || github.ref == 'refs/heads/codex/support-ticket-sweep') && github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM' }}
+    if: ${{ !inputs.corporate_site_only && (github.ref == 'refs/heads/codex/privacy-accessibility' || github.ref == 'refs/heads/codex/support-ticket-sweep') && (github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM' || github.repository == 'Yoursoft-Digital-Inc/Your-soft-digital-CRM') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -83,7 +83,7 @@ jobs:
             "bash '$stage/publish-privacy.sh' roofing '$stage' '$RELEASE_ID' '$ARCHIVE_SHA256'"
 
   corporate_site:
-    if: ${{ inputs.corporate_site_only && github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM' }}
+    if: ${{ inputs.corporate_site_only && (github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM' || github.repository == 'Yoursoft-Digital-Inc/Your-soft-digital-CRM') }}
     runs-on: ubuntu-24.04
     steps:
       - name: Publish static site without changing the VPS checkout

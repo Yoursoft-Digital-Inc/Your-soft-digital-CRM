@@ -786,8 +786,8 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
         pill.classList.toggle("active", normalizeLabel(pill.textContent || "") === normalizedFilter);
       });
       container.querySelectorAll<HTMLElement>(".blog-card").forEach((card) => {
-        const cardText = normalizeLabel(card.textContent || "");
-        card.hidden = normalizedFilter !== "all" && !cardText.includes(normalizedFilter);
+        const category = normalizeLabel(card.dataset.category || card.querySelector(".blog-card-badge")?.textContent || "");
+        card.hidden = normalizedFilter !== "all" && category !== normalizedFilter;
       });
     };
 
@@ -806,6 +806,12 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
     const handleClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (event.defaultPrevented || target?.closest("[data-static-content]")) return;
+      const blogFilter = target?.closest<HTMLElement>(".blog-cat-pill");
+      if (blogFilter) {
+        event.preventDefault();
+        applyBlogFilter(blogFilter.textContent || "all");
+        return;
+      }
       const staticRouteButton = target?.closest<HTMLElement>("[data-static-route]");
       if (staticRouteButton?.dataset.staticRoute) {
         event.preventDefault();

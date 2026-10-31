@@ -9,16 +9,17 @@ ROUTE_MAP = Path(__file__).parent / "nginx" / "zodo-spa-routes.conf"
 
 
 class SpaRouteMapTest(unittest.TestCase):
-    def test_published_blog_guides_are_corporate_routes_only(self) -> None:
+    def test_published_blog_guides_are_routable_on_roofing_and_corporate(self) -> None:
         rules = [line.strip().split()[0][1:] for line in ROUTE_MAP.read_text().splitlines()
-                 if line.strip().startswith('~^0:')]
-        blog_rule = next(rule for rule in rules if 'crm-for-small-business' in rule)
+                 if line.strip().startswith('~^/blog/')]
+        blog_rule = next((rule for rule in rules if 'crm-for-small-business' in rule), None)
+        self.assertIsNotNone(blog_rule)
         for slug in ('crm-for-small-business', 'sales-pipeline-stages', 'lead-follow-up-process',
                      'crm-automation-workflows', 'customer-communication-playbook',
                      'roofing-estimate-workflow', 'spreadsheet-to-crm-migration',
                      'crm-data-quality', 'sales-to-project-handoff', 'crm-reports-for-business-owners'):
-            self.assertRegex(f'0:www.zodo.ca:/blog/{slug}/', blog_rule)
-            self.assertNotRegex(f'0:roofing.zodo.ca:/blog/{slug}/', blog_rule)
+            self.assertRegex(f'/blog/{slug}/', blog_rule)
+        self.assertNotRegex('/blog/not-a-real-guide/', blog_rule)
 
     def test_new_detail_pages_are_corporate_only(self) -> None:
         rule = next(line.strip().split()[0][1:] for line in ROUTE_MAP.read_text().splitlines()

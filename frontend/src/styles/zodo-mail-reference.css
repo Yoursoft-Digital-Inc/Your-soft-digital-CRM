@@ -1367,6 +1367,24 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
   width: 100%;
 }
 
+/* Give opened messages the full reader height while retaining the AI action in its toolbar. */
+.zodo-mail-reference .zm-right-panel-reading .zm-zodobot-card {
+  display: none;
+}
+
+@media (min-width: 1351px) {
+  .zodo-mail-reference .zm-main-area {
+    flex: 1 1 380px;
+    max-width: 500px;
+  }
+
+  .zodo-mail-reference .zm-right-panel {
+    flex: 2 1 520px;
+    width: auto;
+    min-width: 0;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1200px) {
   .zodo-mail-reference .zm-workspace {
     flex-direction: row;

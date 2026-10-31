@@ -24,6 +24,7 @@ const routeCopy = (pathname: string) => {
     action: "Add Task",
     intent: "create" as const,
     primaryEvent: "zodo:tasks-create",
+    hideAction: true,
   };
   if (path.startsWith("/kanban")) return { placeholder: "Search tasks, projects, leads...", action: "Add Task", intent: "create" as const, primaryEvent: "zodo:kanban-create", priorityEvent: "zodo:kanban-priority" };
   if (path.startsWith("/calendar")) return { placeholder: "Search events, clients, jobs...", action: "Add Event", intent: "create" as const, priorityEvent: "zodo:calendar-priority" };

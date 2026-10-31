@@ -3,6 +3,16 @@ import { expect, test } from "@playwright/test";
 const BLOCKED_MESSAGE = "This action is disabled in demo mode. Start a free trial to use it with your real customers.";
 
 test.describe("public CRM demo", () => {
+  test("Tasks has one visible Add Task action", async ({ page }) => {
+    await page.goto("/demo/tasks");
+    const demoChoice = page.getByRole("button", { name: "Close" });
+    await demoChoice.waitFor({ state: "visible" });
+    await demoChoice.click();
+    await expect(page.getByRole("button", { name: "Add Task", exact: true })).toHaveCount(1);
+    await page.getByRole("button", { name: "Add Task", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Create Task" })).toBeVisible();
+  });
+
   test("renders the backend-connected reference dashboard on desktop and mobile", async ({ page }) => {
     await page.goto("/demo");
     await expect(page).toHaveURL(/\/demo$/);

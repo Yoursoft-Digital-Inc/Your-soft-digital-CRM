@@ -1984,7 +1984,7 @@ html.dark .workspace-theme-toggle:hover {
   box-shadow: 0 4px 14px rgba(30, 30, 63, 0.04);
 }
 
-@media (min-width: 1500px) {
+@media (min-width: 1400px) {
   .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .client-directory-stats {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -1994,9 +1994,27 @@ html.dark .workspace-theme-toggle:hover {
   }
 }
 
-@media (min-width: 1600px) {
+@media (min-width: 1400px) {
   .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .cd-analytics-summary {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .cd-analytics-card {
+    padding: 14px;
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .cd-analytics-card:first-child > div:nth-child(2) {
+    gap: 8px;
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .cd-analytics-card:first-child > div:nth-child(2) > div:first-child {
+    height: 96px;
+    width: 96px;
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .cd-analytics-card:first-child > div:nth-child(2) > div:first-child > div {
+    height: 64px;
+    width: 64px;
   }
 }
 

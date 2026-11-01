@@ -105,6 +105,9 @@ import { cn } from "@/lib/utils";
 import "./client-directory.css";
 import { getCanadianPhoneError, getEmailAddressError, getPersonNameError } from "@contracts/contact";
 import { getClients, createClient, deleteClient } from "@/services/clientService";
+import { getLeadSources } from "@/features/leads/services/lead-sources-service";
+import { getPayments, type PaymentRecord } from "@/features/payments/services/payment-service";
+import { getRevenueReport } from "@/features/analytics/services/analytics-service";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import {
@@ -139,6 +142,13 @@ interface Client {
   clientCategory?: string;
   profileImage?: string;
   isFavorite?: boolean;
+}
+
+interface ClientLeadSource {
+  id: string | number;
+  name: string;
+  totalLeads: number;
+  convertedLeads: number;
 }
 
 interface ColumnConfig {
@@ -342,6 +352,8 @@ const StatCard = ({
   icon: Icon,
   artwork,
   color,
+  growth,
+  growthTitle,
   delay = 0,
 }: {
   title: string;
@@ -350,6 +362,8 @@ const StatCard = ({
   icon: React.ElementType;
   artwork?: string;
   color: "teal" | "gold" | "navy" | "purple" | "green" | "red";
+  growth?: number | null;
+  growthTitle?: string;
   delay?: number;
 }) => {
   const colorClasses = {
@@ -377,7 +391,10 @@ const StatCard = ({
         </div>
         <p className="text-sm font-semibold text-[#3e3e3e]">{title}</p>
       </div>
-      <p className="mt-4 text-2xl font-bold text-[#1e1e3f]">{value}</p>
+      <div className="mt-4 flex items-center justify-between gap-1">
+        <p className="min-w-0 truncate text-2xl font-bold text-[#1e1e3f]">{value}</p>
+        {growth != null ? <span className={cn("shrink-0 text-[11px] font-semibold", growth < 0 ? "text-[#ea5455]" : "text-[#009e47]")} title={growthTitle || "Change from the previous period"}>{growth < 0 ? "↓" : "↑"} {Math.abs(growth)}%</span> : null}
+      </div>
       <p className="mt-1 text-xs text-[#555]">{subtitle}</p>
       <svg className="mt-3 h-9 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
@@ -387,7 +404,7 @@ const StatCard = ({
   );
 };
 
-const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
+const ClientAnalyticsSummary = ({ clients, leadSources, payments }: { clients: Client[]; leadSources: ClientLeadSource[]; payments: PaymentRecord[] }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const demoPrefix = location.pathname.startsWith("/demo/") ? "/demo" : "";
@@ -397,16 +414,24 @@ const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
   const prospect = clients.filter((client) => client.status === "Prospect").length;
   const closed = clients.filter((client) => client.status === "Closed").length;
   const recent = [...clients].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 3);
-  const revenueClients = [...clients].sort((a, b) => (b.totalRevenue || 0) - (a.totalRevenue || 0)).slice(0, 7);
-  const maxRevenue = Math.max(1, ...revenueClients.map((client) => client.totalRevenue || 0));
   const totalRevenue = clients.reduce((sum, client) => sum + (client.totalRevenue || 0), 0);
-  const sources = Array.from(
-    clients.reduce((map, client) => {
-      const source = client.leadSource || "Direct";
-      map.set(source, (map.get(source) || 0) + 1);
-      return map;
-    }, new Map<string, number>()),
-  ).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const sourceNames = ["Cold Call", "Email Campaign", "Google Ads", "Referral"];
+  const sourceArtwork = ["coldcall.svg", "email-campaign.svg", "google-ads.svg", "referral-svg.svg"];
+  const sourceColors = ["#6c5ce7", "#ea5455", "#0ea5e9", "#28c76f"];
+  const latestPaymentDate = payments.reduce((latest, payment) => Math.max(latest, new Date(payment.paymentDate).getTime() || 0), 0);
+  const now = demoPrefix && latestPaymentDate ? new Date(latestPaymentDate) : new Date();
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const weeklyRevenue = Array.from({ length: 7 }, (_, day) => {
+    const date = new Date(weekStart);
+    date.setDate(date.getDate() + day);
+    return payments.reduce((sum, payment) => {
+      const paidAt = new Date(payment.paymentDate);
+      const status = (payment as PaymentRecord & { status?: string }).status;
+      return paidAt.toDateString() === date.toDateString() && status !== "PENDING" ? sum + Number(payment.amount || 0) : sum;
+    }, 0);
+  });
+  const maxWeeklyRevenue = Math.max(1, ...weeklyRevenue);
+  const paidThisWeek = weeklyRevenue.reduce((sum, value) => sum + value, 0);
   const activeDegrees = clients.length ? Math.round((active / clients.length) * 360) : 0;
 
   return (
@@ -415,7 +440,7 @@ const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
         <h2 className="mb-5 text-sm font-bold text-[#1a1a2e]">Clients by Status</h2>
         <div className="flex flex-wrap items-center gap-6">
           <div className="grid h-32 w-32 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(#6c5ce7 0deg ${activeDegrees}deg, #f1a348 ${activeDegrees}deg 360deg)` }}>
-            <div className="grid h-[88px] w-[88px] place-items-center rounded-full bg-white text-center"><div><strong className="block text-2xl text-[#1a1a2e]">{clients.length}</strong><span className="text-xs text-[#666]">Total Clients</span></div></div>
+            <div className="grid h-[88px] w-[88px] place-items-center rounded-full bg-white text-center"><div><strong className="block text-2xl text-[#1a1a2e]">{clients.length}</strong><span className="block whitespace-nowrap text-[9px] text-[#666]">Total Clients</span></div></div>
           </div>
           <div className="min-w-0 flex-1 space-y-2 text-xs text-[#6f6f86]">
             <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#6c5ce7]"/><span className="flex-1">Active</span><strong className="text-[#1a1a2e]">{active} ({clients.length ? Math.round(active / clients.length * 100) : 0}%)</strong></div>
@@ -429,12 +454,14 @@ const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
       <section className="cd-analytics-card rounded-2xl border border-[#ececf4] bg-white p-5">
         <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-bold text-[#1a1a2e]">Top Lead Sources</h2><button type="button" onClick={() => navigate(`${demoPrefix}/leads/sources`)} className="rounded-lg bg-[#f3f0ff] px-3 py-1.5 text-xs font-semibold text-[#4413f6]">View All</button></div>
         <div className="space-y-3">
-          {(sources.length ? sources : [["Direct", 0] as [string, number]]).map(([source, count], index) => (
-            <div key={source} className="flex items-center gap-3 border-b border-[#efeff4] pb-3 last:border-0">
-              <img src={`/assets/zodo-reference/client-directory/${["coldcall.svg", "email-campaign.svg", "google-ads.svg", "referral-svg.svg"][index]}`} alt="" className="h-10 w-10" />
-              <div className="min-w-0 flex-1"><div className="flex justify-between gap-2 text-sm"><strong className="truncate font-semibold text-[#343449]">{source}</strong><span className="whitespace-nowrap text-xs text-[#666]">{count} client{count === 1 ? "" : "s"}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f1f2f8]"><div className="h-full rounded-full bg-[#6c5ce7]" style={{ width: `${Math.max(8, count / Math.max(clients.length, 1) * 100)}%` }} /></div></div>
+          {sourceNames.map((name, index) => {
+            const source = leadSources.find((item) => item.name.toLowerCase() === name.toLowerCase());
+            const conversion = source?.totalLeads ? Math.round((source.convertedLeads / source.totalLeads) * 100) : 0;
+            return <div key={name} className="flex items-center gap-3 pb-2">
+              <img src={`/assets/zodo-reference/client-directory/${sourceArtwork[index]}`} alt="" className="h-10 w-10" />
+              <div className="min-w-0 flex-1"><div className="flex justify-between gap-2 text-xs"><strong className="truncate font-semibold text-[#343449]">{name}</strong><span className="whitespace-nowrap text-[11px] text-[#666]">{conversion}% Conversion</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f1f2f8]"><div className="h-full rounded-full" style={{ width: `${Math.max(6, conversion)}%`, background: sourceColors[index] }} /></div></div>
             </div>
-          ))}
+          })}
         </div>
       </section>
       <section className="cd-analytics-card rounded-2xl border border-[#ececf4] bg-white p-5">
@@ -447,12 +474,16 @@ const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
         </div>
       </section>
       <section className="cd-analytics-card rounded-2xl border border-[#ececf4] bg-white p-5">
-        <div className="mb-4 flex items-center justify-between gap-2"><h2 className="text-sm font-bold text-[#1a1a2e]">Revenue Overview</h2><span className="rounded-lg border border-[#ececf4] bg-[#f5f5fa] px-2.5 py-1.5 text-xs text-[#333]">All Time</span></div>
-        <p className="text-sm text-[#666]">Total Revenue</p><strong className="mt-1 block text-2xl text-[#1e1e3f]">{formatCurrency(totalRevenue)}</strong>
-        <p className="mt-1 text-xs text-[#009e47]">Across {clients.length} client{clients.length === 1 ? "" : "s"}</p>
-        <div className="relative mt-5 flex h-32 items-end justify-around gap-2 border-b border-[#dddde8] bg-[repeating-linear-gradient(to_top,transparent_0px,transparent_31px,#ebebf3_32px)] px-2" aria-label="Revenue by client">
-          {revenueClients.length ? revenueClients.map((client, index) => <div key={client.id} title={`${client.clientName}: ${formatCurrency(client.totalRevenue)}`} className={cn("w-5 max-w-[14%] rounded-t-md", index === 0 ? "bg-[#6c5ce7]" : "bg-[#d8d2f7]")} style={{ height: `${Math.max(4, (client.totalRevenue || 0) / maxRevenue * 100)}%` }} />) : <span className="mb-3 text-xs text-[#777]">No revenue yet</span>}
+        <div className="mb-4 flex items-center justify-between gap-2"><h2 className="text-sm font-bold text-[#1a1a2e]">Revenue Overview</h2><span className="rounded-lg border border-[#ececf4] bg-[#f5f5fa] px-2.5 py-1.5 text-xs text-[#333]">{demoPrefix ? "Sample Week" : "This Week"}</span></div>
+        <p className="text-xs text-[#666]">Total Revenue</p><strong className="mt-1 block text-2xl text-[#1e1e3f]">{formatCurrency(totalRevenue)}</strong>
+        <p className="mt-1 text-[11px] text-[#009e47]">{formatCurrency(paidThisWeek)} paid this week</p>
+        <div className="mt-4 flex h-36 gap-2" role="img" aria-label={`Revenue by weekday, ${formatCurrency(paidThisWeek)} paid this week`}>
+          <div className="flex w-8 flex-none flex-col justify-between text-right text-[10px] text-[#777]">{[1, .75, .5, .25, 0].map((fraction) => <span key={fraction}>{formatCurrency(maxWeeklyRevenue * fraction)}</span>)}</div>
+          <div className="grid min-w-0 flex-1 grid-cols-7 items-end gap-2 border-b border-[#dddde8] bg-[repeating-linear-gradient(to_top,transparent_0px,transparent_34px,#ebebf3_35px)] px-1">
+            {weeklyRevenue.map((value, index) => <div key={index} className={cn("mx-auto w-3 max-w-full rounded-t-md", value === maxWeeklyRevenue && value > 0 ? "bg-[#6c5ce7]" : "bg-[#ececf4]")} style={{ height: `${value ? Math.max(4, value / maxWeeklyRevenue * 100) : 2}%` }} title={`${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index]}: ${formatCurrency(value)}`} />)}
+          </div>
         </div>
+        <div className="ml-10 mt-2 grid grid-cols-7 gap-2 text-center text-[10px] text-[#777]">{["M", "T", "W", "T", "F", "S", "S"].map((label, index) => <span key={index}>{label}</span>)}</div>
       </section>
     </div>
   );
@@ -473,6 +504,7 @@ const ClientRow = ({
   columns,
   canUpdate,
   canDelete,
+  onEditUnavailable,
 }: {
   client: Client;
   isSelected: boolean;
@@ -484,6 +516,7 @@ const ClientRow = ({
   columns: ColumnConfig[];
   canUpdate: boolean;
   canDelete: boolean;
+  onEditUnavailable: () => void;
 }) => {
   const isOverdue = client.lastInteractionDate
     ? new Date().getTime() - new Date(client.lastInteractionDate).getTime() > 30 * 24 * 60 * 60 * 1000
@@ -709,17 +742,16 @@ const ClientRow = ({
           >
             <Eye size={16} />
           </motion.button>
-          {canUpdate ? (
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={onEdit}
-              className="p-2 rounded-md hover:bg-[#D97706]/10 text-[#D97706] transition-colors"
-              title="Edit"
-            >
-              <Pencil size={16} />
-            </motion.button>
-          ) : null}
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={canUpdate ? onEdit : onEditUnavailable}
+            className="p-2 rounded-md hover:bg-[#D97706]/10 text-[#D97706] transition-colors"
+            title={canUpdate ? "Edit" : "Edit unavailable in demo"}
+            aria-label={`Edit ${client.clientName}`}
+          >
+            <Pencil size={16} />
+          </motion.button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -1072,6 +1104,8 @@ MobileClientCard.displayName = "MobileClientCard";
 
 const ClientListPage = () => {
   const profile = useWorkspaceProfile();
+  const location = useLocation();
+  const isDemo = location.pathname.startsWith("/demo/");
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isMobile, isTablet } = useIsMobile();
@@ -1090,6 +1124,9 @@ const ClientListPage = () => {
 
   // State
   const [clients, setClients] = useState<Client[]>([]);
+  const [leadSources, setLeadSources] = useState<ClientLeadSource[]>([]);
+  const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [revenueGrowth, setRevenueGrowth] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -1134,6 +1171,7 @@ const ClientListPage = () => {
 
   useEffect(() => {
     fetchClients();
+    void fetchReferenceMetrics();
   }, []);
 
   useEffect(() => {
@@ -1182,6 +1220,27 @@ const ClientListPage = () => {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchReferenceMetrics = async () => {
+    const [sourceResult, paymentResult, revenueResult] = await Promise.allSettled([
+      getLeadSources(),
+      getPayments({ page: 1, limit: 100 }),
+      getRevenueReport(),
+    ]);
+    if (sourceResult.status === "fulfilled") {
+      setLeadSources(sourceResult.value.map((item) => ({
+        id: item.id,
+        name: String(item.name || ""),
+        totalLeads: Number(item.totalLeads || 0),
+        convertedLeads: Number(item.convertedLeads || 0),
+      })));
+    }
+    if (paymentResult.status === "fulfilled") setPayments(paymentResult.value.data);
+    if (revenueResult.status === "fulfilled") {
+      const growth = Number((revenueResult.value as Record<string, unknown>).growth);
+      setRevenueGrowth(Number.isFinite(growth) ? growth : null);
     }
   };
 
@@ -1338,6 +1397,17 @@ const ClientListPage = () => {
     }).length;
 
     return { total: clients.length, active, totalRevenue, totalOutstanding, newThisMonth };
+  }, [clients]);
+
+  const conversionRate = useMemo(() => {
+    const leads = leadSources.reduce((sum, source) => sum + source.totalLeads, 0);
+    const converted = leadSources.reduce((sum, source) => sum + source.convertedLeads, 0);
+    return leads > 0 ? Math.round(converted / leads * 100) : 0;
+  }, [leadSources]);
+  const clientGrowth = useMemo(() => {
+    const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const before = clients.filter((client) => client.createdAt && new Date(client.createdAt) < startOfMonth).length;
+    return before > 0 ? Math.round(((clients.length - before) / before) * 100) : null;
   }, [clients]);
 
   // Unique owners for filter
@@ -1664,6 +1734,8 @@ const ClientListPage = () => {
             <StatCard
               title="Total Clients"
               value={stats.total}
+              growth={isDemo ? 12 : clientGrowth}
+              growthTitle={isDemo ? "Reference sample trend" : undefined}
               subtitle="All registered clients"
               icon={Users}
               artwork="/assets/zodo-reference/client-directory/purpleuser.svg"
@@ -1673,6 +1745,8 @@ const ClientListPage = () => {
             <StatCard
               title="Active Clients"
               value={stats.active}
+              growth={isDemo ? 8 : clientGrowth}
+              growthTitle={isDemo ? "Reference sample trend" : undefined}
               subtitle={`${stats.total ? Math.round((stats.active / stats.total) * 100) : 0}% of total`}
               icon={UserCheck}
               artwork="/assets/zodo-reference/client-directory/active-client.svg"
@@ -1682,6 +1756,8 @@ const ClientListPage = () => {
             <StatCard
               title="Total Revenue"
               value={formatCurrency(stats.totalRevenue)}
+              growth={isDemo ? 15 : revenueGrowth}
+              growthTitle={isDemo ? "Reference sample trend" : undefined}
               subtitle="Lifetime earnings"
               icon={DollarSign}
               artwork="/assets/zodo-reference/client-directory/total-revenue.svg"
@@ -1691,6 +1767,8 @@ const ClientListPage = () => {
             <StatCard
               title="Outstanding"
               value={formatCurrency(stats.totalOutstanding)}
+              growth={isDemo ? -5 : null}
+              growthTitle={isDemo ? "Reference sample trend" : undefined}
               subtitle="Pending payments"
               icon={AlertCircle}
               artwork="/assets/zodo-reference/client-directory/outstanding.svg"
@@ -1708,7 +1786,7 @@ const ClientListPage = () => {
             />
             <StatCard
               title="Conversion Rate"
-              value={`${stats.total ? Math.round((stats.active / stats.total) * 100) : 0}%`}
+              value={`${conversionRate}%`}
               subtitle="Avg rate"
               icon={ArrowUpRight}
               artwork="/assets/zodo-reference/client-directory/conversion-rate.svg"
@@ -1717,7 +1795,7 @@ const ClientListPage = () => {
             />
           </div>
 
-          <ClientAnalyticsSummary clients={clients} />
+          <ClientAnalyticsSummary clients={clients} leadSources={leadSources} payments={payments} />
 
           {/* Toolbar */}
           <motion.div
@@ -2179,6 +2257,7 @@ const ClientListPage = () => {
                           columns={responsiveColumns}
                           canUpdate={canUpdateClients}
                           canDelete={canDeleteClients}
+                          onEditUnavailable={() => showPermissionDenied("Sign in with client edit access to change this record.")}
                         />
                       ))}
                     </AnimatePresence>

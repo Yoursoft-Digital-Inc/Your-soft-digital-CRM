@@ -3,6 +3,22 @@ import { expect, test } from "@playwright/test";
 const BLOCKED_MESSAGE = "This action is disabled in demo mode. Start a free trial to use it with your real customers.";
 
 test.describe("public CRM demo", () => {
+  test("Profile follows the reference layout and opens the edit form", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
+    await page.addInitScript(() => sessionStorage.setItem("zodo-demo-experience", "roofing-ai"));
+    await page.goto("/demo/profile");
+    await expect(page.getByRole("heading", { name: "Demo Admin", exact: true })).toBeVisible();
+    await expect(page.locator(".profile-reference-stat-card")).toHaveCount(4);
+    const statRows = await page.locator(".profile-reference-stat-card").evaluateAll((cards) => new Set(cards.map((card) => Math.round(card.getBoundingClientRect().top))).size);
+    expect(statRows).toBe(1);
+    await expect(page.locator(".profile-reference-office-art")).toBeVisible();
+    await page.getByRole("button", { name: "Edit Profile" }).click();
+    await expect(page.getByRole("dialog", { name: "Edit Employee" })).toBeVisible();
+    await page.getByRole("dialog", { name: "Edit Employee" }).getByRole("button", { name: "Close" }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+  });
+
   test("Lead Sources matches the reference and opens its source form", async ({ page }) => {
     await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/demo/leads/sources");

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" fill="none">
+                  <path d="M40 84 q -6 -20 6 -30 q 9 14 4 30 Z" fill="#7ed491"/>
+                  <path d="M30 86 q -10 -8 -8 -22 q 12 5 12 20 Z" fill="#a7e3b8"/>
+                  <path d="M146 84 q -6 -20 6 -30 q 9 14 4 30 Z" fill="#7ed491"/>
+                  <path d="M156 86 q 10 -8 8 -22 q -12 5 -12 20 Z" fill="#a7e3b8"/>
+                  <rect x="52" y="26" width="76" height="62" rx="8" fill="#ffffff" stroke="#d8d2f2" stroke-width="2"/>
+                  <rect x="52" y="26" width="76" height="16" rx="8" fill="#a795f5"/>
+                  <rect x="52" y="36" width="76" height="6" fill="#a795f5"/>
+                  <rect x="64" y="18" width="6" height="14" rx="3" fill="#8a7cf0"/>
+                  <rect x="110" y="18" width="6" height="14" rx="3" fill="#8a7cf0"/>
+                  <g fill="#e6e0fa">
+                    <rect x="62" y="50" width="10" height="8" rx="2"/><rect x="78" y="50" width="10" height="8" rx="2"/><rect x="94" y="50" width="10" height="8" rx="2"/><rect x="110" y="50" width="10" height="8" rx="2"/>
+                    <rect x="62" y="64" width="10" height="8" rx="2"/><rect x="78" y="64" width="10" height="8" rx="2"/><rect x="94" y="64" width="10" height="8" rx="2" fill="#8a5cf6"/><rect x="110" y="64" width="10" height="8" rx="2"/>
+                  </g>
+                </svg>

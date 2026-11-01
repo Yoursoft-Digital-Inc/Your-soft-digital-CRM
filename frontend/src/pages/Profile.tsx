@@ -4,7 +4,6 @@ import { endOfDay, format, startOfYear } from 'date-fns';
 import {
   AlertTriangle,
   ArrowRight,
-  BadgeCheck,
   Briefcase,
   Building2,
   CalendarDays,
@@ -26,7 +25,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import {
   AddEmployeeDialog,
   Department,
@@ -329,33 +327,36 @@ const formatMaybeDate = (value?: string | null): string => {
   return format(candidate, 'MMM d, yyyy');
 };
 
-function ProfileHeroArt() {
-  return (
-    <svg viewBox="0 0 320 210" fill="none" aria-hidden="true">
-      <rect x="18" y="18" width="252" height="168" rx="12" fill="#fff" />
-      <path d="M18 30c0-6.6 5.4-12 12-12h228c6.6 0 12 5.4 12 12v14H18V30Z" fill="#5b6bf0" />
-      <circle cx="34" cy="31" r="3.4" fill="#fff" opacity=".85" /><circle cx="46" cy="31" r="3.4" fill="#fff" opacity=".6" /><circle cx="58" cy="31" r="3.4" fill="#fff" opacity=".4" />
-      <rect x="228" y="26" width="30" height="10" rx="5" fill="#fff" opacity=".35" />
-      <rect x="34" y="58" width="104" height="58" rx="8" fill="#eef1ff" /><circle cx="56" cy="80" r="12" fill="#8a7cf0" />
-      <path d="M48 92h16M46 98h20" stroke="#b6c0f5" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M80 96V82m10 14V74m10 22V86m10 10V78m10 18V72" stroke="#7c8cf8" strokeWidth="5" strokeLinecap="round" />
-      <rect x="150" y="58" width="104" height="58" rx="8" fill="#f3efff" /><circle cx="180" cy="86" r="17" fill="none" stroke="#e4defc" strokeWidth="9" /><path d="M180 69a17 17 0 0 1 16 12l-16 5Z" fill="#8a5cf6" />
-      <path d="M212 74h30m-30 10h24m-24 10h28" stroke="#cdc3f8" strokeWidth="3" strokeLinecap="round" />
-      <rect x="34" y="126" width="220" height="46" rx="8" fill="#f6f8ff" /><path d="m46 160 22-14 20 8 26-18 22 10 26-20 24 12 26-16 22 8" stroke="#6c8cf8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><path d="M46 164h196" stroke="#e3e9fb" strokeWidth="2" />
-      <path d="M292 176q-5-26 9-40 11 19 5 40Zm-9 2q-14-12-10-30 16 7 16 28Zm20 0q14-12 10-30-16 7-16 28Z" fill="#68ca7e" /><path d="M280 176h30l-5 20h-20Z" fill="#fff" stroke="#d8d2f2" strokeWidth="2" />
-    </svg>
-  );
+const PROFILE_ART_PATH = '/assets/zodo-reference/profile';
+
+function ProfileInfoTile({ icon: Icon, label, value, tone = 'purple', className = '', detail }: {
+  icon: React.ElementType;
+  label: string;
+  value: React.ReactNode;
+  tone?: 'purple' | 'blue' | 'cyan' | 'green';
+  className?: string;
+  detail?: React.ReactNode;
+}) {
+  return <div className={`profile-reference-info-tile ${className}`}>
+    <span className={`profile-reference-info-icon ${tone}`}><Icon size={16} /></span>
+    <div className="min-w-0"><small>{label}</small><strong>{value}</strong>{detail}</div>
+  </div>;
 }
 
-function ProfileSummaryArt() {
-  return (
-    <svg viewBox="0 0 120 80" fill="none" aria-hidden="true">
-      <ellipse cx="60" cy="70" rx="46" ry="8" fill="#efeaff" />
-      <path d="m28 52 20-12 26 6 20-12 4 22-22 10-26-6-18 6Z" fill="#fff" stroke="#d8d2f2" strokeWidth="2" />
-      <path d="m48 40 4 20m22-14 2 20" stroke="#e6e0fa" strokeWidth="2" />
-      <path d="M62 18c8 0 13 6 13 12 0 9-13 20-13 20S49 39 49 30c0-6 5-12 13-12Z" fill="#8a7cf0" /><circle cx="62" cy="30" r="5" fill="#fff" />
-    </svg>
-  );
+function ProfileMetricCard({ index, title, value, description, sparkline, stroke }: {
+  index: number;
+  title: string;
+  value: string | number;
+  description: string;
+  sparkline: string;
+  stroke: string;
+}) {
+  return <article className="profile-reference-stat-card">
+    <div className="profile-reference-stat-top"><img src={`${PROFILE_ART_PATH}/stat-${index}.svg`} alt="" /><h3>{title}</h3></div>
+    <p className="profile-reference-stat-number">{value}</p>
+    <p className="profile-reference-stat-description">{description}</p>
+    <svg className="profile-reference-stat-sparkline" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><polyline points={sparkline} fill="none" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" /></svg>
+  </article>;
 }
 
 const ProfilePage: React.FC = () => {
@@ -526,7 +527,7 @@ const ProfilePage: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="profile-reference-hero-art"><ProfileHeroArt /></div>
+          <div className="profile-reference-hero-art"><img src={`${PROFILE_ART_PATH}/hero.svg`} alt="" /></div>
         </section>
 
         <section className="profile-reference-summary">
@@ -546,77 +547,14 @@ const ProfilePage: React.FC = () => {
             <span><i className="violet"><MapPin /></i>Address</span>
             <strong>{[editableEmployee.address.city, editableEmployee.address.state].filter(Boolean).join(', ') || 'Not added yet'}</strong>
           </div>
-          <div className="profile-reference-summary-art"><ProfileSummaryArt /></div>
+          <div className="profile-reference-summary-art"><img src={`${PROFILE_ART_PATH}/summary.svg`} alt="" /></div>
         </section>
 
-        <div className="profile-reference-stats grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-[#64748B]">Days Worked This Year</p>
-                  <p className="mt-2 text-3xl font-bold text-[#0F172A]">{daysWorked}</p>
-                </div>
-                <div className="rounded-full bg-[#0891B2]/10 p-3 text-[#0891B2]">
-                  <BadgeCheck className="h-5 w-5" />
-                </div>
-              </div>
-              <p className="mt-3 text-xs text-[#64748B]">
-                {attendanceSummary.totalWorkingDays} scheduled work days tracked this year
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-[#64748B]">Approved Leave Requests</p>
-                  <p className="mt-2 text-3xl font-bold text-[#0F172A]">{approvedLeaveRequests.length}</p>
-                </div>
-                <div className="rounded-full bg-amber-100 p-3 text-amber-700">
-                  <CalendarDays className="h-5 w-5" />
-                </div>
-              </div>
-              <p className="mt-3 text-xs text-[#64748B]">
-                Pending requests: {pendingLeaveRequests.length}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-[#64748B]">Leave Days Taken</p>
-                  <p className="mt-2 text-3xl font-bold text-[#0F172A]">{leaveDaysTaken}</p>
-                </div>
-                <div className="rounded-full bg-red-50 p-3 text-red-600">
-                  <HeartHandshake className="h-5 w-5" />
-                </div>
-              </div>
-              <p className="mt-3 text-xs text-[#64748B]">
-                Based on approved leave requests
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-[#64748B]">Attendance Rate</p>
-                  <p className="mt-2 text-3xl font-bold text-[#0F172A]">{attendanceRate}%</p>
-                </div>
-                <div className="rounded-full bg-emerald-50 p-3 text-emerald-600">
-                  <Clock3 className="h-5 w-5" />
-                </div>
-              </div>
-              <p className="mt-3 text-xs text-[#64748B]">
-                Avg. work hours: {attendanceSummary.averageWorkHours.toFixed(1)} per day
-              </p>
-            </CardContent>
-          </Card>
+        <div className="profile-reference-stats">
+          <ProfileMetricCard index={1} title="Days Worked This Year" value={daysWorked} description={`${attendanceSummary.totalWorkingDays} scheduled work days tracked this year`} sparkline="0,30 20,26 40,29 60,20 80,24 100,15 120,19 140,12 160,16 180,8 200,12" stroke="#60a5fa" />
+          <ProfileMetricCard index={2} title="Approved Leave Requests" value={approvedLeaveRequests.length} description={`Pending requests: ${pendingLeaveRequests.length}`} sparkline="0,32 25,30 50,31 75,27 100,29 125,24 150,26 175,20 200,22" stroke="#fb923c" />
+          <ProfileMetricCard index={3} title="Leave Days Taken" value={leaveDaysTaken} description="Based on approved leave requests" sparkline="0,34 25,32 50,33 75,30 100,31 125,26 150,28 175,18 200,10" stroke="#f87171" />
+          <ProfileMetricCard index={4} title="Attendance Rate" value={`${attendanceRate}%`} description={`Avg. work hours: ${attendanceSummary.averageWorkHours.toFixed(1)} per day`} sparkline="0,30 25,24 50,28 75,18 100,24 125,14 150,20 175,10 200,6" stroke="#4ade80" />
         </div>
 
         <div className="profile-reference-body grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
@@ -634,51 +572,16 @@ const ProfilePage: React.FC = () => {
                   Edit
                 </Button>
               </CardHeader>
-              <CardContent className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                  <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                    <UserCircle2 className="h-4 w-4 text-[#0891B2]" />
-                    Role
-                  </div>
-                  <p className="mt-2 font-medium text-[#0F172A]">{roleLabel}</p>
+              <CardContent className="profile-reference-work-wrap">
+                <div className="profile-reference-tiles">
+                  <ProfileInfoTile icon={UserCircle2} label="Role" value={roleLabel} />
+                  <ProfileInfoTile icon={Briefcase} label="Position" value={editableEmployee.position || 'Not added yet'} tone="blue" />
+                  <ProfileInfoTile icon={Building2} label="Department" value={editableEmployee.departmentName || 'Not added yet'} tone="cyan" />
+                  <ProfileInfoTile icon={Wallet} label="Annual Salary" value={editableEmployee.salary > 0 ? formatCurrency(editableEmployee.salary) : 'Not added yet'} tone="green" />
+                  <ProfileInfoTile icon={Shield} label="Manager" value={editableEmployee.managerName || 'Not assigned'} />
+                  <ProfileInfoTile icon={Clock3} label="Average Check-In" value={attendanceSummary.averageCheckIn || 'No attendance yet'} tone="cyan" />
                 </div>
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                  <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                    <Briefcase className="h-4 w-4 text-[#0891B2]" />
-                    Position
-                  </div>
-                  <p className="mt-2 font-medium text-[#0F172A]">{editableEmployee.position || 'Not added yet'}</p>
-                </div>
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                  <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                    <Building2 className="h-4 w-4 text-[#0891B2]" />
-                    Department
-                  </div>
-                  <p className="mt-2 font-medium text-[#0F172A]">{editableEmployee.departmentName || 'Not added yet'}</p>
-                </div>
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                  <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                    <Wallet className="h-4 w-4 text-[#0891B2]" />
-                    Annual Salary
-                  </div>
-                  <p className="mt-2 font-medium text-[#0F172A]">
-                    {editableEmployee.salary > 0 ? formatCurrency(editableEmployee.salary) : 'Not added yet'}
-                  </p>
-                </div>
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                  <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                    <Shield className="h-4 w-4 text-[#0891B2]" />
-                    Manager
-                  </div>
-                  <p className="mt-2 font-medium text-[#0F172A]">{editableEmployee.managerName || 'Not assigned'}</p>
-                </div>
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                  <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                    <Clock3 className="h-4 w-4 text-[#0891B2]" />
-                    Average Check-In
-                  </div>
-                  <p className="mt-2 font-medium text-[#0F172A]">{attendanceSummary.averageCheckIn || 'No attendance yet'}</p>
-                </div>
+                <img className="profile-reference-office-art" src={`${PROFILE_ART_PATH}/office.svg`} alt="" />
               </CardContent>
             </Card>
 
@@ -695,27 +598,12 @@ const ProfilePage: React.FC = () => {
                   Edit
                 </Button>
               </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <p className="text-sm text-[#64748B]">Email Address</p>
-                    <p className="mt-2 font-medium text-[#0F172A]">{editableEmployee.email || 'Not added yet'}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-[#64748B]">Phone Number</p>
-                    <p className="mt-2 font-medium text-[#0F172A]">{editableEmployee.phone || 'Not added yet'}</p>
-                  </div>
-                </div>
-                <Separator />
-                <div>
-                  <p className="text-sm text-[#64748B]">Street Address</p>
-                  <div className="mt-2 space-y-1 text-sm text-[#0F172A]">
-                    <p>{editableEmployee.address.street || 'Not added yet'}</p>
-                    <p>
-                      {[editableEmployee.address.city, editableEmployee.address.state, editableEmployee.address.zipCode].filter(Boolean).join(', ') || 'City, state, and postal code not added yet'}
-                    </p>
-                    <p>{editableEmployee.address.country || 'Country not added yet'}</p>
-                  </div>
+              <CardContent className="profile-reference-contact-grid">
+                <ProfileInfoTile icon={Mail} label="Email Address" value={editableEmployee.email || 'Not added yet'} />
+                <ProfileInfoTile icon={Phone} label="Phone Number" value={editableEmployee.phone || 'Not added yet'} tone="green" />
+                <div className="profile-reference-address-tile">
+                  <ProfileInfoTile icon={MapPin} label="Street Address" value={editableEmployee.address.street || 'Not added yet'} detail={<><em>{[editableEmployee.address.city, editableEmployee.address.state, editableEmployee.address.zipCode].filter(Boolean).join(', ') || 'City, state, and postal code not added yet'}</em><em>{editableEmployee.address.country || 'Country not added yet'}</em></>} />
+                  <img src={`${PROFILE_ART_PATH}/map.svg`} alt="" />
                 </div>
               </CardContent>
             </Card>
@@ -733,19 +621,13 @@ const ProfilePage: React.FC = () => {
                   Edit
                 </Button>
               </CardHeader>
-              <CardContent className="grid gap-4 md:grid-cols-3">
-                <div>
-                  <p className="text-sm text-[#64748B]">Contact Name</p>
-                  <p className="mt-2 font-medium text-[#0F172A]">{editableEmployee.emergencyContact.name || 'Not added yet'}</p>
+              <CardContent className="profile-reference-emergency-content">
+                <div className="profile-reference-emergency-grid">
+                  <ProfileInfoTile icon={UserCircle2} label="Contact Name" value={editableEmployee.emergencyContact.name || 'Not added yet'} />
+                  <ProfileInfoTile icon={HeartHandshake} label="Relationship" value={editableEmployee.emergencyContact.relationship || 'Not added yet'} tone="blue" />
+                  <ProfileInfoTile icon={Phone} label="Emergency Phone" value={editableEmployee.emergencyContact.phone || 'Not added yet'} tone="cyan" />
                 </div>
-                <div>
-                  <p className="text-sm text-[#64748B]">Relationship</p>
-                  <p className="mt-2 font-medium text-[#0F172A]">{editableEmployee.emergencyContact.relationship || 'Not added yet'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-[#64748B]">Emergency Phone</p>
-                  <p className="mt-2 font-medium text-[#0F172A]">{editableEmployee.emergencyContact.phone || 'Not added yet'}</p>
-                </div>
+                <img className="profile-reference-emergency-art" src={`${PROFILE_ART_PATH}/emergency.svg`} alt="" />
               </CardContent>
             </Card>
           </div>
@@ -755,6 +637,7 @@ const ProfilePage: React.FC = () => {
               <CardHeader>
                 <CardTitle className="text-lg text-[#0F172A]">Skills</CardTitle>
               </CardHeader>
+              <img className="profile-reference-rail-art" src={`${PROFILE_ART_PATH}/rail-1.svg`} alt="" />
               <CardContent>
                 {editableEmployee.skills.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
@@ -778,6 +661,7 @@ const ProfilePage: React.FC = () => {
               <CardHeader>
                 <CardTitle className="text-lg text-[#0F172A]">Leave Snapshot</CardTitle>
               </CardHeader>
+              <img className="profile-reference-rail-art" src={`${PROFILE_ART_PATH}/rail-2.svg`} alt="" />
               <CardContent className="space-y-4">
                 {recentLeaveRequests.length > 0 ? (
                   recentLeaveRequests.map((request) => (
@@ -810,6 +694,7 @@ const ProfilePage: React.FC = () => {
               <CardHeader>
                 <CardTitle className="text-lg text-[#0F172A]">Documents</CardTitle>
               </CardHeader>
+              <img className="profile-reference-rail-art" src={`${PROFILE_ART_PATH}/rail-3.svg`} alt="" />
               <CardContent className="space-y-3">
                 {profile.documents && profile.documents.length > 0 ? (
                   profile.documents.map((document) => (
@@ -843,14 +728,13 @@ const ProfilePage: React.FC = () => {
             </Card>
           </div>
         </div>
-        <section className="flex flex-col items-start justify-between gap-5 rounded-2xl bg-gradient-to-r from-[#6154de] to-[#8c67e9] px-6 py-7 text-white shadow-sm sm:flex-row sm:items-center sm:px-9">
+        <section className="profile-reference-promo">
           <div>
-            <h2 className="text-xl font-bold leading-tight sm:text-2xl">Everything about this employee, all in one place</h2>
-            <p className="mt-2 text-sm text-white/85">Manage your profile, attendance, leave, and documents with ease.</p>
+            <h2>Everything about this employee, all in one place</h2>
+            <p>Manage your profile, attendance, leave, and documents with ease.</p>
+            <Link to={dashboardPath} className="profile-reference-promo-button">Go to Dashboard <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          <Link to={dashboardPath} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#5d51d7] transition hover:bg-white/90">
-            Go to Dashboard <ArrowRight className="h-4 w-4" />
-          </Link>
+          <img src={`${PROFILE_ART_PATH}/promo.svg`} alt="" />
         </section>
       </div>
 

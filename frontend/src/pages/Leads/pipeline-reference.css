@@ -273,33 +273,6 @@
   border-radius: 8px 8px 0 0;
 }
 
-@media (min-width: 1200px) {
-  .sales-pipeline-reference .pipeline-reference-flow > div {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .sales-pipeline-reference .pipeline-flow-stage { min-width: 0; }
-  .sales-pipeline-reference .pipeline-flow-arrow { display: none; }
-
-  .sales-pipeline-reference .pipeline-reference-board {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    overflow-x: visible;
-  }
-
-  .sales-pipeline-reference .pipeline-reference-column {
-    width: auto !important;
-    min-width: 0;
-  }
-
-  .sales-pipeline-reference .pipeline-reference-column-body {
-    min-height: 300px !important;
-  }
-}
-
 .pipeline-reference-column-header {
   padding: 12px 13px !important;
   border-radius: 5px 5px 0 0 !important;

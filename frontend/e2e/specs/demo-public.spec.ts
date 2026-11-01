@@ -61,32 +61,6 @@ test.describe("public CRM demo", () => {
     }
   });
 
-  test("Pipeline displays all seven stages across two desktop rows", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/demo/leads/pipeline");
-    await page.getByRole("dialog", { name: "Choose your demo experience" }).getByRole("button", { name: "Close" }).click();
-    const board = page.getByTestId("pipeline-board");
-    await expect(board.locator("[data-stage-id]")).toHaveCount(7);
-
-    const layout = await board.evaluate((element) => ({
-      rows: new Set([...element.querySelectorAll<HTMLElement>("[data-stage-id]")].map((stage) => stage.offsetTop)).size,
-      contentWidth: element.scrollWidth,
-      viewportWidth: element.clientWidth,
-    }));
-    expect(layout.rows).toBe(2);
-    expect(layout.contentWidth).toBeLessThanOrEqual(layout.viewportWidth);
-
-    const flow = await page.getByTestId("pipeline-stage-flow").evaluate((element) => ({
-      stages: element.querySelectorAll(".pipeline-flow-stage").length,
-      rows: new Set([...element.querySelectorAll<HTMLElement>(".pipeline-flow-stage")].map((stage) => stage.offsetTop)).size,
-      contentWidth: element.scrollWidth,
-      viewportWidth: element.clientWidth,
-    }));
-    expect(flow.stages).toBe(7);
-    expect(flow.rows).toBe(2);
-    expect(flow.contentWidth).toBeLessThanOrEqual(flow.viewportWidth);
-  });
-
   test("renders the backend-connected reference dashboard on desktop and mobile", async ({ page }) => {
     await page.goto("/demo");
     await expect(page).toHaveURL(/\/demo$/);

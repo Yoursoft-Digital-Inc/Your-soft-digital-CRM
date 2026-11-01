@@ -39,6 +39,23 @@ test.describe("public CRM demo", () => {
     await expect(page.getByRole("dialog", { name: "Create Task" })).toBeVisible();
   });
 
+  test("Tasks keeps five compact summary cards in one desktop row", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
+    await page.goto("/demo/tasks");
+    await page.getByRole("dialog", { name: "Choose your demo experience" }).getByRole("button", { name: "Close" }).click();
+    await expect(page.locator(".tk-stat-card")).toHaveCount(5);
+
+    const layout = await page.locator(".tk-stat-card").evaluateAll((cards) => ({
+      rows: new Set(cards.map((card) => (card as HTMLElement).offsetTop)).size,
+      tallest: Math.max(...cards.map((card) => card.getBoundingClientRect().height)),
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    }));
+    expect(layout.rows).toBe(1);
+    expect(layout.tallest).toBeLessThanOrEqual(116);
+    expect(layout.pageWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  });
+
   test("renders the backend-connected reference dashboard on desktop and mobile", async ({ page }) => {
     await page.goto("/demo");
     await expect(page).toHaveURL(/\/demo$/);

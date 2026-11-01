@@ -26,7 +26,7 @@ test("client directory shows the reference sections with live demo records", asy
 
   await expect.poll(async () => {
     const positions = await page.locator(".client-directory-stat, .cd-analytics-card").evaluateAll((elements) =>
-      elements.map((element) => Math.round(element.getBoundingClientRect().top)),
+      elements.map((element) => (element as HTMLElement).offsetTop),
     );
     return [new Set(positions.slice(0, 6)).size, new Set(positions.slice(6)).size];
   }).toEqual([1, 1]);
@@ -37,4 +37,27 @@ test("client directory shows the reference sections with live demo records", asy
   await page.getByPlaceholder("Search clients...").fill("Sarah");
   await expect(page.getByRole("row").filter({ hasText: "Sarah Johnson" })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "Northview Plaza" })).toHaveCount(0);
+});
+
+test("client directory scrolls its table without widening the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/demo/client-list", { waitUntil: "domcontentloaded" });
+  await page.getByRole("dialog", { name: "Choose your demo experience" }).getByRole("button", { name: "Close" }).click();
+  await page.locator(".client-directory-results .responsive-table").waitFor();
+  await expect(page.getByRole("row").filter({ hasText: "Sarah Johnson" })).toBeVisible();
+
+  for (const width of [1280, 1470]) {
+    await page.setViewportSize({ width, height: 900 });
+    const widths = await page.evaluate(() => {
+      const tableScroller = document.querySelector<HTMLElement>(".client-directory-results .responsive-table")!;
+      return {
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        tableViewport: tableScroller.clientWidth,
+        tableContent: tableScroller.scrollWidth,
+      };
+    });
+    expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+    expect(widths.tableContent).toBeGreaterThan(widths.tableViewport);
+  }
 });

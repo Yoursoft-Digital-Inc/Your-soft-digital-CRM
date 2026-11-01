@@ -159,17 +159,6 @@ const sourceTypeLabels: Record<string, string> = {
     WEBSITE: "Website",
 };
 
-const integrationMethods: Record<string, string> = {
-    COLD_CALL: "Manual entry",
-    EMAIL_CAMPAIGN: "Email parser / Manual",
-    GOOGLE_ADS: "API / Webhook",
-    REFERRAL: "Manual entry",
-    SOCIAL_MEDIA: "Meta API / Webhook",
-    TRADE_SHOW: "Manual entry / Import",
-    WALK_IN: "Manual entry",
-    WEBSITE: "Webhook / Form embed",
-};
-
 // ── STAT CARD ──────────────────────────────────────────────────────
 const StatCard = ({
     title,
@@ -190,17 +179,17 @@ const StatCard = ({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay }}
-        className="zodo-reference-kpi flex min-h-40 flex-col justify-between rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-lg"
+        className="lead-sources-stat-card zodo-reference-kpi flex flex-col justify-between bg-white"
     >
-        <div className="flex items-center gap-3">
-            <img src={artwork} alt="" className="h-12 w-12 flex-none object-contain" />
+        <div className="lead-sources-stat-top flex items-start gap-3">
+            <span className="lead-sources-stat-icon"><img src={artwork} alt="" /></span>
             <div className="min-w-0">
-                <p className="text-xs font-medium text-[#77778f]">{title}</p>
-                <p className="text-xl font-bold text-[#1a1a2e]">{value}</p>
-                <p className="text-[11px] text-[#9999ad]">{subtitle}</p>
+                <p className="lead-sources-stat-label">{title}</p>
+                <p className="lead-sources-stat-value">{value}</p>
+                <p className="lead-sources-stat-desc">{subtitle}</p>
             </div>
         </div>
-        <svg className="mt-3 h-7 w-full" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true">
+        <svg className="lead-sources-stat-sparkline" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 28 Q20 20 40 24 T80 16 T120 18 T160 8" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />
         </svg>
     </motion.div>
@@ -256,40 +245,26 @@ const SourceCard = ({
     const isActive = source.status === "ACTIVE";
 
     return (
-        <motion.div
+        <motion.article
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -2 }}
             className={cn(
-                "bg-white rounded-2xl border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer transition-all duration-300 hover:shadow-lg group relative overflow-hidden",
+                "lead-sources-source-card group cursor-pointer",
                 isPaused && "opacity-70"
             )}
             onClick={onView}
         >
-            {/* Color accent line */}
-            <div className="absolute top-0 left-0 right-0 h-1 rounded-t-2xl" style={{ backgroundColor: color }} />
-
-            {/* Header */}
-            <div className="flex items-start justify-between mt-1">
-                <div className="flex items-center gap-3">
-                    <div
-                        className="w-12 h-12 rounded-xl flex items-center justify-center"
-                        style={{ backgroundColor: `${color}15` }}
-                    >
-                        <Icon size={22} style={{ color }} />
-                    </div>
-                    <div>
-                        <h3 className="font-semibold text-[#0F172A] text-sm">{source.name}</h3>
-                        <p className="text-xs text-[#94A3B8] mt-0.5">
-                            {sourceTypeLabels[source.sourceType] || source.sourceType}
-                        </p>
-                    </div>
+            <div className="lead-sources-source-head">
+                <div className="lead-sources-source-icon" style={{ backgroundColor: `${color}18`, color }}><Icon size={18} /></div>
+                <div className="min-w-0">
+                    <h3 className="lead-sources-source-name" title={source.name}>{source.name}</h3>
+                    <p className="lead-sources-source-sub">{sourceTypeLabels[source.sourceType] || source.sourceType}</p>
                 </div>
-
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                        <button className="p-1.5 rounded-lg hover:bg-[#F1F5F9] transition-colors opacity-0 group-hover:opacity-100">
-                            <MoreVertical size={16} className="text-[#475569]" />
+                        <button type="button" aria-label={`More options for ${source.name}`} className="lead-sources-source-menu">
+                            <MoreVertical size={15} />
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48 rounded-xl" onClick={(e) => e.stopPropagation()}>
@@ -321,7 +296,7 @@ const SourceCard = ({
             </div>
 
             {/* Badges */}
-            <div className="flex items-center gap-2 mt-4">
+            <div className="lead-sources-source-badges">
                 <ConnectionBadge status={source.integrationStatus} />
                 <Badge
                     variant="outline"
@@ -342,36 +317,38 @@ const SourceCard = ({
             </div>
 
             {/* Stats grid */}
-            <div className="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-[rgba(15,23,42,0.06)]">
+            <div className="lead-sources-source-metrics">
                 <div>
-                    <p className="text-lg font-bold text-[#0F172A]">{source.totalLeads}</p>
-                    <p className="text-[10px] text-[#94A3B8] uppercase tracking-wider">Leads</p>
+                    <p className="lead-sources-source-metric-value">{source.totalLeads}</p>
+                    <p className="lead-sources-source-metric-label">Leads</p>
                 </div>
                 <div>
-                    <p className="text-lg font-bold text-[#0F172A]">{conversionRate}%</p>
-                    <p className="text-[10px] text-[#94A3B8] uppercase tracking-wider">Conv.</p>
+                    <p className="lead-sources-source-metric-value">{conversionRate}%</p>
+                    <p className="lead-sources-source-metric-label">Conv. Rate</p>
                 </div>
                 <div>
-                    <p className="text-lg font-bold text-[#0F172A]">
-                        ${source.totalRevenue ? Math.round(Number(source.totalRevenue)).toLocaleString() : "0"}
+                    <p className="lead-sources-source-metric-value" title={`$${Math.round(Number(source.totalRevenue || 0)).toLocaleString()}`}>
+                        {new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", notation: "compact", maximumFractionDigits: 1 }).format(Number(source.totalRevenue || 0))}
                     </p>
-                    <p className="text-[10px] text-[#94A3B8] uppercase tracking-wider">Revenue</p>
+                    <p className="lead-sources-source-metric-label">Revenue</p>
                 </div>
             </div>
-
-            {/* Footer */}
-            <div className="flex items-center justify-between mt-4 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                <span className="text-[10px] text-[#94A3B8]">
-                    {integrationMethods[source.sourceType] || "—"}
-                </span>
-                {source.lastLeadAt && (
-                    <span className="text-[10px] text-[#94A3B8]">
-                        Last lead: {new Date(source.lastLeadAt).toLocaleDateString()}
-                    </span>
-                )}
-            </div>
-        </motion.div>
+            <svg className="lead-sources-source-sparkline" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q15 16,30 18 T60 14 T90 16 T120 10" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" /></svg>
+        </motion.article>
     );
+};
+
+const SuggestedSourceCard = ({ sourceType, onAdd }: { sourceType: string; onAdd: () => void }) => {
+    const Icon = sourceTypeIcons[sourceType] || Globe;
+    const color = sourceTypeColors[sourceType] || "#6637F4";
+    const label = sourceTypeLabels[sourceType] || sourceType;
+    const manual = ["COLD_CALL", "REFERRAL", "TRADE_SHOW", "WALK_IN"].includes(sourceType);
+    return <button type="button" className="lead-sources-source-card lead-sources-suggested-source text-left" onClick={onAdd} aria-label={`Add ${label} source`}>
+        <span className="lead-sources-source-head"><span className="lead-sources-source-icon" style={{ backgroundColor: `${color}18`, color }}><Icon size={18}/></span><span className="min-w-0"><span className="lead-sources-source-name block">{label}</span><span className="lead-sources-source-sub block">{label}</span></span></span>
+        <span className="lead-sources-source-badges"><span className="lead-sources-suggested-badge">Not added</span><span className={cn("lead-sources-type", manual ? "manual" : "digital")}>{manual ? "Manual" : "Digital"}</span></span>
+        <span className="lead-sources-source-metrics"><span><span className="lead-sources-source-metric-value block">0</span><span className="lead-sources-source-metric-label block">Leads</span></span><span><span className="lead-sources-source-metric-value block">0%</span><span className="lead-sources-source-metric-label block">Conv. Rate</span></span><span><span className="lead-sources-source-metric-value block">$0</span><span className="lead-sources-source-metric-label block">Revenue</span></span></span>
+        <svg className="lead-sources-source-sparkline" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q15 16,30 18 T60 14 T90 16 T120 10" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" /></svg>
+    </button>;
 };
 
 const MobileSourceCard = ({
@@ -453,13 +430,14 @@ const LeadSourcesPage = () => {
     const [filterType, setFilterType] = useState("all");
     const [filterStatus, setFilterStatus] = useState("all");
     const [addDialogOpen, setAddDialogOpen] = useState(false);
+    const [suggestedType, setSuggestedType] = useState<string | null>(null);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [sourceToDelete, setSourceToDelete] = useState<LeadSourceItem | null>(null);
     const [previewSource, setPreviewSource] = useState<LeadSourceItem | null>(null);
     const [filtersOpen, setFiltersOpen] = useState(false);
 
     useEffect(() => {
-        const openSourceForm = () => setAddDialogOpen(true);
+        const openSourceForm = () => { setSuggestedType(null); setAddDialogOpen(true); };
         window.addEventListener("zodo:lead-sources-create", openSourceForm);
         return () => window.removeEventListener("zodo:lead-sources-create", openSourceForm);
     }, []);
@@ -505,6 +483,12 @@ const LeadSourcesPage = () => {
         .filter((source) => source.totalLeads > 0)
         .sort((a, b) => (b.convertedLeads / b.totalLeads) - (a.convertedLeads / a.totalLeads))
         .slice(0, 3), [sources]);
+    const overviewSources = filteredSources.slice(0, 4);
+    const suggestedOverviewTypes = searchTerm || filterType !== "all" || filterStatus !== "all"
+        ? []
+        : ["COLD_CALL", "EMAIL_CAMPAIGN", "GOOGLE_ADS", "REFERRAL"]
+            .filter((type) => !sources.some((source) => source.sourceType === type))
+            .slice(0, Math.max(0, 4 - overviewSources.length));
     const sourceBreakdown = [...sources].filter((source) => source.totalLeads > 0).sort((a, b) => b.totalLeads - a.totalLeads);
     const sourceCountTotal = sourceBreakdown.reduce((sum, source) => sum + source.totalLeads, 0);
     let sourceAngle = 0;
@@ -686,7 +670,7 @@ const LeadSourcesPage = () => {
                             </p>
                             {sources.length === 0 && (
                                 <Button
-                                    onClick={() => setAddDialogOpen(true)}
+                                    onClick={() => { setSuggestedType(null); setAddDialogOpen(true); }}
                                     className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-xl"
                                 >
                                     <Plus size={16} className="mr-2" />
@@ -712,7 +696,7 @@ const LeadSourcesPage = () => {
                         ) : (
                             <div className="lead-sources-overview-grid grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <AnimatePresence>
-                                {filteredSources.map((source) => (
+                                {overviewSources.map((source) => (
                                         <SourceCard
                                             key={source.id}
                                             source={source}
@@ -727,6 +711,7 @@ const LeadSourcesPage = () => {
                                             }}
                                         />
                                     ))}
+                                    {suggestedOverviewTypes.map((type) => <SuggestedSourceCard key={type} sourceType={type} onAdd={() => { setSuggestedType(type); setAddDialogOpen(true); }} />)}
                                 </AnimatePresence>
                             </div>
                         )
@@ -847,7 +832,7 @@ const LeadSourcesPage = () => {
 
             {isMobile && (
                 <MobileCreateFab
-                    onClick={() => setAddDialogOpen(true)}
+                    onClick={() => { setSuggestedType(null); setAddDialogOpen(true); }}
                     ariaLabel="Add Lead Source"
                     className="bg-[#6637F4] shadow-[0_16px_36px_rgba(102,55,244,0.35)] hover:bg-[#6637F4]/90"
                 >
@@ -858,8 +843,9 @@ const LeadSourcesPage = () => {
             {/* Add Source Dialog */}
             <AddSourceDialog
                 isOpen={addDialogOpen}
-                onClose={() => setAddDialogOpen(false)}
+                onClose={() => { setAddDialogOpen(false); setSuggestedType(null); }}
                 onCreated={handleSourceCreated}
+                initialType={suggestedType}
             />
 
             <Dialog open={Boolean(previewSource)} onOpenChange={(open) => { if (!open) setPreviewSource(null); }}>

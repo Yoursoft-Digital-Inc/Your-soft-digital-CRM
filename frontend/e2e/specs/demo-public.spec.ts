@@ -4,10 +4,15 @@ const BLOCKED_MESSAGE = "This action is disabled in demo mode. Start a free tria
 
 test.describe("public CRM demo", () => {
   test("Lead Sources matches the reference and opens its source form", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/demo/leads/sources");
     await page.getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("heading", { name: "Lead Sources", exact: true })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Lead sources overview" }).getByRole("heading", { level: 3 })).toHaveCount(8);
+    await expect(page.locator(".lead-sources-stat-card")).toHaveCount(6);
+    await expect(page.getByRole("region", { name: "Lead sources overview" }).getByRole("heading", { level: 3 })).toHaveCount(4);
+    const statRows = await page.locator(".lead-sources-stat-card").evaluateAll((cards) => new Set(cards.map((card) => Math.round(card.getBoundingClientRect().top))).size);
+    expect(statRows).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
     await page.locator(".lead-sources-filter-bar").getByRole("combobox").first().click();
     await page.getByRole("option", { name: "Manual" }).click();
     await expect(page.getByRole("region", { name: "Lead sources overview" }).getByRole("heading", { level: 3 })).toHaveCount(3);

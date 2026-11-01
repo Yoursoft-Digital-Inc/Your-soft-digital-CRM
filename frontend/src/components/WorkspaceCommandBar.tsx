@@ -17,7 +17,7 @@ interface WorkspaceCommandBarProps {
 const routeCopy = (pathname: string) => {
   const path = pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard";
 
-  if (path.startsWith("/leads/sources")) return { placeholder: "Search lead sources, channels...", action: "Add Lead Source", intent: "create" as const };
+  if (path.startsWith("/leads/sources")) return { placeholder: "Search lead sources, channels...", action: "Add Lead Source", intent: "create" as const, primaryEvent: "zodo:lead-sources-create" };
   if (path.startsWith("/client-list") || path.startsWith("/contacts") || path.startsWith("/clients")) return { placeholder: "Search clients, contacts, companies...", action: "Add Client", intent: "create" as const };
   if (path.startsWith("/tasks")) return {
     placeholder: "Search tasks, projects, leads...",

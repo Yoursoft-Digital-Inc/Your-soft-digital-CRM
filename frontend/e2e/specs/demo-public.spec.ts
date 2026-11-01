@@ -3,6 +3,32 @@ import { expect, test } from "@playwright/test";
 const BLOCKED_MESSAGE = "This action is disabled in demo mode. Start a free trial to use it with your real customers.";
 
 test.describe("public CRM demo", () => {
+  test("Lead Sources matches the reference and opens its source form", async ({ page }) => {
+    await page.goto("/demo/leads/sources");
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("heading", { name: "Lead Sources", exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Lead sources overview" }).getByRole("heading", { level: 3 })).toHaveCount(8);
+    await page.locator(".lead-sources-filter-bar").getByRole("combobox").first().click();
+    await page.getByRole("option", { name: "Manual" }).click();
+    await expect(page.getByRole("region", { name: "Lead sources overview" }).getByRole("heading", { level: 3 })).toHaveCount(3);
+    await page.getByRole("region", { name: "Lead sources overview" }).getByRole("heading", { name: "Cold Call" }).click();
+    await expect(page.getByRole("dialog", { name: "Cold Call" })).toBeVisible();
+    await page.getByRole("dialog", { name: "Cold Call" }).getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("button", { name: "Add Lead Source", exact: true })).toHaveCount(1);
+    await page.getByRole("button", { name: "Add Lead Source", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Add Lead Source" })).toBeVisible();
+  });
+
+  test("Lead Sources keeps its source cards usable on mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/demo/leads/sources");
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("region", { name: "Lead sources overview" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add Lead Source", exact: true })).toHaveCount(1);
+    const overflow = await page.evaluate(() => document.body.scrollWidth - window.innerWidth);
+    expect(overflow).toBe(0);
+  });
+
   test("Tasks has one visible Add Task action", async ({ page }) => {
     await page.goto("/demo/tasks");
     const demoChoice = page.getByRole("button", { name: "Close" });

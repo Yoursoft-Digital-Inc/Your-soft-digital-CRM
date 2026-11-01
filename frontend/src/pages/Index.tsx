@@ -112,6 +112,13 @@ export default function Index(){
   const [query,setQuery]=useState(""), [priority,setPriority]=useState("all"), [searchOpen,setSearchOpen]=useState(false), [estimateOpen,setEstimateOpen]=useState(false), [noticeOpen,setNoticeOpen]=useState(false), [profileOpen,setProfileOpen]=useState(false);
   const searchRef=useRef<HTMLInputElement>(null);
   useEffect(()=>{
+    const createJob=()=>navigate(route("/projects/add"));
+    const changePriority=(event:Event)=>setPriority((event as CustomEvent<string>).detail||"all");
+    window.addEventListener("zodo:dashboard-create",createJob);
+    window.addEventListener("zodo:dashboard-priority",changePriority);
+    return()=>{window.removeEventListener("zodo:dashboard-create",createJob);window.removeEventListener("zodo:dashboard-priority",changePriority)};
+  },[navigate,route]);
+  useEffect(()=>{
     setLoadError(false);
     if(demoMode){setData(demoView());return;}
     let cancelled=false;
@@ -131,7 +138,7 @@ export default function Index(){
     getNotifications({limit:10}).then((rows)=>{if(!cancelled)setNotifications(rows)}).catch(()=>{if(!cancelled)setNotificationError(true)});
     return()=>{cancelled=true};
   },[demoMode,canViewNotifications]);
-  useEffect(()=>{const key=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();setSearchOpen(true);requestAnimationFrame(()=>searchRef.current?.focus())}if(event.key==="Escape"){setSearchOpen(false);setEstimateOpen(false);setNoticeOpen(false);setProfileOpen(false)}};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[]);
+  useEffect(()=>{const key=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&window.innerWidth<768){event.preventDefault();setSearchOpen(true);requestAnimationFrame(()=>searchRef.current?.focus())}if(event.key==="Escape"){setSearchOpen(false);setEstimateOpen(false);setNoticeOpen(false);setProfileOpen(false)}};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[]);
   const jobs=useMemo(()=>!data||!canViewProjects?[]:priority==="all"?data.jobs:data.jobs.filter((job)=>job.status===priority),[data,priority,canViewProjects]);
   const results=useMemo(()=>{if(!data||!query.trim())return[];const q=query.toLowerCase();return[...(canViewProjects?data.jobs:[]).map((x)=>({id:`j${x.id}`,label:x.name,detail:x.client,path:route(`/projects/${x.id}`),icon:BriefcaseBusiness})),...(canViewClients?data.clients:[]).map((x)=>({id:`c${x.id}`,label:x.name,detail:x.email||x.detail,path:route(`/client-list/${x.id}`),icon:Users})),...(canViewQuotes?data.estimates:[]).map((x)=>({id:`e${x.id}`,label:x.number,detail:x.client,path:route(`/quotes?preview=${x.id}`),icon:FileText}))].filter((x)=>`${x.label} ${x.detail}`.toLowerCase().includes(q)).slice(0,7)},[data,query,route,canViewProjects,canViewClients,canViewQuotes]);
   if(loadError)return <main className="zrd-page"><Empty icon={AlertTriangle} text="Dashboard could not refresh" action="Retry" onAction={()=>setRetryCount((count)=>count+1)}/></main>;

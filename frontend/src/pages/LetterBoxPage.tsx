@@ -2264,6 +2264,15 @@ const LetterBoxPage = () => {
   const [starredFirst, setStarredFirst] = useState(false);
   const [attachmentsOnly, setAttachmentsOnly] = useState(false);
   const [showCompose, setShowCompose] = useState(false);
+  useEffect(() => {
+    const openCompose = () => {
+      setReplyToEmail(undefined);
+      setForwardEmail(undefined);
+      setShowCompose(true);
+    };
+    window.addEventListener("zodo:mail-compose", openCompose);
+    return () => window.removeEventListener("zodo:mail-compose", openCompose);
+  }, []);
   const [replyToEmail, setReplyToEmail] = useState<Email | undefined>(undefined);
   const [forwardEmail, setForwardEmail] = useState<Email | undefined>(undefined);
   const [composePreset, setComposePreset] = useState<{ to?: string; cc?: string; bcc?: string; subject?: string; bodyHtml?: string } | undefined>(undefined);

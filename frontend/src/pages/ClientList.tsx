@@ -392,7 +392,10 @@ const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
   const location = useLocation();
   const demoPrefix = location.pathname.startsWith("/demo/") ? "/demo" : "";
   const active = clients.filter((client) => client.status === "Active").length;
-  const inactive = clients.length - active;
+  const inactive = clients.filter((client) => client.status === "Inactive").length;
+  const pending = clients.filter((client) => client.status === "Pending").length;
+  const prospect = clients.filter((client) => client.status === "Prospect").length;
+  const closed = clients.filter((client) => client.status === "Closed").length;
   const recent = [...clients].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 3);
   const revenueClients = [...clients].sort((a, b) => (b.totalRevenue || 0) - (a.totalRevenue || 0)).slice(0, 7);
   const maxRevenue = Math.max(1, ...revenueClients.map((client) => client.totalRevenue || 0));
@@ -414,9 +417,12 @@ const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
           <div className="grid h-32 w-32 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(#6c5ce7 0deg ${activeDegrees}deg, #f1a348 ${activeDegrees}deg 360deg)` }}>
             <div className="grid h-[88px] w-[88px] place-items-center rounded-full bg-white text-center"><div><strong className="block text-2xl text-[#1a1a2e]">{clients.length}</strong><span className="text-xs text-[#666]">Total Clients</span></div></div>
           </div>
-          <div className="min-w-[180px] flex-1 space-y-3 text-xs text-[#6f6f86]">
+          <div className="min-w-0 flex-1 space-y-2 text-xs text-[#6f6f86]">
             <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#6c5ce7]"/><span className="flex-1">Active</span><strong className="text-[#1a1a2e]">{active} ({clients.length ? Math.round(active / clients.length * 100) : 0}%)</strong></div>
             <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#f1a348]"/><span className="flex-1">Inactive</span><strong className="text-[#1a1a2e]">{inactive} ({clients.length ? Math.round(inactive / clients.length * 100) : 0}%)</strong></div>
+            <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#28c76f]"/><span className="flex-1">Prospect</span><strong className="text-[#1a1a2e]">{prospect} ({clients.length ? Math.round(prospect / clients.length * 100) : 0}%)</strong></div>
+            <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#ea5455]"/><span className="flex-1">Closed</span><strong className="text-[#1a1a2e]">{closed} ({clients.length ? Math.round(closed / clients.length * 100) : 0}%)</strong></div>
+            {pending ? <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#0ea5e9]"/><span className="flex-1">Pending</span><strong className="text-[#1a1a2e]">{pending} ({clients.length ? Math.round(pending / clients.length * 100) : 0}%)</strong></div> : null}
           </div>
         </div>
       </section>
@@ -434,11 +440,14 @@ const ClientAnalyticsSummary = ({ clients }: { clients: Client[] }) => {
       <section className="cd-analytics-card rounded-2xl border border-[#ececf4] bg-white p-5">
         <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-bold text-[#1a1a2e]">Recent Activity</h2><button type="button" onClick={() => document.getElementById("client-directory-results")?.scrollIntoView({ behavior: "smooth" })} className="rounded-lg bg-[#f3f0ff] px-3 py-1.5 text-xs font-semibold text-[#4413f6]">View All</button></div>
         <div className="space-y-4">
-          {recent.length ? recent.map((client, index) => <button type="button" key={client.id} onClick={() => navigate(`${demoPrefix}/client-list/${client.id}`)} className="flex w-full items-center gap-3 text-left"><span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full text-sm font-bold text-white", ["bg-[#f59e42]", "bg-[#7651e8]", "bg-[#1eb873]"][index])}>{getInitials(client.clientName)}</span><span className="min-w-0 flex-1"><strong className="block truncate text-sm text-[#1e1e3f]">{client.clientName}</strong><span className="text-xs text-[#666]">Added {getRelativeTime(client.createdAt).toLowerCase()}</span></span><span className={cn("rounded-full px-2 py-1 text-[11px] font-bold", client.status === "Active" ? "bg-[#e8f8ef] text-[#009e47]" : "bg-[#fff4e6] text-[#b66a00]")}>{client.status.toUpperCase()}</span></button>) : <p className="text-sm text-[#666]">No client activity yet.</p>}
+          {recent.length ? recent.map((client, index) => {
+            const overdue = client.lastInteractionDate && Date.now() - new Date(client.lastInteractionDate).getTime() > 30 * 24 * 60 * 60 * 1000;
+            return <button type="button" key={client.id} onClick={() => navigate(`${demoPrefix}/client-list/${client.id}`)} className="flex w-full items-center gap-2 text-left"><span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full text-xs font-bold text-white", ["bg-[#f59e42]", "bg-[#7651e8]", "bg-[#1eb873]"][index])}>{getInitials(client.clientName)}</span><span className="min-w-0 flex-1"><strong className="block truncate text-[13px] text-[#1e1e3f]">{client.clientName}</strong><span className="text-[11px] text-[#666]">Added {getRelativeTime(client.createdAt).toLowerCase()}</span></span><span className={cn("rounded-full px-2 py-1 text-[10px] font-bold", overdue ? "bg-[#fdecec] text-[#ea5455]" : "bg-[#e8f8ef] text-[#009e47]")}>{overdue ? "OVERDUE" : client.status.toUpperCase()}</span></button>;
+          }) : <p className="text-sm text-[#666]">No client activity yet.</p>}
         </div>
       </section>
       <section className="cd-analytics-card rounded-2xl border border-[#ececf4] bg-white p-5">
-        <h2 className="mb-4 text-sm font-bold text-[#1a1a2e]">Revenue Overview</h2>
+        <div className="mb-4 flex items-center justify-between gap-2"><h2 className="text-sm font-bold text-[#1a1a2e]">Revenue Overview</h2><span className="rounded-lg border border-[#ececf4] bg-[#f5f5fa] px-2.5 py-1.5 text-xs text-[#333]">All Time</span></div>
         <p className="text-sm text-[#666]">Total Revenue</p><strong className="mt-1 block text-2xl text-[#1e1e3f]">{formatCurrency(totalRevenue)}</strong>
         <p className="mt-1 text-xs text-[#009e47]">Across {clients.length} client{clients.length === 1 ? "" : "s"}</p>
         <div className="relative mt-5 flex h-32 items-end justify-around gap-2 border-b border-[#dddde8] bg-[repeating-linear-gradient(to_top,transparent_0px,transparent_31px,#ebebf3_32px)] px-2" aria-label="Revenue by client">
@@ -510,7 +519,7 @@ const ClientRow = ({
           {client.isFavorite ? (
             <Star size={16} className="text-[#D97706] fill-[#FBBF24]" />
           ) : (
-            <StarOff size={16} className="text-[#475569] group-hover:text-[#475569]" />
+            <Star size={16} className="text-[#8888a0] group-hover:text-[#d49b2b]" />
           )}
         </button>
       </td>
@@ -525,10 +534,10 @@ const ClientRow = ({
                 <img
                   src={client.profileImage}
                   alt={client.clientName}
-                  className="w-10 h-10 rounded-md object-cover"
+                  className="w-10 h-10 rounded-full object-cover"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-md bg-[#F1F5F9]/70 flex items-center justify-center text-[#0F172A] font-semibold text-sm">
+                <div className={cn("w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm", ["bg-[#f59e42]", "bg-[#7651e8]", "bg-[#1eb873]"][client.clientName.length % 3])}>
                   {getInitials(client.clientName)}
                 </div>
               )}
@@ -614,6 +623,7 @@ const ClientRow = ({
           )}>
             {formatCurrency(client.outstandingBalance)}
           </span>
+          <small className="block whitespace-nowrap text-[11px] text-[#8888a0]">Due {formatCurrency(client.outstandingBalance)}</small>
         </td>
       )}
 
@@ -689,7 +699,7 @@ const ClientRow = ({
 
       {/* Actions */}
       <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center justify-end gap-1">
           <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
@@ -1510,7 +1520,7 @@ const ClientListPage = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#F8FAFC]"
+      className="client-directory-page min-h-screen bg-[#f7f7fb]"
       onTouchStart={handlers.onTouchStart}
       onTouchMove={handlers.onTouchMove}
       onTouchEnd={handlers.onTouchEnd}
@@ -1589,7 +1599,7 @@ const ClientListPage = () => {
             <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <h1 className="mb-2 text-3xl font-bold text-[#1e1e3f] lg:text-[36px]">
+                  <h1 className="mb-2 text-3xl font-bold text-[#1e1e3f] lg:text-[28px]">
                   Client <span className="text-[#4413f6]">Directory</span>
                   </h1>
                   <img src="/assets/zodo-reference/client-directory/purpleuser.svg" alt="" className="mb-2 hidden h-10 w-10 object-contain sm:block" />
@@ -1650,7 +1660,7 @@ const ClientListPage = () => {
           </motion.div>
 
           {/* Stats Cards */}
-          <div className={cn("client-directory-stats gap-4", isMobile ? "flex overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none]" : "grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6")}>
+          <div className={cn("client-directory-stats gap-4", isMobile ? "flex overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none]" : "grid grid-cols-2 xl:grid-cols-3")}>
             <StatCard
               title="Total Clients"
               value={stats.total}

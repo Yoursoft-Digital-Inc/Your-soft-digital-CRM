@@ -94,7 +94,7 @@ test("matches the sales pipeline reference and preserves stage mutations", async
   await page.goto("/leads/pipeline");
 
   await expect(page.getByTestId("sales-pipeline-page")).toBeVisible();
-  await expect(page.getByTestId("workspace-command-bar")).toBeVisible();
+  await expect(page.getByTestId("pipeline-command-bar")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sales Pipeline", exact: true })).toBeVisible();
   await expect(page.getByTestId("pipeline-stage-flow")).toContainText("Proposal Sent");
   await expect(page.getByTestId("pipeline-board").locator("[data-stage-id]")).toHaveCount(7);

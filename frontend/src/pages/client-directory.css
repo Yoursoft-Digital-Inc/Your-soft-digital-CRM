@@ -16,6 +16,10 @@
   padding-bottom: 4px;
 }
 
+.client-directory-results {
+  contain: paint;
+}
+
 .client-directory-results table {
   min-width: 1420px;
   width: 100%;

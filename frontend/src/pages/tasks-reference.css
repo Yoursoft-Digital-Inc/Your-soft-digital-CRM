@@ -625,7 +625,7 @@
 .tasks-reference .tk-advanced-card h3 { font-size: 13px; }
 .tasks-reference .tk-focus-quote { line-height: 1.4; }
 
-@media (min-width: 1360px) {
+@media (min-width: 1200px) {
   .tasks-reference .tk-stats {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 12px;

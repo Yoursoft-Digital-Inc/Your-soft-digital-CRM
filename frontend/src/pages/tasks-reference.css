@@ -625,6 +625,24 @@
 .tasks-reference .tk-advanced-card h3 { font-size: 13px; }
 .tasks-reference .tk-focus-quote { line-height: 1.4; }
 
+@media (min-width: 1360px) {
+  .tasks-reference .tk-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .tasks-reference .tk-stat-card {
+    min-height: 108px;
+    padding: 12px;
+    gap: 9px;
+  }
+  .tasks-reference .tk-stat-top { gap: 8px; }
+  .tasks-reference .tk-stat-icon { width: 36px; height: 36px; }
+  .tasks-reference .tk-stat-value { font-size: 22px; }
+  .tasks-reference .tk-ring { width: 30px; height: 30px; }
+  .tasks-reference .tk-squiggle { height: 10px; }
+}
+
 @media (max-width: 1500px) {
   .tasks-reference .tk-layout { grid-template-columns: minmax(220px, 240px) minmax(0, 1fr); gap: 18px; }
   .tasks-reference .tk-right-col { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }

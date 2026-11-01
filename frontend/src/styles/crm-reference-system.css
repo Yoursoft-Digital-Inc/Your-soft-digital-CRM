@@ -1963,6 +1963,43 @@ html.dark .workspace-theme-toggle:hover {
   padding: 22px 28px 30px;
 }
 
+/* The client directory reference keeps all six metrics and four analytics
+   panels in single desktop rows. The records remain populated by the API. */
+.zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .client-directory-stats {
+  align-items: stretch;
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .client-directory-stat {
+  min-width: 0;
+  padding: 16px 16px 10px;
+  box-shadow: 0 4px 14px rgba(30, 30, 63, 0.04);
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .cd-analytics-summary {
+  align-items: stretch;
+}
+
+.zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .cd-analytics-card {
+  min-width: 0;
+  box-shadow: 0 4px 14px rgba(30, 30, 63, 0.04);
+}
+
+@media (min-width: 1500px) {
+  .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .client-directory-stats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .client-directory-stat p:first-of-type {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .zodo-crm-reference-workspace[data-crm-route="/client-list"] .client-directory-page .cd-analytics-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .zodo-crm-reference-workspace[data-crm-route^="/employees/"] > div,
 .zodo-crm-reference-workspace[data-crm-route="/employees"] > div,
 .zodo-crm-reference-workspace[data-crm-route="/reports"] > div,

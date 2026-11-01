@@ -817,6 +817,17 @@ const Pipeline = () => {
   const [emailComposerTarget, setEmailComposerTarget] = useState<{ to: string; name: string; leadId?: string } | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  useEffect(() => {
+    const createJob = () => navigate(`${location.pathname.startsWith("/demo/") ? "/demo" : ""}/projects/add`);
+    const filterPriority = (event: Event) => setFilterTemperature((event as CustomEvent<string>).detail || "all");
+    window.addEventListener("zodo:pipeline-create-job", createJob);
+    window.addEventListener("zodo:pipeline-priority", filterPriority);
+    return () => {
+      window.removeEventListener("zodo:pipeline-create-job", createJob);
+      window.removeEventListener("zodo:pipeline-priority", filterPriority);
+    };
+  }, [location.pathname, navigate]);
+
   // ── Conversion dialog state ──
   const [convertingLead, setConvertingLead] = useState<{ lead: Lead; sourceStageId: string } | null>(null);
   const [convertClientType, setConvertClientType] = useState<"INDIVIDUAL" | "COMPANY">("INDIVIDUAL");

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Bell, ChevronDown, ChevronRight, Download, Grid3X3, MailPlus, MessageCircle, Plus, RefreshCw, Search, SlidersHorizontal, Zap } from "lucide-react";
+import { Bell, ChevronDown, Download, Grid3X3, MailPlus, MessageCircle, Plus, RefreshCw, Search, SlidersHorizontal, Zap } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { WorkspaceThemeToggle } from "@/components/WorkspaceThemeToggle";
@@ -17,6 +17,9 @@ interface WorkspaceCommandBarProps {
 const routeCopy = (pathname: string) => {
   const path = pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard";
 
+  if (path === "/dashboard") return { placeholder: "Search jobs, clients, codes...", action: "Create Roofing Job", intent: "create" as const, primaryEvent: "zodo:dashboard-create", priorityEvent: "zodo:dashboard-priority" };
+  if (path.startsWith("/leads/pipeline")) return { placeholder: "Search jobs, clients, codes...", action: "Create Roofing Job", intent: "create" as const, primaryEvent: "zodo:pipeline-create-job", priorityEvent: "zodo:pipeline-priority" };
+  if (path === "/leads") return { placeholder: "Search leads, clients, companies...", action: "Add Lead", intent: "create" as const, primaryEvent: "zodo:leads-create", priorityEvent: "zodo:leads-priority" };
   if (path.startsWith("/leads/sources")) return { placeholder: "Search lead sources, channels...", action: "Add Lead Source", intent: "create" as const, primaryEvent: "zodo:lead-sources-create" };
   if (path.startsWith("/client-list") || path.startsWith("/contacts") || path.startsWith("/clients")) return { placeholder: "Search clients, contacts, companies...", action: "Add Client", intent: "create" as const };
   if (path.startsWith("/tasks")) return {
@@ -24,7 +27,6 @@ const routeCopy = (pathname: string) => {
     action: "Add Task",
     intent: "create" as const,
     primaryEvent: "zodo:tasks-create",
-    hideAction: true,
   };
   if (path.startsWith("/kanban")) return { placeholder: "Search tasks, projects, leads...", action: "Add Task", intent: "create" as const, primaryEvent: "zodo:kanban-create", priorityEvent: "zodo:kanban-priority" };
   if (path.startsWith("/calendar")) return { placeholder: "Search events, clients, jobs...", action: "Add Event", intent: "create" as const, priorityEvent: "zodo:calendar-priority" };
@@ -131,6 +133,7 @@ const routeCopy = (pathname: string) => {
     primaryEvent: "zodo:chats-new",
     showPriority: false,
   };
+  if (path.startsWith("/letterbox")) return { placeholder: "Search emails, contacts, files...", action: "Compose", intent: "create" as const, primaryEvent: "zodo:mail-compose", showPriority: false };
   if (path.startsWith("/notifications")) return {
     placeholder: "",
     action: "Refresh",
@@ -172,17 +175,14 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
   const location = useLocation();
   const demoMode = isDemoPath(location.pathname);
   const isCalendar = /^\/(?:demo\/)?calendar(?:\/|$)/.test(location.pathname);
+  const isDashboard = /^\/(?:demo|dashboard)$/.test(location.pathname);
+  const isLeadPriority = /^\/(?:demo\/)?leads(?:\/pipeline)?$/.test(location.pathname);
   const copy = useMemo(() => routeCopy(location.pathname), [location.pathname]);
   const [priority, setPriority] = useState("all");
   const profile = useWorkspaceProfile();
   const prefix = demoMode ? "/demo" : "";
-  const hasContext = "context" in copy;
-  const hasHeadline = "headline" in copy;
-  const showLauncher = "showLauncher" in copy
-    ? copy.showLauncher === true
-    : !hasContext && !hasHeadline;
-  const hideSearch = "hideSearch" in copy && copy.hideSearch === true;
   const hideAction = "hideAction" in copy && copy.hideAction === true;
+  const currentDate = new Intl.DateTimeFormat("en-CA", { month: "long", day: "numeric" }).format(new Date());
   const handleAction = "primaryEvent" in copy
     ? () => window.dispatchEvent(new Event(copy.primaryEvent))
     : copy.intent === "save"
@@ -196,54 +196,37 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
   return (
     <header
       className="workspace-command-bar hidden md:flex"
-      data-command-context={hasContext ? copy.context : undefined}
-      data-command-headline={hasHeadline ? "true" : undefined}
-      data-command-no-search={hideSearch ? "true" : undefined}
       data-testid="workspace-command-bar"
     >
-      {hasHeadline ? (
-        <div className="workspace-command-headline">
-          <strong>{copy.headline}</strong>
-          <span>{copy.subheadline}</span>
-        </div>
-      ) : showLauncher ? (
-        <button type="button" className="workspace-command-icon" onClick={onOpenSearch} aria-label="Open applications">
-          <Grid3X3 size={16} />
-        </button>
-      ) : null}
+      <button type="button" className="workspace-command-icon" onClick={onOpenSearch} aria-label="Open applications">
+        <Grid3X3 size={16} />
+      </button>
 
-      {hasContext ? (
-        <div className="workspace-command-breadcrumb" aria-label="Breadcrumb">
-          <span>{"parent" in copy ? copy.parent : "Dashboard"}</span>
-          <ChevronRight size={12} aria-hidden />
-          <strong>{copy.context}</strong>
-        </div>
-      ) : null}
+      <button data-guidance="global-search" type="button" className="workspace-command-search" onClick={onOpenSearch} aria-label={copy.placeholder || "Search workspace"}>
+        <Search size={15} aria-hidden />
+        <span>{copy.placeholder || "Search workspace..."}</span>
+        <kbd>Ctrl + K</kbd>
+      </button>
 
-      {!hideSearch ? (
-        <button data-guidance="global-search" type="button" className="workspace-command-search" onClick={onOpenSearch} aria-label={copy.placeholder}>
-          <Search size={15} aria-hidden />
-          <span>{copy.placeholder}</span>
-          <kbd>Ctrl + K</kbd>
-        </button>
-      ) : null}
-
-      {!("showPriority" in copy) || copy.showPriority !== false ? (
-        <label className="workspace-command-priority">
+      <label className="workspace-command-priority">
           <Zap size={14} aria-hidden />
           <select value={priority} onChange={(event) => {
             setPriority(event.target.value);
             if ("priorityEvent" in copy) window.dispatchEvent(new CustomEvent(copy.priorityEvent, { detail: event.target.value }));
           }} aria-label="Priority filter">
             <option value="all">All Priorities</option>
-            <option value="urgent">Urgent</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
+            {isDashboard ? <>
+              <option value="at-risk">At Risk</option><option value="delayed">Delayed</option><option value="on-track">On Track</option><option value="completed">Completed</option>
+            </> : isLeadPriority ? <>
+              <option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option>
+            </> : <>
+              <option value="urgent">Urgent</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+            </>}
           </select>
           <ChevronDown size={13} aria-hidden />
-        </label>
-      ) : null}
+      </label>
+
+      <div className="workspace-command-actions">
 
       {"secondaryAction" in copy ? (
         <button
@@ -309,6 +292,10 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
           {copy.intent === "refresh" ? null : <ChevronDown size={13} aria-hidden />}
         </button>
       ) : null}
+
+      </div>
+
+      <time className="workspace-command-date" dateTime={new Date().toLocaleDateString("en-CA")}>{currentDate}</time>
 
       <WorkspaceThemeToggle />
 

@@ -1396,14 +1396,12 @@ const AppRoutes = () => {
             data-crm-route={crmRoutePath}
             data-testid="crm-reference-workspace"
           >
-            {!usesDedicatedReferenceUi ? (
-              <WorkspaceCommandBar
-                onOpenSearch={() => setCommandPaletteOpen(true)}
-                onCreate={() => void handleCreateShortcut()}
-                onSave={() => void handleSaveShortcut()}
-                onExport={() => void handleExportShortcut()}
-              />
-            ) : null}
+            <WorkspaceCommandBar
+              onOpenSearch={() => setCommandPaletteOpen(true)}
+              onCreate={() => void handleCreateShortcut()}
+              onSave={() => void handleSaveShortcut()}
+              onExport={() => void handleExportShortcut()}
+            />
             <div data-guidance="dock-slot" />
             {routesContent}
           </div>

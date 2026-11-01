@@ -137,7 +137,7 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/leads");
     await expect(page.locator("[data-testid='demo-leads-table'] tbody tr")).toHaveCount(4);
-    await page.getByTestId("demo-create-lead-toolbar").click();
+    await page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Lead" }).click();
     await page.getByPlaceholder("John", { exact: true }).fill("Taylor");
     await page.getByPlaceholder("Doe", { exact: true }).fill("Morgan");
     await page.getByPlaceholder("john@company.com").fill("taylor.morgan@example.com");
@@ -150,7 +150,7 @@ test.describe("public CRM demo", () => {
     await expect(page.locator("[data-testid='demo-leads-table'] tbody tr")).toHaveCount(5);
 
     await page.goto("/demo/tasks");
-    await page.getByTestId("demo-add-task").click();
+    await page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Task" }).click();
     await page.getByPlaceholder("Enter task title").fill("Confirm Johnson material delivery");
     await page.getByTestId("demo-submit-task").click();
     await expect(page.getByText("Confirm Johnson material delivery", { exact: true }).first()).toBeVisible();

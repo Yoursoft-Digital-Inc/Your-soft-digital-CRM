@@ -127,7 +127,7 @@ test("Real task save gates progression, failure stays retryable, refresh resumes
   const network = await prepare(page, baseURL!, { production: true, firstTaskFails: true, run: { tour: "sales", step: "task" } });
   await page.goto("/tasks");
   await expect(card(page).getByRole("button", { name: "Next", exact: true })).toBeDisabled();
-  await page.getByTestId("demo-add-task").click();
+  await page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Task" }).click();
   await page.getByPlaceholder("Enter task title").fill("Guidance test follow-up");
   await page.getByTestId("demo-submit-task").click();
   await expect(card(page)).toContainText("operation failed");
@@ -205,7 +205,7 @@ test("Sales demo completes local lead and task saves, opens details and keeps pr
   await page.getByRole("button", { name: "Full Details", exact: true }).click();
   await expect(page).toHaveURL(/\/demo\/leads$/);
   await card(page).getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByTestId("demo-add-task").click();
+  await page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Task" }).click();
   await page.getByPlaceholder("Enter task title").fill("Call Taylor about the roof");
   await page.getByTestId("demo-submit-task").click();
   await expect(card(page)).toContainText("Step completed successfully");

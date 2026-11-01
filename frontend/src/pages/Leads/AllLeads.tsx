@@ -3885,6 +3885,21 @@ const AllLeads = () => {
   }, [loadLeads, loadLookupData]);
 
   useEffect(() => {
+    const createLead = () => {
+      if (!canCreateLeads) return;
+      setCurrentLead(null);
+      setIsFormOpen(true);
+    };
+    const filterPriority = (event: Event) => setSelectedTemperature((event as CustomEvent<string>).detail || "all");
+    window.addEventListener("zodo:leads-create", createLead);
+    window.addEventListener("zodo:leads-priority", filterPriority);
+    return () => {
+      window.removeEventListener("zodo:leads-create", createLead);
+      window.removeEventListener("zodo:leads-priority", filterPriority);
+    };
+  }, [canCreateLeads]);
+
+  useEffect(() => {
     const editLeadId = (location.state as { editLeadId?: string } | null)?.editLeadId;
     if (!editLeadId || leads.length === 0) {
       return;

@@ -31,14 +31,14 @@ import { buildLeadSourcePayload } from "./config/payload-utils";
 interface SourceTypeOption {
     type: string; name: string; category: string; icon: string; color: string; description: string; method: string;
 }
-interface Props { isOpen: boolean; onClose: () => void; onCreated: () => void; }
+interface Props { isOpen: boolean; onClose: () => void; onCreated: () => void; initialType?: string | null; }
 
 const iconMap: Record<string, React.ElementType> = { Phone, Mail, Chrome, UserPlus, Share2, Presentation, MapPin, Globe };
 
 // Types that need type-specific config (Step 2b)
 const typesWithConfig = ["REFERRAL", "TRADE_SHOW", "WEBSITE", "GOOGLE_ADS", "SOCIAL_MEDIA", "EMAIL_CAMPAIGN"];
 
-const AddSourceDialog = ({ isOpen, onClose, onCreated }: Props) => {
+const AddSourceDialog = ({ isOpen, onClose, onCreated, initialType }: Props) => {
     const { toast } = useToast();
     const [step, setStep] = useState(1);
     const [sourceTypes, setSourceTypes] = useState<SourceTypeOption[]>([]);
@@ -68,7 +68,15 @@ const AddSourceDialog = ({ isOpen, onClose, onCreated }: Props) => {
                 costPerLead: "", monthlyBudget: "",
                 integrationConfig: {},
             });
-            api.get("/lead-sources/types").then((res) => setSourceTypes(res.data?.data || [])).catch(() => setSourceTypes([]));
+            api.get("/lead-sources/types").then((res) => {
+                const types: SourceTypeOption[] = res.data?.data || [];
+                setSourceTypes(types);
+                const selected = types.find((type) => type.type === initialType);
+                if (selected) {
+                    setSelectedType(selected);
+                    setFormData((prev: any) => ({ ...prev, name: `${selected.name} - Main`, integrationConfig: defaultIntegrationConfig[selected.type] || {} }));
+                }
+            }).catch(() => setSourceTypes([]));
             import("@/features/users").then(({ getEmployees }) => {
                 getEmployees().then((emps: any[]) => {
                     setEmployees(emps.map((emp: any) => ({
@@ -78,7 +86,7 @@ const AddSourceDialog = ({ isOpen, onClose, onCreated }: Props) => {
                 }).catch(() => setEmployees([]));
             }).catch(() => { });
         }
-    }, [isOpen]);
+    }, [isOpen, initialType]);
 
     const handleSelectType = (type: SourceTypeOption) => {
         setSelectedType(type);

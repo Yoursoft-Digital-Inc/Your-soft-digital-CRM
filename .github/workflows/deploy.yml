@@ -59,6 +59,9 @@ jobs:
             cd /var/www/zodo-crm
             exec 9>/tmp/zodo-roofing-deploy.lock
             flock -w 900 9
+            echo "Reclaiming abandoned private release builds..."
+            find /var/www/zodo-crm -mindepth 1 -maxdepth 1 -type d -name '.release-build.??????' -print -exec rm -rf -- {} +
+            df -h /var/www/zodo-crm
             RELEASE_SHA="${{ github.sha }}"
             SCOPED_RELEASE="${{ inputs.scopedMailRelease }}"
             BUNDLE_PATH="/tmp/zodo-release-$RELEASE_SHA.bundle"
@@ -78,6 +81,11 @@ jobs:
             echo "Building in isolation without replacing the running API dependencies..."
             BUILD_DIR="$(mktemp -d /var/www/zodo-crm/.release-build.XXXXXX)"
             chmod 700 "$BUILD_DIR"
+            cleanup_release() {
+              rm -rf -- "$BUILD_DIR"
+              if [ -n "${PREPARE_SCRIPT:-}" ]; then rm -f -- "$PREPARE_SCRIPT"; fi
+            }
+            trap cleanup_release EXIT
             git -C /var/www/zodo-crm archive "$RELEASE_SHA" | tar -x -C "$BUILD_DIR"
             cp /var/www/zodo-crm/backend/.env "$BUILD_DIR/backend/.env"
             for source_env in /var/www/zodo-crm/frontend/.env /var/www/zodo-crm/frontend/.env.local /var/www/zodo-crm/frontend/.env.production /var/www/zodo-crm/frontend/.env.production.local; do

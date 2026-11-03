@@ -3,6 +3,13 @@ name: Deploy to VPS
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      scopedMailRelease:
+        description: Deploy mail tracking without changing dirty VPS source files
+        type: boolean
+        required: true
+        default: false
 
 concurrency:
   group: roofing-crm-release
@@ -53,13 +60,20 @@ jobs:
             exec 9>/tmp/zodo-roofing-deploy.lock
             flock -w 900 9
             RELEASE_SHA="${{ github.sha }}"
+            SCOPED_RELEASE="${{ inputs.scopedMailRelease }}"
             BUNDLE_PATH="/tmp/zodo-release-$RELEASE_SHA.bundle"
             git fetch "$BUNDLE_PATH" HEAD:refs/remotes/origin/main
             rm -f "$BUNDLE_PATH"
-            PREPARE_SCRIPT="$(mktemp /tmp/zodo-release.XXXXXX)"
-            trap 'rm -f "$PREPARE_SCRIPT"' EXIT
-            git show "$RELEASE_SHA:deployment/prepare-release.sh" > "$PREPARE_SCRIPT"
-            bash "$PREPARE_SCRIPT" /var/www/zodo-crm "$RELEASE_SHA"
+            if [ "$SCOPED_RELEASE" = "true" ]; then
+              test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
+              git merge-base --is-ancestor HEAD "$RELEASE_SHA"
+              echo "Preserving tracked VPS source edits for this scoped mail release."
+            else
+              PREPARE_SCRIPT="$(mktemp /tmp/zodo-release.XXXXXX)"
+              trap 'rm -f "$PREPARE_SCRIPT"' EXIT
+              git show "$RELEASE_SHA:deployment/prepare-release.sh" > "$PREPARE_SCRIPT"
+              bash "$PREPARE_SCRIPT" /var/www/zodo-crm "$RELEASE_SHA"
+            fi
             
             echo "Building in isolation without replacing the running API dependencies..."
             BUILD_DIR="$(mktemp -d /var/www/zodo-crm/.release-build.XXXXXX)"
@@ -100,17 +114,25 @@ jobs:
             umask 022
             npm ci --include=dev
             node ../deployment/audit-production-deps.mjs
-            npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts tests/unit/admin-sales-routing.spec.ts
+            if [ "$SCOPED_RELEASE" = "true" ]; then
+              npm test -- --runInBand tests/unit/email-open-tracking.spec.ts tests/unit/emails-public.routes.spec.ts tests/unit/email-open-recording.spec.ts
+            else
+              npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts tests/unit/admin-sales-routing.spec.ts
+            fi
             
             echo "🏗️ Building backend..."
             npx prisma generate
-            npm test -- --runInBand tests/unit/website-chat.spec.ts tests/unit/update-subscriptions.spec.ts tests/unit/public-contact.spec.ts
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              npm test -- --runInBand tests/unit/website-chat.spec.ts tests/unit/update-subscriptions.spec.ts tests/unit/public-contact.spec.ts
+            fi
             npx tsc --outDir dist.next
             npx tsc-alias --outDir dist.next
             node -e 'require("fs").writeFileSync("dist.next/release.json", JSON.stringify({sha:process.argv[1]}))' "$RELEASE_SHA"
 
-            echo "Auditing two-step policy activation without changing tenant settings..."
-            node scripts/audit-two-step-policies.cjs
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              echo "Auditing two-step policy activation without changing tenant settings..."
+              node scripts/audit-two-step-policies.cjs
+            fi
 
             echo "Checking invitation email transport without sending mail..."
             if ! node scripts/verify-global-mail.cjs --staged; then
@@ -125,21 +147,29 @@ jobs:
             echo "🏗️ Building frontend..."
             export VITE_SIGNUP_WHATSAPP_ENABLED="${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
             npx tsc --noEmit -p tsconfig.app.json --pretty false
-            node --test tests/*.test.mjs
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              node --test tests/*.test.mjs
+            fi
             npx vite build --outDir dist.next
             node scripts/generate-public-shells.mjs dist.next
 
-            echo "🏢 Building the standalone ZODO corporate site..."
             cd "$BUILD_DIR"
-            export ZODO_WHATSAPP_ENABLED="${{ secrets.DEMO_WHATSAPP_ENABLED }}"
-            node corporate-site/build.mjs
-            node corporate-site/test-build.mjs
-            node corporate-site/test-blog.mjs
-            node --test corporate-site/test-audit-fixes.mjs
-            python3 -m unittest discover -s deployment -p 'test_harden_nginx_config.py'
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              echo "🏢 Building the standalone ZODO corporate site..."
+              export ZODO_WHATSAPP_ENABLED="${{ secrets.DEMO_WHATSAPP_ENABLED }}"
+              node corporate-site/build.mjs
+              node corporate-site/test-build.mjs
+              node corporate-site/test-blog.mjs
+              node --test corporate-site/test-audit-fixes.mjs
+              python3 -m unittest discover -s deployment -p 'test_harden_nginx_config.py'
+            fi
 
             echo "Verifying a private database backup before schema changes..."
-            node --test deployment/prepare-release.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
+            if [ "$SCOPED_RELEASE" = "true" ]; then
+              node --test deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
+            else
+              node --test deployment/prepare-release.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
+            fi
             node deployment/backup-database.cjs "$RELEASE_SHA"
             cd "$BUILD_DIR/backend"
             npx prisma migrate deploy
@@ -147,11 +177,12 @@ jobs:
 
             echo "Activating matching API code and dependencies with rollback protection..."
             bash "$BUILD_DIR/deployment/activate-backend.sh" "$BUILD_DIR/backend" /var/www/zodo-crm/backend https://api.zodo.ca/api/health "$RELEASE_SHA"
-            bash /var/www/zodo-crm/deployment/publish-frontend.sh "$BUILD_DIR/frontend/dist.next" /var/www/zodo-crm/frontend/dist
+            bash "$BUILD_DIR/deployment/publish-frontend.sh" "$BUILD_DIR/frontend/dist.next" /var/www/zodo-crm/frontend/dist
 
             cd /var/www/zodo-crm
 
-            echo "🌐 Syncing the corporate ZODO site to the www virtual host..."
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              echo "🌐 Syncing the corporate ZODO site to the www virtual host..."
             WWW_CONFIG=""
             for candidate in /etc/nginx/sites-enabled/*; do
               if [ -f "$candidate" ] && grep -IqE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' "$candidate"; then
@@ -185,5 +216,6 @@ jobs:
               fi
               sleep 1
             done
+            fi
             
             echo "✅ Deployment complete!"

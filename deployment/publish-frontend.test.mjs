@@ -42,7 +42,7 @@ test('asset-copy failure leaves old HTML active', t => {
 });
 test('release builds before backup/migration and publishes only after API health', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
-  const commands = ['git -C /var/www/zodo-crm archive', 'cd "$BUILD_DIR/backend"', 'npm ci --include=dev', 'npx tsc --outDir dist.next', 'npx vite build --outDir dist.next', 'node deployment/backup-database.cjs', 'npx prisma migrate deploy', 'bash "$BUILD_DIR/deployment/activate-backend.sh"', 'bash /var/www/zodo-crm/deployment/publish-frontend.sh'];
+  const commands = ['git -C /var/www/zodo-crm archive', 'cd "$BUILD_DIR/backend"', 'npm ci --include=dev', 'npx tsc --outDir dist.next', 'npx vite build --outDir dist.next', 'node deployment/backup-database.cjs', 'npx prisma migrate deploy', 'bash "$BUILD_DIR/deployment/activate-backend.sh"', 'bash "$BUILD_DIR/deployment/publish-frontend.sh"'];
   let previous = -1;
   for (const command of commands) {
     const current = workflow.indexOf(command);

@@ -52,6 +52,8 @@ export class EmailsRepository {
             data: {
                 tenantId,
                 messageId: data.messageId || undefined,
+                trackOpens: Boolean(data.trackOpens),
+                openTrackingToken: data.openTrackingToken || null,
                 subject: data.subject,
                 bodyText: data.bodyText,
                 bodyHtml: data.bodyHtml,
@@ -92,6 +94,7 @@ export class EmailsRepository {
             data: {
                 tenantId,
                 subject: data.subject || '(Draft)',
+                trackOpens: Boolean(data.trackOpens),
                 bodyText: data.bodyText,
                 bodyHtml: data.bodyHtml,
                 fromName: data.fromName || null,
@@ -384,6 +387,7 @@ export class EmailsRepository {
             fromAddress: string;
             sentAt: Date;
             messageId?: string;
+            openTrackingToken?: string;
         },
     ) {
         const result = await prisma.email.updateMany({
@@ -398,6 +402,7 @@ export class EmailsRepository {
                 folder: 'SENT',
                 status: 'SENT',
                 messageId: data.messageId || claim.messageId,
+                openTrackingToken: data.openTrackingToken || null,
                 fromName: data.fromName,
                 fromAddress: data.fromAddress,
                 sentAt: data.sentAt,
@@ -405,6 +410,23 @@ export class EmailsRepository {
             },
         });
         return result.count === 1;
+    }
+
+    async recordOpen(token: string): Promise<void> {
+        const email = await prisma.email.findUnique({ where: { openTrackingToken: token }, select: { id: true, status: true } });
+        if (!email || email.status !== 'SENT') return;
+        const now = new Date();
+        await prisma.email.updateMany({
+            where: { id: email.id, firstOpenedAt: null },
+            data: { firstOpenedAt: now },
+        });
+        await prisma.email.update({
+            where: { id: email.id },
+            data: {
+                openCount: { increment: 1 },
+                lastOpenedAt: now,
+            },
+        });
     }
 }
 

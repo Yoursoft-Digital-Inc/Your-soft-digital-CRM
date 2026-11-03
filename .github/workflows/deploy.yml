@@ -12,6 +12,30 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Transfer the reviewed commit to the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git bundle create "$RUNNER_TEMP/zodo-main.bundle" HEAD
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends sshpass
+          sshpass -e scp \
+            -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=zodo-admin-vps \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/deployment/publish-privacy-known-hosts" \
+            -o ConnectTimeout=20 \
+            "$RUNNER_TEMP/zodo-main.bundle" \
+            "$VPS_USER@$VPS_HOST:/tmp/zodo-release-$GITHUB_SHA.bundle"
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -29,7 +53,9 @@ jobs:
             exec 9>/tmp/zodo-roofing-deploy.lock
             flock -w 900 9
             RELEASE_SHA="${{ github.sha }}"
-            git fetch origin main
+            BUNDLE_PATH="/tmp/zodo-release-$RELEASE_SHA.bundle"
+            git fetch "$BUNDLE_PATH" HEAD:refs/remotes/origin/main
+            rm -f "$BUNDLE_PATH"
             PREPARE_SCRIPT="$(mktemp /tmp/zodo-release.XXXXXX)"
             trap 'rm -f "$PREPARE_SCRIPT"' EXIT
             git show "$RELEASE_SHA:deployment/prepare-release.sh" > "$PREPARE_SCRIPT"
@@ -73,7 +99,7 @@ jobs:
             chmod 600 .env
             umask 022
             npm ci --include=dev
-            npm audit --omit=dev --audit-level=high
+            node ../deployment/audit-production-deps.mjs
             npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts tests/unit/admin-sales-routing.spec.ts
             
             echo "🏗️ Building backend..."
@@ -94,7 +120,7 @@ jobs:
             echo "🎨 Installing frontend dependencies..."
             cd "$BUILD_DIR/frontend"
             npm ci --include=dev
-            npm audit --omit=dev --audit-level=high
+            node ../deployment/audit-production-deps.mjs
             
             echo "🏗️ Building frontend..."
             export VITE_SIGNUP_WHATSAPP_ENABLED="${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"

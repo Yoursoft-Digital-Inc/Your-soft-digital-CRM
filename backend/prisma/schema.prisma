@@ -3849,6 +3849,11 @@ model EmailLabel {
 
 model Email {
   id              String        @id @default(uuid())
+  trackOpens      Boolean       @default(false)
+  openTrackingToken String?     @unique
+  firstOpenedAt   DateTime?
+  lastOpenedAt    DateTime?
+  openCount       Int           @default(0)
   
   // Email metadata
   messageId       String?       // For external email systems
@@ -5553,6 +5558,10 @@ model DemoRequest {
   scheduledStart         DateTime? @unique
   scheduledEnd           DateTime?
   meetingLocation        String?
+  meetingUrl             String?
+  meetingCalendarUid     String?
+  meetingOrganizerEmail  String?
+  salesConfirmationSentAt DateTime?
   leadNotificationSentAt DateTime?
   acknowledgementSentAt  DateTime?
   confirmationSentAt     DateTime?

@@ -10,6 +10,8 @@ export type EmailEncryption = 'SSL/TLS' | 'STARTTLS' | 'NONE';
 // ============================================================================
 
 export interface SendEmailDto {
+    trackOpens?: boolean;
+    openTrackingToken?: string;
     toAddresses: { email: string; name?: string }[];
     ccAddresses?: { email: string; name?: string }[];
     bccAddresses?: { email: string; name?: string }[];
@@ -30,6 +32,7 @@ export interface SendEmailDto {
 }
 
 export interface SaveDraftDto {
+    trackOpens?: boolean;
     toAddresses?: { email: string; name?: string }[];
     ccAddresses?: { email: string; name?: string }[];
     bccAddresses?: { email: string; name?: string }[];
@@ -96,6 +99,10 @@ export interface EmailResponseDto {
     receivedAt: Date | null;
     sentAt: Date | null;
     createdAt: Date;
+    trackOpens: boolean;
+    firstOpenedAt: Date | null;
+    lastOpenedAt: Date | null;
+    openCount: number;
 }
 
 export interface MailboxSmtpSettingsDto {
@@ -216,5 +223,9 @@ export function toEmailResponseDto(e: EmailWithRelations): EmailResponseDto {
         receivedAt: e.receivedAt,
         sentAt: e.sentAt,
         createdAt: e.createdAt,
+        trackOpens: e.trackOpens,
+        firstOpenedAt: e.firstOpenedAt,
+        lastOpenedAt: e.lastOpenedAt,
+        openCount: e.openCount,
     };
 }

@@ -164,6 +164,8 @@ import {
 
 interface Email {
   id: string;
+  trackOpens?: boolean;
+  firstOpenedAt?: string | null;
   from: {
     name: string;
     email: string;
@@ -574,6 +576,8 @@ const mapEmailResponseToEmail = (e: EmailResponse): Email => {
 
   return {
     id: e.id,
+    trackOpens: e.trackOpens ?? false,
+    firstOpenedAt: e.firstOpenedAt ?? null,
     from: {
       name: e.fromName || e.fromAddress || "Unknown",
       email: e.fromAddress || "",
@@ -721,6 +725,7 @@ const ComposeEmailDialog = ({
   const [isMinimized, setIsMinimized] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [isSending, setIsSending] = useState(false);
+  const [trackOpens, setTrackOpens] = useState(false);
   const [isEditorFocused, setIsEditorFocused] = useState(false);
 
   useEffect(() => {
@@ -735,6 +740,7 @@ const ComposeEmailDialog = ({
     setShowCc(Boolean(initialValues.cc));
     setShowBcc(Boolean(initialValues.bcc));
     setAttachments([]);
+    setTrackOpens(false);
     setIsMinimized(false);
     setIsEditorFocused(false);
 
@@ -774,6 +780,7 @@ const ComposeEmailDialog = ({
       const bodyText = htmlToPlainText(currentBodyHtml).trim();
 
       await apiSendEmail({
+        trackOpens,
         toAddresses,
         ccAddresses,
         bccAddresses,
@@ -810,6 +817,7 @@ const ComposeEmailDialog = ({
         const bodyText = htmlToPlainText(currentBodyHtml).trim();
 
         await apiSaveDraft({
+          trackOpens,
           toAddresses,
           ccAddresses,
           bccAddresses,
@@ -862,6 +870,7 @@ const ComposeEmailDialog = ({
         const bodyText = htmlToPlainText(currentBodyHtml).trim();
 
         await apiSaveDraft({
+          trackOpens,
           toAddresses,
           ccAddresses,
           bccAddresses,
@@ -1180,6 +1189,11 @@ const ComposeEmailDialog = ({
           </div>
 
           {/* Action Buttons */}
+          <label className="inline-flex items-center gap-2 text-xs text-[#475569]" title="Detect when the recipient's mail app loads an image; this does not confirm that the message was read.">
+            <Checkbox checked={trackOpens} onCheckedChange={(checked) => setTrackOpens(checked === true)} />
+            <Eye size={14} aria-hidden="true" />
+            Track opens
+          </label>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -1400,6 +1414,12 @@ const EmailListItem = ({
           <span className="zm-email-snippet">- {email.preview}</span>
         </div>
         <div className="zm-email-right">
+          {email.folder === "sent" && email.trackOpens ? (
+            <span className="inline-flex items-center gap-1 text-[11px] text-[#475569]" title={email.firstOpenedAt ? `Open detected ${new Date(email.firstOpenedAt).toLocaleString()}` : "No open detected yet"}>
+              <Eye size={12} aria-hidden="true" />
+              {email.firstOpenedAt ? "Open detected" : "Not detected"}
+            </span>
+          ) : null}
           {email.hasAttachments ? <Paperclip size={12} className="text-[#94a3b8]" aria-label="Has attachments" /> : null}
           <span className="zm-cat-tag" style={categoryStyle}>{category}</span>
           <span className="zm-email-time">{email.time || email.date}</span>
@@ -1681,6 +1701,12 @@ const EmailDetailView = ({
         </div>
 
         <h3 className="zm-reader-subject">{email.subject}</h3>
+        {email.folder === "sent" && email.trackOpens ? (
+          <p className="mb-2 inline-flex items-center gap-1 text-xs text-[#475569]" title="An image load can be automated or blocked; this does not confirm the message was read.">
+            <Eye size={13} aria-hidden="true" />
+            {email.firstOpenedAt ? `Open detected ${new Date(email.firstOpenedAt).toLocaleString()}` : "No open detected yet"}
+          </p>
+        ) : null}
         <div className="zm-reader-sender-row">
           {email.from.avatar ? (
             <img src={email.from.avatar} alt="" className="zm-reader-avatar object-cover" />
@@ -1754,6 +1780,12 @@ const EmailDetailView = ({
             {email.subject}
           </h2>
         </div>
+
+        {email.folder === "sent" && email.trackOpens ? (
+          <p className="px-3 py-2 text-xs text-[#475569]" title="An image load does not confirm the message was read.">
+            {email.firstOpenedAt ? `Open detected ${new Date(email.firstOpenedAt).toLocaleString()}` : "No open detected yet"}
+          </p>
+        ) : null}
 
         <div className="flex items-center gap-1">
           <TooltipProvider>
@@ -2386,7 +2418,14 @@ const LetterBoxPage = () => {
       const mappedSelected: Email[] = (Array.isArray(selectedFolderData) ? selectedFolderData : []).map((email) =>
         mapEmailResponseToEmail(email as EmailResponse),
       );
-      setEmails(mergeEmailCollections(mappedAll, mappedSelected));
+      const refreshed = mergeEmailCollections(mappedAll, mappedSelected);
+      setEmails(refreshed);
+      setActiveEmail((current) => {
+        if (!current) return current;
+        const latest = refreshed.find((email) => email.id === current.id);
+        if (!latest || (current.trackOpens === latest.trackOpens && current.firstOpenedAt === latest.firstOpenedAt)) return current;
+        return { ...current, trackOpens: latest.trackOpens, firstOpenedAt: latest.firstOpenedAt };
+      });
     } catch (err) {
       console.error('Failed to load emails:', err);
     } finally {

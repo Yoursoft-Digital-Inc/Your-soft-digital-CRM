@@ -1,6 +1,7 @@
 import api from "@/lib/axios";
 
 export interface SendEmailPayload {
+    trackOpens?: boolean;
     toAddresses: { email: string; name?: string }[];
     ccAddresses?: { email: string; name?: string }[];
     bccAddresses?: { email: string; name?: string }[];
@@ -45,6 +46,10 @@ export interface EmailResponse {
     createdAt: string;
     receivedAt?: string;
     sentAt?: string;
+    trackOpens?: boolean;
+    firstOpenedAt?: string | null;
+    lastOpenedAt?: string | null;
+    openCount?: number;
 }
 
 export interface EmailLabel {
@@ -218,6 +223,7 @@ function buildEmailFormData(payload: SendEmailPayload): FormData {
     formData.append("ccAddresses", JSON.stringify(payload.ccAddresses || []));
     formData.append("bccAddresses", JSON.stringify(payload.bccAddresses || []));
     formData.append("subject", payload.subject || "");
+    formData.append("trackOpens", String(Boolean(payload.trackOpens)));
 
     if (typeof payload.bodyHtml === "string") {
         formData.append("bodyHtml", payload.bodyHtml);

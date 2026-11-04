@@ -142,6 +142,8 @@ const SalesPermissionsPage = lazy(() => import("./pages/sales-permissions/SalesP
 
 import { isDemoPath } from "@/features/demo/demo-safety";
 import "@/styles/crm-reference-system.css";
+// Reference v2 design — scoped under `.zodo-crm-v2` so it never leaks to non-redesigned pages.
+import "@/styles/zodo-reference-scoped.css";
 
 const queryClient = new QueryClient();
 
@@ -336,6 +338,12 @@ const AppRoutes = () => {
   const crmRoutePath = demoMode
     ? location.pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard"
     : location.pathname;
+  // Pages excluded from the v2 redesign keep their existing reference design.
+  // Client Directory (/client-list) and Client Contract (/contacts) are now included in the redesign.
+  const excludedFromRedesign =
+    crmRoutePath === "/dashboard" ||
+    crmRoutePath === "/leads/sources" ||
+    crmRoutePath.startsWith("/lead-sources/");
   const usesDedicatedReferenceUi =
     crmRoutePath === "/dashboard" ||
     crmRoutePath === "/leads" ||
@@ -1354,7 +1362,7 @@ const AppRoutes = () => {
       <PublicRouteMeta />
       <GuidanceRoot enabled={showPersistentSidebar && (demoMode || Boolean(getAccessToken()))} />
       {showPersistentSidebar ? (
-        <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC]">
+        <div className="zodo-crm-v2 flex min-h-screen overflow-x-clip bg-[#F8FAFC]">
           {/* Mobile top navbar */}
           <div className="mobile-navbar md:hidden">
             <button
@@ -1391,7 +1399,9 @@ const AppRoutes = () => {
           />
           <div
             className={`min-w-0 flex-1 overflow-x-clip main-content md:pt-0 ${
-              !usesDedicatedReferenceUi ? "zodo-crm-reference-workspace" : ""
+              excludedFromRedesign
+                ? (!usesDedicatedReferenceUi ? "zodo-crm-reference-workspace" : "")
+                : "zodo-crm-v2"
             }`}
             data-crm-route={crmRoutePath}
             data-testid="crm-reference-workspace"

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "scope:css": "node scripts/scope-zodo-css.cjs",
     "build": "vite build && node scripts/generate-public-shells.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
@@ -23,6 +24,7 @@
     "prebuild": "node ../corporate-site/generate-legal-data.mjs"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",

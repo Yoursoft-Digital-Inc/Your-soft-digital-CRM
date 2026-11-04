@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./index.css";
 import { initializeUserLocalization } from "@/lib/user-localization";
 import { installDemoFetchGuard } from "@/features/demo/demo-safety";

@@ -573,7 +573,7 @@
 
 /* Production spacing: retain the reference language with more room for real task data. */
 .tasks-reference { color: #141428; font-family: Inter, sans-serif; }
-.tasks-reference .tk-page { padding: 30px clamp(20px, 2.3vw, 40px) 48px; }
+.tasks-reference .tk-page { padding: 18px clamp(16px, 1.8vw, 32px) 36px; }
 .tasks-reference .tk-title { font-size: clamp(26px, 1.8vw, 31px); }
 .tasks-reference .tk-subtitle { font-size: 14px; }
 .tasks-reference .tk-head { align-items: center; }

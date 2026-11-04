@@ -78,6 +78,7 @@ import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import {
   CheckSquare,
+  ClipboardCheck,
   Square,
   CheckCircle2,
   Circle,
@@ -237,7 +238,7 @@ const taskPriorities = [
 ];
 
 const taskCategories: TaskCategory[] = [
-  { id: "roof_inspection", name: "Roof Inspection", icon: Eye, color: "#3B82F6" },
+  { id: "roof_inspection", name: "Roof Inspection", icon: ClipboardCheck, color: "#3B82F6" },
   { id: "roof_repair", name: "Roof Repair", icon: Settings, color: "#EF4444" },
   { id: "roof_replacement", name: "Roof Replacement", icon: Upload, color: "#10B981" },
   { id: "gutters_fascia", name: "Gutters & Fascia", icon: ArrowDownRight, color: "#06B6D4" },

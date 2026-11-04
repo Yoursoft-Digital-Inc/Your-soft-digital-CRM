@@ -685,3 +685,157 @@
   .tasks-reference .tk-row { min-height: 96px; }
   .tasks-reference .tk-row-title { font-size: 13.5px; }
 }
+
+/* ======================================================================
+   DARK MODE — Tasks page (html.dark, next-themes attribute="class").
+   Mirrors the app-wide navy palette used by roofing-dashboard.css:
+   canvas #080b18 · panel #11162a · inset #171d33/#0c1122 · border #282e46/#30364f
+   text #f1f2f8 · secondary #c6cadb · muted #9da3bb · hover #1b2138 · accent #a99cff
+   ====================================================================== */
+html.dark .tasks-reference { background-color: #080b18; color: #f1f2f8; }
+
+/* Page head */
+html.dark .tk-title { color: #f1f2f8; }
+html.dark .tk-subtitle { color: #9da3bb; }
+
+/* View switch */
+html.dark .tk-view-switch { background: #171d33; }
+html.dark .tk-view-btn { color: #9da3bb; }
+html.dark .tk-view-btn:hover { color: #c6cadb; }
+html.dark .tk-view-btn.active { background: #11162a; color: #a99cff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+
+/* Stat cards */
+html.dark .tk-stat-card { background: #11162a; border-color: #282e46; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+html.dark .tk-stat-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
+html.dark .tk-stat-title { color: #9da3bb; }
+html.dark .tk-stat-value { color: #f1f2f8; }
+html.dark .tk-stat-sub { color: #b4b9ce; }
+html.dark .tk-stat-icon.purple { background: rgba(108, 92, 231, 0.22); color: #b7a8ff; }
+html.dark .tk-stat-icon.green { background: rgba(0, 158, 71, 0.2); color: #6ee7a8; }
+html.dark .tk-stat-icon.blue { background: rgba(63, 140, 243, 0.2); color: #8ab8fa; }
+html.dark .tk-stat-icon.red { background: rgba(229, 72, 77, 0.2); color: #ff8f94; }
+
+/* Side cards */
+html.dark .tk-side-card { background: #11162a; border-color: #282e46; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+html.dark .tk-side-head { color: #f1f2f8; }
+html.dark .tk-side-head > i { color: #a99cff; }
+
+/* Quick filters */
+html.dark .tk-qf-item { color: #c6cadb; }
+html.dark .tk-qf-item i { color: #9da3bb; }
+html.dark .tk-qf-item:hover { background: #171d33; }
+html.dark .tk-qf-item.active { background: #241f45; color: #a99cff; }
+html.dark .tk-qf-item.active i { color: #a99cff; }
+html.dark .tk-qf-count { background: #171d33; color: #c6cadb; }
+html.dark .tk-qf-item.active .tk-qf-count { background: rgba(108, 92, 231, 0.28); color: #b7a8ff; }
+html.dark .tk-qf-red { color: #ff8f94; }
+html.dark .tk-qf-red i, html.dark .tk-qf-red .tk-qf-count { color: #ff8f94; }
+html.dark .tk-qf-red .tk-qf-count { background: rgba(229, 72, 77, 0.2); }
+
+/* Projects */
+html.dark .tk-proj-add { background: #11162a; border-color: #30364f; color: #9da3bb; }
+html.dark .tk-proj-add:hover { color: #a99cff; border-color: #454066; }
+html.dark .tk-proj-item { color: #d8dbea; }
+html.dark .tk-proj-item:hover { background: #171d33; }
+html.dark .tk-proj-count { color: #9da3bb; }
+html.dark .tk-view-all { background: #171d33; color: #c6cadb; }
+html.dark .tk-view-all:hover { background: #241f45; color: #a99cff; }
+
+/* List card */
+html.dark .tk-list-card { background: #11162a; border-color: #282e46; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+html.dark .tk-tabs { border-bottom-color: #282e46; }
+html.dark .tk-tab { color: #9da3bb; }
+html.dark .tk-tab:hover { color: #c6cadb; }
+html.dark .tk-tab.active { color: #a99cff; }
+html.dark .tk-tab.active::after { background: #8f7bff; }
+html.dark .tasks-reference .tk-tab[data-state="active"] { color: #a99cff; }
+html.dark .tasks-reference .tk-tab[data-state="active"]::after { background: #8f7bff; }
+html.dark .tk-list-search { background: #0c1122; }
+html.dark .tk-list-search:focus-within { background: #0c1122; border-color: #454066; box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.18); }
+html.dark .tk-list-search i { color: #9da3bb; }
+html.dark .tk-list-search input { color: #f1f2f8; }
+html.dark .tk-list-search input::placeholder { color: #9da3bb; }
+html.dark .tasks-reference .tk-list-search-input { color: #f1f2f8; }
+html.dark .tk-sort-btn { background: #11162a; border-color: #30364f; color: #c6cadb; }
+html.dark .tk-sort-btn:hover { color: #a99cff; border-color: #454066; }
+
+/* Rows */
+html.dark .tk-row { border-bottom-color: #282e46; }
+html.dark .tk-row:hover { background: #171d33; }
+html.dark .tk-row-check { background-color: #0c1122; border-color: #3a4160; }
+html.dark .tk-row-check:hover { border-color: #8f7bff; }
+html.dark .tk-row-title { color: #f1f2f8; }
+html.dark .tk-star { color: #4a5170; }
+html.dark .tk-star.starred { color: #a99cff; }
+html.dark .tk-row-due { color: #9da3bb; }
+html.dark .tk-row-due.red { color: #ff8f94; }
+html.dark .tk-due-sub { color: #9da3bb; }
+html.dark .tk-row-due.red .tk-due-sub { color: #c96f72; }
+html.dark .tk-row-avatar { background: #241f45; color: #a99cff; }
+html.dark .tk-row-more { color: #6b7291; }
+html.dark .tk-row-more:hover { background: #171d33; color: #c6cadb; }
+html.dark .tk-row.done .tk-row-title { color: #9da3bb; }
+
+/* Badges (translucent colored chips on dark) */
+html.dark .tk-badge.project { background: rgba(0, 158, 71, 0.18); color: #6ee7a8; }
+html.dark .tk-badge.high { background: rgba(255, 159, 67, 0.18); color: #ffbf7a; }
+html.dark .tk-badge.medium { background: rgba(63, 140, 243, 0.2); color: #8ab8fa; }
+html.dark .tk-badge.low { background: rgba(79, 124, 245, 0.2); color: #93b4ff; }
+html.dark .tk-badge.overdue { background: rgba(229, 72, 77, 0.2); color: #ff8f94; }
+html.dark .tk-badge.todo { background: rgba(148, 163, 184, 0.18); color: #aeb6c8; }
+html.dark .tk-badge.progress { background: rgba(20, 184, 166, 0.2); color: #5eead4; }
+html.dark .tk-badge.review { background: rgba(108, 92, 231, 0.24); color: #b7a8ff; }
+html.dark .tk-badge.completed { background: rgba(0, 158, 71, 0.2); color: #6ee7a8; }
+
+/* Grid view */
+html.dark .tk-list-card.tk-view-grid .tk-row { border-color: #282e46; background: #11162a; }
+html.dark .tk-list-card.tk-view-grid .tk-row:hover { border-color: #454066; }
+
+/* Kanban view */
+html.dark .tk-kcol { background: #0c1122; border-color: #282e46; }
+html.dark .tk-kcol-head { color: #d8dbea; }
+html.dark .tk-kcol-count { background: #11162a; color: #9da3bb; }
+html.dark .tk-kcard { background: #11162a; border-color: #282e46; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+html.dark .tk-kcard-title { color: #f1f2f8; }
+html.dark .tk-kcard-due { color: #9da3bb; }
+html.dark .tk-kcard-due.red { color: #ff8f94; }
+
+/* Overview / donut */
+html.dark .tk-mini-select { background-color: #11162a; border-color: #30364f; color: #c6cadb; }
+html.dark .tk-donut-value { color: #f1f2f8; }
+html.dark .tk-donut-label { color: #9da3bb; }
+html.dark .tk-legend li { color: #c6cadb; }
+html.dark .tk-legend-val { color: #f1f2f8; }
+
+/* AI card */
+html.dark .tk-ai-card { background: linear-gradient(160deg, #1a1633 0%, #141024 100%); border-color: #2b2748; }
+html.dark .tk-ai-head { color: #f1f2f8; }
+html.dark .tk-ai-head > i { color: #b7a8ff; }
+html.dark .tk-ai-badge { color: #c4b5ff; background: rgba(122, 63, 240, 0.24); }
+html.dark .tk-ai-card p { color: #c6cadb; }
+html.dark .tk-ai-resched { background: #11162a; border-color: #30364f; color: #c6cadb; }
+html.dark .tk-ai-resched:hover { color: #a99cff; border-color: #454066; }
+
+/* Focus card */
+html.dark .tk-focus-value { color: #9da3bb; }
+html.dark .tk-focus-value strong { color: #f1f2f8; }
+html.dark .tk-focus-sub { color: #9da3bb; }
+html.dark .tk-focus-bar { background: #171d33; }
+html.dark .tk-focus-quote { background: #10201a; color: #6ee7a8; }
+html.dark .tk-focus-quote i { color: #6ee7a8; }
+
+/* Header controls (tk- variants) */
+html.dark .tk-menu-btn { background: #11162a; border-color: #30364f; color: #c6cadb; }
+html.dark .tk-menu-btn:hover { color: #a99cff; border-color: #454066; }
+html.dark .tk-prio-btn { background: #11162a; border-color: #30364f; color: #d8dbea; }
+html.dark .tk-prio-btn:hover { color: #a99cff; border-color: #454066; }
+html.dark .tk-drop-menu { background: #11162a; border-color: #30364f; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
+html.dark .tk-drop-menu button { color: #c6cadb; }
+html.dark .tk-drop-menu button:hover { background: #171d33; color: #a99cff; }
+html.dark .tk-drop-menu button.active { background: #241f45; color: #a99cff; }
+
+/* Mobile stacked rows keep dark surfaces */
+@media (max-width: 768px) {
+  html.dark .tk-row { background: #11162a; border-color: #282e46; }
+  html.dark .tk-row:hover { background: #171d33; }
+}

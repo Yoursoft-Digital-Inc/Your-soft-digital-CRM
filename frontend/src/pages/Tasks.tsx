@@ -2615,7 +2615,7 @@ const TasksPage = () => {
   const availableFocusPercent = Math.round(availableFocusHours * 10);
 
   return (
-    <div className="tasks-reference min-h-screen bg-[#f7f7fb]">
+    <div className="tasks-reference min-h-screen bg-[#f0f2f8]">
 
       <main className="tk-page">
         <div className="tk-page-content">

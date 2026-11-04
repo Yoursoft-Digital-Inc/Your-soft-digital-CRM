@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Bell, ChevronDown, Download, Grid3X3, MailPlus, MessageCircle, Plus, RefreshCw, Search, SlidersHorizontal, Zap } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { WorkspaceThemeToggle } from "@/components/WorkspaceThemeToggle";
@@ -171,6 +170,15 @@ const routeCopy = (pathname: string) => {
   return { placeholder: "Search jobs, clients, codes...", action: "Create Roofing Job", intent: "create" as const };
 };
 
+const secondaryIconClass = (action: string) =>
+  action === "Export"
+    ? "fa-solid fa-download"
+    : action === "Refresh"
+      ? "fa-solid fa-rotate-right"
+      : action === "Preferences"
+        ? "fa-solid fa-sliders"
+        : "fa-regular fa-envelope";
+
 export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }: WorkspaceCommandBarProps) {
   const location = useLocation();
   const demoMode = isDemoPath(location.pathname);
@@ -193,23 +201,32 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
           ? () => window.dispatchEvent(new Event("zodo:workspace-refresh"))
           : onCreate;
 
+  const primaryIconClass =
+    copy.intent === "refresh"
+      ? "fa-solid fa-rotate-right"
+      : copy.action === "Save Changes"
+        ? "fa-solid fa-floppy-disk"
+        : copy.action === "Contact Support"
+          ? "fa-regular fa-comment-dots"
+          : "fa-solid fa-plus";
+
   return (
     <header
-      className="workspace-command-bar hidden md:flex"
+      className="top-header al-top-header workspace-command-bar !hidden md:!flex"
       data-testid="workspace-command-bar"
     >
       <button type="button" className="workspace-command-icon" onClick={onOpenSearch} aria-label="Open applications">
-        <Grid3X3 size={16} />
+        <i className="fa-solid fa-table-cells-large" aria-hidden />
       </button>
 
-      <button data-guidance="global-search" type="button" className="workspace-command-search" onClick={onOpenSearch} aria-label={copy.placeholder || "Search workspace"}>
-        <Search size={15} aria-hidden />
+      <button data-guidance="global-search" type="button" className="header-search workspace-command-search" onClick={onOpenSearch} aria-label={copy.placeholder || "Search workspace"}>
+        <i className="fa-solid fa-magnifying-glass" aria-hidden />
         <span>{copy.placeholder || "Search workspace..."}</span>
-        <kbd>Ctrl + K</kbd>
+        <span className="shortcut">Ctrl + K</span>
       </button>
 
-      <label className="workspace-command-priority">
-          <Zap size={14} aria-hidden />
+      <label className="header-priority workspace-command-priority">
+          <i className="fa-solid fa-bolt" aria-hidden />
           <select value={priority} onChange={(event) => {
             setPriority(event.target.value);
             if ("priorityEvent" in copy) window.dispatchEvent(new CustomEvent(copy.priorityEvent, { detail: event.target.value }));
@@ -223,10 +240,10 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
               <option value="urgent">Urgent</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
             </>}
           </select>
-          <ChevronDown size={13} aria-hidden />
+          <i className="fa-solid fa-chevron-down" aria-hidden />
       </label>
 
-      <div className="workspace-command-actions">
+      <div className="header-right workspace-command-actions">
 
       {"secondaryAction" in copy ? (
         <button
@@ -237,13 +254,7 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
           data-shortcut-ignore="true"
           onClick={() => window.dispatchEvent(new Event(copy.secondaryEvent))}
         >
-          {copy.secondaryAction === "Export"
-            ? <Download size={15} />
-            : copy.secondaryAction === "Refresh"
-              ? <RefreshCw size={15} />
-              : copy.secondaryAction === "Preferences"
-                ? <SlidersHorizontal size={15} />
-                : <MailPlus size={15} />}
+          <i className={secondaryIconClass(copy.secondaryAction)} aria-hidden />
           <span>{copy.secondaryAction}</span>
         </button>
       ) : null}
@@ -255,7 +266,7 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
           data-shortcut-ignore="true"
           onClick={() => window.dispatchEvent(new Event(copy.tertiaryEvent))}
         >
-          <RefreshCw size={15} />
+          <i className="fa-solid fa-rotate-right" aria-hidden />
           <span>{copy.tertiaryAction}</span>
         </button>
       ) : null}
@@ -263,8 +274,8 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
       {isCalendar ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" className="workspace-command-create" aria-label="Add calendar item" data-shortcut-ignore="true">
-              <Plus size={17} /><span>Add Event</span><ChevronDown size={13} aria-hidden />
+            <button type="button" className="header-create-btn workspace-command-create" aria-label="Add calendar item" data-shortcut-ignore="true">
+              <i className="fa-solid fa-plus" aria-hidden /><span>Add Event</span><i className="fa-solid fa-chevron-down" aria-hidden />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
@@ -275,21 +286,15 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
       ) : !hideAction ? (
         <button
           type="button"
-          className="workspace-command-create"
+          className="header-create-btn workspace-command-create"
           aria-label={copy.action}
           title={copy.action}
           data-shortcut-ignore="true"
           onClick={handleAction}
         >
-          {copy.intent === "refresh"
-            ? <RefreshCw size={15} />
-            : copy.action === "Save Changes"
-              ? <SlidersHorizontal size={16} />
-              : copy.action === "Contact Support"
-                ? <MessageCircle size={16} />
-                : <Plus size={17} />}
+          <i className={primaryIconClass} aria-hidden />
           <span>{copy.action}</span>
-          {copy.intent === "refresh" ? null : <ChevronDown size={13} aria-hidden />}
+          {copy.intent === "refresh" ? null : <i className="fa-solid fa-chevron-down" aria-hidden />}
         </button>
       ) : null}
 
@@ -299,19 +304,19 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
 
       <WorkspaceThemeToggle />
 
-      {demoMode ? <Link to={`${prefix}/notifications`} className="workspace-command-notification" aria-label="Notifications, 4 unread">
-        <Bell size={18} />
-        <span>4</span>
-      </Link> : <NotificationBell buttonClassName="workspace-command-notification" />}
+      {demoMode ? <Link to={`${prefix}/notifications`} className="header-notification workspace-command-notification" aria-label="Notifications, 4 unread">
+        <i className="fa-regular fa-bell" aria-hidden />
+        <span className="notif-badge">4</span>
+      </Link> : <NotificationBell buttonClassName="header-notification workspace-command-notification" />}
 
       <Link to={`${prefix}/profile`} className="workspace-command-user" aria-label="Open profile">
         <span className="workspace-command-user-copy">
           <strong className="max-w-40 truncate" title={profile.name}>{profile.name}</strong>
           <small className="max-w-40 truncate" title={profile.role}>{profile.role}</small>
         </span>
-        <span className="workspace-command-avatar">
+        <span className="header-avatar workspace-command-avatar">
           {profile.initials}
-          <i aria-hidden />
+          <span className="online-dot" aria-hidden />
         </span>
       </Link>
     </header>

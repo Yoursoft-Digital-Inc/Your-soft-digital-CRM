@@ -1572,7 +1572,7 @@ const Pipeline = () => {
                   <span className="crm-toolbar-breadcrumb-current">Pipeline</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <h1 className="crm-toolbar-title">Sales Pipeline</h1>
+                  <h1 className="crm-toolbar-title">Sales <span className="pipeline-title-accent">Pipeline</span></h1>
                   <span className="crm-toolbar-status-chip">LIVE</span>
                 </div>
               </div>

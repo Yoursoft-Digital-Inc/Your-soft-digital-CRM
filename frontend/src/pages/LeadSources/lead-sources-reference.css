@@ -74,7 +74,6 @@
 .lead-sources-insights > div { border-radius: 16px; }
 @media (max-width: 1400px) { .lead-sources-stats { grid-template-columns: repeat(3,minmax(0,1fr)) !important; } .lead-sources-overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; } }
 @media (max-width: 1100px) { .lead-sources-content { grid-template-columns: 1fr; } .lead-sources-overview, .lead-sources-donut-card, .lead-sources-table-card, .lead-sources-insights { grid-column: 1; } .lead-sources-stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; } }
-@media (max-width: 767px) { .lead-sources-stats { display: flex !important; overflow-x: auto; } .lead-sources-stats > div { min-width: 220px; } .lead-sources-overview-grid { grid-template-columns: 1fr !important; } .lead-sources-filter-bar { padding: 0; margin: 0 12px 14px; } .lead-sources-page-actions { width: 100%; } }
 @media (max-width: 767px) {
   .lead-sources-table-scroll { overflow-x: visible; }
   .lead-sources-table-card table { min-width: 0; }
@@ -93,4 +92,226 @@
   .lead-sources-table-card td:nth-child(n+4):nth-child(-n+7)::before { color: #77778f; }
   .lead-sources-table-card td:nth-child(8) { display: none; }
   .lead-sources-row-actions { justify-content: flex-end; }
+}
+
+/* ── Enterprise mobile pass (≤800px) ───────────────────────────────── */
+@media (max-width: 800px) {
+  /* Header — remove extra gap */
+  .lead-sources-reference-page .crm-module-header {
+    display: none !important;
+  }
+
+  /* Content — tight spacing */
+  .lead-sources-content { padding: 10px 12px !important; gap: 12px !important; }
+  .lead-sources-content > * + * { margin-top: 0 !important; }
+
+  /* Hero section — compact */
+  .lead-sources-content > div:first-child {
+    padding: 14px 16px !important;
+    border-radius: 12px !important;
+  }
+  .lead-sources-content > div:first-child h1 { font-size: 19px !important; margin-bottom: 4px !important; }
+  .lead-sources-content > div:first-child p { font-size: 12px !important; line-height: 1.4; }
+  .lead-sources-content > div:first-child > div:last-child {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Page actions — inline with title */
+  .lead-sources-page-actions {
+    display: flex; gap: 6px; margin-top: 8px;
+  }
+  .lead-sources-page-actions button {
+    min-height: 32px; padding: 0 10px; font-size: 11px;
+    border-radius: 8px;
+  }
+  .lead-sources-page-actions button span { display: none; }
+  .lead-sources-page-actions button svg { width: 15px; height: 15px; }
+
+  /* Stats — organized 2-column grid */
+  .lead-sources-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    overflow: visible !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+  .lead-sources-stats > div {
+    min-width: 0 !important;
+    max-width: none !important;
+    flex-shrink: unset !important;
+  }
+  .lead-sources-stat-card {
+    min-height: auto !important;
+    padding: 12px !important;
+    border-radius: 12px !important;
+    border: 0 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04) !important;
+  }
+  .lead-sources-stat-icon { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px; }
+  .lead-sources-stat-icon img { width: 30px; height: 30px; }
+  .lead-sources-stat-label { font-size: 9px; }
+  .lead-sources-stat-value { font-size: 16px !important; }
+  .lead-sources-stat-desc { font-size: 9px; }
+  .lead-sources-stat-sparkline { height: 22px; }
+
+  /* Overview section */
+  .lead-sources-overview {
+    padding: 14px !important;
+    border-radius: 14px !important;
+    border: 0 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04) !important;
+  }
+  .lead-sources-overview-head h2 { font-size: 14px; }
+  .lead-sources-overview-head p { font-size: 11px; }
+  .lead-sources-overview-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+
+  /* Source cards */
+  .lead-sources-source-card {
+    min-height: auto !important;
+    padding: 12px !important;
+    border-radius: 12px !important;
+    border: 0 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04) !important;
+    background: #fafbff !important;
+  }
+  .lead-sources-source-card:hover { transform: none; box-shadow: 0 2px 8px rgba(0,0,0,.06) !important; }
+  .lead-sources-source-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px; }
+  .lead-sources-source-name { font-size: 12px; }
+  .lead-sources-source-sub { font-size: 10px; }
+  .lead-sources-source-metrics { gap: 6px; }
+  .lead-sources-source-metric-value { font-size: 14px; }
+  .lead-sources-source-metric-label { font-size: 9px; }
+  .lead-sources-source-sparkline { height: 22px; }
+
+  /* Donut */
+  .lead-sources-donut-card {
+    padding: 14px !important;
+    border-radius: 14px !important;
+    border: 0 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04) !important;
+  }
+  .lead-sources-donut-card h2 { font-size: 14px; }
+  .lead-sources-donut { width: 110px; height: 110px; }
+  .lead-sources-donut > span { inset: 14px; }
+  .lead-sources-donut strong { font-size: 18px; }
+  .lead-sources-donut small { font-size: 9px; }
+  .lead-sources-donut-legend > div { font-size: 10px; }
+
+  /* Table card */
+  .lead-sources-table-card {
+    border-radius: 14px !important;
+    border: 0 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04) !important;
+  }
+  .lead-sources-table-head { padding: 14px 14px 10px; }
+  .lead-sources-table-head h2 { font-size: 14px; }
+  .lead-sources-table-head p { font-size: 11px; }
+
+  /* Filter bar */
+  .lead-sources-filter-bar {
+    margin: 0 12px 12px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .lead-sources-filter-bar > div:first-child { max-width: none; }
+
+  /* Mobile source cards (from component) */
+  .lead-sources-overview > div > div[class*="space-y"] > div > div {
+    border-radius: 12px !important;
+    border: 0 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04) !important;
+    padding: 12px !important;
+  }
+  .lead-sources-overview > div > div[class*="space-y"] > div > div > div:first-child > div:first-child {
+    width: 36px !important; height: 36px !important;
+    border-radius: 10px !important;
+  }
+  .lead-sources-overview > div > div[class*="space-y"] > div > div > div:first-child > div:first-child svg {
+    width: 18px !important; height: 18px !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .lead-sources-content { padding: 8px 10px !important; gap: 10px !important; }
+  .lead-sources-content > div:first-child { padding: 12px 14px !important; }
+  .lead-sources-content > div:first-child h1 { font-size: 17px !important; }
+  .lead-sources-content > div:first-child p { font-size: 11px !important; }
+  .lead-sources-stats { gap: 8px !important; }
+  .lead-sources-stat-card { padding: 10px !important; }
+  .lead-sources-stat-value { font-size: 14px !important; }
+  .lead-sources-stat-sparkline { height: 18px; }
+  .lead-sources-donut { width: 90px; height: 90px; }
+  .lead-sources-donut > span { inset: 12px; }
+  .lead-sources-donut strong { font-size: 16px; }
+}
+
+/* ── Dark mode ──────────────────────────────────────────────────────── */
+html.dark .lead-sources-reference-page { background: #080b18; color: #f1f2f8; }
+html.dark .lead-sources-reference-page .crm-module-header { background: #11162a; border-bottom-color: #1e2438; }
+html.dark .lead-sources-content > div:first-child {
+  background: linear-gradient(135deg, #1a1540, #11162a) !important;
+  border-color: #1e2438 !important;
+}
+html.dark .lead-sources-content > div:first-child h1 { color: #f1f2f8; }
+html.dark .lead-sources-content > div:first-child p { color: #9da3bb; }
+html.dark .lead-sources-page-actions button { background: #171d33; border-color: #282e46; color: #c6cadb; }
+html.dark .lead-sources-stat-card { background: #11162a; border-color: #1e2438; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+html.dark .lead-sources-stat-label { color: #9da3bb; }
+html.dark .lead-sources-stat-value { color: #f1f2f8; }
+html.dark .lead-sources-stat-desc { color: #6b7a8f; }
+html.dark .lead-sources-overview { background: #11162a; border-color: #1e2438; }
+html.dark .lead-sources-overview-head h2 { color: #f1f2f8; }
+html.dark .lead-sources-overview-head p { color: #9da3bb; }
+html.dark .lead-sources-source-card { background: #0c1122; border-color: #1e2438; }
+html.dark .lead-sources-source-card:hover { background: #11162a; border-color: #3d3670; }
+html.dark .lead-sources-source-name { color: #f1f2f8; }
+html.dark .lead-sources-source-sub { color: #9da3bb; }
+html.dark .lead-sources-source-metric-value { color: #f1f2f8; }
+html.dark .lead-sources-source-metric-label { color: #9da3bb; }
+html.dark .lead-sources-donut-card { background: #11162a; border-color: #1e2438; }
+html.dark .lead-sources-donut-card h2 { color: #f1f2f8; }
+html.dark .lead-sources-donut > span { background: #11162a; }
+html.dark .lead-sources-donut strong { color: #f1f2f8; }
+html.dark .lead-sources-donut small { color: #9da3bb; }
+html.dark .lead-sources-donut-legend > div { color: #c6cadb; }
+html.dark .lead-sources-table-card { background: #11162a; border-color: #1e2438; }
+html.dark .lead-sources-table-head h2 { color: #f1f2f8; }
+html.dark .lead-sources-table-head p { color: #9da3bb; }
+html.dark .lead-sources-table-card th { background: #171d33; color: #9da3bb; }
+html.dark .lead-sources-table-card td { border-top-color: #1e2438; color: #c6cadb; }
+html.dark .lead-sources-row-name { color: #f1f2f8; }
+html.dark .lead-sources-count { background: #1b2138; color: #a78bfa; }
+html.dark .lead-sources-filter-bar { background: transparent; border: 0; }
+html.dark .lead-sources-insights > div { background: #11162a; border-color: #1e2438; }
+
+/* Dark mode mobile */
+@media (max-width: 800px) {
+  html.dark .lead-sources-reference-page .crm-module-header {
+    display: none !important;
+  }
+  html.dark .lead-sources-stat-card {
+    background: #11162a;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2) !important;
+  }
+  html.dark .lead-sources-overview {
+    background: #11162a;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2) !important;
+  }
+  html.dark .lead-sources-source-card {
+    background: #0c1122;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2) !important;
+  }
+  html.dark .lead-sources-donut-card {
+    background: #11162a;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2) !important;
+  }
+  html.dark .lead-sources-table-card {
+    background: #11162a;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2) !important;
+  }
+  html.dark .lead-sources-table-card tbody tr { border-color: #1e2438; }
 }

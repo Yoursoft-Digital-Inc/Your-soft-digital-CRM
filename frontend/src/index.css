@@ -232,13 +232,13 @@
     --success: 142 100% 39%;
     /* #01C44A */
     --warning: 43 96% 56%;
-    --accent: 20 100% 61%;
-    /* #FF7B36 */
+    --accent: 256 89% 96%;
+    /* #EDE9FE — soft purple hover/selected tint (matches brand + sidebar accent) */
     --destructive: 1 100% 59%;
     /* #FF2E2D */
     --success-foreground: 0 0% 100%;
     --warning-foreground: 0 0% 10%;
-    --accent-foreground: 0 0% 100%;
+    --accent-foreground: 0 0% 0%;
     --destructive-foreground: 0 0% 100%;
 
     /* === Borders === */
@@ -292,7 +292,8 @@
 
     --success: 142 76% 45%;
     --warning: 38 92% 50%;
-    --accent: 191 91% 42%;
+    --accent: 256 60% 30%;
+    /* deep purple hover/selected tint (brand-consistent) */
     --destructive: 0 84% 60%;
     --success-foreground: 210 40% 98%;
     --warning-foreground: 222 47% 11%;
@@ -301,7 +302,7 @@
 
     --border: 217 33% 22%;
     --input: 217 33% 22%;
-    --ring: 191 91% 42%;
+    --ring: 256 89% 66%;
 
     --sidebar-background: 222 47% 9%;
     --sidebar-foreground: 213 31% 91%;
@@ -310,7 +311,7 @@
     --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 210 40% 96%;
     --sidebar-border: 217 33% 22%;
-    --sidebar-ring: 191 91% 42%;
+    --sidebar-ring: 256 89% 66%;
 
     --chart-1: 191 91% 42%;
     --chart-2: 142 76% 45%;
@@ -838,6 +839,28 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
   justify-content: space-between;
   padding: 0 16px;
 }
+.mobile-navbar button {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Sidebar X button — match reference (no border) */
+.zodo-sidebar-collapse {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Command palette search — clean, no thick border */
+[data-guidance="search-dialog"] [cmdk-input-wrapper] {
+  border-bottom: 1px solid #ececf4 !important;
+}
+[data-guidance="search-dialog"] [cmdk-input-wrapper] input {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
 
 /* ── Shared module navbar ── */
 .crm-module-header {
@@ -887,6 +910,14 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: #0F172A;
+}
+
+/* Final word of two-word page titles carries the brand accent colour. */
+.crm-title-accent {
+  color: #4413f6;
+}
+html.dark .crm-title-accent {
+  color: #a78bfa;
 }
 
 .crm-toolbar-copy {

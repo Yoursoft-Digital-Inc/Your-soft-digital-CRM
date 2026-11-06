@@ -917,10 +917,10 @@ const LeadCard = ({
           <div className="flex items-center gap-2">
             {lead.assignedTo ? (
               <>
-                <Avatar className="h-6 w-6">
+                <Avatar className="h-6 w-6 shrink-0">
                   <AvatarFallback className="text-xs bg-[#F1F5F9]">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
                 </Avatar>
-                <span className="text-xs text-[#475569]">{lead.assignedTo}</span>
+                <span className="text-xs text-[#475569] truncate max-w-[120px]" title={lead.assignedTo}>{lead.assignedTo}</span>
               </>
             ) : (
               <span className="text-xs text-[#94A3B8] italic">Unassigned</span>
@@ -954,71 +954,75 @@ const MobileLeadCard = ({
   const tempInfo = getTemperatureInfo(lead.temperature);
   const TempIcon = tempInfo.icon;
 
+  const avatarColors = [
+    { bg: "#ede9fe", fg: "#4413f6" },
+    { bg: "#e0f2fe", fg: "#0284c7" },
+    { bg: "#dcfce7", fg: "#16a34a" },
+    { bg: "#fff7ed", fg: "#ea580c" },
+    { bg: "#fce7f3", fg: "#db2777" },
+  ];
+  const colorIdx = ((lead.firstName || "").charCodeAt(0) + (lead.lastName || "").charCodeAt(0)) % avatarColors.length;
+  const av = avatarColors[colorIdx];
+
   const content = (
       <div
         className={cn(
-          "rounded-2xl border bg-white p-4 shadow-sm transition-all",
-          isSelected
-            ? "border-[#6637F4] ring-2 ring-[#6637F4]/15"
-            : "border-[rgba(15,23,42,0.06)]"
+          "al-mobile-card",
+          isSelected && "al-mobile-card-selected"
         )}
         onClick={onOpen}
         data-guidance="lead-open"
       >
-        <div className="flex items-start gap-3">
-          <Avatar className="h-12 w-12 border border-white shadow-sm">
-            <AvatarImage src={lead.avatar} />
-            <AvatarFallback className="bg-[#F1F5F9] text-[#0F172A] font-semibold">
-              {getInitials(lead.firstName, lead.lastName)}
-            </AvatarFallback>
-          </Avatar>
+        <div className="al-mobile-head">
+          <div
+            className="al-mobile-avatar"
+            style={{ backgroundColor: av.bg, color: av.fg }}
+          >
+            {getInitials(lead.firstName, lead.lastName)}
+          </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-base font-semibold text-[#0F172A]">
-                  {lead.firstName} {lead.lastName}
-                </p>
-                <p className="truncate text-sm text-[#475569]">
-                  {lead.companyName || "No company"}
-                </p>
-              </div>
-              <Checkbox
-                checked={isSelected}
-                onCheckedChange={onSelect}
-                onClick={(event) => event.stopPropagation()}
-                className="mt-0.5 data-[state=checked]:bg-[#6637F4] data-[state=checked]:border-[#6637F4]"
-              />
-            </div>
+            <p className="al-mobile-name">
+              {lead.firstName} {lead.lastName}
+            </p>
+            <p className="al-mobile-company">
+              {lead.companyName || "No company"}
+            </p>
+          </div>
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={onSelect}
+            onClick={(event) => event.stopPropagation()}
+            className="al-mobile-check data-[state=checked]:bg-[#4413f6] data-[state=checked]:border-[#4413f6]"
+          />
+        </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"
-                style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
-              >
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: statusInfo.color }} />
-                {statusInfo.name}
-              </span>
-              <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold"
-                style={{ backgroundColor: tempInfo.bg, color: tempInfo.color }}
-              >
-                <TempIcon size={12} />
-                {tempInfo.label}
-              </span>
-            </div>
+        <div className="al-mobile-badges">
+          <span
+            className="al-mobile-badge"
+            style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: statusInfo.color }} />
+            {statusInfo.name}
+          </span>
+          <span
+            className="al-mobile-badge"
+            style={{ backgroundColor: tempInfo.bg, color: tempInfo.color }}
+          >
+            <TempIcon size={11} />
+            {tempInfo.label}
+          </span>
+        </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-                <p className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Value</p>
-                <p className="mt-1 text-sm font-semibold text-[#0F172A]">
-                  {formatCurrency(lead.potentialValue, lead.currency)}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-                <p className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Stage</p>
-                <p className="mt-1 text-sm font-semibold text-[#0F172A]">{statusInfo.name}</p>
-              </div>
-            </div>
+        <div className="al-mobile-meta">
+          <div className="al-mobile-meta-item">
+            <span className="al-mobile-meta-label">Value</span>
+            <span className="al-mobile-meta-value">
+              {formatCurrency(lead.potentialValue, lead.currency)}
+            </span>
+          </div>
+          <div className="al-mobile-meta-item">
+            <span className="al-mobile-meta-label">Stage</span>
+            <span className="al-mobile-meta-value">{statusInfo.name}</span>
           </div>
         </div>
       </div>
@@ -1172,11 +1176,11 @@ const LeadRow = ({
       </TableCell>
       <TableCell>
         {lead.assignedTo ? (
-          <div className="flex items-center gap-2">
-            <Avatar className="h-6 w-6">
+          <div className="flex items-center gap-2 min-w-0">
+            <Avatar className="h-6 w-6 shrink-0">
               <AvatarFallback className="text-xs bg-[#F1F5F9]">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
             </Avatar>
-            <span className="text-sm text-[#475569]">{lead.assignedTo}</span>
+            <span className="text-sm text-[#475569] truncate max-w-[130px]" title={lead.assignedTo}>{lead.assignedTo}</span>
           </div>
         ) : (
           <span className="text-sm text-[#94A3B8] italic">Unassigned</span>
@@ -5213,7 +5217,7 @@ const AllLeads = () => {
                   <ChevronRight size={14} />
                   <span className="crm-toolbar-breadcrumb-current">Leads</span>
                 </div>
-                <h1 className="crm-toolbar-title text-lg sm:text-[clamp(1.35rem,1.12rem+0.48vw,1.75rem)]">All Leads</h1>
+                <h1 className="crm-toolbar-title text-lg sm:text-[clamp(1.35rem,1.12rem+0.48vw,1.75rem)]">All <span className="al-title-accent">Leads</span></h1>
                 <p className="all-leads-page-subtitle">Manage your leads and grow your business</p>
               </div>
 

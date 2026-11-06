@@ -85,7 +85,7 @@ html:not(.dark) .zrd-clients .tone-3 { color: #b42324; }
 .zrd-content { padding: 22px 28px 30px; }
 .zrd-title { margin-bottom: 24px; }
 .zrd-title h1 { margin-bottom: 4px; font-size: 24px; font-weight: 700; }
-.zrd-title .zrd-greeting-name { font-size: inherit; }
+.zrd-title .zrd-greeting-name {color: #4413F6; font-size: inherit; }
 .zrd-title .zrd-greeting-wave { margin-left: 4px; font-size: 22px; }
 .zrd-title p { color: #3e3e3e; font-size: 13px; }
 .zrd-estimate {
@@ -236,6 +236,133 @@ html:not(.dark) .zrd-clients .tone-3 { color: #b42324; }
   .zrd-job>section>i { width: 54px; height: 54px; flex-basis: 54px; }
   .zrd-clients .send { display: none; }
 }
+
+/* ── Dashboard enterprise mobile pass (≤767px) ───────────────────────
+   Authoritative block placed last so it wins the cascade over the
+   reference base rules (which otherwise keep .zrd-primary two-column
+   on phones, causing horizontal overflow + truncated job values). */
+@media (max-width: 767px) {
+  /* No sideways scroll anywhere; single, organised column flow */
+  .zrd-page { overflow-x: hidden; }
+  .zrd-content { padding: 14px 12px 24px; }
+
+  /* Title row stacks cleanly; send button moves onto the greeting line */
+  .zrd-title { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+  .zrd-title h1 { font-size: 19px; }
+  .zrd-title p { max-width: 100%; font-size: 12px; }
+
+  /* KPI cards: tidy 2-column bordered grid, no horizontal scroll */
+  .zrd-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin: 0 0 16px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    scroll-snap-type: none !important;
+  }
+  .zrd-kpi { min-width: 0 !important; scroll-snap-align: none; }
+
+  /* Primary & secondary MUST collapse to one full-width column */
+  .zrd-primary { grid-template-columns: 1fr !important; gap: 14px !important; margin-bottom: 16px !important; }
+  .zrd-secondary { grid-template-columns: 1fr !important; gap: 14px !important; }
+  .zrd-secondary > :last-child { grid-column: auto !important; }
+
+  /* Panels */
+  .zrd-panel { padding: 15px; border-radius: 16px; }
+  .zrd-panel-heading { flex-wrap: wrap; }
+
+  /* Job cards: single column; title wraps to two lines instead of truncating */
+  .zrd-job-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+  .zrd-job { padding: 14px; border-radius: 14px; }
+  .zrd-job > header > div:first-child strong {
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  /* Give the metric rows room so values are no longer cut off */
+  .zrd-job > section { flex-wrap: wrap; gap: 12px; }
+  .zrd-job > section > div { flex: 1 1 100%; order: 2; }
+  .zrd-job > section > i { order: 1; }
+
+  /* Client action chips wrap instead of scrolling sideways */
+  .zrd-clients section { flex-wrap: wrap; overflow-x: visible; }
+}
+
+/* ── Header polish: dynamic blue ⌘K badge + compact send button ────── */
+.zrd-search-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: #4413f6 !important;
+  padding: 3px 8px !important;
+  color: #fff !important;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .02em;
+}
+@media (max-width: 767px) {
+  /* Keep the compact blue shortcut badge visible inside the mobile search field */
+  .zrd-search kbd.zrd-search-kbd { display: inline-flex; }
+  /* Send-estimate: compact icon-only square aligned left — never a stretched full-width bar */
+  .zrd-estimate { width: 40px !important; align-self: flex-start; justify-content: center; gap: 0; padding: 0 !important; border-radius: 10px; }
+  .zrd-estimate > span, .zrd-estimate > svg:last-of-type { display: none !important; }
+}
+html.dark .zrd-search-kbd { background: #4413f6 !important; color: #fff !important; }
+
+/* ── Mobile header control system: one size, one shape, one style ────
+   The reference block re-sizes .zrd-grid-button and squares its radius,
+   which overrode the earlier mobile display:none and left a big solid
+   purple square next to flat icon buttons. Authoritative pass: hide the
+   app-grid tile on phones and align every control to a 40px/12px-radius
+   row with equal spacing. */
+@media (max-width: 767px) {
+  .zrd-topbar { gap: 8px; padding: 10px 12px; }
+  .zrd-grid-button { display: none !important; }
+  .zrd-search { height: 40px; border-radius: 12px; gap: 8px; padding: 0 10px; }
+  .zrd-search-kbd { padding: 2px 7px !important; font-size: 9.5px !important; border-radius: 6px !important; }
+  .zrd-top-actions { gap: 4px; }
+  .zrd-create, .zrd-icon-button, .zrd-theme-toggle, .zrd-profile > button > i { width: 40px; height: 40px; border-radius: 12px; }
+  .zrd-profile > button > i { border-radius: 50% !important; }
+  .zrd-create { box-shadow: none; }
+  .zrd-theme-toggle { display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: #5f5f74; }
+  .zrd-theme-toggle:hover { background: #f5f5fa; }
+  .zrd-icon-button { background: transparent; }
+  .zrd-profile { display: inline-flex; }
+  .zrd-profile > button > i { font-size: 12px; }
+  /* Send-estimate rocket sits on the greeting line, right of the name */
+  .zrd-title > .zrd-anchor { position: relative; width: 100%; height: 0; margin-top: -10px; }
+  .zrd-estimate { position: absolute; top: -3px; right: 0; width: 40px !important; height: 40px; margin: 0; }
+}
+/* Tablet band (768–1023px): same control system — the reference block
+   above re-declares .zrd-grid-button/.zrd-profile sizing unscoped, which
+   resurrected the raw purple square and squared the avatar here. */
+@media (max-width: 1023px) {
+  .zrd-grid-button { display: none !important; }
+  .zrd-search { border-radius: 12px; }
+  .zrd-create, .zrd-icon-button, .zrd-theme-toggle { border-radius: 12px; }
+  .zrd-profile > button > i { width: 40px; height: 40px; border-radius: 50% !important; font-size: 12px; }
+}
+/* Create-Roofing-Job must collapse to an icon-only 40px tile below
+   1024px. The reference block's unscoped padding:0 20px / radius re-widened
+   it into a large purple square (the tile next to the search on phones). */
+@media (max-width: 1023px) {
+  .zrd-create { width: 40px !important; height: 40px; justify-content: center; gap: 0; padding: 0 !important; }
+  .zrd-create span { display: none !important; }
+}
+html.dark .zrd-theme-toggle { color: #c6cadb; }
+html.dark .zrd-theme-toggle:hover { background: #1b2138; }
+html.dark .zrd-profile > button > i { background: linear-gradient(135deg, #4413f6, #a78bfa); color: #fff; }
 html.dark .zrd-page { background: #080b18; }
 html.dark .zrd-topbar { background: #11162a; }
 html.dark .zrd-title p, html.dark .zrd-panel-heading p, html.dark .zrd-job>header small,

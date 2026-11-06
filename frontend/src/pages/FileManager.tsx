@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NotificationBell } from "@/components/NotificationBell";
+import { PageTitleAccent } from "@/components/PageTitleAccent";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
@@ -2448,7 +2449,7 @@ const FileManagerPage = () => {
                   ))}
                 </div>
                 <h1 className="crm-toolbar-title">
-                  {activeTabLabel}
+                  <PageTitleAccent text={activeTabLabel} />
                 </h1>
                 {activeTab === "all" && linkedRecordSubtitle ? (
                   <p className="text-xs text-[#94A3B8]">{linkedRecordSubtitle}</p>

@@ -518,25 +518,34 @@
   .tk-side-head { font-size: 13.5px; margin-bottom: 10px; }
   .tk-qf-item { padding: 9px 11px; font-size: 12.5px; }
 
-  /* task rows become clean stacked cards — never crop the title */
+  /* task rows become clean, organised cards (deterministic grid layout) */
   .tk-row {
-    flex-wrap: wrap;
+    display: grid !important;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "check icon main  more"
+      ".     .    due    avatar";
+    column-gap: 10px;
+    row-gap: 8px;
+    align-items: center;
     border: 1px solid #ececf4;
-    border-radius: 13px;
-    padding: 12px;
+    border-radius: 14px;
+    padding: 14px;
     margin-bottom: 10px;
     background: #fff;
-    gap: 10px;
+    box-shadow: 0 1px 3px rgba(20, 20, 60, .04);
   }
   .tk-row:last-child { margin-bottom: 0; }
   .tk-row:hover { background: #fbfaff; }
-  .tk-row-main { flex: 1 1 calc(100% - 62px); min-width: 0; }
+  .tk-check { grid-area: check; }
+  .tk-row-icon { grid-area: icon; width: 34px; height: 34px; border-radius: 10px; }
+  .tk-row-main { grid-area: main; flex: none; min-width: 0; }
   .tk-row-title { white-space: normal; overflow: visible; text-overflow: clip; }
-  .tk-star { opacity: 1; }
-  .tk-row-due { flex-direction: row; align-items: center; gap: 6px; width: auto; margin-top: 2px; }
+  .tk-row-due { grid-area: due; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; width: auto; margin-top: 0; }
   .tk-row-due .tk-due-sub { margin-left: 2px; }
-  .tk-row-avatar { order: 5; }
-  .tk-row-more { margin-left: auto; order: 6; }
+  .tk-row-avatar { grid-area: avatar; width: 30px; height: 30px; }
+  .tk-row > div:last-child { grid-area: more; justify-self: end; }
+  .tk-star { opacity: 1; }
 
   /* grid view: single column, no double spacing from row cards */
   .tk-list-card.tk-view-grid .tk-rows { grid-template-columns: 1fr; gap: 0; }
@@ -566,8 +575,7 @@
 /* ---- ≤430px : smallest phones ---- */
 @media (max-width: 430px) {
   .tk-title { font-size: 20px; }
-  .tk-row-main { flex-basis: calc(100% - 58px); }
-  .tk-row-icon { width: 34px; height: 34px; font-size: 13px; }
+  .tk-row-icon { width: 40px; height: 40px; }
   .tk-donut { width: 118px; height: 118px; }
 }
 
@@ -668,11 +676,36 @@
   .tasks-reference .tk-right-col { grid-template-columns: minmax(0,1fr); }
   .tasks-reference .tk-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .tasks-reference .tk-stat-card { min-height: 112px; padding: 15px; }
-  .tasks-reference .tk-row { display: grid; grid-template-columns: 22px 40px minmax(0,1fr) 34px; gap: 10px; }
-  .tasks-reference .tk-row-main { flex-basis: auto; }
-  .tasks-reference .tk-row-due { grid-column: 3 / 4; min-width: 0; align-items: flex-start; margin: 0; }
-  .tasks-reference .tk-row-avatar { grid-column: 4; grid-row: 1; }
-  .tasks-reference .tk-row-more { grid-column: 4; grid-row: 2; margin-left: auto; }
+  /* task cards — deterministic named-area grid (this block wins the
+     cascade, so it must define areas AND child placement together) */
+  .tasks-reference .tk-row {
+    display: grid;
+    grid-template-columns: 22px 40px minmax(0, 1fr) 34px;
+    grid-template-areas:
+      "check icon main  more"
+      ".     .    due    avatar";
+    column-gap: 12px;
+    row-gap: 10px;
+    align-items: center;
+    justify-items: start;
+    min-height: 0;
+    padding: 16px 14px;
+    border: 1px solid #ececf4;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(20, 20, 60, .04);
+  }
+  .tasks-reference .tk-row:last-child { margin-bottom: 0; }
+  .tasks-reference .tk-check { grid-area: check; align-self: center; position: relative;
+        right: 55%; }
+  .tasks-reference .tk-row-icon { grid-area: icon; width: 40px; height: 40px; border-radius: 12px; }
+  .tasks-reference .tk-row-main { grid-area: main; flex: none; min-width: 0; }
+  .tasks-reference .tk-row-title { flex-basis: auto; }
+  .tasks-reference .tk-row-due { grid-area: due; flex-direction: row; align-items: center; min-width: 0; gap: 6px; margin: 0; }
+  .tasks-reference .tk-row-avatar { grid-area: avatar; justify-self: end; width: 34px; height: 34px; }
+  .tasks-reference .tk-row > div:last-child { grid-area: more; justify-self: end; }
+  .tasks-reference .tk-row-more { margin-left: 0; }
 }
 @media (max-width: 576px) {
   .tasks-reference .tk-page { padding: 16px 12px 30px; }

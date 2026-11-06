@@ -917,10 +917,10 @@ const LeadCard = ({
           <div className="flex items-center gap-2">
             {lead.assignedTo ? (
               <>
-                <Avatar className="h-6 w-6">
+                <Avatar className="h-6 w-6 shrink-0">
                   <AvatarFallback className="text-xs bg-[#F1F5F9]">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
                 </Avatar>
-                <span className="text-xs text-[#475569]">{lead.assignedTo}</span>
+                <span className="text-xs text-[#475569] truncate max-w-[120px]" title={lead.assignedTo}>{lead.assignedTo}</span>
               </>
             ) : (
               <span className="text-xs text-[#94A3B8] italic">Unassigned</span>
@@ -973,7 +973,7 @@ const MobileLeadCard = ({
         onClick={onOpen}
         data-guidance="lead-open"
       >
-        <div className="flex items-start gap-3">
+        <div className="al-mobile-head">
           <div
             className="al-mobile-avatar"
             style={{ backgroundColor: av.bg, color: av.fg }}
@@ -981,52 +981,48 @@ const MobileLeadCard = ({
             {getInitials(lead.firstName, lead.lastName)}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="al-mobile-name">
-                  {lead.firstName} {lead.lastName}
-                </p>
-                <p className="al-mobile-company">
-                  {lead.companyName || "No company"}
-                </p>
-              </div>
-              <Checkbox
-                checked={isSelected}
-                onCheckedChange={onSelect}
-                onClick={(event) => event.stopPropagation()}
-                className="al-mobile-check data-[state=checked]:bg-[#4413f6] data-[state=checked]:border-[#4413f6]"
-              />
-            </div>
+            <p className="al-mobile-name">
+              {lead.firstName} {lead.lastName}
+            </p>
+            <p className="al-mobile-company">
+              {lead.companyName || "No company"}
+            </p>
+          </div>
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={onSelect}
+            onClick={(event) => event.stopPropagation()}
+            className="al-mobile-check data-[state=checked]:bg-[#4413f6] data-[state=checked]:border-[#4413f6]"
+          />
+        </div>
 
-            <div className="al-mobile-badges">
-              <span
-                className="al-mobile-badge"
-                style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
-              >
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: statusInfo.color }} />
-                {statusInfo.name}
-              </span>
-              <span
-                className="al-mobile-badge"
-                style={{ backgroundColor: tempInfo.bg, color: tempInfo.color }}
-              >
-                <TempIcon size={11} />
-                {tempInfo.label}
-              </span>
-            </div>
+        <div className="al-mobile-badges">
+          <span
+            className="al-mobile-badge"
+            style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: statusInfo.color }} />
+            {statusInfo.name}
+          </span>
+          <span
+            className="al-mobile-badge"
+            style={{ backgroundColor: tempInfo.bg, color: tempInfo.color }}
+          >
+            <TempIcon size={11} />
+            {tempInfo.label}
+          </span>
+        </div>
 
-            <div className="al-mobile-meta">
-              <div className="al-mobile-meta-item">
-                <span className="al-mobile-meta-label">Value</span>
-                <span className="al-mobile-meta-value">
-                  {formatCurrency(lead.potentialValue, lead.currency)}
-                </span>
-              </div>
-              <div className="al-mobile-meta-item">
-                <span className="al-mobile-meta-label">Stage</span>
-                <span className="al-mobile-meta-value">{statusInfo.name}</span>
-              </div>
-            </div>
+        <div className="al-mobile-meta">
+          <div className="al-mobile-meta-item">
+            <span className="al-mobile-meta-label">Value</span>
+            <span className="al-mobile-meta-value">
+              {formatCurrency(lead.potentialValue, lead.currency)}
+            </span>
+          </div>
+          <div className="al-mobile-meta-item">
+            <span className="al-mobile-meta-label">Stage</span>
+            <span className="al-mobile-meta-value">{statusInfo.name}</span>
           </div>
         </div>
       </div>
@@ -1180,11 +1176,11 @@ const LeadRow = ({
       </TableCell>
       <TableCell>
         {lead.assignedTo ? (
-          <div className="flex items-center gap-2">
-            <Avatar className="h-6 w-6">
+          <div className="flex items-center gap-2 min-w-0">
+            <Avatar className="h-6 w-6 shrink-0">
               <AvatarFallback className="text-xs bg-[#F1F5F9]">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
             </Avatar>
-            <span className="text-sm text-[#475569]">{lead.assignedTo}</span>
+            <span className="text-sm text-[#475569] truncate max-w-[130px]" title={lead.assignedTo}>{lead.assignedTo}</span>
           </div>
         ) : (
           <span className="text-sm text-[#94A3B8] italic">Unassigned</span>

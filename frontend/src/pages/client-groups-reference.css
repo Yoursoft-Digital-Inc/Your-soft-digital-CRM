@@ -50,7 +50,25 @@
 .client-groups-card > div:last-child > div:nth-child(3) > div:nth-child(3) { background: #fffbf5; }
 @media (max-width: 1360px) { .client-groups-reference-page .client-groups-stats { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 920px) { .client-groups-reference-page .client-groups-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 767px) { .client-groups-reference-page .client-groups-stats { display: flex; } .client-groups-stat-card { min-width: 220px; } }
+@media (max-width: 767px) {
+  .client-groups-reference-page .client-groups-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+  .client-groups-stat-card {
+    min-width: 0 !important;
+  }
+  .mobile-group-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+  .client-groups-mobile-card {
+    min-width: 0;
+    width: 100%;
+  }
+}
 
 @media (max-width: 800px) {
   .client-groups-reference-page { min-height: calc(100dvh - 56px); }
@@ -89,27 +107,40 @@
   }
   .client-groups-reference-page .client-groups-stats {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
     margin-top: 14px;
     margin-bottom: 12px;
   }
   .client-groups-stat-card {
-    min-height: 110px;
-    min-width: 0;
+    min-height: 105px;
+    min-width: 0 !important;
     padding: 12px 12px 8px;
     border-radius: 14px;
   }
   .client-groups-stat-card p.text-sm {
     margin-bottom: 3px;
-    font-size: 10px;
+    font-size: 11px;
+    font-weight: 500;
   }
   .client-groups-stat-card p.font-bold {
-    font-size: 18px;
+    font-size: 19px;
   }
   .client-groups-stat-card p.text-xs {
-    font-size: 9px;
+    font-size: 9.5px;
     line-height: 1.35;
+  }
+  .client-groups-stat-card > div:nth-child(2) > div:last-child {
+    width: 32px !important;
+    height: 32px !important;
+    flex: 0 0 32px !important;
+  }
+  .client-groups-stat-card > div:nth-child(2) > div:last-child svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  .client-groups-stat-sparkline {
+    height: 24px !important;
   }
   .client-groups-reference-page .border-t {
     border-top: none !important;
@@ -131,49 +162,67 @@
     padding-right: 10px;
   }
   .mobile-group-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
   }
   .client-groups-mobile-card {
-    border-radius: 16px !important;
-    padding: 12px !important;
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
-  }
-  .client-groups-mobile-card .grid.grid-cols-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    border-radius: 14px !important;
+    padding: 11px !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
   }
   .client-groups-mobile-card .rounded-xl {
-    border-radius: 12px;
-  }
-  .client-groups-mobile-card .min-w-0.flex-1 p:first-child {
-    font-size: 15px;
-  }
-  .client-groups-mobile-card .min-w-0.flex-1 p:nth-child(2) {
-    font-size: 12px;
-  }
-  .client-groups-mobile-card .rounded-full {
-    font-size: 9px;
-    padding-left: 8px;
-    padding-right: 8px;
+    border-radius: 10px;
   }
 }
 
 @media (max-width: 440px) {
   .client-groups-reference-page .client-groups-stats {
-    grid-template-columns: 1fr;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .client-groups-stat-card {
+    min-height: 96px;
+    min-width: 0 !important;
+    padding: 10px 10px 6px !important;
+    border-radius: 12px;
+  }
+  .client-groups-stat-card p.text-sm {
+    font-size: 10px;
+  }
+  .client-groups-stat-card p.font-bold {
+    font-size: 17px;
+  }
+  .client-groups-stat-card p.text-xs {
+    font-size: 9px;
+  }
+  .client-groups-stat-card > div:nth-child(2) > div:last-child {
+    width: 28px !important;
+    height: 28px !important;
+    flex: 0 0 28px !important;
+  }
+  .client-groups-stat-card > div:nth-child(2) > div:last-child svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  .client-groups-stat-sparkline {
+    height: 20px !important;
+  }
+  .mobile-group-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
   }
   .client-groups-mobile-card {
-    padding: 12px !important;
-  }
-  .client-groups-mobile-card .grid.grid-cols-2 {
-    grid-template-columns: 1fr;
+    padding: 10px 8px !important;
+    border-radius: 12px !important;
   }
   .client-groups-reference-page .crm-module-header h1 {
     font-size: 20px !important;
   }
   .client-groups-reference-page .crm-module-header p {
-    max-width: 220px;
+    max-width: 230px;
+    font-size: 11px !important;
   }
 }

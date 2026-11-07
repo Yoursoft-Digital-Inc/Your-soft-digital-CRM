@@ -141,7 +141,6 @@ const RolesPage = lazy(() => import("./pages/roles/RolesPage"));
 const SalesPermissionsPage = lazy(() => import("./pages/sales-permissions/SalesPermissionsPage"));
 
 import { isDemoPath } from "@/features/demo/demo-safety";
-import "@/styles/crm-reference-system.css";
 // Reference v2 design — scoped under `.zodo-crm-v2` so it never leaks to non-redesigned pages.
 import "@/styles/zodo-reference-scoped.css";
 
@@ -338,19 +337,6 @@ const AppRoutes = () => {
   const crmRoutePath = demoMode
     ? location.pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard"
     : location.pathname;
-  // Pages excluded from the v2 redesign keep their existing reference design.
-  // Client Directory (/client-list) and Client Contract (/contacts) are now included in the redesign.
-  const excludedFromRedesign =
-    crmRoutePath === "/dashboard" ||
-    crmRoutePath === "/leads/sources" ||
-    crmRoutePath.startsWith("/lead-sources/");
-  const usesDedicatedReferenceUi =
-    crmRoutePath === "/dashboard" ||
-    crmRoutePath === "/leads" ||
-    crmRoutePath === "/leads/pipeline" ||
-    crmRoutePath === "/analytics" ||
-    crmRoutePath === "/analytics/sales-permissions" ||
-    crmRoutePath === "/letterbox";
   const companyName = demoMode ? "Your Soft Digital Demo Co." : branding?.companyName?.trim() || "ZODO CRM";
   const companyLogoUrl = branding?.logoUrl || null;
 
@@ -1398,11 +1384,7 @@ const AppRoutes = () => {
             setMobileOpen={setMobileOpen}
           />
           <div
-            className={`min-w-0 flex-1 overflow-x-clip main-content md:pt-0 ${
-              excludedFromRedesign
-                ? (!usesDedicatedReferenceUi ? "zodo-crm-reference-workspace" : "")
-                : "zodo-crm-v2"
-            }`}
+            className="min-w-0 flex-1 overflow-x-clip main-content md:pt-0 zodo-crm-v2"
             data-crm-route={crmRoutePath}
             data-testid="crm-reference-workspace"
           >

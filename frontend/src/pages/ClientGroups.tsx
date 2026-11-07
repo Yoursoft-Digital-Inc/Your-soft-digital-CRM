@@ -710,7 +710,7 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="client-groups-card relative bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all group cursor-pointer"
+      className="client-groups-card relative bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#4413f6]/30 hover:shadow-lg transition-all group cursor-pointer"
       onClick={onClick}
     >
       {/* Color Header */}
@@ -780,7 +780,7 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#0891B2] transition-colors">
+              <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#4413f6] transition-colors">
                 {group.name}
               </h3>
               {group.isDefault && (
@@ -814,7 +814,7 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
             <p className="text-xs text-[#94A3B8]">Members</p>
           </div>
           <div className="text-center p-3 bg-[#F8FAFC] rounded-md">
-            <p className="text-lg font-bold text-[#0891B2]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
+            <p className="text-lg font-bold text-[#4413f6]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
             <p className="text-xs text-[#94A3B8]">Total Revenue</p>
           </div>
           <div className="text-center p-3 bg-[#F8FAFC] rounded-md">
@@ -865,8 +865,9 @@ const MobileGroupCard = ({
   return (
     <SwipeActionCard onView={onView} onDelete={onDelete}>
       <div
-        className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4"
+        className="client-groups-mobile-card rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4"
         onClick={onView}
+        style={{ ["--card-accent" as any]: group.color }}
       >
         <div className="flex items-start gap-3">
           <div
@@ -944,7 +945,7 @@ const GroupTableRow = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <p className="font-medium text-[#0F172A] group-hover:text-[#0891B2] transition-colors">
+              <p className="font-medium text-[#0F172A] group-hover:text-[#4413f6] transition-colors">
                 {group.name}
               </p>
               {group.isDefault && (
@@ -1199,7 +1200,7 @@ const GroupFormDialog = ({
                   className={cn(
                     "w-10 h-10 rounded-md flex items-center justify-center transition-all",
                     formData.icon === key
-                      ? "ring-2 ring-[#22D3EE] ring-offset-2"
+                      ? "ring-2 ring-[#4413f6] ring-offset-2"
                       : "hover:bg-white/10"
                   )}
                   style={{
@@ -1226,7 +1227,7 @@ const GroupFormDialog = ({
                   onClick={() => setFormData({ ...formData, color: c.color })}
                   className={cn(
                     "w-8 h-8 rounded-md transition-all",
-                    formData.color === c.color && "ring-2 ring-offset-2 ring-[#22D3EE]"
+                    formData.color === c.color && "ring-2 ring-offset-2 ring-[#4413f6]"
                   )}
                   style={{ backgroundColor: c.color }}
                   title={c.name}
@@ -1271,7 +1272,7 @@ const GroupFormDialog = ({
             <Switch
               checked={formData.isAutomatic}
               onCheckedChange={(checked) => setFormData({ ...formData, isAutomatic: checked })}
-              className="data-[state=checked]:bg-[#0891B2]"
+              className="data-[state=checked]:bg-[#4413f6]"
             />
           </div>
 
@@ -1282,7 +1283,7 @@ const GroupFormDialog = ({
             <Button
               type="submit"
               disabled={!formData.name.trim()}
-              className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+              className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md"
             >
               {group ? (
                 <>
@@ -1429,14 +1430,14 @@ const ManageMembersDialog = ({
                   className={cn(
                     "flex items-center gap-3 p-3 rounded-md cursor-pointer transition-all",
                     isSelected
-                      ? "bg-[#0891B2]/10 border border-[#22D3EE]/30"
+                      ? "bg-[#4413f6]/10 border border-[#4413f6]/30"
                       : "hover:bg-[#F8FAFC] border border-transparent"
                   )}
                 >
                   <Checkbox
                     checked={isSelected}
                     onCheckedChange={() => toggleMember(client.id)}
-                    className="data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                    className="data-[state=checked]:bg-[#4413f6] data-[state=checked]:border-[#4413f6]"
                   />
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={client.avatar} />
@@ -1457,7 +1458,7 @@ const ManageMembersDialog = ({
                     </p>
                   </div>
                   {isSelected && (
-                    <Check size={16} className="text-[#0891B2]" />
+                    <Check size={16} className="text-[#4413f6]" />
                   )}
                 </div>
               );
@@ -1482,7 +1483,7 @@ const ManageMembersDialog = ({
             </Button>
             <Button
               onClick={handleSave}
-              className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+              className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md"
             >
               <Check size={16} className="mr-2" />
               Save Changes
@@ -1597,8 +1598,8 @@ const GroupDetailsDialog = ({
               <p className="text-xl sm:text-2xl font-bold text-green-600">{group.memberDetailsAvailable ? activeMembers : "—"}</p>
               <p className="text-sm text-[#94A3B8]">Active</p>
             </div>
-            <div className="p-4 bg-[#0891B2]/10 rounded-md text-center">
-              <p className="text-xl sm:text-2xl font-bold text-[#0891B2]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
+            <div className="p-4 bg-[#4413f6]/10 rounded-md text-center">
+              <p className="text-xl sm:text-2xl font-bold text-[#4413f6]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
               <p className="text-sm text-[#94A3B8]">Total Revenue</p>
             </div>
             <div className="p-4 bg-[#D97706]/10 rounded-md text-center">
@@ -1731,7 +1732,7 @@ const GroupDetailsDialog = ({
           </Button>
           <Button
             onClick={onEdit}
-            className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md gap-2"
+            className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md gap-2"
           >
             <Pencil size={16} />
             Edit Group
@@ -2145,17 +2146,19 @@ const ClientGroupsPage = () => {
             <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div>
                 <div className="hidden sm:flex items-center gap-2 text-sm text-[#94A3B8] mb-1">
-                  <Link to="/dashboard" className="hover:text-[#0891B2]">
+                  <Link to="/dashboard" className="hover:text-[#4413f6]">
                     Dashboard
                   </Link>
                   <ChevronRight size={14} />
-                  <Link to="/clients" className="hover:text-[#0891B2]">
+                  <Link to="/clients" className="hover:text-[#4413f6]">
                     Clients
                   </Link>
                   <ChevronRight size={14} />
                   <span className="text-[#0F172A]">Groups</span>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Client Groups</h1>
+                <h1 className="client-groups-page-title text-xl sm:text-2xl font-bold text-[#0F172A]">
+                  Client <span>Groups</span>
+                </h1>
                 <p className="text-[#94A3B8] mt-1">
                   Organize and segment your clients for targeted management
                 </p>
@@ -2177,7 +2180,7 @@ const ClientGroupsPage = () => {
                 {!isMobile && (
                   <Button
                     onClick={handleCreateGroup}
-                    className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md gap-2"
+                    className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md gap-2"
                   >
                     <Plus size={16} />
                     Create Group
@@ -2289,7 +2292,7 @@ const ClientGroupsPage = () => {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search groups..."
-                      className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pl-9 focus:border-[#22D3EE] focus:ring-[#22D3EE]/20"
+                      className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pl-9 focus:border-[#4413f6] focus:ring-[#4413f6]/20"
                     />
                   </div>
                   <Button
@@ -2303,7 +2306,7 @@ const ClientGroupsPage = () => {
                   </Button>
                 </div>
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                  <Badge className="rounded-full bg-[#0891B2]/10 px-3 py-1 text-[#0891B2]">
+                  <Badge className="rounded-full bg-[#4413f6]/10 px-3 py-1 text-[#4413f6]">
                     {filteredGroups.length} groups
                   </Badge>
                   {selectedType !== "all" && (
@@ -2346,7 +2349,7 @@ const ClientGroupsPage = () => {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search groups..."
-                      className="pl-9 h-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-[#22D3EE]/20"
+                      className="pl-9 h-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#4413f6] focus:ring-[#4413f6]/20"
                     />
                   </div>
 
@@ -2455,7 +2458,7 @@ const ClientGroupsPage = () => {
               </div>
               <h3 className="text-lg font-semibold text-[#0F172A]">Couldn&apos;t load client groups</h3>
               <p className="mt-2 max-w-md text-sm text-[#475569]">{loadError}</p>
-              <Button onClick={fetchData} className="mt-5 bg-[#0891B2] text-white hover:bg-[#0891B2]/90">
+              <Button onClick={fetchData} className="mt-5 bg-[#4413f6] text-white hover:bg-[#3410c7]">
                 <RefreshCw size={16} className="mr-2" />
                 Retry
               </Button>
@@ -2493,7 +2496,7 @@ const ClientGroupsPage = () => {
                 )}
                 <Button
                   onClick={handleCreateGroup}
-                  className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md gap-2"
+                  className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md gap-2"
                 >
                   <Plus size={16} />
                   Create Group
@@ -2501,7 +2504,7 @@ const ClientGroupsPage = () => {
               </div>
             </motion.div>
           ) : isMobile ? (
-            <div className="space-y-4">
+            <div className="mobile-group-grid">
               {filteredGroups.map((group) => (
                 <MobileGroupCard
                   key={group.id}
@@ -2580,7 +2583,7 @@ const ClientGroupsPage = () => {
         <Button
           onClick={handleCreateGroup}
           size="icon"
-          className="mobile-create-fab fixed bottom-6 right-5 z-40 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90"
+          className="mobile-create-fab fixed bottom-6 right-5 z-40 h-14 w-14 rounded-full bg-[#4413f6] text-white shadow-lg hover:bg-[#3410c7]"
           aria-label="Create group"
         >
           <Plus size={22} />
@@ -2641,7 +2644,7 @@ const ClientGroupsPage = () => {
               Clear
             </Button>
             <Button
-              className="flex-1 bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
+              className="flex-1 bg-[#4413f6] text-white hover:bg-[#3410c7]"
               onClick={() => setIsFilterDrawerOpen(false)}
             >
               Apply

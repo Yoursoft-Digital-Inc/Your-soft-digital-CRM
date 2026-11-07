@@ -196,10 +196,10 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
         >
             <div className="bg-white rounded-xl border border-[rgba(15,23,42,0.06)] overflow-hidden">
                 {/* Header */}
-                <div className="px-6 py-5 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#0891B2]/5 to-[#22D3EE]/5">
+                <div className="px-6 py-5 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#6c5ce7]/5 to-[#8b5cf6]/5">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-[#0891B2]/10 flex items-center justify-center">
-                            <Ruler className="w-5 h-5 text-[#0891B2]" />
+                        <div className="w-10 h-10 rounded-lg bg-[#6c5ce7]/10 flex items-center justify-center">
+                            <Ruler className="w-5 h-5 text-[#6c5ce7]" />
                         </div>
                         <div>
                             <h2 className="text-base font-semibold text-[#0F172A]">Manual Roof Measurement</h2>
@@ -212,7 +212,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                     {/* Address */}
                     <div>
                         <Label className="text-xs font-medium text-[#475569] mb-1.5 flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-[#0891B2]" /> Property Address *
+                            <MapPin className="w-3.5 h-3.5 text-[#6c5ce7]" /> Property Address *
                         </Label>
                         <div className="relative" ref={autocompleteRef}>
                             <div className="relative">
@@ -221,7 +221,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                                     placeholder="e.g. 123 Main St, Toronto, ON"
                                     value={address}
                                     onChange={(e) => handleAddressChange(e.target.value)}
-                                    className="pl-9 border-[rgba(15,23,42,0.1)] focus:border-[#22D3EE] focus:ring-[#22D3EE]/20"
+                                    className="pl-9 border-[rgba(15,23,42,0.1)] focus:border-[#8b5cf6] focus:ring-[#8b5cf6]/20"
                                     autoComplete="off"
                                 />
                             </div>
@@ -234,7 +234,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                                             onClick={() => selectSuggestion(s.description)}
                                             className="w-full text-left px-3 py-2.5 text-sm text-[#0F172A] hover:bg-[#F0FDFA] flex items-center gap-2.5 transition-colors border-b border-[rgba(15,23,42,0.04)] last:border-b-0"
                                         >
-                                            <MapPin className="w-3.5 h-3.5 text-[#0891B2] flex-shrink-0" />
+                                            <MapPin className="w-3.5 h-3.5 text-[#6c5ce7] flex-shrink-0" />
                                             <span className="truncate">{s.description}</span>
                                         </button>
                                     ))}
@@ -247,7 +247,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                     <div className="grid grid-cols-3 gap-4">
                         <div>
                             <Label className="text-xs font-medium text-[#475569] mb-1.5 flex items-center gap-1.5">
-                                <Ruler className="w-3.5 h-3.5 text-[#0891B2]" /> Plan Area (sq ft) *
+                                <Ruler className="w-3.5 h-3.5 text-[#6c5ce7]" /> Plan Area (sq ft) *
                             </Label>
                             <Input
                                 type="number"
@@ -273,7 +273,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                         </div>
                         <div>
                             <Label className="text-xs font-medium text-[#475569] mb-1.5 flex items-center gap-1.5">
-                                <Home className="w-3.5 h-3.5 text-[#0891B2]" /> Roof Type
+                                <Home className="w-3.5 h-3.5 text-[#6c5ce7]" /> Roof Type
                             </Label>
                             <Select value={roofType} onValueChange={setRoofType}>
                                 <SelectTrigger className="h-10 text-sm">
@@ -293,15 +293,15 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                         <motion.div
                             initial={{ opacity: 0, scale: 0.98 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="bg-gradient-to-r from-[#0891B2]/5 to-[#22D3EE]/5 border border-[#0891B2]/15 rounded-lg p-4"
+                            className="bg-gradient-to-r from-[#6c5ce7]/5 to-[#8b5cf6]/5 border border-[#6c5ce7]/15 rounded-lg p-4"
                         >
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <CheckCircle2 className="w-4 h-4 text-[#0891B2]" />
+                                    <CheckCircle2 className="w-4 h-4 text-[#6c5ce7]" />
                                     <span className="text-xs font-medium text-[#475569]">Pitch-Adjusted True Surface Area</span>
                                 </div>
                                 <div className="text-right">
-                                    <span className="text-lg font-bold text-[#0891B2]">{trueArea.toLocaleString()} sq ft</span>
+                                    <span className="text-lg font-bold text-[#6c5ce7]">{trueArea.toLocaleString()} sq ft</span>
                                     {pitchDeg !== null && (
                                         <span className="text-xs text-[#94A3B8] ml-2">({pitchDeg}° · {((trueArea / roofAreaSqft) * 100 - 100).toFixed(1)}% more)</span>
                                     )}
@@ -323,7 +323,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                         </div>
                         <div>
                             <Label className="text-xs font-medium text-[#475569] mb-1.5 flex items-center gap-1.5">
-                                <Layers className="w-3.5 h-3.5 text-[#0891B2]" /> Existing Layers
+                                <Layers className="w-3.5 h-3.5 text-[#6c5ce7]" /> Existing Layers
                             </Label>
                             <Select value={String(layers)} onValueChange={(v) => setLayers(Number(v))}>
                                 <SelectTrigger className="h-10 text-sm"><SelectValue /></SelectTrigger>
@@ -336,7 +336,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
 
                     {/* Linear measurements (optional, collapsible) */}
                     <details className="group">
-                        <summary className="text-xs font-medium text-[#0891B2] cursor-pointer hover:text-[#0891B2]/80 transition-colors">
+                        <summary className="text-xs font-medium text-[#6c5ce7] cursor-pointer hover:text-[#6c5ce7]/80 transition-colors">
                             ▸ Advanced: Linear Measurements (optional)
                         </summary>
                         <div className="mt-3 grid grid-cols-5 gap-3">
@@ -396,7 +396,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                     <Button
                         onClick={handleSubmit}
                         disabled={saving || !address.trim() || roofAreaSqft <= 0}
-                        className="w-full h-12 bg-gradient-to-r from-[#0891B2] to-[#06B6D4] hover:from-[#0891B2]/90 hover:to-[#06B6D4]/90 text-white font-semibold text-sm shadow-md"
+                        className="w-full h-12 bg-gradient-to-r from-[#6c5ce7] to-[#06B6D4] hover:from-[#6c5ce7]/90 hover:to-[#06B6D4]/90 text-white font-semibold text-sm shadow-md"
                     >
                         {saving ? (
                             <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving Estimate...</>

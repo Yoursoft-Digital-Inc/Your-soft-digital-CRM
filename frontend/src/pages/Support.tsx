@@ -605,7 +605,7 @@ const SupportPage = () => {
 
   const faqCategories = supportFaqCategories.map(category => ({ ...category, icon: HelpCircle }));
   const faqTopicStats = faqCategories.map(category => ({ ...category, value: category.count,
-    color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" }));
+    color: "text-[#6c5ce7]", bg: "bg-[#6c5ce7]/10" }));
   const helpTopics = articles.slice(0, 4);
 
   const handleAttachmentDownload = async (attachment: Ticket["attachments"][number]) => {
@@ -627,7 +627,7 @@ const SupportPage = () => {
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className={cn("crm-module-header sticky top-0 z-20 mb-6 rounded-xl px-4 py-4", isMobile ? "space-y-4" : "")}>
             <div className={cn("crm-toolbar-row", isMobile && "items-start")}>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center"><Headphones size={20} className="text-[#0891B2]" /></div>
+              <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center"><Headphones size={20} className="text-[#6c5ce7]" /></div>
               <div className="crm-toolbar-meta">
                 <h1 className="crm-toolbar-title">Support Center</h1>
                 <p className="crm-toolbar-copy">{stats.open} open tickets · {stats.totalArticles} articles · {stats.totalFaqs} FAQs</p>
@@ -686,8 +686,8 @@ const SupportPage = () => {
           {activeTab !== "faq" && ticketAlerts.length > 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6">
               <div className="flex items-center gap-2 mb-2">
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#0891B2]/10 to-purple-500/10 rounded-full">
-                  <AlertTriangle size={12} className="text-[#0891B2]" /><span className="text-xs font-semibold text-[#0891B2]">Ticket Alerts</span>
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#6c5ce7]/10 to-purple-500/10 rounded-full">
+                  <AlertTriangle size={12} className="text-[#6c5ce7]" /><span className="text-xs font-semibold text-[#6c5ce7]">Ticket Alerts</span>
                 </div>
               </div>
               <div className={cn(isMobile ? "-mx-1 overflow-x-auto pb-1" : "")}>
@@ -726,11 +726,11 @@ const SupportPage = () => {
               { label: "Open Tickets", value: stats.open, icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-100" },
               { label: "In Progress", value: stats.inProgress, icon: Clock, color: "text-blue-600", bg: "bg-blue-100" },
               { label: "Resolved", value: stats.resolved, icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
-              { label: "Waiting", value: stats.waiting, icon: Clock, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" },
+              { label: "Waiting", value: stats.waiting, icon: Clock, color: "text-[#6c5ce7]", bg: "bg-[#6c5ce7]/10" },
             ].map((s, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                 whileHover={{ y: -4 }}
-                className="bg-white rounded-md p-4 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all">
+                className="bg-white rounded-md p-4 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all">
                 <div className="flex items-center justify-between">
                   <div><p className="text-xs text-[#94A3B8]">{s.label}</p><p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{s.value}</p></div>
                   <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", s.bg)}><s.icon size={18} className={s.color} /></div>
@@ -756,7 +756,7 @@ const SupportPage = () => {
                 }}
                 onClick={() => { setActiveTab(tab.id); setSearchQuery(""); setStatusFilter("all"); }}
                 className={cn("flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-md text-sm font-medium transition-all justify-center whitespace-nowrap shrink-0 min-h-11",
-                  activeTab === tab.id ? "bg-[#0891B2] text-white shadow-sm" : "text-[#475569] hover:bg-[#F8FAFC]")}>
+                  activeTab === tab.id ? "bg-[#6c5ce7] text-white shadow-sm" : "text-[#475569] hover:bg-[#F8FAFC]")}>
                 <tab.icon size={16} />{tab.label}
                 <span className={cn("px-1.5 py-0.5 rounded-full text-[10px] font-bold",
                   activeTab === tab.id ? "bg-white/20 text-white" : "bg-[#F1F5F9] text-[#475569]")}>{tab.count}</span>
@@ -785,7 +785,7 @@ const SupportPage = () => {
                   {["all", "open", "in-progress", "waiting", "resolved", "closed"].map(s => (
                     <button key={s} onClick={() => setStatusFilter(s)}
                       className={cn("px-3 py-1.5 rounded-full text-xs font-medium transition-colors capitalize",
-                        statusFilter === s ? "bg-[#0891B2] text-white" : "bg-white border border-[rgba(15,23,42,0.06)] text-[#475569] hover:bg-[#F8FAFC]")}>
+                        statusFilter === s ? "bg-[#6c5ce7] text-white" : "bg-white border border-[rgba(15,23,42,0.06)] text-[#475569] hover:bg-[#F8FAFC]")}>
                       {s === "all" ? "All" : s.replace("-", " ")}
                     </button>
                   ))}
@@ -794,14 +794,14 @@ const SupportPage = () => {
                   <button
                     type="button"
                     onClick={() => setTicketViewMode("list")}
-                    className={cn("rounded px-3 py-1.5 text-xs font-semibold transition-colors", ticketViewMode === "list" ? "bg-[#0891B2] text-white" : "text-[#64748B] hover:bg-[#F8FAFC]")}
+                    className={cn("rounded px-3 py-1.5 text-xs font-semibold transition-colors", ticketViewMode === "list" ? "bg-[#6c5ce7] text-white" : "text-[#64748B] hover:bg-[#F8FAFC]")}
                   >
                     List
                   </button>
                   <button
                     type="button"
                     onClick={() => { setTicketViewMode("kanban"); setStatusFilter("all"); }}
-                    className={cn("rounded px-3 py-1.5 text-xs font-semibold transition-colors", ticketViewMode === "kanban" ? "bg-[#0891B2] text-white" : "text-[#64748B] hover:bg-[#F8FAFC]")}
+                    className={cn("rounded px-3 py-1.5 text-xs font-semibold transition-colors", ticketViewMode === "kanban" ? "bg-[#6c5ce7] text-white" : "text-[#64748B] hover:bg-[#F8FAFC]")}
                   >
                     Kanban
                   </button>
@@ -816,7 +816,7 @@ const SupportPage = () => {
                   <h3 className="text-lg font-semibold text-[#0F172A] mb-2">No tickets found</h3>
                   <p className="text-[#94A3B8] mb-4">All clear or adjust your filters</p>
                   {canCreateTickets ? (
-                    <Button className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md" onClick={() => setIsFormOpen(true)}><Plus size={16} className="mr-2" />New Ticket</Button>
+                    <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md" onClick={() => setIsFormOpen(true)}><Plus size={16} className="mr-2" />New Ticket</Button>
                   ) : null}
                 </div>
               ) : (
@@ -828,7 +828,7 @@ const SupportPage = () => {
                     return (
                       <motion.div key={ticket.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                         whileHover={{ y: -2 }}
-                        className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 hover:border-[#22D3EE]/30 hover:shadow-lg transition-all cursor-pointer group"
+                        className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all cursor-pointer group"
                         onClick={() => { void openTicketDetail(ticket); }}>
                         <div className={cn("flex items-start gap-4", isMobile && "flex-col gap-3")}>
                           <div className={cn("w-10 h-10 rounded-md flex items-center justify-center shrink-0", sc.bg)}>
@@ -840,13 +840,13 @@ const SupportPage = () => {
                               <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-semibold", sc.bg, sc.color)}>{sc.label}</span>
                               <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize", pc.bg, pc.color)}>{ticket.priority}</span>
                             </div>
-                            <h3 className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors">{ticket.subject}</h3>
+                            <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">{ticket.subject}</h3>
                             <p className="text-xs text-[#94A3B8] mt-1 line-clamp-1">{ticket.description}</p>
                             <div className="flex items-center gap-4 mt-2">
                               <span className="text-xs text-[#475569] flex items-center gap-1"><User size={12} />{ticket.requester}</span>
                               <span className="text-xs text-[#475569] flex items-center gap-1"><Clock size={12} />{timeAgo(ticket.updatedAt)}</span>
                               {ticket.messagesCount > 0 && <span className="text-xs text-[#475569] flex items-center gap-1"><MessageSquare size={12} />{ticket.messagesCount}</span>}
-                              {ticket.assignee && <span className="text-xs text-[#0891B2] flex items-center gap-1"><Users size={12} />{ticket.assignee}</span>}
+                              {ticket.assignee && <span className="text-xs text-[#6c5ce7] flex items-center gap-1"><Users size={12} />{ticket.assignee}</span>}
                             </div>
                           </div>
                           <DropdownMenu>
@@ -892,7 +892,7 @@ const SupportPage = () => {
                           key={status}
                           className={cn(
                             "min-h-[420px] rounded-md border p-3 transition-colors",
-                            isDropTarget ? "border-[#0891B2] bg-[#0891B2]/5" : "border-[rgba(15,23,42,0.08)] bg-[#F1F5F9]/70"
+                            isDropTarget ? "border-[#6c5ce7] bg-[#6c5ce7]/5" : "border-[rgba(15,23,42,0.08)] bg-[#F1F5F9]/70"
                           )}
                           onDragOver={(event) => { event.preventDefault(); setDropTarget(status); }}
                           onDragLeave={() => setDropTarget((current) => current === status ? null : current)}
@@ -965,12 +965,12 @@ const SupportPage = () => {
               {filteredArticles.map(article => (
                 <motion.button type="button" onClick={() => setSelectedArticle(article)} key={article.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                   whileHover={{ y: -4 }}
-                  className="text-left bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 hover:border-[#22D3EE]/30 hover:shadow-lg transition-all cursor-pointer group">
+                  className="text-left bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all cursor-pointer group">
                   <div className="flex items-start justify-between mb-3">
-                    <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center"><BookOpen size={18} className="text-[#0891B2]" /></div>
+                    <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center"><BookOpen size={18} className="text-[#6c5ce7]" /></div>
                     <Badge variant="secondary" className="text-[10px] rounded-md">{article.category}</Badge>
                   </div>
-                  <h3 className="font-semibold text-[#0F172A] mb-2 group-hover:text-[#0891B2] transition-colors">{article.title}</h3>
+                  <h3 className="font-semibold text-[#0F172A] mb-2 group-hover:text-[#6c5ce7] transition-colors">{article.title}</h3>
                   <p className="text-xs text-[#94A3B8] line-clamp-2 mb-3">{article.content}</p>
                   {article.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-3">
@@ -1132,7 +1132,7 @@ const SupportPage = () => {
           </div>
           <DialogFooter className="p-6 pt-0 gap-3">
             <Button variant="outline" disabled={isSubmitting} onClick={() => { setIsFormOpen(false); setSelectedFiles([]); }} className="rounded-md">Cancel</Button>
-            <Button onClick={handleCreateTicket} disabled={!canSubmitTicket || isSubmitting} className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md">
+            <Button onClick={handleCreateTicket} disabled={!canSubmitTicket || isSubmitting} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
               {isSubmitting ? <><RefreshCw size={16} className="mr-2 animate-spin" />Creating...</> : <><Plus size={16} className="mr-2" />Create Ticket</>}
             </Button>
           </DialogFooter>
@@ -1157,7 +1157,7 @@ const SupportPage = () => {
 
             return (
               <>
-                <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#0891B2]/5 to-transparent">
+                <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#6c5ce7]/5 to-transparent">
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     <span className="text-xs font-mono text-[#94A3B8]">{currentTicket.ticketNumber}</span>
                     <span className={cn("px-2 py-0.5 rounded-full text-xs font-semibold", sc.bg, sc.color)}>
@@ -1168,7 +1168,7 @@ const SupportPage = () => {
                       {currentTicket.priority}
                     </span>
                     {isDetailLoading ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[#0891B2] border border-[#0891B2]/10">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[#6c5ce7] border border-[#6c5ce7]/10">
                         <RefreshCw size={11} className="animate-spin" />
                         Refreshing
                       </span>
@@ -1180,7 +1180,7 @@ const SupportPage = () => {
                     <span className="text-xs text-[#475569] flex items-center gap-1"><User size={12} />{currentTicket.requester}</span>
                     <span className="text-xs text-[#475569] flex items-center gap-1"><Mail size={12} />{currentTicket.requesterEmail}</span>
                     <span className="text-xs text-[#475569] flex items-center gap-1"><Calendar size={12} />{formatDate(currentTicket.createdAt)}</span>
-                    {currentTicket.assignee ? <span className="text-xs text-[#0891B2] flex items-center gap-1"><Users size={12} />{currentTicket.assignee}</span> : null}
+                    {currentTicket.assignee ? <span className="text-xs text-[#6c5ce7] flex items-center gap-1"><Users size={12} />{currentTicket.assignee}</span> : null}
                   </div>
                 </div>
                 <div className="p-6 space-y-5">
@@ -1191,7 +1191,7 @@ const SupportPage = () => {
                         <span className="text-xs text-[#94A3B8]">This ticket is {currentTicket.status === "resolved" ? "resolved" : "closed"}. Reopen it with a comment if you still need help.</span>
                         <Button
                           size="sm"
-                          className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                          className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                           onClick={() => beginStatusAction(currentTicket, "reopen")}
                         >
                           <RefreshCw size={14} className="mr-1" />
@@ -1233,10 +1233,10 @@ const SupportPage = () => {
                             onClick={() => void handleAttachmentDownload(attachment)}
                             disabled={downloadingAttachment !== null}
                             aria-label={`Download ${attachment.name}`}
-                            className="text-left flex items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-3 hover:border-[#0891B2]/30 hover:bg-white transition-colors disabled:opacity-50"
+                            className="text-left flex items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-3 hover:border-[#6c5ce7]/30 hover:bg-white transition-colors disabled:opacity-50"
                           >
-                            <div className="w-9 h-9 rounded-md bg-[#0891B2]/10 flex items-center justify-center shrink-0">
-                              <Paperclip size={16} className="text-[#0891B2]" />
+                            <div className="w-9 h-9 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center shrink-0">
+                              <Paperclip size={16} className="text-[#6c5ce7]" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-medium text-[#0F172A] truncate">{attachment.name}</p>
@@ -1254,7 +1254,7 @@ const SupportPage = () => {
                     {currentTicket.messages.length === 0 ? (
                       <p className="text-xs text-[#94A3B8] text-center py-4">No messages yet</p>
                     ) : currentTicket.messages.map(msg => (
-                      <div key={msg.id} className={cn("p-3 rounded-md", msg.isStaff ? "bg-[#0891B2]/5 border border-[#0891B2]/10" : "bg-[#F8FAFC]")}>
+                      <div key={msg.id} className={cn("p-3 rounded-md", msg.isStaff ? "bg-[#6c5ce7]/5 border border-[#6c5ce7]/10" : "bg-[#F8FAFC]")}>
                         <div className="flex items-center justify-between mb-1 gap-3">
                           <span className="text-xs font-semibold text-[#0F172A]">
                             {msg.sender}
@@ -1274,7 +1274,7 @@ const SupportPage = () => {
                         {currentTicket.activity.map((entry) => (
                           <div key={entry.id} className="flex items-start gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-3">
                             <div className="mt-0.5 w-8 h-8 rounded-full bg-[#F1F5F9] flex items-center justify-center shrink-0">
-                              {entry.type === "created" ? <Plus size={14} className="text-[#0891B2]" /> : entry.type === "internal_note" ? <Lightbulb size={14} className="text-[#D97706]" /> : <MessageSquare size={14} className="text-[#0891B2]" />}
+                              {entry.type === "created" ? <Plus size={14} className="text-[#6c5ce7]" /> : entry.type === "internal_note" ? <Lightbulb size={14} className="text-[#D97706]" /> : <MessageSquare size={14} className="text-[#6c5ce7]" />}
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
@@ -1302,7 +1302,7 @@ const SupportPage = () => {
                           </Button>
                         ) : <div />}
                         {canUpdateTickets ? (
-                          <Button onClick={handleReply} disabled={!replyText.trim()} className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md" size="sm">
+                          <Button onClick={handleReply} disabled={!replyText.trim()} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md" size="sm">
                             <Send size={14} className="mr-1" />Send Reply
                           </Button>
                         ) : null}
@@ -1369,7 +1369,7 @@ const SupportPage = () => {
             <Button
               onClick={() => void submitStatusAction()}
               disabled={isStatusSubmitting || (statusAction === "reopen" && (!statusComment.trim() || !isValidTicketPageUrl(statusPageUrl)))}
-              className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
+              className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
             >
               {isStatusSubmitting ? "Saving..." : statusAction === "close" ? "Close Ticket" : "Reopen Ticket"}
             </Button>

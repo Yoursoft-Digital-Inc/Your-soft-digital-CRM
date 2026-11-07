@@ -409,7 +409,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                   <div className="relative">
                     <Avatar className="w-24 h-24 border-4 border-[rgba(15,23,42,0.06)]">
                       <AvatarImage src={avatarPreview || editingEmployee?.avatar || ''} />
-                      <AvatarFallback className="bg-[#0891B2]/10 text-[#0891B2] text-2xl">
+                      <AvatarFallback className="bg-[#6c5ce7]/10 text-[#6c5ce7] text-2xl">
                         {form.getValues('firstName') || form.getValues('lastName')
                           ? `${(form.getValues('firstName') || '').charAt(0)}${(form.getValues('lastName') || '').charAt(0)}`.toUpperCase()
                           : <User className="w-10 h-10" />}
@@ -907,7 +907,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
               {isLastStep ? (
                 <Button
                   type="submit"
-                  className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
+                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
                   onClick={() => {
                     submitIntentRef.current = true;
                   }}
@@ -917,7 +917,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
               ) : (
                 <Button
                   type="button"
-                  className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
+                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
                   onClick={() => { void handleNextStep(); }}
                 >
                   Next

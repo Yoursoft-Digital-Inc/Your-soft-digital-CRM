@@ -29,7 +29,7 @@ const ApiConnectionFields = ({
   return (
     <div className="space-y-4 p-4 bg-[#F7F7FB] rounded-xl border border-[rgba(15,23,42,0.06)]">
       <div className="flex items-center gap-2">
-        <Link2 size={16} className="text-[#0891B2]" />
+        <Link2 size={16} className="text-[#6c5ce7]" />
         <h4 className="font-semibold text-sm text-[#0F172A]">Direct {providerName} Sync</h4>
       </div>
       <p className="text-xs text-[#475569]">

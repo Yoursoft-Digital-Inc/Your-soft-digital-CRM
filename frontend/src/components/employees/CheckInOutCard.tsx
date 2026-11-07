@@ -182,13 +182,13 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm transition-colors hover:border-[#22D3EE]/30"
+      className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm transition-colors hover:border-[#8b5cf6]/30"
     >
       <div className="border-b border-[rgba(15,23,42,0.06)] bg-[#FCFEFF] px-6 py-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${
-              isCheckedIn ? 'bg-emerald-100 text-emerald-700' : 'bg-[#E0F2FE] text-[#0891B2]'
+              isCheckedIn ? 'bg-emerald-100 text-emerald-700' : 'bg-[#E0F2FE] text-[#6c5ce7]'
             }`}>
               {isCheckedIn ? <Clock className="h-5 w-5" /> : <LogIn className="h-5 w-5" />}
             </div>
@@ -322,8 +322,8 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
                 onClick={() => setIsRemote(false)}
                 className={`rounded-md border px-4 py-4 text-left transition-all ${
                   !isRemote
-                    ? 'border-[#22D3EE] bg-[#0891B2]/5 text-[#0C4A6E] shadow-sm'
-                    : 'border-[rgba(15,23,42,0.08)] bg-white text-[#475569] hover:border-[#22D3EE]/30'
+                    ? 'border-[#8b5cf6] bg-[#6c5ce7]/5 text-[#0C4A6E] shadow-sm'
+                    : 'border-[rgba(15,23,42,0.08)] bg-white text-[#475569] hover:border-[#8b5cf6]/30'
                 }`}
               >
                 <Building2 className="mb-3 h-5 w-5" />
@@ -335,8 +335,8 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
                 onClick={() => setIsRemote(true)}
                 className={`rounded-md border px-4 py-4 text-left transition-all ${
                   isRemote
-                    ? 'border-[#22D3EE] bg-[#0891B2]/5 text-[#0C4A6E] shadow-sm'
-                    : 'border-[rgba(15,23,42,0.08)] bg-white text-[#475569] hover:border-[#22D3EE]/30'
+                    ? 'border-[#8b5cf6] bg-[#6c5ce7]/5 text-[#0C4A6E] shadow-sm'
+                    : 'border-[rgba(15,23,42,0.08)] bg-white text-[#475569] hover:border-[#8b5cf6]/30'
                 }`}
               >
                 <Home className="mb-3 h-5 w-5" />
@@ -348,7 +348,7 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
             <Button
               onClick={() => onCheckIn(isRemote)}
               disabled={!canCheckIn}
-              className="h-12 w-full rounded-md bg-[#0891B2] text-base text-white hover:bg-[#0891B2]/92"
+              className="h-12 w-full rounded-md bg-[#6c5ce7] text-base text-white hover:bg-[#6c5ce7]/92"
             >
               <LogIn className="mr-2 h-5 w-5" />
               {isLoading ? 'Saving Attendance...' : `Check In ${isRemote ? 'Remotely' : 'From Office'}`}

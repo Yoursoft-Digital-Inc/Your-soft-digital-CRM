@@ -254,7 +254,7 @@ const getStatusConfig = (status: string) => {
     confirmed: { bg: "bg-green-100", text: "text-green-600", dot: "bg-green-500", icon: CheckCircle2 },
     pending: { bg: "bg-amber-100", text: "text-amber-600", dot: "bg-amber-500", icon: Clock },
     cancelled: { bg: "bg-red-100", text: "text-red-600", dot: "bg-red-500", icon: XCircle },
-    completed: { bg: "bg-blue-100", text: "text-[#0891B2]", dot: "bg-[#0891B2]", icon: BadgeCheck },
+    completed: { bg: "bg-blue-100", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]", icon: BadgeCheck },
     no_show: { bg: "bg-white/5", text: "text-[#475569]", dot: "bg-[#F8FAFC]0", icon: UserX },
   };
   return configs[status?.toLowerCase().replace(" ", "_")] || configs.pending;
@@ -301,13 +301,13 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
     red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
-    blue: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-blue-500" },
+    blue: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-blue-500" },
   };
 
   const colors = colorClasses[color];
@@ -318,7 +318,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
@@ -382,7 +382,7 @@ const BookingRow = ({
       exit={{ opacity: 0 }}
       className={cn(
         "group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
-        isSelected && "bg-[#0891B2]/5"
+        isSelected && "bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -391,7 +391,7 @@ const BookingRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
         />
       </td>
 
@@ -402,7 +402,7 @@ const BookingRow = ({
             {getInitials(booking.clientName)}
           </div>
           <div>
-            <p className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors">
+            <p className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
               {booking.clientName}
             </p>
             <p className="text-xs text-[#475569]">{booking.clientEmail}</p>
@@ -413,8 +413,8 @@ const BookingRow = ({
       {/* Service */}
       <td className="py-4 px-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-            <Briefcase size={14} className="text-[#0891B2]" />
+          <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
+            <Briefcase size={14} className="text-[#6c5ce7]" />
           </div>
           <div>
             <p className="text-sm font-medium text-slate-200">{booking.serviceName}</p>
@@ -430,18 +430,18 @@ const BookingRow = ({
         <div className="flex items-center gap-2">
           <div className={cn(
             "w-8 h-8 rounded-md flex items-center justify-center",
-            today ? "bg-[#0891B2]/10" : "bg-white/5"
+            today ? "bg-[#6c5ce7]/10" : "bg-white/5"
           )}>
-            <CalendarDays size={14} className={today ? "text-[#0891B2]" : "text-[#94A3B8]"} />
+            <CalendarDays size={14} className={today ? "text-[#6c5ce7]" : "text-[#94A3B8]"} />
           </div>
           <div>
             <p className={cn(
               "text-sm font-medium",
-              today ? "text-[#0891B2]" : "text-slate-200"
+              today ? "text-[#6c5ce7]" : "text-slate-200"
             )}>
               {formatDate(booking.startTime)}
               {today && (
-                <span className="ml-2 px-1.5 py-0.5 rounded bg-[#0891B2]/10 text-[#0891B2] text-[10px] font-semibold">
+                <span className="ml-2 px-1.5 py-0.5 rounded bg-[#6c5ce7]/10 text-[#6c5ce7] text-[10px] font-semibold">
                   TODAY
                 </span>
               )}
@@ -498,7 +498,7 @@ const BookingRow = ({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={onReschedule}
-                className="p-2 rounded-md hover:bg-blue-100 text-[#0891B2] transition-colors"
+                className="p-2 rounded-md hover:bg-blue-100 text-[#6c5ce7] transition-colors"
                 title="Reschedule"
               >
                 <CalendarClock size={16} />
@@ -585,26 +585,26 @@ const BookingCard = ({
       whileHover={{ y: -4 }}
       className={cn(
         "bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden cursor-pointer group",
-        "hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all",
-        isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
+        "hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
+        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
       {/* Time Banner */}
       <div className={cn(
         "px-4 py-2 flex items-center justify-between",
-        today ? "bg-[#0891B2]/10" : "bg-[#F8FAFC]"
+        today ? "bg-[#6c5ce7]/10" : "bg-[#F8FAFC]"
       )}>
         <div className="flex items-center gap-2">
-          <Clock size={14} className={today ? "text-[#0891B2]" : "text-[#94A3B8]"} />
+          <Clock size={14} className={today ? "text-[#6c5ce7]" : "text-[#94A3B8]"} />
           <span className={cn(
             "text-sm font-semibold",
-            today ? "text-[#0891B2]" : "text-[#475569]"
+            today ? "text-[#6c5ce7]" : "text-[#475569]"
           )}>
             {formatTime(booking.startTime)}
           </span>
           {today && (
-            <span className="px-1.5 py-0.5 rounded bg-[#0891B2] text-white text-[10px] font-semibold">
+            <span className="px-1.5 py-0.5 rounded bg-[#6c5ce7] text-white text-[10px] font-semibold">
               TODAY
             </span>
           )}
@@ -627,7 +627,7 @@ const BookingCard = ({
               checked={isSelected}
               onCheckedChange={onSelect}
               onClick={(e) => e.stopPropagation()}
-              className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+              className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
             />
             <div className="w-11 h-11 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold text-sm">
               {getInitials(booking.clientName)}
@@ -663,7 +663,7 @@ const BookingCard = ({
 
         {/* Client Info */}
         <div className="mb-3">
-          <h3 className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors mb-0.5">
+          <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors mb-0.5">
             {booking.clientName}
           </h3>
           <p className="text-xs text-[#475569]">{booking.clientEmail}</p>
@@ -672,7 +672,7 @@ const BookingCard = ({
         {/* Service & Provider */}
         <div className="space-y-2 mb-3">
           <div className="flex items-center gap-2 text-sm">
-            <Briefcase size={14} className="text-[#0891B2]" />
+            <Briefcase size={14} className="text-[#6c5ce7]" />
             <span className="text-[#475569]">{booking.serviceName}</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
@@ -716,30 +716,30 @@ const UpcomingBookingMini = ({
     >
       <div className={cn(
         "w-12 h-12 rounded-md flex flex-col items-center justify-center text-center",
-        today ? "bg-[#0891B2]/10" : "bg-white/5"
+        today ? "bg-[#6c5ce7]/10" : "bg-white/5"
       )}>
         <span className={cn(
           "text-xs font-semibold",
-          today ? "text-[#0891B2]" : "text-[#94A3B8]"
+          today ? "text-[#6c5ce7]" : "text-[#94A3B8]"
         )}>
           {new Date(booking.startTime).toLocaleDateString("en-US", { month: "short" })}
         </span>
         <span className={cn(
           "text-lg font-bold -mt-1",
-          today ? "text-[#0891B2]" : "text-slate-200"
+          today ? "text-[#6c5ce7]" : "text-slate-200"
         )}>
           {new Date(booking.startTime).getDate()}
         </span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-[#0F172A] truncate group-hover:text-[#0891B2] transition-colors">
+        <p className="font-medium text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors">
           {booking.clientName}
         </p>
         <p className="text-xs text-[#94A3B8]">
           {formatTime(booking.startTime)} • {booking.serviceName}
         </p>
       </div>
-      <ChevronRight size={16} className="text-[#475569] group-hover:text-[#0891B2] transition-colors" />
+      <ChevronRight size={16} className="text-[#475569] group-hover:text-[#6c5ce7] transition-colors" />
     </motion.div>
   );
 };
@@ -867,9 +867,9 @@ const CreateBookingWizard = ({
                       animate={{
                         scale: isActive ? 1.1 : 1,
                         backgroundColor: isCompleted
-                          ? "#22D3EE"
+                          ? "#8b5cf6"
                           : isActive
-                            ? "#22D3EE"
+                            ? "#8b5cf6"
                             : "#f1f5f9",
                       }}
                       className={cn(
@@ -885,7 +885,7 @@ const CreateBookingWizard = ({
                     </motion.div>
                     <span className={cn(
                       "text-xs mt-1 font-medium",
-                      isActive ? "text-[#0891B2]" : "text-[#475569]"
+                      isActive ? "text-[#6c5ce7]" : "text-[#475569]"
                     )}>
                       {s.title}
                     </span>
@@ -893,7 +893,7 @@ const CreateBookingWizard = ({
                   {index < steps.length - 1 && (
                     <div className={cn(
                       "w-12 h-0.5 mx-2 rounded transition-colors",
-                      step > s.num ? "bg-[#0891B2]" : "bg-slate-200"
+                      step > s.num ? "bg-[#6c5ce7]" : "bg-slate-200"
                     )} />
                   )}
                 </div>
@@ -930,15 +930,15 @@ const CreateBookingWizard = ({
                         className={cn(
                           "relative p-4 rounded-md border-2 text-left transition-all",
                           selectedService?.id === service.id
-                            ? "border-[#22D3EE] bg-[#0891B2]/5"
+                            ? "border-[#8b5cf6] bg-[#6c5ce7]/5"
                             : "border-[rgba(15,23,42,0.06)] hover:border-slate-300"
                         )}
                       >
                         <div className="flex items-start justify-between mb-2">
-                          <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-                            <Briefcase size={16} className="text-[#0891B2]" />
+                          <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
+                            <Briefcase size={16} className="text-[#6c5ce7]" />
                           </div>
-                          <span className="text-lg font-bold text-[#0891B2]">
+                          <span className="text-lg font-bold text-[#6c5ce7]">
                             ${service.price}
                           </span>
                         </div>
@@ -950,7 +950,7 @@ const CreateBookingWizard = ({
                           <motion.div
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
-                            className="absolute -top-2 -right-2 w-6 h-6 bg-[#0891B2] rounded-full flex items-center justify-center"
+                            className="absolute -top-2 -right-2 w-6 h-6 bg-[#6c5ce7] rounded-full flex items-center justify-center"
                           >
                             <CheckCircle2 size={14} className="text-[#0F172A]" />
                           </motion.div>
@@ -975,7 +975,7 @@ const CreateBookingWizard = ({
                         className={cn(
                           "w-full flex items-center gap-3 p-3 rounded-md border-2 text-left transition-all",
                           selectedProvider?.id === provider.id
-                            ? "border-[#22D3EE] bg-[#0891B2]/5"
+                            ? "border-[#8b5cf6] bg-[#6c5ce7]/5"
                             : "border-[rgba(15,23,42,0.06)] hover:border-slate-300"
                         )}
                       >
@@ -994,7 +994,7 @@ const CreateBookingWizard = ({
                           </span>
                         )}
                         {selectedProvider?.id === provider.id && (
-                          <CheckCircle2 size={18} className="text-[#0891B2]" />
+                          <CheckCircle2 size={18} className="text-[#6c5ce7]" />
                         )}
                       </motion.button>
                     ))}
@@ -1024,7 +1024,7 @@ const CreateBookingWizard = ({
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
                       min={new Date().toISOString().split("T")[0]}
-                      className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                      className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                     />
                   </div>
                 </div>
@@ -1046,7 +1046,7 @@ const CreateBookingWizard = ({
                         className={cn(
                           "p-3 rounded-md text-sm font-medium transition-all",
                           time === slot.time
-                            ? "bg-[#0891B2] text-white "
+                            ? "bg-[#6c5ce7] text-white "
                             : slot.available
                               ? "bg-white/5 text-slate-200 hover:bg-slate-200"
                               : "bg-[#F8FAFC] text-[#475569] cursor-not-allowed"
@@ -1061,8 +1061,8 @@ const CreateBookingWizard = ({
                 {/* Meeting Type */}
                 <div className="flex items-center justify-between p-4 bg-[#F8FAFC] rounded-md">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-                      <Video size={18} className="text-[#0891B2]" />
+                    <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
+                      <Video size={18} className="text-[#6c5ce7]" />
                     </div>
                     <div>
                       <p className="font-medium text-[#0F172A]">Online Meeting</p>
@@ -1072,7 +1072,7 @@ const CreateBookingWizard = ({
                   <Checkbox
                     checked={isOnline}
                     onCheckedChange={(checked) => setIsOnline(checked as boolean)}
-                    className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                    className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                   />
                 </div>
               </motion.div>
@@ -1097,7 +1097,7 @@ const CreateBookingWizard = ({
                       value={clientDetails.name}
                       onChange={(e) => setClientDetails({ ...clientDetails, name: e.target.value })}
                       placeholder="John Doe"
-                      className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                      className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                     />
                   </div>
                 </div>
@@ -1113,7 +1113,7 @@ const CreateBookingWizard = ({
                       value={clientDetails.email}
                       onChange={(e) => setClientDetails({ ...clientDetails, email: e.target.value })}
                       placeholder="john@example.com"
-                      className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                      className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                     />
                   </div>
                 </div>
@@ -1126,7 +1126,7 @@ const CreateBookingWizard = ({
                       value={clientDetails.phone}
                       onChange={(e) => setClientDetails({ ...clientDetails, phone: e.target.value })}
                       placeholder="+1 (555) 000-0000"
-                      className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                      className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                     />
                   </div>
                 </div>
@@ -1138,7 +1138,7 @@ const CreateBookingWizard = ({
                     onChange={(e) => setClientDetails({ ...clientDetails, notes: e.target.value })}
                     placeholder="Any special requests or notes..."
                     rows={3}
-                    className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 resize-none"
+                    className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
                   />
                 </div>
 
@@ -1156,7 +1156,7 @@ const CreateBookingWizard = ({
                   <Checkbox
                     checked={sendReminder}
                     onCheckedChange={(checked) => setSendReminder(checked as boolean)}
-                    className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                    className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                   />
                 </div>
               </motion.div>
@@ -1172,8 +1172,8 @@ const CreateBookingWizard = ({
                 className="space-y-4"
               >
                 <div className="text-center mb-6">
-                  <div className="w-16 h-16 rounded-md bg-[#0891B2]/10 flex items-center justify-center mx-auto mb-4">
-                    <CalendarCheck size={32} className="text-[#0891B2]" />
+                  <div className="w-16 h-16 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center mx-auto mb-4">
+                    <CalendarCheck size={32} className="text-[#6c5ce7]" />
                   </div>
                   <h3 className="text-lg font-bold text-[#0F172A]">Review Booking</h3>
                   <p className="text-sm text-[#94A3B8]">Please confirm the details below</p>
@@ -1183,8 +1183,8 @@ const CreateBookingWizard = ({
                   {/* Service */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-                        <Briefcase size={14} className="text-[#0891B2]" />
+                      <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
+                        <Briefcase size={14} className="text-[#6c5ce7]" />
                       </div>
                       <span className="text-sm text-[#94A3B8]">Service</span>
                     </div>
@@ -1206,7 +1206,7 @@ const CreateBookingWizard = ({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-md bg-blue-100 flex items-center justify-center">
-                        <CalendarDays size={14} className="text-[#0891B2]" />
+                        <CalendarDays size={14} className="text-[#6c5ce7]" />
                       </div>
                       <span className="text-sm text-[#94A3B8]">Date & Time</span>
                     </div>
@@ -1241,9 +1241,9 @@ const CreateBookingWizard = ({
                 </div>
 
                 {/* Price Summary */}
-                <div className="flex items-center justify-between p-4 bg-[#0891B2]/10 rounded-md">
+                <div className="flex items-center justify-between p-4 bg-[#6c5ce7]/10 rounded-md">
                   <span className="font-medium text-[#0F172A]">Total Amount</span>
-                  <span className="text-xl sm:text-2xl font-bold text-[#0891B2]">
+                  <span className="text-xl sm:text-2xl font-bold text-[#6c5ce7]">
                     ${selectedService?.price || 0}
                   </span>
                 </div>
@@ -1270,7 +1270,7 @@ const CreateBookingWizard = ({
               type="button"
               onClick={() => setStep(step + 1)}
               disabled={!canProceed()}
-              className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md flex-1"
+              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md flex-1"
             >
               Continue
               <ChevronRight size={16} className="ml-1" />
@@ -1280,7 +1280,7 @@ const CreateBookingWizard = ({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="bg-[#F1F5F9]/90 hover:from-[#22D3EE]/90 hover:to-[#22D3EE] text-[#0F172A] rounded-md  flex-1"
+              className="bg-[#F1F5F9]/90 hover:from-[#8b5cf6]/90 hover:to-[#8b5cf6] text-[#0F172A] rounded-md  flex-1"
             >
               {isSubmitting ? (
                 <>
@@ -1312,7 +1312,7 @@ const EmptyState = ({ onAdd }: { onAdd: () => void }) => (
     className="flex flex-col items-center justify-center py-16 px-4"
   >
     <div className="w-20 h-20 rounded-md bg-[#F1F5F9] flex items-center justify-center mb-6">
-      <CalendarDays size={40} className="text-[#0891B2]" />
+      <CalendarDays size={40} className="text-[#6c5ce7]" />
     </div>
     <h3 className="text-xl font-semibold text-[#0F172A] mb-2">No bookings yet</h3>
     <p className="text-[#94A3B8] text-center max-w-sm mb-6">
@@ -1320,7 +1320,7 @@ const EmptyState = ({ onAdd }: { onAdd: () => void }) => (
     </p>
     <Button
       onClick={onAdd}
-      className="bg-[#F1F5F9]/90 hover:from-[#22D3EE]/90 hover:to-[#22D3EE] text-[#0F172A] rounded-md "
+      className="bg-[#F1F5F9]/90 hover:from-[#8b5cf6]/90 hover:to-[#8b5cf6] text-[#0F172A] rounded-md "
     >
       <Plus size={18} className="mr-2" />
       Create Your First Booking
@@ -1810,7 +1810,7 @@ const BookingsPage = () => {
 
               <Button
                 onClick={() => setIsModalOpen(true)}
-                className="bg-[#F1F5F9]/90 hover:from-[#22D3EE]/90 hover:to-[#22D3EE] text-[#0F172A] rounded-md  px-5"
+                className="bg-[#F1F5F9]/90 hover:from-[#8b5cf6]/90 hover:to-[#8b5cf6] text-[#0F172A] rounded-md  px-5"
               >
                 <Plus size={18} className="mr-2" />
                 New Booking
@@ -1886,7 +1886,7 @@ const BookingsPage = () => {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="Search bookings..."
-                        className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                        className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                       />
                       {searchTerm && (
                         <button
@@ -1941,7 +1941,7 @@ const BookingsPage = () => {
                           setFilterStatus("all");
                           setFilterDate("all");
                         }}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm text-[#94A3B8] hover:text-[#0891B2] hover:bg-[#0891B2]/5 transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm text-[#94A3B8] hover:text-[#6c5ce7] hover:bg-[#6c5ce7]/5 transition-colors"
                       >
                         <X size={14} />
                         Clear
@@ -1983,7 +1983,7 @@ const BookingsPage = () => {
                         className={cn(
                           "p-2 rounded-md transition-all",
                           viewMode === "table"
-                            ? "bg-white text-[#0891B2] shadow-sm"
+                            ? "bg-white text-[#6c5ce7] shadow-sm"
                             : "text-[#94A3B8] hover:text-slate-200"
                         )}
                       >
@@ -1994,7 +1994,7 @@ const BookingsPage = () => {
                         className={cn(
                           "p-2 rounded-md transition-all",
                           viewMode === "grid"
-                            ? "bg-white text-[#0891B2] shadow-sm"
+                            ? "bg-white text-[#6c5ce7] shadow-sm"
                             : "text-[#94A3B8] hover:text-slate-200"
                         )}
                       >
@@ -2014,7 +2014,7 @@ const BookingsPage = () => {
               >
                 {isLoading ? (
                   <div className="flex flex-col items-center justify-center py-20">
-                    <Loader2 size={40} className="animate-spin text-[#0891B2] mb-4" />
+                    <Loader2 size={40} className="animate-spin text-[#6c5ce7] mb-4" />
                     <p className="text-[#94A3B8]">Loading bookings...</p>
                   </div>
                 ) : filteredBookings.length === 0 ? (
@@ -2033,7 +2033,7 @@ const BookingsPage = () => {
                                   paginatedBookings.length > 0
                                 }
                                 onCheckedChange={handleSelectAll}
-                                className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                                className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                               />
                             </th>
                             <th className="py-4 px-4 text-left text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">
@@ -2151,7 +2151,7 @@ const BookingsPage = () => {
                                 className={cn(
                                   "h-9 w-9 rounded-md text-sm font-medium transition-all",
                                   currentPage === pageNum
-                                    ? "bg-[#0891B2] text-white "
+                                    ? "bg-[#6c5ce7] text-white "
                                     : "text-[#475569] hover:bg-white/10"
                                 )}
                               >
@@ -2243,7 +2243,7 @@ const BookingsPage = () => {
                                 className={cn(
                                   "h-9 w-9 rounded-md text-sm font-medium transition-all",
                                   currentPage === pageNum
-                                    ? "bg-[#0891B2] text-white "
+                                    ? "bg-[#6c5ce7] text-white "
                                     : "text-[#475569] hover:bg-white/10"
                                 )}
                               >
@@ -2310,7 +2310,7 @@ const BookingsPage = () => {
                 {upcomingBookings.length > 0 && (
                   <Button
                     variant="ghost"
-                    className="w-full mt-3 text-[#0891B2] hover:text-[#0891B2]/80 hover:bg-[#0891B2]/5"
+                    className="w-full mt-3 text-[#6c5ce7] hover:text-[#6c5ce7]/80 hover:bg-[#6c5ce7]/5"
                     onClick={() => setFilterDate("upcoming")}
                   >
                     View All Upcoming
@@ -2336,8 +2336,8 @@ const BookingsPage = () => {
                     { icon: Settings, label: "Settings", color: "slate", action: () => navigate("/settings/booking") },
                   ].map((action, index) => {
                     const colorClasses: Record<string, string> = {
-                      teal: "bg-[#0891B2]/10 text-[#0891B2]",
-                      blue: "bg-[#0891B2]/10 text-blue-500",
+                      teal: "bg-[#6c5ce7]/10 text-[#6c5ce7]",
+                      blue: "bg-[#6c5ce7]/10 text-blue-500",
                       purple: "bg-purple-500/10 text-purple-500",
                       slate: "bg-white/5 text-[#475569]",
                     };
@@ -2381,7 +2381,7 @@ const BookingsPage = () => {
                     const percentage = (status.count / total) * 100;
                     const colorClasses: Record<string, string> = {
                       green: "bg-green-500",
-                      blue: "bg-[#0891B2]",
+                      blue: "bg-[#6c5ce7]",
                       red: "bg-red-500",
                     };
 
@@ -2410,18 +2410,18 @@ const BookingsPage = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7 }}
-                className="p-4 bg-[#F1F5F9] rounded-md border border-[#22D3EE]/20"
+                className="p-4 bg-[#F1F5F9] rounded-md border border-[#8b5cf6]/20"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center flex-shrink-0">
-                    <Sparkles size={16} className="text-[#0891B2]" />
+                  <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center flex-shrink-0">
+                    <Sparkles size={16} className="text-[#6c5ce7]" />
                   </div>
                   <div>
                     <p className="font-medium text-[#0F172A] text-sm mb-1">Pro Tip</p>
                     <p className="text-xs text-[#94A3B8] leading-relaxed">
                       Send automated reminders 24 hours before appointments to reduce no-shows by up to 50%.
                     </p>
-                    <button className="mt-2 text-xs font-medium text-[#0891B2] hover:underline">
+                    <button className="mt-2 text-xs font-medium text-[#6c5ce7] hover:underline">
                       Enable Reminders →
                     </button>
                   </div>

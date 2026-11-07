@@ -61,12 +61,12 @@ const typeConfig: Record<Notification["type"], { icon: LucideIcon; color: string
   success: { icon: CheckCircle2, color: "text-green-600", bg: "bg-green-100" },
   warning: { icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-100" },
   error: { icon: AlertTriangle, color: "text-red-600", bg: "bg-red-100" },
-  message: { icon: MessageSquare, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" },
+  message: { icon: MessageSquare, color: "text-[#6c5ce7]", bg: "bg-[#6c5ce7]/10" },
   task: { icon: CheckCircle2, color: "text-purple-600", bg: "bg-purple-100" },
   deal: { icon: DollarSign, color: "text-green-600", bg: "bg-green-100" },
-  calendar: { icon: Calendar, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" },
+  calendar: { icon: Calendar, color: "text-[#6c5ce7]", bg: "bg-[#6c5ce7]/10" },
   system: { icon: Settings, color: "text-[#475569]", bg: "bg-[#F1F5F9]" },
-  mention: { icon: Users, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" },
+  mention: { icon: Users, color: "text-[#6c5ce7]", bg: "bg-[#6c5ce7]/10" },
 };
 
 const categoryOptions = [
@@ -363,7 +363,7 @@ const NotificationsPage = () => {
       <motion.div key={n.id} data-notification-id={n.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}
         onClick={() => void handleOpenNotification(n)}
         className={cn("group flex items-start gap-4 p-4 border-b border-[rgba(15,23,42,0.06)] transition-colors cursor-pointer",
-          !n.read ? "bg-[#0891B2]/5 hover:bg-[#0891B2]/8" : "hover:bg-[#F8FAFC]")}>
+          !n.read ? "bg-[#6c5ce7]/5 hover:bg-[#6c5ce7]/8" : "hover:bg-[#F8FAFC]")}>
         {/* Checkbox + Icon */}
         <div className="flex items-center gap-3 pt-0.5" onClick={(e) => e.stopPropagation()}>
           {!isMobile ? (
@@ -375,7 +375,7 @@ const NotificationsPage = () => {
                 else nextIds.delete(n.id);
                 setSelectedIds(nextIds);
               }}
-              className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]" />
+              className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
           ) : null}
           <div className={cn("w-10 h-10 rounded-md flex items-center justify-center shrink-0", config.bg)}>
             {n.sender ? (
@@ -390,7 +390,7 @@ const NotificationsPage = () => {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                {!n.read && <div className="w-2 h-2 rounded-full bg-[#0891B2] shrink-0" />}
+                {!n.read && <div className="w-2 h-2 rounded-full bg-[#6c5ce7] shrink-0" />}
                 <p className={cn("text-sm truncate", !n.read ? "font-semibold text-[#0F172A]" : "font-medium text-[#475569]")}>{n.title}</p>
               </div>
               <p className="text-xs text-[#94A3B8] mt-0.5 line-clamp-2">{n.message}</p>
@@ -409,7 +409,7 @@ const NotificationsPage = () => {
           {/* Actions */}
           <div className="flex items-center gap-2 mt-2">
             {n.actionLabel && (
-              <Button size="sm" variant="outline" className="h-7 text-xs rounded-md border-[rgba(15,23,42,0.06)] text-[#0891B2]"
+              <Button size="sm" variant="outline" className="h-7 text-xs rounded-md border-[rgba(15,23,42,0.06)] text-[#6c5ce7]"
                 onClick={(e) => {
                   e.stopPropagation();
                   void handleOpenNotification(n);
@@ -429,7 +429,7 @@ const NotificationsPage = () => {
                 else markAsRead(n.id);
               }}
                 className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title={n.read ? "Mark unread" : "Mark read"}>
-                {n.read ? <Mail size={14} className="text-[#94A3B8]" /> : <MailOpen size={14} className="text-[#0891B2]" />}
+                {n.read ? <Mail size={14} className="text-[#94A3B8]" /> : <MailOpen size={14} className="text-[#6c5ce7]" />}
               </motion.button>
               <motion.button disabled={saving} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={(e) => { e.stopPropagation(); void archiveNotification(n.id); }}
                 className="p-1.5 rounded-md hover:bg-white/10 transition-colors" title={n.archived ? "Unarchive" : "Archive"}>

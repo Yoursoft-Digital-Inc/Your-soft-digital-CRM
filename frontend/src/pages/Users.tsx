@@ -296,7 +296,7 @@ function getRoleVisual(roleName?: string | null): {
     return { color: "#64748B", icon: Eye };
   }
 
-  return { color: "#0891B2", icon: User };
+  return { color: "#6c5ce7", icon: User };
 }
 
 function toUiStatus(user: WorkspaceUserEntity): UserStatus {
@@ -473,7 +473,7 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
     blue: { bg: "bg-blue-500", light: "bg-blue-500/10", text: "text-blue-500" },
@@ -487,7 +487,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#22D3EE]/30 hover:shadow-lg"
+      className="relative overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#8b5cf6]/30 hover:shadow-lg"
     >
       <div className={cn("absolute -right-4 -top-4 h-20 w-20 rounded-full opacity-10", colors.bg)} />
       <div className="relative flex items-start justify-between">
@@ -555,8 +555,8 @@ const UserCard = ({
       className={cn(
         "group relative overflow-hidden rounded-md border bg-white transition-all",
         isSelected
-          ? "border-[#22D3EE] ring-2 ring-[#22D3EE]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg",
+          ? "border-[#8b5cf6] ring-2 ring-[#8b5cf6]/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg",
       )}
     >
       <div
@@ -569,7 +569,7 @@ const UserCard = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={() => onSelect()}
-          className="border-[#22D3EE] data-[state=checked]:border-[#22D3EE] data-[state=checked]:bg-[#0891B2]"
+          className="border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
         />
       </div>
 
@@ -649,7 +649,7 @@ const UserCard = ({
           )}
         </div>
 
-        <h3 className="mb-1 font-semibold text-[#0F172A] transition-colors group-hover:text-[#0891B2]">
+        <h3 className="mb-1 font-semibold text-[#0F172A] transition-colors group-hover:text-[#6c5ce7]">
           {user.fullName}
         </h3>
         <p className="mb-3 text-sm text-[#94A3B8]">{user.position || "Team Member"}</p>
@@ -725,7 +725,7 @@ const UserRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={() => onSelect()}
-          className="border-[#22D3EE] data-[state=checked]:border-[#22D3EE] data-[state=checked]:bg-[#0891B2]"
+          className="border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
         />
       </TableCell>
       <TableCell>
@@ -747,7 +747,7 @@ const UserRow = ({
             )}
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] transition-colors group-hover:text-[#0891B2]">
+            <p className="font-medium text-[#0F172A] transition-colors group-hover:text-[#6c5ce7]">
               {user.fullName}
             </p>
             <p className="text-sm text-[#94A3B8]">{user.email}</p>
@@ -957,7 +957,7 @@ const UserFormDialog = ({
                   value={formData.fullName}
                   onChange={(event) => setFormData((current) => ({ ...current, fullName: event.target.value }))}
                   placeholder="Avery Thompson"
-                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   required
                 />
               </div>
@@ -974,7 +974,7 @@ const UserFormDialog = ({
                   value={formData.email}
                   onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
                   placeholder="avery@zodo.ca"
-                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   disabled={Boolean(user)}
                   required
                 />
@@ -992,7 +992,7 @@ const UserFormDialog = ({
                   value={formData.phone}
                   onChange={(event) => setFormData((current) => ({ ...current, phone: event.target.value }))}
                   placeholder="+1 (555) 123-4567"
-                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
               </div>
             </div>
@@ -1005,7 +1005,7 @@ const UserFormDialog = ({
                   value={formData.position}
                   onChange={(event) => setFormData((current) => ({ ...current, position: event.target.value }))}
                   placeholder="Production Manager"
-                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
               </div>
             </div>
@@ -1122,7 +1122,7 @@ const UserFormDialog = ({
             <Button
               type="submit"
               disabled={saving || !formData.fullName || !formData.email || !formData.roleId}
-              className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
+              className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
             >
               {saving ? (
                 <>
@@ -1236,7 +1236,7 @@ const RoleFormDialog = ({
                 value={formValues.name}
                 onChange={(event) => setFormValues((current) => ({ ...current, name: event.target.value }))}
                 placeholder="Production Manager"
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 required
               />
             </div>
@@ -1254,7 +1254,7 @@ const RoleFormDialog = ({
               value={formValues.description}
               onChange={(event) => setFormValues((current) => ({ ...current, description: event.target.value }))}
               placeholder="Access level for estimating, production planning, and team coordination."
-              className="resize-none rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+              className="resize-none rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
               rows={3}
             />
           </div>
@@ -1283,7 +1283,7 @@ const RoleFormDialog = ({
                         <Checkbox
                           checked={formValues.permissionIds.includes(permission.id)}
                           onCheckedChange={(checked) => togglePermission(permission.id, Boolean(checked))}
-                          className="mt-0.5 border-[#22D3EE] data-[state=checked]:border-[#22D3EE] data-[state=checked]:bg-[#0891B2]"
+                          className="mt-0.5 border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
                         />
                         <div>
                           <p className="text-sm font-medium text-[#0F172A]">{permission.name}</p>
@@ -1301,7 +1301,7 @@ const RoleFormDialog = ({
             <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
               Cancel
             </Button>
-            <Button type="submit" disabled={saving} className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90">
+            <Button type="submit" disabled={saving} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
               {saving ? (
                 <>
                   <RefreshCw size={16} className="mr-2 animate-spin" />
@@ -1397,7 +1397,7 @@ const UserProfileDialog = ({
                 </div>
                 <p className="text-[#94A3B8]">{user.position || "Team Member"}</p>
               </div>
-              <Button onClick={onEdit} className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90">
+              <Button onClick={onEdit} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
                 <Pencil size={16} className="mr-2" />
                 Edit Profile
               </Button>
@@ -1441,7 +1441,7 @@ const UserProfileDialog = ({
                   <p className="text-sm text-[#94A3B8]">Task Logs</p>
                 </div>
                 <div className="rounded-md bg-[#F8FAFC] p-4 text-center">
-                  <p className="text-2xl font-bold text-[#0891B2]">{metrics.projectsCount}</p>
+                  <p className="text-2xl font-bold text-[#6c5ce7]">{metrics.projectsCount}</p>
                   <p className="text-sm text-[#94A3B8]">Project Logs</p>
                 </div>
                 <div className="rounded-md bg-[#F8FAFC] p-4 text-center">
@@ -1458,8 +1458,8 @@ const UserProfileDialog = ({
                 <h3 className="font-semibold text-[#0F172A]">Contact Information</h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="flex items-center gap-3 rounded-md bg-[#F8FAFC] p-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#0891B2]/10">
-                      <Mail size={18} className="text-[#0891B2]" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#6c5ce7]/10">
+                      <Mail size={18} className="text-[#6c5ce7]" />
                     </div>
                     <div>
                       <p className="text-xs text-[#475569]">Email</p>
@@ -1498,8 +1498,8 @@ const UserProfileDialog = ({
               <div className="space-y-3">
                 {userActivity.slice(0, 10).map((log) => (
                   <div key={log.id} className="flex items-start gap-4 rounded-md bg-[#F8FAFC] p-4">
-                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-[#0891B2]/10">
-                      {log.action === "LOGIN" && <LogIn size={18} className="text-[#0891B2]" />}
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-[#6c5ce7]/10">
+                      {log.action === "LOGIN" && <LogIn size={18} className="text-[#6c5ce7]" />}
                       {log.action === "LOGOUT" && <LogOut size={18} className="text-[#64748B]" />}
                       {log.action === "UPDATE" && <UserCog size={18} className="text-[#D97706]" />}
                       {!["LOGIN", "LOGOUT", "UPDATE"].includes(log.action) && (
@@ -1640,7 +1640,7 @@ const InviteUsersDialog = ({
               onChange={(event) => setEmails(event.target.value)}
               placeholder={"one@company.com\ntwo@company.com"}
               rows={4}
-              className="resize-none rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+              className="resize-none rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
             />
             <p className="text-xs text-[#475569]">Separate multiple email addresses with commas or new lines.</p>
           </div>
@@ -1660,7 +1660,7 @@ const InviteUsersDialog = ({
                     className={cn(
                       "flex items-center gap-3 rounded-md border-2 p-4 text-left transition-all",
                       roleId === role.id
-                        ? "border-[#22D3EE] bg-[#0891B2]/5"
+                        ? "border-[#8b5cf6] bg-[#6c5ce7]/5"
                         : "border-[rgba(15,23,42,0.06)] hover:border-slate-300",
                     )}
                   >
@@ -1674,7 +1674,7 @@ const InviteUsersDialog = ({
                       <p className="font-medium text-[#0F172A]">{role.name}</p>
                       <p className="truncate text-xs text-[#94A3B8]">{role.description || "Tenant role"}</p>
                     </div>
-                    {roleId === role.id && <CheckCircle2 size={18} className="text-[#0891B2]" />}
+                    {roleId === role.id && <CheckCircle2 size={18} className="text-[#6c5ce7]" />}
                   </motion.button>
                 );
               })}
@@ -1710,7 +1710,7 @@ const InviteUsersDialog = ({
           <Button
             onClick={handleInvite}
             disabled={sending || !emails.trim() || !roleId}
-            className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
+            className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
           >
             {sending ? (
               <>
@@ -1762,7 +1762,7 @@ const RolesSection = ({
           <h2 className="text-lg font-semibold text-[#0F172A]">Roles & Permissions</h2>
           <p className="text-sm text-[#94A3B8]">Manage real tenant roles and permission sets</p>
         </div>
-        <Button onClick={onCreate} className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90 sm:w-auto">
+        <Button onClick={onCreate} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90 sm:w-auto">
           <Plus size={16} className="mr-2" />
           Create Role
         </Button>
@@ -1782,7 +1782,7 @@ const RolesSection = ({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.08 }}
               whileHover={{ y: -4 }}
-              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#22D3EE]/30 hover:shadow-lg"
+              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#8b5cf6]/30 hover:shadow-lg"
             >
               <div className="mb-4 flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -1795,7 +1795,7 @@ const RolesSection = ({
                   <div>
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                       <h3 className="font-semibold text-[#0F172A]">{role.name}</h3>
-                      {role.isDefault && <Badge className="rounded-md bg-[#0891B2]/10 text-[#0891B2]">Default</Badge>}
+                      {role.isDefault && <Badge className="rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]">Default</Badge>}
                       {role.isSystemRole && <Badge variant="secondary" className="rounded-md">System</Badge>}
                     </div>
                     <p className="text-sm text-[#94A3B8]">{role.description || "Tenant role without a description"}</p>
@@ -1849,7 +1849,7 @@ const RolesSection = ({
                   <button
                     type="button"
                     onClick={() => toggleExpandedRole(role.id)}
-                    className="inline-flex items-center gap-2 rounded-md bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#0891B2] transition-colors hover:bg-[#0891B2]/10"
+                    className="inline-flex items-center gap-2 rounded-md bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#6c5ce7] transition-colors hover:bg-[#6c5ce7]/10"
                   >
                     <ChevronDown
                       size={12}
@@ -1899,7 +1899,7 @@ const DepartmentsSection = ({
           <h2 className="text-lg font-semibold text-[#0F172A]">Departments</h2>
           <p className="text-sm text-[#94A3B8]">Tenant department data shared with employee management</p>
         </div>
-        <Button onClick={onCreate} className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90">
+        <Button onClick={onCreate} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
           <Plus size={16} className="mr-2" />
           Add Department
         </Button>
@@ -1913,7 +1913,7 @@ const DepartmentsSection = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.08 }}
             whileHover={{ y: -4 }}
-            className="group cursor-pointer rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#22D3EE]/30 hover:shadow-lg"
+            className="group cursor-pointer rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#8b5cf6]/30 hover:shadow-lg"
             onClick={() => onViewMembers(department)}
           >
             <div className="mb-4 flex items-start justify-between">
@@ -1973,7 +1973,7 @@ const DepartmentsSection = ({
               </DropdownMenu>
             </div>
 
-            <h3 className="mb-1 font-semibold text-[#0F172A] transition-colors group-hover:text-[#0891B2]">
+            <h3 className="mb-1 font-semibold text-[#0F172A] transition-colors group-hover:text-[#6c5ce7]">
               {department.name}
             </h3>
             {department.headName && (
@@ -3109,7 +3109,7 @@ export default function UsersPage() {
                     checked={allVisibleSelected}
                     onCheckedChange={handleSelectAll}
                     aria-label="Select all visible users"
-                    className="border-[#22D3EE] data-[state=checked]:border-[#22D3EE] data-[state=checked]:bg-[#0891B2]"
+                    className="border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
                   />
 
                   <div className="relative w-full sm:w-auto">
@@ -3118,7 +3118,7 @@ export default function UsersPage() {
                       value={searchTerm}
                       onChange={(event) => setSearchTerm(event.target.value)}
                       placeholder="Search users..."
-                      className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] pl-9 focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 sm:w-64"
+                      className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] pl-9 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 sm:w-64"
                     />
                   </div>
 
@@ -3128,13 +3128,13 @@ export default function UsersPage() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
-                        className="flex items-center gap-2 rounded-md bg-[#0891B2]/10 px-3 py-1.5"
+                        className="flex items-center gap-2 rounded-md bg-[#6c5ce7]/10 px-3 py-1.5"
                       >
-                        <span className="text-sm font-medium text-[#0891B2]">{selectedUsers.length} selected</span>
-                        <div className="h-4 w-px bg-[#0891B2]/30" />
+                        <span className="text-sm font-medium text-[#6c5ce7]">{selectedUsers.length} selected</span>
+                        <div className="h-4 w-px bg-[#6c5ce7]/30" />
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-7 rounded-md text-[#0891B2]">
+                            <Button variant="ghost" size="sm" className="h-7 rounded-md text-[#6c5ce7]">
                               Actions <ChevronDown size={14} className="ml-1" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -3153,8 +3153,8 @@ export default function UsersPage() {
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
-                        <button onClick={() => setSelectedUsers([])} className="rounded-md p-1 hover:bg-[#0891B2]/20">
-                          <X size={14} className="text-[#0891B2]" />
+                        <button onClick={() => setSelectedUsers([])} className="rounded-md p-1 hover:bg-[#6c5ce7]/20">
+                          <X size={14} className="text-[#6c5ce7]" />
                         </button>
                       </motion.div>
                     )}
@@ -3209,7 +3209,7 @@ export default function UsersPage() {
                       onClick={() => setViewMode("grid")}
                       className={cn(
                         "rounded-md p-2 transition-all",
-                        viewMode === "grid" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#94A3B8] hover:text-[#475569]",
+                        viewMode === "grid" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#94A3B8] hover:text-[#475569]",
                       )}
                     >
                       <LayoutGrid size={18} />
@@ -3218,7 +3218,7 @@ export default function UsersPage() {
                       onClick={() => setViewMode("list")}
                       className={cn(
                         "rounded-md p-2 transition-all",
-                        viewMode === "list" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#94A3B8] hover:text-[#475569]",
+                        viewMode === "list" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#94A3B8] hover:text-[#475569]",
                       )}
                     >
                       <List size={18} />
@@ -3233,7 +3233,7 @@ export default function UsersPage() {
 
               {loading ? (
                 <div className="flex items-center justify-center py-20">
-                  <RefreshCw size={32} className="animate-spin text-[#0891B2]" />
+                  <RefreshCw size={32} className="animate-spin text-[#6c5ce7]" />
                 </div>
               ) : isMobile || viewMode === "grid" ? (
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -3266,7 +3266,7 @@ export default function UsersPage() {
                           <Checkbox
                             checked={allVisibleSelected}
                             onCheckedChange={handleSelectAll}
-                            className="border-[#22D3EE] data-[state=checked]:border-[#22D3EE] data-[state=checked]:bg-[#0891B2]"
+                            className="border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
                           />
                         </TableHead>
                         <TableHead>User</TableHead>
@@ -3311,7 +3311,7 @@ export default function UsersPage() {
                   <p className="mb-6 text-center text-[#94A3B8]">
                     {searchTerm ? `No users match "${searchTerm}"` : "Add your first user to get started"}
                   </p>
-                  <Button onClick={handleCreateUser} className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90">
+                  <Button onClick={handleCreateUser} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
                     <UserPlus size={16} className="mr-2" />
                     Add User
                   </Button>
@@ -3462,7 +3462,7 @@ export default function UsersPage() {
             }
           }}
           size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90 sm:hidden"
+          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#6c5ce7]/90 sm:hidden"
           aria-label="Create Team Item"
         >
           <Plus size={20} />

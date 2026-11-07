@@ -105,7 +105,7 @@ export const analyticsTabs: AnalyticsTabItem[] = [
 // ============================================
 
 export const kpiCards: KpiCard[] = [
-    { label: "Total Revenue", value: "$0", change: "0%", trend: "up", icon: DollarSign, color: "#0891B2" },
+    { label: "Total Revenue", value: "$0", change: "0%", trend: "up", icon: DollarSign, color: "#6c5ce7" },
     { label: "Deals Won", value: "0", change: "0%", trend: "up", icon: Briefcase, color: "#16A34A" },
     { label: "Conversion Rate", value: "0%", change: "0%", trend: "up", icon: Target, color: "#7C3AED" },
     { label: "Avg. Deal Size", value: "$0", change: "0%", trend: "up", icon: TrendingUp, color: "#D97706" },

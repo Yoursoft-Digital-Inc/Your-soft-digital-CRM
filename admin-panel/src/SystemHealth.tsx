@@ -19,7 +19,7 @@ export default function SystemHealthPage() {
         getSystemHealth().then(r => setData(r.data.data)).catch(() => { }).finally(() => setLoading(false));
     }, []);
 
-    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><Loader2 size={32} className="animate-spin" style={{ color: '#06b6d4' }} /></div>;
+    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><Loader2 size={32} className="animate-spin" style={{ color: '#6c5ce7' }} /></div>;
     if (!data) return <p style={{ color: '#ef4444', padding: '2rem' }}>Failed to load</p>;
 
     const statusColor = (s: string) => s === 'healthy' || s === 'excellent' ? '#10b981' : s === 'good' ? '#f59e0b' : '#ef4444';
@@ -48,7 +48,7 @@ export default function SystemHealthPage() {
                             <div className="kpi-label">Server Uptime</div>
                             <div className="kpi-value" style={{ fontSize: '1.25rem' }}>{data.server.uptime}</div>
                         </div>
-                        <div className="kpi-icon" style={{ background: '#06b6d415' }}><Clock size={20} style={{ color: '#06b6d4' }} /></div>
+                        <div className="kpi-icon" style={{ background: '#6c5ce715' }}><Clock size={20} style={{ color: '#6c5ce7' }} /></div>
                     </div>
                 </div>
                 <div className="kpi-card">
@@ -75,7 +75,7 @@ export default function SystemHealthPage() {
                 {/* Server Info */}
                 <div className="card">
                     <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <Server size={18} style={{ color: '#06b6d4' }} /> Server Info
+                        <Server size={18} style={{ color: '#6c5ce7' }} /> Server Info
                     </h3>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                         {[
@@ -135,7 +135,7 @@ export default function SystemHealthPage() {
                 </h3>
                 <div className="grid-3">
                     {[
-                        { label: 'Tenants', value: data.records.totalTenants, color: '#06b6d4' },
+                        { label: 'Tenants', value: data.records.totalTenants, color: '#6c5ce7' },
                         { label: 'Users', value: data.records.totalUsers, color: '#8b5cf6' },
                         { label: 'Leads', value: data.records.totalLeads, color: '#10b981' },
                         { label: 'Clients', value: data.records.totalClients, color: '#f59e0b' },

@@ -30,7 +30,7 @@ const InspectionForm = () => {
                         </Button>
                         <div className="h-6 w-px bg-gray-200" />
                         <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900">
-                            <ClipboardList size={20} className="text-[#0891B2]" />
+                            <ClipboardList size={20} className="text-[#6c5ce7]" />
                             New Inspection
                         </h1>
                     </div>

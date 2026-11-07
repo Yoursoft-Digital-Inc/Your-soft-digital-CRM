@@ -84,7 +84,7 @@ export const LeaveCalendar: React.FC<LeaveCalendarProps> = ({
 
   const getColorForLeaveType = (leaveType: string): string => {
     const colors: Record<string, string> = {
-      annual: '#22D3EE',
+      annual: '#8b5cf6',
       sick: '#EF4444',
       personal: '#8B5CF6',
       maternity: '#EC4899',
@@ -92,7 +92,7 @@ export const LeaveCalendar: React.FC<LeaveCalendarProps> = ({
       unpaid: '#6B7280',
       bereavement: '#475569',
     };
-    return colors[leaveType] || '#22D3EE';
+    return colors[leaveType] || '#8b5cf6';
   };
 
   const getDayState = (date: Date) => {
@@ -196,14 +196,14 @@ export const LeaveCalendar: React.FC<LeaveCalendarProps> = ({
                   className={`
                     relative min-h-[80px] p-2 rounded-md text-left transition-colors
                     ${!isCurrentMonth ? 'bg-slate-50 text-gray-300' : 'hover:bg-slate-50'}
-                    ${isCurrentDay ? 'ring-2 ring-[#22D3EE] ring-offset-1' : ''}
+                    ${isCurrentDay ? 'ring-2 ring-[#8b5cf6] ring-offset-1' : ''}
                     ${isMarkedDay && isCurrentMonth ? 'bg-slate-50' : ''}
                   `}
                 >
                   <span
                     className={`
                       text-sm font-medium
-                      ${isCurrentDay ? 'text-[#0891B2] font-bold' : ''}
+                      ${isCurrentDay ? 'text-[#6c5ce7] font-bold' : ''}
                       ${!isCurrentMonth ? 'text-gray-300' : 'text-[#0F172A]'}
                     `}
                   >

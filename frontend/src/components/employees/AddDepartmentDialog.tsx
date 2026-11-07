@@ -52,7 +52,7 @@ interface AddDepartmentDialogProps {
 }
 
 const colorOptions = [
-  { value: '#22D3EE', label: 'Teal' },
+  { value: '#8b5cf6', label: 'Teal' },
   { value: '#8B5CF6', label: 'Purple' },
   { value: '#F59E0B', label: 'Amber' },
   { value: '#EC4899', label: 'Pink' },
@@ -80,7 +80,7 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
       description: editingDepartment?.description || '',
       headId: editingDepartment?.headId || '',
       budget: editingDepartment?.budget?.toString() || '',
-      color: editingDepartment?.color || '#22D3EE',
+      color: editingDepartment?.color || '#8b5cf6',
     },
   });
 
@@ -91,7 +91,7 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
       description: editingDepartment?.description || '',
       headId: editingDepartment?.headId || '',
       budget: editingDepartment?.budget?.toString() || '',
-      color: editingDepartment?.color || '#22D3EE',
+      color: editingDepartment?.color || '#8b5cf6',
     });
   }, [editingDepartment, form, open]);
 
@@ -277,7 +277,7 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
               </Button>
               <Button 
                 type="submit"
-                className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
+                className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
               >
                 {editingDepartment ? 'Update Department' : 'Create Department'}
               </Button>

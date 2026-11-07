@@ -90,8 +90,8 @@ export default function Services() {
           {services.map((service) => (
             <div key={service.id} className="bg-white p-6 rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm hover:shadow-md transition">
               <div className="flex justify-between items-start mb-4">
-                <div className="bg-[#0891B2]/10 p-3 rounded-md">
-                  <Scissors className="text-[#0891B2]" size={24} />
+                <div className="bg-[#6c5ce7]/10 p-3 rounded-md">
+                  <Scissors className="text-[#6c5ce7]" size={24} />
                 </div>
                 <button onClick={() => handleDelete(service.id)} className="text-[#94A3B8] hover:text-red-500">
                   <X size={18} />
@@ -159,7 +159,7 @@ export default function Services() {
 
               <button
                 onClick={handleSave}
-                className="w-full bg-[#0891B2] text-white py-3 rounded-md font-semibold mt-4 hover:bg-[#0891B2]/80"
+                className="w-full bg-[#6c5ce7] text-white py-3 rounded-md font-semibold mt-4 hover:bg-[#6c5ce7]/80"
               >
                 Save Service
               </button>

@@ -345,7 +345,7 @@ export function Step3JobDetails({ shingleProductOptions }: Step3JobDetailsProps)
             )}
           </div>
 
-          <div className="rounded-md border border-[#0891B2]/20 bg-[#0891B2]/5 px-3 py-2 text-xs text-[#0E7490]">
+          <div className="rounded-md border border-[#6c5ce7]/20 bg-[#6c5ce7]/5 px-3 py-2 text-xs text-[#5b4bd5]">
             <span className="inline-flex items-center gap-1 font-medium">
               <Info className="h-3.5 w-3.5" />
               Tip:

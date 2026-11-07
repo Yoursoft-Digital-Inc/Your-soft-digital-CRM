@@ -164,7 +164,7 @@ const statusConfig = (status: string) => {
   if (normalized === "expired") {
     return { bg: "bg-amber-100", text: "text-amber-600", icon: AlertTriangle, label: "Expired" };
   }
-  return { bg: "bg-blue-100", text: "text-[#0891B2]", icon: FileStack, label: "Sent" };
+  return { bg: "bg-blue-100", text: "text-[#6c5ce7]", icon: FileStack, label: "Sent" };
 };
 
 const formatMeasurementSource = (value?: string | null) => {
@@ -399,7 +399,7 @@ export default function PublicQuoteView() {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
         <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-8 text-center min-w-[280px]">
-          <Loader2 className="h-8 w-8 animate-spin text-[#0891B2] mx-auto mb-3" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#6c5ce7] mx-auto mb-3" />
           <p className="text-sm text-[#475569]">Loading estimate...</p>
         </div>
       </div>
@@ -428,11 +428,11 @@ export default function PublicQuoteView() {
         <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-6 mb-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-md bg-[#0891B2]/10 flex items-center justify-center overflow-hidden">
+              <div className="w-12 h-12 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center overflow-hidden">
                 {companyLogoUrl ? (
                   <img src={companyLogoUrl} alt={quote.company.companyName} className="h-full w-full object-contain" />
                 ) : (
-                  <FileStack className="h-5 w-5 text-[#0891B2]" />
+                  <FileStack className="h-5 w-5 text-[#6c5ce7]" />
                 )}
               </div>
               <div>
@@ -688,7 +688,7 @@ export default function PublicQuoteView() {
                   )}
                   <div className="flex items-center justify-between text-base font-bold pt-2 border-t border-[rgba(15,23,42,0.06)]">
                     <span className="text-[#0F172A]">Total</span>
-                    <span className="text-[#0891B2]">{formatCurrency(quote.total, quote.currency)}</span>
+                    <span className="text-[#6c5ce7]">{formatCurrency(quote.total, quote.currency)}</span>
                   </div>
                 </div>
               </div>
@@ -726,7 +726,7 @@ export default function PublicQuoteView() {
               {quote.requiresDigitalSignature && !isClosed && (
                 <div className="p-4 rounded-md bg-blue-50 border border-blue-200 mb-4">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle className="h-5 w-5 text-[#0891B2] mt-0.5" />
+                    <AlertTriangle className="h-5 w-5 text-[#6c5ce7] mt-0.5" />
                     <div>
                       <p className="text-sm font-semibold text-[#0F172A]">Digital signature required</p>
                       <p className="text-sm text-[#475569]">Please review the estimate details above and complete the signature below to finalize your approval.</p>
@@ -829,7 +829,7 @@ export default function PublicQuoteView() {
                   <div className="flex flex-col gap-3">
                     <Button
                       type="button"
-                      className="rounded-md bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
+                      className="rounded-md bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
                       disabled={responding || !quote.canSign}
                       onClick={() => handleRespond("sign")}
                     >

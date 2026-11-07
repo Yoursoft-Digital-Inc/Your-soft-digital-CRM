@@ -185,7 +185,7 @@ export default function AnalyticsPage() {
                 const stages = Array.isArray(pData) ? pData : pData?.stages;
                 if (Array.isArray(stages) && stages.length) {
                     const stageColors: Record<string, string> = {
-                        NEW: '#94A3B8', CONTACTED: '#0891B2', QUALIFIED: '#0891B2',
+                        NEW: '#94A3B8', CONTACTED: '#6c5ce7', QUALIFIED: '#6c5ce7',
                         PROPOSAL: '#7C3AED', NEGOTIATION: '#D97706',
                         WON: '#16A34A', LOST: '#DC2626',
                     };
@@ -211,7 +211,7 @@ export default function AnalyticsPage() {
                 const srcData = leads.value as any;
                 const srcArr = Array.isArray(srcData) ? srcData : srcData?.bySource || [];
                 if (srcArr.length) {
-                    const srcColors = ['#0891B2', '#7C3AED', '#16A34A', '#D97706', '#DC2626', '#EC4899', '#6366F1', '#14B8A6'];
+                    const srcColors = ['#6c5ce7', '#7C3AED', '#16A34A', '#D97706', '#DC2626', '#EC4899', '#6366F1', '#14B8A6'];
                     setLeadSources(srcArr.map((s: any, i: number) => ({
                         name: s.sourceName || s.source || s.name || 'Unknown',
                         leads: s.count || s.leads || 0,
@@ -368,8 +368,8 @@ export default function AnalyticsPage() {
                 <header className="crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-[#0891B2]/10 flex items-center justify-center">
-                                <BarChart3 size={20} className="text-[#0891B2]" />
+                            <div className="w-9 h-9 rounded-lg bg-[#6c5ce7]/10 flex items-center justify-center">
+                                <BarChart3 size={20} className="text-[#6c5ce7]" />
                             </div>
                             <div>
                                 <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Analytics</h1>
@@ -398,7 +398,7 @@ export default function AnalyticsPage() {
                             <button onClick={handlePrint} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white hover:bg-[#F8FAFC] text-[#475569]" title="Print">
                                 <Printer size={14} />
                             </button>
-                            <button onClick={() => handleExport("analytics")} disabled={!canExportAnalytics} className="flex items-center gap-2 h-9 px-4 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90 disabled:cursor-not-allowed disabled:opacity-50">
+                            <button onClick={() => handleExport("analytics")} disabled={!canExportAnalytics} className="flex items-center gap-2 h-9 px-4 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90 disabled:cursor-not-allowed disabled:opacity-50">
                                 <Download size={14} /> Export
                             </button>
                         </div>
@@ -413,7 +413,7 @@ export default function AnalyticsPage() {
                                 className={cn(
                                     "flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors",
                                     activeTab === tab.id
-                                        ? "border-[#0891B2] text-[#0891B2]"
+                                        ? "border-[#6c5ce7] text-[#6c5ce7]"
                                         : "border-transparent text-[#475569] hover:text-[#0F172A]"
                                 )}
                             >
@@ -478,7 +478,7 @@ export default function AnalyticsPage() {
                                             <h3 className="font-semibold text-[#0F172A]">Revenue vs Target</h3>
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Monthly revenue performance against targets</p>
                                         </div>
-                                        <button onClick={() => handleExport("revenue")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("revenue")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="analytics-reference-chart-legend">
                                         <span><i className="revenue" />Revenue</span>
@@ -536,7 +536,7 @@ export default function AnalyticsPage() {
                                     <div className="bg-white rounded-lg card-shadow p-6">
                                         <div className="flex items-center justify-between mb-4">
                                             <h3 className="font-semibold text-[#0F172A]">Lead Sources</h3>
-                                            <button onClick={() => handleExport("lead-sources")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                            <button onClick={() => handleExport("lead-sources")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                         </div>
                                         <div className="space-y-3">
                                             {leadSources.map((src) => (
@@ -580,7 +580,7 @@ export default function AnalyticsPage() {
                                     <div className="bg-white rounded-lg card-shadow p-6">
                                         <div className="flex items-center justify-between mb-4">
                                             <h3 className="font-semibold text-[#0F172A]">Activity Metrics</h3>
-                                            <button onClick={handleRefresh} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80">Refresh →</button>
+                                            <button onClick={handleRefresh} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80">Refresh →</button>
                                         </div>
                                         <div className="responsive-table">
                                             <table className="w-full text-xs">
@@ -620,7 +620,7 @@ export default function AnalyticsPage() {
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Revenue growth over the past 12 months</p>
                                         </div>
                                         <div className="flex gap-2">
-                                            <button onClick={() => handleExport("revenue-trend")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                            <button onClick={() => handleExport("revenue-trend")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                         </div>
                                     </div>
                                     {/* Area-like chart using bars */}
@@ -628,7 +628,7 @@ export default function AnalyticsPage() {
                                         {revenueData.map((d) => (
                                             <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
                                                 <span className="text-[9px] text-[#94A3B8] font-medium">${(d.revenue / 1000).toFixed(0)}K</span>
-                                                <div className="w-full rounded-t-md bg-gradient-to-t from-[#0891B2] to-[#0891B2]/60 transition-all hover:from-[#0891B2] hover:to-[#0891B2]/80" style={{ height: barHeight(d.revenue, maxRevenue, 150) }} />
+                                                <div className="w-full rounded-t-md bg-gradient-to-t from-[#6c5ce7] to-[#6c5ce7]/60 transition-all hover:from-[#6c5ce7] hover:to-[#6c5ce7]/80" style={{ height: barHeight(d.revenue, maxRevenue, 150) }} />
                                                 <span className="text-[10px] text-[#94A3B8]">{d.month}</span>
                                             </div>
                                         ))}
@@ -687,8 +687,8 @@ export default function AnalyticsPage() {
                                                             </div>
                                                         ))}
                                                     </div>
-                                                    <div className="mt-4 p-3 bg-[#0891B2]/5 rounded-lg border border-[#0891B2]/10">
-                                                        <p className="text-xs text-[#0891B2] flex items-center gap-2">
+                                                    <div className="mt-4 p-3 bg-[#6c5ce7]/5 rounded-lg border border-[#6c5ce7]/10">
+                                                        <p className="text-xs text-[#6c5ce7] flex items-center gap-2">
                                                             <Info size={14} />
                                                             <strong>AI Insight:</strong>
                                                             {wonCount > 0
@@ -707,7 +707,7 @@ export default function AnalyticsPage() {
                                 <div className="bg-white rounded-lg card-shadow p-6">
                                     <div className="flex items-center justify-between mb-4">
                                         <h3 className="font-semibold text-[#0F172A]">Top Deals in Pipeline</h3>
-                                        <button onClick={() => handleExport("top-deals")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("top-deals")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="responsive-table">
                                         <table className="w-full text-xs">
@@ -731,7 +731,7 @@ export default function AnalyticsPage() {
                                                         <td className="py-3 text-center">
                                                             <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-semibold",
                                                                 deal.stage === "Negotiation" ? "bg-[#D97706]/10 text-[#D97706]" :
-                                                                    deal.stage === "Proposal" ? "bg-[#7C3AED]/10 text-[#7C3AED]" : "bg-[#0891B2]/10 text-[#0891B2]"
+                                                                    deal.stage === "Proposal" ? "bg-[#7C3AED]/10 text-[#7C3AED]" : "bg-[#6c5ce7]/10 text-[#6c5ce7]"
                                                             )}>{deal.stage}</span>
                                                         </td>
                                                         <td className="py-3 text-center">
@@ -763,7 +763,7 @@ export default function AnalyticsPage() {
                                             <h3 className="font-semibold text-[#0F172A]">Pipeline Funnel</h3>
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Deal progression through pipeline stages</p>
                                         </div>
-                                        <button onClick={() => handleExport("pipeline")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("pipeline")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="space-y-3">
                                         {pipelineStages.map((stage, i) => (
@@ -786,8 +786,8 @@ export default function AnalyticsPage() {
                                             </div>
                                         ))}
                                     </div>
-                                    <div className="mt-4 p-3 bg-[#0891B2]/5 rounded-lg border border-[#0891B2]/10">
-                                        <p className="text-xs text-[#0891B2] flex items-center gap-2"><Info size={14} /> <strong>AI Insight:</strong> Proposal-to-Negotiation is the biggest drop-off (27.5% → 15.2%). Consider improving proposal quality or follow-up cadence.</p>
+                                    <div className="mt-4 p-3 bg-[#6c5ce7]/5 rounded-lg border border-[#6c5ce7]/10">
+                                        <p className="text-xs text-[#6c5ce7] flex items-center gap-2"><Info size={14} /> <strong>AI Insight:</strong> Proposal-to-Negotiation is the biggest drop-off (27.5% → 15.2%). Consider improving proposal quality or follow-up cadence.</p>
                                     </div>
                                 </div>
 
@@ -833,7 +833,7 @@ export default function AnalyticsPage() {
                                             <h3 className="font-semibold text-[#0F172A]">Team Leaderboard</h3>
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Performance ranking by revenue generated</p>
                                         </div>
-                                        <button onClick={() => handleExport("team-performance")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("team-performance")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="responsive-table">
                                         <table className="w-full text-xs">
@@ -858,7 +858,7 @@ export default function AnalyticsPage() {
                                                         </td>
                                                         <td className="py-3">
                                                             <div className="flex items-center gap-2">
-                                                                <div className="w-8 h-8 rounded-full bg-[#0891B2]/10 flex items-center justify-center text-[10px] font-bold text-[#0891B2]">{member.avatar}</div>
+                                                                <div className="w-8 h-8 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center text-[10px] font-bold text-[#6c5ce7]">{member.avatar}</div>
                                                                 <span className="text-[#0F172A] font-medium">{member.name}</span>
                                                             </div>
                                                         </td>
@@ -890,7 +890,7 @@ export default function AnalyticsPage() {
                                     {teamPerformance.map((member) => (
                                         <div key={member.id} className="bg-white rounded-lg card-shadow p-5">
                                             <div className="flex items-center gap-3 mb-3">
-                                                <div className="w-10 h-10 rounded-full bg-[#0891B2]/10 flex items-center justify-center text-xs font-bold text-[#0891B2]">{member.avatar}</div>
+                                                <div className="w-10 h-10 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center text-xs font-bold text-[#6c5ce7]">{member.avatar}</div>
                                                 <div>
                                                     <p className="text-sm font-medium text-[#0F172A]">{member.name}</p>
                                                     <p className="text-[10px] text-[#94A3B8]">{member.revenue} revenue</p>
@@ -927,7 +927,7 @@ export default function AnalyticsPage() {
                                             <h3 className="font-semibold text-[#0F172A]">Revenue Forecast</h3>
                                             <p className="text-xs text-[#94A3B8] mt-0.5">Quarterly revenue projections by confidence level</p>
                                         </div>
-                                        <button onClick={() => handleExport("forecast")} disabled={!canExportAnalytics} className="text-xs text-[#0891B2] font-medium hover:text-[#0891B2]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("forecast")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
 
                                     <div className="responsive-table">
@@ -982,7 +982,7 @@ export default function AnalyticsPage() {
                                                             { label: "Committed", val: q.committed, color: "#16A34A" },
                                                             { label: "Best Case", val: q.bestCase, color: "#D97706" },
                                                             { label: "Pipeline", val: q.pipeline, color: "#7C3AED" },
-                                                            { label: "Target", val: q.target, color: "#0891B2" },
+                                                            { label: "Target", val: q.target, color: "#6c5ce7" },
                                                         ].map((row) => (
                                                             <div key={row.label} className="flex items-center gap-3">
                                                                 <span className="text-[10px] text-[#94A3B8] w-16">{row.label}</span>
@@ -1013,7 +1013,7 @@ export default function AnalyticsPage() {
                                             <div key={i} className={cn("p-3 rounded-lg border text-xs flex items-start gap-2",
                                                 insight.type === "success" ? "bg-[#16A34A]/5 border-[#16A34A]/10 text-[#16A34A]" :
                                                     insight.type === "warning" ? "bg-[#D97706]/5 border-[#D97706]/10 text-[#D97706]" :
-                                                        "bg-[#0891B2]/5 border-[#0891B2]/10 text-[#0891B2]"
+                                                        "bg-[#6c5ce7]/5 border-[#6c5ce7]/10 text-[#6c5ce7]"
                                             )}>
                                                 {insight.type === "success" ? <TrendingUp size={14} className="flex-shrink-0 mt-0.5" /> : <Info size={14} className="flex-shrink-0 mt-0.5" />}
                                                 <span>{insight.text}</span>

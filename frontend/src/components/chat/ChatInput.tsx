@@ -185,10 +185,10 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-3 p-3 bg-white/5 rounded-md border-l-4 border-[#22D3EE] flex items-center justify-between"
+            className="mb-3 p-3 bg-white/5 rounded-md border-l-4 border-[#8b5cf6] flex items-center justify-between"
           >
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-[#0891B2] font-medium mb-1">Replying to message</p>
+              <p className="text-xs text-[#6c5ce7] font-medium mb-1">Replying to message</p>
               <p className="text-sm text-[#475569] truncate">{replyingTo.content}</p>
             </div>
             <button onClick={onCancelReply} className="p-1 hover:bg-gray-200 rounded-md ml-2">
@@ -213,7 +213,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48">
               <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
-                <ImageIcon size={16} className="mr-2 text-[#0891B2]" />
+                <ImageIcon size={16} className="mr-2 text-[#6c5ce7]" />
                 Photo & Video
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
@@ -251,7 +251,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
               onChange={(e) => setMessageInput(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={disabled || sending}
-              className="pr-12 py-3 bg-white/5 border-[rgba(15,23,42,0.06)] rounded-md focus:border-[#22D3EE] focus:ring-[#22D3EE]/20"
+              className="pr-12 py-3 bg-white/5 border-[rgba(15,23,42,0.06)] rounded-md focus:border-[#8b5cf6] focus:ring-[#8b5cf6]/20"
             />
 
             {/* Emoji Button */}
@@ -288,12 +288,12 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
             onClick={messageInput.trim() ? handleSend : handleVoiceInput}
             disabled={disabled || sending}
             className={messageInput.trim()
-              ? "p-3 bg-[#0891B2] text-white rounded-md hover:bg-[#0891B2]/90 transition-all disabled:opacity-50"
+              ? "p-3 bg-[#6c5ce7] text-white rounded-md hover:bg-[#6c5ce7]/90 transition-all disabled:opacity-50"
               : "p-3 bg-white/5 text-[#475569] rounded-md hover:bg-gray-200 transition-all disabled:opacity-50"}
           >
             {messageInput.trim()
               ? <Send size={20} />
-              : <Mic size={20} className={isRecording ? "text-[#0891B2]" : undefined} />}
+              : <Mic size={20} className={isRecording ? "text-[#6c5ce7]" : undefined} />}
           </motion.button>
         </div>
       </div>

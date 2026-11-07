@@ -505,7 +505,7 @@ const TaskOverview = ({
   const safeTotal = Math.max(total, 1);
   const stops = [
     { label: "To Do", value: todo, color: "#3f8cf3" },
-    { label: "In Progress", value: inProgress, color: "#14b8a6" },
+    { label: "In Progress", value: inProgress, color: "#5b4bd5" },
     { label: "Overdue", value: overdue, color: "#e5484d" },
     { label: "Completed", value: completed, color: "#28c76f" },
   ];
@@ -513,7 +513,7 @@ const TaskOverview = ({
   const chartStops = [
     { value: tasks.filter(isOverdue).length, color: "#e5484d" },
     { value: tasks.filter((task) => task.status === "todo" && !isOverdue(task)).length, color: "#3f8cf3" },
-    { value: tasks.filter((task) => task.status === "in_progress" && !isOverdue(task)).length, color: "#14b8a6" },
+    { value: tasks.filter((task) => task.status === "in_progress" && !isOverdue(task)).length, color: "#5b4bd5" },
     { value: tasks.filter((task) => task.status === "in_review" && !isOverdue(task)).length, color: "#8b5cf6" },
     { value: completed, color: "#28c76f" },
   ];

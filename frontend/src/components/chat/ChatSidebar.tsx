@@ -104,7 +104,7 @@ export function ChatSidebar({
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={onNewChat}
-                  className="p-2 bg-[#0891B2] text-white rounded-md hover:bg-[#0891B2]/90 transition-all "
+                  className="p-2 bg-[#6c5ce7] text-white rounded-md hover:bg-[#6c5ce7]/90 transition-all "
                 >
                   <Plus size={18} />
                 </motion.button>
@@ -152,7 +152,7 @@ export function ChatSidebar({
             placeholder="Search conversations..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-white/5 border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-[#22D3EE]/20"
+            className="pl-10 bg-white/5 border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-[#8b5cf6]/20"
           />
         </div>
 
@@ -167,7 +167,7 @@ export function ChatSidebar({
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize",
                 filterType === filter
-                  ? "bg-[#0891B2] text-white "
+                  ? "bg-[#6c5ce7] text-white "
                   : "bg-white/5 text-[#475569] hover:bg-gray-200"
               )}
             >
@@ -210,14 +210,14 @@ export function ChatSidebar({
                           className={cn(
                             "w-full flex items-start gap-3 p-3 rounded-md transition-all text-left group relative",
                             isSelected
-                              ? "bg-[#0891B2]/10 border border-[#22D3EE]/20"
+                              ? "bg-[#6c5ce7]/10 border border-[#8b5cf6]/20"
                               : "hover:bg-white/5"
                           )}
                         >
                           {/* Pin indicator */}
                           {conversation.isPinned && (
                             <div className="absolute top-2 right-2">
-                              <Pin size={12} className="text-[#0891B2]" />
+                              <Pin size={12} className="text-[#6c5ce7]" />
                             </div>
                           )}
 
@@ -246,7 +246,7 @@ export function ChatSidebar({
                               <span
                                 className={cn(
                                   "font-semibold truncate",
-                                  isSelected ? "text-[#0891B2]" : "text-[#0F172A]"
+                                  isSelected ? "text-[#6c5ce7]" : "text-[#0F172A]"
                                 )}
                               >
                                 {displayName}
@@ -275,7 +275,7 @@ export function ChatSidebar({
                               <div className="flex items-center gap-2 flex-shrink-0">
                                 {conversation.isMuted && <BellOff size={14} className="text-[#94A3B8]" />}
                                 {conversation.unreadCount > 0 && (
-                                  <span className="min-w-[20px] h-5 bg-[#0891B2] text-white text-xs font-bold rounded-full flex items-center justify-center px-1.5">
+                                  <span className="min-w-[20px] h-5 bg-[#6c5ce7] text-white text-xs font-bold rounded-full flex items-center justify-center px-1.5">
                                     {conversation.unreadCount}
                                   </span>
                                 )}

@@ -31,7 +31,7 @@ const THEMES: Array<{
     key: "friendly",
     label: "Soft Friendly",
     desc: "Rounded CRM",
-    color: "#0891B2",
+    color: "#6c5ce7",
   },
   {
     key: "enterprise",
@@ -84,7 +84,7 @@ export default function SignupThemeSelector() {
           style={{
             width: 16,
             height: 16,
-            color: "#0891B2",
+            color: "#6c5ce7",
             animation: "spin 1s linear infinite",
           }}
         />
@@ -154,8 +154,8 @@ export default function SignupThemeSelector() {
                       gap: 10,
                       padding: "10px 12px",
                       borderRadius: 10,
-                      border: `1.5px solid ${active ? "#0891B2" : "transparent"}`,
-                      backgroundColor: active ? "rgba(8,145,178,0.06)" : "transparent",
+                      border: `1.5px solid ${active ? "#6c5ce7" : "transparent"}`,
+                      backgroundColor: active ? "rgba(108, 92, 231,0.06)" : "transparent",
                       cursor: "pointer",
                       textAlign: "left",
                       width: "100%",
@@ -210,13 +210,13 @@ export default function SignupThemeSelector() {
             height: 48,
             borderRadius: "50%",
             border: "none",
-            background: "linear-gradient(135deg, #0891B2, #0E7490)",
+            background: "linear-gradient(135deg, #6c5ce7, #5b4bd5)",
             color: "#FFFFFF",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             cursor: "pointer",
-            boxShadow: "0 4px 16px rgba(8,145,178,0.3)",
+            boxShadow: "0 4px 16px rgba(108, 92, 231,0.3)",
             transition: "all 250ms ease",
           }}
         >

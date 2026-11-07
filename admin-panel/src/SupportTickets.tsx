@@ -328,7 +328,7 @@ export default function SupportTicketsPage() {
           style={{
             padding: '0.9rem 1rem',
             border: '1px solid rgba(6,182,212,0.25)',
-            background: 'linear-gradient(135deg, rgba(6,182,212,0.08), rgba(8,145,178,0.04))',
+            background: 'linear-gradient(135deg, rgba(6,182,212,0.08), rgba(108, 92, 231,0.04))',
             color: '#0f172a',
             display: 'flex',
             alignItems: 'center',
@@ -345,7 +345,7 @@ export default function SupportTicketsPage() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1rem' }}>
         {[
-          { label: 'Total', value: stats.total, color: '#06b6d4' },
+          { label: 'Total', value: stats.total, color: '#6c5ce7' },
           { label: 'Open', value: stats.open, color: '#2563eb' },
           { label: 'In Progress', value: stats.inProgress, color: '#d97706' },
           { label: 'Waiting', value: stats.waiting, color: '#7c3aed' },
@@ -444,7 +444,7 @@ export default function SupportTicketsPage() {
                   gap: 10,
                   borderRadius: '0 0 12px 12px',
                   minHeight: 180,
-                  border: `1px solid ${dragOver === status ? '#14b8a6' : 'var(--border)'}`,
+                  border: `1px solid ${dragOver === status ? '#5b4bd5' : 'var(--border)'}`,
                   borderTop: 'none',
                   background: dragOver === status ? 'rgba(20,184,166,0.07)' : 'rgba(248,250,252,0.55)',
                   boxShadow: dragOver === status ? '0 0 0 2px rgba(20,184,166,0.15)' : 'none',
@@ -539,7 +539,7 @@ export default function SupportTicketsPage() {
                               width: 24,
                               height: 24,
                               borderRadius: '50%',
-                              background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                              background: 'linear-gradient(135deg, #6c5ce7, #0891b2)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -612,7 +612,7 @@ export default function SupportTicketsPage() {
               <div className="card" style={{ padding: '1rem', display: 'grid', gap: '0.45rem' }}>
                 <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#94a3b8' }}>Requester</div>
                 <div style={{ fontSize: '0.92rem', fontWeight: 700 }}>{selectedTicket.requesterName}</div>
-                <div style={{ fontSize: '0.8rem', color: '#06b6d4' }}>{selectedTicket.requesterEmail}</div>
+                <div style={{ fontSize: '0.8rem', color: '#6c5ce7' }}>{selectedTicket.requesterEmail}</div>
                 <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Created {new Date(selectedTicket.createdAt).toLocaleString()}</div>
               </div>
 

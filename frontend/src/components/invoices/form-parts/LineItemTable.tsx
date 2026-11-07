@@ -62,10 +62,10 @@ export default function LineItemTable() {
                 className="w-full p-1.5 border-b border-[rgba(15,23,42,0.06)] focus:outline-none focus:border-indigo-500 bg-transparent"
               />
               <div className="flex gap-2 text-xs text-[#94A3B8]">
-                <button type="button" className="flex items-center hover:text-[#0891B2]">
+                <button type="button" className="flex items-center hover:text-[#6c5ce7]">
                   <Type size={12} className="mr-1" /> Add Desc
                 </button>
-                <button type="button" className="flex items-center hover:text-[#0891B2]">
+                <button type="button" className="flex items-center hover:text-[#6c5ce7]">
                   <Image size={12} className="mr-1" /> Add Image
                 </button>
               </div>
@@ -136,7 +136,7 @@ export default function LineItemTable() {
         <button
           type="button"
           onClick={() => append({ name: '', quantity: 1, rate: 0, gstRate: 13, amount: 0, cgst: 0, sgst: 0, total: 0 })}
-          className="w-full py-3 text-[#0891B2] font-medium text-sm border-dashed border-t border-[rgba(15,23,42,0.06)] hover:bg-white/5 flex items-center justify-center gap-2"
+          className="w-full py-3 text-[#6c5ce7] font-medium text-sm border-dashed border-t border-[rgba(15,23,42,0.06)] hover:bg-white/5 flex items-center justify-center gap-2"
         >
           <Plus size={16} /> Add New Line
         </button>

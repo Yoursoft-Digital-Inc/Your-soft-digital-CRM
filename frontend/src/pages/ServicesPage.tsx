@@ -135,7 +135,7 @@ const serviceCategories: ServiceCategory[] = [
   { id: "development", name: "Development", icon: Zap, color: "#3B82F6" },
   { id: "design", name: "Design", icon: Layers, color: "#EC4899" },
   { id: "marketing", name: "Marketing", icon: TrendingUp, color: "#F97316" },
-  { id: "maintenance", name: "Maintenance", icon: RefreshCw, color: "#22D3EE" },
+  { id: "maintenance", name: "Maintenance", icon: RefreshCw, color: "#8b5cf6" },
   { id: "training", name: "Training", icon: Activity, color: "#10B981" },
   { id: "support", name: "Support", icon: Tag, color: "#6366F1" },
   { id: "other", name: "Other", icon: Package, color: "#64748B" },
@@ -199,7 +199,7 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#0F172A]", light: "bg-[#0F172A]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
@@ -215,7 +215,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all overflow-hidden group"
+      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
@@ -267,7 +267,7 @@ const ServiceRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+          className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
         />
       </TableCell>
       <TableCell>
@@ -279,7 +279,7 @@ const ServiceRow = ({
             <CategoryIcon size={18} style={{ color: categoryInfo.color }} />
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] group-hover:text-[#0891B2] transition-colors">
+            <p className="font-medium text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
               {service.name}
             </p>
             {service.description && (
@@ -408,8 +408,8 @@ const ServiceCard = ({
       className={cn(
         "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
         isSelected
-          ? "border-[#22D3EE] ring-2 ring-[#22D3EE]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg"
+          ? "border-[#8b5cf6] ring-2 ring-[#8b5cf6]/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg"
       )}
       onClick={onView}
     >
@@ -421,7 +421,7 @@ const ServiceCard = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE] bg-white"
+          className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6] bg-white"
         />
       </div>
 
@@ -474,7 +474,7 @@ const ServiceCard = ({
             <CategoryIcon size={24} style={{ color: categoryInfo.color }} />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#0891B2] transition-colors">
+            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors">
               {service.name}
             </h3>
             {service.description && (
@@ -615,7 +615,7 @@ const ServiceFormDialog = ({
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g., Website Development, SEO Audit"
                 required
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
               />
             </div>
           </div>
@@ -628,7 +628,7 @@ const ServiceFormDialog = ({
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the service..."
               rows={3}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
             />
           </div>
 
@@ -639,7 +639,7 @@ const ServiceFormDialog = ({
               value={formData.category}
               onValueChange={(val) => setFormData({ ...formData, category: val })}
             >
-              <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20">
+              <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="rounded-md">
@@ -671,7 +671,7 @@ const ServiceFormDialog = ({
                   value={formData.basePrice}
                   onChange={(e) => setFormData({ ...formData, basePrice: e.target.value })}
                   placeholder="0.00"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
               </div>
             </div>
@@ -685,7 +685,7 @@ const ServiceFormDialog = ({
                   value={formData.durationMinutes}
                   onChange={(e) => setFormData({ ...formData, durationMinutes: e.target.value })}
                   placeholder="60"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
               </div>
             </div>
@@ -704,7 +704,7 @@ const ServiceFormDialog = ({
             <Button
               type="submit"
               disabled={saving || !formData.name.trim()}
-              className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
             >
               {saving ? (
                 <><Loader2 size={16} className="mr-2 animate-spin" /> Saving...</>
@@ -999,7 +999,7 @@ export default function ServicesPage() {
                 <RefreshCw size={16} className="mr-2" /> Refresh
               </Button>
               <Button
-                className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                 onClick={() => setShowCreateDialog(true)}
               >
                 <Plus size={16} className="mr-2" /> Add Service
@@ -1025,7 +1025,7 @@ export default function ServicesPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search services..."
-                  className="h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
                 {searchQuery && (
                   <button
@@ -1078,7 +1078,7 @@ export default function ServicesPage() {
                   onClick={() => setViewMode("list")}
                   className={cn(
                     "p-2 rounded-md transition-all",
-                    viewMode === "list" ? "bg-white shadow-sm text-[#0891B2]" : "text-[#94A3B8] hover:text-[#475569]"
+                    viewMode === "list" ? "bg-white shadow-sm text-[#6c5ce7]" : "text-[#94A3B8] hover:text-[#475569]"
                   )}
                 >
                   <List size={16} />
@@ -1087,7 +1087,7 @@ export default function ServicesPage() {
                   onClick={() => setViewMode("grid")}
                   className={cn(
                     "p-2 rounded-md transition-all",
-                    viewMode === "grid" ? "bg-white shadow-sm text-[#0891B2]" : "text-[#94A3B8] hover:text-[#475569]"
+                    viewMode === "grid" ? "bg-white shadow-sm text-[#6c5ce7]" : "text-[#94A3B8] hover:text-[#475569]"
                   )}
                 >
                   <LayoutGrid size={16} />
@@ -1099,7 +1099,7 @@ export default function ServicesPage() {
           {/* ── CONTENT ── */}
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 size={32} className="animate-spin text-[#0891B2]" />
+              <Loader2 size={32} className="animate-spin text-[#6c5ce7]" />
             </div>
           ) : filteredServices.length === 0 ? (
             <motion.div
@@ -1107,8 +1107,8 @@ export default function ServicesPage() {
               animate={{ opacity: 1 }}
               className="flex flex-col items-center justify-center py-20 bg-white rounded-md border border-[rgba(15,23,42,0.06)]"
             >
-              <div className="w-16 h-16 rounded-full bg-[#0891B2]/10 flex items-center justify-center mb-4">
-                <Package size={32} className="text-[#0891B2]" />
+              <div className="w-16 h-16 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center mb-4">
+                <Package size={32} className="text-[#6c5ce7]" />
               </div>
               <h3 className="text-lg font-semibold text-[#0F172A]">No services found</h3>
               <p className="text-sm text-[#94A3B8] mt-1 mb-4">
@@ -1118,7 +1118,7 @@ export default function ServicesPage() {
               </p>
               {!searchQuery && statusFilter === "all" && categoryFilter === "all" && (
                 <Button
-                  className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                   onClick={() => setShowCreateDialog(true)}
                 >
                   <Plus size={16} className="mr-2" /> Create Service
@@ -1135,7 +1135,7 @@ export default function ServicesPage() {
                       <Checkbox
                         checked={selectedIds.size === paginatedServices.length && paginatedServices.length > 0}
                         onCheckedChange={toggleSelectAll}
-                        className="data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                        className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                       />
                     </TableHead>
                     <TableHead className="text-[#475569] font-semibold text-xs uppercase tracking-wider">Service</TableHead>
@@ -1209,7 +1209,7 @@ export default function ServicesPage() {
                         size="icon"
                         className={cn(
                           "h-8 w-8 rounded-md text-xs",
-                          p === page && "bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
+                          p === page && "bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
                         )}
                         onClick={() => setPage(p)}
                       >

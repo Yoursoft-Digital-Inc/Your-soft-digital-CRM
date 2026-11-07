@@ -1113,7 +1113,7 @@ const AttendancePage: React.FC = () => {
           return (
             <div
               key={record.id}
-              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30"
+              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -1241,7 +1241,7 @@ const AttendancePage: React.FC = () => {
         <div className="border-b border-[rgba(15,23,42,0.06)] px-6 py-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#0891B2]">Workforce Tracking</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#6c5ce7]">Workforce Tracking</p>
               <h1 className="mt-2 text-2xl font-semibold text-[#0F172A] sm:text-3xl">Attendance</h1>
               <p className="mt-2 max-w-2xl text-sm text-[#475569] sm:text-base">
                 {isAdminUser
@@ -1317,19 +1317,19 @@ const AttendancePage: React.FC = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         {isAdminUser && (
           <TabsList className="h-auto w-full justify-start overflow-x-auto rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-1 shadow-sm sm:w-auto">
-            <TabsTrigger value="overview" className="gap-2 rounded-md data-[state=active]:bg-[#0891B2] data-[state=active]:text-white">
+            <TabsTrigger value="overview" className="gap-2 rounded-md data-[state=active]:bg-[#6c5ce7] data-[state=active]:text-white">
               <BarChart3 className="w-4 h-4" />
               Overview
             </TabsTrigger>
-            <TabsTrigger value="records" className="gap-2 rounded-md data-[state=active]:bg-[#0891B2] data-[state=active]:text-white">
+            <TabsTrigger value="records" className="gap-2 rounded-md data-[state=active]:bg-[#6c5ce7] data-[state=active]:text-white">
               <TableIcon className="w-4 h-4" />
               Records
             </TabsTrigger>
-            <TabsTrigger value="calendar" className="gap-2 rounded-md data-[state=active]:bg-[#0891B2] data-[state=active]:text-white">
+            <TabsTrigger value="calendar" className="gap-2 rounded-md data-[state=active]:bg-[#6c5ce7] data-[state=active]:text-white">
               <CalendarIcon className="w-4 h-4" />
               Calendar
             </TabsTrigger>
-            <TabsTrigger value="my-attendance" className="gap-2 rounded-md data-[state=active]:bg-[#0891B2] data-[state=active]:text-white">
+            <TabsTrigger value="my-attendance" className="gap-2 rounded-md data-[state=active]:bg-[#6c5ce7] data-[state=active]:text-white">
               <Clock className="w-4 h-4" />
               My Attendance
             </TabsTrigger>
@@ -1374,12 +1374,12 @@ const AttendancePage: React.FC = () => {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">Current Device</p>
               <p className="mt-2 font-semibold text-[#0F172A]">{currentLocationCoordinates || 'Waiting for location'}</p>
               <p className="mt-1 text-sm text-[#475569]">{locationCardState.accuracyLabel}</p>
             </div>
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">Live Sync</p>
               <p className="mt-2 font-semibold text-[#0F172A]">
                 {currentActiveRecord?.lastSeenAt
@@ -1390,7 +1390,7 @@ const AttendancePage: React.FC = () => {
                 {isLocationSyncing ? 'Syncing latest position to the attendance record.' : 'Active entries keep their latest location updated.'}
               </p>
             </div>
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">GPS Coverage</p>
               <p className="mt-2 font-semibold text-[#0F172A]">{verifiedGpsTodayCount} verified today</p>
               <p className="mt-1 text-sm text-[#475569]">
@@ -1489,17 +1489,17 @@ const AttendancePage: React.FC = () => {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">Visible Records</p>
               <p className="mt-2 text-2xl font-semibold text-[#0F172A]">{filteredRecords.length}</p>
               <p className="mt-1 text-sm text-[#475569]">Filtered by employee, date, status, and location quality.</p>
             </div>
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">Verified GPS</p>
               <p className="mt-2 text-2xl font-semibold text-[#0F172A]">{verifiedGpsCount}</p>
               <p className="mt-1 text-sm text-[#475569]">Records with a precise saved location fix.</p>
             </div>
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">Live Entries</p>
               <p className="mt-2 text-2xl font-semibold text-[#0F172A]">{liveTrackedCount}</p>
               <p className="mt-1 text-sm text-[#475569]">Checked-in records with recent live location updates.</p>
@@ -1594,12 +1594,12 @@ const AttendancePage: React.FC = () => {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">Current Device Location</p>
               <p className="mt-2 font-semibold text-[#0F172A]">{currentLocationCoordinates || 'Waiting for location fix'}</p>
               <p className="mt-1 text-sm text-[#475569]">{locationCardState.accuracyLabel}</p>
             </div>
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">Attendance Sync</p>
               <p className="mt-2 font-semibold text-[#0F172A]">
                 {currentActiveRecord?.lastSeenAt
@@ -1610,7 +1610,7 @@ const AttendancePage: React.FC = () => {
                 {isLocationSyncing ? 'Updating your active location now.' : 'Your active session keeps its last live position.'}
               </p>
             </div>
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#22D3EE]/30">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
               <p className="text-xs uppercase tracking-[0.2em] text-[#64748B]">Trust Signal</p>
               <p className="mt-2 font-semibold text-[#0F172A]">
                 {locationCardState.isAccurate ? 'Location is precise enough to record attendance' : 'Move for a more precise GPS fix before check in'}
@@ -1723,7 +1723,7 @@ const AttendancePage: React.FC = () => {
                   <div className="rounded-md border border-[rgba(15,23,42,0.06)] p-3">
                     <p className="text-xs uppercase tracking-wide text-[#64748B]">Work Started From</p>
                     <div className="mt-1 flex items-start gap-2">
-                      <MapPin className="mt-0.5 h-4 w-4 text-[#0891B2]" />
+                      <MapPin className="mt-0.5 h-4 w-4 text-[#6c5ce7]" />
                       <div>
                         <p className="font-medium text-[#0F172A]">
                           {formatCoordinates(resolvedDetailsRecord.clockInLat, resolvedDetailsRecord.clockInLng) || 'No start location saved'}
@@ -1739,7 +1739,7 @@ const AttendancePage: React.FC = () => {
                             href={buildMapLink(resolvedDetailsRecord.clockInLat, resolvedDetailsRecord.clockInLng) || '#'}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-xs text-[#0891B2] hover:underline"
+                            className="text-xs text-[#6c5ce7] hover:underline"
                           >
                             Open on map
                           </a>
@@ -1750,7 +1750,7 @@ const AttendancePage: React.FC = () => {
                   <div className="rounded-md border border-[rgba(15,23,42,0.06)] p-3">
                     <p className="text-xs uppercase tracking-wide text-[#64748B]">Check Out Location</p>
                     <div className="mt-1 flex items-start gap-2">
-                      <MapPin className="mt-0.5 h-4 w-4 text-[#0891B2]" />
+                      <MapPin className="mt-0.5 h-4 w-4 text-[#6c5ce7]" />
                       <div>
                         <p className="font-medium text-[#0F172A]">
                           {formatCoordinates(resolvedDetailsRecord.clockOutLat, resolvedDetailsRecord.clockOutLng) || 'No check-out location saved'}
@@ -1766,7 +1766,7 @@ const AttendancePage: React.FC = () => {
                             href={buildMapLink(resolvedDetailsRecord.clockOutLat, resolvedDetailsRecord.clockOutLng) || '#'}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-xs text-[#0891B2] hover:underline"
+                            className="text-xs text-[#6c5ce7] hover:underline"
                           >
                             Open on map
                           </a>
@@ -1777,7 +1777,7 @@ const AttendancePage: React.FC = () => {
                   <div className="rounded-md border border-[rgba(15,23,42,0.06)] p-3 sm:col-span-2">
                     <p className="text-xs uppercase tracking-wide text-[#64748B]">Latest Live Location</p>
                     <div className="mt-1 flex items-start gap-2">
-                      <Navigation className="mt-0.5 h-4 w-4 text-[#0891B2]" />
+                      <Navigation className="mt-0.5 h-4 w-4 text-[#6c5ce7]" />
                       <div>
                         <p className="font-medium text-[#0F172A]">
                           {formatCoordinates(resolvedDetailsRecord.lastSeenLat, resolvedDetailsRecord.lastSeenLng) || 'No live location updates have been synced'}
@@ -1793,7 +1793,7 @@ const AttendancePage: React.FC = () => {
                             href={buildMapLink(resolvedDetailsRecord.lastSeenLat, resolvedDetailsRecord.lastSeenLng) || '#'}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-xs text-[#0891B2] hover:underline"
+                            className="text-xs text-[#6c5ce7] hover:underline"
                           >
                             Open on map
                           </a>

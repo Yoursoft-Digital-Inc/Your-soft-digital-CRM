@@ -31,7 +31,7 @@ export function WeeklyOverview({ data, targetHours = 8 }: WeeklyOverviewProps) {
         </div>
         <div className="flex items-center gap-4 text-sm">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-[#0891B2]" />
+            <div className="w-3 h-3 rounded-full bg-[#6c5ce7]" />
             <span className="text-[#475569]">Billable</span>
           </div>
           <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ export function WeeklyOverview({ data, targetHours = 8 }: WeeklyOverviewProps) {
                       transition={{ duration: 0.5, delay: index * 0.1 }}
                       className={cn(
                         "w-full rounded-t-lg transition-all cursor-pointer hover:opacity-80",
-                        isToday ? "bg-[#0891B2]" : "bg-[#0891B2]/70"
+                        isToday ? "bg-[#6c5ce7]" : "bg-[#6c5ce7]/70"
                       )}
                       title={`${day.billable}h billable`}
                     />
@@ -101,7 +101,7 @@ export function WeeklyOverview({ data, targetHours = 8 }: WeeklyOverviewProps) {
                 <p
                   className={cn(
                     "text-sm font-medium",
-                    isToday ? "text-[#0891B2]" : "text-slate-200"
+                    isToday ? "text-[#6c5ce7]" : "text-slate-200"
                   )}
                 >
                   {day.day}
@@ -114,7 +114,7 @@ export function WeeklyOverview({ data, targetHours = 8 }: WeeklyOverviewProps) {
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
-                  className="w-2 h-2 bg-[#0891B2] rounded-full mt-1"
+                  className="w-2 h-2 bg-[#6c5ce7] rounded-full mt-1"
                 />
               )}
             </div>

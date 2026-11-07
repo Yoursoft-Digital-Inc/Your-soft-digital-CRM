@@ -132,7 +132,7 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
@@ -148,7 +148,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all overflow-hidden group"
+      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
       <div className="relative flex items-start justify-between">
@@ -172,13 +172,13 @@ function StatusBadge({ status }: { status: string }) {
     status === "completed"
       ? "bg-emerald-100 text-emerald-700"
       : status === "sent"
-      ? "bg-[#0891B2]/10 text-[#0891B2]"
+      ? "bg-[#6c5ce7]/10 text-[#6c5ce7]"
       : "bg-[#D97706]/10 text-[#D97706]";
   const dotClasses =
     status === "completed"
       ? "bg-emerald-500"
       : status === "sent"
-      ? "bg-[#0891B2]"
+      ? "bg-[#6c5ce7]"
       : "bg-[#D97706]";
 
   return (
@@ -217,7 +217,7 @@ function EstimateRow({
       exit={{ opacity: 0 }}
       className={cn(
         "group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
-        isSelected && "bg-[#0891B2]/5"
+        isSelected && "bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -225,16 +225,16 @@ function EstimateRow({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
         />
       </td>
       <td className="py-4 px-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center text-[#0891B2]">
+          <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center text-[#6c5ce7]">
             <FileText size={16} />
           </div>
           <div>
-            <div className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors font-mono text-sm">
+            <div className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors font-mono text-sm">
               {short(est.id)}
             </div>
             <div className="text-xs text-[#475569]">{fmtDate(est.createdAt)}</div>
@@ -330,8 +330,8 @@ function EstimateCard({
       whileHover={{ y: -4 }}
       className={cn(
         "bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
-        "hover:border-[#22D3EE]/30 hover:shadow-lg transition-all",
-        isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
+        "hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all",
+        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -341,9 +341,9 @@ function EstimateCard({
             checked={isSelected}
             onCheckedChange={onSelect}
             onClick={(e) => e.stopPropagation()}
-            className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+            className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
           />
-          <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center text-[#0891B2]">
+          <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center text-[#6c5ce7]">
             <FileText size={16} />
           </div>
         </div>
@@ -374,7 +374,7 @@ function EstimateCard({
 
       <div className="mb-3">
         <p className="font-mono text-xs text-[#94A3B8]">{short(est.id)}</p>
-        <h3 className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors mt-1 truncate">
+        <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors mt-1 truncate">
           {getEstimatePartyName(est)}
         </h3>
         <p className="text-xs text-[#475569] truncate mt-0.5">{est.address}</p>
@@ -424,7 +424,7 @@ function MobileEstimateCard({
       <div
         className={cn(
           "rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors",
-          isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
+          isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
         )}
         onClick={onView}
       >
@@ -434,9 +434,9 @@ function MobileEstimateCard({
               checked={isSelected}
               onCheckedChange={onSelect}
               onClick={(e) => e.stopPropagation()}
-              className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+              className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
             />
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#0891B2]/10 text-[#0891B2]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]">
               <FileText size={16} />
             </div>
             <div className="min-w-0">
@@ -734,8 +734,8 @@ export default function RoofEstimator() {
         {/* ── Title ─────────────────────────────────────── */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-              <ClipboardList size={20} className="text-[#0891B2]" />
+            <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
+              <ClipboardList size={20} className="text-[#6c5ce7]" />
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">EagleView Roof Estimator</h1>
@@ -799,7 +799,7 @@ export default function RoofEstimator() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             whileHover={{ y: -4 }}
-            className="relative bg-gradient-to-br from-[#0891B2] to-[#0E7490] rounded-md p-5 border border-[#0891B2]/20 hover:shadow-lg transition-all overflow-hidden group"
+            className="relative bg-gradient-to-br from-[#6c5ce7] to-[#5b4bd5] rounded-md p-5 border border-[#6c5ce7]/20 hover:shadow-lg transition-all overflow-hidden group"
           >
             <div className="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-white/10 group-hover:bg-white/20 transition-all" />
             <div className="relative flex items-start justify-between">
@@ -863,7 +863,7 @@ export default function RoofEstimator() {
                     className={cn(
                       "px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap",
                       filterStatus === t.val
-                        ? "bg-white text-[#0891B2] shadow-sm"
+                        ? "bg-white text-[#6c5ce7] shadow-sm"
                         : "text-[#64748B] hover:text-[#0F172A]"
                     )}
                   >
@@ -881,7 +881,7 @@ export default function RoofEstimator() {
                 className={cn(
                   "p-2 transition-colors",
                   viewMode === "grid"
-                    ? "bg-[#0891B2] text-white"
+                    ? "bg-[#6c5ce7] text-white"
                     : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
                 )}
               >
@@ -892,7 +892,7 @@ export default function RoofEstimator() {
                 className={cn(
                   "p-2 transition-colors",
                   viewMode === "table"
-                    ? "bg-[#0891B2] text-white"
+                    ? "bg-[#6c5ce7] text-white"
                     : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
                 )}
               >
@@ -911,7 +911,7 @@ export default function RoofEstimator() {
                 exit={{ opacity: 0, height: 0 }}
                 className="mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)] flex items-center gap-3"
               >
-                <span className="text-sm font-medium text-[#0891B2]">{selectedEstimates.size} selected</span>
+                <span className="text-sm font-medium text-[#6c5ce7]">{selectedEstimates.size} selected</span>
                 <Button size="sm" variant="outline" className="rounded-md text-red-600 border-red-200 hover:bg-red-50" onClick={() => setSelectedEstimates(new Set())}>
                   <Trash2 size={14} className="mr-1" /> Clear Selection
                 </Button>
@@ -928,7 +928,7 @@ export default function RoofEstimator() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#0891B2]/10 text-[#0891B2]">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]">
                 <ClipboardList size={24} />
               </div>
               <h3 className="mt-5 text-lg font-semibold text-[#0F172A]">No estimates found</h3>
@@ -936,7 +936,7 @@ export default function RoofEstimator() {
                 Create your first EagleView sandbox estimate to get started.
               </p>
               {canCreateEstimates ? (
-                <Button onClick={() => navigate("/roof-estimator/new")} className="mt-5 rounded-md bg-[#0891B2] hover:bg-[#0E7490]">
+                <Button onClick={() => navigate("/roof-estimator/new")} className="mt-5 rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]">
                   <Plus className="mr-2 h-4 w-4" />
                   Create Estimate
                 </Button>
@@ -951,7 +951,7 @@ export default function RoofEstimator() {
                       <Checkbox
                         checked={allSelected}
                         onCheckedChange={toggleSelectAll}
-                        className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                        className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                       />
                     </th>
                     <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Estimate</th>
@@ -1033,8 +1033,8 @@ export default function RoofEstimator() {
           <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden mt-6">
             <div className="px-5 py-4 border-b border-[rgba(15,23,42,0.06)] flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-                  <Wallet size={14} className="text-[#0891B2]" />
+                <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
+                  <Wallet size={14} className="text-[#6c5ce7]" />
                 </div>
                 <h2 className="text-base font-semibold text-[#0F172A]">Wallet Transactions</h2>
               </div>
@@ -1106,7 +1106,7 @@ export default function RoofEstimator() {
         <Button
           onClick={() => navigate("/roof-estimator/new")}
           size="icon"
-          className="mobile-create-fab fixed bottom-6 right-5 z-40 h-14 w-14 rounded-full bg-[#0891B2] shadow-[0_16px_36px_rgba(8,145,178,0.32)] hover:bg-[#0E7490]"
+          className="mobile-create-fab fixed bottom-6 right-5 z-40 h-14 w-14 rounded-full bg-[#6c5ce7] shadow-[0_16px_36px_rgba(108, 92, 231,0.32)] hover:bg-[#5b4bd5]"
         >
           <Plus size={22} />
         </Button>
@@ -1136,7 +1136,7 @@ export default function RoofEstimator() {
           <DialogHeader>
             <DialogTitle>Add Funds to Wallet</DialogTitle>
             <DialogDescription>
-              Current balance: <strong className="text-[#0891B2]">{wallet ? fmt(wallet.balance) : "—"}</strong>
+              Current balance: <strong className="text-[#6c5ce7]">{wallet ? fmt(wallet.balance) : "—"}</strong>
               <span className="mt-2 block">Funds are added only after Stripe payment is confirmed by the server.</span>
             </DialogDescription>
           </DialogHeader>
@@ -1164,8 +1164,8 @@ export default function RoofEstimator() {
                   className={cn(
                     "px-4 py-1.5 rounded-md border text-sm font-semibold transition-all",
                     fundAmount === String(amt)
-                      ? "bg-[#0891B2] text-white border-[#0891B2]"
-                      : "bg-white text-[#475569] border-[rgba(15,23,42,0.1)] hover:border-[#0891B2]/30"
+                      ? "bg-[#6c5ce7] text-white border-[#6c5ce7]"
+                      : "bg-white text-[#475569] border-[rgba(15,23,42,0.1)] hover:border-[#6c5ce7]/30"
                   )}
                 >
                   ${amt}
@@ -1177,7 +1177,7 @@ export default function RoofEstimator() {
           {stripe.unavailableReason && <p className="text-sm text-[#64748B]">{stripe.unavailableReason}</p>}
           <DialogFooter>
             <Button variant="outline" className="rounded-md" disabled={stripe.busy} onClick={() => setShowAddFunds(false)}>Cancel</Button>
-            <Button className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]" onClick={handleAddFunds} disabled={stripe.busy || !fundAmount || !stripe.checkoutAvailable}>
+            <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]" onClick={handleAddFunds} disabled={stripe.busy || !fundAmount || !stripe.checkoutAvailable}>
               {stripe.busy ? "Opening Stripe..." : "Continue to Stripe"}
             </Button>
           </DialogFooter>

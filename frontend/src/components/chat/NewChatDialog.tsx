@@ -155,12 +155,12 @@ export function NewChatDialog({
                   {selectedUsers.map((user) => (
                     <div
                       key={user.id}
-                      className="flex items-center gap-1 px-2 py-1 bg-[#0891B2]/10 text-[#0891B2] rounded-full text-sm"
+                      className="flex items-center gap-1 px-2 py-1 bg-[#6c5ce7]/10 text-[#6c5ce7] rounded-full text-sm"
                     >
                       <span>{user.name.split(" ")[0]}</span>
                       <button
                         onClick={() => toggleUserSelection(user)}
-                        className="w-4 h-4 flex items-center justify-center hover:bg-[#0891B2]/20 rounded-full"
+                        className="w-4 h-4 flex items-center justify-center hover:bg-[#6c5ce7]/20 rounded-full"
                       >
                         ×
                       </button>
@@ -191,7 +191,7 @@ export function NewChatDialog({
                         onClick={() => toggleUserSelection(user)}
                         className={cn(
                           "w-full flex items-center gap-3 p-3 rounded-md transition-all",
-                          isSelected ? "bg-[#0891B2]/10" : "hover:bg-white/5"
+                          isSelected ? "bg-[#6c5ce7]/10" : "hover:bg-white/5"
                         )}
                       >
                         <div className="relative">
@@ -206,7 +206,7 @@ export function NewChatDialog({
                           {user.name}
                         </span>
                         {isSelected && (
-                          <div className="w-5 h-5 bg-[#0891B2] rounded-full flex items-center justify-center">
+                          <div className="w-5 h-5 bg-[#6c5ce7] rounded-full flex items-center justify-center">
                             <Check size={12} className="text-[#0F172A]" />
                           </div>
                         )}
@@ -219,7 +219,7 @@ export function NewChatDialog({
               <Button
                 onClick={handleCreateGroup}
                 disabled={!groupName.trim() || selectedUsers.length === 0}
-                className="w-full bg-[#0891B2] hover:bg-[#0891B2]/90 disabled:opacity-50"
+                className="w-full bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 disabled:opacity-50"
               >
                 Create Group ({selectedUsers.length} selected)
               </Button>

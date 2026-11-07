@@ -716,7 +716,7 @@ const statusConfig: Record<ApplicationStatus, { label: string; color: string; bg
   screening: { label: "Screening", color: "#8B5CF6", bgColor: "#F5F3FF", icon: FileSearch, description: "Initial review", order: 2 },
   reviewing: { label: "Reviewing", color: "#F59E0B", bgColor: "#FFFBEB", icon: Eye, description: "Under review", order: 3 },
   shortlisted: { label: "Shortlisted", color: "#10B981", bgColor: "#ECFDF5", icon: BookmarkCheck, description: "Selected for next stage", order: 4 },
-  interview: { label: "Interview", color: "#22D3EE", bgColor: "#F0FDFA", icon: CalendarDays, description: "Interview stage", order: 5 },
+  interview: { label: "Interview", color: "#8b5cf6", bgColor: "#F0FDFA", icon: CalendarDays, description: "Interview stage", order: 5 },
   assessment: { label: "Assessment", color: "#6366F1", bgColor: "#EEF2FF", icon: ClipboardCheck, description: "Taking assessments", order: 6 },
   offer: { label: "Offer", color: "#EC4899", bgColor: "#FDF2F8", icon: FileCheck, description: "Offer extended", order: 7 },
   approved: { label: "Approved", color: "#22C55E", bgColor: "#F0FDF4", icon: CheckCircle2, description: "Application approved", order: 8 },
@@ -1168,8 +1168,8 @@ const StatCard = ({
       className={cn(
         "relative bg-white rounded-md p-5 border transition-all overflow-hidden group cursor-pointer",
         isActive
-          ? "border-[#22D3EE]  ring-2 ring-[#22D3EE]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg "
+          ? "border-[#8b5cf6]  ring-2 ring-[#8b5cf6]/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg "
       )}
     >
       <div
@@ -1758,7 +1758,7 @@ const FilterPanel = ({
                     className={cn(
                       "px-3 py-1.5 rounded-md text-sm font-medium transition-all",
                       localFilters.sources.includes(source)
-                        ? "bg-[#0891B2] text-white shadow-sm"
+                        ? "bg-[#6c5ce7] text-white shadow-sm"
                         : "bg-white/5 text-[#475569] hover:bg-slate-200"
                     )}
                   >
@@ -1934,7 +1934,7 @@ const FilterPanel = ({
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CalendarDays size={16} className="text-[#0891B2]" />
+                    <CalendarDays size={16} className="text-[#6c5ce7]" />
                     <span className="text-sm text-[#475569]">Has interview scheduled</span>
                   </div>
                   <Switch
@@ -2000,7 +2000,7 @@ const FilterPanel = ({
                     className={cn(
                       "px-2.5 py-1 rounded-full text-xs font-medium transition-all",
                       localFilters.tags.includes(tag)
-                        ? "bg-[#0891B2] text-white"
+                        ? "bg-[#6c5ce7] text-white"
                         : "bg-white/5 text-[#475569] hover:bg-slate-200"
                     )}
                   >
@@ -2023,7 +2023,7 @@ const FilterPanel = ({
             </Button>
             <Button
               onClick={handleApplyFilters}
-              className="flex-1 rounded-md bg-[#0891B2] hover:bg-[#14a89a] text-[#0F172A]"
+              className="flex-1 rounded-md bg-[#6c5ce7] hover:bg-[#14a89a] text-[#0F172A]"
             >
               Apply Filters
             </Button>
@@ -2071,8 +2071,8 @@ const ApplicationCard = ({
       className={cn(
         "relative bg-white rounded-md border overflow-hidden transition-all group",
         isSelected
-          ? "border-[#22D3EE]  ring-2 ring-[#22D3EE]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg "
+          ? "border-[#8b5cf6]  ring-2 ring-[#8b5cf6]/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg "
       )}
     >
       {/* Selection checkbox */}
@@ -2081,7 +2081,7 @@ const ApplicationCard = ({
           checked={isSelected}
           onCheckedChange={onSelect}
           onClick={(e) => e.stopPropagation()}
-          className="data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE] bg-white"
+          className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6] bg-white"
         />
       </div>
 
@@ -2138,7 +2138,7 @@ const ApplicationCard = ({
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors truncate">
+            <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors truncate">
               {application.applicant.name}
             </h3>
             <p className="text-sm text-[#94A3B8] truncate">{application.position}</p>
@@ -2212,7 +2212,7 @@ const ApplicationCard = ({
         {/* Alerts / Notifications */}
         <div className="flex items-center gap-2">
           {hasUpcomingInterview && (
-            <div className="flex items-center gap-1 px-2 py-1 bg-[#0891B2]/10 text-[#0891B2] text-xs rounded-md">
+            <div className="flex items-center gap-1 px-2 py-1 bg-[#6c5ce7]/10 text-[#6c5ce7] text-xs rounded-md">
               <CalendarDays size={12} />
               Interview scheduled
             </div>
@@ -2308,7 +2308,7 @@ const ApplicationCard = ({
                         <config.icon size={14} className="mr-2" style={{ color: config.color }} />
                         {config.label}
                         {application.status === key && (
-                          <Check size={14} className="ml-auto text-[#0891B2]" />
+                          <Check size={14} className="ml-auto text-[#6c5ce7]" />
                         )}
                       </DropdownMenuItem>
                     ))}
@@ -2328,7 +2328,7 @@ const ApplicationCard = ({
                       <config.icon size={14} className="mr-2" style={{ color: config.color }} />
                       {config.label}
                       {application.priority === key && (
-                        <Check size={14} className="ml-auto text-[#0891B2]" />
+                        <Check size={14} className="ml-auto text-[#6c5ce7]" />
                       )}
                     </DropdownMenuItem>
                   ))}
@@ -2393,7 +2393,7 @@ const ApplicationTableRow = ({
     <TableRow
       className={cn(
         "group hover:bg-[#F8FAFC] cursor-pointer transition-colors",
-        isSelected && "bg-[#0891B2]/5"
+        isSelected && "bg-[#6c5ce7]/5"
       )}
     >
       {visibleColumns.map((col) => {
@@ -2405,7 +2405,7 @@ const ApplicationTableRow = ({
                   checked={isSelected}
                   onCheckedChange={onSelect}
                   onClick={(e) => e.stopPropagation()}
-                  className="data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                  className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                 />
               </TableCell>
             );
@@ -2442,14 +2442,14 @@ const ApplicationTableRow = ({
                   </Avatar>
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="font-medium text-[#0F172A] group-hover:text-[#0891B2] transition-colors">
+                      <p className="font-medium text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
                         {application.applicant.name}
                       </p>
                       {application.aiMatchScore && application.aiMatchScore >= 80 && (
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger>
-                              <Sparkles size={14} className="text-[#0891B2]" />
+                              <Sparkles size={14} className="text-[#6c5ce7]" />
                             </TooltipTrigger>
                             <TooltipContent>High AI Match ({application.aiMatchScore}%)</TooltipContent>
                           </Tooltip>
@@ -2498,7 +2498,7 @@ const ApplicationTableRow = ({
                           <config.icon size={14} className="mr-2" style={{ color: config.color }} />
                           {config.label}
                           {application.status === key && (
-                            <Check size={14} className="ml-auto text-[#0891B2]" />
+                            <Check size={14} className="ml-auto text-[#6c5ce7]" />
                           )}
                         </DropdownMenuItem>
                       ))}
@@ -2659,7 +2659,7 @@ const KanbanCard = ({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       whileHover={{ scale: 1.02 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 cursor-grab active:cursor-grabbing hover:shadow-lg hover:border-[#22D3EE]/30 transition-all"
+      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 cursor-grab active:cursor-grabbing hover:shadow-lg hover:border-[#8b5cf6]/30 transition-all"
       onClick={onView}
     >
       <div className="flex items-start justify-between mb-3">
@@ -2716,7 +2716,7 @@ const KanbanCard = ({
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger>
-                  <CalendarDays size={14} className="text-[#0891B2]" />
+                  <CalendarDays size={14} className="text-[#6c5ce7]" />
                 </TooltipTrigger>
                 <TooltipContent>Interview Scheduled</TooltipContent>
               </Tooltip>
@@ -2740,7 +2740,7 @@ const KanbanCard = ({
 
       {hasUpcomingInterview && (
         <div className="mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-          <div className="flex items-center gap-2 text-xs text-[#0891B2]">
+          <div className="flex items-center gap-2 text-xs text-[#6c5ce7]">
             <CalendarDays size={12} />
             {format(
               application.interviews.find((i) => i.status === "scheduled")!.scheduledAt,
@@ -3065,7 +3065,7 @@ const ApplicationDetailsSheet = ({
                     >
                       <config.icon size={14} className="mr-2" style={{ color: config.color }} />
                       {config.label}
-                      {application.status === key && <Check size={14} className="ml-auto text-[#0891B2]" />}
+                      {application.status === key && <Check size={14} className="ml-auto text-[#6c5ce7]" />}
                     </DropdownMenuItem>
                   ))}
               </DropdownMenuContent>
@@ -3088,11 +3088,11 @@ const ApplicationDetailsSheet = ({
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-4 p-3 bg-[#0891B2]/10 border border-[#22D3EE]/20 rounded-md flex items-center justify-between"
+              className="mt-4 p-3 bg-[#6c5ce7]/10 border border-[#8b5cf6]/20 rounded-md flex items-center justify-between"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#0891B2]/20 rounded-md flex items-center justify-center">
-                  <CalendarDays size={20} className="text-[#0891B2]" />
+                <div className="w-10 h-10 bg-[#6c5ce7]/20 rounded-md flex items-center justify-center">
+                  <CalendarDays size={20} className="text-[#6c5ce7]" />
                 </div>
                 <div>
                   <p className="font-semibold text-[#0F172A]">{upcomingInterview.title}</p>
@@ -3103,7 +3103,7 @@ const ApplicationDetailsSheet = ({
               </div>
               <div className="flex items-center gap-2">
                 {upcomingInterview.meetingLink && (
-                  <Button size="sm" className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                  <Button size="sm" className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                     <Video size={14} className="mr-1" /> Join Meeting
                   </Button>
                 )}
@@ -3131,7 +3131,7 @@ const ApplicationDetailsSheet = ({
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#22D3EE] data-[state=active]:text-[#0891B2] rounded-none px-4 gap-2"
+                  className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#8b5cf6] data-[state=active]:text-[#6c5ce7] rounded-none px-4 gap-2"
                 >
                   <tab.icon size={14} />
                   {tab.label}
@@ -3159,7 +3159,7 @@ const ApplicationDetailsSheet = ({
                   <p className="text-xs text-[#94A3B8] mt-1">Years Experience</p>
                 </div>
                 <div className="p-4 bg-[#F8FAFC] rounded-md text-center">
-                  <p className="text-xl sm:text-2xl font-bold text-[#0891B2]">
+                  <p className="text-xl sm:text-2xl font-bold text-[#6c5ce7]">
                     {application.expectedSalary ? formatCurrency(application.expectedSalary.min) : "N/A"}
                   </p>
                   <p className="text-xs text-[#94A3B8] mt-1">Expected Salary</p>
@@ -3174,7 +3174,7 @@ const ApplicationDetailsSheet = ({
               <Card className="rounded-md border-[rgba(15,23,42,0.06)]">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
-                    <User size={16} className="text-[#0891B2]" />
+                    <User size={16} className="text-[#6c5ce7]" />
                     Contact Information
                   </CardTitle>
                 </CardHeader>
@@ -3218,7 +3218,7 @@ const ApplicationDetailsSheet = ({
                 <Card className="rounded-md border-[rgba(15,23,42,0.06)]">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
-                      <LinkIcon size={16} className="text-[#0891B2]" />
+                      <LinkIcon size={16} className="text-[#6c5ce7]" />
                       Links & Profiles
                     </CardTitle>
                   </CardHeader>
@@ -3254,7 +3254,7 @@ const ApplicationDetailsSheet = ({
               <Card className="rounded-md border-[rgba(15,23,42,0.06)]">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
-                    <Target size={16} className="text-[#0891B2]" />
+                    <Target size={16} className="text-[#6c5ce7]" />
                     Evaluation Scores
                   </CardTitle>
                 </CardHeader>
@@ -3290,7 +3290,7 @@ const ApplicationDetailsSheet = ({
                 <Card className="rounded-md border-[rgba(15,23,42,0.06)]">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
-                      <Zap size={16} className="text-[#0891B2]" />
+                      <Zap size={16} className="text-[#6c5ce7]" />
                       Skills
                     </CardTitle>
                   </CardHeader>
@@ -3304,7 +3304,7 @@ const ApplicationDetailsSheet = ({
                                 className={cn(
                                   "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
                                   skill.level === "expert"
-                                    ? "bg-[#0891B2]/20 text-[#0891B2]"
+                                    ? "bg-[#6c5ce7]/20 text-[#6c5ce7]"
                                     : skill.level === "advanced"
                                       ? "bg-blue-100 text-blue-700"
                                       : skill.level === "intermediate"
@@ -3331,10 +3331,10 @@ const ApplicationDetailsSheet = ({
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
-                      <Tags size={16} className="text-[#0891B2]" />
+                      <Tags size={16} className="text-[#6c5ce7]" />
                       Tags
                     </CardTitle>
-                    <Button variant="ghost" size="sm" className="rounded-md text-[#0891B2]">
+                    <Button variant="ghost" size="sm" className="rounded-md text-[#6c5ce7]">
                       <Plus size={14} className="mr-1" /> Add Tag
                     </Button>
                   </div>
@@ -3363,7 +3363,7 @@ const ApplicationDetailsSheet = ({
               <Card className="rounded-md border-[rgba(15,23,42,0.06)]">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
-                    <UserCheck size={16} className="text-[#0891B2]" />
+                    <UserCheck size={16} className="text-[#6c5ce7]" />
                     Assignment
                   </CardTitle>
                 </CardHeader>
@@ -3428,7 +3428,7 @@ const ApplicationDetailsSheet = ({
               <Card className="rounded-md border-[rgba(15,23,42,0.06)]">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
-                    <Info size={16} className="text-[#0891B2]" />
+                    <Info size={16} className="text-[#6c5ce7]" />
                     Additional Information
                   </CardTitle>
                 </CardHeader>
@@ -3475,7 +3475,7 @@ const ApplicationDetailsSheet = ({
                 <h3 className="font-semibold text-[#0F172A]">
                   Documents ({application.documents.length})
                 </h3>
-                <Button size="sm" className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                <Button size="sm" className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                   <Upload size={14} className="mr-2" /> Upload
                 </Button>
               </div>
@@ -3503,7 +3503,7 @@ const ApplicationDetailsSheet = ({
                           size={24}
                           className={cn(
                             doc.category === "resume"
-                              ? "text-[#0891B2]"
+                              ? "text-[#6c5ce7]"
                               : doc.category === "cover_letter"
                                 ? "text-purple-600"
                                 : doc.category === "portfolio"
@@ -3567,7 +3567,7 @@ const ApplicationDetailsSheet = ({
                   title="No documents"
                   description="No documents have been uploaded for this application yet."
                   action={
-                    <Button className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                    <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                       <Upload size={16} className="mr-2" /> Upload Document
                     </Button>
                   }
@@ -3581,7 +3581,7 @@ const ApplicationDetailsSheet = ({
                 <h3 className="font-semibold text-[#0F172A]">
                   Interviews ({application.interviews.length})
                 </h3>
-                <Button size="sm" className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                <Button size="sm" className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                   <Plus size={14} className="mr-2" /> Schedule Interview
                 </Button>
               </div>
@@ -3594,7 +3594,7 @@ const ApplicationDetailsSheet = ({
                         className={cn(
                           "h-1",
                           interview.status === "scheduled" || interview.status === "confirmed"
-                            ? "bg-[#0891B2]"
+                            ? "bg-[#6c5ce7]"
                             : interview.status === "completed"
                               ? "bg-green-500"
                               : interview.status === "cancelled"
@@ -3618,7 +3618,7 @@ const ApplicationDetailsSheet = ({
                               )}
                             >
                               {interview.type === "video" ? (
-                                <Video size={20} className="text-[#0891B2]" />
+                                <Video size={20} className="text-[#6c5ce7]" />
                               ) : interview.type === "phone" ? (
                                 <Phone size={20} className="text-green-600" />
                               ) : interview.type === "technical" ? (
@@ -3639,7 +3639,7 @@ const ApplicationDetailsSheet = ({
                             className={cn(
                               "px-2 py-1 rounded-md text-xs font-medium capitalize",
                               interview.status === "scheduled" || interview.status === "confirmed"
-                                ? "bg-[#0891B2]/10 text-[#0891B2]"
+                                ? "bg-[#6c5ce7]/10 text-[#6c5ce7]"
                                 : interview.status === "completed"
                                   ? "bg-green-100 text-green-700"
                                   : interview.status === "cancelled"
@@ -3694,7 +3694,7 @@ const ApplicationDetailsSheet = ({
                                         fb.recommendation === "strong_yes"
                                           ? "bg-green-100 text-green-700"
                                           : fb.recommendation === "yes"
-                                            ? "bg-[#0891B2]/10 text-[#0891B2]"
+                                            ? "bg-[#6c5ce7]/10 text-[#6c5ce7]"
                                             : fb.recommendation === "neutral"
                                               ? "bg-amber-100 text-amber-700"
                                               : "bg-red-100 text-red-700"
@@ -3713,7 +3713,7 @@ const ApplicationDetailsSheet = ({
                         {/* Actions */}
                         <div className="mt-4 flex items-center gap-2">
                           {interview.meetingLink && interview.status === "scheduled" && (
-                            <Button size="sm" className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                            <Button size="sm" className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                               <Video size={14} className="mr-1" /> Join
                             </Button>
                           )}
@@ -3736,7 +3736,7 @@ const ApplicationDetailsSheet = ({
                   title="No interviews scheduled"
                   description="No interviews have been scheduled for this application yet."
                   action={
-                    <Button className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                    <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                       <Plus size={16} className="mr-2" /> Schedule Interview
                     </Button>
                   }
@@ -3750,7 +3750,7 @@ const ApplicationDetailsSheet = ({
                 <h3 className="font-semibold text-[#0F172A]">
                   Assessments ({application.assessments.length})
                 </h3>
-                <Button size="sm" className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                <Button size="sm" className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                   <Plus size={14} className="mr-2" /> Send Assessment
                 </Button>
               </div>
@@ -3778,7 +3778,7 @@ const ApplicationDetailsSheet = ({
                                 size={20}
                                 className={cn(
                                   assessment.type === "technical"
-                                    ? "text-[#0891B2]"
+                                    ? "text-[#6c5ce7]"
                                     : assessment.type === "personality"
                                       ? "text-purple-600"
                                       : assessment.type === "cognitive"
@@ -3857,7 +3857,7 @@ const ApplicationDetailsSheet = ({
                   title="No assessments"
                   description="No assessments have been sent to this candidate yet."
                   action={
-                    <Button className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                    <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                       <Plus size={16} className="mr-2" /> Send Assessment
                     </Button>
                   }
@@ -3871,7 +3871,7 @@ const ApplicationDetailsSheet = ({
                 <h3 className="font-semibold text-[#0F172A]">Notes ({application.notes.length})</h3>
                 <Button
                   size="sm"
-                  className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]"
+                  className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]"
                   onClick={() => setIsAddingNote(true)}
                 >
                   <Plus size={14} className="mr-2" /> Add Note
@@ -3906,7 +3906,7 @@ const ApplicationDetailsSheet = ({
                         </Button>
                         <Button
                           size="sm"
-                          className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]"
+                          className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]"
                           onClick={handleAddNote}
                           disabled={!newNote.trim()}
                         >
@@ -3991,7 +3991,7 @@ const ApplicationDetailsSheet = ({
                   description="No notes have been added to this application yet."
                   action={
                     <Button
-                      className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]"
+                      className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]"
                       onClick={() => setIsAddingNote(true)}
                     >
                       <Plus size={16} className="mr-2" /> Add Note
@@ -4024,18 +4024,18 @@ const ApplicationDetailsSheet = ({
                               : activity.type === "note_added"
                                 ? "bg-purple-100"
                                 : activity.type === "interview_scheduled"
-                                  ? "bg-[#0891B2]/20"
+                                  ? "bg-[#6c5ce7]/20"
                                   : activity.type === "document_uploaded"
                                     ? "bg-amber-100"
                                     : "bg-white/5"
                           )}
                         >
                           {activity.type === "status_change" ? (
-                            <RefreshCw size={14} className="text-[#0891B2]" />
+                            <RefreshCw size={14} className="text-[#6c5ce7]" />
                           ) : activity.type === "note_added" ? (
                             <MessageSquare size={14} className="text-purple-600" />
                           ) : activity.type === "interview_scheduled" ? (
-                            <CalendarDays size={14} className="text-[#0891B2]" />
+                            <CalendarDays size={14} className="text-[#6c5ce7]" />
                           ) : activity.type === "document_uploaded" ? (
                             <Upload size={14} className="text-amber-600" />
                           ) : (
@@ -4081,7 +4081,7 @@ const ApplicationDetailsSheet = ({
                 <h3 className="font-semibold text-[#0F172A]">
                   Emails ({application.emailThreads.length})
                 </h3>
-                <Button size="sm" className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                <Button size="sm" className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                   <Send size={14} className="mr-2" /> Compose Email
                 </Button>
               </div>
@@ -4092,8 +4092,8 @@ const ApplicationDetailsSheet = ({
                     <Card
                       key={thread.id}
                       className={cn(
-                        "rounded-md border-[rgba(15,23,42,0.06)] cursor-pointer hover:border-[#22D3EE]/30 transition-colors",
-                        !thread.isRead && "border-l-4 border-l-[#22D3EE]"
+                        "rounded-md border-[rgba(15,23,42,0.06)] cursor-pointer hover:border-[#8b5cf6]/30 transition-colors",
+                        !thread.isRead && "border-l-4 border-l-[#8b5cf6]"
                       )}
                     >
                       <CardContent className="p-4">
@@ -4137,7 +4137,7 @@ const ApplicationDetailsSheet = ({
                   title="No emails"
                   description="No emails have been exchanged with this candidate yet."
                   action={
-                    <Button className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                    <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                       <Send size={16} className="mr-2" /> Compose Email
                     </Button>
                   }
@@ -4158,7 +4158,7 @@ const ApplicationDetailsSheet = ({
             <Button variant="outline" className="rounded-md">
               <Mail size={16} className="mr-2" /> Send Email
             </Button>
-            <Button className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+            <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
               <CalendarDays size={16} className="mr-2" /> Schedule Interview
             </Button>
           </div>
@@ -4187,7 +4187,7 @@ const BulkActionsBar = ({
     >
       <div className="bg-[#F8FAFC] text-[#0F172A] rounded-md px-6 py-3 card-shadow flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-[#0891B2] rounded-md flex items-center justify-center font-semibold">
+          <div className="w-8 h-8 bg-[#6c5ce7] rounded-md flex items-center justify-center font-semibold">
             {selectedCount}
           </div>
           <span className="text-sm">selected</span>
@@ -4371,7 +4371,7 @@ const ColumnCustomizationDialog = ({
           <Button variant="outline" onClick={handleReset} className="rounded-md">
             Reset to Default
           </Button>
-          <Button onClick={handleApply} className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+          <Button onClick={handleApply} className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
             Apply Changes
           </Button>
         </DialogFooter>
@@ -4412,7 +4412,7 @@ const SavedViewsDropdown = ({
         >
           <LayoutList size={14} className="mr-2" />
           All Applications
-          {!currentView && <Check size={14} className="ml-auto text-[#0891B2]" />}
+          {!currentView && <Check size={14} className="ml-auto text-[#6c5ce7]" />}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {savedViews.length > 0 ? (
@@ -4424,7 +4424,7 @@ const SavedViewsDropdown = ({
             >
               <Bookmark size={14} className="mr-2" />
               <span className="flex-1">{view.name}</span>
-              {currentView === view.id && <Check size={14} className="ml-auto text-[#0891B2]" />}
+              {currentView === view.id && <Check size={14} className="ml-auto text-[#6c5ce7]" />}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -4442,7 +4442,7 @@ const SavedViewsDropdown = ({
           </div>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={onSaveView} className="rounded-md text-[#0891B2]">
+        <DropdownMenuItem onClick={onSaveView} className="rounded-md text-[#6c5ce7]">
           <Plus size={14} className="mr-2" />
           Save Current View
         </DropdownMenuItem>
@@ -5163,7 +5163,7 @@ const Applications = () => {
                 <Download size={16} />
                 Export
               </Button>
-              <Button className="rounded-md gap-2 bg-[#0891B2] hover:bg-[#14a89a]">
+              <Button className="rounded-md gap-2 bg-[#6c5ce7] hover:bg-[#14a89a]">
                 <Plus size={16} />
                 Add Application
               </Button>
@@ -5272,7 +5272,7 @@ const Applications = () => {
                 placeholder="Search applications... (Press / to focus)"
                 value={filters.search}
                 onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-                className="pl-10 pr-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-[#22D3EE]/20"
+                className="pl-10 pr-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-[#8b5cf6]/20"
               />
               {filters.search && (
                 <button
@@ -5292,14 +5292,14 @@ const Applications = () => {
               variant="outline"
               className={cn(
                 "rounded-md gap-2",
-                activeFilterCount > 0 && "border-[#22D3EE] text-[#0891B2]"
+                activeFilterCount > 0 && "border-[#8b5cf6] text-[#6c5ce7]"
               )}
               onClick={() => setIsFilterPanelOpen(true)}
             >
               <Filter size={16} />
               Filters
               {activeFilterCount > 0 && (
-                <span className="w-5 h-5 bg-[#0891B2] text-white text-xs rounded-full flex items-center justify-center">
+                <span className="w-5 h-5 bg-[#6c5ce7] text-white text-xs rounded-full flex items-center justify-center">
                   {activeFilterCount}
                 </span>
               )}
@@ -5358,9 +5358,9 @@ const Applications = () => {
                     {sortField === item.field && (
                       <span className="ml-auto">
                         {sortOrder === "asc" ? (
-                          <ArrowUp size={14} className="text-[#0891B2]" />
+                          <ArrowUp size={14} className="text-[#6c5ce7]" />
                         ) : (
-                          <ArrowDown size={14} className="text-[#0891B2]" />
+                          <ArrowDown size={14} className="text-[#6c5ce7]" />
                         )}
                       </span>
                     )}
@@ -5403,7 +5403,7 @@ const Applications = () => {
                         className={cn(
                           "p-2 rounded-md transition-all",
                           viewMode === mode
-                            ? "bg-white text-[#0891B2] shadow-sm"
+                            ? "bg-white text-[#6c5ce7] shadow-sm"
                             : "text-[#475569] hover:text-[#475569]"
                         )}
                       >
@@ -5448,7 +5448,7 @@ const Applications = () => {
                   selectedApplications.size === filteredApplications.length
                 }
                 onCheckedChange={handleSelectAll}
-                className="data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
               />
             )}
             <span className="text-sm text-[#475569]">
@@ -5456,7 +5456,7 @@ const Applications = () => {
                 ? `${filteredApplications.length} applications`
                 : `${filteredApplications.length} of ${applications.filter((a) => !a.isArchived).length} applications`}
               {selectedApplications.size > 0 && (
-                <span className="text-[#0891B2] font-medium ml-2">
+                <span className="text-[#6c5ce7] font-medium ml-2">
                   ({selectedApplications.size} selected)
                 </span>
               )}
@@ -5490,7 +5490,7 @@ const Applications = () => {
                     <X size={16} className="mr-2" /> Clear Filters
                   </Button>
                 ) : (
-                  <Button className="rounded-md bg-[#0891B2] hover:bg-[#14a89a]">
+                  <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#14a89a]">
                     <Plus size={16} className="mr-2" /> Add Application
                   </Button>
                 )
@@ -5575,9 +5575,9 @@ const Applications = () => {
                                     {col.label}
                                     {col.sortable && sortField === col.id && (
                                       sortOrder === "asc" ? (
-                                        <ArrowUp size={14} className="text-[#0891B2]" />
+                                        <ArrowUp size={14} className="text-[#6c5ce7]" />
                                       ) : (
-                                        <ArrowDown size={14} className="text-[#0891B2]" />
+                                        <ArrowDown size={14} className="text-[#6c5ce7]" />
                                       )
                                     )}
                                   </div>

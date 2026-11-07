@@ -146,7 +146,7 @@ export function ChatHeader({
               onClick={onToggleInfoPanel}
               className={cn(
                 "p-2 rounded-md transition-all sm:p-2.5",
-                showInfoPanel ? "bg-[#0891B2] text-white" : "hover:bg-white/10 text-[#475569]"
+                showInfoPanel ? "bg-[#6c5ce7] text-white" : "hover:bg-white/10 text-[#475569]"
               )}
             >
               <Info size={18} />

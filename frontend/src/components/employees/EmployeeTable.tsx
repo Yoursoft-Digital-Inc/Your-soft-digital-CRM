@@ -120,7 +120,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
             return (
               <TableRow 
                 key={employee.id}
-                className={isSelected ? 'bg-[#0891B2]/5' : ''}
+                className={isSelected ? 'bg-[#6c5ce7]/5' : ''}
               >
                 <TableCell>
                   <Checkbox 
@@ -132,7 +132,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
                       <AvatarImage src={employee.avatar} />
-                      <AvatarFallback className="bg-[#0891B2]/10 text-[#0891B2]">
+                      <AvatarFallback className="bg-[#6c5ce7]/10 text-[#6c5ce7]">
                         {getInitials(employee.firstName, employee.lastName)}
                       </AvatarFallback>
                     </Avatar>

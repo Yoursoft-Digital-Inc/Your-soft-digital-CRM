@@ -138,7 +138,7 @@ export const isExpired = (validUntil?: string, status?: string) => {
 export const getStatusConfig = (status: string) => {
     const configs: Record<string, { bg: string; text: string; dot: string; icon: LucideIcon }> = {
         draft: { bg: "bg-white/5", text: "text-[#475569]", dot: "bg-slate-400", icon: FileText },
-        sent: { bg: "bg-blue-100", text: "text-[#0891B2]", dot: "bg-[#0891B2]", icon: Send },
+        sent: { bg: "bg-blue-100", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]", icon: Send },
         viewed: { bg: "bg-purple-100", text: "text-purple-600", dot: "bg-purple-500", icon: Eye },
         signed: { bg: "bg-green-100", text: "text-green-600", dot: "bg-green-500", icon: CheckCircle2 },
         accepted: { bg: "bg-green-100", text: "text-green-600", dot: "bg-green-500", icon: CheckCircle2 },

@@ -174,7 +174,7 @@ const MAX_COMPANY_LOGO_SIZE_BYTES = 2 * 1024 * 1024;
 const SETTINGS_LOAD_TIMEOUT_MS = 12_000;
 
 const fieldClass =
-  "w-full rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] outline-none transition focus:border-[#0891B2] focus:ring-4 focus:ring-[#22D3EE]/30";
+  "w-full rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] outline-none transition focus:border-[#6c5ce7] focus:ring-4 focus:ring-[#8b5cf6]/30";
 
 const cardClass = "rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm hover:shadow-lg transition-shadow";
 
@@ -270,7 +270,7 @@ function SaveButton({
     <button
       onClick={onClick}
       disabled={loading}
-      className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0891B2] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#0E7490] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+      className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#6c5ce7] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#5b4bd5] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
     >
       {loading ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
       {loading ? "Saving..." : label}
@@ -296,7 +296,7 @@ function Toggle({
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-7 w-12 items-center rounded-full transition",
-        checked ? "bg-[#0891B2]" : "bg-[#CBD5E1]"
+        checked ? "bg-[#6c5ce7]" : "bg-[#CBD5E1]"
       )}
     >
       <span
@@ -416,7 +416,7 @@ function UsageBar({
         </span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-[#E2E8F0]">
-        <div className="h-full rounded-full bg-gradient-to-r from-[#0891B2] to-[#0E7490]" style={{ width: `${Math.min(percent, 100)}%` }} />
+        <div className="h-full rounded-full bg-gradient-to-r from-[#6c5ce7] to-[#5b4bd5]" style={{ width: `${Math.min(percent, 100)}%` }} />
       </div>
     </div>
   );
@@ -968,7 +968,7 @@ export default function SettingsPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
         <div className="flex flex-col items-center gap-3 text-center">
-          <Loader2 size={34} className="animate-spin text-[#0891B2]" />
+          <Loader2 size={34} className="animate-spin text-[#6c5ce7]" />
           <p className="text-sm text-[#475569]">Loading workspace settings...</p>
         </div>
       </div>
@@ -1027,7 +1027,7 @@ export default function SettingsPage() {
         {isMobile ? (
           showMobileSettingsIndex ? (
             <div className="space-y-5">
-              <div className="rounded-md bg-[linear-gradient(135deg,#0891B2_0%,#0E7490_55%,#0F172A_100%)] p-5 text-white shadow-sm">
+              <div className="rounded-md bg-[linear-gradient(135deg,#6c5ce7_0%,#5b4bd5_55%,#0F172A_100%)] p-5 text-white shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="rounded-md bg-white/15 p-3">
                     <Settings size={22} />
@@ -1051,10 +1051,10 @@ export default function SettingsPage() {
                           key={item.id}
                           type="button"
                           onClick={() => navigate(`${demoMode ? "/demo" : ""}${path}`)}
-                          className="flex w-full items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-4 py-4 text-left transition hover:border-[#22D3EE] hover:bg-white"
+                          className="flex w-full items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-4 py-4 text-left transition hover:border-[#8b5cf6] hover:bg-white"
                         >
                           <div className="rounded-md bg-white p-2.5 shadow-sm">
-                            <Icon size={18} className="text-[#0891B2]" />
+                            <Icon size={18} className="text-[#6c5ce7]" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold text-[#0F172A]">{item.label}</p>
@@ -1092,15 +1092,15 @@ export default function SettingsPage() {
                     onClick={() => navigateToTab(tab.id)}
                     className={cn(
                       "flex w-full items-start gap-3 rounded-md px-4 py-3 text-left transition",
-                      active ? "bg-[#0891B2]/5 text-[#0891B2]" : "hover:bg-[#F8FAFC] text-[#334155]"
+                      active ? "bg-[#6c5ce7]/5 text-[#6c5ce7]" : "hover:bg-[#F8FAFC] text-[#334155]"
                     )}
                   >
-                    <div className={cn("rounded-md p-2.5", active ? "bg-[#0891B2]/10" : "bg-[#F1F5F9]")}>
+                    <div className={cn("rounded-md p-2.5", active ? "bg-[#6c5ce7]/10" : "bg-[#F1F5F9]")}>
                       <Icon size={18} />
                     </div>
                     <div>
                       <div className="text-sm font-semibold">{tab.label}</div>
-                      <div className={cn("mt-0.5 text-xs", active ? "text-[#0891B2]/80" : "text-[#64748B]")}>{tab.description}</div>
+                      <div className={cn("mt-0.5 text-xs", active ? "text-[#6c5ce7]/80" : "text-[#64748B]")}>{tab.description}</div>
                     </div>
                   </button>
                 );
@@ -1134,15 +1134,15 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => navigate("/settings")}
-                className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-[#0891B2]"
+                className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-[#6c5ce7]"
               >
                 <ChevronLeft size={16} />
                 Back to settings
               </button>
               <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="rounded-md bg-[#0891B2]/10 p-2.5">
-                    <activeTabItem.icon size={18} className="text-[#0891B2]" />
+                  <div className="rounded-md bg-[#6c5ce7]/10 p-2.5">
+                    <activeTabItem.icon size={18} className="text-[#6c5ce7]" />
                   </div>
                   <div>
                     <h1 className="text-lg font-semibold text-[#0F172A]">{activeTabItem.label}</h1>
@@ -1212,7 +1212,7 @@ export default function SettingsPage() {
                             className={cn(
                               "flex flex-1 items-center justify-center gap-2 rounded-md border px-4 py-3 text-sm font-medium transition",
                               general.theme === theme
-                                ? "border-[#0891B2] bg-[#0891B2]/5 text-[#0891B2]"
+                                ? "border-[#6c5ce7] bg-[#6c5ce7]/5 text-[#6c5ce7]"
                                 : "border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] text-[#475569]"
                             )}
                           >
@@ -1272,7 +1272,7 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => logoInputRef.current?.click()}
-                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3 text-sm font-medium text-[#0F172A] transition hover:border-[#0891B2]"
+                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3 text-sm font-medium text-[#0F172A] transition hover:border-[#6c5ce7]"
                       >
                         {savingSection === "logo" ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
                         {savingSection === "logo" ? "Uploading..." : "Upload logo"}
@@ -1335,7 +1335,7 @@ export default function SettingsPage() {
                     title={`${billing.name} Plan`}
                     description="Manage your workspace subscription, switch billing cadence, and review usage against current plan limits."
                     badge={
-                      <div className="rounded-full bg-[#0891B2]/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#0891B2]">
+                      <div className="rounded-full bg-[#6c5ce7]/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#6c5ce7]">
                         {formatBillingStatus(billing.status)}
                       </div>
                     }
@@ -1356,7 +1356,7 @@ export default function SettingsPage() {
                             className={cn(
                               "rounded-md px-4 py-2 text-sm font-medium transition",
                               billingDraft?.billingCycle === cycle
-                                ? "bg-[#0891B2] text-white shadow-sm"
+                                ? "bg-[#6c5ce7] text-white shadow-sm"
                                 : "text-[#475569] hover:bg-[#F8FAFC]"
                             )}
                           >
@@ -1382,8 +1382,8 @@ export default function SettingsPage() {
                             className={cn(
                               "rounded-md border p-5 text-left transition",
                               selected
-                                ? "border-[#0891B2] bg-white shadow-md ring-4 ring-[#22D3EE]/20"
-                                : "border-[rgba(15,23,42,0.06)] bg-white hover:border-[#22D3EE]"
+                                ? "border-[#6c5ce7] bg-white shadow-md ring-4 ring-[#8b5cf6]/20"
+                                : "border-[rgba(15,23,42,0.06)] bg-white hover:border-[#8b5cf6]"
                             )}
                           >
                             <div className="flex items-start justify-between gap-4">
@@ -1421,7 +1421,7 @@ export default function SettingsPage() {
                             </div>
 
                             {billingDraft?.billingCycle === "YEARLY" ? (
-                              <p className="mt-2 text-xs font-medium text-[#0891B2]">
+                              <p className="mt-2 text-xs font-medium text-[#6c5ce7]">
                                 {formatMoney(plan.yearlyRate / 12)} per month when billed yearly
                               </p>
                             ) : (
@@ -1452,7 +1452,7 @@ export default function SettingsPage() {
                             <div className="mt-4 space-y-2">
                               {plan.features.map((feature) => (
                                 <div key={feature} className="flex items-start gap-2 text-sm text-[#334155]">
-                                  <CheckCircle2 size={15} className="mt-0.5 text-[#0891B2]" />
+                                  <CheckCircle2 size={15} className="mt-0.5 text-[#6c5ce7]" />
                                   <span>{feature}</span>
                                 </div>
                               ))}
@@ -1481,13 +1481,13 @@ export default function SettingsPage() {
                             type="button"
                             onClick={stripe.openPortal}
                             disabled={stripe.busy || !stripe.portalAvailable}
-                            className="inline-flex items-center justify-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] bg-white px-4 py-2.5 text-sm font-medium text-[#0F172A] transition hover:border-[#0891B2] disabled:cursor-not-allowed disabled:opacity-70"
+                            className="inline-flex items-center justify-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] bg-white px-4 py-2.5 text-sm font-medium text-[#0F172A] transition hover:border-[#6c5ce7] disabled:cursor-not-allowed disabled:opacity-70"
                           >
                             <CreditCard size={15} />Manage subscription in Stripe
                           </button>
                         )}
                         {canManageBilling && <button type="button" onClick={handleSaveBilling} disabled={!billingDraft || !stripe.checkoutAvailable || stripe.busy}
-                          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#0891B2] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0E7490] disabled:cursor-not-allowed disabled:opacity-50">
+                          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#6c5ce7] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5b4bd5] disabled:cursor-not-allowed disabled:opacity-50">
                           {stripe.busy ? <Loader2 size={15} className="animate-spin" /> : <CreditCard size={15} />}
                           {stripe.busy ? "Opening Stripe..." : "Continue to Stripe"}
                         </button>}
@@ -1583,7 +1583,7 @@ export default function SettingsPage() {
                 </section>
                 <div className={cardClass}>
                   <div className="flex items-start gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
-                    <Mail size={18} className="mt-0.5 text-[#0891B2]" />
+                    <Mail size={18} className="mt-0.5 text-[#6c5ce7]" />
                     <div className="space-y-1">
                       <p className="font-medium text-[#0F172A]">Your personal mailbox powers all email actions</p>
                       <p className="text-sm text-[#64748B]">
@@ -1685,7 +1685,7 @@ export default function SettingsPage() {
                       <button
                         onClick={handleSendTestEmail}
                         disabled={savingSection === "test-email"}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3 text-sm font-medium text-[#0F172A] transition hover:border-[#0891B2] disabled:opacity-70"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3 text-sm font-medium text-[#0F172A] transition hover:border-[#6c5ce7] disabled:opacity-70"
                       >
                         {savingSection === "test-email" ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
                         {savingSection === "test-email" ? "Sending..." : "Send test email"}
@@ -1700,7 +1700,7 @@ export default function SettingsPage() {
                             className={cn(
                               "w-full rounded-md border px-4 py-3 text-left transition",
                               selectedTemplateId === template.id
-                                ? "border-[#0891B2] bg-[#0891B2]/5"
+                                ? "border-[#6c5ce7] bg-[#6c5ce7]/5"
                                 : "border-[rgba(15,23,42,0.06)] bg-white hover:border-[#99F6E4]"
                             )}
                           >
@@ -1855,7 +1855,7 @@ export default function SettingsPage() {
                     title="Audit Log"
                     description="Recent profile, security, export, and access events for this workspace."
                     badge={
-                      <button onClick={handleExportAudit} className="inline-flex items-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-2 text-sm font-medium text-[#0F172A] transition hover:border-[#0891B2] hover:text-[#0891B2]">
+                      <button onClick={handleExportAudit} className="inline-flex items-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-2 text-sm font-medium text-[#0F172A] transition hover:border-[#6c5ce7] hover:text-[#6c5ce7]">
                         <Download size={15} />
                         Export CSV
                       </button>
@@ -1980,7 +1980,7 @@ export default function SettingsPage() {
                     <button
                       onClick={handleInviteUser}
                       disabled={savingSection === "invite"}
-                      className="inline-flex items-center gap-2 rounded-md bg-[#0891B2] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#0E7490] disabled:opacity-70"
+                      className="inline-flex items-center gap-2 rounded-md bg-[#6c5ce7] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#5b4bd5] disabled:opacity-70"
                     >
                       {savingSection === "invite" ? <Loader2 size={15} className="animate-spin" /> : <UserPlus size={15} />}
                       {savingSection === "invite" ? "Inviting..." : "Invite member"}
@@ -1995,7 +1995,7 @@ export default function SettingsPage() {
                       <div key={member.id} className="flex flex-col gap-4 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4 xl:flex-row xl:items-center xl:justify-between">
                         <div>
                           <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#0891B2]/10 text-sm font-semibold text-[#0891B2]">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-sm font-semibold text-[#6c5ce7]">
                               {(member.fullName || member.email).slice(0, 2).toUpperCase()}
                             </div>
                             <div>

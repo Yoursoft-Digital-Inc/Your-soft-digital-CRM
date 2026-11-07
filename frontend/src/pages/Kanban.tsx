@@ -118,11 +118,11 @@ interface KanbanColumn {
 
 const columnColors = {
   teal: {
-    bg: "bg-[#0891B2]/10",
-    border: "border-[#22D3EE]/20",
-    text: "text-[#0891B2]",
-    dot: "bg-[#0891B2]",
-    header: "from-[#22D3EE]/20/5",
+    bg: "bg-violet-500/10",
+    border: "border-violet-500/20",
+    text: "text-violet-600",
+    dot: "bg-violet-500",
+    header: "from-violet-500/20/5",
   },
   gold: {
     bg: "bg-[#D97706]/10",
@@ -132,11 +132,11 @@ const columnColors = {
     header: "from-[#FBBF24]/20/5",
   },
   purple: {
-    bg: "bg-purple-500/10",
-    border: "border-purple-500/20",
-    text: "text-purple-500",
-    dot: "bg-purple-500",
-    header: "from-purple-500/20 to-purple-500/5",
+    bg: "bg-indigo-500/10",
+    border: "border-indigo-500/20",
+    text: "text-indigo-600",
+    dot: "bg-indigo-500",
+    header: "from-indigo-500/20 to-indigo-500/5",
   },
   green: {
     bg: "bg-emerald-500/10",
@@ -148,9 +148,9 @@ const columnColors = {
 };
 
 const priorityColors = {
-  low: { bg: "bg-white/5", text: "text-[#475569]", label: "Low" },
-  medium: { bg: "bg-blue-100", text: "text-[#0891B2]", label: "Medium" },
-  high: { bg: "bg-orange-100", text: "text-orange-600", label: "High" },
+  low: { bg: "bg-slate-100", text: "text-slate-600", label: "Low" },
+  medium: { bg: "bg-violet-100", text: "text-violet-700", label: "Medium" },
+  high: { bg: "bg-indigo-100", text: "text-indigo-700", label: "High" },
   urgent: { bg: "bg-red-100", text: "text-red-600", label: "Urgent" },
 };
 
@@ -267,7 +267,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
         className={cn(
           "group bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4",
           canUpdate && !isSaving && "cursor-grab active:cursor-grabbing select-none",
-          "hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all",
+          "hover:border-violet-500/30 hover:shadow-lg transition-all",
           isDragging && "shadow-lg rotate-2"
         )}
       >
@@ -293,8 +293,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
 
         {(canUpdate || canDelete) && <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`} className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]">
-              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-[#475569]" />}
+            <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`}             className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-[#475569]" />}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -309,7 +308,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
               className="rounded-md"
               disabled={task.status === "todo"}
             >
-              <Circle size={14} className="mr-2 text-[#0891B2]" />
+              <Circle size={14} className="mr-2 text-violet-600" />
               Move to To Do
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -782,7 +781,7 @@ const TaskDialog = ({
               }
               placeholder="Enter task title..."
               required
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20"
             />
           </div>
 
@@ -797,7 +796,7 @@ const TaskDialog = ({
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder="Add a description..."
-              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 resize-none"
+              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20 resize-none"
             />
           </div>
 
@@ -817,7 +816,7 @@ const TaskDialog = ({
                 <SelectContent className="rounded-md">
                   <SelectItem value="todo" className="rounded-md">
                     <div className="flex items-center gap-2">
-                      <Circle size={12} className="text-[#0891B2]" />
+                      <Circle size={12} className="text-violet-600" />
                       To Do
                     </div>
                   </SelectItem>
@@ -862,7 +861,7 @@ const TaskDialog = ({
                     <span className="text-[#475569]">Low</span>
                   </SelectItem>
                   <SelectItem value="medium" className="rounded-md">
-                    <span className="text-[#0891B2]">Medium</span>
+                    <span className="text-violet-600">Medium</span>
                   </SelectItem>
                   <SelectItem value="high" className="rounded-md">
                     <span className="text-orange-600">High</span>
@@ -886,7 +885,7 @@ const TaskDialog = ({
                   setFormData({ ...formData, assignee: e.target.value })
                 }
                 placeholder={demoMode ? "Enter name..." : "Unassigned"}
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20"
               />
             </div>
 
@@ -898,7 +897,7 @@ const TaskDialog = ({
                 onChange={(e) =>
                   setFormData({ ...formData, dueDate: e.target.value })
                 }
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20"
               />
             </div>
           </div>
@@ -914,7 +913,7 @@ const TaskDialog = ({
                 setFormData({ ...formData, tags: e.target.value })
               }
               placeholder="design, frontend, urgent..."
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20"
             />
           </div>
 
@@ -934,7 +933,7 @@ const TaskDialog = ({
             <Button
               type="submit"
               disabled={isLoading || !formData.title.trim()}
-              className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md "
+              className="bg-violet-600 hover:bg-violet-700 text-white rounded-md "
             >
               {isLoading ? (
                 <Loader2 size={16} className="animate-spin mr-2" />
@@ -1285,8 +1284,8 @@ const KanbanPage: React.FC = () => {
             animate={{ opacity: 1, scale: 1 }}
             className="text-center"
           >
-            <div className="w-16 h-16 rounded-md bg-[#0891B2]/10 flex items-center justify-center mx-auto mb-4">
-              <Loader2 className="w-8 h-8 text-[#0891B2] animate-spin" />
+            <div className="w-16 h-16 rounded-md bg-violet-500/10 flex items-center justify-center mx-auto mb-4">
+              <Loader2 className="w-8 h-8 text-violet-600 animate-spin" />
             </div>
             <p className="text-[#94A3B8] font-medium">Loading Kanban Board...</p>
           </motion.div>
@@ -1395,7 +1394,7 @@ const KanbanPage: React.FC = () => {
                   </p>
                   <p className="max-w-40 truncate text-xs text-[#475569]" title={profile.role}>{profile.role}</p>
                 </div>
-                <div className="h-11 w-11 rounded-md bg-[#0891B2] flex items-center justify-center text-[#0F172A] font-bold card-shadow">
+                <div className="h-11 w-11 rounded-md bg-violet-600 flex items-center justify-center text-white font-bold card-shadow">
                   {profile.initials}
                 </div>
               </div>
@@ -1411,11 +1410,11 @@ const KanbanPage: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-8"
+            className="kanban-reference-hero relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-8"
           >
             {/* Background Decorations */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#0891B2]/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-[#D97706]/10 rounded-full blur-3xl" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl" />
+            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl" />
 
             <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               <div>
@@ -1425,15 +1424,15 @@ const KanbanPage: React.FC = () => {
                   transition={{ delay: 0.2 }}
                   className="kanban-reference-eyebrow flex items-center gap-2 mb-3"
                 >
-                  <Sparkles size={20} className="text-[#D97706]" />
-                  <span className="text-[#D97706] text-sm font-medium">
+                  <Sparkles size={20} className="text-violet-600" />
+                  <span className="text-violet-600 text-sm font-medium">
                     Project Management
                   </span>
                 </motion.div>
                 <div className="kanban-reference-title-row">
                   <Sparkles size={22} aria-hidden />
                   <h1 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-2">
-                    <span className="text-[#0891B2]">Kanban</span> Board
+                    <span className="text-violet-600">Kanban</span> Board
                   </h1>
                 </div>
                 <p className="text-[#475569] text-lg max-w-xl">Visualize, manage and move tasks effortlessly across your workflow.</p>
@@ -1442,11 +1441,11 @@ const KanbanPage: React.FC = () => {
             </div>
           </motion.div>
 
-          <div className="kb-stat-grid grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          <div className="kb-stat-grid kanban-reference-stats grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
             {[{ id: "total", title: "Total Tasks", tasks: columns.flatMap((column) => column.tasks), color: "purple", icon: Sparkles }, ...columns].map((item, index) => {
               const Icon = item.icon;
               const count = item.tasks.length;
-              return <motion.div key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
+              return <motion.div key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="kanban-reference-stat-card rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
                 <div className="flex items-center justify-between gap-3"><div><p className="text-xs text-[#85859e]">{item.title}</p><strong className="mt-1 block text-2xl text-[#1a1a2e]">{count}</strong><span className="text-[10px] text-[#aaaabd]">{item.id === "total" ? "Across all columns" : `${totalTasks ? Math.round(count / totalTasks * 100) : 0}% of total`}</span></div><div className={cn("grid h-10 w-10 place-items-center rounded-full", columnColors[item.color as keyof typeof columnColors]?.bg || "bg-[#f1efff]")}><Icon size={17} className={columnColors[item.color as keyof typeof columnColors]?.text || "text-[#6c5ce7]"}/></div></div>
               </motion.div>;
             })}
@@ -1454,14 +1453,14 @@ const KanbanPage: React.FC = () => {
 
           {/* Kanban Columns — viewport-height constrained so all columns are equal */}
           {isMobile ? (
-            <div className="flex gap-4 overflow-x-auto pb-4">
+            <div className="kanban-mobile-columns flex gap-4 overflow-x-auto pb-4">
               {getFilteredColumns().map((column, index) => (
                 <motion.div
                   key={column.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 * index }}
-                  className="min-w-[300px] max-w-[300px] flex-shrink-0"
+                  className="kanban-mobile-column min-w-[300px] max-w-[300px] flex-shrink-0"
                 >
                   <KanbanColumnComponent
                     column={column}
@@ -1479,14 +1478,14 @@ const KanbanPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" style={{ height: 'calc(100vh - 320px)', minHeight: '400px' }}>
+            <div className="kanban-desktop-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" style={{ height: 'calc(100vh - 320px)', minHeight: '400px' }}>
               {getFilteredColumns().map((column, index) => (
                 <motion.div
                   key={column.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 * index }}
-                  className="h-full"
+                  className="kanban-desktop-column h-full"
                 >
                   <KanbanColumnComponent
                     column={column}
@@ -1513,17 +1512,17 @@ const KanbanPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-2 text-center sm:justify-start sm:text-left">
             <span>© {new Date().getFullYear()}</span>
             <span className="font-semibold text-[#0F172A]">Yoursoft</span>
-            <span className="font-semibold text-[#0891B2]">Digital</span>
+            <span className="font-semibold text-violet-600">Digital</span>
             <span>• All rights reserved</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 sm:justify-end">
-            <a href="/privacy-policy" className="transition-colors hover:text-[#0891B2]">
+            <a href="/privacy-policy" className="transition-colors hover:text-violet-600">
               Privacy
             </a>
-            <a href="https://www.zodo.ca/terms-of-service" className="transition-colors hover:text-[#0891B2]">
+            <a href="https://www.zodo.ca/terms-of-service" className="transition-colors hover:text-violet-600">
               Terms
             </a>
-            <a href="https://www.zodo.ca/contact" className="transition-colors hover:text-[#0891B2]">
+            <a href="https://www.zodo.ca/contact" className="transition-colors hover:text-violet-600">
               Support
             </a>
           </div>
@@ -1534,7 +1533,7 @@ const KanbanPage: React.FC = () => {
         <MobileCreateFab
           onClick={() => openAddDialog()}
           ariaLabel="Add Task"
-          className="bg-[#0891B2] shadow-[0_16px_36px_rgba(8,145,178,0.35)] hover:bg-[#0E7490]"
+          className="bg-violet-600 shadow-[0_16px_36px_rgba(108,92,231,0.35)] hover:bg-violet-700"
         >
           <Plus size={22} />
         </MobileCreateFab>
@@ -1611,7 +1610,7 @@ const KanbanPage: React.FC = () => {
             <Button variant="outline" className="rounded-md" onClick={() => setFilterPriority("all")}>
               Clear Filter
             </Button>
-            <Button className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]" onClick={() => setFiltersOpen(false)}>
+            <Button className="rounded-md bg-violet-600 hover:bg-violet-700" onClick={() => setFiltersOpen(false)}>
               Apply Filter
             </Button>
           </DrawerFooter>

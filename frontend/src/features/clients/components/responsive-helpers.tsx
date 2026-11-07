@@ -183,7 +183,7 @@ export function PullToRefreshIndicator({
       style={{ maxHeight: pullDistance > 0 || isRefreshing ? 56 : 0, opacity: pullDistance > 0 || isRefreshing ? 1 : 0 }}
     >
       <div className="flex items-center justify-center gap-2 py-3 text-xs font-medium text-[#475569]">
-        <RefreshCw size={14} className={cn(isRefreshing && "animate-spin", pullDistance >= 72 && "text-[#0891B2]")} />
+        <RefreshCw size={14} className={cn(isRefreshing && "animate-spin", pullDistance >= 72 && "text-[#6c5ce7]")} />
         <span>{isRefreshing ? "Refreshing..." : pullDistance >= 72 ? "Release to refresh" : "Pull to refresh"}</span>
       </div>
     </div>

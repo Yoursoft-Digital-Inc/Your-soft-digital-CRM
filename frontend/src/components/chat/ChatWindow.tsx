@@ -81,8 +81,8 @@ export function ChatWindow({
     return (
       <div className="flex-1 flex items-center justify-center bg-white/5">
         <div className="text-center">
-          <div className="w-24 h-24 bg-[#0891B2]/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <MessageSquare size={40} className="text-[#0891B2]" />
+          <div className="w-24 h-24 bg-[#6c5ce7]/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <MessageSquare size={40} className="text-[#6c5ce7]" />
           </div>
           <h3 className="text-xl font-semibold text-[#0F172A] mb-2">Welcome to Messages</h3>
           <p className="text-[#475569] max-w-sm">
@@ -92,7 +92,7 @@ export function ChatWindow({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={onNewChat}
-            className="mt-6 px-6 py-3 bg-[#0891B2] text-white rounded-md font-medium hover:bg-[#0891B2]/90 transition-all "
+            className="mt-6 px-6 py-3 bg-[#6c5ce7] text-white rounded-md font-medium hover:bg-[#6c5ce7]/90 transition-all "
           >
             <Plus size={18} className="inline mr-2" />
             Start New Chat

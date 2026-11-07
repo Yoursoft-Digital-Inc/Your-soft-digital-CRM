@@ -304,7 +304,7 @@ const mapDepartmentData = (data: ApiDepartment[]): Department[] =>
     headAvatar: department.headAvatar || undefined,
     employeeCount: Number(department.employeeCount || 0),
     budget: Number(department.budget || 0),
-    color: department.color || '#22D3EE',
+    color: department.color || '#8b5cf6',
     createdAt: new Date(department.createdAt || Date.now()),
     isActive: department.isActive !== false,
   }));
@@ -868,12 +868,12 @@ const AllEmployeesPage: React.FC = () => {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="rounded-md border border-[#22D3EE]/20 bg-[#0891B2]/10 p-4"
+          className="rounded-md border border-[#8b5cf6]/20 bg-[#6c5ce7]/10 p-4"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[#0891B2]/20">
-              <Users className="w-5 h-5 text-[#0891B2]" />
+            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[#6c5ce7]/20">
+              <Users className="w-5 h-5 text-[#6c5ce7]" />
             </div>
             <div>
               <p className="font-medium text-[#0F172A]">
@@ -915,7 +915,7 @@ const AllEmployeesPage: React.FC = () => {
                   onView={() => handleViewEmployee(employee)}
                   onDelete={() => handleDeleteEmployee(employee)}
                   onLongPress={() => handleSelectOne(employee.id, !selectedIds.includes(employee.id))}
-                  className={selectedIds.includes(employee.id) ? 'rounded-2xl ring-2 ring-[#22D3EE]/30' : undefined}
+                  className={selectedIds.includes(employee.id) ? 'rounded-2xl ring-2 ring-[#8b5cf6]/30' : undefined}
                   primaryLabel="View"
                   secondaryLabel="Delete"
                 >
@@ -976,7 +976,7 @@ const AllEmployeesPage: React.FC = () => {
           && filters.employmentTypes.length === 0 && (
             <Button
               onClick={openCreateEmployee}
-              className="gap-2 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
+              className="gap-2 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
             >
               <UserPlus className="w-4 h-4" />
               Add Your First Employee
@@ -1033,7 +1033,7 @@ const AllEmployeesPage: React.FC = () => {
         <Button
           onClick={openCreateEmployee}
           size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90 md:hidden"
+          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#6c5ce7]/90 md:hidden"
           aria-label="Add Employee"
         >
           <Plus className="h-5 w-5" />

@@ -117,7 +117,7 @@ export function UserInfoPanel({
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={onCall}
-                        className="p-3 bg-[#0891B2]/10 text-[#0891B2] rounded-md hover:bg-[#0891B2]/20 transition-all"
+                        className="p-3 bg-[#6c5ce7]/10 text-[#6c5ce7] rounded-md hover:bg-[#6c5ce7]/20 transition-all"
                       >
                         <Phone size={18} />
                       </motion.button>
@@ -130,7 +130,7 @@ export function UserInfoPanel({
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={onVideoCall}
-                        className="p-3 bg-[#0891B2]/10 text-[#0891B2] rounded-md hover:bg-[#0891B2]/20 transition-all"
+                        className="p-3 bg-[#6c5ce7]/10 text-[#6c5ce7] rounded-md hover:bg-[#6c5ce7]/20 transition-all"
                       >
                         <Video size={18} />
                       </motion.button>
@@ -143,7 +143,7 @@ export function UserInfoPanel({
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={onEmail}
-                        className="p-3 bg-[#0891B2]/10 text-[#0891B2] rounded-md hover:bg-[#0891B2]/20 transition-all"
+                        className="p-3 bg-[#6c5ce7]/10 text-[#6c5ce7] rounded-md hover:bg-[#6c5ce7]/20 transition-all"
                       >
                         <Mail size={18} />
                       </motion.button>
@@ -252,7 +252,7 @@ export function UserInfoPanel({
               {sharedMedia.length > 6 && (
                 <button
                   onClick={() => setShowAllMedia((prev) => !prev)}
-                  className="text-xs text-[#0891B2] font-medium hover:underline"
+                  className="text-xs text-[#6c5ce7] font-medium hover:underline"
                 >
                   {showAllMedia ? "Show Less" : "See All"}
                 </button>
@@ -288,7 +288,7 @@ export function UserInfoPanel({
               {sharedFiles.length > 4 && (
                 <button
                   onClick={() => setShowAllFiles((prev) => !prev)}
-                  className="text-xs text-[#0891B2] font-medium hover:underline"
+                  className="text-xs text-[#6c5ce7] font-medium hover:underline"
                 >
                   {showAllFiles ? "Show Less" : "See All"}
                 </button>
@@ -303,8 +303,8 @@ export function UserInfoPanel({
                     key={file.id}
                     className="flex items-center gap-3 p-2 rounded-md hover:bg-white/5 cursor-pointer transition-colors"
                   >
-                    <div className="p-2 bg-[#0891B2]/10 rounded-md">
-                      <FileText size={16} className="text-[#0891B2]" />
+                    <div className="p-2 bg-[#6c5ce7]/10 rounded-md">
+                      <FileText size={16} className="text-[#6c5ce7]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-[#0F172A] truncate">{file.name}</p>

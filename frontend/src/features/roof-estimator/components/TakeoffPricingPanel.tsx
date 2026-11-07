@@ -268,7 +268,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                         className={cn(
                             "flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium transition-all",
                             activeSubTab === tab.id
-                                ? "bg-white text-[#0891B2] shadow-sm"
+                                ? "bg-white text-[#6c5ce7] shadow-sm"
                                 : "text-[#64748B] hover:text-[#334155]"
                         )}
                     >
@@ -285,7 +285,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                 {activeSubTab === "measure" && (
                     <motion.div key="measure" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="space-y-4">
                         {/* Plan vs True Area */}
-                        <div className="bg-gradient-to-r from-[#0891B2]/5 to-[#22D3EE]/5 rounded-lg p-4 border border-[#0891B2]/10">
+                        <div className="bg-gradient-to-r from-[#6c5ce7]/5 to-[#8b5cf6]/5 rounded-lg p-4 border border-[#6c5ce7]/10">
                             <div className="flex items-center justify-between mb-3">
                                 <h4 className="text-sm font-semibold text-[#0F172A]">Roof Measurements</h4>
                                 <Badge variant="outline" className="text-[10px]">
@@ -300,9 +300,9 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                                     <p className="text-lg font-bold text-[#0F172A]">{fmtNumber(estimate.roofAreaSqft, 0)}</p>
                                     <p className="text-[10px] text-[#94A3B8]">sq ft</p>
                                 </div>
-                                <div className="bg-white rounded-md p-3 text-center border border-[#0891B2]/20">
-                                    <p className="text-[10px] text-[#0891B2] mb-1">True Surface</p>
-                                    <p className="text-lg font-bold text-[#0891B2]">{fmtNumber(trueArea, 0)}</p>
+                                <div className="bg-white rounded-md p-3 text-center border border-[#6c5ce7]/20">
+                                    <p className="text-[10px] text-[#6c5ce7] mb-1">True Surface</p>
+                                    <p className="text-lg font-bold text-[#6c5ce7]">{fmtNumber(trueArea, 0)}</p>
                                     <p className="text-[10px] text-[#94A3B8]">sq ft ({fmtNumber(multiplier, 3)}×)</p>
                                 </div>
                                 <div className="bg-white rounded-md p-3 text-center border border-[rgba(15,23,42,0.06)]">
@@ -372,7 +372,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                                         type="checkbox"
                                         checked={tearOff}
                                         onChange={(e) => setTearOff(e.target.checked)}
-                                        className="w-4 h-4 rounded border-gray-300 text-[#0891B2] focus:ring-[#0891B2]"
+                                        className="w-4 h-4 rounded border-gray-300 text-[#6c5ce7] focus:ring-[#6c5ce7]"
                                     />
                                     <span className="text-xs text-[#475569]">Tear-off needed</span>
                                 </label>
@@ -381,7 +381,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
 
                         <Button
                             onClick={() => setActiveSubTab("takeoff")}
-                            className="w-full bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
+                            className="w-full bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
                         >
                             Continue to Takeoff <ArrowRight className="ml-2 w-4 h-4" />
                         </Button>
@@ -404,7 +404,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                                         className={cn(
                                             "p-3 rounded-lg border-2 text-left transition-all",
                                             selectedMaterialType === mt.value
-                                                ? "border-[#0891B2] bg-[#0891B2]/5"
+                                                ? "border-[#6c5ce7] bg-[#6c5ce7]/5"
                                                 : "border-transparent bg-[#F8FAFC] hover:bg-[#F1F5F9]"
                                         )}
                                     >
@@ -440,7 +440,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                         <Button
                             onClick={handleGenerateTakeoff}
                             disabled={generatingTakeoff}
-                            className="w-full bg-[#0891B2] hover:bg-[#0891B2]/90 text-white font-medium"
+                            className="w-full bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white font-medium"
                         >
                             {generatingTakeoff ? (
                                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Calculating...</>
@@ -454,7 +454,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <h4 className="text-sm font-semibold text-[#0F172A]">{currentTakeoff.scenarioName}</h4>
-                                    <Badge className="bg-[#0891B2]/10 text-[#0891B2] text-[10px]">
+                                    <Badge className="bg-[#6c5ce7]/10 text-[#6c5ce7] text-[10px]">
                                         {currentTakeoff.items.length} items
                                     </Badge>
                                 </div>
@@ -566,7 +566,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                         <div className="bg-white rounded-lg p-4 border border-[rgba(15,23,42,0.06)]">
                             <div className="flex items-center justify-between mb-3">
                                 <h4 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
-                                    <Hammer className="w-4 h-4 text-[#0891B2]" />
+                                    <Hammer className="w-4 h-4 text-[#6c5ce7]" />
                                     Labor Calculator
                                 </h4>
                                 <Button
@@ -602,9 +602,9 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                                             <span className="font-medium text-orange-700">{fmtCurrency(laborResult.tearOff.total)}</span>
                                         </div>
                                     )}
-                                    <div className="flex justify-between bg-[#0891B2]/5 rounded-md p-2.5 font-semibold">
-                                        <span className="text-[#0891B2]">Total Labor</span>
-                                        <span className="text-[#0891B2]">{fmtCurrency(laborResult.grossTotalLabor)}</span>
+                                    <div className="flex justify-between bg-[#6c5ce7]/5 rounded-md p-2.5 font-semibold">
+                                        <span className="text-[#6c5ce7]">Total Labor</span>
+                                        <span className="text-[#6c5ce7]">{fmtCurrency(laborResult.grossTotalLabor)}</span>
                                     </div>
                                 </motion.div>
                             )}
@@ -614,7 +614,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                         {savedTakeoffs.length > 0 && (
                             <div className="bg-white rounded-lg p-4 border border-[rgba(15,23,42,0.06)]">
                                 <h4 className="text-sm font-semibold text-[#0F172A] mb-3 flex items-center gap-2">
-                                    <Package className="w-4 h-4 text-[#0891B2]" />
+                                    <Package className="w-4 h-4 text-[#6c5ce7]" />
                                     Saved Takeoffs
                                 </h4>
                                 <div className="space-y-2">
@@ -660,12 +660,12 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                                         className={cn(
                                             "p-2.5 rounded-lg border-2 text-left text-xs transition-all flex items-center gap-2",
                                             selectedScenarios.includes(mt.value)
-                                                ? "border-[#0891B2] bg-[#0891B2]/5"
+                                                ? "border-[#6c5ce7] bg-[#6c5ce7]/5"
                                                 : "border-transparent bg-[#F8FAFC]"
                                         )}
                                     >
                                         {selectedScenarios.includes(mt.value) && (
-                                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0891B2]" />
+                                            <CheckCircle2 className="w-3.5 h-3.5 text-[#6c5ce7]" />
                                         )}
                                         <span>{mt.icon} {mt.label}</span>
                                     </button>
@@ -676,7 +676,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                         <Button
                             onClick={handleGenerateScenarios}
                             disabled={generatingScenarios || selectedScenarios.length < 2}
-                            className="w-full bg-[#0891B2] hover:bg-[#0891B2]/90 text-white font-medium"
+                            className="w-full bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white font-medium"
                         >
                             {generatingScenarios ? (
                                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Comparing...</>
@@ -708,7 +708,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                                                         <Badge className="bg-green-100 text-green-700 text-[10px]">Best Value</Badge>
                                                     )}
                                                 </div>
-                                                <span className="text-lg font-bold text-[#0891B2]">{fmtCurrency(s.totalPrice)}</span>
+                                                <span className="text-lg font-bold text-[#6c5ce7]">{fmtCurrency(s.totalPrice)}</span>
                                             </div>
                                             <div className="grid grid-cols-4 gap-2 text-center text-[10px]">
                                                 <div className="bg-[#F8FAFC] rounded p-1.5">

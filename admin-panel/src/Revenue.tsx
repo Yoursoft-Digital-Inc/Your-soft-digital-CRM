@@ -3,7 +3,7 @@ import { getRevenue } from './api';
 import { DollarSign, TrendingUp, Loader2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
-const COLORS = ['#06b6d4', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+const COLORS = ['#6c5ce7', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
 const fmt = (n: number) => n >= 1_000 ? `$${(n / 1_000).toFixed(1)}K` : `$${n.toFixed(0)}`;
 
 interface RevenueData {
@@ -25,7 +25,7 @@ export default function RevenuePage() {
         getRevenue().then(r => setData(r.data.data)).catch(() => { }).finally(() => setLoading(false));
     }, []);
 
-    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><Loader2 size={32} className="animate-spin" style={{ color: '#06b6d4' }} /></div>;
+    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><Loader2 size={32} className="animate-spin" style={{ color: '#6c5ce7' }} /></div>;
     if (!data) return <p style={{ color: '#ef4444', padding: '2rem' }}>Failed to load revenue data</p>;
 
     const planData = Object.entries(data.revenueByPlan).map(([name, value]) => ({ name, value }));
@@ -37,7 +37,7 @@ export default function RevenuePage() {
 
             <div className="grid-4" style={{ marginBottom: '1.5rem' }}>
                 {[
-                    { label: 'Total Revenue', value: fmt(data.totalRevenue), color: '#06b6d4', icon: DollarSign },
+                    { label: 'Total Revenue', value: fmt(data.totalRevenue), color: '#6c5ce7', icon: DollarSign },
                     { label: 'This Month', value: fmt(data.revenueThisMonth), color: '#10b981', icon: TrendingUp },
                     { label: 'MRR', value: fmt(data.mrr), color: '#f59e0b', icon: DollarSign },
                     { label: 'ARR', value: fmt(data.arr), color: '#8b5cf6', icon: TrendingUp },
@@ -62,7 +62,7 @@ export default function RevenuePage() {
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="name" /><YAxis />
                             <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }} />
-                            <Bar dataKey="value" fill="#06b6d4" radius={[6, 6, 0, 0]} />
+                            <Bar dataKey="value" fill="#6c5ce7" radius={[6, 6, 0, 0]} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
@@ -87,7 +87,7 @@ export default function RevenuePage() {
                         <thead><tr><th>#</th><th>Tenant</th><th>Revenue</th></tr></thead>
                         <tbody>
                             {data.topPayingTenants.map((t, i) => (
-                                <tr key={i}><td style={{ fontWeight: 600, color: '#06b6d4' }}>{i + 1}</td><td>{t.name}</td><td style={{ fontWeight: 600 }}>${t.revenue.toLocaleString()}</td></tr>
+                                <tr key={i}><td style={{ fontWeight: 600, color: '#6c5ce7' }}>{i + 1}</td><td>{t.name}</td><td style={{ fontWeight: 600 }}>${t.revenue.toLocaleString()}</td></tr>
                             ))}
                         </tbody>
                     </table>

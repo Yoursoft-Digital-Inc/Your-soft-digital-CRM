@@ -98,7 +98,7 @@ export const LeaveRequestTable: React.FC<LeaveRequestTableProps> = ({
             return (
               <TableRow
                 key={request.id}
-                className={isSelected ? 'bg-[#0891B2]/5' : ''}
+                className={isSelected ? 'bg-[#6c5ce7]/5' : ''}
               >
                 {showSelection && (
                   <TableCell>
@@ -115,7 +115,7 @@ export const LeaveRequestTable: React.FC<LeaveRequestTableProps> = ({
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
                       <AvatarImage src={request.employeeAvatar} />
-                      <AvatarFallback className="bg-[#0891B2]/10 text-[#0891B2]">
+                      <AvatarFallback className="bg-[#6c5ce7]/10 text-[#6c5ce7]">
                         {getInitials(nameParts[0], nameParts[1] || '')}
                       </AvatarFallback>
                     </Avatar>

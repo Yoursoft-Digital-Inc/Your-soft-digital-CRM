@@ -161,7 +161,7 @@ export default function TenantDetailPage() {
     if (loading) {
         return (
             <div className="card" style={{ minHeight: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Loader2 size={24} className="animate-spin" style={{ color: '#06b6d4' }} />
+                <Loader2 size={24} className="animate-spin" style={{ color: '#6c5ce7' }} />
             </div>
         );
     }
@@ -205,7 +205,7 @@ export default function TenantDetailPage() {
                         />
                     ) : (
                         <div style={{ width: 92, height: 92, borderRadius: 16, border: '1px solid var(--border)', background: 'rgba(6,182,212,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Building2 size={32} color="#06b6d4" />
+                            <Building2 size={32} color="#6c5ce7" />
                         </div>
                     )}
 
@@ -227,23 +227,23 @@ export default function TenantDetailPage() {
 
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
                             <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1' }}>
-                                <Mail size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
+                                <Mail size={15} style={{ marginTop: 2, color: '#6c5ce7' }} />
                                 <span>{tenant.company.email || 'No company email'}</span>
                             </div>
                             <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1' }}>
-                                <Phone size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
+                                <Phone size={15} style={{ marginTop: 2, color: '#6c5ce7' }} />
                                 <span>{tenant.company.phone || 'No phone'}</span>
                             </div>
                             <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1', gridColumn: '1 / -1' }}>
-                                <MapPin size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
+                                <MapPin size={15} style={{ marginTop: 2, color: '#6c5ce7' }} />
                                 <span>{tenant.company.address || 'No address configured'}</span>
                             </div>
                             <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1' }}>
-                                <CalendarDays size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
+                                <CalendarDays size={15} style={{ marginTop: 2, color: '#6c5ce7' }} />
                                 <span>Created {formatDate(tenant.createdAt)}</span>
                             </div>
                             <div style={{ display: 'flex', gap: '0.5rem', color: '#cbd5e1' }}>
-                                <CreditCard size={15} style={{ marginTop: 2, color: '#06b6d4' }} />
+                                <CreditCard size={15} style={{ marginTop: 2, color: '#6c5ce7' }} />
                                 <span>{tenant.subscription?.billingCycle || 'No billing cycle'}</span>
                             </div>
                         </div>
@@ -271,7 +271,7 @@ export default function TenantDetailPage() {
             <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
                 <div className="card">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-                        <Users size={18} color="#06b6d4" />
+                        <Users size={18} color="#6c5ce7" />
                         <div style={{ fontWeight: 700 }}>Users & Emails</div>
                     </div>
                     <div style={{ display: 'grid', gap: '0.75rem' }}>
@@ -302,7 +302,7 @@ export default function TenantDetailPage() {
                 <div style={{ display: 'grid', gap: '1rem' }}>
                     <div className="card">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-                            <WandSparkles size={18} color="#06b6d4" />
+                            <WandSparkles size={18} color="#6c5ce7" />
                             <div style={{ fontWeight: 700 }}>Usage Snapshot</div>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.9rem' }}>
@@ -317,7 +317,7 @@ export default function TenantDetailPage() {
 
                     <div className="card">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-                            <Wallet size={18} color="#06b6d4" />
+                            <Wallet size={18} color="#6c5ce7" />
                             <div style={{ fontWeight: 700 }}>Recent Recharges & Charges</div>
                         </div>
                         <div style={{ display: 'grid', gap: '0.65rem' }}>

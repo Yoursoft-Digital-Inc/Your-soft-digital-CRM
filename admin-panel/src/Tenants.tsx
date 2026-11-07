@@ -117,7 +117,7 @@ export default function TenantsPage() {
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 {loading ? (
                     <div style={{ padding: '3rem', textAlign: 'center' }}>
-                        <Loader2 size={24} className="animate-spin" style={{ color: '#06b6d4', margin: '0 auto' }} />
+                        <Loader2 size={24} className="animate-spin" style={{ color: '#6c5ce7', margin: '0 auto' }} />
                     </div>
                 ) : (
                     <div style={{ overflowX: 'auto' }}>
@@ -159,7 +159,7 @@ export default function TenantsPage() {
                                                     <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>No users</span>
                                                 )}
                                                 {tenant.userCount > 3 && (
-                                                    <span style={{ fontSize: '0.72rem', color: '#06b6d4' }}>
+                                                    <span style={{ fontSize: '0.72rem', color: '#6c5ce7' }}>
                                                         +{tenant.userCount - 3} more
                                                     </span>
                                                 )}
@@ -167,7 +167,7 @@ export default function TenantsPage() {
                                         </td>
                                         <td>{statusBadge(tenant.status)}</td>
                                         <td>
-                                            <span style={{ color: '#06b6d4', fontWeight: 500 }}>
+                                            <span style={{ color: '#6c5ce7', fontWeight: 500 }}>
                                                 {tenant.subscription?.planType || tenant.subscriptionTier || 'Free'}
                                             </span>
                                         </td>

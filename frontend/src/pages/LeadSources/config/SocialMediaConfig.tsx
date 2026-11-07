@@ -222,7 +222,7 @@ const SocialMediaConfig = ({ formData, setFormData }: SourceConfigProps) => {
           <div className="grid grid-cols-2 gap-3 pl-4 border-l-2 border-green-200">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs text-[#475569]">
-                <Link2 size={12} className="text-[#0891B2]" />
+                <Link2 size={12} className="text-[#6c5ce7]" />
                 Use estimated spend until your bridge syncs ad costs.
               </div>
               <Label className="text-sm text-[#475569]">Avg. Cost Per Lead ($)</Label>

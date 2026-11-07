@@ -163,10 +163,10 @@ function DataTable({ title, icon: Icon, children, action }: { title: string; ico
   return (
     <div className="space-y-4">
       <div className="relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-6 md:p-8">
-        <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-[#0891B2]/10 blur-3xl" />
+        <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-[#6c5ce7]/10 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white text-[#0891B2] shadow-sm"><Icon className="h-5 w-5" /></div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white text-[#6c5ce7] shadow-sm"><Icon className="h-5 w-5" /></div>
             <div>
               <p className="text-sm font-medium text-[#D97706]">Sample data only</p>
               <h2 className="text-3xl font-bold text-[#0F172A] md:text-4xl">{title}</h2>

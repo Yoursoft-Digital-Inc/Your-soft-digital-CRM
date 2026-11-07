@@ -151,7 +151,7 @@ export default function AddressAutocompleteInput({
               className="flex w-full items-center gap-2 border-b border-gray-100 px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#f8fafc] last:border-b-0"
               onClick={() => void handleSelectSuggestion(suggestion)}
             >
-              <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-[#0891B2]" />
+              <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-[#6c5ce7]" />
               <span className="truncate">{suggestion.description}</span>
             </button>
           ))}

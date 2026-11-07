@@ -34,7 +34,7 @@ export function ProjectBreakdown({ projects, onViewProject }: ProjectBreakdownPr
           <h3 className="text-lg font-semibold text-[#0F172A]">Project Breakdown</h3>
           <p className="text-sm text-[#475569]">{formatHoursMinutes(totalTracked * 3600)} total</p>
         </div>
-        <button className="text-sm text-[#0891B2] font-medium hover:underline">
+        <button className="text-sm text-[#6c5ce7] font-medium hover:underline">
           View All
         </button>
       </div>
@@ -62,14 +62,14 @@ export function ProjectBreakdown({ projects, onViewProject }: ProjectBreakdownPr
                     style={{
                       backgroundColor:
                         project.color === "teal"
-                          ? "#22D3EE"
+                          ? "#8b5cf6"
                           : project.color === "gold"
                           ? "#FBBF24"
                           : project.color,
                     }}
                   />
                   <div>
-                    <p className="font-medium text-[#0F172A] group-hover:text-[#0891B2] transition-colors">
+                    <p className="font-medium text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
                       {project.name}
                     </p>
                     <p className="text-xs text-[#475569]">{project.client}</p>
@@ -121,7 +121,7 @@ export function ProjectBreakdown({ projects, onViewProject }: ProjectBreakdownPr
                         ? "bg-red-500"
                         : progress >= 70
                         ? "bg-yellow-500"
-                        : "bg-[#0891B2]"
+                        : "bg-[#6c5ce7]"
                     )}
                   />
                 </div>

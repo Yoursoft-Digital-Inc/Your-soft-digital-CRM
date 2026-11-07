@@ -133,7 +133,7 @@ const mapDepartmentData = (data: ApiDepartment[]): Department[] =>
     headAvatar: department.headAvatar || undefined,
     employeeCount: Number(department.employeeCount || 0),
     budget: Number(department.budget || 0),
-    color: department.color || '#22D3EE',
+    color: department.color || '#8b5cf6',
     createdAt: new Date(department.createdAt || Date.now()),
     isActive: department.isActive !== false,
   }));
@@ -401,7 +401,7 @@ const DepartmentsPage: React.FC = () => {
           </Button>
           <Button
             onClick={openCreateDepartment}
-            className="gap-2 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white "
+            className="gap-2 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white "
           >
             <Plus className="w-4 h-4" />
             Add Department
@@ -481,7 +481,7 @@ const DepartmentsPage: React.FC = () => {
           <Button
             variant={viewMode === 'grid' ? 'default' : 'ghost'}
             size="icon"
-            className={`h-8 w-8 ${viewMode === 'grid' ? 'bg-[#0891B2] hover:bg-[#0891B2]/90' : ''}`}
+            className={`h-8 w-8 ${viewMode === 'grid' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''}`}
             onClick={() => setViewMode('grid')}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -489,7 +489,7 @@ const DepartmentsPage: React.FC = () => {
           <Button
             variant={viewMode === 'list' ? 'default' : 'ghost'}
             size="icon"
-            className={`h-8 w-8 ${viewMode === 'list' ? 'bg-[#0891B2] hover:bg-[#0891B2]/90' : ''}`}
+            className={`h-8 w-8 ${viewMode === 'list' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''}`}
             onClick={() => setViewMode('list')}
           >
             <List className="w-4 h-4" />
@@ -569,7 +569,7 @@ const DepartmentsPage: React.FC = () => {
         <Button
           onClick={openCreateDepartment}
           size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90 sm:hidden"
+          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#6c5ce7]/90 sm:hidden"
           aria-label="Add Department"
         >
           <Plus className="h-5 w-5" />

@@ -129,7 +129,7 @@ export const expenseRows: ExpenseRow[] = [
 ];
 
 export const expenseCategories: ExpenseCategory[] = [
-    { name: "Marketing", amount: 40500, budget: 50000, color: "#0891B2" },
+    { name: "Marketing", amount: 40500, budget: 50000, color: "#6c5ce7" },
     { name: "Software", amount: 60000, budget: 65000, color: "#7C3AED" },
     { name: "Travel", amount: 13250, budget: 20000, color: "#16A34A" },
     { name: "Events", amount: 15000, budget: 25000, color: "#D97706" },

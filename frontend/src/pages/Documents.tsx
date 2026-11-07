@@ -65,7 +65,7 @@ const fileIcons: Record<string, { icon: LucideIcon; color: string; bg: string }>
 };
 
 const mockFolders: Folder[] = [
-  { id: "f1", name: "Contracts", count: 12, icon: FileText, color: "text-[#0891B2]" },
+  { id: "f1", name: "Contracts", count: 12, icon: FileText, color: "text-[#6c5ce7]" },
   { id: "f2", name: "Proposals", count: 8, icon: FileText, color: "text-purple-600" },
   { id: "f3", name: "Invoices", count: 24, icon: FileSpreadsheet, color: "text-green-600" },
   { id: "f4", name: "Marketing", count: 15, icon: FileImage, color: "text-orange-600" },
@@ -219,7 +219,7 @@ const DocumentsPage = () => {
           {/* Header */}
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center"><FileText size={20} className="text-[#0891B2]" /></div>
+              <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center"><FileText size={20} className="text-[#6c5ce7]" /></div>
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Documents</h1>
                 <p className="text-sm text-[#94A3B8]">{stats.totalFiles} files · {formatFileSize(stats.totalSize)} total</p>
@@ -230,7 +230,7 @@ const DocumentsPage = () => {
                 onClick={() => { setDocuments([...mockDocuments]); toast({ title: "Refreshed" }); }}>
                 <RefreshCw size={16} className="mr-2" />Refresh
               </Button>
-              <Button size="sm" className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md" onClick={() => setIsUploadOpen(true)}>
+              <Button size="sm" className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md" onClick={() => setIsUploadOpen(true)}>
                 <Upload size={16} className="mr-2" />Upload
               </Button>
             </div>
@@ -240,8 +240,8 @@ const DocumentsPage = () => {
           {aiInsights.length > 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6">
               <div className="flex items-center gap-2 mb-2">
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#0891B2]/10 to-purple-500/10 rounded-full">
-                  <Sparkles size={12} className="text-[#0891B2]" /><span className="text-xs font-semibold text-[#0891B2]">AI Insights</span>
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#6c5ce7]/10 to-purple-500/10 rounded-full">
+                  <Sparkles size={12} className="text-[#6c5ce7]" /><span className="text-xs font-semibold text-[#6c5ce7]">AI Insights</span>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -264,14 +264,14 @@ const DocumentsPage = () => {
           {/* Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
             {[
-              { label: "Total Files", value: stats.totalFiles, icon: FileText, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10" },
+              { label: "Total Files", value: stats.totalFiles, icon: FileText, color: "text-[#6c5ce7]", bg: "bg-[#6c5ce7]/10" },
               { label: "Storage Used", value: formatFileSize(stats.totalSize), icon: HardDrive, color: "text-purple-600", bg: "bg-purple-100" },
               { label: "Shared Files", value: stats.sharedFiles, icon: Share2, color: "text-green-600", bg: "bg-green-100" },
               { label: "Starred", value: stats.starredFiles, icon: Star, color: "text-amber-600", bg: "bg-amber-100" },
             ].map((s, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                 whileHover={{ y: -4 }}
-                className="bg-white rounded-md p-4 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all">
+                className="bg-white rounded-md p-4 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all">
                 <div className="flex items-center justify-between">
                   <div><p className="text-xs text-[#94A3B8]">{s.label}</p><p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{s.value}</p></div>
                   <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", s.bg)}><s.icon size={18} className={s.color} /></div>
@@ -289,8 +289,8 @@ const DocumentsPage = () => {
                 return (
                   <motion.button key={folder.id} whileHover={{ y: -2 }}
                     onClick={() => setCategoryFilter(folder.name)}
-                    className={cn("bg-white rounded-md p-3 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow transition-all text-left",
-                      categoryFilter === folder.name && "border-[#0891B2] bg-[#0891B2]/5")}>
+                    className={cn("bg-white rounded-md p-3 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow transition-all text-left",
+                      categoryFilter === folder.name && "border-[#6c5ce7] bg-[#6c5ce7]/5")}>
                     <FolderOpen size={20} className={folder.color} />
                     <p className="text-sm font-medium text-[#0F172A] mt-2">{folder.name}</p>
                     <p className="text-xs text-[#94A3B8]">{folder.count} files</p>
@@ -324,8 +324,8 @@ const DocumentsPage = () => {
                 </SelectContent>
               </Select>
               <div className="flex border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
-                <button onClick={() => setViewMode("list")} className={cn("p-2.5 transition-colors", viewMode === "list" ? "bg-[#0891B2] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}><List size={16} /></button>
-                <button onClick={() => setViewMode("grid")} className={cn("p-2.5 transition-colors", viewMode === "grid" ? "bg-[#0891B2] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}><LayoutGrid size={16} /></button>
+                <button onClick={() => setViewMode("list")} className={cn("p-2.5 transition-colors", viewMode === "list" ? "bg-[#6c5ce7] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}><List size={16} /></button>
+                <button onClick={() => setViewMode("grid")} className={cn("p-2.5 transition-colors", viewMode === "grid" ? "bg-[#6c5ce7] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}><LayoutGrid size={16} /></button>
               </div>
             </div>
             {/* Bulk */}
@@ -352,7 +352,7 @@ const DocumentsPage = () => {
               <FolderOpen size={48} className="text-[#94A3B8] mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-[#0F172A] mb-2">No documents found</h3>
               <p className="text-[#94A3B8] mb-4">Upload your first document to get started</p>
-              <Button className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md" onClick={() => setIsUploadOpen(true)}>
+              <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md" onClick={() => setIsUploadOpen(true)}>
                 <Upload size={16} className="mr-2" />Upload Document
               </Button>
             </div>
@@ -364,7 +364,7 @@ const DocumentsPage = () => {
                     <th className="py-3 px-4 text-left w-8">
                       <Checkbox checked={selectedIds.size === filtered.length && filtered.length > 0}
                         onCheckedChange={(c) => setSelectedIds(c ? new Set(filtered.map(d => d.id)) : new Set())}
-                        className="border-slate-300 data-[state=checked]:bg-[#0891B2]" />
+                        className="border-slate-300 data-[state=checked]:bg-[#6c5ce7]" />
                     </th>
                     <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Name</th>
                     <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Category</th>
@@ -390,13 +390,13 @@ const DocumentsPage = () => {
                                 else nextIds.delete(doc.id);
                                 setSelectedIds(nextIds);
                               }}
-                              className="border-slate-300 data-[state=checked]:bg-[#0891B2]" />
+                              className="border-slate-300 data-[state=checked]:bg-[#6c5ce7]" />
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-3">
                               <div className={cn("w-10 h-10 rounded-md flex items-center justify-center shrink-0", fi.bg)}><FileIcon size={18} className={fi.color} /></div>
                               <div className="min-w-0">
-                                <p className="text-sm font-medium text-[#0F172A] truncate max-w-[300px] group-hover:text-[#0891B2] transition-colors">{doc.name}</p>
+                                <p className="text-sm font-medium text-[#0F172A] truncate max-w-[300px] group-hover:text-[#6c5ce7] transition-colors">{doc.name}</p>
                                 <div className="flex items-center gap-2 mt-0.5">
                                   {doc.starred && <Star size={10} className="text-amber-500 fill-amber-500" />}
                                   {doc.shared && <Globe size={10} className="text-green-500" />}
@@ -447,7 +447,7 @@ const DocumentsPage = () => {
                   return (
                     <motion.div key={doc.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
                       whileHover={{ y: -4 }}
-                      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 hover:border-[#22D3EE]/30 hover:shadow-lg transition-all cursor-pointer group"
+                      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all cursor-pointer group"
                       onClick={() => { setCurrentDoc(doc); setIsDetailOpen(true); }}>
                       <div className="flex items-start justify-between mb-3">
                         <div className={cn("w-12 h-12 rounded-md flex items-center justify-center", fi.bg)}><FileIcon size={22} className={fi.color} /></div>
@@ -456,7 +456,7 @@ const DocumentsPage = () => {
                           {doc.shared && <Globe size={14} className="text-green-500" />}
                         </div>
                       </div>
-                      <p className="text-sm font-semibold text-[#0F172A] truncate group-hover:text-[#0891B2] transition-colors">{doc.name}</p>
+                      <p className="text-sm font-semibold text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors">{doc.name}</p>
                       <div className="flex items-center gap-2 mt-2">
                         <Badge variant="secondary" className="text-[10px] rounded-md">{doc.category}</Badge>
                         <span className="text-xs text-[#94A3B8]">{formatFileSize(doc.size)}</span>
@@ -483,7 +483,7 @@ const DocumentsPage = () => {
           </div>
           <div className="p-6 space-y-4">
             {/* Drop zone */}
-            <div className="border-2 border-dashed border-[rgba(15,23,42,0.1)] rounded-md p-8 text-center hover:border-[#0891B2]/30 transition-colors cursor-pointer">
+            <div className="border-2 border-dashed border-[rgba(15,23,42,0.1)] rounded-md p-8 text-center hover:border-[#6c5ce7]/30 transition-colors cursor-pointer">
               <Upload size={32} className="text-[#94A3B8] mx-auto mb-3" />
               <p className="text-sm font-medium text-[#0F172A]">Drop files here or click to browse</p>
               <p className="text-xs text-[#94A3B8] mt-1">Supports PDF, DOCX, XLSX, PNG, JPG, MP4, ZIP</p>
@@ -504,7 +504,7 @@ const DocumentsPage = () => {
           </div>
           <DialogFooter className="p-6 pt-0 gap-3">
             <Button variant="outline" onClick={() => setIsUploadOpen(false)} className="rounded-md">Cancel</Button>
-            <Button onClick={handleUpload} disabled={!uploadForm.name} className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"><Upload size={16} className="mr-2" />Upload</Button>
+            <Button onClick={handleUpload} disabled={!uploadForm.name} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"><Upload size={16} className="mr-2" />Upload</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -515,7 +515,7 @@ const DocumentsPage = () => {
           {currentDoc && (() => {
             const fi = fileIcons[currentDoc.type] || fileIcons.other; const FileIcon = fi.icon;
             return (<>
-              <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#0891B2]/5 to-transparent">
+              <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#6c5ce7]/5 to-transparent">
                 <div className="flex items-center gap-4">
                   <div className={cn("w-14 h-14 rounded-md flex items-center justify-center", fi.bg)}><FileIcon size={28} className={fi.color} /></div>
                   <div className="flex-1 min-w-0">
@@ -538,7 +538,7 @@ const DocumentsPage = () => {
                 </div>
                 {currentDoc.linkedEntity && (
                   <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Linked To</p>
-                    <p className="text-sm text-[#0891B2] font-medium">{currentDoc.linkedEntity.type}: {currentDoc.linkedEntity.name}</p></div>
+                    <p className="text-sm text-[#6c5ce7] font-medium">{currentDoc.linkedEntity.type}: {currentDoc.linkedEntity.name}</p></div>
                 )}
                 {currentDoc.tags.length > 0 && (
                   <div><p className="text-xs text-[#94A3B8] mb-1">Tags</p><div className="flex flex-wrap gap-1">{currentDoc.tags.map(t => <Badge key={t} variant="secondary" className="text-xs rounded-md">#{t}</Badge>)}</div></div>

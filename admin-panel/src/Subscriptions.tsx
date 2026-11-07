@@ -3,7 +3,7 @@ import { getSubscriptions } from './api';
 import { CreditCard, TrendingDown, RefreshCw, Loader2, AlertTriangle } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
-const COLORS = ['#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+const COLORS = ['#6c5ce7', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 interface SubData {
     total: number; active: number; trial: number; cancelled: number; expired: number;
@@ -20,7 +20,7 @@ export default function SubscriptionsPage() {
         getSubscriptions().then(r => setData(r.data.data)).catch(() => { }).finally(() => setLoading(false));
     }, []);
 
-    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><Loader2 size={32} className="animate-spin" style={{ color: '#06b6d4' }} /></div>;
+    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem' }}><Loader2 size={32} className="animate-spin" style={{ color: '#6c5ce7' }} /></div>;
     if (!data) return <p style={{ color: '#ef4444', padding: '2rem' }}>Failed to load data</p>;
 
     const distData = data.planDistribution.map(p => ({ name: p.plan, value: p.count }));
@@ -35,7 +35,7 @@ export default function SubscriptionsPage() {
                     { label: 'Trial', value: data.trial, icon: CreditCard, color: '#f59e0b' },
                     { label: 'Cancelled', value: data.cancelled, icon: TrendingDown, color: '#ef4444' },
                     { label: 'Expired', value: data.expired, icon: AlertTriangle, color: '#94a3b8' },
-                    { label: 'Renewals (7d)', value: data.upcomingRenewals7Days, icon: RefreshCw, color: '#06b6d4' },
+                    { label: 'Renewals (7d)', value: data.upcomingRenewals7Days, icon: RefreshCw, color: '#6c5ce7' },
                     { label: 'Renewals (30d)', value: data.upcomingRenewals30Days, icon: RefreshCw, color: '#8b5cf6' },
                     { label: 'Conversion Rate', value: `${data.trialToPaidConversionRate}%`, icon: TrendingDown, color: '#10b981', raw: true },
                     { label: 'Churn Rate', value: `${data.churnRate}%`, icon: TrendingDown, color: '#ef4444', raw: true },

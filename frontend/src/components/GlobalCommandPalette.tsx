@@ -259,7 +259,7 @@ export function GlobalCommandPalette({
                       onSelect={() => handleSelect(item.action)}
                       className="rounded-md px-3 py-3"
                     >
-                      <item.icon className="mr-3 h-4 w-4 text-[#0891B2]" />
+                      <item.icon className="mr-3 h-4 w-4 text-[#6c5ce7]" />
                       <span className="text-sm text-[#0F172A]">{item.label}</span>
                       {item.shortcut ? <CommandShortcut>{item.shortcut}</CommandShortcut> : null}
                     </CommandItem>

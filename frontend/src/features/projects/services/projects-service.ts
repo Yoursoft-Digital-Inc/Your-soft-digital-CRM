@@ -186,7 +186,7 @@ const STATUS_COLOR_MAP: Partial<Record<ProjectStatus, string>> = {
   PENDING: "#F59E0B",
   APPROVED: "#3B82F6",
   SCHEDULED: "#6366F1",
-  IN_PROGRESS: "#0891B2",
+  IN_PROGRESS: "#6c5ce7",
   PLANNING: "#A855F7",
   ACTIVE: "#14B8A6",
   ON_HOLD: "#FB923C",
@@ -334,7 +334,7 @@ export async function getProjectStages(): Promise<ProjectStageOption[]> {
           id: safeString(row.id),
           name: safeString(row.name) || "Project Stage",
           slug: safeString(row.slug),
-          color: safeString(row.color) || "#0891B2",
+          color: safeString(row.color) || "#6c5ce7",
           isDefault: Boolean(row.isDefault),
           isUuid: true,
         }))

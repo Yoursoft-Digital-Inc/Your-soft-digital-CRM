@@ -98,7 +98,7 @@ export function RoofingProjectCard({
           <button
             type="button"
             onClick={() => onOpen(project)}
-            className="mt-1 text-left text-lg font-semibold text-[#0F172A] transition hover:text-[#0E7490]"
+            className="mt-1 text-left text-lg font-semibold text-[#0F172A] transition hover:text-[#5b4bd5]"
           >
             {project.name}
           </button>
@@ -181,7 +181,7 @@ export function RoofingProjectCard({
 
       <div className="mt-4 space-y-3 rounded-[5px] border border-[#E2E8F0] bg-white p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <CircleDollarSign className="h-4 w-4 text-[#0E7490]" />
+          <CircleDollarSign className="h-4 w-4 text-[#5b4bd5]" />
           <p className="text-sm font-semibold text-[#0F172A]">Financial Visibility</p>
         </div>
         <div className="grid grid-cols-2 gap-3">

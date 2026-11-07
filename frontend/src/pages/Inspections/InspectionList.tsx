@@ -797,7 +797,7 @@ const InspectionList = () => {
             <div className="p-4 sm:p-6 lg:p-8">
                 <div className="inspection-list-reference-heading mb-5 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0891B2]">Reports</p>
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6c5ce7]">Reports</p>
                         <h2 className="mt-1 text-2xl font-bold text-[#0F172A]">Inspection List</h2>
                         <p className="mt-1 text-sm text-[#64748B]">Manage reports, damage assessments, and client information.</p>
                     </div>

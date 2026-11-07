@@ -104,7 +104,7 @@ interface WorkflowEntry {
 // ============================================
 
 const quickStartCards: QuickStartCard[] = [
-    { id: "getting-started", title: "Getting Started", description: "Workspace settings and team access", icon: Zap, color: "text-[#0891B2]", bgColor: "bg-[#0891B2]/8" },
+    { id: "getting-started", title: "Getting Started", description: "Workspace settings and team access", icon: Zap, color: "text-[#6c5ce7]", bgColor: "bg-[#6c5ce7]/8" },
     { id: "crm-basics", title: "CRM Basics", description: "Homeowner leads, clients, and pipeline stages", icon: Target, color: "text-[#16A34A]", bgColor: "bg-[#16A34A]/8" },
     { id: "roofing", title: "Roofing Jobs", description: "Inspections, insurance claims, and projects", icon: FolderKanban, color: "text-[#7C3AED]", bgColor: "bg-[#7C3AED]/8" },
     { id: "integrations", title: "Integrations", description: "Mailbox configuration and availability", icon: Plug, color: "text-[#EA580C]", bgColor: "bg-[#EA580C]/8" },
@@ -308,8 +308,8 @@ const feedbackSubmitted = false;
                 <header className="crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
                     <div className="crm-toolbar-row">
                         <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-[#0891B2]/10 flex items-center justify-center">
-                                <HelpCircle size={20} className="text-[#0891B2]" />
+                            <div className="w-9 h-9 rounded-lg bg-[#6c5ce7]/10 flex items-center justify-center">
+                                <HelpCircle size={20} className="text-[#6c5ce7]" />
                             </div>
                             <div className="crm-toolbar-meta">
                                 <h1 className="crm-toolbar-title">Help Center</h1>
@@ -390,7 +390,7 @@ const feedbackSubmitted = false;
 
                                                     {searchResults.kb.length > 0 && (
                                                         <>
-                                                            <p className="px-3 py-1.5 text-[10px] font-semibold text-[#0891B2] uppercase tracking-wider">Knowledge Base</p>
+                                                            <p className="px-3 py-1.5 text-[10px] font-semibold text-[#6c5ce7] uppercase tracking-wider">Knowledge Base</p>
                                                             {searchResults.kb.slice(0, 3).map((article) => (
                                                                 <button
                                                                     key={article.id}
@@ -411,7 +411,7 @@ const feedbackSubmitted = false;
 
                                                     {searchResults.faq.length > 0 && (
                                                         <>
-                                                            <p className="px-3 py-1.5 text-[10px] font-semibold text-[#0891B2] uppercase tracking-wider mt-1">FAQ</p>
+                                                            <p className="px-3 py-1.5 text-[10px] font-semibold text-[#6c5ce7] uppercase tracking-wider mt-1">FAQ</p>
                                                             {searchResults.faq.slice(0, 3).map((faq) => (
                                                                 <button
                                                                     key={faq.id}
@@ -430,7 +430,7 @@ const feedbackSubmitted = false;
 
                                                     {searchResults.videos.length > 0 && (
                                                         <>
-                                                            <p className="px-3 py-1.5 text-[10px] font-semibold text-[#0891B2] uppercase tracking-wider mt-1">Tutorials</p>
+                                                            <p className="px-3 py-1.5 text-[10px] font-semibold text-[#6c5ce7] uppercase tracking-wider mt-1">Tutorials</p>
                                                             {searchResults.videos.slice(0, 2).map((video) => (
                                                                 <button
                                                                     key={video.id}
@@ -440,7 +440,7 @@ const feedbackSubmitted = false;
                                                                     }}
                                                                     className="w-full px-3 py-2.5 text-left hover:bg-[#F8FAFC] rounded-md transition-colors flex items-center gap-3"
                                                                 >
-                                                                    <Play size={14} className="text-[#0891B2]" />
+                                                                    <Play size={14} className="text-[#6c5ce7]" />
                                                                     <div>
                                                                         <p className="text-sm font-medium text-[#0F172A]">{video.title}</p>
                                                                         <p className="text-xs text-[#94A3B8]">Step-by-step guide</p>
@@ -476,7 +476,7 @@ const feedbackSubmitted = false;
                         {/* ============================================ */}
                         <div>
                             <div className="flex items-center gap-2 mb-4">
-                                <BookOpen size={18} className="text-[#0891B2]" />
+                                <BookOpen size={18} className="text-[#6c5ce7]" />
                                 <h3 className="text-lg font-semibold text-[#0F172A]">Browse by Category</h3>
                             </div>
 
@@ -500,8 +500,8 @@ const feedbackSubmitted = false;
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2">
-                                                <h4 className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors">{card.title}</h4>
-                                                <ArrowUpRight size={14} className="text-[#94A3B8] group-hover:text-[#0891B2] transition-colors" />
+                                                <h4 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">{card.title}</h4>
+                                                <ArrowUpRight size={14} className="text-[#94A3B8] group-hover:text-[#6c5ce7] transition-colors" />
                                             </div>
                                             <p className="text-xs text-[#475569] mt-1">{card.description}</p>
                                             <p className="text-[10px] text-[#94A3B8] mt-2 font-medium">{kbArticles.filter((article) => article.category === quickStartSectionMap[card.id]?.category).length} articles</p>
@@ -521,7 +521,7 @@ const feedbackSubmitted = false;
                         {/* ============================================ */}
                         <div ref={kbRef} className="scroll-mt-6">
                             <div className="flex items-center gap-2 mb-4">
-                                <FileText size={18} className="text-[#0891B2]" />
+                                <FileText size={18} className="text-[#6c5ce7]" />
                                 <h3 className="text-lg font-semibold text-[#0F172A]">Knowledge Base</h3>
                             </div>
 
@@ -535,7 +535,7 @@ const feedbackSubmitted = false;
                                             className={cn(
                                                 "px-4 py-2 text-sm font-medium rounded-t-lg transition-all whitespace-nowrap",
                                                 activeKBCategory === cat
-                                                    ? "bg-[#0891B2]/10 text-[#0891B2] border-b-2 border-[#0891B2]"
+                                                    ? "bg-[#6c5ce7]/10 text-[#6c5ce7] border-b-2 border-[#6c5ce7]"
                                                     : "text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
                                             )}
                                         >
@@ -553,8 +553,8 @@ const feedbackSubmitted = false;
                                                 className="flex items-center justify-between w-full py-3 text-left group"
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <FileText size={16} className="text-[#94A3B8] group-hover:text-[#0891B2] transition-colors flex-shrink-0" />
-                                                    <span className="font-medium text-sm text-[#0F172A] group-hover:text-[#0891B2] transition-colors">{article.title}</span>
+                                                    <FileText size={16} className="text-[#94A3B8] group-hover:text-[#6c5ce7] transition-colors flex-shrink-0" />
+                                                    <span className="font-medium text-sm text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">{article.title}</span>
                                                 </div>
                                                 <motion.div
                                                     animate={{ rotate: expandedKB === article.id ? 180 : 0 }}
@@ -590,7 +590,7 @@ const feedbackSubmitted = false;
                         {/* ============================================ */}
                         <div ref={faqRef} className="scroll-mt-6">
                             <div className="flex items-center gap-2 mb-4">
-                                <HelpCircle size={18} className="text-[#0891B2]" />
+                                <HelpCircle size={18} className="text-[#6c5ce7]" />
                                 <h3 className="text-lg font-semibold text-[#0F172A]">Frequently Asked Questions</h3>
                             </div>
 
@@ -601,7 +601,7 @@ const feedbackSubmitted = false;
                                             onClick={() => setExpandedFAQ(expandedFAQ === faq.id ? null : faq.id)}
                                             className="flex items-center justify-between w-full px-5 py-4 text-left group"
                                         >
-                                            <span className="font-medium text-sm text-[#0F172A] group-hover:text-[#0891B2] transition-colors pr-4">
+                                            <span className="font-medium text-sm text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors pr-4">
                                                 {faq.question}
                                             </span>
                                             <motion.div
@@ -638,7 +638,7 @@ const feedbackSubmitted = false;
                         {/* ============================================ */}
                         <div ref={videosRef} className="scroll-mt-6">
                             <div className="flex items-center gap-2 mb-4">
-                                <Play size={18} className="text-[#0891B2]" />
+                                <Play size={18} className="text-[#6c5ce7]" />
                                 <h3 className="text-lg font-semibold text-[#0F172A]">Tutorials</h3>
                             </div>
 
@@ -658,11 +658,11 @@ const feedbackSubmitted = false;
                                             className="relative w-full h-36 bg-gradient-to-br from-[#0F172A] to-[#1E293B] flex items-center justify-center cursor-pointer"
                                             onClick={() => handleVideoPlay(video.id)}
                                         >
-                                            <div className="absolute inset-0 bg-[#0891B2]/5" />
-                                            <video.icon size={32} className="text-[#0891B2]/40 absolute top-4 right-4" />
+                                            <div className="absolute inset-0 bg-[#6c5ce7]/5" />
+                                            <video.icon size={32} className="text-[#6c5ce7]/40 absolute top-4 right-4" />
                                             <motion.div
                                                 whileHover={{ scale: 1.1 }}
-                                                className="w-14 h-14 rounded-full bg-[#0891B2]/90 flex items-center justify-center cursor-pointer shadow-lg"
+                                                className="w-14 h-14 rounded-full bg-[#6c5ce7]/90 flex items-center justify-center cursor-pointer shadow-lg"
                                             >
                                                 <Play size={24} className="text-white ml-1" />
                                             </motion.div>
@@ -673,8 +673,8 @@ const feedbackSubmitted = false;
 
                                         {/* Video Info */}
                                         <div className="p-4">
-                                            <span className="text-[10px] font-semibold text-[#0891B2] uppercase tracking-wider">{video.category}</span>
-                                            <h4 className="font-semibold text-sm text-[#0F172A] mt-1 group-hover:text-[#0891B2] transition-colors">{video.title}</h4>
+                                            <span className="text-[10px] font-semibold text-[#6c5ce7] uppercase tracking-wider">{video.category}</span>
+                                            <h4 className="font-semibold text-sm text-[#0F172A] mt-1 group-hover:text-[#6c5ce7] transition-colors">{video.title}</h4>
                                             <p className="text-xs text-[#475569] mt-1">{video.description}</p>
                                         </div>
                                     </motion.div>
@@ -687,7 +687,7 @@ const feedbackSubmitted = false;
                         {/* ============================================ */}
                         <div ref={contactRef} className="scroll-mt-6">
                             <div className="flex items-center gap-2 mb-4">
-                                <MessageSquare size={18} className="text-[#0891B2]" />
+                                <MessageSquare size={18} className="text-[#6c5ce7]" />
                                 <h3 className="text-lg font-semibold text-[#0F172A]">Contact Support</h3>
                             </div>
 
@@ -697,14 +697,14 @@ const feedbackSubmitted = false;
                                     whileHover={{ y: -2 }}
                                     className="bg-white rounded-lg card-shadow p-6 text-center"
                                 >
-                                    <div className="w-14 h-14 rounded-xl bg-[#0891B2]/10 flex items-center justify-center mx-auto mb-4">
-                                        <MessageSquare size={24} className="text-[#0891B2]" />
+                                    <div className="w-14 h-14 rounded-xl bg-[#6c5ce7]/10 flex items-center justify-center mx-auto mb-4">
+                                        <MessageSquare size={24} className="text-[#6c5ce7]" />
                                     </div>
                                     <h4 className="font-semibold text-[#0F172A] mb-1">Support Conversation</h4>
                                     <p className="text-xs text-[#475569] mb-4">Follow replies in your support inbox</p>
                                     <button
                                         onClick={() => handleContactAction("chat")}
-                                        className="w-full px-4 py-2.5 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90 transition-colors"
+                                        className="w-full px-4 py-2.5 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90 transition-colors"
                                     >
                                         Message Support
                                     </button>
@@ -766,7 +766,7 @@ const feedbackSubmitted = false;
                             {/* Keyboard Shortcuts */}
                             <div ref={shortcutsRef} className="scroll-mt-6">
                                 <div className="flex items-center gap-2 mb-4">
-                                    <Keyboard size={18} className="text-[#0891B2]" />
+                                    <Keyboard size={18} className="text-[#6c5ce7]" />
                                     <h3 className="text-lg font-semibold text-[#0F172A]">Keyboard Shortcuts</h3>
                                 </div>
 
@@ -795,13 +795,13 @@ const feedbackSubmitted = false;
                         {/* ============================================ */}
                         <div ref={changelogRef} className="scroll-mt-6">
                             <div className="flex items-center gap-2 mb-4">
-                                <FolderKanban size={18} className="text-[#0891B2]" />
+                                <FolderKanban size={18} className="text-[#6c5ce7]" />
                                 <h3 className="text-lg font-semibold text-[#0F172A]">Roofing Workflows</h3>
                             </div>
                             <div className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
                                 {roofingWorkflows.map((workflow) => (
                                     <div key={workflow.id} className="py-4">
-                                        <Link to={pathname.startsWith("/demo/") ? `/demo${workflow.route}` : workflow.route} className="inline-flex items-center gap-2 text-sm font-semibold text-[#0891B2]">
+                                        <Link to={pathname.startsWith("/demo/") ? `/demo${workflow.route}` : workflow.route} className="inline-flex items-center gap-2 text-sm font-semibold text-[#6c5ce7]">
                                             {workflow.title}<ArrowUpRight size={14} />
                                         </Link>
                                         <p className="mt-1 text-sm text-[#475569]">{workflow.description}</p>
@@ -866,13 +866,13 @@ const feedbackSubmitted = false;
                                         onChange={(e) => setFeedbackText(e.target.value)}
                                         placeholder="Tell us how we can improve (optional)..."
                                         rows={3}
-                                        className="w-full px-4 py-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#0891B2]/20 focus:border-[#0891B2]/30 resize-none transition-all"
+                                        className="w-full px-4 py-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#6c5ce7]/20 focus:border-[#6c5ce7]/30 resize-none transition-all"
                                     />
 
                                     <div className="flex justify-end mt-3">
                                         <button
                                             onClick={handleFeedbackSubmit}
-                                            className="flex items-center gap-2 px-5 py-2.5 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90 transition-colors"
+                                            className="flex items-center gap-2 px-5 py-2.5 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90 transition-colors"
                                         >
                                             <Send size={14} />
                                             Submit Feedback

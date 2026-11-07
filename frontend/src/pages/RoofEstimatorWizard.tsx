@@ -2217,8 +2217,8 @@ function Step1ClientInfo({
                 style={{
                   padding: isCompact ? "8px 8px" : "10px 12px",
                   borderRadius: isCompact ? 8 : 10,
-                  border: isActive ? "1px solid #0891B2" : "1px solid #CBD5E1",
-                  background: isActive ? "rgba(8,145,178,.10)" : "#FFFFFF",
+                  border: isActive ? "1px solid #6c5ce7" : "1px solid #CBD5E1",
+                  background: isActive ? "rgba(108, 92, 231,.10)" : "#FFFFFF",
                   color: isActive ? "#0F172A" : "#475569",
                   fontSize: isCompact ? 12 : 13,
                   fontWeight: 700,
@@ -2230,7 +2230,7 @@ function Step1ClientInfo({
                   alignItems: "center",
                   justifyContent: "center",
                   gap: isCompact ? 4 : 6,
-                  boxShadow: isActive ? "0 8px 18px rgba(8,145,178,.14)" : "none",
+                  boxShadow: isActive ? "0 8px 18px rgba(108, 92, 231,.14)" : "none",
                   minWidth: 0,
                 }}
               >
@@ -2383,7 +2383,7 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
           value={data.address}
           onValueChange={onAddressInput}
           onSelectAddress={(details) => void onSelectAddress(details)}
-          className={isCompact ? "h-10 rounded-md border-[rgba(15,23,42,0.06)] text-[12px] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20" : "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"}
+          className={isCompact ? "h-10 rounded-md border-[rgba(15,23,42,0.06)] text-[12px] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20" : "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"}
           iconClassName="text-[#475569]"
         />
       </Field>

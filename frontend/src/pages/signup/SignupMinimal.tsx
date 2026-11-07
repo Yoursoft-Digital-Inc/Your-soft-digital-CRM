@@ -107,8 +107,8 @@ function MinimalField({
           }}
           onFocus={(e) => {
             if (!error) {
-              e.target.style.borderColor = "#0891B2";
-              e.target.style.boxShadow = "0 0 0 3px rgba(8,145,178,0.08)";
+              e.target.style.borderColor = "#6c5ce7";
+              e.target.style.boxShadow = "0 0 0 3px rgba(108, 92, 231,0.08)";
             }
           }}
           onBlurCapture={(e) => {
@@ -195,7 +195,7 @@ export default function SignupMinimal() {
                   backgroundColor: isDone
                     ? "#10B981"
                     : isActive
-                      ? "#0891B2"
+                      ? "#6c5ce7"
                       : "#E2E8F0",
                   transition: "background-color 300ms ease",
                 }}
@@ -229,7 +229,7 @@ export default function SignupMinimal() {
                 fontWeight: 700,
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
-                color: "#0891B2",
+                color: "#6c5ce7",
                 marginBottom: 8,
               }}
             >
@@ -446,9 +446,9 @@ export default function SignupMinimal() {
                           alignItems: "flex-start",
                           gap: 10,
                           padding: "14px 16px",
-                          border: `1.5px solid ${selected ? "#0891B2" : "#E2E8F0"}`,
+                          border: `1.5px solid ${selected ? "#6c5ce7" : "#E2E8F0"}`,
                           borderRadius: 8,
-                          backgroundColor: selected ? "rgba(8,145,178,0.04)" : "#FFFFFF",
+                          backgroundColor: selected ? "rgba(108, 92, 231,0.04)" : "#FFFFFF",
                           cursor: "pointer",
                           textAlign: "left",
                           transition: "all 200ms ease",
@@ -461,7 +461,7 @@ export default function SignupMinimal() {
                             style={{
                               fontSize: 14,
                               fontWeight: 600,
-                              color: selected ? "#0891B2" : "#0F172A",
+                              color: selected ? "#6c5ce7" : "#0F172A",
                             }}
                           >
                             {ct.label}
@@ -598,10 +598,10 @@ export default function SignupMinimal() {
                     gap: 8,
                     padding: "10px 14px",
                     borderRadius: 8,
-                    backgroundColor: "rgba(8,145,178,0.04)",
-                    border: "1px solid rgba(8,145,178,0.10)",
+                    backgroundColor: "rgba(108, 92, 231,0.04)",
+                    border: "1px solid rgba(108, 92, 231,0.10)",
                     fontSize: 12,
-                    color: "#0891B2",
+                    color: "#6c5ce7",
                   }}
                 >
                   <Globe2 style={{ width: 14, height: 14, flexShrink: 0 }} />
@@ -625,9 +625,9 @@ export default function SignupMinimal() {
                         display: "block",
                         width: "100%",
                         padding: "20px 24px",
-                        border: `1.5px solid ${selected ? "#0891B2" : "#E2E8F0"}`,
+                        border: `1.5px solid ${selected ? "#6c5ce7" : "#E2E8F0"}`,
                         borderRadius: 10,
-                        backgroundColor: selected ? "rgba(8,145,178,0.03)" : "#FFFFFF",
+                        backgroundColor: selected ? "rgba(108, 92, 231,0.03)" : "#FFFFFF",
                         cursor: "pointer",
                         textAlign: "left",
                         transition: "all 200ms ease",
@@ -660,7 +660,7 @@ export default function SignupMinimal() {
                           fontWeight: 600,
                           textTransform: "uppercase",
                           letterSpacing: "0.06em",
-                          color: selected ? "#0891B2" : "#94A3B8",
+                          color: selected ? "#6c5ce7" : "#94A3B8",
                           marginBottom: 6,
                         }}
                       >
@@ -691,7 +691,7 @@ export default function SignupMinimal() {
                                 width: 14,
                                 height: 14,
                                 flexShrink: 0,
-                                color: selected ? "#0891B2" : "#CBD5E1",
+                                color: selected ? "#6c5ce7" : "#CBD5E1",
                               }}
                             />
                             {f}
@@ -709,7 +709,7 @@ export default function SignupMinimal() {
                             gap: 6,
                             padding: "8px 0",
                             borderRadius: 6,
-                            backgroundColor: "#0891B2",
+                            backgroundColor: "#6c5ce7",
                             color: "#FFFFFF",
                             fontSize: 12,
                             fontWeight: 700,
@@ -763,14 +763,14 @@ export default function SignupMinimal() {
                       width: 42,
                       height: 42,
                       borderRadius: 10,
-                      backgroundColor: "rgba(8,145,178,0.08)",
+                      backgroundColor: "rgba(108, 92, 231,0.08)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       flexShrink: 0,
                     }}
                   >
-                    <Phone style={{ width: 18, height: 18, color: "#0891B2" }} />
+                    <Phone style={{ width: 18, height: 18, color: "#6c5ce7" }} />
                   </div>
                   <div style={{ minWidth: 0 }}>
                     <p style={{ fontSize: 14, fontWeight: 600, color: "#0F172A" }}>Phone verification</p>
@@ -834,10 +834,10 @@ export default function SignupMinimal() {
                         marginTop: 10,
                         padding: "8px 12px",
                         borderRadius: 6,
-                        backgroundColor: "rgba(8,145,178,0.06)",
-                        border: "1px solid rgba(8,145,178,0.12)",
+                        backgroundColor: "rgba(108, 92, 231,0.06)",
+                        border: "1px solid rgba(108, 92, 231,0.12)",
                         fontSize: 12,
-                        color: "#0891B2",
+                        color: "#6c5ce7",
                       }}
                     >
                       Demo OTP: <strong style={{ letterSpacing: "0.15em" }}>{w.otpDebugCode}</strong>
@@ -883,7 +883,7 @@ export default function SignupMinimal() {
                 Already have an account?{" "}
                 <Link
                   to="/login"
-                  style={{ color: "#0891B2", fontWeight: 600, textDecoration: "none" }}
+                  style={{ color: "#6c5ce7", fontWeight: 600, textDecoration: "none" }}
                 >
                   Sign in
                 </Link>
@@ -927,7 +927,7 @@ export default function SignupMinimal() {
                       padding: "0 24px",
                       border: "none",
                       borderRadius: 8,
-                      backgroundColor: w.stepValid[w.step] ? "#0891B2" : "#CBD5E1",
+                      backgroundColor: w.stepValid[w.step] ? "#6c5ce7" : "#CBD5E1",
                       color: "#FFFFFF",
                       fontSize: 14,
                       fontWeight: 600,
@@ -952,7 +952,7 @@ export default function SignupMinimal() {
                       padding: "0 24px",
                       border: "none",
                       borderRadius: 8,
-                      backgroundColor: w.stepValid[5] && !w.isSubmitting ? "#0891B2" : "#CBD5E1",
+                      backgroundColor: w.stepValid[5] && !w.isSubmitting ? "#6c5ce7" : "#CBD5E1",
                       color: "#FFFFFF",
                       fontSize: 14,
                       fontWeight: 600,

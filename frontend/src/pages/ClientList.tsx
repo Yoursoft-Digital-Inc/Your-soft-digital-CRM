@@ -367,7 +367,7 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
@@ -529,7 +529,7 @@ const ClientRow = ({
       exit={{ opacity: 0 }}
       className={cn(
         "group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
-        isSelected && "bg-[#0891B2]/5"
+        isSelected && "bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -538,7 +538,7 @@ const ClientRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
         />
       </td>
 
@@ -584,13 +584,13 @@ const ClientRow = ({
               />
             </div>
             <div>
-              <div className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors">
+              <div className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
                 {client.clientName}
               </div>
               <div className="flex items-center gap-2 text-xs text-[#475569]">
                 {client.companyName && client.clientType === "Business" && (
                   <>
-                    <Building2 size={12} className="text-[#0891B2]" />
+                    <Building2 size={12} className="text-[#6c5ce7]" />
                     <span className="font-medium text-[#0F172A]">{client.companyName}</span>
                     <span>•</span>
                   </>
@@ -602,7 +602,7 @@ const ClientRow = ({
                     <span className={cn(
                       "px-1.5 py-0.5 rounded-full font-medium",
                       client.clientCategory === "VIP" ? "bg-[#D97706]/10 text-[#D97706]" :
-                        client.clientCategory === "New" ? "bg-[#0891B2]/10 text-[#0891B2]" :
+                        client.clientCategory === "New" ? "bg-[#6c5ce7]/10 text-[#6c5ce7]" :
                           "bg-white/5 text-[#94A3B8]"
                     )}>
                       {client.clientCategory}
@@ -695,7 +695,7 @@ const ClientRow = ({
               client.tags.split(",").slice(0, 2).map((tag, i) => (
                 <span
                   key={i}
-                  className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#0891B2]/10 text-[#0891B2]"
+                  className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#6c5ce7]/10 text-[#6c5ce7]"
                 >
                   {tag.trim()}
                 </span>
@@ -737,7 +737,7 @@ const ClientRow = ({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={onView}
-            className="p-2 rounded-md hover:bg-[#0891B2]/10 text-[#0891B2] transition-colors"
+            className="p-2 rounded-md hover:bg-[#6c5ce7]/10 text-[#6c5ce7] transition-colors"
             title="View"
           >
             <Eye size={16} />
@@ -826,8 +826,8 @@ const ClientCard = ({
       whileHover={{ y: -4 }}
       className={cn(
         "bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
-        "hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all",
-        isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
+        "hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
+        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -838,7 +838,7 @@ const ClientCard = ({
             checked={isSelected}
             onCheckedChange={onSelect}
             onClick={(e) => e.stopPropagation()}
-            className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+            className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
           />
           <div className="relative">
             {client.profileImage ? (
@@ -909,13 +909,13 @@ const ClientCard = ({
 
       {/* Client Info */}
       <div className="mb-4">
-        <h3 className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors mb-1">
+        <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors mb-1">
           {client.clientName}
         </h3>
         <div className="flex items-center gap-2 text-xs text-[#475569]">
           {client.companyName && client.clientType === "Business" && (
             <>
-              <Building2 size={12} className="text-[#0891B2]" />
+              <Building2 size={12} className="text-[#6c5ce7]" />
               <span className="font-medium text-[#0F172A]">{client.companyName}</span>
               <span>•</span>
             </>
@@ -927,7 +927,7 @@ const ClientCard = ({
               <span className={cn(
                 "px-1.5 py-0.5 rounded-full font-medium",
                 client.clientCategory === "VIP" ? "bg-[#D97706]/10 text-[#D97706]" :
-                  client.clientCategory === "New" ? "bg-[#0891B2]/10 text-[#0891B2]" :
+                  client.clientCategory === "New" ? "bg-[#6c5ce7]/10 text-[#6c5ce7]" :
                     "bg-white/5 text-[#94A3B8]"
               )}>
                 {client.clientCategory}
@@ -961,7 +961,7 @@ const ClientCard = ({
           {client.tags.split(",").slice(0, 3).map((tag, i) => (
             <span
               key={i}
-              className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#0891B2]/10 text-[#0891B2]"
+              className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#6c5ce7]/10 text-[#6c5ce7]"
             >
               {tag.trim()}
             </span>
@@ -1029,7 +1029,7 @@ const MobileClientCard = forwardRef<HTMLDivElement, {
       <div
         className={cn(
           "rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4",
-          isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
+          isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
         )}
         onClick={onView}
       >
@@ -1055,7 +1055,7 @@ const MobileClientCard = forwardRef<HTMLDivElement, {
               </div>
               <div className="flex items-center gap-2">
                 {isSelected ? (
-                  <div className="rounded-full bg-[#0891B2] px-2 py-1 text-[10px] font-semibold text-white">
+                  <div className="rounded-full bg-[#6c5ce7] px-2 py-1 text-[10px] font-semibold text-white">
                     Selected
                   </div>
                 ) : null}
@@ -1612,7 +1612,7 @@ const ClientListPage = () => {
             <div className="crm-toolbar-breadcrumb">
               <button
                 onClick={() => navigate("/dashboard")}
-                className="text-[#475569] hover:text-[#0891B2] transition-colors"
+                className="text-[#475569] hover:text-[#6c5ce7] transition-colors"
               >
                 Dashboard
               </button>
@@ -1647,7 +1647,7 @@ const ClientListPage = () => {
                   </p>
                   <p className="max-w-40 truncate text-xs text-[#475569]" title={profile.role}>{profile.role}</p>
                 </div>
-                <div className="h-11 w-11 rounded-md bg-[#0891B2] flex items-center justify-center text-[#0F172A] font-bold card-shadow">
+                <div className="h-11 w-11 rounded-md bg-[#6c5ce7] flex items-center justify-center text-[#0F172A] font-bold card-shadow">
                   {profile.initials}
                 </div>
               </div>
@@ -1812,7 +1812,7 @@ const ClientListPage = () => {
                     placeholder="Search clients..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                    className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -1824,7 +1824,7 @@ const ClientListPage = () => {
                     <Filter size={14} className="mr-2" />
                     Filters
                     {activeFiltersCount > 0 ? (
-                      <span className="ml-2 rounded-full bg-[#0891B2] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      <span className="ml-2 rounded-full bg-[#6c5ce7] px-1.5 py-0.5 text-[10px] font-bold text-white">
                         {activeFiltersCount}
                       </span>
                     ) : null}
@@ -1835,7 +1835,7 @@ const ClientListPage = () => {
                       aria-label="List view"
                       className={cn(
                         "rounded-lg p-2 transition-colors",
-                        viewMode === "table" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#475569]"
+                        viewMode === "table" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#475569]"
                       )}
                     >
                       <List size={16} />
@@ -1845,7 +1845,7 @@ const ClientListPage = () => {
                       aria-label="Grid view"
                       className={cn(
                         "rounded-lg p-2 transition-colors",
-                        viewMode === "grid" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#475569]"
+                        viewMode === "grid" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#475569]"
                       )}
                     >
                       <LayoutGrid size={16} />
@@ -1863,8 +1863,8 @@ const ClientListPage = () => {
                   </Button>
                 </div>
                 {selectedClients.length > 0 ? (
-                  <div className="flex items-center justify-between rounded-2xl bg-[#0891B2]/10 px-3 py-2">
-                    <span className="text-sm font-medium text-[#0891B2]">{selectedClients.length} selected</span>
+                  <div className="flex items-center justify-between rounded-2xl bg-[#6c5ce7]/10 px-3 py-2">
+                    <span className="text-sm font-medium text-[#6c5ce7]">{selectedClients.length} selected</span>
                     <div className="flex items-center gap-2">
                       {canDeleteClients ? (
                         <Button
@@ -1893,7 +1893,7 @@ const ClientListPage = () => {
                       placeholder="Search clients..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-64 h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                      className="w-64 h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                     />
                   </div>
                   <Select
@@ -1932,13 +1932,13 @@ const ClientListPage = () => {
                     onClick={() => setShowFilters(!showFilters)}
                     className={cn(
                       "h-10 rounded-md border-[rgba(15,23,42,0.06)]",
-                      showFilters && "border-[#22D3EE] bg-[#0891B2]/5"
+                      showFilters && "border-[#8b5cf6] bg-[#6c5ce7]/5"
                     )}
                   >
                     <SlidersHorizontal size={14} className="mr-2" />
                     Filters
                     {activeFiltersCount > 0 && (
-                      <span className="ml-2 px-1.5 py-0.5 rounded-full bg-[#0891B2] text-white text-[10px] font-bold">
+                      <span className="ml-2 px-1.5 py-0.5 rounded-full bg-[#6c5ce7] text-white text-[10px] font-bold">
                         {activeFiltersCount}
                       </span>
                     )}
@@ -1962,9 +1962,9 @@ const ClientListPage = () => {
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-[#0891B2]/10 rounded-md"
+                        className="flex items-center gap-2 px-3 py-1.5 bg-[#6c5ce7]/10 rounded-md"
                       >
-                        <span className="text-sm font-medium text-[#0891B2]">
+                        <span className="text-sm font-medium text-[#6c5ce7]">
                           {selectedClients.length} selected
                         </span>
                         {canDeleteClients ? (
@@ -2015,7 +2015,7 @@ const ClientListPage = () => {
                       aria-label="List view"
                       className={cn(
                         "p-2 rounded-md transition-colors",
-                        viewMode === "table" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#475569] hover:text-[#475569]"
+                        viewMode === "table" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#475569] hover:text-[#475569]"
                       )}
                     >
                       <List size={16} />
@@ -2025,7 +2025,7 @@ const ClientListPage = () => {
                       aria-label="Grid view"
                       className={cn(
                         "p-2 rounded-md transition-colors",
-                        viewMode === "grid" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#475569] hover:text-[#475569]"
+                        viewMode === "grid" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#475569] hover:text-[#475569]"
                       )}
                     >
                       <LayoutGrid size={16} />
@@ -2055,7 +2055,7 @@ const ClientListPage = () => {
                   className="flex flex-wrap gap-2 pt-4 mt-4 border-t border-[rgba(15,23,42,0.06)]"
                 >
                   {searchTerm && (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0891B2]/10 text-[#0891B2] text-sm">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm">
                       Search: "{searchTerm}"
                       <button onClick={() => setSearchTerm("")}>
                         <X size={12} />
@@ -2063,7 +2063,7 @@ const ClientListPage = () => {
                     </span>
                   )}
                   {filters.status !== "all" && (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0891B2]/10 text-[#0891B2] text-sm">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm">
                       Status: {filters.status}
                       <button onClick={() => setFilters({ ...filters, status: "all" })}>
                         <X size={12} />
@@ -2071,7 +2071,7 @@ const ClientListPage = () => {
                     </span>
                   )}
                   {filters.category !== "all" && (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0891B2]/10 text-[#0891B2] text-sm">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm">
                       Category: {filters.category}
                       <button onClick={() => setFilters({ ...filters, category: "all" })}>
                         <X size={12} />
@@ -2108,7 +2108,7 @@ const ClientListPage = () => {
                 </div>
                 <h3 className="text-lg font-semibold text-[#0F172A]">Couldn&apos;t load clients</h3>
                 <p className="mt-2 max-w-md text-sm text-[#94A3B8]">{loadError}</p>
-                <Button onClick={fetchClients} className="mt-5 rounded-xl bg-[#0891B2] text-white hover:bg-[#0891B2]/90">
+                <Button onClick={fetchClients} className="mt-5 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
                   Retry
                 </Button>
               </div>
@@ -2143,7 +2143,7 @@ const ClientListPage = () => {
                         ? navigate("/client-list/add")
                         : showPermissionDenied("You no longer have permission to create clients.")
                   }
-                  className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                 >
                   {searchTerm || activeFiltersCount > 0 ? (
                     <>
@@ -2191,7 +2191,7 @@ const ClientListPage = () => {
                             selectedClients.length === paginatedClients.length
                           }
                           onCheckedChange={handleSelectAll}
-                          className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                         />
                       </th>
 
@@ -2209,7 +2209,7 @@ const ClientListPage = () => {
                           {col.sortable ? (
                             <button
                               onClick={() => handleSort(col.key)}
-                              className="flex items-center gap-2 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider hover:text-[#0891B2] transition-colors group"
+                              className="flex items-center gap-2 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider hover:text-[#6c5ce7] transition-colors group"
                             >
                               {col.label}
                               <ArrowUpDown
@@ -2217,7 +2217,7 @@ const ClientListPage = () => {
                                 className={cn(
                                   "transition-colors",
                                   sortConfig?.key === col.key
-                                    ? "text-[#0891B2]"
+                                    ? "text-[#6c5ce7]"
                                     : "text-[#475569] group-hover:text-[#475569]"
                                 )}
                               />
@@ -2380,7 +2380,7 @@ const ClientListPage = () => {
                           className={cn(
                             "h-8 w-8 rounded-md text-sm font-medium transition-colors",
                             currentPage === pageNum
-                              ? "bg-[#0891B2] text-white"
+                              ? "bg-[#6c5ce7] text-white"
                               : "text-[#475569] hover:bg-white/10"
                           )}
                         >
@@ -2423,17 +2423,17 @@ const ClientListPage = () => {
             <div className="flex items-center gap-2">
               <span>© {new Date().getFullYear()}</span>
               <span className="font-semibold text-[#0F172A]">Yoursoft</span>
-              <span className="text-[#0891B2] font-semibold">Digital</span>
+              <span className="text-[#6c5ce7] font-semibold">Digital</span>
               <span>• All rights reserved</span>
             </div>
             <div className="flex items-center gap-4">
-              <a href="/privacy-policy" className="hover:text-[#0891B2] transition-colors">
+              <a href="/privacy-policy" className="hover:text-[#6c5ce7] transition-colors">
                 Privacy
               </a>
-              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-[#0891B2] transition-colors">
+              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-[#6c5ce7] transition-colors">
                 Terms
               </a>
-              <a href="https://www.zodo.ca/contact" className="hover:text-[#0891B2] transition-colors">
+              <a href="https://www.zodo.ca/contact" className="hover:text-[#6c5ce7] transition-colors">
                 Support
               </a>
             </div>
@@ -2446,7 +2446,7 @@ const ClientListPage = () => {
               <button
                 type="button"
                 onClick={() => navigate("/client-list/add")}
-                className="mobile-create-fab fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#0891B2] text-white shadow-xl transition-transform active:scale-95"
+                className="mobile-create-fab fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#6c5ce7] text-white shadow-xl transition-transform active:scale-95"
                 aria-label="Add Client"
               >
                 <Plus size={22} />
@@ -2521,7 +2521,7 @@ const ClientListPage = () => {
                 <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] px-5 pb-6 pt-4">
                   <Button
                     onClick={() => setIsFilterDrawerOpen(false)}
-                    className="h-11 rounded-xl bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
+                    className="h-11 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
                   >
                     Apply Filters
                   </Button>
@@ -2651,7 +2651,7 @@ const ClientListPage = () => {
             <>
               {/* Header */}
               <div className="relative p-6 bg-[#F1F5F9]/30">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#0891B2]/10 rounded-full blur-2xl" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#6c5ce7]/10 rounded-full blur-2xl" />
                 <div className="relative flex items-center gap-4">
                   {quickViewClient.profileImage ? (
                     <img
@@ -2788,7 +2788,7 @@ const ClientListPage = () => {
                       {quickViewClient.tags.split(",").map((tag, i) => (
                         <span
                           key={i}
-                          className="px-3 py-1 rounded-full bg-[#0891B2]/10 text-[#0891B2] text-sm font-medium"
+                          className="px-3 py-1 rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm font-medium"
                         >
                           {tag.trim()}
                         </span>
@@ -2804,7 +2804,7 @@ const ClientListPage = () => {
                       setQuickViewClient(null);
                       navigate(`/client-list/${quickViewClient.id}`);
                     }}
-                    className="flex-1 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                    className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                   >
                     <Eye size={16} className="mr-2" />
                     View Full Profile

@@ -120,7 +120,7 @@ export function TimerCard({
         animate={{ opacity: 1, scale: 1 }}
         className={cn(
           "inline-flex items-center gap-3 px-4 py-2 bg-white rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm",
-          timerState.isRunning && "border-[#22D3EE] shadow-[#22D3EE]/10",
+          timerState.isRunning && "border-[#8b5cf6] shadow-[#8b5cf6]/10",
           className
         )}
       >
@@ -130,7 +130,7 @@ export function TimerCard({
           transition={{ repeat: Infinity, duration: 1.5 }}
           className={cn(
             "font-mono font-bold text-lg",
-            timerState.isRunning ? "text-[#0891B2]" : "text-[#94A3B8]"
+            timerState.isRunning ? "text-[#6c5ce7]" : "text-[#94A3B8]"
           )}
         >
           {formatDuration(elapsedTime)}
@@ -145,9 +145,9 @@ export function TimerCard({
             "w-8 h-8 rounded-md flex items-center justify-center transition-all",
             timerState.isRunning
               ? timerState.isPaused
-                ? "bg-[#0891B2] text-white"
+                ? "bg-[#6c5ce7] text-white"
                 : "bg-yellow-500 text-[#0F172A]"
-              : "bg-[#0891B2] text-white"
+              : "bg-[#6c5ce7] text-white"
           )}
         >
           {timerState.isRunning && !timerState.isPaused ? (
@@ -183,7 +183,7 @@ export function TimerCard({
         className={cn(
           "bg-white rounded-md border-2 p-4 transition-all",
           timerState.isRunning
-            ? "border-[#22D3EE] "
+            ? "border-[#8b5cf6] "
             : "border-[rgba(15,23,42,0.06)]",
           className
         )}
@@ -211,7 +211,7 @@ export function TimerCard({
                     className="w-1.5 h-1.5 rounded-full"
                     style={{
                       backgroundColor:
-                        selectedProject.color === "teal" ? "#22D3EE" : selectedProject.color,
+                        selectedProject.color === "teal" ? "#8b5cf6" : selectedProject.color,
                     }}
                   />
                   {selectedProject.name}
@@ -219,7 +219,7 @@ export function TimerCard({
               ) : (
                 <button
                   onClick={() => setShowProjectDropdown(true)}
-                  className="text-xs text-[#94A3B8] hover:text-[#0891B2]"
+                  className="text-xs text-[#94A3B8] hover:text-[#6c5ce7]"
                 >
                   + Add project
                 </button>
@@ -237,7 +237,7 @@ export function TimerCard({
                   className={cn(
                     "p-1.5 rounded-md transition-colors",
                     timerState.isBillable
-                      ? "text-[#0891B2] bg-[#0891B2]/10"
+                      ? "text-[#6c5ce7] bg-[#6c5ce7]/10"
                       : "text-[#94A3B8] hover:bg-white/10"
                   )}
                 >
@@ -255,7 +255,7 @@ export function TimerCard({
               transition={{ repeat: Infinity, duration: 1 }}
               className={cn(
                 "font-mono font-bold text-xl min-w-[80px] text-center",
-                timerState.isRunning ? "text-[#0891B2]" : "text-[#94A3B8]"
+                timerState.isRunning ? "text-[#6c5ce7]" : "text-[#94A3B8]"
               )}
             >
               {formatDuration(elapsedTime)}
@@ -271,9 +271,9 @@ export function TimerCard({
                   "w-10 h-10 rounded-md flex items-center justify-center transition-all",
                   timerState.isRunning
                     ? timerState.isPaused
-                      ? "bg-[#0891B2] text-white "
+                      ? "bg-[#6c5ce7] text-white "
                       : "bg-yellow-500 text-[#0F172A] card-shadow shadow-yellow-500/30"
-                    : "bg-[#0891B2] text-white "
+                    : "bg-[#6c5ce7] text-white "
                 )}
               >
                 {timerState.isRunning && !timerState.isPaused ? (
@@ -310,7 +310,7 @@ export function TimerCard({
       className={cn(
         "bg-white rounded-md border-2 overflow-hidden transition-all",
         timerState.isRunning
-          ? "border-[#22D3EE] card-shadow shadow-[#22D3EE]/10"
+          ? "border-[#8b5cf6] card-shadow shadow-[#8b5cf6]/10"
           : "border-[rgba(15,23,42,0.06)] shadow-sm",
         className
       )}
@@ -333,12 +333,12 @@ export function TimerCard({
           <div
             className={cn(
               "p-2 rounded-md",
-              timerState.isRunning ? "bg-[#0891B2]/10" : "bg-white/5"
+              timerState.isRunning ? "bg-[#6c5ce7]/10" : "bg-white/5"
             )}
           >
             <Clock
               size={18}
-              className={timerState.isRunning ? "text-[#0891B2]" : "text-[#475569]"}
+              className={timerState.isRunning ? "text-[#6c5ce7]" : "text-[#475569]"}
             />
           </div>
           <div>
@@ -410,7 +410,7 @@ export function TimerCard({
                     className="w-2 h-2 rounded-full mr-2"
                     style={{
                       backgroundColor:
-                        project.color === "teal" ? "#22D3EE" : project.color,
+                        project.color === "teal" ? "#8b5cf6" : project.color,
                     }}
                   />
                   {project.name}
@@ -445,13 +445,13 @@ export function TimerCard({
           <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-md">
             <DollarSign
               size={14}
-              className={timerState.isBillable ? "text-[#0891B2]" : "text-[#94A3B8]"}
+              className={timerState.isBillable ? "text-[#6c5ce7]" : "text-[#94A3B8]"}
             />
             <span className="text-sm text-[#475569]">Billable</span>
             <Switch
               checked={timerState.isBillable}
               onCheckedChange={(checked) => onUpdateTimer({ isBillable: checked })}
-              className="data-[state=checked]:bg-[#0891B2] scale-90"
+              className="data-[state=checked]:bg-[#6c5ce7] scale-90"
             />
           </div>
         </div>
@@ -467,7 +467,7 @@ export function TimerCard({
             <span
               className={cn(
                 "text-5xl font-mono font-bold tracking-tight",
-                timerState.isRunning ? "text-[#0891B2]" : "text-gray-300"
+                timerState.isRunning ? "text-[#6c5ce7]" : "text-gray-300"
               )}
             >
               {formatDuration(elapsedTime)}
@@ -485,9 +485,9 @@ export function TimerCard({
                 "w-14 h-14 rounded-md flex items-center justify-center transition-all",
                 timerState.isRunning
                   ? timerState.isPaused
-                    ? "bg-[#0891B2] text-white card-shadow shadow-[#22D3EE]/30"
+                    ? "bg-[#6c5ce7] text-white card-shadow shadow-[#8b5cf6]/30"
                     : "bg-yellow-500 text-[#0F172A] card-shadow shadow-yellow-500/30"
-                  : "bg-[#0891B2] text-white card-shadow shadow-[#22D3EE]/30"
+                  : "bg-[#6c5ce7] text-white card-shadow shadow-[#8b5cf6]/30"
               )}
             >
               {timerState.isRunning && !timerState.isPaused ? (
@@ -524,14 +524,14 @@ export function TimerCard({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="px-6 py-3 bg-[#0891B2]/5 border-t border-[#22D3EE]/10"
+            className="px-6 py-3 bg-[#6c5ce7]/5 border-t border-[#8b5cf6]/10"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <motion.div
                   animate={{ opacity: [1, 0.5, 1] }}
                   transition={{ repeat: Infinity, duration: 1.5 }}
-                  className="w-2 h-2 bg-[#0891B2] rounded-full"
+                  className="w-2 h-2 bg-[#6c5ce7] rounded-full"
                 />
                 <span className="text-sm text-[#475569]">
                   {timerState.isPaused ? "Timer paused" : "Recording time"}
@@ -539,7 +539,7 @@ export function TimerCard({
                 </span>
               </div>
               {timerState.isBillable && (
-                <span className="text-sm text-[#0891B2] font-medium">
+                <span className="text-sm text-[#6c5ce7] font-medium">
                   $75/hr
                 </span>
               )}

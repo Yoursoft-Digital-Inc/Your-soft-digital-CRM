@@ -265,7 +265,7 @@ export function Step2ClientSite({
 
           <div className="space-y-2">
             <Label className="inline-flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-[#0891B2]" />
+              <MapPin className="h-4 w-4 text-[#6c5ce7]" />
               Job Site Map Preview
             </Label>
 

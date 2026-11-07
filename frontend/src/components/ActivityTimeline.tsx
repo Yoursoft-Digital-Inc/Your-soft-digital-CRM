@@ -128,7 +128,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
     if (loading) {
         return (
             <div className="flex items-center justify-center py-12">
-                <Loader2 className="animate-spin text-[#0891B2] mr-2" size={20} />
+                <Loader2 className="animate-spin text-[#6c5ce7] mr-2" size={20} />
                 <span className="text-sm text-[#94A3B8]">Loading timeline…</span>
             </div>
         );
@@ -140,7 +140,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
                 <p className="text-sm text-red-500 mb-2">{error}</p>
                 <button
                     onClick={() => fetchTimeline(1, false)}
-                    className="text-sm text-[#0891B2] hover:underline"
+                    className="text-sm text-[#6c5ce7] hover:underline"
                 >
                     Retry
                 </button>
@@ -158,7 +158,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
                         key={opt.value}
                         onClick={() => handleFilterChange(opt.value)}
                         className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filter === opt.value
-                            ? 'bg-[#0891B2] text-white'
+                            ? 'bg-[#6c5ce7] text-white'
                             : 'bg-gray-100 text-[#64748B] hover:bg-gray-200'
                             }`}
                     >
@@ -255,7 +255,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
                             <button
                                 onClick={handleLoadMore}
                                 disabled={loadingMore}
-                                className="inline-flex items-center gap-2 px-4 py-2 text-sm text-[#0891B2] bg-[#0891B2]/5 rounded-lg hover:bg-[#0891B2]/10 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-2 px-4 py-2 text-sm text-[#6c5ce7] bg-[#6c5ce7]/5 rounded-lg hover:bg-[#6c5ce7]/10 transition-colors disabled:opacity-50"
                             >
                                 {loadingMore ? (
                                     <>

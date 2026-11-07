@@ -236,10 +236,10 @@ const getRelativeTime = (dateString?: string) => {
 
 const getTypeColor = (type: string) => {
   const colors: Record<string, { bg: string; text: string; dot: string }> = {
-    Client: { bg: "bg-[#0891B2]/10", text: "text-[#0891B2]", dot: "bg-[#0891B2]" },
+    Client: { bg: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" },
     Lead: { bg: "bg-[#D97706]/10", text: "text-[#D97706]", dot: "bg-[#D97706]" },
     Partner: { bg: "bg-purple-500/10", text: "text-purple-500", dot: "bg-purple-500" },
-    Vendor: { bg: "bg-[#0891B2]/10", text: "text-blue-500", dot: "bg-[#0891B2]" },
+    Vendor: { bg: "bg-[#6c5ce7]/10", text: "text-blue-500", dot: "bg-[#6c5ce7]" },
   };
   return colors[type] || colors.Client;
 };
@@ -266,7 +266,7 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
@@ -280,7 +280,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative min-w-[220px] flex-1 bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all overflow-hidden group md:min-w-0"
+      className="relative min-w-[220px] flex-1 bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all overflow-hidden group md:min-w-0"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
@@ -341,7 +341,7 @@ const ContactRow = ({
       exit={{ opacity: 0 }}
       className={cn(
         "group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
-        isSelected && "bg-[#0891B2]/5"
+        isSelected && "bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -350,7 +350,7 @@ const ContactRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
         />
       </td>
 
@@ -385,16 +385,16 @@ const ContactRow = ({
                 </div>
               )}
               {contact.isPrimary && (
-                <div className="absolute -top-1 -right-1 w-4 h-4 bg-[#0891B2] rounded-full flex items-center justify-center">
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-[#6c5ce7] rounded-full flex items-center justify-center">
                   <CheckCircle2 size={10} className="text-[#0F172A]" />
                 </div>
               )}
             </div>
             <div>
-              <div className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors flex items-center gap-2">
+              <div className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors flex items-center gap-2">
                 {contact.contactPerson || "Unknown"}
                 {contact.isPrimary && (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#0891B2]/10 text-[#0891B2]">
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#6c5ce7]/10 text-[#6c5ce7]">
                     Primary
                   </span>
                 )}
@@ -436,7 +436,7 @@ const ContactRow = ({
             <a
               href={`mailto:${contact.contactEmail}`}
               onClick={(e) => e.stopPropagation()}
-              className="text-sm text-[#475569] hover:text-[#0891B2] transition-colors"
+              className="text-sm text-[#475569] hover:text-[#6c5ce7] transition-colors"
             >
               {contact.contactEmail || "-"}
             </a>
@@ -452,7 +452,7 @@ const ContactRow = ({
             <a
               href={`tel:${contact.contactNo}`}
               onClick={(e) => e.stopPropagation()}
-              className="text-sm text-[#475569] hover:text-[#0891B2] transition-colors"
+              className="text-sm text-[#475569] hover:text-[#6c5ce7] transition-colors"
             >
               {contact.contactNo || "-"}
             </a>
@@ -500,7 +500,7 @@ const ContactRow = ({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={onSendEmail}
-            className="p-2 rounded-md hover:bg-[#0891B2]/10 text-[#0891B2] transition-colors"
+            className="p-2 rounded-md hover:bg-[#6c5ce7]/10 text-[#6c5ce7] transition-colors"
             title="Send Email"
           >
             <Send size={16} />
@@ -600,8 +600,8 @@ const ContactCard = ({
       whileHover={{ y: -4 }}
       className={cn(
         "bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
-        "hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all",
-        isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
+        "hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
+        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -612,7 +612,7 @@ const ContactCard = ({
             checked={isSelected}
             onCheckedChange={onSelect}
             onClick={(e) => e.stopPropagation()}
-            className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+            className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
           />
           <div className="relative">
             {contact.avatar ? (
@@ -627,7 +627,7 @@ const ContactCard = ({
               </div>
             )}
             {contact.isPrimary && (
-              <div className="absolute -top-1 -right-1 w-5 h-5 bg-[#0891B2] rounded-full flex items-center justify-center">
+              <div className="absolute -top-1 -right-1 w-5 h-5 bg-[#6c5ce7] rounded-full flex items-center justify-center">
                 <CheckCircle2 size={12} className="text-[#0F172A]" />
               </div>
             )}
@@ -676,11 +676,11 @@ const ContactCard = ({
       {/* Contact Info */}
       <div className="mb-4">
         <div className="flex items-center gap-2 mb-1">
-          <h3 className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors">
+          <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
             {contact.contactPerson || "Unknown"}
           </h3>
           {contact.isPrimary && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#0891B2]/10 text-[#0891B2]">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#6c5ce7]/10 text-[#6c5ce7]">
               Primary
             </span>
           )}
@@ -697,7 +697,7 @@ const ContactCard = ({
         <a
           href={`mailto:${contact.contactEmail}`}
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center gap-2 text-sm text-[#475569] hover:text-[#0891B2] transition-colors"
+          className="flex items-center gap-2 text-sm text-[#475569] hover:text-[#6c5ce7] transition-colors"
         >
           <Mail size={14} className="text-[#475569]" />
           <span className="truncate">{contact.contactEmail || "-"}</span>
@@ -705,7 +705,7 @@ const ContactCard = ({
         <a
           href={`tel:${contact.contactNo}`}
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center gap-2 text-sm text-[#475569] hover:text-[#0891B2] transition-colors"
+          className="flex items-center gap-2 text-sm text-[#475569] hover:text-[#6c5ce7] transition-colors"
         >
           <Phone size={14} className="text-[#475569]" />
           <span>{contact.contactNo || "-"}</span>
@@ -735,7 +735,7 @@ const ContactCard = ({
         <Button
           size="sm"
           onClick={onSendEmail}
-          className="flex-1 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md h-9"
+          className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md h-9"
         >
           <Send size={14} className="mr-1" />
           Email
@@ -783,7 +783,7 @@ const MobileContactCard = ({
       <div
         className={cn(
           "rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4",
-          isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
+          isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
         )}
         onClick={onView}
       >
@@ -1003,7 +1003,7 @@ const ContactDialog = ({
                   placeholder="John Doe"
                   required
                   className={cn(
-                    "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20",
+                    "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20",
                     errors.contactPerson && "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                   )}
                 />
@@ -1068,7 +1068,7 @@ const ContactDialog = ({
                   value={formData.designation}
                   onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                   placeholder="CEO, Manager..."
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
               </div>
             </div>
@@ -1079,7 +1079,7 @@ const ContactDialog = ({
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                 placeholder="Sales, Marketing..."
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
               />
             </div>
           </div>
@@ -1098,7 +1098,7 @@ const ContactDialog = ({
                 placeholder="john@company.com"
                 required
                 className={cn(
-                  "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20",
+                  "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20",
                   errors.contactEmail && "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                 )}
               />
@@ -1122,7 +1122,7 @@ const ContactDialog = ({
                   onChange={(e) => setFieldValue("contactNo", e.target.value)}
                   placeholder="+1 (555) 000-0000"
                   className={cn(
-                    "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20",
+                    "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20",
                     errors.contactNo && "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                   )}
                 />
@@ -1144,7 +1144,7 @@ const ContactDialog = ({
                   onChange={(e) => setFieldValue("mobile", e.target.value)}
                   placeholder="+1 (555) 000-0000"
                   className={cn(
-                    "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20",
+                    "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20",
                     errors.mobile && "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                   )}
                 />
@@ -1168,7 +1168,7 @@ const ContactDialog = ({
                 onChange={(e) => setFieldValue("linkedin", e.target.value)}
                 placeholder="https://linkedin.com/in/username"
                 className={cn(
-                  "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20",
+                  "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20",
                   errors.linkedin && "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                 )}
               />
@@ -1192,7 +1192,7 @@ const ContactDialog = ({
               onCheckedChange={(checked) =>
                 setFieldValue("isPrimary", checked as boolean)
               }
-              className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+              className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
             />
           </div>
 
@@ -1209,7 +1209,7 @@ const ContactDialog = ({
             <Button
               type="submit"
               disabled={isLoading || !formData.contactPerson.trim() || !formData.contactEmail.trim()}
-              className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md "
+              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md "
             >
               {isLoading ? (
                 <Loader2 size={16} className="animate-spin mr-2" />
@@ -1704,12 +1704,12 @@ const ClientContactListPage = () => {
             <div className="flex items-center gap-2 text-sm">
               <button
                 onClick={() => navigate("/dashboard")}
-                className="text-[#475569] hover:text-[#0891B2] transition-colors"
+                className="text-[#475569] hover:text-[#6c5ce7] transition-colors"
               >
                 Dashboard
               </button>
               <ChevronRight size={14} className="text-[#475569]" />
-              <span className="font-semibold text-[#0891B2]">Contacts</span>
+              <span className="font-semibold text-[#6c5ce7]">Contacts</span>
             </div>
 
             <div className="flex items-center gap-3">
@@ -1717,7 +1717,7 @@ const ClientContactListPage = () => {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={openAddDialog}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#0891B2] text-white text-sm font-medium rounded-md  hover:bg-[#0891B2]/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 bg-[#6c5ce7] text-white text-sm font-medium rounded-md  hover:bg-[#6c5ce7]/90 transition-colors"
               >
                 <UserPlus size={16} />
                 <span>{isMobile ? "Add" : "Add Contact"}</span>
@@ -1735,7 +1735,7 @@ const ClientContactListPage = () => {
                   </p>
                   <p className="max-w-40 truncate text-xs text-[#475569]" title={profile.role}>{profile.role}</p>
                 </div>
-                <div className="h-11 w-11 rounded-md bg-[#0891B2] flex items-center justify-center text-[#0F172A] font-bold card-shadow">
+                <div className="h-11 w-11 rounded-md bg-[#6c5ce7] flex items-center justify-center text-[#0F172A] font-bold card-shadow">
                   {profile.initials}
                 </div>
               </div>
@@ -1751,7 +1751,7 @@ const ClientContactListPage = () => {
             animate={{ opacity: 1, y: 0 }}
             className={cn("relative overflow-hidden rounded-3xl bg-[#F1F5F9]", isMobile ? "p-4" : "p-8")}
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#0891B2]/10 rounded-full blur-3xl" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[#6c5ce7]/10 rounded-full blur-3xl" />
             <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-[#D97706]/10 rounded-full blur-3xl" />
 
             <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
@@ -1769,7 +1769,7 @@ const ClientContactListPage = () => {
                 </motion.div>
                 <div className="flex items-center justify-between gap-3">
                   <h1 className="mb-2 text-2xl font-bold text-[#0F172A] lg:text-4xl">
-                    Client <span className="text-[#0891B2]">Contacts</span>
+                    Client <span className="text-[#6c5ce7]">Contacts</span>
                   </h1>
                   {isMobile ? (
                     <button
@@ -1783,7 +1783,7 @@ const ClientContactListPage = () => {
                 </div>
                 <p className={cn("max-w-xl text-[#475569]", isMobile ? "text-sm" : "text-lg", isHeroCollapsed && isMobile && "hidden")}>
                   Manage your business contacts. You have{" "}
-                  <span className="text-[#0891B2] font-semibold">
+                  <span className="text-[#6c5ce7] font-semibold">
                     {stats.total} contacts
                   </span>{" "}
                   in your directory.
@@ -1903,7 +1903,7 @@ const ClientContactListPage = () => {
                     placeholder="Search contacts..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                    className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -1918,13 +1918,13 @@ const ClientContactListPage = () => {
                   <div className="flex items-center rounded-xl bg-[#F8FAFC] p-1">
                     <button
                       onClick={() => setViewMode("table")}
-                      className={cn("rounded-lg p-2 transition-colors", viewMode === "table" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#475569]")}
+                      className={cn("rounded-lg p-2 transition-colors", viewMode === "table" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#475569]")}
                     >
                       <List size={16} />
                     </button>
                     <button
                       onClick={() => setViewMode("grid")}
-                      className={cn("rounded-lg p-2 transition-colors", viewMode === "grid" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#475569]")}
+                      className={cn("rounded-lg p-2 transition-colors", viewMode === "grid" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#475569]")}
                     >
                       <LayoutGrid size={16} />
                     </button>
@@ -1943,7 +1943,7 @@ const ClientContactListPage = () => {
                       placeholder="Search contacts..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-64 h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                      className="w-64 h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                     />
                   </div>
                   <Select value={filterType} onValueChange={setFilterType}>
@@ -1980,9 +1980,9 @@ const ClientContactListPage = () => {
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-[#0891B2]/10 rounded-md"
+                        className="flex items-center gap-2 px-3 py-1.5 bg-[#6c5ce7]/10 rounded-md"
                       >
-                        <span className="text-sm font-medium text-[#0891B2]">{selectedContacts.length} selected</span>
+                        <span className="text-sm font-medium text-[#6c5ce7]">{selectedContacts.length} selected</span>
                         <Button size="sm" variant="ghost" className="h-7 text-red-600 hover:bg-red-100">
                           <Trash2 size={14} className="mr-1" />
                           Delete
@@ -2021,13 +2021,13 @@ const ClientContactListPage = () => {
                   <div className="flex items-center bg-white/5 rounded-md p-1">
                     <button
                       onClick={() => setViewMode("table")}
-                      className={cn("p-2 rounded-md transition-colors", viewMode === "table" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#475569] hover:text-[#475569]")}
+                      className={cn("p-2 rounded-md transition-colors", viewMode === "table" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#475569] hover:text-[#475569]")}
                     >
                       <List size={16} />
                     </button>
                     <button
                       onClick={() => setViewMode("grid")}
-                      className={cn("p-2 rounded-md transition-colors", viewMode === "grid" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#475569] hover:text-[#475569]")}
+                      className={cn("p-2 rounded-md transition-colors", viewMode === "grid" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#475569] hover:text-[#475569]")}
                     >
                       <LayoutGrid size={16} />
                     </button>
@@ -2064,7 +2064,7 @@ const ClientContactListPage = () => {
                 </div>
                 <h3 className="text-lg font-semibold text-[#0F172A]">Couldn&apos;t load contacts</h3>
                 <p className="mt-2 text-sm text-[#94A3B8]">{loadError}</p>
-                <Button onClick={fetchContacts} className="mt-5 rounded-xl bg-[#0891B2] text-white hover:bg-[#0891B2]/90">
+                <Button onClick={fetchContacts} className="mt-5 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
                   Retry
                 </Button>
               </div>
@@ -2098,7 +2098,7 @@ const ClientContactListPage = () => {
                       })()
                       : openAddDialog()
                   }
-                  className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                 >
                   {searchTerm || filterType !== "all" ? (
                     <>
@@ -2147,7 +2147,7 @@ const ClientContactListPage = () => {
                             selectedContacts.length === paginatedContacts.length
                           }
                           onCheckedChange={handleSelectAll}
-                          className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                         />
                       </th>
 
@@ -2162,7 +2162,7 @@ const ClientContactListPage = () => {
                           {col.sortable ? (
                             <button
                               onClick={() => handleSort(col.key)}
-                              className="flex items-center gap-2 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider hover:text-[#0891B2] transition-colors group"
+                              className="flex items-center gap-2 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider hover:text-[#6c5ce7] transition-colors group"
                             >
                               {col.label}
                               <ArrowUpDown
@@ -2170,7 +2170,7 @@ const ClientContactListPage = () => {
                                 className={cn(
                                   "transition-colors",
                                   sortConfig?.key === col.key
-                                    ? "text-[#0891B2]"
+                                    ? "text-[#6c5ce7]"
                                     : "text-[#475569] group-hover:text-[#475569]"
                                 )}
                               />
@@ -2332,7 +2332,7 @@ const ClientContactListPage = () => {
                           className={cn(
                             "h-8 w-8 rounded-md text-sm font-medium transition-colors",
                             currentPage === pageNum
-                              ? "bg-[#0891B2] text-white"
+                              ? "bg-[#6c5ce7] text-white"
                               : "text-[#475569] hover:bg-white/10"
                           )}
                         >
@@ -2375,17 +2375,17 @@ const ClientContactListPage = () => {
             <div className="flex items-center gap-2">
               <span>© {new Date().getFullYear()}</span>
               <span className="font-semibold text-[#0F172A]">Yoursoft</span>
-              <span className="text-[#0891B2] font-semibold">Digital</span>
+              <span className="text-[#6c5ce7] font-semibold">Digital</span>
               <span>• All rights reserved</span>
             </div>
             <div className="flex items-center gap-4">
-              <a href="/privacy-policy" className="hover:text-[#0891B2] transition-colors">
+              <a href="/privacy-policy" className="hover:text-[#6c5ce7] transition-colors">
                 Privacy
               </a>
-              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-[#0891B2] transition-colors">
+              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-[#6c5ce7] transition-colors">
                 Terms
               </a>
-              <a href="https://www.zodo.ca/contact" className="hover:text-[#0891B2] transition-colors">
+              <a href="https://www.zodo.ca/contact" className="hover:text-[#6c5ce7] transition-colors">
                 Support
               </a>
             </div>
@@ -2397,7 +2397,7 @@ const ClientContactListPage = () => {
             <button
               type="button"
               onClick={openAddDialog}
-              className="mobile-create-fab fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#0891B2] text-white shadow-xl transition-transform active:scale-95"
+              className="mobile-create-fab fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#6c5ce7] text-white shadow-xl transition-transform active:scale-95"
               aria-label="Add Contact"
             >
               <UserPlus size={22} />
@@ -2428,7 +2428,7 @@ const ClientContactListPage = () => {
                   </div>
                 </div>
                 <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] px-5 pb-6 pt-4">
-                  <Button onClick={() => setIsFilterDrawerOpen(false)} className="h-11 rounded-xl bg-[#0891B2] text-white hover:bg-[#0891B2]/90">
+                  <Button onClick={() => setIsFilterDrawerOpen(false)} className="h-11 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
                     Apply Filters
                   </Button>
                   <Button

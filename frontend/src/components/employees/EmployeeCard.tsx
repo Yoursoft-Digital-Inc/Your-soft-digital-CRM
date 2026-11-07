@@ -171,7 +171,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
         <div className="flex flex-col items-center">
           <Avatar className="w-20 h-20 border-4 border-white card-shadow">
             <AvatarImage src={employee.avatar} alt={`${employee.firstName} ${employee.lastName}`} />
-            <AvatarFallback className="text-lg bg-[#0891B2] text-white">
+            <AvatarFallback className="text-lg bg-[#6c5ce7] text-white">
               {getInitials(employee.firstName, employee.lastName)}
             </AvatarFallback>
           </Avatar>
@@ -252,7 +252,7 @@ export const EmployeeCard: React.FC<EmployeeCardProps> = ({
         <div className="mt-auto pt-4">
         <Button 
           variant="outline" 
-          className="w-full transition-colors group-hover:border-[#22D3EE] group-hover:bg-[#0891B2] group-hover:text-[#0F172A]"
+          className="w-full transition-colors group-hover:border-[#8b5cf6] group-hover:bg-[#6c5ce7] group-hover:text-[#0F172A]"
           onClick={() => onView?.(employee)}
         >
           View Profile

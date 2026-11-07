@@ -931,7 +931,7 @@ export default function ProjectDetailPage() {
               </div>
 
               <div className="mt-5 rounded-md border border-[#E0F2FE] bg-[#F0F9FF] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0E7490]">Overview</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5b4bd5]">Overview</p>
                 <p className="mt-2 text-sm text-[#0F172A]">
                   {stageMeta.description}. Current next step: <span className="font-semibold">{getNextAction(project)}</span>.
                 </p>
@@ -964,7 +964,7 @@ export default function ProjectDetailPage() {
                   Roofing-specific work items for inspection, permit coordination, installation, and closeout.
                 </p>
               </div>
-              <Button className="rounded-md bg-[#0E7490] hover:bg-[#155E75]" onClick={() => setShowAddTask(true)}>
+              <Button className="rounded-md bg-[#5b4bd5] hover:bg-[#155E75]" onClick={() => setShowAddTask(true)}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add Roofing Task
               </Button>
@@ -996,7 +996,7 @@ export default function ProjectDetailPage() {
 
             {loadingTasks ? (
               <div className="flex items-center justify-center py-12 text-sm text-[#64748B]">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0E7490]" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#5b4bd5]" />
                 Loading roofing tasks...
               </div>
             ) : displayTasks.length === 0 ? (
@@ -1074,7 +1074,7 @@ export default function ProjectDetailPage() {
           <CardContent>
             {loadingFiles ? (
               <div className="flex items-center justify-center py-12 text-sm text-[#64748B]">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0E7490]" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#5b4bd5]" />
                 Loading job files...
               </div>
             ) : (
@@ -1101,7 +1101,7 @@ export default function ProjectDetailPage() {
                           <div key={item.id} className="flex items-start justify-between gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-3">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white text-[#0E7490] shadow-sm">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white text-[#5b4bd5] shadow-sm">
                                   <FileText className="h-4 w-4" />
                                 </div>
                                 <div className="min-w-0">
@@ -1118,7 +1118,7 @@ export default function ProjectDetailPage() {
                                 href={item.href}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-2 text-[#0E7490] transition hover:bg-[#F0F9FF]"
+                                className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-2 text-[#5b4bd5] transition hover:bg-[#F0F9FF]"
                               >
                                 <Download className="h-4 w-4" />
                               </a>
@@ -1172,7 +1172,7 @@ export default function ProjectDetailPage() {
           </Button>
           <Button
             type="button"
-            className="rounded-xl bg-[#0E7490] hover:bg-[#155E75]"
+            className="rounded-xl bg-[#5b4bd5] hover:bg-[#155E75]"
             onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
           >
             <Download className="mr-1.5 h-4 w-4" />
@@ -1304,7 +1304,7 @@ export default function ProjectDetailPage() {
               Cancel
             </Button>
             <Button
-              className="rounded-md bg-[#0E7490] hover:bg-[#155E75]"
+              className="rounded-md bg-[#5b4bd5] hover:bg-[#155E75]"
               onClick={handleCreateTask}
               disabled={creatingTask || !newTask.title.trim()}
             >

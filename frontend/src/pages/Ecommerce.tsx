@@ -685,7 +685,7 @@ const getStatusColor = (status: string) => {
       return { bg: "bg-green-50", text: "text-green-600", dot: "bg-green-500" };
     case "processing":
     case "shipped":
-      return { bg: "bg-blue-50", text: "text-[#0891B2]", dot: "bg-[#0891B2]" };
+      return { bg: "bg-blue-50", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" };
     case "pending":
       return { bg: "bg-yellow-50", text: "text-yellow-600", dot: "bg-yellow-500" };
     case "cancelled":
@@ -749,12 +749,12 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
-    blue: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-blue-500" },
+    blue: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-blue-500" },
     red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
   };
 
@@ -766,7 +766,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
@@ -828,7 +828,7 @@ const ProductCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all group"
+      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all group"
     >
       {/* Image */}
       <div className="relative h-48 bg-white/5">
@@ -857,7 +857,7 @@ const ProductCard = ({
             </span>
           )}
           {product.tags.includes("new") && (
-            <span className="px-2 py-1 rounded-md bg-[#0891B2] text-white text-xs font-bold">
+            <span className="px-2 py-1 rounded-md bg-[#6c5ce7] text-white text-xs font-bold">
               New
             </span>
           )}
@@ -908,7 +908,7 @@ const ProductCard = ({
         <div className="flex items-start justify-between gap-2 mb-2">
           <div>
             <p className="text-xs text-[#475569] mb-1">{product.category}</p>
-            <h3 className="font-semibold text-[#0F172A] line-clamp-1 group-hover:text-[#0891B2] transition-colors">
+            <h3 className="font-semibold text-[#0F172A] line-clamp-1 group-hover:text-[#6c5ce7] transition-colors">
               {product.name}
             </h3>
           </div>
@@ -976,7 +976,7 @@ const OrderRow = ({
     <TableRow className="group hover:bg-[#F8FAFC]">
       <TableCell>
         <div className="flex items-center gap-3">
-          <Checkbox className="data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]" />
+          <Checkbox className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
           <div>
             <p className="font-semibold text-[#0F172A]">{order.orderNumber}</p>
             <p className="text-xs text-[#475569]">{getRelativeTime(order.createdAt)}</p>
@@ -1102,7 +1102,7 @@ const TopProductsTable = ({ products }: { products: Product[] }) => {
             <h3 className="font-semibold text-[#0F172A]">Top Selling Products</h3>
             <p className="text-sm text-[#94A3B8]">Best performers this month</p>
           </div>
-          <Button variant="ghost" size="sm" className="rounded-md text-[#0891B2]">
+          <Button variant="ghost" size="sm" className="rounded-md text-[#6c5ce7]">
             View All <ChevronRight size={14} className="ml-1" />
           </Button>
         </div>
@@ -1154,7 +1154,7 @@ const RecentOrdersTable = ({ orders }: { orders: Order[] }) => {
             <h3 className="font-semibold text-[#0F172A]">Recent Orders</h3>
             <p className="text-sm text-[#94A3B8]">Latest transactions</p>
           </div>
-          <Button variant="ghost" size="sm" className="rounded-md text-[#0891B2]">
+          <Button variant="ghost" size="sm" className="rounded-md text-[#6c5ce7]">
             View All <ChevronRight size={14} className="ml-1" />
           </Button>
         </div>
@@ -1309,7 +1309,7 @@ const RevenueChart = () => {
               initial={{ height: 0 }}
               animate={{ height: `${(data.revenue / maxRevenue) * 100}%` }}
               transition={{ delay: 0.1 * index, duration: 0.5 }}
-              className="w-full bg-[#0891B2] rounded-t-lg relative group cursor-pointer"
+              className="w-full bg-[#6c5ce7] rounded-t-lg relative group cursor-pointer"
             >
               <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[#F8FAFC] text-[#0F172A] px-2 py-1 rounded-md text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                 {formatCurrency(data.revenue)}
@@ -1324,7 +1324,7 @@ const RevenueChart = () => {
       <div className="flex items-center justify-between mt-6 pt-4 border-t border-[rgba(15,23,42,0.06)]">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-[#0891B2]" />
+            <div className="w-3 h-3 rounded-full bg-[#6c5ce7]" />
             <span className="text-sm text-[#475569]">Revenue</span>
           </div>
           <div className="flex items-center gap-2">
@@ -1358,7 +1358,7 @@ const CategoryCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all cursor-pointer group"
+      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all cursor-pointer group"
     >
       <div className="relative h-32">
         {category.image ? (
@@ -1435,7 +1435,7 @@ const AddProductDialog = ({
           {/* Product Images */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">Product Images</Label>
-            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-8 text-center hover:border-[#22D3EE] transition-colors cursor-pointer">
+            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-8 text-center hover:border-[#8b5cf6] transition-colors cursor-pointer">
               <div className="w-12 h-12 mx-auto mb-3 rounded-md bg-white/5 flex items-center justify-center">
                 <ImageIcon size={24} className="text-[#475569]" />
               </div>
@@ -1454,7 +1454,7 @@ const AddProductDialog = ({
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="Enter product name"
               required
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
             />
           </div>
 
@@ -1466,7 +1466,7 @@ const AddProductDialog = ({
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Enter product description"
               rows={3}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
             />
           </div>
 
@@ -1478,7 +1478,7 @@ const AddProductDialog = ({
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
                 placeholder="e.g., PROD-001"
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
               />
             </div>
             <div className="space-y-2">
@@ -1518,7 +1518,7 @@ const AddProductDialog = ({
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     placeholder="0.00"
                     required
-                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   />
                 </div>
               </div>
@@ -1532,7 +1532,7 @@ const AddProductDialog = ({
                     value={formData.comparePrice}
                     onChange={(e) => setFormData({ ...formData, comparePrice: e.target.value })}
                     placeholder="0.00"
-                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   />
                 </div>
               </div>
@@ -1546,7 +1546,7 @@ const AddProductDialog = ({
                     value={formData.cost}
                     onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
                     placeholder="0.00"
-                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   />
                 </div>
               </div>
@@ -1564,7 +1564,7 @@ const AddProductDialog = ({
                   value={formData.stock}
                   onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
                   placeholder="0"
-                  className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                  className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
               </div>
             </div>
@@ -1592,7 +1592,7 @@ const AddProductDialog = ({
             </Button>
             <Button
               type="submit"
-              className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
             >
               <Plus size={16} className="mr-2" />
               Add Product
@@ -1682,14 +1682,14 @@ const OrderDetailsDialog = ({
                         <div className={cn(
                           "w-12 h-12 rounded-md flex items-center justify-center mb-2 transition-all",
                           isCompleted
-                            ? "bg-[#0891B2] text-white"
+                            ? "bg-[#6c5ce7] text-white"
                             : "bg-slate-200 text-[#475569]"
                         )}>
                           <StepIcon size={20} />
                         </div>
                         <span className={cn(
                           "text-xs font-medium",
-                          isCompleted ? "text-[#0891B2]" : "text-[#475569]"
+                          isCompleted ? "text-[#6c5ce7]" : "text-[#475569]"
                         )}>
                           {step.label}
                         </span>
@@ -1697,7 +1697,7 @@ const OrderDetailsDialog = ({
                       {index < statusSteps.length - 1 && (
                         <div className={cn(
                           "flex-1 h-1 rounded-full mx-2",
-                          index < currentStepIndex ? "bg-[#0891B2]" : "bg-slate-200"
+                          index < currentStepIndex ? "bg-[#6c5ce7]" : "bg-slate-200"
                         )} />
                       )}
                     </React.Fragment>
@@ -1857,7 +1857,7 @@ const OrderDetailsDialog = ({
           {order.status === "pending" && (
             <Button
               onClick={() => onUpdateStatus("processing")}
-              className="bg-[#0891B2] hover:bg-[#0891B2] text-white rounded-md"
+              className="bg-[#6c5ce7] hover:bg-[#6c5ce7] text-white rounded-md"
             >
               <RefreshCw size={16} className="mr-2" />
               Start Processing
@@ -1866,7 +1866,7 @@ const OrderDetailsDialog = ({
           {order.status === "processing" && (
             <Button
               onClick={() => onUpdateStatus("shipped")}
-              className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
             >
               <Truck size={16} className="mr-2" />
               Mark as Shipped
@@ -2078,7 +2078,7 @@ const EcommercePage = () => {
                 <div className="hidden sm:flex items-center gap-2 text-sm text-[#94A3B8] mb-1">
                   <span>Dashboard</span>
                   <ChevronRight size={14} />
-                  <span className="text-[#0891B2] font-medium">Ecommerce</span>
+                  <span className="text-[#6c5ce7] font-medium">Ecommerce</span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Ecommerce</h1>
               </div>
@@ -2087,7 +2087,7 @@ const EcommercePage = () => {
               <div className="flex items-center gap-3">
                 <Button
                   onClick={() => setShowAddProduct(true)}
-                  className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                 >
                   <Plus size={18} className="mr-2" />
                   Add Product
@@ -2129,7 +2129,7 @@ const EcommercePage = () => {
                   className={cn(
                     "flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all",
                     activeTab === tab.id
-                      ? "text-[#0891B2] border-[#22D3EE]"
+                      ? "text-[#6c5ce7] border-[#8b5cf6]"
                       : "text-[#94A3B8] border-transparent hover:text-slate-200"
                   )}
                 >
@@ -2211,7 +2211,7 @@ const EcommercePage = () => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search products..."
-                    className="h-11 pl-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                    className="h-11 pl-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   />
                 </div>
 
@@ -2248,7 +2248,7 @@ const EcommercePage = () => {
                       className={cn(
                         "p-2 rounded-md transition-all",
                         viewMode === "grid"
-                          ? "bg-white text-[#0891B2] shadow-sm"
+                          ? "bg-white text-[#6c5ce7] shadow-sm"
                           : "text-[#94A3B8]"
                       )}
                     >
@@ -2259,7 +2259,7 @@ const EcommercePage = () => {
                       className={cn(
                         "p-2 rounded-md transition-all",
                         viewMode === "list"
-                          ? "bg-white text-[#0891B2] shadow-sm"
+                          ? "bg-white text-[#6c5ce7] shadow-sm"
                           : "text-[#94A3B8]"
                       )}
                     >
@@ -2301,7 +2301,7 @@ const EcommercePage = () => {
                   </p>
                   <Button
                     onClick={() => setShowAddProduct(true)}
-                    className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                    className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                   >
                     <Plus size={16} className="mr-2" />
                     Add Product
@@ -2319,7 +2319,7 @@ const EcommercePage = () => {
                 {[
                   { label: "All Orders", count: orderList.length, color: "bg-white/5 text-[#475569]" },
                   { label: "Pending", count: orderList.filter((o) => o.status === "pending").length, color: "bg-yellow-100 text-yellow-600" },
-                  { label: "Processing", count: orderList.filter((o) => o.status === "processing").length, color: "bg-blue-100 text-[#0891B2]" },
+                  { label: "Processing", count: orderList.filter((o) => o.status === "processing").length, color: "bg-blue-100 text-[#6c5ce7]" },
                   { label: "Shipped", count: orderList.filter((o) => o.status === "shipped").length, color: "bg-purple-100 text-purple-600" },
                   { label: "Delivered", count: orderList.filter((o) => o.status === "delivered").length, color: "bg-green-100 text-green-600" },
                 ].map((stat) => (
@@ -2391,7 +2391,7 @@ const EcommercePage = () => {
                   <h2 className="text-lg font-semibold text-[#0F172A]">Product Categories</h2>
                   <p className="text-sm text-[#94A3B8]">{categories.length} categories</p>
                 </div>
-                <Button className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md">
+                <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
                   <Plus size={16} className="mr-2" />
                   Add Category
                 </Button>
@@ -2413,7 +2413,7 @@ const EcommercePage = () => {
                   <h2 className="text-lg font-semibold text-[#0F172A]">Discount Coupons</h2>
                   <p className="text-sm text-[#94A3B8]">{coupons.length} active coupons</p>
                 </div>
-                <Button className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md">
+                <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
                   <Plus size={16} className="mr-2" />
                   Create Coupon
                 </Button>
@@ -2433,15 +2433,15 @@ const EcommercePage = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
                       whileHover={{ y: -4 }}
-                      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all"
+                      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all"
                     >
                       <div className="p-5">
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-md bg-[#F1F5F9] flex items-center justify-center">
-                              {coupon.type === "percentage" && <Percent size={24} className="text-[#0891B2]" />}
-                              {coupon.type === "fixed" && <DollarSign size={24} className="text-[#0891B2]" />}
-                              {coupon.type === "free_shipping" && <Truck size={24} className="text-[#0891B2]" />}
+                              {coupon.type === "percentage" && <Percent size={24} className="text-[#6c5ce7]" />}
+                              {coupon.type === "fixed" && <DollarSign size={24} className="text-[#6c5ce7]" />}
+                              {coupon.type === "free_shipping" && <Truck size={24} className="text-[#6c5ce7]" />}
                             </div>
                             <div>
                               <h3 className="font-bold text-[#0F172A] font-mono">{coupon.code}</h3>

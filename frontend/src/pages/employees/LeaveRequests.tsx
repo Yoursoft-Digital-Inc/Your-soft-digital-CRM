@@ -423,7 +423,7 @@ const LeaveRequestsPage: React.FC = () => {
           </Button>
           <Button
             onClick={openCreateLeaveRequest}
-            className="gap-2 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white "
+            className="gap-2 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white "
           >
             <Plus className="w-4 h-4" />
             Request Leave
@@ -482,7 +482,7 @@ const LeaveRequestsPage: React.FC = () => {
                   variant={viewMode === 'cards' ? 'default' : 'ghost'}
                   size="icon"
                   className={`h-8 w-8 ${
-                    viewMode === 'cards' ? 'bg-[#0891B2] hover:bg-[#0891B2]/90' : ''
+                    viewMode === 'cards' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''
                   }`}
                   onClick={() => setViewMode('cards')}
                 >
@@ -492,7 +492,7 @@ const LeaveRequestsPage: React.FC = () => {
                   variant={viewMode === 'table' ? 'default' : 'ghost'}
                   size="icon"
                   className={`h-8 w-8 ${
-                    viewMode === 'table' ? 'bg-[#0891B2] hover:bg-[#0891B2]/90' : ''
+                    viewMode === 'table' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''
                   }`}
                   onClick={() => setViewMode('table')}
                 >
@@ -694,7 +694,7 @@ const LeaveRequestsPage: React.FC = () => {
         <Button
           onClick={openCreateLeaveRequest}
           size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0891B2]/90 sm:hidden"
+          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#6c5ce7]/90 sm:hidden"
           aria-label="Request Leave"
         >
           <Plus className="h-5 w-5" />

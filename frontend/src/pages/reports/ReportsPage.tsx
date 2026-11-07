@@ -167,7 +167,7 @@ export default function ReportsPage() {
         isRevenueReport
           ? [
               { label: "Total Revenue", value: formatCurrency(totalRevenueFromSeries), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", context: `${revOverTime.length} periods`, tone: "green" },
-              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: Target, color: "text-[#0891B2]", bg: "bg-[#0891B2]/10", context: `${repPerf.filter((rep) => rep.revenue > 0).length} reps with revenue`, tone: "blue" },
+              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: Target, color: "text-[#6c5ce7]", bg: "bg-[#6c5ce7]/10", context: `${repPerf.filter((rep) => rep.revenue > 0).length} reps with revenue`, tone: "blue" },
               { label: "Avg Deal Size", value: formatCurrency(totalCompletedFromSeries > 0 ? totalRevenueFromSeries / totalCompletedFromSeries : 0), icon: BarChart3, color: "text-[#D97706]", bg: "bg-[#D97706]/10", context: `${summary.openProjects} open jobs`, tone: "gold" },
               { label: "Top Revenue Rep", value: topRevenueRep ? formatCurrency(topRevenueRep.revenue) : "$0", icon: Users, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", context: topRevenueRep?.name || "No revenue yet", tone: "purple" },
             ]
@@ -189,8 +189,8 @@ export default function ReportsPage() {
         {/* Header */}
         <div className="reports-reference-local-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#0891B2]/10">
-              <BarChart3 size={22} className="text-[#0891B2]" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#6c5ce7]/10">
+              <BarChart3 size={22} className="text-[#6c5ce7]" />
             </div>
             <div>
               <h1 className="text-xl font-bold text-[#0F172A] sm:text-2xl">{isRevenueReport ? "Revenue Report" : "Sales Performance"}</h1>
@@ -203,7 +203,7 @@ export default function ReportsPage() {
             <button onClick={loadData} disabled={loading} className="inline-flex items-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] shadow-sm transition hover:shadow-md disabled:opacity-50">
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
             </button>
-            <button onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 rounded-md bg-[#0891B2] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#0E7490] disabled:opacity-50">
+            <button onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 rounded-md bg-[#6c5ce7] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5b4bd5] disabled:opacity-50">
               {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
               Export CSV
             </button>
@@ -222,7 +222,7 @@ export default function ReportsPage() {
                 onClick={() => setDatePreset(p.id)}
                 className={cn(
                   "rounded-full px-3 py-1.5 text-xs font-medium transition",
-                  datePreset === p.id ? "bg-[#0891B2] text-white" : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]",
+                  datePreset === p.id ? "bg-[#6c5ce7] text-white" : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]",
                 )}
               >
                 {p.label}
@@ -232,7 +232,7 @@ export default function ReportsPage() {
               onClick={() => setDatePreset("custom")}
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-medium transition",
-                datePreset === "custom" ? "bg-[#0891B2] text-white" : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]",
+                datePreset === "custom" ? "bg-[#6c5ce7] text-white" : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]",
               )}
             >
               Custom
@@ -262,7 +262,7 @@ export default function ReportsPage() {
         {/* Loading state */}
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 size={32} className="animate-spin text-[#0891B2]" />
+            <Loader2 size={32} className="animate-spin text-[#6c5ce7]" />
           </div>
         )}
 
@@ -312,8 +312,8 @@ export default function ReportsPage() {
                     </p>
                   </div>
                   <div className="flex gap-1 rounded-md border border-[rgba(15,23,42,0.06)] p-0.5">
-                    <button onClick={() => setGranularity("week")} className={cn("rounded px-2 py-1 text-[10px] font-medium transition", granularity === "week" ? "bg-[#0891B2] text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>Week</button>
-                    <button onClick={() => setGranularity("month")} className={cn("rounded px-2 py-1 text-[10px] font-medium transition", granularity === "month" ? "bg-[#0891B2] text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>Month</button>
+                    <button onClick={() => setGranularity("week")} className={cn("rounded px-2 py-1 text-[10px] font-medium transition", granularity === "week" ? "bg-[#6c5ce7] text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>Week</button>
+                    <button onClick={() => setGranularity("month")} className={cn("rounded px-2 py-1 text-[10px] font-medium transition", granularity === "month" ? "bg-[#6c5ce7] text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>Month</button>
                   </div>
                 </div>
                 {revOverTime.length > 0 ? (
@@ -451,7 +451,7 @@ export default function ReportsPage() {
                         <th
                           key={col.key}
                           onClick={() => handleSort(col.key)}
-                          className="cursor-pointer whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#64748B] transition hover:text-[#0891B2]"
+                          className="cursor-pointer whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#64748B] transition hover:text-[#6c5ce7]"
                         >
                           <span className="inline-flex items-center gap-1">
                             {col.label}
@@ -475,7 +475,7 @@ export default function ReportsPage() {
                         <tr key={rep.salesRepId} className="border-b border-[rgba(15,23,42,0.06)] transition hover:bg-[#F8FAFC]">
                           <td className="whitespace-nowrap px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0891B2]/10 text-xs font-semibold text-[#0891B2]">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-xs font-semibold text-[#6c5ce7]">
                                 {rep.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
                               </div>
                               <span className="font-medium text-[#0F172A]">{rep.name}</span>
@@ -496,7 +496,7 @@ export default function ReportsPage() {
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
                               <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#F1F5F9]">
-                                <div className="h-full rounded-full bg-[#0891B2] transition-all" style={{ width: `${Math.min(rep.winRate, 100)}%` }} />
+                                <div className="h-full rounded-full bg-[#6c5ce7] transition-all" style={{ width: `${Math.min(rep.winRate, 100)}%` }} />
                               </div>
                               <span className="text-xs font-semibold text-[#0F172A]">{rep.winRate}%</span>
                             </div>

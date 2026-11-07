@@ -252,7 +252,7 @@ const MaterialsLaborPanel: React.FC = () => {
                     onClick={() => setTab("materials")}
                     className={cn(
                         "flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md text-xs font-medium transition-all",
-                        tab === "materials" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#64748B] hover:text-[#334155]"
+                        tab === "materials" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#64748B] hover:text-[#334155]"
                     )}
                 >
                     <Package className="w-3.5 h-3.5" /> Supplier Materials ({materials.length})
@@ -261,7 +261,7 @@ const MaterialsLaborPanel: React.FC = () => {
                     onClick={() => setTab("labor")}
                     className={cn(
                         "flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md text-xs font-medium transition-all",
-                        tab === "labor" ? "bg-white text-[#0891B2] shadow-sm" : "text-[#64748B] hover:text-[#334155]"
+                        tab === "labor" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#64748B] hover:text-[#334155]"
                     )}
                 >
                     <Hammer className="w-3.5 h-3.5" /> Labor Rates ({laborRates.length})
@@ -285,7 +285,7 @@ const MaterialsLaborPanel: React.FC = () => {
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <Button size="sm" onClick={() => openMaterialForm()} className="h-8 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white text-xs">
+                            <Button size="sm" onClick={() => openMaterialForm()} className="h-8 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white text-xs">
                                 <Plus className="w-3.5 h-3.5 mr-1" /> Add Material
                             </Button>
                         </div>
@@ -334,7 +334,7 @@ const MaterialsLaborPanel: React.FC = () => {
                                                 </TableCell>
                                                 <TableCell className="text-right">
                                                     <div className="flex justify-end gap-1">
-                                                        <Button size="sm" variant="ghost" onClick={() => openMaterialForm(mat)} className="h-7 w-7 p-0 text-[#64748B] hover:text-[#0891B2]">
+                                                        <Button size="sm" variant="ghost" onClick={() => openMaterialForm(mat)} className="h-7 w-7 p-0 text-[#64748B] hover:text-[#6c5ce7]">
                                                             <Pencil className="w-3.5 h-3.5" />
                                                         </Button>
                                                         <Button size="sm" variant="ghost" onClick={() => handleDeleteMaterial(mat.id)} className="h-7 w-7 p-0 text-[#64748B] hover:text-red-500">
@@ -355,7 +355,7 @@ const MaterialsLaborPanel: React.FC = () => {
                 {tab === "labor" && (
                     <motion.div key="labor" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }}>
                         <div className="flex items-center justify-end mb-4">
-                            <Button size="sm" onClick={() => openRateForm()} className="h-8 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white text-xs">
+                            <Button size="sm" onClick={() => openRateForm()} className="h-8 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white text-xs">
                                 <Plus className="w-3.5 h-3.5 mr-1" /> Add Labor Rate
                             </Button>
                         </div>
@@ -372,7 +372,7 @@ const MaterialsLaborPanel: React.FC = () => {
                         ) : (
                             <div className="space-y-2">
                                 {laborRates.map(rate => (
-                                    <div key={rate.id} className="flex items-center justify-between p-3 bg-[#F8FAFC] rounded-lg border border-[rgba(15,23,42,0.06)] hover:border-[#0891B2]/20 transition-all">
+                                    <div key={rate.id} className="flex items-center justify-between p-3 bg-[#F8FAFC] rounded-lg border border-[rgba(15,23,42,0.06)] hover:border-[#6c5ce7]/20 transition-all">
                                         <div>
                                             <p className="text-sm font-medium text-[#334155]">{rate.description}</p>
                                             <div className="flex items-center gap-2 mt-1">
@@ -385,9 +385,9 @@ const MaterialsLaborPanel: React.FC = () => {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-base font-bold text-[#0891B2]">{fmtCurrency(rate.rate)}</span>
+                                            <span className="text-base font-bold text-[#6c5ce7]">{fmtCurrency(rate.rate)}</span>
                                             <div className="flex gap-1">
-                                                <Button size="sm" variant="ghost" onClick={() => openRateForm(rate)} className="h-7 w-7 p-0 text-[#64748B] hover:text-[#0891B2]">
+                                                <Button size="sm" variant="ghost" onClick={() => openRateForm(rate)} className="h-7 w-7 p-0 text-[#64748B] hover:text-[#6c5ce7]">
                                                     <Pencil className="w-3.5 h-3.5" />
                                                 </Button>
                                                 <Button size="sm" variant="ghost" onClick={() => handleDeleteRate(rate.id)} className="h-7 w-7 p-0 text-[#64748B] hover:text-red-500">
@@ -483,7 +483,7 @@ const MaterialsLaborPanel: React.FC = () => {
                                 />
                             </div>
                         </div>
-                        <Button onClick={handleSaveMaterial} disabled={savingMaterial} className="w-full bg-[#0891B2] hover:bg-[#0891B2]/90 text-white">
+                        <Button onClick={handleSaveMaterial} disabled={savingMaterial} className="w-full bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white">
                             {savingMaterial ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                             {editingMaterial ? "Update Material" : "Add Material"}
                         </Button>
@@ -538,7 +538,7 @@ const MaterialsLaborPanel: React.FC = () => {
                                 className="mt-1"
                             />
                         </div>
-                        <Button onClick={handleSaveRate} disabled={savingRate} className="w-full bg-[#0891B2] hover:bg-[#0891B2]/90 text-white">
+                        <Button onClick={handleSaveRate} disabled={savingRate} className="w-full bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white">
                             {savingRate ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                             {editingRate ? "Update Rate" : "Add Rate"}
                         </Button>

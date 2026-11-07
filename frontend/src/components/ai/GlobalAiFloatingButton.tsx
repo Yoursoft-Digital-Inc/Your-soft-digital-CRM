@@ -132,8 +132,8 @@ export function GlobalAiFloatingButton() {
                         {/* Pulse ring */}
                         {showPulse && (
                             <div className="absolute inset-0 rounded-full">
-                                <div className="absolute inset-0 rounded-full bg-[#0891B2]/20 animate-ping" />
-                                <div className="absolute -inset-1 rounded-full bg-[#22D3EE]/10 animate-pulse" />
+                                <div className="absolute inset-0 rounded-full bg-[#6c5ce7]/20 animate-ping" />
+                                <div className="absolute -inset-1 rounded-full bg-[#8b5cf6]/10 animate-pulse" />
                             </div>
                         )}
 
@@ -146,8 +146,8 @@ export function GlobalAiFloatingButton() {
                             onMouseLeave={() => setIsHovered(false)}
                             className={cn(
                                 "relative flex items-center gap-2.5 rounded-full shadow-lg transition-all duration-300",
-                                "bg-gradient-to-br from-[#0891B2] to-[#0E7490]",
-                                "hover:shadow-xl hover:shadow-[#0891B2]/25",
+                                "bg-gradient-to-br from-[#6c5ce7] to-[#5b4bd5]",
+                                "hover:shadow-xl hover:shadow-[#6c5ce7]/25",
                                 "text-white",
                                 isHovered ? "px-5 py-3.5" : "p-3.5"
                             )}

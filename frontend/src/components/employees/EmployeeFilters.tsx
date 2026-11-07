@@ -230,7 +230,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
                 <SlidersHorizontal className="w-4 h-4" />
                 Filters
                 {activeFiltersCount > 0 && (
-                  <Badge className="ml-1 bg-[#0891B2] hover:bg-[#0891B2]">
+                  <Badge className="ml-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]">
                     {activeFiltersCount}
                   </Badge>
                 )}
@@ -258,7 +258,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
                 <SlidersHorizontal className="w-4 h-4" />
                 Filters
                 {activeFiltersCount > 0 && (
-                  <Badge className="ml-1 bg-[#0891B2] hover:bg-[#0891B2]">
+                  <Badge className="ml-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]">
                     {activeFiltersCount}
                   </Badge>
                 )}
@@ -275,7 +275,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
           <Button
             variant={viewMode === 'grid' ? 'default' : 'ghost'}
             size="icon"
-            className={`h-8 w-8 ${viewMode === 'grid' ? 'bg-[#0891B2] hover:bg-[#0891B2]/90' : ''}`}
+            className={`h-8 w-8 ${viewMode === 'grid' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''}`}
             onClick={() => onViewModeChange('grid')}
             aria-label="Grid view"
             aria-pressed={viewMode === 'grid'}
@@ -286,7 +286,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
           <Button
             variant={viewMode === 'table' ? 'default' : 'ghost'}
             size="icon"
-            className={`h-8 w-8 ${viewMode === 'table' ? 'bg-[#0891B2] hover:bg-[#0891B2]/90' : ''}`}
+            className={`h-8 w-8 ${viewMode === 'table' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''}`}
             onClick={() => onViewModeChange('table')}
             aria-label="Table view"
             aria-pressed={viewMode === 'table'}

@@ -32,8 +32,8 @@ export function StatsCards({
       subtitle: "Hours tracked",
       icon: Clock,
       color: "teal",
-      bgColor: "bg-[#0891B2]/10",
-      iconColor: "text-[#0891B2]",
+      bgColor: "bg-[#6c5ce7]/10",
+      iconColor: "text-[#6c5ce7]",
     },
     {
       title: "This Week",

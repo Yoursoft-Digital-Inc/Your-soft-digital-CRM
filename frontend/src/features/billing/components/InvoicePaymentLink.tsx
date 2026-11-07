@@ -91,7 +91,7 @@ export function InvoicePaymentLink({ invoice, onRefresh }: { invoice: InvoiceEnt
         {busy && <Loader2 size={20} className="animate-spin" aria-label="Preparing invoice payment" />}
       </div> : <p className="mt-4 text-sm text-[#475569]">This invoice has no payable balance.</p>}
       {payable && !recipient && <p className="mt-3 text-sm text-[#64748B]">Add a client email address before emailing this invoice.</p>}
-      {(canViewSettings || demo) && <Link to={`${demo ? "/demo" : ""}/workspace/integrations/stripe`} className="mt-3 inline-flex min-h-11 items-center text-sm text-[#0891B2]">Manage Stripe connection</Link>}
+      {(canViewSettings || demo) && <Link to={`${demo ? "/demo" : ""}/workspace/integrations/stripe`} className="mt-3 inline-flex min-h-11 items-center text-sm text-[#6c5ce7]">Manage Stripe connection</Link>}
       {url && <div className="mt-3 flex min-w-0 gap-2"><Input aria-label="Invoice payment link" value={url} readOnly onFocus={event => event.target.select()} /><Button variant="outline" size="icon" aria-label="Copy payment link" onClick={() => void copy()}><Copy size={16} /></Button></div>}
       {feedback && <p role="status" className="mt-3 text-sm text-[#475569]">{feedback}</p>}
       {error && <p role="alert" className="mt-3 break-words text-sm text-red-700">{error}</p>}

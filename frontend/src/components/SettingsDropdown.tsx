@@ -100,7 +100,7 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="relative h-10 w-10 rounded-full ring-2 ring-white shadow-sm hover:ring-[#22D3EE]/20"
+          className="relative h-10 w-10 rounded-full ring-2 ring-white shadow-sm hover:ring-[#8b5cf6]/20"
         >
           <Avatar className="h-10 w-10">
             <AvatarImage src={user.avatar} alt={user.name} />
@@ -122,7 +122,7 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-[#0F172A] truncate">{user.name}</p>
             <p className="text-sm text-[#94A3B8] truncate">{user.email}</p>
-            <p className="truncate text-xs text-[#0891B2] font-medium" title={user.role}>{user.role}</p>
+            <p className="truncate text-xs text-[#6c5ce7] font-medium" title={user.role}>{user.role}</p>
           </div>
         </div>
 

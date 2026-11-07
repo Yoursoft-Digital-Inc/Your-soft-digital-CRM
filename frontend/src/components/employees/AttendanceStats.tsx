@@ -40,7 +40,7 @@ const StatCard: React.FC<StatCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay }}
       whileHover={{ y: -2 }}
-      className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-colors hover:border-[#22D3EE]/30 hover:shadow-lg"
+      className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-colors hover:border-[#8b5cf6]/30 hover:shadow-lg"
     >
       <div className="flex items-start justify-between">
         <div className="space-y-2">
@@ -159,7 +159,7 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-colors hover:border-[#22D3EE]/30"
+      className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-colors hover:border-[#8b5cf6]/30"
     >
       <h3 className="text-lg font-semibold text-[#0F172A] mb-6">Month-to-Date Summary</h3>
 
@@ -167,7 +167,7 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm text-[#475569]">Recorded Attendance</span>
-          <span className={`${attendanceRate === null ? 'text-sm' : 'text-2xl'} font-bold text-[#0891B2]`}>{attendanceRate === null ? 'No records' : `${attendanceRate}%`}</span>
+          <span className={`${attendanceRate === null ? 'text-sm' : 'text-2xl'} font-bold text-[#6c5ce7]`}>{attendanceRate === null ? 'No records' : `${attendanceRate}%`}</span>
         </div>
         <Progress value={attendanceRate ?? 0} className="h-3" />
       </div>
@@ -222,7 +222,7 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
             <TrendingUp className="w-4 h-4" />
             <span className="text-sm">Total Overtime</span>
           </div>
-          <span className="font-semibold text-[#0891B2]">+{totalOvertime.toFixed(1)}h</span>
+          <span className="font-semibold text-[#6c5ce7]">+{totalOvertime.toFixed(1)}h</span>
         </div>
 
         <div className="flex items-center justify-between">

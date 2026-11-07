@@ -91,7 +91,7 @@ export default function InvoiceList() {
           <tbody>
             {invoices.map((inv) => (
               <tr key={inv.id} className="border-b border-[rgba(15,23,42,0.06)] hover:bg-white/5 transition-colors">
-                <td className="p-4 font-medium text-[#0891B2]">{inv.invoiceNumber}</td>
+                <td className="p-4 font-medium text-[#6c5ce7]">{inv.invoiceNumber}</td>
                 <td className="p-4 text-[#0F172A]">{inv.clientName}</td>
                 <td className="p-4 text-[#475569] text-sm">{new Date(inv.invoiceDate).toLocaleDateString()}</td>
                 <td className="p-4">
@@ -109,7 +109,7 @@ export default function InvoiceList() {
                     {/* Download Icon */}
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDownload(inv); }}
-                      className="p-2 text-[#0891B2] hover:bg-[#0891B2]/10 rounded transition-colors"
+                      className="p-2 text-[#6c5ce7] hover:bg-[#6c5ce7]/10 rounded transition-colors"
                     >
                       <Download size={18} />
                     </button>

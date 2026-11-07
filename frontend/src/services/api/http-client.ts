@@ -416,7 +416,7 @@ function demoReadData(rawUrl: string): unknown {
   if (url.includes("/folders")) return demoEnvelope(demoFolders);
   if (url.includes("/emails/config-status")) return demoEnvelope({ configured: true, smtpConfigured: true, imapConfigured: true });
   if (url.includes("/emails/mailbox/settings")) return demoEnvelope(emailSettings);
-  if (url.includes("/emails/labels")) return demoEnvelope([{ id: "label-1", name: "Storm", color: "#0891B2" }]);
+  if (url.includes("/emails/labels")) return demoEnvelope([{ id: "label-1", name: "Storm", color: "#6c5ce7" }]);
   if (url.includes("/emails")) return demoEnvelope(emails);
   if (url.includes("/employees/attendance/summary")) return demoEnvelope(attendanceSummary);
   if (url.includes("/employees/attendance/current")) return demoEnvelope({ isCheckedIn: true, isOnBreak: false, breakMinutes: 30, activeEntry: attendanceRecords[4] });

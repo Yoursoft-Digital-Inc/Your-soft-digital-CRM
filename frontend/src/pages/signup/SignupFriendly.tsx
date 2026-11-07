@@ -63,8 +63,8 @@ const FRIENDLY_STYLES = `
   }
   .friendly-input:focus {
     background-color: #FFFFFF;
-    border-color: #0891B2;
-    box-shadow: 0 0 0 4px rgba(8,145,178,0.08), 0 2px 8px rgba(8,145,178,0.06);
+    border-color: #6c5ce7;
+    box-shadow: 0 0 0 4px rgba(108, 92, 231,0.08), 0 2px 8px rgba(108, 92, 231,0.06);
     transform: translateY(-1px);
   }
   .friendly-input::placeholder { color: #94A3B8; }
@@ -200,7 +200,7 @@ export default function SignupFriendly() {
               width: 280,
               height: 280,
               borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(8,145,178,0.16) 0%, transparent 70%)",
+              background: "radial-gradient(circle, rgba(108, 92, 231,0.16) 0%, transparent 70%)",
               filter: "blur(40px)",
               animation: "friendlyBlob1 12s ease-in-out infinite",
             }}
@@ -248,7 +248,7 @@ export default function SignupFriendly() {
                   border: "1px solid rgba(34,211,238,0.2)",
                   fontSize: 12,
                   fontWeight: 600,
-                  color: "#0891B2",
+                  color: "#6c5ce7",
                 }}
               >
                 <Sparkles style={{ width: 13, height: 13 }} />
@@ -265,12 +265,12 @@ export default function SignupFriendly() {
                   gap: 6,
                   padding: "5px 12px",
                   borderRadius: 99,
-                  backgroundColor: "rgba(8,145,178,0.12)",
-                  border: "1px solid rgba(8,145,178,0.2)",
+                  backgroundColor: "rgba(108, 92, 231,0.12)",
+                  border: "1px solid rgba(108, 92, 231,0.2)",
                   fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.08em",
-                  color: "#0891B2",
+                  color: "#6c5ce7",
                   marginBottom: 20,
                 }}
               >
@@ -289,7 +289,7 @@ export default function SignupFriendly() {
                 }}
               >
                 Launch your CRM workspace in{" "}
-                <span style={{ color: "#0891B2" }}>minutes</span>
+                <span style={{ color: "#6c5ce7" }}>minutes</span>
               </h1>
               <p style={{ fontSize: 15, lineHeight: 1.7, color: "#475569", maxWidth: 440 }}>
                 Everything you need to manage leads, clients, invoices, and
@@ -323,14 +323,14 @@ export default function SignupFriendly() {
                       width: 38,
                       height: 38,
                       borderRadius: 12,
-                      backgroundColor: "rgba(8,145,178,0.10)",
+                      backgroundColor: "rgba(108, 92, 231,0.10)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       flexShrink: 0,
                     }}
                   >
-                    <f.icon style={{ width: 18, height: 18, color: "#0891B2" }} />
+                    <f.icon style={{ width: 18, height: 18, color: "#6c5ce7" }} />
                   </div>
                   <div>
                     <p style={{ fontSize: 14, fontWeight: 600, color: "#0F172A" }}>{f.title}</p>
@@ -365,7 +365,7 @@ export default function SignupFriendly() {
                   {PLAN_CARDS.find((p) => p.key === w.form.plan)?.name}
                 </p>
               </div>
-              <span style={{ fontSize: 24, fontWeight: 700, color: "#0891B2" }}>
+              <span style={{ fontSize: 24, fontWeight: 700, color: "#6c5ce7" }}>
                 {PLAN_CARDS.find((p) => p.key === w.form.plan)?.price}
                 <span style={{ fontSize: 12, color: "#64748B", fontWeight: 400 }}>/mo</span>
               </span>
@@ -419,7 +419,7 @@ export default function SignupFriendly() {
                       fontWeight: 700,
                       letterSpacing: "0.1em",
                       textTransform: "uppercase",
-                      color: "#0891B2",
+                      color: "#6c5ce7",
                     }}
                   >
                     {STEPS[w.step - 1].eyebrow}
@@ -453,7 +453,7 @@ export default function SignupFriendly() {
                     style={{
                       height: "100%",
                       borderRadius: 99,
-                      background: "linear-gradient(90deg, #0891B2, #22D3EE)",
+                      background: "linear-gradient(90deg, #6c5ce7, #8b5cf6)",
                     }}
                     initial={{ width: 0 }}
                     animate={{ width: `${w.progress}%` }}
@@ -476,13 +476,13 @@ export default function SignupFriendly() {
                           fontSize: 11,
                           fontWeight: 700,
                           transition: "all 250ms ease",
-                          border: `1px solid ${isActive ? "rgba(8,145,178,0.24)" : "rgba(15,23,42,0.06)"}`,
+                          border: `1px solid ${isActive ? "rgba(108, 92, 231,0.24)" : "rgba(15,23,42,0.06)"}`,
                           backgroundColor: isActive
-                            ? "rgba(8,145,178,0.08)"
+                            ? "rgba(108, 92, 231,0.08)"
                             : isDone
                               ? "rgba(16,185,129,0.08)"
                               : "#F8FAFC",
-                          color: isActive ? "#0891B2" : isDone ? "#059669" : "#94A3B8",
+                          color: isActive ? "#6c5ce7" : isDone ? "#059669" : "#94A3B8",
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
@@ -582,24 +582,24 @@ export default function SignupFriendly() {
                               style={{
                                 padding: "16px",
                                 borderRadius: 16,
-                                border: `2px solid ${sel ? "#0891B2" : "transparent"}`,
-                                backgroundColor: sel ? "rgba(8,145,178,0.06)" : "#F8FAFC",
+                                border: `2px solid ${sel ? "#6c5ce7" : "transparent"}`,
+                                backgroundColor: sel ? "rgba(108, 92, 231,0.06)" : "#F8FAFC",
                                 cursor: "pointer",
                                 textAlign: "left",
                                 transition: "all 250ms cubic-bezier(0.4,0,0.2,1)",
                                 fontFamily: "Urbanist, system-ui, sans-serif",
                                 transform: sel ? "translateY(-2px)" : "none",
-                                boxShadow: sel ? "0 4px 14px rgba(8,145,178,0.12)" : "none",
+                                boxShadow: sel ? "0 4px 14px rgba(108, 92, 231,0.12)" : "none",
                               }}
                             >
                               <span style={{ fontSize: 24, display: "block", marginBottom: 8 }}>{ct.icon}</span>
-                              <div style={{ fontSize: 14, fontWeight: 700, color: sel ? "#0891B2" : "#0F172A" }}>{ct.label}</div>
+                              <div style={{ fontSize: 14, fontWeight: 700, color: sel ? "#6c5ce7" : "#0F172A" }}>{ct.label}</div>
                               <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 3 }}>{ct.desc}</div>
                               {sel && (
                                 <motion.div
                                   initial={{ scale: 0 }}
                                   animate={{ scale: 1 }}
-                                  style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, color: "#0891B2" }}
+                                  style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, color: "#6c5ce7" }}
                                 >
                                   <CheckCircle2 style={{ width: 13, height: 13 }} /> Selected
                                 </motion.div>
@@ -653,7 +653,7 @@ export default function SignupFriendly() {
                           {w.fieldError("phone")}
                         </p>
                       )}
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, backgroundColor: "rgba(8,145,178,0.05)", border: "1px solid rgba(8,145,178,0.1)", fontSize: 12, color: "#0891B2" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, backgroundColor: "rgba(108, 92, 231,0.05)", border: "1px solid rgba(108, 92, 231,0.1)", fontSize: 12, color: "#6c5ce7" }}>
                         <Globe2 style={{ width: 14, height: 14, flexShrink: 0 }} />
                         Auto-detected from your locale. You can change this anytime.
                       </div>
@@ -677,14 +677,14 @@ export default function SignupFriendly() {
                                 width: "100%",
                                 padding: "20px 24px",
                                 borderRadius: 20,
-                                border: `2px solid ${sel ? "#0891B2" : "transparent"}`,
-                                backgroundColor: sel ? "rgba(8,145,178,0.04)" : "#F8FAFC",
+                                border: `2px solid ${sel ? "#6c5ce7" : "transparent"}`,
+                                backgroundColor: sel ? "rgba(108, 92, 231,0.04)" : "#F8FAFC",
                                 cursor: "pointer",
                                 textAlign: "left",
                                 transition: "all 250ms cubic-bezier(0.4,0,0.2,1)",
                                 fontFamily: "Urbanist, system-ui, sans-serif",
                                 transform: sel ? "scale(1.01)" : "none",
-                                boxShadow: sel ? "0 8px 30px rgba(8,145,178,0.10)" : "none",
+                                boxShadow: sel ? "0 8px 30px rgba(108, 92, 231,0.10)" : "none",
                               }}
                             >
                               {plan.badge && (
@@ -703,7 +703,7 @@ export default function SignupFriendly() {
                                 </span>
                               )}
 
-                              <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: sel ? "#0891B2" : "#94A3B8", marginBottom: 8 }}>
+                              <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: sel ? "#6c5ce7" : "#94A3B8", marginBottom: 8 }}>
                                 {plan.name}
                               </p>
                               <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 6 }}>
@@ -714,7 +714,7 @@ export default function SignupFriendly() {
                               <div style={{ display: "grid", gap: 6 }}>
                                 {plan.features.map((f) => (
                                   <div key={f} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: sel ? "#0F172A" : "#475569" }}>
-                                    <div style={{ width: 18, height: 18, borderRadius: 99, backgroundColor: sel ? "#0891B2" : "#E2E8F0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                                    <div style={{ width: 18, height: 18, borderRadius: 99, backgroundColor: sel ? "#6c5ce7" : "#E2E8F0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                       <Check style={{ width: 10, height: 10, color: sel ? "#FFF" : "#94A3B8" }} />
                                     </div>
                                     {f}
@@ -727,7 +727,7 @@ export default function SignupFriendly() {
                                   animate={{ scale: 1, opacity: 1 }}
                                   style={{
                                     marginTop: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-                                    padding: "10px 0", borderRadius: 99, background: "linear-gradient(135deg, #0891B2, #0E7490)",
+                                    padding: "10px 0", borderRadius: 99, background: "linear-gradient(135deg, #6c5ce7, #5b4bd5)",
                                     color: "#FFF", fontSize: 12, fontWeight: 700,
                                   }}
                                 >
@@ -762,13 +762,13 @@ export default function SignupFriendly() {
                           width: 44,
                           height: 44,
                           borderRadius: 14,
-                          backgroundColor: "rgba(8,145,178,0.08)",
+                          backgroundColor: "rgba(108, 92, 231,0.08)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           flexShrink: 0,
                         }}>
-                          <Phone style={{ width: 20, height: 20, color: "#0891B2" }} />
+                          <Phone style={{ width: 20, height: 20, color: "#6c5ce7" }} />
                         </div>
                         <div style={{ minWidth: 0 }}>
                           <p style={{ fontSize: 14, fontWeight: 700, color: "#0F172A" }}>Phone verification</p>
@@ -793,7 +793,7 @@ export default function SignupFriendly() {
                             disabled={w.isSendingOtp}
                             style={{
                               height: 36, padding: "0 16px", borderRadius: 99, border: "none",
-                              background: "linear-gradient(135deg, #0891B2, #0E7490)", color: "#FFF",
+                              background: "linear-gradient(135deg, #6c5ce7, #5b4bd5)", color: "#FFF",
                               fontSize: 12, fontWeight: 700, cursor: w.isSendingOtp ? "not-allowed" : "pointer",
                               opacity: w.isSendingOtp ? 0.6 : 1, display: "flex", alignItems: "center", gap: 6,
                               fontFamily: "Urbanist, system-ui, sans-serif",
@@ -804,7 +804,7 @@ export default function SignupFriendly() {
                           </button>
                         </div>
                         {w.otpDebugCode && (
-                          <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, backgroundColor: "rgba(8,145,178,0.06)", border: "1px solid rgba(8,145,178,0.12)", fontSize: 12, color: "#0891B2" }}>
+                          <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, backgroundColor: "rgba(108, 92, 231,0.06)", border: "1px solid rgba(108, 92, 231,0.12)", fontSize: 12, color: "#6c5ce7" }}>
                             Demo OTP: <strong style={{ letterSpacing: "0.15em" }}>{w.otpDebugCode}</strong>
                           </div>
                         )}
@@ -823,7 +823,7 @@ export default function SignupFriendly() {
               <div className="friendly-footer" style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
                 <p style={{ fontSize: 13, color: "#94A3B8" }}>
                   Have an account?{" "}
-                  <Link to="/login" style={{ color: "#0891B2", fontWeight: 700, textDecoration: "none" }}>Sign in</Link>
+                  <Link to="/login" style={{ color: "#6c5ce7", fontWeight: 700, textDecoration: "none" }}>Sign in</Link>
                 </p>
                 <div className="friendly-footer-actions" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   {w.step > 1 && (
@@ -839,10 +839,10 @@ export default function SignupFriendly() {
                   {w.step < 5 ? (
                     <button type="button" onClick={w.goNext} disabled={!w.stepValid[w.step]} style={{
                       height: 44, padding: "0 28px", borderRadius: 14, border: "none",
-                      background: w.stepValid[w.step] ? "linear-gradient(135deg, #0891B2, #0E7490)" : "#CBD5E1",
+                      background: w.stepValid[w.step] ? "linear-gradient(135deg, #6c5ce7, #5b4bd5)" : "#CBD5E1",
                       color: "#FFF", fontSize: 14, fontWeight: 700, cursor: w.stepValid[w.step] ? "pointer" : "not-allowed",
                       display: "flex", alignItems: "center", gap: 6, fontFamily: "Urbanist, system-ui, sans-serif",
-                      boxShadow: w.stepValid[w.step] ? "0 4px 14px rgba(8,145,178,0.25)" : "none",
+                      boxShadow: w.stepValid[w.step] ? "0 4px 14px rgba(108, 92, 231,0.25)" : "none",
                       transition: "all 250ms",
                     }}>
                       {w.step === 1 ? "Start Free Trial" : "Continue"}
@@ -851,10 +851,10 @@ export default function SignupFriendly() {
                   ) : (
                     <button type="button" onClick={() => void w.handleVerifyAndSignup()} disabled={!w.stepValid[5] || w.isSubmitting} style={{
                       height: 44, padding: "0 28px", borderRadius: 14, border: "none",
-                      background: w.stepValid[5] && !w.isSubmitting ? "linear-gradient(135deg, #0891B2, #0E7490)" : "#CBD5E1",
+                      background: w.stepValid[5] && !w.isSubmitting ? "linear-gradient(135deg, #6c5ce7, #5b4bd5)" : "#CBD5E1",
                       color: "#FFF", fontSize: 14, fontWeight: 700, cursor: w.stepValid[5] && !w.isSubmitting ? "pointer" : "not-allowed",
                       display: "flex", alignItems: "center", gap: 6, fontFamily: "Urbanist, system-ui, sans-serif",
-                      boxShadow: w.stepValid[5] ? "0 4px 14px rgba(8,145,178,0.25)" : "none",
+                      boxShadow: w.stepValid[5] ? "0 4px 14px rgba(108, 92, 231,0.25)" : "none",
                     }}>
                       {w.isSubmitting ? (
                         <><Loader2 style={{ width: 16, height: 16, animation: "friendlySpin 1s linear infinite" }} /> Creating…</>

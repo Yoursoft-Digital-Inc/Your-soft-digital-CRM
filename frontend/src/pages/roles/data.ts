@@ -172,7 +172,7 @@ export const defaultRoles: Role[] = [
         },
     },
     {
-        id: "r3", name: "Sales Manager", description: "Manage sales team, deals, and pipeline", color: "#0891B2", usersCount: 6, isSystem: false, createdAt: "Feb 12, 2025",
+        id: "r3", name: "Sales Manager", description: "Manage sales team, deals, and pipeline", color: "#6c5ce7", usersCount: 6, isSystem: false, createdAt: "Feb 12, 2025",
         permissions: {
             contacts: ["view", "create", "edit"], deals: ["view", "create", "edit", "delete"],
             reports: ["view", "create"], email: ["view", "create"],

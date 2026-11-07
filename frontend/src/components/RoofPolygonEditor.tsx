@@ -66,7 +66,7 @@ const HEAT_PLANE_COLORS = [
   { fill: 'rgba(245, 158, 11, 0.30)', stroke: '#f59e0b' },   // amber
   { fill: 'rgba(168, 85, 247, 0.30)', stroke: '#a855f7' },    // purple
   { fill: 'rgba(236, 72, 153, 0.30)', stroke: '#ec4899' },    // pink
-  { fill: 'rgba(6, 182, 212, 0.30)', stroke: '#06b6d4' },     // cyan
+  { fill: 'rgba(6, 182, 212, 0.30)', stroke: '#6c5ce7' },     // cyan
   { fill: 'rgba(249, 115, 22, 0.30)', stroke: '#f97316' },    // orange
   { fill: 'rgba(34, 197, 94, 0.30)', stroke: '#22c55e' },     // green
 ];

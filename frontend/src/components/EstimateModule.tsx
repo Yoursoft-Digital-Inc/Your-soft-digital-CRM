@@ -1202,7 +1202,7 @@ export default function EstimateModule(): JSX.Element {
                 Load Satellite
               </Button>
 
-              <Button type="button" className="mt-auto bg-[#0891B2] hover:bg-[#0891B2]/90" onClick={handleDetectAndSeedPolygon} disabled={!satellite || detecting}>
+              <Button type="button" className="mt-auto bg-[#6c5ce7] hover:bg-[#6c5ce7]/90" onClick={handleDetectAndSeedPolygon} disabled={!satellite || detecting}>
                 {detecting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                 Detect + Seed Polygon
               </Button>
@@ -1897,14 +1897,14 @@ export default function EstimateModule(): JSX.Element {
                 }
               }}
               rows={3}
-              className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-[#0891B2]/20 focus:ring"
+              className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-[#6c5ce7]/20 focus:ring"
               placeholder="Optional contractor notes..."
             />
           </div>
 
           <div className="rounded-xl border bg-white p-4">
             <div className="mb-3 flex items-center gap-2">
-              <Users className="h-4 w-4 text-[#0891B2]" />
+              <Users className="h-4 w-4 text-[#6c5ce7]" />
               <h3 className="text-sm font-semibold text-slate-800">Proposal Form & PDF</h3>
             </div>
 
@@ -2060,7 +2060,7 @@ export default function EstimateModule(): JSX.Element {
                   value={proposalScope}
                   onChange={(event) => setProposalScope(event.target.value)}
                   rows={3}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-[#0891B2]/20 focus:ring"
+                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-[#6c5ce7]/20 focus:ring"
                   placeholder="Describe work included in this proposal..."
                 />
               </div>
@@ -2071,7 +2071,7 @@ export default function EstimateModule(): JSX.Element {
                   value={proposalTerms}
                   onChange={(event) => setProposalTerms(event.target.value)}
                   rows={3}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-[#0891B2]/20 focus:ring"
+                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none ring-[#6c5ce7]/20 focus:ring"
                   placeholder="Payment terms, validity, assumptions..."
                 />
               </div>

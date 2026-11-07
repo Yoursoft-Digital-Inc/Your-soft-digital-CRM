@@ -169,11 +169,11 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                     className={`
                       relative aspect-square p-1 rounded-md text-sm
                       ${!isCurrentMonth ? 'text-gray-300' : 'text-[#0F172A]'}
-                      ${isCurrentDay ? 'ring-2 ring-[#22D3EE] ring-offset-2' : ''}
+                      ${isCurrentDay ? 'ring-2 ring-[#8b5cf6] ring-offset-2' : ''}
                       hover:bg-slate-50 transition-colors
                     `}
                   >
-                    <span className={`${isCurrentDay ? 'font-bold text-[#0891B2]' : ''}`}>
+                    <span className={`${isCurrentDay ? 'font-bold text-[#6c5ce7]' : ''}`}>
                       {format(day, 'd')}
                     </span>
                     

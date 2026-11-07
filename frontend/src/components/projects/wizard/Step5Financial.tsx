@@ -77,7 +77,7 @@ export function Step5Financial({ estimatedTotalCost, estimatedProfit, estimatedM
 
           <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-slate-50/80 p-4">
             <p className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A]">
-              <Calculator className="h-4 w-4 text-[#0891B2]" />
+              <Calculator className="h-4 w-4 text-[#6c5ce7]" />
               Live Profitability
             </p>
 
@@ -94,7 +94,7 @@ export function Step5Financial({ estimatedTotalCost, estimatedProfit, estimatedM
               </div>
               <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-white p-3">
                 <p className="text-[11px] uppercase tracking-wide text-[#64748B]">Estimated Margin</p>
-                <p className={cn("mt-1 inline-flex items-center gap-1 text-base font-semibold", estimatedMargin >= 0 ? "text-[#0891B2]" : "text-rose-700")}>
+                <p className={cn("mt-1 inline-flex items-center gap-1 text-base font-semibold", estimatedMargin >= 0 ? "text-[#6c5ce7]" : "text-rose-700")}>
                   <TrendingUp className="h-4 w-4" />
                   {estimatedMargin.toFixed(1)}%
                 </p>

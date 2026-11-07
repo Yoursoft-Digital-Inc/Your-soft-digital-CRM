@@ -160,7 +160,7 @@ export function AddTimeEntryDialog({
                           className="w-2 h-2 rounded-full"
                           style={{
                             backgroundColor:
-                              project.color === "teal" ? "#22D3EE" : project.color,
+                              project.color === "teal" ? "#8b5cf6" : project.color,
                           }}
                         />
                         {project.name}
@@ -252,7 +252,7 @@ export function AddTimeEntryDialog({
           {/* Billable Toggle */}
           <div className="flex items-center justify-between p-3 bg-white/5 rounded-md">
             <div className="flex items-center gap-2">
-              <DollarSign size={18} className={formData.isBillable ? "text-[#0891B2]" : "text-[#94A3B8]"} />
+              <DollarSign size={18} className={formData.isBillable ? "text-[#6c5ce7]" : "text-[#94A3B8]"} />
               <div>
                 <p className="text-sm font-medium text-slate-200">Billable</p>
                 <p className="text-xs text-[#475569]">Track this time as billable</p>
@@ -261,7 +261,7 @@ export function AddTimeEntryDialog({
             <Switch
               checked={formData.isBillable}
               onCheckedChange={(checked) => setFormData({ ...formData, isBillable: checked })}
-              className="data-[state=checked]:bg-[#0891B2]"
+              className="data-[state=checked]:bg-[#6c5ce7]"
             />
           </div>
 
@@ -282,7 +282,7 @@ export function AddTimeEntryDialog({
                 />
               </div>
               {earnings > 0 && (
-                <p className="text-sm text-[#0891B2]">
+                <p className="text-sm text-[#6c5ce7]">
                   Earnings: ${earnings.toFixed(2)}
                 </p>
               )}
@@ -297,7 +297,7 @@ export function AddTimeEntryDialog({
           <Button
             onClick={handleSubmit}
             disabled={!isValid}
-            className="bg-[#0891B2] hover:bg-[#0891B2]/90"
+            className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90"
           >
             {editingEntry ? "Update Entry" : "Add Entry"}
           </Button>

@@ -154,7 +154,7 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#0891B2]/10", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
@@ -242,7 +242,7 @@ const ProjectRow = ({
       exit={{ opacity: 0 }}
       className={cn(
         "group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
-        isSelected && "bg-[#0891B2]/5"
+        isSelected && "bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -251,7 +251,7 @@ const ProjectRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
         />
       </td>
 
@@ -267,18 +267,18 @@ const ProjectRow = ({
                 "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white",
                 project.status?.toUpperCase() === "ON_HOLD" ? "bg-[#D97706]" :
                 stage === "completed" || stage === "invoiced" ? "bg-emerald-500" :
-                stage === "production" ? "bg-[#0891B2]" : "bg-slate-400"
+                stage === "production" ? "bg-[#6c5ce7]" : "bg-slate-400"
               )}
             />
           </div>
           <div>
-            <div className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors">
+            <div className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
               {project.name}
             </div>
             <div className="flex items-center gap-2 text-xs text-[#475569]">
               {clientName && (
                 <>
-                  <Building2 size={12} className="text-[#0891B2]" />
+                  <Building2 size={12} className="text-[#6c5ce7]" />
                   <span className="font-medium text-[#0F172A]">{clientName}</span>
                   <span>•</span>
                 </>
@@ -347,7 +347,7 @@ const ProjectRow = ({
         <div className="flex items-center gap-2">
           <div className="w-16 h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
             <div
-              className={cn("h-full rounded-full", progress >= 100 ? "bg-emerald-500" : "bg-[#0891B2]")}
+              className={cn("h-full rounded-full", progress >= 100 ? "bg-emerald-500" : "bg-[#6c5ce7]")}
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
@@ -362,7 +362,7 @@ const ProjectRow = ({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={onView}
-            className="p-2 rounded-md hover:bg-[#0891B2]/10 text-[#0891B2] transition-colors"
+            className="p-2 rounded-md hover:bg-[#6c5ce7]/10 text-[#6c5ce7] transition-colors"
             title="View"
           >
             <Eye size={16} />
@@ -453,8 +453,8 @@ const ProjectCard = ({
       whileHover={{ y: -4 }}
       className={cn(
         "bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
-        "hover:border-[#22D3EE]/30 hover:shadow-lg transition-all",
-        isSelected && "border-[#22D3EE] bg-[#0891B2]/5"
+        "hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all",
+        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
       )}
       onClick={onView}
     >
@@ -465,7 +465,7 @@ const ProjectCard = ({
             checked={isSelected}
             onCheckedChange={onSelect}
             onClick={(e) => e.stopPropagation()}
-            className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+            className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
           />
           <div className="relative">
             <div className="w-12 h-12 rounded-md bg-[#F1F5F9]/70 flex items-center justify-center text-[#0F172A] font-semibold">
@@ -476,7 +476,7 @@ const ProjectCard = ({
                 "absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white",
                 project.status?.toUpperCase() === "ON_HOLD" ? "bg-[#D97706]" :
                 stage === "completed" || stage === "invoiced" ? "bg-emerald-500" :
-                stage === "production" ? "bg-[#0891B2]" : "bg-slate-400"
+                stage === "production" ? "bg-[#6c5ce7]" : "bg-slate-400"
               )}
             />
           </div>
@@ -513,13 +513,13 @@ const ProjectCard = ({
 
       {/* Project Info */}
       <div className="mb-4">
-        <h3 className="font-semibold text-[#0F172A] group-hover:text-[#0891B2] transition-colors mb-1">
+        <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors mb-1">
           {project.name}
         </h3>
         <div className="flex items-center gap-2 text-xs text-[#475569]">
           {clientName && (
             <>
-              <Building2 size={12} className="text-[#0891B2]" />
+              <Building2 size={12} className="text-[#6c5ce7]" />
               <span className="font-medium text-[#0F172A]">{clientName}</span>
               <span>•</span>
             </>
@@ -579,7 +579,7 @@ const ProjectCard = ({
         <div className="flex items-center gap-2">
           <div className="flex-1 h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
             <div
-              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-[#0891B2]")}
+              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-[#6c5ce7]")}
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
@@ -643,7 +643,7 @@ const MobileJobCard = ({
         <div className="mt-3 flex items-center gap-2">
           <div className="flex-1 h-1.5 bg-[#f1f5f9] rounded-full overflow-hidden">
             <div
-              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-[#0891B2]")}
+              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-[#6c5ce7]")}
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
@@ -802,7 +802,7 @@ function ProjectsLoadingGrid() {
 function EmptyState({ onCreate, canCreate, isTemplate = false }: { onCreate: () => void; canCreate: boolean; isTemplate?: boolean }) {
   return (
     <div className="bg-white rounded-md border border-dashed border-[rgba(15,23,42,0.18)] p-16 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#0891B2]/10 text-[#0891B2]">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]">
         <HardHat className="h-6 w-6" />
       </div>
       <h3 className="mt-5 text-lg font-semibold text-[#0F172A]">{isTemplate ? "No templates match this view" : "No roofing jobs match this view"}</h3>
@@ -810,7 +810,7 @@ function EmptyState({ onCreate, canCreate, isTemplate = false }: { onCreate: () 
         {isTemplate ? "No job templates found." : "No jobs found for the current filters."}
       </p>
       {canCreate ? (
-        <Button onClick={onCreate} className="mt-5 rounded-md bg-[#0891B2] hover:bg-[#0E7490]">
+        <Button onClick={onCreate} className="mt-5 rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]">
           <Plus className="mr-2 h-4 w-4" />
           {isTemplate ? "Create Template" : "Create Roofing Job"}
         </Button>
@@ -1529,7 +1529,7 @@ export default function ProjectsPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-md text-[#0891B2] border-[#0891B2]/30 hover:bg-[#0891B2]/5"
+                      className="rounded-md text-[#6c5ce7] border-[#6c5ce7]/30 hover:bg-[#6c5ce7]/5"
                       onClick={() => {
                         setSearch("");
                         setStageFilter("ALL");
@@ -1551,7 +1551,7 @@ export default function ProjectsPage() {
                     className={cn(
                       "p-2 transition-colors",
                       viewMode === "kanban"
-                        ? "bg-[#0891B2] text-white"
+                        ? "bg-[#6c5ce7] text-white"
                         : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
                     )}
                     title="Kanban"
@@ -1563,7 +1563,7 @@ export default function ProjectsPage() {
                     className={cn(
                       "p-2 transition-colors",
                       viewMode === "grid"
-                        ? "bg-[#0891B2] text-white"
+                        ? "bg-[#6c5ce7] text-white"
                         : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
                     )}
                     title="Grid"
@@ -1575,7 +1575,7 @@ export default function ProjectsPage() {
                     className={cn(
                       "p-2 transition-colors",
                       viewMode === "table"
-                        ? "bg-[#0891B2] text-white"
+                        ? "bg-[#6c5ce7] text-white"
                         : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
                     )}
                     title="List"
@@ -1595,7 +1595,7 @@ export default function ProjectsPage() {
                   exit={{ opacity: 0, height: 0 }}
                   className="mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)] flex items-center gap-3"
                 >
-                  <span className="text-sm font-medium text-[#0891B2]">
+                  <span className="text-sm font-medium text-[#6c5ce7]">
                     {selectedProjects.size} selected
                   </span>
                   <Button
@@ -1649,7 +1649,7 @@ export default function ProjectsPage() {
                             <div className="text-xs text-[#64748B]">{String(customFields.defaultTimeline || "4-5 Days")} timeline</div>
                           </td>
                           <td className="px-4 py-4">
-                            <Badge className="rounded-full bg-[#0891B2]/10 text-[#0891B2]">{getProjectJobType(template)}</Badge>
+                            <Badge className="rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7]">{getProjectJobType(template)}</Badge>
                           </td>
                           <td className="px-4 py-4 text-sm text-[#475569]">{getTemplateTasks(template).length}</td>
                           <td className="px-4 py-4 text-sm text-[#475569]">{String(template.createdById || "Workspace")}</td>
@@ -1665,7 +1665,7 @@ export default function ProjectsPage() {
                                 </Button>
                               ) : null}
                               {canCreateProjects ? (
-                                <Button size="sm" className="rounded-md bg-[#0891B2] text-white hover:bg-[#0E7490]" onClick={() => handleUseTemplate(template)}>
+                                <Button size="sm" className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]" onClick={() => handleUseTemplate(template)}>
                                   Use Template
                                 </Button>
                               ) : null}
@@ -1719,7 +1719,7 @@ export default function ProjectsPage() {
                         <Checkbox
                           checked={allSelected}
                           onCheckedChange={toggleSelectAll}
-                          className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                         />
                       </th>
                       <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Project</th>
@@ -1788,7 +1788,7 @@ export default function ProjectsPage() {
         <MobileCreateFab
           onClick={() => jobsTab === "templates" ? openTemplateDialog() : navigate("/projects/add")}
           ariaLabel="Add Job"
-          className="bg-[#0891B2] shadow-[0_16px_36px_rgba(8,145,178,0.35)] hover:bg-[#0E7490]"
+          className="bg-[#6c5ce7] shadow-[0_16px_36px_rgba(108, 92, 231,0.35)] hover:bg-[#5b4bd5]"
         >
           <Plus size={22} />
         </MobileCreateFab>
@@ -1861,7 +1861,7 @@ export default function ProjectsPage() {
             >
               Clear Filters
             </Button>
-            <Button className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]" onClick={() => setFiltersOpen(false)}>
+            <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]" onClick={() => setFiltersOpen(false)}>
               Apply Filters
             </Button>
           </DrawerFooter>
@@ -2007,7 +2007,7 @@ export default function ProjectsPage() {
             </Button>
             <Button
               type="button"
-              className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]"
+              className="rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]"
               disabled={templateMutation.isPending || !templateForm.name.trim()}
               onClick={() => templateMutation.mutate({ template: templateForm, existingId: editingTemplate?.id })}
             >
@@ -2051,7 +2051,7 @@ export default function ProjectsPage() {
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-md bg-[#0891B2] hover:bg-[#0E7490]"
+              className="rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]"
               onClick={() => {
                 if (!pendingStageAction) return;
                 const nextPath = pendingStageAction.path;

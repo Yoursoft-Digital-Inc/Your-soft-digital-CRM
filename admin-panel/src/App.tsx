@@ -52,7 +52,7 @@ function Sidebar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void
       }}>
         <div style={{
           width: 36, height: 36, borderRadius: 10,
-          background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+          background: 'linear-gradient(135deg, #6c5ce7, #0891b2)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}>
           <Shield size={18} color="#0f172a" />
@@ -77,7 +77,7 @@ function Sidebar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void
               padding: collapsed ? '0.7rem' : '0.7rem 1rem',
               borderRadius: 8,
               fontSize: '0.875rem', fontWeight: 500,
-              color: isActive ? '#06b6d4' : '#94a3b8',
+              color: isActive ? '#6c5ce7' : '#94a3b8',
               background: isActive ? 'rgba(6,182,212,0.1)' : 'transparent',
               textDecoration: 'none',
               transition: 'all 0.15s',

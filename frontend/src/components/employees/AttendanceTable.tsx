@@ -107,7 +107,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                   <div className="flex items-center gap-3">
                     <Avatar className="h-9 w-9">
                       <AvatarImage src={record.employeeAvatar} />
-                      <AvatarFallback className="bg-[#0891B2]/10 text-[#0891B2] text-sm">
+                      <AvatarFallback className="bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm">
                         {getInitials(nameParts[0], nameParts[1] || '')}
                       </AvatarFallback>
                     </Avatar>

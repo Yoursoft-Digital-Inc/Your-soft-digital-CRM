@@ -448,7 +448,7 @@ const StyledCard = ({
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay }}
     className={cn(
-      "bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all",
+      "bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
       className
     )}
   >
@@ -469,7 +469,7 @@ const StyledCardHeader = ({
   color?: "teal" | "gold" | "navy" | "purple";
 }) => {
   const colorClasses = {
-    teal: "bg-[#0891B2]/10 text-[#0891B2]",
+    teal: "bg-[#6c5ce7]/10 text-[#6c5ce7]",
     gold: "bg-[#D97706]/10 text-[#D97706]",
     navy: "bg-[#F8FAFC]/10 text-[#0F172A]",
     purple: "bg-purple-500/10 text-purple-500",
@@ -525,7 +525,7 @@ const StyledInput = ({
       <Input
         {...props}
         className={cn(
-          "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 transition-all",
+          "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 transition-all",
           error && "border-red-500 focus:border-red-500 focus:ring-red-500/20",
           Icon && "pl-10",
           props.className
@@ -564,7 +564,7 @@ const StyledSelect = ({
     </Label>
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className={cn(
-        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20",
+        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20",
         error && "border-red-500 focus:border-red-500 focus:ring-red-500/20"
       )}>
         <SelectValue placeholder={placeholder} />
@@ -574,7 +574,7 @@ const StyledSelect = ({
           <SelectItem
             key={option.value}
             value={option.value}
-            className="rounded-md focus:bg-[#0891B2]/10 focus:text-[#0891B2]"
+            className="rounded-md focus:bg-[#6c5ce7]/10 focus:text-[#6c5ce7]"
           >
             {option.label}
           </SelectItem>
@@ -794,8 +794,8 @@ const AddClientPage = () => {
             animate={{ opacity: 1, scale: 1 }}
             className="text-center"
           >
-            <div className="w-16 h-16 rounded-md bg-[#0891B2]/10 flex items-center justify-center mx-auto mb-4">
-              <Loader2 className="w-8 h-8 text-[#0891B2] animate-spin" />
+            <div className="w-16 h-16 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center mx-auto mb-4">
+              <Loader2 className="w-8 h-8 text-[#6c5ce7] animate-spin" />
             </div>
             <p className="text-[#94A3B8] font-medium">Loading client data...</p>
           </motion.div>
@@ -830,19 +830,19 @@ const AddClientPage = () => {
               <div className="hidden sm:flex items-center gap-2 text-sm">
                 <button
                   onClick={() => navigate("/dashboard")}
-                  className="text-[#475569] hover:text-[#0891B2] transition-colors"
+                  className="text-[#475569] hover:text-[#6c5ce7] transition-colors"
                 >
                   Dashboard
                 </button>
                 <ChevronRight size={14} className="text-[#475569]" />
                 <button
                   onClick={() => navigate("/client-list")}
-                  className="text-[#475569] hover:text-[#0891B2] transition-colors"
+                  className="text-[#475569] hover:text-[#6c5ce7] transition-colors"
                 >
                   Clients
                 </button>
                 <ChevronRight size={14} className="text-[#475569]" />
-                <span className="font-semibold text-[#0891B2]">
+                <span className="font-semibold text-[#6c5ce7]">
                   {isEditMode ? "Edit Client" : "New Client"}
                 </span>
               </div>
@@ -870,7 +870,7 @@ const AddClientPage = () => {
                 whileTap={{ scale: 0.95 }}
                 onClick={handleSubmit}
                 disabled={isLoading}
-                className="hidden sm:flex px-4 py-2.5 rounded-md bg-[#0891B2] text-white  hover:bg-[#0891B2]/90 transition-colors items-center gap-2 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className="hidden sm:flex px-4 py-2.5 rounded-md bg-[#6c5ce7] text-white  hover:bg-[#6c5ce7]/90 transition-colors items-center gap-2 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -896,7 +896,7 @@ const AddClientPage = () => {
             className="relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-8"
           >
             {/* Background Decorations */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#0891B2]/10 rounded-full blur-3xl" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[#6c5ce7]/10 rounded-full blur-3xl" />
             <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-[#D97706]/10 rounded-full blur-3xl" />
 
             <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
@@ -916,13 +916,13 @@ const AddClientPage = () => {
                   {isEditMode ? (
                     <>
                       Edit{" "}
-                      <span className="text-[#0891B2]">
+                      <span className="text-[#6c5ce7]">
                         {formData.clientName || "Client"}
                       </span>
                     </>
                   ) : (
                     <>
-                      Add New <span className="text-[#0891B2]">Client</span>
+                      Add New <span className="text-[#6c5ce7]">Client</span>
                     </>
                   )}
                 </h1>
@@ -992,8 +992,8 @@ const AddClientPage = () => {
                           className={cn(
                             "w-24 h-24 rounded-md border-2 border-dashed flex items-center justify-center overflow-hidden bg-[#F8FAFC] transition-all cursor-pointer",
                             previewImage
-                              ? "border-[#22D3EE]"
-                              : "border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/50"
+                              ? "border-[#8b5cf6]"
+                              : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/50"
                           )}
                         >
                           {previewImage ? (
@@ -1012,7 +1012,7 @@ const AddClientPage = () => {
                           onChange={handleImageChange}
                           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         />
-                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-[#0891B2] text-white rounded-md  flex items-center justify-center pointer-events-none">
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-[#6c5ce7] text-white rounded-md  flex items-center justify-center pointer-events-none">
                           <Upload size={14} />
                         </div>
                       </div>
@@ -1204,7 +1204,7 @@ const AddClientPage = () => {
                                 });
                               }
                             }
-                            className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 transition-all"
+                            className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 transition-all"
                             iconClassName="text-[#475569]"
                           />
                         </div>
@@ -1213,7 +1213,7 @@ const AddClientPage = () => {
                           placeholder="Suite 100 (Optional)"
                           value={formData.billingAddressLine2}
                           onChange={handleInputChange}
-                          className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                          className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                         />
                       </div>
 
@@ -1287,7 +1287,7 @@ const AddClientPage = () => {
                         placeholder="Internal notes about this client..."
                         value={formData.notes}
                         onChange={handleInputChange}
-                        className="min-h-[120px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 resize-none"
+                        className="min-h-[120px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
                       />
                     </div>
                   </div>
@@ -1571,7 +1571,7 @@ const AddClientPage = () => {
                         placeholder="Any HOA restrictions or requirements..."
                         value={formData.hoaRestrictions}
                         onChange={handleInputChange}
-                        className="min-h-[60px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                        className="min-h-[60px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                       />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1651,11 +1651,11 @@ const AddClientPage = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="bg-[#0891B2]/10 border border-[#22D3EE]/20 rounded-md p-5"
+                    className="bg-[#6c5ce7]/10 border border-[#8b5cf6]/20 rounded-md p-5"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-md bg-[#0891B2]/20 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle2 size={18} className="text-[#0891B2]" />
+                      <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/20 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle2 size={18} className="text-[#6c5ce7]" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-[#0F172A]">
@@ -1712,7 +1712,7 @@ const AddClientPage = () => {
                   </Button>
                   <Button
                     type="submit"
-                    className="h-11 rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
+                    className="h-11 rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -1734,17 +1734,17 @@ const AddClientPage = () => {
             <div className="flex items-center gap-2">
               <span>© {new Date().getFullYear()}</span>
               <span className="font-semibold text-[#0F172A]">Yoursoft</span>
-              <span className="text-[#0891B2] font-semibold">Digital</span>
+              <span className="text-[#6c5ce7] font-semibold">Digital</span>
               <span>• All rights reserved</span>
             </div>
             <div className="flex items-center gap-4">
-              <a href="/privacy-policy" className="hover:text-[#0891B2] transition-colors">
+              <a href="/privacy-policy" className="hover:text-[#6c5ce7] transition-colors">
                 Privacy
               </a>
-              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-[#0891B2] transition-colors">
+              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-[#6c5ce7] transition-colors">
                 Terms
               </a>
-              <a href="https://www.zodo.ca/contact" className="hover:text-[#0891B2] transition-colors">
+              <a href="https://www.zodo.ca/contact" className="hover:text-[#6c5ce7] transition-colors">
                 Support
               </a>
             </div>

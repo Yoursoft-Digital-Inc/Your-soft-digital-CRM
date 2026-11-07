@@ -49,8 +49,8 @@ const notificationTypeConfig: Record<
 > = {
   info: {
     icon: Activity,
-    iconClassName: "text-[#0891B2]",
-    iconBgClassName: "bg-[#0891B2]/10",
+    iconClassName: "text-[#6c5ce7]",
+    iconBgClassName: "bg-[#6c5ce7]/10",
   },
   success: {
     icon: CheckCircle2,
@@ -69,8 +69,8 @@ const notificationTypeConfig: Record<
   },
   message: {
     icon: MessageSquare,
-    iconClassName: "text-[#0891B2]",
-    iconBgClassName: "bg-[#0891B2]/10",
+    iconClassName: "text-[#6c5ce7]",
+    iconBgClassName: "bg-[#6c5ce7]/10",
   },
   task: {
     icon: CheckCircle2,
@@ -84,8 +84,8 @@ const notificationTypeConfig: Record<
   },
   calendar: {
     icon: Calendar,
-    iconClassName: "text-[#0891B2]",
-    iconBgClassName: "bg-[#0891B2]/10",
+    iconClassName: "text-[#6c5ce7]",
+    iconBgClassName: "bg-[#6c5ce7]/10",
   },
   system: {
     icon: Settings,
@@ -94,8 +94,8 @@ const notificationTypeConfig: Record<
   },
   mention: {
     icon: Users,
-    iconClassName: "text-[#0891B2]",
-    iconBgClassName: "bg-[#0891B2]/10",
+    iconClassName: "text-[#6c5ce7]",
+    iconBgClassName: "bg-[#6c5ce7]/10",
   },
 };
 
@@ -278,7 +278,7 @@ export function NotificationBell({
                 <button
                   type="button"
                   onClick={() => void toggleNotificationSound()}
-                  className="rounded p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0891B2]"
+                  className="rounded p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#6c5ce7]"
                   title={preferences.notificationSound ? "Turn notification sound off" : "Turn notification sound on"}
                   aria-label={preferences.notificationSound ? "Turn notification sound off" : "Turn notification sound on"}
                 >
@@ -287,7 +287,7 @@ export function NotificationBell({
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="text-xs font-medium text-[#0891B2] hover:underline disabled:cursor-not-allowed disabled:text-[#94A3B8]"
+                  className="text-xs font-medium text-[#6c5ce7] hover:underline disabled:cursor-not-allowed disabled:text-[#94A3B8]"
                   disabled={unreadCount === 0}
                 >
                   Mark all as read
@@ -314,7 +314,7 @@ export function NotificationBell({
                       onClick={() => void handleNotificationClick(notification)}
                       className={cn(
                         "flex w-full items-start gap-3 border-b border-[rgba(15,23,42,0.06)] p-4 text-left transition-colors last:border-b-0 hover:bg-[#F8FAFC]",
-                        !notification.read && "bg-[#0891B2]/5",
+                        !notification.read && "bg-[#6c5ce7]/5",
                       )}
                     >
                       <div
@@ -328,7 +328,7 @@ export function NotificationBell({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-2">
                           {!notification.read && (
-                            <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[#0891B2]" />
+                            <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[#6c5ce7]" />
                           )}
                           <div className="min-w-0 flex-1">
                             <p
@@ -359,7 +359,7 @@ export function NotificationBell({
                   setIsOpen(false);
                   navigate("/notifications");
                 }}
-                className="text-sm font-medium text-[#0891B2] hover:underline"
+                className="text-sm font-medium text-[#6c5ce7] hover:underline"
               >
                 View all notifications
               </button>

@@ -159,7 +159,7 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
                   {stageOptions.map((stage) => (
                     <SelectItem key={stage.id} value={stage.id}>
                       <span className="inline-flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: stage.color || "#0891B2" }} />
+                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: stage.color || "#6c5ce7" }} />
                         {stage.name}
                       </span>
                     </SelectItem>
@@ -184,9 +184,9 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
             <Label>Tags</Label>
             <div className="flex flex-wrap gap-2 rounded-md border border-[rgba(15,23,42,0.08)] p-2">
               {tags.map((tag) => (
-                <Badge key={tag} className="bg-[#0891B2]/10 text-[#0891B2]">
+                <Badge key={tag} className="bg-[#6c5ce7]/10 text-[#6c5ce7]">
                   {tag}
-                  <button type="button" className="ml-1 rounded p-0.5 hover:bg-[#0891B2]/20" onClick={() => removeTag(tag)}>
+                  <button type="button" className="ml-1 rounded p-0.5 hover:bg-[#6c5ce7]/20" onClick={() => removeTag(tag)}>
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
@@ -218,7 +218,7 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
             </div>
           </div>
 
-          <div className="rounded-md border border-[#0891B2]/20 bg-[#0891B2]/5 px-3 py-2 text-xs text-[#0E7490]">
+          <div className="rounded-md border border-[#6c5ce7]/20 bg-[#6c5ce7]/5 px-3 py-2 text-xs text-[#5b4bd5]">
             <span className="inline-flex items-center gap-1 font-medium">
               <Info className="h-3.5 w-3.5" />
               Tip:

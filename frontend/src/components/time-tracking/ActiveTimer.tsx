@@ -93,7 +93,7 @@ export function ActiveTimer({
       className={cn(
         "bg-white rounded-md border-2 p-6 transition-all",
         timerState.isRunning
-          ? "border-[#22D3EE] "
+          ? "border-[#8b5cf6] "
           : "border-[rgba(15,23,42,0.06)]"
       )}
     >
@@ -123,7 +123,7 @@ export function ActiveTimer({
                 <div className="flex items-center gap-2">
                   <div
                     className={cn("w-2 h-2 rounded-full")}
-                    style={{ backgroundColor: selectedProject.color === "teal" ? "#22D3EE" : selectedProject.color }}
+                    style={{ backgroundColor: selectedProject.color === "teal" ? "#8b5cf6" : selectedProject.color }}
                   />
                   <span className="truncate">{selectedProject.name}</span>
                 </div>
@@ -144,7 +144,7 @@ export function ActiveTimer({
                 >
                   <div
                     className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: project.color === "teal" ? "#22D3EE" : project.color }}
+                    style={{ backgroundColor: project.color === "teal" ? "#8b5cf6" : project.color }}
                   />
                   <span>{project.name}</span>
                 </DropdownMenuItem>
@@ -183,12 +183,12 @@ export function ActiveTimer({
         <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-md">
           <DollarSign
             size={16}
-            className={timerState.isBillable ? "text-[#0891B2]" : "text-[#94A3B8]"}
+            className={timerState.isBillable ? "text-[#6c5ce7]" : "text-[#94A3B8]"}
           />
           <Switch
             checked={timerState.isBillable}
             onCheckedChange={(checked) => onUpdateTimer({ isBillable: checked })}
-            className="data-[state=checked]:bg-[#0891B2]"
+            className="data-[state=checked]:bg-[#6c5ce7]"
           />
         </div>
 
@@ -199,7 +199,7 @@ export function ActiveTimer({
             transition={{ repeat: Infinity, duration: 1 }}
             className={cn(
               "text-3xl font-mono font-bold min-w-[140px] text-center",
-              timerState.isRunning ? "text-[#0891B2]" : "text-[#94A3B8]"
+              timerState.isRunning ? "text-[#6c5ce7]" : "text-[#94A3B8]"
             )}
           >
             {formatDuration(elapsedTime)}
@@ -215,9 +215,9 @@ export function ActiveTimer({
                 "w-12 h-12 rounded-md flex items-center justify-center transition-all",
                 timerState.isRunning
                   ? timerState.isPaused
-                    ? "bg-[#0891B2] text-white "
+                    ? "bg-[#6c5ce7] text-white "
                     : "bg-yellow-500 text-[#0F172A] card-shadow shadow-yellow-500/30"
-                  : "bg-[#0891B2] text-white "
+                  : "bg-[#6c5ce7] text-white "
               )}
             >
               {timerState.isRunning ? (
@@ -260,7 +260,7 @@ export function ActiveTimer({
               <motion.div
                 animate={{ opacity: [1, 0.5, 1] }}
                 transition={{ repeat: Infinity, duration: 1.5 }}
-                className="w-2 h-2 bg-[#0891B2] rounded-full"
+                className="w-2 h-2 bg-[#6c5ce7] rounded-full"
               />
               <span className="text-sm text-[#475569]">
                 Timer is running

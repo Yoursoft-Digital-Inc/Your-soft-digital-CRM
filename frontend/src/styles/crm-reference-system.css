@@ -544,37 +544,37 @@ html.dark .workspace-theme-toggle:hover {
 
 /* Existing modules use Tailwind arbitrary colors. These scoped bridges keep
    their behavior intact while moving the old teal accent to the reference UI. */
-.zodo-crm-reference-workspace [class~="bg-[#0891B2]"] {
+.zodo-crm-reference-workspace [class~="bg-[#6c5ce7]"] {
   background-color: var(--zcrm-primary) !important;
 }
 
-.zodo-crm-reference-workspace [class~="bg-[#0891B2]/5"] {
+.zodo-crm-reference-workspace [class~="bg-[#6c5ce7]/5"] {
   background-color: rgba(108, 92, 231, 0.05) !important;
 }
 
-.zodo-crm-reference-workspace [class~="bg-[#0891B2]/10"] {
+.zodo-crm-reference-workspace [class~="bg-[#6c5ce7]/10"] {
   background-color: rgba(108, 92, 231, 0.1) !important;
 }
 
-.zodo-crm-reference-workspace [class~="bg-[#0891B2]/20"] {
+.zodo-crm-reference-workspace [class~="bg-[#6c5ce7]/20"] {
   background-color: rgba(108, 92, 231, 0.2) !important;
 }
 
-.zodo-crm-reference-workspace [class~="hover:bg-[#0E7490]"]:hover,
-.zodo-crm-reference-workspace [class~="hover:bg-[#0891B2]"]:hover,
-.zodo-crm-reference-workspace [class~="hover:bg-[#0891B2]/90"]:hover {
+.zodo-crm-reference-workspace [class~="hover:bg-[#5b4bd5]"]:hover,
+.zodo-crm-reference-workspace [class~="hover:bg-[#6c5ce7]"]:hover,
+.zodo-crm-reference-workspace [class~="hover:bg-[#6c5ce7]/90"]:hover {
   background-color: var(--zcrm-primary-hover) !important;
 }
 
-.zodo-crm-reference-workspace [class~="text-[#0891B2]"] {
+.zodo-crm-reference-workspace [class~="text-[#6c5ce7]"] {
   color: var(--zcrm-primary) !important;
 }
 
-.zodo-crm-reference-workspace [class~="border-[#0891B2]"] {
+.zodo-crm-reference-workspace [class~="border-[#6c5ce7]"] {
   border-color: var(--zcrm-primary) !important;
 }
 
-.zodo-crm-reference-workspace [class~="ring-[#0891B2]"] {
+.zodo-crm-reference-workspace [class~="ring-[#6c5ce7]"] {
   --tw-ring-color: rgba(108, 92, 231, 0.28) !important;
 }
 
@@ -3175,7 +3175,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   color: #3d4761;
 }
 
-.reports-reference-page > div > div:nth-child(2) button[class*="bg-\[\#0891B2\]"] {
+.reports-reference-page > div > div:nth-child(2) button[class*="bg-\[\#6c5ce7\]"] {
   border-color: #efeaff !important;
   background: #efeaff !important;
   color: var(--sp-purple) !important;
@@ -3354,7 +3354,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   box-shadow: none;
 }
 
-.analytics-reference-page > div > header > div:last-child button[class*="border-\[\#0891B2\]"] {
+.analytics-reference-page > div > header > div:last-child button[class*="border-\[\#6c5ce7\]"] {
   border-bottom-color: var(--an-purple);
   color: var(--an-purple);
 }
@@ -3570,12 +3570,12 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   border-radius: 12px;
 }
 
-.settings-reference-nav > button[class*="bg-\[\#0891B2\]"] {
+.settings-reference-nav > button[class*="bg-\[\#6c5ce7\]"] {
   background: #f3f1fe;
   color: var(--st-purple);
 }
 
-.settings-reference-nav > button[class*="bg-\[\#0891B2\]"] > div:first-child {
+.settings-reference-nav > button[class*="bg-\[\#6c5ce7\]"] > div:first-child {
   background: #ebe7ff;
 }
 
@@ -3678,7 +3678,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
 }
 
-.settings-reference-page button[class*="bg-\[\#0891B2\]"] {
+.settings-reference-page button[class*="bg-\[\#6c5ce7\]"] {
   background: var(--st-purple);
 }
 
@@ -4007,15 +4007,15 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   border-bottom-color: #eeedf4;
 }
 
-.notifications-reference-list .group[class*="bg-\[\#0891B2\]"] {
+.notifications-reference-list .group[class*="bg-\[\#6c5ce7\]"] {
   background: #fbfaff;
 }
 
-.notifications-reference-list .group [class*="text-\[\#0891B2\]"] {
+.notifications-reference-list .group [class*="text-\[\#6c5ce7\]"] {
   color: var(--nr-purple);
 }
 
-.notifications-reference-list .group [class*="bg-\[\#0891B2\]"] {
+.notifications-reference-list .group [class*="bg-\[\#6c5ce7\]"] {
   background: #eeeaff;
 }
 
@@ -4275,7 +4275,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   white-space: nowrap;
 }
 
-.chat-reference-sidebar button[class*="bg-\[\#0891B2\]"] {
+.chat-reference-sidebar button[class*="bg-\[\#6c5ce7\]"] {
   background: #3593c5;
 }
 
@@ -4298,7 +4298,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   font-size: 13px;
 }
 
-.chat-reference-sidebar > div:first-child > div:last-child button[class*="bg-\[\#0891B2\]"] {
+.chat-reference-sidebar > div:first-child > div:last-child button[class*="bg-\[\#6c5ce7\]"] {
   background: #e9f5fb;
   color: #3692c3;
 }
@@ -4320,7 +4320,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   border-radius: 10px;
 }
 
-.chat-reference-sidebar [data-radix-scroll-area-viewport] button[class*="bg-\[\#0891B2\]"] {
+.chat-reference-sidebar [data-radix-scroll-area-viewport] button[class*="bg-\[\#6c5ce7\]"] {
   border-color: #bee0f1;
   background: #eef8fd;
 }
@@ -4508,7 +4508,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   font-size: 16px;
 }
 
-.chat-reference-input button[class*="bg-\[\#0891B2\]"] {
+.chat-reference-input button[class*="bg-\[\#6c5ce7\]"] {
   border-radius: 50%;
   background: #3593c5;
 }
@@ -4564,7 +4564,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   text-transform: none;
 }
 
-.chat-reference-info button[class*="bg-\[\#0891B2\]"] {
+.chat-reference-info button[class*="bg-\[\#6c5ce7\]"] {
   border-radius: 50%;
   background: #eef7fc;
   color: #3d92bf;
@@ -4737,7 +4737,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
 }
 
 .help-reference-page main h3 + svg,
-.help-reference-page main [class*="text-\[\#0891B2\]"] {
+.help-reference-page main [class*="text-\[\#6c5ce7\]"] {
   color: #6c5ce7;
 }
 
@@ -4768,7 +4768,7 @@ body:has([data-support-dialog]) [data-testid="global-ai-fab"] { display: none; }
   line-height: 1.35;
 }
 
-.help-reference-page button[class*="bg-\[\#0891B2\]"] {
+.help-reference-page button[class*="bg-\[\#6c5ce7\]"] {
   background: #6c5ce7;
 }
 

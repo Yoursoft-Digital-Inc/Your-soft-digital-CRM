@@ -150,7 +150,7 @@ const buildFallbackDepartment = (name: string): Department => {
     description: `${label} department`,
     employeeCount: 0,
     budget: 0,
-    color: '#22D3EE',
+    color: '#8b5cf6',
     createdAt: new Date(),
     isActive: true,
   };
@@ -167,7 +167,7 @@ const mapDepartmentData = (data: DepartmentEntity[]): Department[] =>
     headAvatar: department.headAvatar || undefined,
     employeeCount: Number(department.employeeCount || 0),
     budget: Number(department.budget || 0),
-    color: department.color || '#22D3EE',
+    color: department.color || '#8b5cf6',
     createdAt: new Date(department.createdAt || Date.now()),
     isActive: department.isActive !== false,
   }));
@@ -459,7 +459,7 @@ const ProfilePage: React.FC = () => {
       <div className="min-h-screen bg-[#F8FAFC] p-6">
         <div className="flex min-h-[60vh] items-center justify-center rounded-md border border-[rgba(15,23,42,0.06)] bg-white">
           <div className="flex items-center gap-3 text-[#0F172A]">
-            <Loader2 className="h-5 w-5 animate-spin text-[#0891B2]" />
+            <Loader2 className="h-5 w-5 animate-spin text-[#6c5ce7]" />
             <span className="text-sm font-medium">Loading profile...</span>
           </div>
         </div>
@@ -645,7 +645,7 @@ const ProfilePage: React.FC = () => {
                       <Badge
                         key={skill}
                         variant="secondary"
-                        className="bg-[#0891B2]/10 text-[#0891B2] hover:bg-[#0891B2]/15"
+                        className="bg-[#6c5ce7]/10 text-[#6c5ce7] hover:bg-[#6c5ce7]/15"
                       >
                         {skill}
                       </Badge>

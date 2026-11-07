@@ -120,7 +120,7 @@ export function MessageBubble({
     >
       {enableSwipeReply && swipeOffset > 0 ? (
         <div className="absolute left-0 top-1/2 -translate-y-1/2 pl-1">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0891B2]/10 text-[#0891B2]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7]">
             <Reply size={14} />
           </div>
         </div>
@@ -213,7 +213,7 @@ export function MessageBubble({
           className={cn(
             "rounded-md px-4 py-2.5 shadow-sm",
             isOwn
-              ? "bg-[#0891B2] text-white rounded-br-md"
+              ? "bg-[#6c5ce7] text-white rounded-br-md"
               : "bg-white text-[#0F172A] rounded-bl-md border border-[rgba(15,23,42,0.06)]"
           )}
         >
@@ -238,8 +238,8 @@ export function MessageBubble({
                         isOwn ? "bg-white/10" : "bg-white/5"
                       )}
                     >
-                      <div className={cn("p-2 rounded-md", isOwn ? "bg-white/20" : "bg-[#0891B2]/10")}>
-                        <FileText size={20} className={isOwn ? "text-[#0F172A]" : "text-[#0891B2]"} />
+                      <div className={cn("p-2 rounded-md", isOwn ? "bg-white/20" : "bg-[#6c5ce7]/10")}>
+                        <FileText size={20} className={isOwn ? "text-[#0F172A]" : "text-[#6c5ce7]"} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p

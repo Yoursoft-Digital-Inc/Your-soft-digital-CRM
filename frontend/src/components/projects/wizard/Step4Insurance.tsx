@@ -43,7 +43,7 @@ export function Step4Insurance() {
       <Card className="border-[rgba(15,23,42,0.08)]">
         <CardHeader className="pb-3">
           <CardTitle className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-            <Shield className="h-4 w-4 text-[#0891B2]" />
+            <Shield className="h-4 w-4 text-[#6c5ce7]" />
             Step 4: Insurance
           </CardTitle>
         </CardHeader>

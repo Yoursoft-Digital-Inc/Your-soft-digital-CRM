@@ -207,7 +207,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                 <div 
                   className="h-32"
                   style={{ 
-                    background: `linear-gradient(135deg, #22D3EE 0%, #1a1a2e 100%)` 
+                    background: `linear-gradient(135deg, #8b5cf6 0%, #1a1a2e 100%)` 
                   }}
                 />
                 <Button
@@ -222,7 +222,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                 <div className="absolute -bottom-16 left-6">
                   <Avatar className="w-32 h-32 border-4 border-white card-shadow">
                     <AvatarImage src={employee.avatar} />
-                    <AvatarFallback className="text-3xl bg-[#0891B2] text-white">
+                    <AvatarFallback className="text-3xl bg-[#6c5ce7] text-white">
                       {getInitials(employee.firstName, employee.lastName)}
                     </AvatarFallback>
                   </Avatar>
@@ -309,14 +309,14 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                       <div className="grid grid-cols-2 gap-4">
                         <div className="bg-white/5 rounded-md p-3">
                           <div className="flex items-center gap-2 mb-1">
-                            <Building2 className="w-4 h-4 text-[#0891B2]" />
+                            <Building2 className="w-4 h-4 text-[#6c5ce7]" />
                             <span className="text-xs text-[#475569]">Department</span>
                           </div>
                           <p className="font-medium text-[#0F172A]">{employee.departmentName}</p>
                         </div>
                         <div className="bg-white/5 rounded-md p-3">
                           <div className="flex items-center gap-2 mb-1">
-                            <Calendar className="w-4 h-4 text-[#0891B2]" />
+                            <Calendar className="w-4 h-4 text-[#6c5ce7]" />
                             <span className="text-xs text-[#475569]">Join Date</span>
                           </div>
                           <p className="font-medium text-[#0F172A]">
@@ -325,7 +325,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         </div>
                         <div className="bg-white/5 rounded-md p-3">
                           <div className="flex items-center gap-2 mb-1">
-                            <DollarSign className="w-4 h-4 text-[#0891B2]" />
+                            <DollarSign className="w-4 h-4 text-[#6c5ce7]" />
                             <span className="text-xs text-[#475569]">Salary</span>
                           </div>
                           <p className="font-medium text-[#0F172A]">
@@ -334,7 +334,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         </div>
                         <div className="bg-white/5 rounded-md p-3">
                           <div className="flex items-center gap-2 mb-1">
-                            <User className="w-4 h-4 text-[#0891B2]" />
+                            <User className="w-4 h-4 text-[#6c5ce7]" />
                             <span className="text-xs text-[#475569]">Manager</span>
                           </div>
                           <p className="font-medium text-[#0F172A]">
@@ -389,7 +389,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                           <Badge 
                             key={skill} 
                             variant="secondary"
-                            className="bg-[#0891B2]/10 text-[#0891B2] hover:bg-[#0891B2]/20"
+                            className="bg-[#6c5ce7]/10 text-[#6c5ce7] hover:bg-[#6c5ce7]/20"
                           >
                             {skill}
                           </Badge>
@@ -465,7 +465,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                         >
                           <div className="flex items-center gap-3">
                             <div className="p-2 bg-white rounded-md shadow-sm">
-                              <FileText className="w-5 h-5 text-[#0891B2]" />
+                              <FileText className="w-5 h-5 text-[#6c5ce7]" />
                             </div>
                             <div>
                               <p className="font-medium text-[#0F172A]">{doc.name}</p>
@@ -508,7 +508,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                   </Button>
                   <Button
                     type="button"
-                    className="flex-1 gap-2 bg-[#0891B2] hover:bg-[#0891B2]/90"
+                    className="flex-1 gap-2 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90"
                     onClick={openMeetingDialog}
                   >
                     <Calendar className="w-4 h-4" />
@@ -527,7 +527,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
           />
           <Dialog open={showMeetingDialog} onOpenChange={setShowMeetingDialog}>
             <DialogContent className="sm:max-w-[520px] rounded-xl p-0 overflow-hidden">
-              <div className="bg-gradient-to-r from-[#0891B2] to-[#1a1a2e] p-6 text-white">
+              <div className="bg-gradient-to-r from-[#6c5ce7] to-[#1a1a2e] p-6 text-white">
                 <DialogHeader>
                   <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
                     <Calendar size={22} />
@@ -547,18 +547,18 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                       type="button"
                       onClick={() => setMeetingType('online')}
                       className={`relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${meetingType === 'online'
-                        ? 'border-[#0891B2] bg-[#0891B2]/5 shadow-sm'
+                        ? 'border-[#6c5ce7] bg-[#6c5ce7]/5 shadow-sm'
                         : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                         }`}
                     >
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${meetingType === 'online' ? 'bg-[#0891B2]/10' : 'bg-gray-100'}`}>
-                        <Video size={24} className={meetingType === 'online' ? 'text-[#0891B2]' : 'text-gray-400'} />
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${meetingType === 'online' ? 'bg-[#6c5ce7]/10' : 'bg-gray-100'}`}>
+                        <Video size={24} className={meetingType === 'online' ? 'text-[#6c5ce7]' : 'text-gray-400'} />
                       </div>
-                      <span className={`font-semibold text-sm ${meetingType === 'online' ? 'text-[#0891B2]' : 'text-gray-600'}`}>Online Meeting</span>
+                      <span className={`font-semibold text-sm ${meetingType === 'online' ? 'text-[#6c5ce7]' : 'text-gray-600'}`}>Online Meeting</span>
                       <span className="text-xs text-gray-400">Video call / Google Meet</span>
                       {meetingType === 'online' && (
                         <div className="absolute top-2 right-2">
-                          <Check size={16} className="text-[#0891B2]" />
+                          <Check size={16} className="text-[#6c5ce7]" />
                         </div>
                       )}
                     </button>
@@ -641,7 +641,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                   <div>
                     <Label htmlFor="employeeMeetingLink" className="text-sm font-medium text-[#475569]">Meeting Link</Label>
                     <div className="relative mt-1.5">
-                      <Video size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#0891B2]" />
+                      <Video size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c5ce7]" />
                       <Input
                         id="employeeMeetingLink"
                         value={meetingLink}
@@ -693,7 +693,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                     type="submit"
                     disabled={meetingSubmitting}
                     className={`rounded-lg gap-2 text-white ${meetingType === 'online'
-                      ? 'bg-[#0891B2] hover:bg-[#0891B2]/90'
+                      ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90'
                       : 'bg-[#F59E0B] hover:bg-[#F59E0B]/90'
                       }`}
                   >

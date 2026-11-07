@@ -190,7 +190,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
                     onClick={() => void goToStep(step.id)}
                     className={cn(
                       "rounded-md border px-2 py-2 text-left transition-colors",
-                      isActive && "border-[#0891B2] bg-[#0891B2]/5",
+                      isActive && "border-[#6c5ce7] bg-[#6c5ce7]/5",
                       isCompleted && "border-emerald-200 bg-emerald-50",
                       !isActive && !isCompleted && "border-[rgba(15,23,42,0.08)] bg-white hover:bg-slate-50",
                     )}
@@ -199,7 +199,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
                       <span
                         className={cn(
                           "inline-flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-semibold",
-                          isActive && "border-[#0891B2] bg-[#0891B2] text-white",
+                          isActive && "border-[#6c5ce7] bg-[#6c5ce7] text-white",
                           isCompleted && "border-emerald-600 bg-emerald-600 text-white",
                           !isActive && !isCompleted && "border-slate-300 text-slate-500",
                         )}
@@ -238,13 +238,13 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
               Back
             </Button>
             {!isLastStep ? (
-              <Button type="button" className="bg-[#0891B2] text-white hover:bg-[#0E7490]" onClick={() => void goNextStep()}>
+              <Button type="button" className="bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]" onClick={() => void goNextStep()}>
                 Next
               </Button>
             ) : (
               <Button
                 type="button"
-                className="bg-[#0891B2] text-white hover:bg-[#0E7490]"
+                className="bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]"
                 onClick={() => void handleCreateProject()}
                 disabled={isSubmitting}
               >

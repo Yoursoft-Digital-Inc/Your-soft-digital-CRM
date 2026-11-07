@@ -82,8 +82,8 @@ export const EmployeeStats: React.FC<EmployeeStatsProps> = ({
     {
       title: 'Total Employees',
       value: totalEmployees,
-      icon: <Users className="w-6 h-6 text-[#0891B2]" />,
-      color: 'bg-[#0891B2]/10',
+      icon: <Users className="w-6 h-6 text-[#6c5ce7]" />,
+      color: 'bg-[#6c5ce7]/10',
     },
     {
       title: 'Active Employees',
@@ -137,8 +137,8 @@ export const DepartmentStats: React.FC<DepartmentStatsProps> = ({
     {
       title: 'Total Departments',
       value: totalDepartments,
-      icon: <Building2 className="w-6 h-6 text-[#0891B2]" />,
-      color: 'bg-[#0891B2]/10',
+      icon: <Building2 className="w-6 h-6 text-[#6c5ce7]" />,
+      color: 'bg-[#6c5ce7]/10',
     },
     {
       title: 'Total Employees',
@@ -265,8 +265,8 @@ export const LeaveStats: React.FC<LeaveStatsProps> = ({
     {
       title: 'Currently On Leave',
       value: employeesOnLeave,
-      icon: <Calendar className="w-6 h-6 text-[#0891B2]" />,
-      color: 'bg-[#0891B2]/10',
+      icon: <Calendar className="w-6 h-6 text-[#6c5ce7]" />,
+      color: 'bg-[#6c5ce7]/10',
     },
   ];
 

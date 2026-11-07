@@ -188,7 +188,7 @@ const GoogleAdsConfig = ({ formData, setFormData }: SourceConfigProps) => {
         {cfg.cost_tracking_enabled !== false && (
           <div className="pl-4 border-l-2 border-green-200 space-y-3">
             <div className="flex items-center gap-2 text-xs text-[#475569]">
-              <Link2 size={12} className="text-[#0891B2]" />
+              <Link2 size={12} className="text-[#6c5ce7]" />
               API bridges can push spend data later. For now, set a baseline cost manually.
             </div>
             <div className="grid grid-cols-2 gap-3">

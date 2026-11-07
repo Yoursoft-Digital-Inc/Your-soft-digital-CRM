@@ -56,9 +56,9 @@ const ENT_STYLES = `
     font-family: Urbanist, system-ui, sans-serif;
   }
   .ent-input:focus {
-    border-color: #0891B2;
+    border-color: #6c5ce7;
     border-bottom-width: 2px;
-    box-shadow: 0 0 0 2px rgba(8,145,178,0.06);
+    box-shadow: 0 0 0 2px rgba(108, 92, 231,0.06);
   }
   .ent-input::placeholder { color: #94A3B8; }
   .ent-input.has-error { border-color: #EF4444; }
@@ -192,7 +192,7 @@ export default function SignupEnterprise() {
                       padding: "10px 12px",
                       borderRadius: 6,
                       marginBottom: 4,
-                      backgroundColor: isActive ? "rgba(8,145,178,0.12)" : "transparent",
+                      backgroundColor: isActive ? "rgba(108, 92, 231,0.12)" : "transparent",
                       transition: "background 200ms",
                     }}
                   >
@@ -210,7 +210,7 @@ export default function SignupEnterprise() {
                         backgroundColor: isDone
                           ? "#10B981"
                           : isActive
-                            ? "#0891B2"
+                            ? "#6c5ce7"
                             : "rgba(255,255,255,0.06)",
                         color: isDone || isActive ? "#FFFFFF" : "#64748B",
                         border: isDone || isActive ? "none" : "1px solid rgba(255,255,255,0.08)",
@@ -224,7 +224,7 @@ export default function SignupEnterprise() {
                       </p>
                     </div>
                     {isActive && (
-                      <div style={{ marginLeft: "auto", width: 6, height: 6, borderRadius: "50%", backgroundColor: "#22D3EE", animation: "entSpin 2s linear infinite", boxShadow: "0 0 8px rgba(34,211,238,0.4)" }} />
+                      <div style={{ marginLeft: "auto", width: 6, height: 6, borderRadius: "50%", backgroundColor: "#8b5cf6", animation: "entSpin 2s linear infinite", boxShadow: "0 0 8px rgba(34,211,238,0.4)" }} />
                     )}
                   </div>
                 );
@@ -239,7 +239,7 @@ export default function SignupEnterprise() {
               </div>
               <div style={{ height: 3, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
                 <motion.div
-                  style={{ height: "100%", borderRadius: 99, backgroundColor: "#0891B2" }}
+                  style={{ height: "100%", borderRadius: 99, backgroundColor: "#6c5ce7" }}
                   animate={{ width: `${w.progress}%` }}
                   transition={{ duration: 0.4 }}
                 />
@@ -410,8 +410,8 @@ export default function SignupEnterprise() {
                                   gap: 14,
                                   padding: "12px 14px",
                                   borderRadius: 6,
-                                  border: `1px solid ${sel ? "#0891B2" : "#E2E8F0"}`,
-                                  backgroundColor: sel ? "rgba(8,145,178,0.03)" : "#FFFFFF",
+                                  border: `1px solid ${sel ? "#6c5ce7" : "#E2E8F0"}`,
+                                  backgroundColor: sel ? "rgba(108, 92, 231,0.03)" : "#FFFFFF",
                                   cursor: "pointer",
                                   textAlign: "left",
                                   transition: "all 150ms ease",
@@ -421,10 +421,10 @@ export default function SignupEnterprise() {
                                 {/* Radio dot */}
                                 <div style={{
                                   width: 18, height: 18, borderRadius: "50%",
-                                  border: `2px solid ${sel ? "#0891B2" : "#CBD5E1"}`,
+                                  border: `2px solid ${sel ? "#6c5ce7" : "#CBD5E1"}`,
                                   display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                                 }}>
-                                  {sel && <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#0891B2" }} />}
+                                  {sel && <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#6c5ce7" }} />}
                                 </div>
                                 <span style={{ fontSize: 18, flexShrink: 0 }}>{ct.icon}</span>
                                 <div style={{ flex: 1 }}>
@@ -475,7 +475,7 @@ export default function SignupEnterprise() {
                             {w.fieldError("phone")}
                           </p>
                         )}
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 6, backgroundColor: "rgba(8,145,178,0.04)", border: "1px solid rgba(8,145,178,0.08)", fontSize: 11, color: "#0891B2" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 6, backgroundColor: "rgba(108, 92, 231,0.04)", border: "1px solid rgba(108, 92, 231,0.08)", fontSize: 11, color: "#6c5ce7" }}>
                           <Globe2 style={{ width: 12, height: 12, flexShrink: 0 }} />
                           Auto-detected from your browser locale.
                         </div>
@@ -499,8 +499,8 @@ export default function SignupEnterprise() {
                                   flexDirection: "column",
                                   padding: "18px 16px",
                                   borderRadius: 8,
-                                  border: `1.5px solid ${sel ? "#0891B2" : "#E2E8F0"}`,
-                                  backgroundColor: sel ? "rgba(8,145,178,0.02)" : "#FFFFFF",
+                                  border: `1.5px solid ${sel ? "#6c5ce7" : "#E2E8F0"}`,
+                                  backgroundColor: sel ? "rgba(108, 92, 231,0.02)" : "#FFFFFF",
                                   cursor: "pointer",
                                   textAlign: "left",
                                   transition: "all 150ms ease",
@@ -519,7 +519,7 @@ export default function SignupEnterprise() {
                                   </span>
                                 )}
 
-                                <p style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: sel ? "#0891B2" : "#94A3B8", marginBottom: 6, marginTop: plan.badge ? 8 : 0 }}>
+                                <p style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: sel ? "#6c5ce7" : "#94A3B8", marginBottom: 6, marginTop: plan.badge ? 8 : 0 }}>
                                   {plan.name}
                                 </p>
                                 <div style={{ display: "flex", alignItems: "baseline", gap: 2, marginBottom: 6 }}>
@@ -531,7 +531,7 @@ export default function SignupEnterprise() {
                                 <div style={{ display: "grid", gap: 4, flex: 1 }}>
                                   {plan.features.slice(0, 6).map((f) => (
                                     <div key={f} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: sel ? "#0F172A" : "#64748B" }}>
-                                      <Check style={{ width: 11, height: 11, flexShrink: 0, color: sel ? "#0891B2" : "#CBD5E1" }} />
+                                      <Check style={{ width: 11, height: 11, flexShrink: 0, color: sel ? "#6c5ce7" : "#CBD5E1" }} />
                                       {f}
                                     </div>
                                   ))}
@@ -540,7 +540,7 @@ export default function SignupEnterprise() {
                                 {sel && (
                                   <div style={{
                                     marginTop: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 4,
-                                    padding: "6px 0", borderRadius: 4, backgroundColor: "#0891B2", color: "#FFF", fontSize: 11, fontWeight: 700,
+                                    padding: "6px 0", borderRadius: 4, backgroundColor: "#6c5ce7", color: "#FFF", fontSize: 11, fontWeight: 700,
                                   }}>
                                     <CheckCircle2 style={{ width: 12, height: 12 }} /> Active
                                   </div>
@@ -573,13 +573,13 @@ export default function SignupEnterprise() {
                             width: 34,
                             height: 34,
                             borderRadius: 6,
-                            backgroundColor: "rgba(8,145,178,0.08)",
+                            backgroundColor: "rgba(108, 92, 231,0.08)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
                             flexShrink: 0,
                           }}>
-                            <Phone style={{ width: 16, height: 16, color: "#0891B2" }} />
+                            <Phone style={{ width: 16, height: 16, color: "#6c5ce7" }} />
                           </div>
                           <div style={{ minWidth: 0 }}>
                             <p style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>Phone verification</p>
@@ -599,8 +599,8 @@ export default function SignupEnterprise() {
                               </p>
                             </div>
                             <button type="button" onClick={() => void w.requestOtp()} disabled={w.isSendingOtp} style={{
-                              height: 32, padding: "0 14px", borderRadius: 4, border: "1px solid #0891B2", backgroundColor: "transparent",
-                              color: "#0891B2", fontSize: 12, fontWeight: 600, cursor: w.isSendingOtp ? "not-allowed" : "pointer",
+                              height: 32, padding: "0 14px", borderRadius: 4, border: "1px solid #6c5ce7", backgroundColor: "transparent",
+                              color: "#6c5ce7", fontSize: 12, fontWeight: 600, cursor: w.isSendingOtp ? "not-allowed" : "pointer",
                               display: "flex", alignItems: "center", gap: 4, fontFamily: "Urbanist, system-ui, sans-serif",
                               opacity: w.isSendingOtp ? 0.6 : 1,
                             }}>
@@ -609,7 +609,7 @@ export default function SignupEnterprise() {
                             </button>
                           </div>
                           {w.otpDebugCode && (
-                            <div style={{ marginTop: 8, padding: "6px 10px", borderRadius: 4, backgroundColor: "rgba(8,145,178,0.05)", border: "1px solid rgba(8,145,178,0.10)", fontSize: 11, color: "#0891B2" }}>
+                            <div style={{ marginTop: 8, padding: "6px 10px", borderRadius: 4, backgroundColor: "rgba(108, 92, 231,0.05)", border: "1px solid rgba(108, 92, 231,0.10)", fontSize: 11, color: "#6c5ce7" }}>
                               Dev code: <strong style={{ fontFamily: "monospace", letterSpacing: "0.2em" }}>{w.otpDebugCode}</strong>
                             </div>
                           )}
@@ -617,7 +617,7 @@ export default function SignupEnterprise() {
 
                         {/* OTP input */}
                         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                          <Shield style={{ width: 14, height: 14, color: "#0891B2" }} />
+                          <Shield style={{ width: 14, height: 14, color: "#6c5ce7" }} />
                           <span style={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>Enter verification code</span>
                         </div>
                         <OtpInput value={w.otpCode} onChange={(v) => w.setOtpCode(v)} variant="enterprise" />
@@ -646,7 +646,7 @@ export default function SignupEnterprise() {
           >
             <p style={{ fontSize: 12, color: "#94A3B8" }}>
               Have an account?{" "}
-              <Link to="/login" style={{ color: "#0891B2", fontWeight: 600, textDecoration: "none" }}>Sign in</Link>
+              <Link to="/login" style={{ color: "#6c5ce7", fontWeight: 600, textDecoration: "none" }}>Sign in</Link>
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {w.step > 1 && (
@@ -662,7 +662,7 @@ export default function SignupEnterprise() {
               {w.step < 5 ? (
                 <button type="button" onClick={w.goNext} disabled={!w.stepValid[w.step]} style={{
                   height: 38, padding: "0 20px", borderRadius: 6, border: "none",
-                  backgroundColor: w.stepValid[w.step] ? "#0891B2" : "#CBD5E1",
+                  backgroundColor: w.stepValid[w.step] ? "#6c5ce7" : "#CBD5E1",
                   color: "#FFF", fontSize: 13, fontWeight: 600,
                   cursor: w.stepValid[w.step] ? "pointer" : "not-allowed",
                   display: "flex", alignItems: "center", gap: 5,
@@ -673,7 +673,7 @@ export default function SignupEnterprise() {
               ) : (
                 <button type="button" onClick={() => void w.handleVerifyAndSignup()} disabled={!w.stepValid[5] || w.isSubmitting} style={{
                   height: 38, padding: "0 20px", borderRadius: 6, border: "none",
-                  backgroundColor: w.stepValid[5] && !w.isSubmitting ? "#0891B2" : "#CBD5E1",
+                  backgroundColor: w.stepValid[5] && !w.isSubmitting ? "#6c5ce7" : "#CBD5E1",
                   color: "#FFF", fontSize: 13, fontWeight: 600,
                   cursor: w.stepValid[5] && !w.isSubmitting ? "pointer" : "not-allowed",
                   display: "flex", alignItems: "center", gap: 5,

@@ -132,8 +132,8 @@ const SectionCard = ({ title, icon: Icon, children }: { title: string; icon: Luc
     className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
   >
     <div className="px-6 py-4 border-b border-[rgba(15,23,42,0.06)] flex items-center gap-2">
-      <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
-        <Icon size={16} className="text-[#0891B2]" />
+      <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
+        <Icon size={16} className="text-[#6c5ce7]" />
       </div>
       <h3 className="font-semibold text-[#0F172A]">{title}</h3>
     </div>
@@ -310,7 +310,7 @@ const InvoiceDetailPage = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-        <Loader2 size={32} className="animate-spin text-[#0891B2]" />
+        <Loader2 size={32} className="animate-spin text-[#6c5ce7]" />
       </div>
     );
   }
@@ -321,7 +321,7 @@ const InvoiceDetailPage = () => {
         <Receipt size={48} className="text-[#94A3B8]" />
         <h2 className="text-xl font-bold text-[#0F172A]">Invoice Not Found</h2>
         <p className="text-[#475569]">The invoice you're looking for doesn't exist or has been deleted.</p>
-        <Button onClick={() => navigate("/invoice")} className="bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md">
+        <Button onClick={() => navigate("/invoice")} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
           Back to Invoices
         </Button>
       </div>
@@ -417,7 +417,7 @@ const InvoiceDetailPage = () => {
                 size="sm"
                 onClick={handleDuplicate}
                 disabled={!!actionLoading}
-                className="rounded-md bg-[#0891B2] hover:bg-[#0891B2]/90 text-white"
+                className="rounded-md bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
               >
                 {actionLoading === "duplicate" ? <Loader2 size={14} className="animate-spin mr-1.5" /> : <Copy size={14} className="mr-1.5" />}
                 Duplicate
@@ -442,7 +442,7 @@ const InvoiceDetailPage = () => {
           )}
         >
           {[
-            { label: "Total Amount", value: formatCurrency(invoice.total, invoice.currency), icon: DollarSign, color: "bg-[#0891B2]/10 text-[#0891B2]" },
+            { label: "Total Amount", value: formatCurrency(invoice.total, invoice.currency), icon: DollarSign, color: "bg-[#6c5ce7]/10 text-[#6c5ce7]" },
             { label: "Amount Paid", value: formatCurrency(invoice.amountPaid, invoice.currency), icon: CheckCircle2, color: "bg-green-100 text-green-600" },
             { label: "Amount Due", value: formatCurrency(invoice.amountDue, invoice.currency), icon: overdue ? AlertTriangle : Clock3, color: overdue ? "bg-red-100 text-red-600" : "bg-amber-100 text-amber-600" },
             { label: "Due Date", value: formatDate(invoice.dueDate), icon: CalendarDays, color: overdue ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-600" },
@@ -504,7 +504,7 @@ const InvoiceDetailPage = () => {
                       <p className="text-xs uppercase tracking-wide text-[#94A3B8]">Item {index + 1}</p>
                       <p className="mt-1 text-sm font-semibold text-[#0F172A]">{item.description || "-"}</p>
                     </div>
-                    <p className="text-sm font-semibold text-[#0891B2]">{formatCurrency(item.amount, invoice.currency)}</p>
+                    <p className="text-sm font-semibold text-[#6c5ce7]">{formatCurrency(item.amount, invoice.currency)}</p>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <div className="rounded-xl bg-white px-3 py-2">
@@ -566,7 +566,7 @@ const InvoiceDetailPage = () => {
             )}
             <div className="flex justify-between py-2 border-t border-[rgba(15,23,42,0.06)]">
               <span className="font-bold text-[#0F172A]">Total</span>
-              <span className="font-bold text-xl text-[#0891B2]">{formatCurrency(invoice.total, invoice.currency)}</span>
+              <span className="font-bold text-xl text-[#6c5ce7]">{formatCurrency(invoice.total, invoice.currency)}</span>
             </div>
             {(invoice.amountPaid || 0) > 0 && (
               <>
@@ -701,7 +701,7 @@ const InvoiceDetailPage = () => {
             </Button>
             <Button
               type="button"
-              className="h-11 rounded-xl bg-[#0891B2] text-white hover:bg-[#0891B2]/90"
+              className="h-11 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
               onClick={handleRecordPayment}
               disabled={!!actionLoading || !paymentAmount}
             >
@@ -753,7 +753,7 @@ const InvoiceDetailPage = () => {
               size="sm"
               onClick={handleDuplicate}
               disabled={!!actionLoading}
-              className="h-11 rounded-xl bg-[#0891B2] px-2 text-xs text-white hover:bg-[#0891B2]/90"
+              className="h-11 rounded-xl bg-[#6c5ce7] px-2 text-xs text-white hover:bg-[#6c5ce7]/90"
             >
               <Copy size={14} className="mr-1.5" />
               Duplicate

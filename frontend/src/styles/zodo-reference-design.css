@@ -5142,7 +5142,7 @@ height: 60px;
 .ir-av.blue { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
 .ir-av.green { background: linear-gradient(135deg, #009e47, #10b981); }
 .ir-av.pink { background: linear-gradient(135deg, #f472b6, #ec4899); }
-.ir-av.teal { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+.ir-av.teal { background: linear-gradient(135deg, #5b4bd5, #0d9488); }
 .ir-av.brown { background: linear-gradient(135deg, #d97706, #b45309); }
 
 .ir-addr i { color: #4413f6; font-size: 12px; }
@@ -10906,7 +10906,7 @@ input.ci-tax-input[type='number'] { -moz-appearance: textfield; appearance: text
 .tk-dot.blue { background: #3f8cf3; }
 .tk-dot.green { background: #009e47; }
 .tk-dot.orange { background: #ff9f43; }
-.tk-dot.teal { background: #14b8a6; }
+.tk-dot.teal { background: #5b4bd5; }
 .tk-dot.red { background: #e5484d; }
 .tk-proj-count { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #3e3e3e; }
 .tk-view-all {
@@ -10989,7 +10989,7 @@ input.ci-tax-input[type='number'] { -moz-appearance: textfield; appearance: text
 .tk-row-icon.blue { background: #e3ecff; color: #3f8cf3; }
 .tk-row-icon.orange { background: #fff1e0; color: #ff9f43; }
 .tk-row-icon.red { background: #fde3e5; color: #e5484d; }
-.tk-row-icon.teal { background: #dcf5f2; color: #14b8a6; }
+.tk-row-icon.teal { background: #dcf5f2; color: #5b4bd5; }
 .tk-row-main { flex: 1; min-width: 0; }
 .tk-row-titleline { display: flex; align-items: center; gap: 8px; }
 .tk-row-title {
@@ -11014,7 +11014,7 @@ input.ci-tax-input[type='number'] { -moz-appearance: textfield; appearance: text
 .tk-badge.low { background: #e0f0ff; color: #4f7cf5; }
 .tk-badge.overdue { background: #fde3e5; color: #e5484d; }
 .tk-badge.todo { background: #eef0f6; color: #6a728b; }
-.tk-badge.progress { background: #dcf5f2; color: #14b8a6; }
+.tk-badge.progress { background: #dcf5f2; color: #5b4bd5; }
 .tk-badge.review { background: #efeafc; color: #4413f6; }
 .tk-badge.completed { background: #e2f6e9; color: #009e47; }
 .tk-row-due { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: #77779a; line-height: 1.35; }
@@ -11423,7 +11423,7 @@ input.ci-tax-input[type='number'] { -moz-appearance: textfield; appearance: text
 .sp-article-icon.indigo { background: #e8ecff; color: #5f7cf9; }
 .sp-article-icon.purple { background: #ede9fe; color: #4413f6; }
 .sp-article-icon.blue { background: #e6f0ff; color: #3f8cf3; }
-.sp-article-icon.teal { background: #e2f7f4; color: #14b8a6; }
+.sp-article-icon.teal { background: #e2f7f4; color: #5b4bd5; }
 .sp-article-icon.violet { background: #f3e8ff; color: #8a6cf6; }
 .sp-article-cat { font-size: 12.5px; font-weight: 600; color: #4413f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-article-open {
@@ -12412,7 +12412,7 @@ input.ci-tax-input[type='number'] { -moz-appearance: textfield; appearance: text
   width: 36px; height: 36px; border-radius: 11px; display: inline-flex;
   align-items: center; justify-content: center; font-size: 14px;
 }
-.at-dept-ico.teal { background: #e0f6f4; color: #14b8a6; }
+.at-dept-ico.teal { background: #e0f6f4; color: #5b4bd5; }
 .at-dept-ico.blue { background: #e6efff; color: #3b82f6; }
 .at-dept-ico.red { background: #fdeaea; color: #ef4444; }
 .at-dept-ico.orange { background: #fff3de; color: #f5a623; }
@@ -12668,7 +12668,7 @@ input.ci-tax-input[type='number'] { -moz-appearance: textfield; appearance: text
 .dp-card.c-green { --acc: linear-gradient(90deg, #4ade80, #16a34a); --tint: #e5f7ec; --tintc: #16a34a; }
 .dp-card.c-orange { --acc: linear-gradient(90deg, #fbbf24, #f59e0b); --tint: #fff3de; --tintc: #f59e0b; }
 .dp-card.c-pink { --acc: linear-gradient(90deg, #f472b6, #ec4899); --tint: #fdeef3; --tintc: #ec4899; }
-.dp-card.c-cyan { --acc: linear-gradient(90deg, #22d3ee, #06b6d4); --tint: #e0f7fa; --tintc: #06b6d4; }
+.dp-card.c-cyan { --acc: linear-gradient(90deg, #22d3ee, #6c5ce7); --tint: #e0f7fa; --tintc: #6c5ce7; }
 .dp-card.c-gray { --acc: linear-gradient(90deg, #cbd5e1, #94a3b8); --tint: #eef1f6; --tintc: #64748b; }
 .dp-card-top { position: relative; display: flex; align-items: center; gap: 12px; padding-top: 12px; }
 .dp-badge {

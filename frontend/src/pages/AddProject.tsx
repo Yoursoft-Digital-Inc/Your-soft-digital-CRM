@@ -155,7 +155,7 @@ const statusOptions = [
 
 const priorityOptions = [
   { value: "LOW", label: "Low", color: "bg-white/5 text-[#475569] border-[rgba(15,23,42,0.06)]" },
-  { value: "NORMAL", label: "Normal", color: "bg-blue-100 text-[#0891B2] border-blue-200" },
+  { value: "NORMAL", label: "Normal", color: "bg-blue-100 text-[#6c5ce7] border-blue-200" },
   { value: "HIGH", label: "High", color: "bg-amber-100 text-amber-600 border-amber-200" },
   { value: "URGENT", label: "Urgent", color: "bg-red-100 text-red-600 border-red-200" },
   { value: "EMERGENCY", label: "Emergency", color: "bg-red-200 text-red-700 border-red-300" },
@@ -191,10 +191,10 @@ const getInitials = (name: string) => {
 const getStatusColor = (status: string) => {
   const colors: Record<string, { bg: string; text: string; dot: string }> = {
     DRAFT: { bg: "bg-white/5", text: "text-[#475569]", dot: "bg-slate-400" },
-    PENDING: { bg: "bg-blue-100", text: "text-[#0891B2]", dot: "bg-[#0891B2]" },
-    APPROVED: { bg: "bg-[#0891B2]/10", text: "text-[#0891B2]", dot: "bg-[#0891B2]" },
+    PENDING: { bg: "bg-blue-100", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" },
+    APPROVED: { bg: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" },
     SCHEDULED: { bg: "bg-blue-100", text: "text-blue-700", dot: "bg-blue-500" },
-    IN_PROGRESS: { bg: "bg-[#0891B2]/10", text: "text-[#0891B2]", dot: "bg-[#0891B2]" },
+    IN_PROGRESS: { bg: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" },
     ON_HOLD: { bg: "bg-amber-100", text: "text-amber-600", dot: "bg-amber-500" },
     COMPLETED: { bg: "bg-green-100", text: "text-green-600", dot: "bg-green-500" },
     CANCELLED: { bg: "bg-red-100", text: "text-red-600", dot: "bg-red-500" },
@@ -232,7 +232,7 @@ const SectionCard = ({
       animate={{ opacity: 1, y: 0 }}
       className={cn(
         "bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden",
-        "hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all",
+        "hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
         className
       )}
     >
@@ -245,7 +245,7 @@ const SectionCard = ({
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center">
-            <Icon size={20} className="text-[#0891B2]" />
+            <Icon size={20} className="text-[#6c5ce7]" />
           </div>
           <div>
             <h3 className="font-semibold text-[#0F172A]">{title}</h3>
@@ -309,7 +309,7 @@ const TeamMemberSelector = ({
             className={cn(
               "flex items-center gap-3 p-3 rounded-md border cursor-pointer transition-all select-none",
               isSelected
-                ? "border-[#22D3EE] bg-[#0891B2]/5"
+                ? "border-[#8b5cf6] bg-[#6c5ce7]/5"
                 : "border-[rgba(15,23,42,0.06)] hover:border-slate-300 hover:bg-[#F8FAFC]"
             )}
           >
@@ -321,7 +321,7 @@ const TeamMemberSelector = ({
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 w-5 h-5 bg-[#0891B2] rounded-full flex items-center justify-center"
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-[#6c5ce7] rounded-full flex items-center justify-center"
                 >
                   <CheckCircle2 size={12} className="text-white" />
                 </motion.div>
@@ -336,7 +336,7 @@ const TeamMemberSelector = ({
               className={cn(
                 "w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors",
                 isSelected
-                  ? "bg-[#0891B2] border-[#0891B2]"
+                  ? "bg-[#6c5ce7] border-[#6c5ce7]"
                   : "border-slate-300 bg-white"
               )}
             >
@@ -375,7 +375,7 @@ const MilestoneEditor = ({
             exit={{ opacity: 0, x: -20 }}
             className="flex items-center gap-3 p-4 bg-[#F8FAFC] rounded-md group"
           >
-            <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center text-[#0891B2] font-semibold text-sm">
+            <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center text-[#6c5ce7] font-semibold text-sm">
               {index + 1}
             </div>
             <div className="flex-1 grid grid-cols-2 gap-3">
@@ -383,13 +383,13 @@ const MilestoneEditor = ({
                 value={milestone.title}
                 onChange={(e) => onUpdate(milestone.id, "title", e.target.value)}
                 placeholder="Milestone title"
-                className="h-10 rounded-md border-[rgba(15,23,42,0.06)] bg-white focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                className="h-10 rounded-md border-[rgba(15,23,42,0.06)] bg-white focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
               />
               <Input
                 type="date"
                 value={milestone.dueDate}
                 onChange={(e) => onUpdate(milestone.id, "dueDate", e.target.value)}
-                className="h-10 rounded-md border-[rgba(15,23,42,0.06)] bg-white focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                className="h-10 rounded-md border-[rgba(15,23,42,0.06)] bg-white focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
               />
             </div>
             <motion.button
@@ -408,7 +408,7 @@ const MilestoneEditor = ({
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         onClick={onAdd}
-        className="w-full flex items-center justify-center gap-2 p-3 rounded-md border-2 border-dashed border-[rgba(15,23,42,0.06)] text-[#94A3B8] hover:border-[#22D3EE] hover:text-[#0891B2] hover:bg-[#0891B2]/5 transition-all"
+        className="w-full flex items-center justify-center gap-2 p-3 rounded-md border-2 border-dashed border-[rgba(15,23,42,0.06)] text-[#94A3B8] hover:border-[#8b5cf6] hover:text-[#6c5ce7] hover:bg-[#6c5ce7]/5 transition-all"
       >
         <Plus size={18} />
         <span className="font-medium">Add Milestone</span>
@@ -451,7 +451,7 @@ const TagInput = ({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Type and press Enter to add tags"
-          className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+          className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
         />
       </div>
       {tags.length > 0 && (
@@ -463,13 +463,13 @@ const TagInput = ({
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0891B2]/10 text-[#0891B2] text-sm font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm font-medium"
               >
                 <Hash size={12} />
                 {tag}
                 <button
                   onClick={() => onRemove(tag)}
-                  className="ml-1 hover:bg-[#0891B2]/20 rounded p-0.5 transition-colors"
+                  className="ml-1 hover:bg-[#6c5ce7]/20 rounded p-0.5 transition-colors"
                 >
                   <X size={12} />
                 </button>
@@ -521,7 +521,7 @@ const FileUploadZone = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         animate={{
-          borderColor: isDragging ? "#22D3EE" : "#e2e8f0",
+          borderColor: isDragging ? "#8b5cf6" : "#e2e8f0",
           backgroundColor: isDragging ? "rgba(23, 195, 178, 0.05)" : "transparent",
         }}
         className="border-2 border-dashed rounded-md p-8 text-center transition-all"
@@ -539,11 +539,11 @@ const FileUploadZone = ({
             className="flex flex-col items-center gap-3"
           >
             <div className="w-14 h-14 rounded-md bg-[#F1F5F9] flex items-center justify-center">
-              <Upload size={24} className="text-[#0891B2]" />
+              <Upload size={24} className="text-[#6c5ce7]" />
             </div>
             <div>
               <p className="font-medium text-[#0F172A]">
-                Drop files here or <span className="text-[#0891B2]">browse</span>
+                Drop files here or <span className="text-[#6c5ce7]">browse</span>
               </p>
               <p className="text-sm text-[#475569] mt-1">
                 Support for PDF, DOC, images, and more
@@ -564,13 +564,13 @@ const FileUploadZone = ({
                 exit={{ opacity: 0, x: -20 }}
                 className="flex items-center gap-3 p-3 bg-[#F8FAFC] rounded-md group"
               >
-                <div className="w-10 h-10 rounded-md bg-[#0891B2]/10 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
                   {file.type.includes("image") ? (
-                    <Image size={18} className="text-[#0891B2]" />
+                    <Image size={18} className="text-[#6c5ce7]" />
                   ) : file.type.includes("spreadsheet") || file.name.endsWith(".xlsx") ? (
                     <FileSpreadsheet size={18} className="text-green-600" />
                   ) : (
-                    <FileText size={18} className="text-[#0891B2]" />
+                    <FileText size={18} className="text-[#6c5ce7]" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -613,7 +613,7 @@ const ProgressIndicator = ({
     if (value < 25) return "from-slate-400 to-slate-500";
     if (value < 50) return "from-amber-400 to-amber-500";
     if (value < 75) return "from-blue-400 to-blue-500";
-    return "from-[#22D3EE] to-emerald-500";
+    return "from-[#8b5cf6] to-emerald-500";
   };
 
   return (
@@ -626,7 +626,7 @@ const ProgressIndicator = ({
           animate={{ scale: 1 }}
           className={cn(
             "px-3 py-1 rounded-md font-bold text-lg",
-            value >= 75 ? "bg-[#0891B2]/10 text-[#0891B2]" : "bg-white/5 text-[#475569]"
+            value >= 75 ? "bg-[#6c5ce7]/10 text-[#6c5ce7]" : "bg-white/5 text-[#475569]"
           )}
         >
           {value}%
@@ -1016,7 +1016,7 @@ const AddProjectPage = () => {
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Enter project title"
                           required
-                          className="h-12 pl-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 text-base"
+                          className="h-12 pl-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 text-base"
                         />
                       </div>
                     </div>
@@ -1029,7 +1029,7 @@ const AddProjectPage = () => {
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Describe the project scope, objectives, and key deliverables..."
                         rows={4}
-                        className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20 resize-none"
+                        className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
                       />
                     </div>
 
@@ -1127,7 +1127,7 @@ const AddProjectPage = () => {
                             type="date"
                             value={startDate}
                             onChange={(e) => setStartDate(e.target.value)}
-                            className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                            className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                           />
                         </div>
                       </div>
@@ -1143,7 +1143,7 @@ const AddProjectPage = () => {
                             type="date"
                             value={dueDate}
                             onChange={(e) => setDueDate(e.target.value)}
-                            className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                            className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                           />
                         </div>
                       </div>
@@ -1283,7 +1283,7 @@ const AddProjectPage = () => {
                           value={budget}
                           onChange={(e) => setBudget(e.target.value)}
                           placeholder="0.00"
-                          className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                          className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                         />
                       </div>
                     </div>
@@ -1302,7 +1302,7 @@ const AddProjectPage = () => {
                           value={estimatedHours}
                           onChange={(e) => setEstimatedHours(e.target.value)}
                           placeholder="0"
-                          className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#22D3EE] focus:ring-2 focus:ring-[#22D3EE]/20"
+                          className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                         />
                       </div>
                     </div>
@@ -1330,7 +1330,7 @@ const AddProjectPage = () => {
                       onCheckedChange={(checked) =>
                         setSendNotification(checked as boolean)
                       }
-                      className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                      className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                     />
                   </div>
                 </SectionCard>
@@ -1344,7 +1344,7 @@ const AddProjectPage = () => {
                   <Button
                     type="submit"
                     disabled={submitting && !saveAsDraft}
-                    className="w-full h-12 bg-[#F1F5F9]/90 hover:from-[#22D3EE]/90 hover:to-[#22D3EE] text-[#0F172A] rounded-md  text-base font-semibold"
+                    className="w-full h-12 bg-[#F1F5F9]/90 hover:from-[#8b5cf6]/90 hover:to-[#8b5cf6] text-[#0F172A] rounded-md  text-base font-semibold"
                   >
                     {submitting && !saveAsDraft ? (
                       <>
@@ -1394,11 +1394,11 @@ const AddProjectPage = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.3 }}
-                  className="p-4 bg-[#F1F5F9] rounded-md border border-[#22D3EE]/20"
+                  className="p-4 bg-[#F1F5F9] rounded-md border border-[#8b5cf6]/20"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-md bg-[#0891B2]/10 flex items-center justify-center flex-shrink-0">
-                      <HelpCircle size={16} className="text-[#0891B2]" />
+                    <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center flex-shrink-0">
+                      <HelpCircle size={16} className="text-[#6c5ce7]" />
                     </div>
                     <div>
                       <p className="font-medium text-[#0F172A] text-sm mb-1">
@@ -1408,7 +1408,7 @@ const AddProjectPage = () => {
                         Check our project management guide or contact support for
                         assistance.
                       </p>
-                      <button className="mt-2 text-xs font-medium text-[#0891B2] hover:underline">
+                      <button className="mt-2 text-xs font-medium text-[#6c5ce7] hover:underline">
                         View Documentation →
                       </button>
                     </div>

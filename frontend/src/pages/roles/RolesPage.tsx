@@ -37,9 +37,9 @@ function groupByModule(permissions: ApiPermission[]): Record<string, ApiPermissi
 
 /** Get module icon color based on module name */
 const MODULE_COLORS: Record<string, string> = {
-    leads: "#0891B2", clients: "#16A34A", projects: "#7C3AED", invoices: "#D97706",
-    employees: "#DC2626", roles: "#0891B2", calendar: "#16A34A", tasks: "#7C3AED",
-    emails: "#D97706", analytics: "#0891B2", settings: "#94A3B8", expenses: "#DC2626",
+    leads: "#6c5ce7", clients: "#16A34A", projects: "#7C3AED", invoices: "#D97706",
+    employees: "#DC2626", roles: "#6c5ce7", calendar: "#16A34A", tasks: "#7C3AED",
+    emails: "#D97706", analytics: "#6c5ce7", settings: "#94A3B8", expenses: "#DC2626",
 };
 
 const ROLE_COLORS: Record<string, string> = {
@@ -372,8 +372,8 @@ export default function RolesPage() {
                 <header className="roles-reference-mobile-header crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
                     <div className="crm-toolbar-row">
                         <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-[#0891B2]/10 flex items-center justify-center">
-                                <Shield size={20} className="text-[#0891B2]" />
+                            <div className="w-9 h-9 rounded-lg bg-[#6c5ce7]/10 flex items-center justify-center">
+                                <Shield size={20} className="text-[#6c5ce7]" />
                             </div>
                             <div className="crm-toolbar-meta">
                                 <h1 className="crm-toolbar-title">Roles & Permissions</h1>
@@ -441,15 +441,15 @@ export default function RolesPage() {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div>
                                                 <label className="text-xs font-medium text-[#475569] mb-1 block">Role Name *</label>
-                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0891B2]/20" placeholder="e.g. Account Executive" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} />
+                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#6c5ce7]/20" placeholder="e.g. Account Executive" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} />
                                             </div>
                                             <div>
                                                 <label className="text-xs font-medium text-[#475569] mb-1 block">Description</label>
-                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0891B2]/20" placeholder="Brief role description" value={newRoleDesc} onChange={(e) => setNewRoleDesc(e.target.value)} />
+                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#6c5ce7]/20" placeholder="Brief role description" value={newRoleDesc} onChange={(e) => setNewRoleDesc(e.target.value)} />
                                             </div>
                                         </div>
                                         <div className="flex gap-2 mt-4">
-                                            <button onClick={handleCreateRole} className="flex items-center gap-2 px-4 py-2 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90">
+                                            <button onClick={handleCreateRole} className="flex items-center gap-2 px-4 py-2 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90">
                                                 <Plus size={14} /> Create Role
                                             </button>
                                             <button onClick={() => setShowRoleForm(false)} className="px-4 py-2 border border-[rgba(15,23,42,0.12)] text-[#475569] rounded-lg text-sm font-medium hover:bg-[#F8FAFC]">
@@ -481,7 +481,7 @@ export default function RolesPage() {
                                     {filteredRoles.map((role) => {
                                         const permCount = (role.permissions || []).length;
                                         const maxPerms = allPermissions.length;
-                                        const color = ROLE_COLORS[role.name] || "#0891B2";
+                                        const color = ROLE_COLORS[role.name] || "#6c5ce7";
                                         const RoleIcon = role.name === "Owner" || role.name === "Admin" ? Crown : role.name === "Manager" ? BriefcaseBusiness : role.name === "Viewer" ? Eye : UserRound;
                                         const usersCount = role.employeesCount || 0;
                                         return (
@@ -512,7 +512,7 @@ export default function RolesPage() {
                                                 </div>
 
                                                 <div className="flex items-center gap-1.5 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                                                    <button onClick={() => { setMatrixRole(role.id); setActiveTab("permissions"); }} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-[#0891B2] bg-[#0891B2]/10 rounded-lg hover:bg-[#0891B2]/20">
+                                                    <button onClick={() => { setMatrixRole(role.id); setActiveTab("permissions"); }} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-[#6c5ce7] bg-[#6c5ce7]/10 rounded-lg hover:bg-[#6c5ce7]/20">
                                                         <Lock size={11} /> Permissions
                                                     </button>
                                                     <button onClick={() => handleDuplicateRole(role)} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-[#475569] border border-[rgba(15,23,42,0.12)] rounded-lg hover:bg-[#F8FAFC]">
@@ -543,7 +543,7 @@ export default function RolesPage() {
                                         <select className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#475569] focus:outline-none" value={matrixRole} onChange={(e) => setMatrixRole(e.target.value)}>
                                             {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                                         </select>
-                                        <button onClick={handleSaveMatrix} disabled={savingMatrix} className="flex items-center gap-2 px-4 py-2 bg-[#0891B2] text-white rounded-lg text-sm font-medium hover:bg-[#0891B2]/90 disabled:opacity-50">
+                                        <button onClick={handleSaveMatrix} disabled={savingMatrix} className="flex items-center gap-2 px-4 py-2 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90 disabled:opacity-50">
                                             {savingMatrix ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Save Changes
                                         </button>
                                     </div>
@@ -570,7 +570,7 @@ export default function RolesPage() {
                                                                         className={cn(
                                                                             "flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium capitalize",
                                                                             perms.includes(action)
-                                                                                ? "border-[#0891B2]/20 bg-[#0891B2] text-white"
+                                                                                ? "border-[#6c5ce7]/20 bg-[#6c5ce7] text-white"
                                                                                 : "border-[rgba(15,23,42,0.08)] bg-[#F8FAFC] text-[#475569]"
                                                                         )}
                                                                     >
@@ -614,7 +614,7 @@ export default function RolesPage() {
                                                                                 className={cn(
                                                                                     "w-7 h-7 rounded-lg flex items-center justify-center transition-all",
                                                                                     perms.includes(action)
-                                                                                        ? "bg-[#0891B2] text-white"
+                                                                                        ? "bg-[#6c5ce7] text-white"
                                                                                         : "bg-[#F1F5F9] text-[#CBD5E1] hover:bg-[#E2E8F0]"
                                                                                 )}
                                                                             >
@@ -647,7 +647,7 @@ export default function RolesPage() {
                                     <h4 className="font-semibold text-sm text-[#0F172A] mb-3">Permission Levels</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                         {[
-                                            { perm: "View", desc: "Read-only access to view records & data in the module", color: "#0891B2" },
+                                            { perm: "View", desc: "Read-only access to view records & data in the module", color: "#6c5ce7" },
                                             { perm: "Create", desc: "Ability to create new records, entries, or configurations", color: "#16A34A" },
                                             { perm: "Edit / Update", desc: "Ability to modify existing records and update fields", color: "#D97706" },
                                             { perm: "Delete", desc: "Ability to permanently remove records (most restrictive)", color: "#DC2626" },
@@ -683,7 +683,7 @@ export default function RolesPage() {
                                         <span className="text-xs text-[#475569]">{filteredEmployees.length} of {employees.length} users</span>
                                         <div className="relative">
                                             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
-                                            <input className="h-9 pl-9 pr-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0891B2]/20 w-52" placeholder="Search users…" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
+                                            <input className="h-9 pl-9 pr-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#6c5ce7]/20 w-52" placeholder="Search users…" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
                                         </div>
                                         <select className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-xs text-[#475569] focus:outline-none" value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)}>
                                             <option value="all">All Roles</option>
@@ -702,7 +702,7 @@ export default function RolesPage() {
                                                     <div key={emp.id} className="rounded-2xl border border-[rgba(15,23,42,0.06)] p-4">
                                                         <div className="flex items-start justify-between gap-3">
                                                             <div className="flex items-center gap-3">
-                                                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0891B2]/10 text-[10px] font-bold text-[#0891B2]">{initials}</div>
+                                                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#6c5ce7]/10 text-[10px] font-bold text-[#6c5ce7]">{initials}</div>
                                                                 <div>
                                                                     <p className="font-medium text-[#0F172A]">{emp.user?.firstName} {emp.user?.lastName}</p>
                                                                     <p className="text-xs text-[#94A3B8]">{emp.user?.email}</p>
@@ -764,7 +764,7 @@ export default function RolesPage() {
                                                         <tr key={emp.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
                                                             <td className="py-3 px-4">
                                                                 <div className="flex items-center gap-2">
-                                                                    <div className="w-8 h-8 rounded-full bg-[#0891B2]/10 flex items-center justify-center text-[10px] font-bold text-[#0891B2]">{initials}</div>
+                                                                    <div className="w-8 h-8 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center text-[10px] font-bold text-[#6c5ce7]">{initials}</div>
                                                                     <div>
                                                                         <p className="font-medium text-[#0F172A]">{emp.user?.firstName} {emp.user?.lastName}</p>
                                                                         <p className="text-[10px] text-[#94A3B8]">{emp.user?.email}</p>

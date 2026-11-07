@@ -674,14 +674,14 @@ const SectionCard = ({
       animate={{ opacity: 1, y: 0 }}
       className={cn(
         "bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden",
-        "hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all",
+        "hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
         className
       )}
     >
       <div className="create-invoice-section-head flex items-center justify-between p-5 border-b border-[rgba(15,23,42,0.06)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center">
-            <Icon size={20} className="text-[#0891B2]" />
+            <Icon size={20} className="text-[#6c5ce7]" />
           </div>
           <div>
             <h3 className="font-semibold text-[#0F172A]">{title}</h3>
@@ -738,7 +738,7 @@ const AddressBlock = ({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h4 className="font-medium text-[#0F172A] flex items-center gap-2">
-          {isBilledTo ? <Users size={16} className="text-[#D97706]" /> : <Building2 size={16} className="text-[#0891B2]" />}
+          {isBilledTo ? <Users size={16} className="text-[#D97706]" /> : <Building2 size={16} className="text-[#6c5ce7]" />}
           {title}
         </h4>
         {showClientSelector && (
@@ -786,7 +786,7 @@ const AddressBlock = ({
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="rounded-md text-[#0891B2]"
+                className="rounded-md text-[#6c5ce7]"
                 onClick={() => {
                   setIsDropdownOpen(false);
                   onCreateClient?.();
@@ -1151,7 +1151,7 @@ const LineItemsTable = ({
                 total: 0,
               });
             }}
-            className="px-3 py-1.5 rounded-md bg-white/5 text-xs text-[#475569] hover:bg-[#0891B2]/10 hover:text-[#0891B2] transition-colors"
+            className="px-3 py-1.5 rounded-md bg-white/5 text-xs text-[#475569] hover:bg-[#6c5ce7]/10 hover:text-[#6c5ce7] transition-colors"
           >
             + {product.name}
           </motion.button>
@@ -1214,7 +1214,7 @@ const LineItemsTable = ({
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.99 }}
             onClick={handleAddItem}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-md border-2 border-dashed border-[rgba(15,23,42,0.06)] text-[#94A3B8] hover:border-[#22D3EE] hover:text-[#0891B2] hover:bg-[#0891B2]/5 transition-all"
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-md border-2 border-dashed border-[rgba(15,23,42,0.06)] text-[#94A3B8] hover:border-[#8b5cf6] hover:text-[#6c5ce7] hover:bg-[#6c5ce7]/5 transition-all"
           >
             <PlusCircle size={18} />
             <span className="font-medium">Add Line Item</span>
@@ -1279,7 +1279,7 @@ const InvoicePreview = ({
         </div>
         <div>
           <p className="text-xs text-[#94A3B8] uppercase">Amount Due</p>
-          <p className="font-bold text-[#0891B2] text-lg">{formatCurrency(totals.total, data.currency)}</p>
+          <p className="font-bold text-[#6c5ce7] text-lg">{formatCurrency(totals.total, data.currency)}</p>
         </div>
       </div>
 
@@ -1310,7 +1310,7 @@ const InvoicePreview = ({
       {/* Items Table */}
       <table className="w-full mb-8">
         <thead>
-          <tr className="border-b-2 border-[#22D3EE]">
+          <tr className="border-b-2 border-[#8b5cf6]">
             <th className="py-3 text-left text-xs font-semibold text-[#94A3B8] uppercase">Description</th>
             <th className="py-3 text-center text-xs font-semibold text-[#94A3B8] uppercase w-16">Qty</th>
             <th className="py-3 text-right text-xs font-semibold text-[#94A3B8] uppercase w-24">Rate</th>
@@ -1370,7 +1370,7 @@ const InvoicePreview = ({
           )}
           <div className="flex justify-between pt-2 border-t border-[rgba(15,23,42,0.06)]">
             <span className="font-bold text-[#0F172A]">Total ({data.currency})</span>
-            <span className="font-bold text-xl text-[#0891B2]">{formatCurrency(totals.total, data.currency)}</span>
+            <span className="font-bold text-xl text-[#6c5ce7]">{formatCurrency(totals.total, data.currency)}</span>
           </div>
         </div>
       </div>
@@ -2281,7 +2281,7 @@ const CreateInvoicePage = () => {
                 className={cn(
                   "flex items-center gap-2 px-4 py-2 rounded-md border transition-colors",
                   showPreview
-                    ? "bg-[#0891B2]/10 border-[#22D3EE] text-[#0891B2]"
+                    ? "bg-[#6c5ce7]/10 border-[#8b5cf6] text-[#6c5ce7]"
                     : "border-[rgba(15,23,42,0.06)] text-[#475569] hover:bg-white/5"
                 )}
               >
@@ -2322,7 +2322,7 @@ const CreateInvoicePage = () => {
                 type="button"
                 onClick={handleSaveAndSend}
                 disabled={isSaving || isLoadingLinkedInvoice}
-                className="bg-[#F1F5F9]/90 hover:from-[#22D3EE]/90 hover:to-[#22D3EE] text-[#0F172A] rounded-md "
+                className="bg-[#F1F5F9]/90 hover:from-[#8b5cf6]/90 hover:to-[#8b5cf6] text-[#0F172A] rounded-md "
               >
                 <Send size={16} className="mr-2" />
                 {isProjectReviewMode ? "Review & Send" : isEditMode ? "Update & Send" : "Save & Send"}
@@ -2534,10 +2534,10 @@ const CreateInvoicePage = () => {
                       </div>
 
                       {/* Tax Controls */}
-                      <div className="create-invoice-tax-controls col-span-2 md:col-span-4 rounded-md border border-[#22D3EE]/20 bg-[#0891B2]/5 p-3">
+                      <div className="create-invoice-tax-controls col-span-2 md:col-span-4 rounded-md border border-[#8b5cf6]/20 bg-[#6c5ce7]/5 p-3">
                         <div className="mb-3 flex items-center gap-2">
-                          <Percent size={14} className="text-[#0891B2]" />
-                          <span className="text-xs font-medium text-[#0891B2]">Tax Controls</span>
+                          <Percent size={14} className="text-[#6c5ce7]" />
+                          <span className="text-xs font-medium text-[#6c5ce7]">Tax Controls</span>
                         </div>
                         <div className="grid gap-3 md:grid-cols-3">
                           <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-3">
@@ -2668,7 +2668,7 @@ const CreateInvoicePage = () => {
                           variant="ghost"
                           size="sm"
                           onClick={handleOpenNewClientDialog}
-                          className="text-[#0891B2] hover:text-[#0891B2]/80 hover:bg-[#0891B2]/5"
+                          className="text-[#6c5ce7] hover:text-[#6c5ce7]/80 hover:bg-[#6c5ce7]/5"
                         >
                           <PlusCircle size={14} className="mr-1" />
                           New Client
@@ -2805,7 +2805,7 @@ const CreateInvoicePage = () => {
                           <div className="pt-3 border-t border-[rgba(15,23,42,0.06)]">
                             <div className="flex justify-between items-center">
                               <span className="font-bold text-[#0F172A]">Total ({watch("currency")})</span>
-                              <span className="text-2xl font-bold text-[#0891B2]">
+                              <span className="text-2xl font-bold text-[#6c5ce7]">
                                 {formatCurrency(totals.total, watch("currency"))}
                               </span>
                             </div>
@@ -2813,7 +2813,7 @@ const CreateInvoicePage = () => {
                         </div>
 
                         {/* Amount in Words */}
-                        <div className="p-3 bg-[#0891B2]/5 rounded-md border border-[#22D3EE]/20">
+                        <div className="p-3 bg-[#6c5ce7]/5 rounded-md border border-[#8b5cf6]/20">
                           <p className="text-xs text-[#94A3B8] uppercase mb-1">Amount in Words</p>
                           <p className="text-sm text-[#0F172A] font-medium italic">
                             {numberToWords(totals.total)}
@@ -2846,7 +2846,7 @@ const CreateInvoicePage = () => {
                                 <Checkbox
                                   checked={field.value}
                                   onCheckedChange={field.onChange}
-                                  className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                                  className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                                 />
                               )}
                             />
@@ -2871,7 +2871,7 @@ const CreateInvoicePage = () => {
                                   <Checkbox
                                     checked={field.value}
                                     onCheckedChange={field.onChange}
-                                    className="border-slate-300 data-[state=checked]:bg-[#0891B2] data-[state=checked]:border-[#22D3EE]"
+                                    className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
                                   />
                                 )}
                               />
@@ -2946,7 +2946,7 @@ const CreateInvoicePage = () => {
                     <Button
                       type="submit"
                       disabled={isSaving || isLoadingLinkedInvoice}
-                      className="flex-1 bg-[#0891B2] hover:bg-[#0891B2]/90 text-white rounded-md"
+                      className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                     >
                       {isSaving ? (
                         <Loader2 size={16} className="animate-spin mr-2" />
@@ -2970,10 +2970,10 @@ const CreateInvoicePage = () => {
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="font-semibold text-[#0F172A]">Live Preview</h3>
                         <div className="flex items-center gap-2">
-                          <button onClick={handlePrintPreview} className="p-2 rounded-md bg-white text-[#94A3B8] hover:text-[#0891B2]">
+                          <button onClick={handlePrintPreview} className="p-2 rounded-md bg-white text-[#94A3B8] hover:text-[#6c5ce7]">
                             <Printer size={16} />
                           </button>
-                          <button onClick={() => void handleDownloadPDF()} className="p-2 rounded-md bg-white text-[#94A3B8] hover:text-[#0891B2]">
+                          <button onClick={() => void handleDownloadPDF()} className="p-2 rounded-md bg-white text-[#94A3B8] hover:text-[#6c5ce7]">
                             <Download size={16} />
                           </button>
                         </div>
@@ -2999,7 +2999,7 @@ const CreateInvoicePage = () => {
         <DialogContent className="max-h-[92vh] max-w-6xl overflow-hidden rounded-md p-0">
           <DialogHeader className="border-b border-[rgba(15,23,42,0.06)] px-6 py-5">
             <DialogTitle className="flex items-center gap-2 text-xl text-[#0F172A]">
-              <Users size={20} className="text-[#0891B2]" />
+              <Users size={20} className="text-[#6c5ce7]" />
               New Client
             </DialogTitle>
             <DialogDescription>
@@ -3205,7 +3205,7 @@ const CreateInvoicePage = () => {
             <Button type="button" variant="outline" className="rounded-md" onClick={() => setIsNewClientOpen(false)} disabled={isCreatingClient}>
               Cancel
             </Button>
-            <Button type="button" className="rounded-md bg-[#0891B2] text-white hover:bg-[#0891B2]/90" onClick={handleCreateClientFromInvoice} disabled={isCreatingClient}>
+            <Button type="button" className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90" onClick={handleCreateClientFromInvoice} disabled={isCreatingClient}>
               {isCreatingClient ? <Loader2 size={16} className="mr-2 animate-spin" /> : <Save size={16} className="mr-2" />}
               Save Client
             </Button>

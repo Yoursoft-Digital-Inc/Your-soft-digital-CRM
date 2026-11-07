@@ -263,7 +263,7 @@ const groupColors = [
   { id: "yellow", color: "#F59E0B", name: "Yellow" },
   { id: "red", color: "#EF4444", name: "Red" },
   { id: "pink", color: "#EC4899", name: "Pink" },
-  { id: "teal", color: "#22D3EE", name: "Teal" },
+  { id: "teal", color: "#8b5cf6", name: "Teal" },
   { id: "orange", color: "#F97316", name: "Orange" },
   { id: "indigo", color: "#6366F1", name: "Indigo" },
   { id: "gray", color: "#64748B", name: "Gray" },
@@ -516,7 +516,7 @@ const initialGroups: ClientGroup[] = [
     id: "group_6",
     name: "New Clients (2024)",
     description: "Clients who joined in 2024",
-    color: "#22D3EE",
+    color: "#8b5cf6",
     icon: "users",
     type: "segment",
     members: sampleClients.filter((c) => c.joinedDate >= new Date("2024-01-01")),
@@ -621,7 +621,7 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#0891B2]", light: "bg-[#eef8fd]", text: "text-[#0891B2]" },
+    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#eef8fd]", text: "text-[#6c5ce7]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#fff8eb]", text: "text-[#D97706]" },
     navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-[#f3f0ff]", text: "text-[#6c5ce7]" },
@@ -2653,7 +2653,7 @@ const ClientGroupsPage = () => {
         <Button
           onClick={handleCreateGroup}
           size="icon"
-          className="mobile-create-fab fixed bottom-20 right-4 z-40 h-12 w-12 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0e7490] flex items-center justify-center"
+          className="mobile-create-fab fixed bottom-20 right-4 z-40 h-12 w-12 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#0e7490] flex items-center justify-center"
           aria-label="Create group"
         >
           <Plus size={20} />

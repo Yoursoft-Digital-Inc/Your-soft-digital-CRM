@@ -17,7 +17,7 @@ interface Metrics {
     revenue: { mrr: number; arr: number; totalRevenue: number };
 }
 
-const COLORS = ['#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+const COLORS = ['#6c5ce7', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
 const fmt = (n: number) => {
     if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
@@ -39,7 +39,7 @@ export default function Dashboard() {
 
     if (loading) return (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
-            <Loader2 size={32} className="animate-spin" style={{ color: '#06b6d4' }} />
+            <Loader2 size={32} className="animate-spin" style={{ color: '#6c5ce7' }} />
         </div>
     );
 
@@ -50,18 +50,18 @@ export default function Dashboard() {
     );
 
     const kpis = [
-        { label: 'Total Tenants', value: metrics.tenants.total, icon: Building2, color: '#06b6d4' },
+        { label: 'Total Tenants', value: metrics.tenants.total, icon: Building2, color: '#6c5ce7' },
         { label: 'Active Tenants', value: metrics.tenants.active, icon: Activity, color: '#10b981' },
         { label: 'Trial Accounts', value: metrics.tenants.trial, icon: Clock, color: '#f59e0b' },
         { label: 'Suspended', value: metrics.tenants.suspended, icon: AlertCircle, color: '#ef4444' },
         { label: 'Total Users', value: metrics.users.total, icon: Users, color: '#8b5cf6' },
-        { label: 'Active Users (30d)', value: metrics.users.activeInLast30Days, icon: UserPlus, color: '#06b6d4' },
+        { label: 'Active Users (30d)', value: metrics.users.activeInLast30Days, icon: UserPlus, color: '#6c5ce7' },
         { label: 'New Signups (30d)', value: metrics.newSignupsLast30Days, icon: TrendingUp, color: '#10b981' },
         { label: 'Monthly Subs', value: metrics.subscriptions.activeMonthly, icon: CreditCard, color: '#f59e0b' },
         { label: 'Yearly Subs', value: metrics.subscriptions.activeYearly, icon: CreditCard, color: '#8b5cf6' },
         { label: 'Expired Subs', value: metrics.subscriptions.expired, icon: AlertCircle, color: '#94a3b8' },
         { label: 'MRR', value: fmt(metrics.revenue.mrr), icon: DollarSign, color: '#10b981', raw: true },
-        { label: 'Total Revenue', value: fmt(metrics.revenue.totalRevenue), icon: DollarSign, color: '#06b6d4', raw: true },
+        { label: 'Total Revenue', value: fmt(metrics.revenue.totalRevenue), icon: DollarSign, color: '#6c5ce7', raw: true },
     ];
 
     const pieData = [
@@ -137,7 +137,7 @@ export default function Dashboard() {
                     {[
                         { label: 'MRR', value: fmt(metrics.revenue.mrr), color: '#10b981' },
                         { label: 'ARR', value: fmt(metrics.revenue.arr), color: '#8b5cf6' },
-                        { label: 'Total Revenue', value: fmt(metrics.revenue.totalRevenue), color: '#06b6d4' },
+                        { label: 'Total Revenue', value: fmt(metrics.revenue.totalRevenue), color: '#6c5ce7' },
                     ].map((r, i) => (
                         <div key={i} style={{
                             textAlign: 'center', padding: '1.5rem',

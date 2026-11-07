@@ -47,7 +47,7 @@ export default function LoginPage() {
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                     <div style={{
                         width: '56px', height: '56px', borderRadius: '14px',
-                        background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                        background: 'linear-gradient(135deg, #6c5ce7, #0891b2)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         margin: '0 auto 1rem',
                     }}>

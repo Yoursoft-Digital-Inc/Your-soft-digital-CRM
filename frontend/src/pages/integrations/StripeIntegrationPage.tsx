@@ -127,7 +127,7 @@ export default function StripeIntegrationPage() {
           </div>
           {!demo && !canManage && <p className="mt-4 text-sm text-[#64748B]">A workspace administrator with settings update permission must manage this connection.</p>}
         </section>
-        <Link to={`${demo ? "/demo" : ""}/invoice`} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#0891B2]">View invoices<ExternalLink size={16} /></Link>
+        <Link to={`${demo ? "/demo" : ""}/invoice`} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#6c5ce7]">View invoices<ExternalLink size={16} /></Link>
       </main>
       {confirmationDialog}
     </div>

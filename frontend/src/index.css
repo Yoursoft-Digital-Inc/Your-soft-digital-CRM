@@ -1156,20 +1156,22 @@ html.dark .crm-title-accent {
 /* ── Touch target minimum ── */
 @media (max-width: 1024px) {
 
-  button,
-  a,
-  [role="button"],
+  button:not([role="switch"]):not(.touch-exempt),
+  a:not(.touch-exempt),
+  [role="button"]:not([role="switch"]):not(.touch-exempt),
   input[type="checkbox"],
   input[type="radio"] {
     min-height: 44px;
     min-width: 44px;
   }
 
-  /* Exempt icon-only buttons and small badges that handle their own sizing */
+  /* Exempt icon-only buttons, switches, and small badges that handle their own sizing */
   .touch-exempt,
   .ai-badge,
   .ai-tag,
-  .ai-live-dot {
+  .ai-live-dot,
+  [role="switch"],
+  button[role="switch"] {
     min-height: unset;
     min-width: unset;
   }

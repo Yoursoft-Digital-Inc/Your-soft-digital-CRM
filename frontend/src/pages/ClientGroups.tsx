@@ -1311,18 +1311,20 @@ const GroupFormDialog = ({
           </div>
 
           {/* Auto-update Toggle */}
-          <div className="flex items-center justify-between p-4 bg-[#F8FAFC] rounded-md">
+          <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#F8FAFC] rounded-xl border border-[rgba(15,23,42,0.06)]">
             <div className="flex items-center gap-3">
-              <Zap size={18} className="text-yellow-500" />
+              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-amber-50 text-amber-500">
+                <Zap size={18} />
+              </div>
               <div>
-                <p className="font-medium text-[#0F172A]">Auto-update Members</p>
+                <p className="text-sm font-medium text-[#0F172A]">Auto-update Members</p>
                 <p className="text-xs text-[#94A3B8]">Automatically add clients based on rules</p>
               </div>
             </div>
             <Switch
               checked={formData.isAutomatic}
               onCheckedChange={(checked) => setFormData({ ...formData, isAutomatic: checked })}
-              className="data-[state=checked]:bg-[#4413f6]"
+              className="data-[state=checked]:bg-[#4413f6] shrink-0 touch-exempt"
             />
           </div>
 

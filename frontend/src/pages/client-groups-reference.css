@@ -226,3 +226,26 @@
     font-size: 11px !important;
   }
 }
+
+/* Switch & toggle fixes for dialogs, forms, and mobile view */
+button[role="switch"],
+.client-groups-reference-page button[role="switch"] {
+  min-height: 24px !important;
+  max-height: 24px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: 24px !important;
+  width: 44px !important;
+  border-radius: 9999px !important;
+  padding: 2px !important;
+  flex-shrink: 0 !important;
+}
+
+button[role="switch"] > span,
+.client-groups-reference-page button[role="switch"] > span {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  border-radius: 50% !important;
+}

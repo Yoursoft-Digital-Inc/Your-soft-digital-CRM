@@ -117,6 +117,7 @@ import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { MobileCreateFab, SwipeActionCard } from "@/features/clients/components/responsive-helpers";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
+import "./roofing-projects-reference.css";
 
 function useDebouncedValue<T>(value: T, delay = 300): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -170,31 +171,29 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-4 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg transition-all overflow-hidden group"
+      className="rp-stat-card relative bg-white rounded-2xl p-5 border border-[#ececf4] hover:border-[#d9d4f8] hover:shadow-lg transition-all overflow-hidden group md:min-w-0"
     >
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{value}</p>
-          <p className="text-xs text-[#475569] mt-1">{subtitle}</p>
+      {/* Icon + Title row */}
+      <div className="relative flex items-center gap-3">
+        <div className={cn("grid h-10 w-10 flex-none place-items-center rounded-xl", colors.light)}>
+          {artwork ? <img src={artwork} alt="" className="h-10 w-10 object-contain" /> : <Icon size={18} className={colors.text} />}
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className={cn("w-12 h-12 rounded-full flex items-center justify-center", colors.light)}>
-            {artwork ? <img src={artwork} alt="" className="h-8 w-8 object-contain" /> : <Icon size={18} className={colors.text} />}
-          </div>
-          {trend !== undefined && (
-            <div className={cn(
-              "flex items-center gap-1 text-xs font-medium",
-              trend >= 0 ? "text-emerald-600" : "text-red-600"
-            )}>
-              {trend >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-              {Math.abs(trend)}%
-            </div>
-          )}
-        </div>
+        <p className="text-sm font-semibold text-[#3e3e3e]">{title}</p>
       </div>
-      <svg className="relative mt-2 h-6 w-full" viewBox="0 0 150 40" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 30 Q25 12 50 22 T100 14 T150 8" fill="none" stroke={sparkColor} strokeWidth="2" strokeLinecap="round" />
+      {/* Value + Growth */}
+      <div className="mt-4 flex items-center justify-between gap-1">
+        <p className="min-w-0 truncate text-2xl font-bold text-[#1e1e3f]">{value}</p>
+        {trend !== undefined && (
+          <span className={cn("shrink-0 text-[11px] font-semibold", trend >= 0 ? "text-[#009e47]" : "text-[#ea5455]")}>
+            {trend >= 0 ? "↑" : "↓"} {Math.abs(trend)}%
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-[#555]">{subtitle}</p>
+      {/* Sparkline */}
+      <svg className="mt-3 h-9 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7 L220 32 L0 32 Z" fill="currentColor" className={colors.text} opacity=".06" />
       </svg>
     </motion.div>
   );
@@ -606,31 +605,49 @@ const MobileJobCard = ({
   const stageMeta = getRoofingStageMeta(stage);
   const clientName = getProjectClientName(project);
   const dueDate = project.estimatedEndDate ?? project.dueDate ?? project.endDate;
+  const contractVal = getContractValue(project);
+  const progress = getProjectProgress(project);
+  const priorityLabel = getProjectPriorityLabel(project);
 
   const content = (
       <div
-        className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm"
+        className="rounded-2xl border border-[#ececf4] bg-white p-4 shadow-[0_2px_10px_rgba(30,30,63,.04)]"
         onClick={onView}
       >
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-base font-semibold text-[#0F172A]">{project.name}</p>
-            <p className="mt-1 truncate text-sm text-[#475569]">{clientName || "No client assigned"}</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-bold text-[#1e1e3f]">{project.name}</p>
+            <p className="mt-1 truncate text-sm text-[#64748b]">{clientName || "No client assigned"}</p>
           </div>
-          <Badge className={cn("rounded-full border px-2.5 py-1 text-[11px] font-semibold", stageMeta.border, stageMeta.softBg, stageMeta.accentText)}>
+          <Badge className={cn("shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold", stageMeta.border, stageMeta.softBg, stageMeta.accentText)}>
             {stageMeta.label}
           </Badge>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Status</p>
-            <p className="mt-1 text-sm font-semibold text-[#0F172A]">{getProjectPriorityLabel(project)}</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="rounded-xl bg-[#f7f7fb] px-3 py-2">
+            <p className="text-[10px] uppercase tracking-wider text-[#94a3b8]">Priority</p>
+            <p className="mt-0.5 text-xs font-semibold text-[#1e1e3f]">{priorityLabel}</p>
           </div>
-          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Due Date</p>
-            <p className="mt-1 text-sm font-semibold text-[#0F172A]">{formatTimelineDate(dueDate)}</p>
+          <div className="rounded-xl bg-[#f7f7fb] px-3 py-2">
+            <p className="text-[10px] uppercase tracking-wider text-[#94a3b8]">Value</p>
+            <p className="mt-0.5 text-xs font-semibold text-[#009e47]">{formatCurrency(contractVal)}</p>
           </div>
+          <div className="rounded-xl bg-[#f7f7fb] px-3 py-2">
+            <p className="text-[10px] uppercase tracking-wider text-[#94a3b8]">Due</p>
+            <p className="mt-0.5 text-xs font-semibold text-[#1e1e3f]">{formatTimelineDate(dueDate)}</p>
+          </div>
+        </div>
+
+        {/* Progress bar */}
+        <div className="mt-3 flex items-center gap-2">
+          <div className="flex-1 h-1.5 bg-[#f1f5f9] rounded-full overflow-hidden">
+            <div
+              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-[#0891B2]")}
+              style={{ width: `${Math.min(progress, 100)}%` }}
+            />
+          </div>
+          <span className="text-[10px] font-semibold text-[#64748b]">{progress}%</span>
         </div>
       </div>
   );
@@ -1425,8 +1442,8 @@ export default function ProjectsPage() {
           {/* STAT CARDS — matches Client List */}
           {/* ============================================ */}
           <div className={cn(
-            "mb-6",
-            isMobile ? "flex gap-3 overflow-x-auto pb-2" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            "rp-kpi-grid mb-6",
+            isMobile ? "!grid !grid-cols-2 !gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           )}>
             {[
               { title: "Total Jobs", value: metricsProjects.length, subtitle: "Across portfolio", icon: FolderOpen, color: "teal" as const, delay: 0 },
@@ -1436,9 +1453,7 @@ export default function ProjectsPage() {
               { title: "Actual Cost", value: formatCurrency(totalActualCost), subtitle: "Materials & labor", icon: AlertCircle, artwork: "/assets/zodo-reference/roofing-project/annual-cost-zodo.svg", color: "red" as const, delay: 0.2 },
               { title: "Gross Profit", value: formatCurrency(totalGrossProfit), subtitle: "Contract minus cost", icon: TrendingUp, artwork: "/assets/zodo-reference/roofing-project/green-growth.svg", color: "green" as const, delay: 0.25 },
             ].map((card) => (
-              <div key={card.title} className={cn(isMobile && "min-w-[220px] flex-shrink-0")}>
-                <StatCard {...card} />
-              </div>
+              <StatCard key={card.title} {...card} />
             ))}
           </div>
 

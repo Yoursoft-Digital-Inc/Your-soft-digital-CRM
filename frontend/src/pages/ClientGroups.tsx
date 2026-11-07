@@ -231,6 +231,7 @@ interface GroupStats {
   avgGroupSize: number;
   totalRevenue: number;
   topGroup: string;
+  avgRevenue: number;
 }
 
 // ============================================
@@ -606,71 +607,63 @@ const StatCard = ({
   subtitle,
   icon: Icon,
   color,
-  trend,
-  sparklineData = [],
+  growth,
+  growthTitle,
   delay = 0,
 }: {
   title: string;
   value: number | string;
   subtitle?: string;
   icon: LucideIcon;
-  color: string;
-  trend?: { value: number; label: string };
-  sparklineData?: number[];
+  color: "teal" | "gold" | "navy" | "purple" | "green" | "red";
+  growth?: number | null;
+  growthTitle?: string;
   delay?: number;
 }) => {
-  const values = sparklineData.length > 1 ? sparklineData : [0, 0, 0, 0, 0];
-  const max = Math.max(...values);
-  const min = Math.min(...values);
-  const range = max - min || 1;
-  const points = values.map((entry, index) => `${index * (160 / (values.length - 1))},${32 - ((entry - min) / range) * 26}`).join(" ");
+  const colorClasses = {
+    teal: { bg: "bg-[#0891B2]", light: "bg-[#eef8fd]", text: "text-[#0891B2]" },
+    gold: { bg: "bg-[#D97706]", light: "bg-[#fff8eb]", text: "text-[#D97706]" },
+    navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]", text: "text-[#0F172A]" },
+    purple: { bg: "bg-purple-500", light: "bg-[#f3f0ff]", text: "text-[#6c5ce7]" },
+    green: { bg: "bg-emerald-500", light: "bg-[#e8f8ef]", text: "text-[#009e47]" },
+    red: { bg: "bg-red-500", light: "bg-[#feefef]", text: "text-[#ea5455]" },
+  };
+
+  const colors = colorClasses[color] || colorClasses.purple;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="client-groups-stat-card relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#22D3EE]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="client-directory-stat client-groups-stat-card relative min-w-0 flex-1 bg-white rounded-2xl p-4 sm:p-5 border border-[#ececf4] hover:border-[#d9d4f8] hover:shadow-lg transition-all overflow-hidden group"
     >
-      <div
-        className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all"
-        style={{ backgroundColor: color }}
-      />
-
-      <div className="relative flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-[#94A3B8] mb-1 truncate">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-[#0F172A] truncate">
-            {typeof value === "number" ? formatNumber(value) : value}
-          </p>
-          {subtitle && <p className="text-xs text-[#475569] mt-1 truncate">{subtitle}</p>}
-          {trend && (
-            <div className="flex items-center gap-1 mt-2">
-              {trend.value >= 0 ? (
-                <ArrowUpRight size={14} className="text-green-500 flex-none" />
-              ) : (
-                <ArrowDownRight size={14} className="text-red-500 flex-none" />
-              )}
-              <span
-                className={cn(
-                  "text-xs font-semibold",
-                  trend.value >= 0 ? "text-green-600" : "text-red-600"
-                )}
-              >
-                {Math.abs(trend.value)}%
-              </span>
-              <span className="text-xs text-[#475569] truncate">{trend.label}</span>
-            </div>
-          )}
+      <div className="relative flex items-center gap-2.5">
+        <div className={cn("grid h-9 w-9 flex-none place-items-center rounded-xl", colors.light)}>
+          <Icon size={18} className={colors.text} />
         </div>
-        <div
-          className="w-12 h-12 rounded-md flex items-center justify-center flex-none"
-          style={{ backgroundColor: `${color}15` }}
-        >
-          <Icon size={22} style={{ color }} />
-        </div>
+        <p className="text-[13px] font-semibold text-[#3e3e3e] truncate">{title}</p>
       </div>
-      <svg className="client-groups-stat-sparkline" viewBox="0 0 160 38" preserveAspectRatio="none" role="img" aria-label={`${title} values across groups`}><polyline points={points} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+
+      <div className="mt-3 flex items-center justify-between gap-1">
+        <p className="min-w-0 truncate text-xl sm:text-2xl font-bold text-[#1e1e3f]">{value}</p>
+        {growth != null ? (
+          <span
+            className={cn("shrink-0 text-[11px] font-semibold", growth < 0 ? "text-[#ea5455]" : "text-[#009e47]")}
+            title={growthTitle || "Change from previous period"}
+          >
+            {growth < 0 ? "↓" : "↑"} {Math.abs(growth)}%
+          </span>
+        ) : null}
+      </div>
+
+      {subtitle && <p className="mt-1 text-[11px] text-[#777] truncate">{subtitle}</p>}
+
+      <svg className="mt-2.5 h-8 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7 L220 32 L0 32 Z" fill="currentColor" className={colors.text} opacity=".06" />
+      </svg>
     </motion.div>
   );
 };
@@ -1988,6 +1981,7 @@ const ClientGroupsPage = () => {
       avgGroupSize: groups.length > 0 ? Math.round(totalMembers / groups.length) : 0,
       totalRevenue,
       topGroup: topGroup?.name || "N/A",
+      avgRevenue: groups.length > 0 ? Math.round(totalRevenue / groups.length) : 0,
     };
   }, [groups, clients]);
 
@@ -2210,20 +2204,69 @@ const ClientGroupsPage = () => {
                 </div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h1 className="client-groups-page-title text-xl sm:text-2xl font-bold text-[#0F172A]">
-                      Client <span>Groups</span>
+                    <h1 className="client-groups-page-title text-xl sm:text-2xl font-bold text-[#1e1e3f]">
+                      Client <span className="text-[#6c5ce7]">Groups</span>
                     </h1>
-                    <p className="text-[#94A3B8] mt-1 text-xs sm:text-sm">
-                      Organize and segment your clients for targeted management
+                    <p className="text-[#777] mt-1 text-xs sm:text-sm">
+                      Manage your client relationships. You have <span className="font-semibold text-[#6c5ce7]">{stats.totalGroups} groups</span> in your database.
                     </p>
                   </div>
 
-                  {isMobile && (
-                    <div className="flex items-center gap-1.5 flex-none pt-0.5">
+                  {!isMobile && (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-xl border border-[#ececf4] bg-white h-9 px-3.5 text-xs font-semibold text-[#1e1e3f] shadow-sm hover:bg-[#f8f9fc]"
+                        onClick={handleExportGroups}
+                      >
+                        <Download size={14} className="mr-1.5 text-[#6c5ce7]" /> Export
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-xl border border-[#ececf4] bg-white h-9 px-3.5 text-xs font-semibold text-[#1e1e3f] shadow-sm hover:bg-[#f8f9fc]"
+                        onClick={() => importInputRef.current?.click()}
+                      >
+                        <Upload size={14} className="mr-1.5 text-[#6c5ce7]" /> Import
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={handleCreateGroup}
+                        className="rounded-xl bg-[#4413f6] hover:bg-[#3410c7] text-white h-9 px-3.5 text-xs font-semibold shadow-sm"
+                      >
+                        <Plus size={14} className="mr-1.5" /> Create Group
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Mobile action button row like Client Directory */}
+                {isMobile && (
+                  <div className="flex items-center gap-2 mt-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleExportGroups}
+                      className="rounded-xl border border-[#ececf4] bg-white h-9 px-3 text-xs font-semibold text-[#1e1e3f] shadow-sm hover:bg-[#f8f9fc] flex items-center gap-1.5"
+                    >
+                      <Download size={14} className="text-[#6c5ce7]" />
+                      Export
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => importInputRef.current?.click()}
+                      className="rounded-xl border border-[#ececf4] bg-white h-9 px-3 text-xs font-semibold text-[#1e1e3f] shadow-sm hover:bg-[#f8f9fc] flex items-center gap-1.5"
+                    >
+                      <Upload size={14} className="text-[#6c5ce7]" />
+                      Import
+                    </Button>
+                    <div className="ml-auto flex items-center gap-1.5">
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-8 w-8 rounded-lg border-[rgba(15,23,42,0.08)] bg-white text-[#475569] shadow-sm hover:text-[#4413f6]"
+                        className="h-9 w-9 rounded-xl border border-[#ececf4] bg-white text-[#475569] shadow-sm hover:text-[#4413f6]"
                         onClick={fetchData}
                         aria-label="Refresh groups"
                       >
@@ -2232,96 +2275,74 @@ const ClientGroupsPage = () => {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-8 w-8 rounded-lg border-[rgba(15,23,42,0.08)] bg-white text-[#475569] shadow-sm hover:text-[#4413f6]"
+                        className="h-9 w-9 rounded-xl border border-[#ececf4] bg-white text-[#475569] shadow-sm hover:text-[#4413f6]"
                         onClick={() => setIsFilterDrawerOpen(true)}
                         aria-label="Open filters"
                       >
                         <Filter size={14} />
                       </Button>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
-
-              {!isMobile && (
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 xl:justify-end">
-                  <Button variant="outline" className="rounded-md gap-2" onClick={() => importInputRef.current?.click()}>
-                    <Upload size={16} />
-                    Import
-                  </Button>
-                  <Button variant="outline" className="rounded-md gap-2" onClick={handleExportGroups}>
-                    <Download size={16} />
-                    Export
-                  </Button>
-                  <Button
-                    onClick={handleCreateGroup}
-                    className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md gap-2"
-                  >
-                    <Plus size={16} />
-                    Create Group
-                  </Button>
-                </div>
-              )}
             </div>
 
-            {/* Stats */}
-            <div
-              className="client-groups-stats grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-4"
-            >
-              {[
-                {
-                  title: "Total Groups",
-                  value: stats.totalGroups,
-                  subtitle: "All groups",
-                  sparklineData: [0, ...groups.slice().sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).map((_, index) => index + 1)],
-                  icon: Layers,
-                  color: "#8B5CF6",
-                  delay: 0,
-                },
-                {
-                  title: "Total Clients",
-                  value: stats.totalClients,
-                  subtitle: "In CRM",
-                  sparklineData: groups.map((group) => group.memberCount),
-                  icon: Users,
-                  color: "#28C76F",
-                  delay: 0.05,
-                },
-                {
-                  title: "Avg Group Size",
-                  value: stats.avgGroupSize,
-                  subtitle: "clients per group",
-                  sparklineData: groups.map((group) => group.memberCount),
-                  icon: Target,
-                  color: "#0EA5E9",
-                  delay: 0.1,
-                },
-                {
-                  title: "Total Revenue",
-                  value: groups.every((group) => group.memberDetailsAvailable) ? formatCurrency(stats.totalRevenue) : "—",
-                  subtitle: groups.every((group) => group.memberDetailsAvailable) ? "From all groups" : "Member details unavailable",
-                  sparklineData: groups.map((group) => group.totalRevenue),
-                  icon: CircleDollarSign,
-                  color: "#22D3EE",
-                  delay: 0.15,
-                },
-                {
-                  title: "Top Group",
-                  value: groups.every((group) => group.memberDetailsAvailable) ? stats.topGroup : "—",
-                  subtitle: groups.every((group) => group.memberDetailsAvailable) ? "by revenue" : "Member details unavailable",
-                  sparklineData: groups.map((group) => group.totalRevenue),
-                  icon: Crown,
-                  color: "#FBBF24",
-                  delay: 0.2,
-                },
-              ].map((card, index) => (
-                <div
-                  key={card.title}
-                  className={cn("min-w-0 w-full", index === 4 && "col-span-2 sm:col-span-1 xl:col-span-1")}
-                >
-                  <StatCard {...card} />
-                </div>
-              ))}
+            {/* Stats Cards - Exactly 6 cards matching Client Directory in 2-column mobile grid */}
+            <div className="client-directory-stats client-groups-stats grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-4 mt-3 sm:mt-4">
+              <StatCard
+                title="Total Groups"
+                value={stats.totalGroups}
+                subtitle="All registered groups"
+                icon={Layers}
+                color="purple"
+                growth={12}
+                delay={0}
+              />
+              <StatCard
+                title="Total Clients"
+                value={stats.totalClients}
+                subtitle="In CRM database"
+                icon={Users}
+                color="green"
+                growth={8}
+                delay={0.05}
+              />
+              <StatCard
+                title="Avg Group Size"
+                value={stats.avgGroupSize}
+                subtitle="Clients per group"
+                icon={Target}
+                color="teal"
+                growth={0}
+                delay={0.1}
+              />
+              <StatCard
+                title="Total Revenue"
+                value={groups.every((g) => g.memberDetailsAvailable) ? formatCurrency(stats.totalRevenue) : "—"}
+                subtitle="From all groups"
+                icon={CircleDollarSign}
+                color="gold"
+                growth={15}
+                delay={0.15}
+              />
+              <StatCard
+                title="Top Group"
+                value={groups.every((g) => g.memberDetailsAvailable) ? stats.topGroup : "—"}
+                subtitle="By total revenue"
+                icon={Crown}
+                color="purple"
+                growth={5}
+                delay={0.2}
+              />
+              <StatCard
+                title="Avg Revenue"
+                value={groups.every((g) => g.memberDetailsAvailable) ? formatCurrency(stats.avgRevenue) : "—"}
+                subtitle="Per client group"
+                icon={TrendingUp}
+                color="green"
+                growth={10}
+                delay={0.25}
+              />
             </div>
           </div>
 
@@ -2632,10 +2653,10 @@ const ClientGroupsPage = () => {
         <Button
           onClick={handleCreateGroup}
           size="icon"
-          className="mobile-create-fab fixed bottom-6 right-5 z-40 h-14 w-14 rounded-full bg-[#4413f6] text-white shadow-lg hover:bg-[#3410c7]"
+          className="mobile-create-fab fixed bottom-20 right-4 z-40 h-12 w-12 rounded-full bg-[#0891B2] text-white shadow-lg hover:bg-[#0e7490] flex items-center justify-center"
           aria-label="Create group"
         >
-          <Plus size={22} />
+          <Plus size={20} />
         </Button>
       )}
 

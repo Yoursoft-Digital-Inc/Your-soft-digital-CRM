@@ -1,0 +1,714 @@
+/* ==========================================================================
+   ROOFING PROJECTS REFERENCE CSS (aligned with react-frontend-zodo-crm)
+   ========================================================================== */
+
+.rp-page-container {
+  min-height: 100vh;
+  background: #f8fafc;
+  padding-bottom: 96px;
+}
+
+@media (min-width: 768px) {
+  .rp-page-container {
+    padding-bottom: 32px;
+  }
+}
+
+/* Page Header & Title Badge */
+.rp-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+.rp-title-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.rp-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.rp-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1e1e3f;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.bluehousesize {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.rp-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+.rp-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rp-action-btn-circle {
+  background: white;
+  border: 1px solid #e0e0ea;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.rp-action-btn-circle:hover {
+  border-color: #4413f6;
+  color: #4413f6;
+}
+
+.rp-action-btn-text {
+  background: white;
+  border: 1px solid #e0e0ea;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #010101;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  height: 36px;
+}
+
+.rp-action-btn-text:hover {
+  border-color: #4413f6;
+  color: #4413f6;
+}
+
+.rp-action-btn-text.active {
+  background: #f3f0ff;
+  border-color: #4413f6;
+  color: #4413f6;
+}
+
+/* Status Segmented Tabs */
+.rp-tabs-container {
+  display: inline-flex;
+  background: #eef0f6;
+  padding: 4px;
+  border-radius: 10px;
+  width: fit-content;
+  margin-bottom: 24px;
+  gap: 2px;
+}
+
+.rp-tab {
+  background: transparent;
+  border: none;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #777799;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rp-tab:hover {
+  color: #1e1e3f;
+}
+
+.rp-tab.active {
+  background: white;
+  color: #4413f6;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* KPI Statistics Section */
+.rp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.rp-stat-card {
+  background: white;
+  border-radius: 14px;
+  padding: 16px 16px 10px;
+  box-shadow: 0 1px 4px rgba(20, 20, 50, 0.02);
+  border: 1px solid #e8e8f0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s, box-shadow 0.2s;
+  min-width: 0;
+}
+
+.rp-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(20, 20, 50, 0.05);
+}
+
+.rp-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.rp-card-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.rp-card-title {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-card-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a3f;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-card-subtitle {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-card-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.rp-card-icon-box.blue { background: #e0f2fe; color: #0284c7; }
+.rp-card-icon-box.orange { background: #fff3e0; color: #ff9f43; }
+.rp-card-icon-box.green { background: #e8f8ef; color: #009e47; }
+.rp-card-icon-box.purple { background: #f3f0ff; color: #4413f6; }
+.rp-card-icon-box.red { background: #fff0f0; color: #ff1e20; }
+
+.rp-card-chart-wrapper {
+  margin-top: 10px;
+  height: 32px;
+  width: 100%;
+}
+
+.rp-card-sparkline {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Search and Filter Toolbar */
+.rp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rp-search-groups {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid #e0e0ea;
+  border-radius: 10px;
+  padding: 8px 14px;
+  gap: 8px;
+  width: 280px;
+  transition: border-color 0.2s;
+}
+
+.rp-search-groups:focus-within {
+  border-color: #4413f6;
+}
+
+.rp-search-groups i,
+.rp-search-groups svg {
+  color: #64748b;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.rp-search-groups input {
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+  color: #010101;
+  font-family: inherit;
+}
+
+.rp-toolbar-middle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rp-dropdown-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid #e0e0ea;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #010101;
+  cursor: pointer;
+  transition: all 0.2s;
+  height: 38px;
+}
+
+.rp-dropdown-btn:hover {
+  border-color: #4413f6;
+  color: #4413f6;
+}
+
+.rp-dropdown-btn .chevron {
+  margin-left: 4px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.rp-view-controls {
+  display: flex;
+  background: white;
+  border: 1px solid #e0e0ea;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.rp-view-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  background: transparent;
+  cursor: pointer;
+  border: none;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.rp-view-btn.active {
+  background: #f3f0ff;
+  color: #4413f6;
+}
+
+/* Kanban Board Layout */
+.rp-kanban-board {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  align-items: stretch;
+  scroll-behavior: smooth;
+}
+
+.rp-kanban-board::-webkit-scrollbar {
+  height: 6px;
+}
+
+.rp-kanban-board::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 6px;
+}
+
+/* Columns */
+.rp-column {
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  border-top: 3px solid #0284c7;
+  min-height: 520px;
+  width: 290px;
+  min-width: 290px;
+  max-width: 290px;
+  flex-shrink: 0;
+  background: #f8fafc;
+}
+
+.rp-column.blue { border-color: #0284c7; background: #f4f8fb; }
+.rp-column.orange { border-color: #ff9f43; background: #fffbf6; }
+.rp-column.purple { border-color: #4413f6; background: #f9f8ff; }
+.rp-column.green { border-color: #009e47; background: #f6fdf9; }
+.rp-column.amber { border-color: #d97706; background: #fffbeb; }
+.rp-column.teal { border-color: #0891b2; background: #f0fdfa; }
+.rp-column.pink { border-color: #ec4899; background: #fdf2f8; }
+
+.rp-column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.rp-column-title-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rp-column-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e1e3f;
+}
+
+.rp-column-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.rp-column.blue .rp-column-badge { background: #e0f2fe; color: #0284c7; }
+.rp-column.orange .rp-column-badge { background: #fff3e0; color: #ff9f43; }
+.rp-column.purple .rp-column-badge { background: #f3f0ff; color: #4413f6; }
+.rp-column.green .rp-column-badge { background: #e8f8ef; color: #009e47; }
+.rp-column.amber .rp-column-badge { background: #fef3c7; color: #b45309; }
+.rp-column.teal .rp-column-badge { background: #cffafe; color: #0891b2; }
+.rp-column.pink .rp-column-badge { background: #fce7f3; color: #be185d; }
+
+.rp-column-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rp-column-actions button {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.rp-column-actions button:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #1e1e3f;
+}
+
+.rp-column-subtitle {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-bottom: 14px;
+}
+
+.rp-column-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 320px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+/* Dashed Column Add Job Button */
+.rp-column-footer {
+  margin-top: 14px;
+}
+
+.rp-column-footer-add-btn {
+  width: 100%;
+  padding: 10px;
+  background: white;
+  border: 1.5px dashed #d0d5e0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rp-column.blue .rp-column-footer-add-btn:hover { border-color: #0284c7; color: #0284c7; background: #f0f7fc; }
+.rp-column.orange .rp-column-footer-add-btn:hover { border-color: #ff9f43; color: #ff9f43; background: #fffcf8; }
+.rp-column.purple .rp-column-footer-add-btn:hover { border-color: #4413f6; color: #4413f6; background: #fbfbfe; }
+.rp-column.green .rp-column-footer-add-btn:hover { border-color: #009e47; color: #009e47; background: #fafefe; }
+.rp-column.amber .rp-column-footer-add-btn:hover { border-color: #d97706; color: #d97706; background: #fffbeb; }
+.rp-column.teal .rp-column-footer-add-btn:hover { border-color: #0891b2; color: #0891b2; background: #f0fdfa; }
+.rp-column.pink .rp-column-footer-add-btn:hover { border-color: #ec4899; color: #ec4899; background: #fdf2f8; }
+
+/* Job Card Details */
+.rp-job-card {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 1px 3px rgba(20, 20, 50, 0.03);
+  border: 1px solid #eef0f6;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  text-align: left;
+}
+
+.rp-job-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(20, 20, 50, 0.08);
+  border-color: #d9d4f8;
+}
+
+.rp-job-card-top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.rp-job-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #f1f5f9;
+}
+
+.rp-job-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rp-job-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e1e3f;
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-job-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rp-meta-item {
+  font-size: 11px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-meta-item svg,
+.rp-meta-item i {
+  color: #94a3b8;
+  width: 12px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.rp-job-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  border-top: 1px solid #f3f4f8;
+  padding-top: 10px;
+  gap: 8px;
+}
+
+.rp-job-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.rp-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.rp-tag.blue { background: #e0f2fe; color: #0284c7; }
+.rp-tag.orange { background: #fff3e0; color: #ff9f43; }
+.rp-tag.purple { background: #f3f0ff; color: #4413f6; }
+.rp-tag.green { background: #e8f8ef; color: #009e47; }
+.rp-tag.red { background: #fff0f0; color: #ff1e20; }
+.rp-tag.gray { background: #f1f5f9; color: #64748b; }
+
+.rp-job-amount {
+  font-size: 13px;
+  font-weight: 700;
+  color: #009e47;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   RESPONSIVENESS OVERRIDES
+   ========================================================================== */
+
+@media (max-width: 1400px) {
+  .rp-kpi-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 991px) {
+  .rp-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rp-search-groups {
+    width: 100%;
+  }
+  .rp-toolbar-middle {
+    justify-content: flex-start;
+  }
+  .rp-dropdown-btn {
+    flex-grow: 1;
+    justify-content: space-between;
+  }
+}
+
+/* ── Mobile polish (<= 800px) ────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .rp-page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .rp-title {
+    font-size: 20px;
+  }
+  .rp-subtitle {
+    font-size: 12px;
+  }
+  .rp-header-actions {
+    flex-wrap: wrap;
+  }
+  .rp-action-btn-circle,
+  .rp-action-btn-text {
+    flex-grow: 1;
+    justify-content: center;
+  }
+
+  /* 2-Column Mobile Grid for KPI Stats — matches Client Directory */
+  .rp-kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .rp-stat-card {
+    padding: 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .rp-card-icon-box {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .rp-card-title {
+    font-size: 11px !important;
+  }
+
+  .rp-card-value {
+    font-size: 18px !important;
+  }
+
+  .rp-card-subtitle {
+    font-size: 10px !important;
+  }
+
+  .rp-card-chart-wrapper {
+    height: 24px !important;
+    margin-top: 6px !important;
+  }
+
+  .rp-column {
+    min-width: 270px;
+    max-width: 270px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rp-kpi-grid {
+    gap: 8px !important;
+  }
+  .rp-stat-card {
+    padding: 10px !important;
+  }
+}
+

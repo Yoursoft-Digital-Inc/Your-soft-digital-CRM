@@ -183,7 +183,7 @@ function CardHeader({ icon, title, count, action, actionLabel = "View All →", 
       {(action || onAction) && (
         <button
           onClick={action || onAction}
-          className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488] transition-colors"
+          className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488] transition-colors"
         >
           {actionLabel}
         </button>
@@ -201,7 +201,7 @@ function EmptyState({ icon, title, subtitle, cta, onCta }: {
       <h4 className="text-sm font-semibold text-[#111827] mb-1">{title}</h4>
       <p className="text-xs text-[#6B7280] mb-3 max-w-[220px]">{subtitle}</p>
       {cta && onCta && (
-        <button onClick={onCta} className="text-xs font-medium text-white bg-[#14B8A6] hover:bg-[#0D9488] px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
+        <button onClick={onCta} className="text-xs font-medium text-white bg-[#5b4bd5] hover:bg-[#0D9488] px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
           <Plus size={14} />{cta}
         </button>
       )}
@@ -212,11 +212,11 @@ function EmptyState({ icon, title, subtitle, cta, onCta }: {
 function InfoField({ label, value, icon: Icon, href, onClick }: { label: string; value?: string | null; icon?: any; href?: string; onClick?: () => void }) {
   if (!value) return null;
   const content = onClick ? (
-    <button type="button" onClick={onClick} className="text-sm text-[#14B8A6] hover:underline font-medium break-all text-left">
+    <button type="button" onClick={onClick} className="text-sm text-[#5b4bd5] hover:underline font-medium break-all text-left">
       {value}
     </button>
   ) : href ? (
-    <a href={href} className="text-sm text-[#14B8A6] hover:underline font-medium break-all">{value}</a>
+    <a href={href} className="text-sm text-[#5b4bd5] hover:underline font-medium break-all">{value}</a>
   ) : (
     <p className="text-sm font-medium text-[#111827] break-words">{value}</p>
   );
@@ -472,7 +472,7 @@ const ClientDetailContent = () => {
   // ── Render ──────────────────────────────────────────────────────
   if (isLoading) return (
     <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center">
-      <Loader2 className="animate-spin text-[#14B8A6]" size={40} />
+      <Loader2 className="animate-spin text-[#5b4bd5]" size={40} />
     </div>
   );
   if (!client) return (
@@ -542,7 +542,7 @@ const ClientDetailContent = () => {
             <BreadcrumbSeparator />
             <BreadcrumbItem><BreadcrumbLink href="/client-list" className="text-xs">Clients</BreadcrumbLink></BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage className="text-xs font-semibold text-[#14B8A6]">{client.clientName}</BreadcrumbPage></BreadcrumbItem>
+            <BreadcrumbItem><BreadcrumbPage className="text-xs font-semibold text-[#5b4bd5]">{client.clientName}</BreadcrumbPage></BreadcrumbItem>
           </BreadcrumbList></Breadcrumb>
         </div>
 
@@ -552,7 +552,7 @@ const ClientDetailContent = () => {
             <button onClick={() => navigate('/client-list')} className="p-1.5 rounded-lg hover:bg-[#F9FAFB] text-[#6B7280] transition-colors flex-shrink-0">
               <ArrowLeft size={18} />
             </button>
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#14B8A6] to-[#0D9488] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#5b4bd5] to-[#0D9488] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
               {getInitials(client.clientName)}
             </div>
             <div className="min-w-0">
@@ -573,11 +573,11 @@ const ClientDetailContent = () => {
           <div className="flex items-center gap-2 flex-shrink-0">
             {client.primaryPhone && (
               <a href={`tel:${client.primaryPhone}`} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] hover:border-[#D1D5DB] transition-all hover:scale-[1.02]">
-                <PhoneCall size={14} className="text-[#14B8A6]" />Call
+                <PhoneCall size={14} className="text-[#5b4bd5]" />Call
               </a>
             )}
             <button type="button" onClick={() => setShowComposeEmail(true)} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] hover:border-[#D1D5DB] transition-all hover:scale-[1.02]">
-              <Mail size={14} className="text-[#14B8A6]" />Email
+              <Mail size={14} className="text-[#5b4bd5]" />Email
             </button>
             <WhatsAppActionButton
               contactName={client.clientName}
@@ -585,9 +585,9 @@ const ClientDetailContent = () => {
               className="hidden sm:inline-flex h-auto px-3 py-2 hover:scale-[1.02]"
             />
             <button onClick={() => setShowNoteForm(true)} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] hover:border-[#D1D5DB] transition-all hover:scale-[1.02]">
-              <StickyNote size={14} className="text-[#14B8A6]" />Add Note
+              <StickyNote size={14} className="text-[#5b4bd5]" />Add Note
             </button>
-            <button onClick={() => navigate('/projects/add')} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#14B8A6] text-white text-xs font-semibold hover:bg-[#0D9488] transition-all hover:scale-[1.02] shadow-sm">
+            <button onClick={() => navigate('/projects/add')} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#5b4bd5] text-white text-xs font-semibold hover:bg-[#0D9488] transition-all hover:scale-[1.02] shadow-sm">
               <DollarSign size={14} />Create Deal
             </button>
 
@@ -671,7 +671,7 @@ const ClientDetailContent = () => {
                     <p className="text-[10px] text-[#9CA3AF] uppercase tracking-wider font-medium mb-0.5">Address</p>
                     <p className="text-sm font-medium text-[#111827]">{address}</p>
                     <a href={`https://maps.google.com/?q=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer"
-                      className="text-xs text-[#14B8A6] hover:underline flex items-center gap-1 mt-1">
+                      className="text-xs text-[#5b4bd5] hover:underline flex items-center gap-1 mt-1">
                       <MapPin size={10} />View on Map <ExternalLink size={10} />
                     </a>
                   </div>
@@ -690,7 +690,7 @@ const ClientDetailContent = () => {
               action={() => navigate('/projects')}
             />
             {loadingDeals ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div>
+              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div>
             ) : deals.length === 0 ? (
               <EmptyState icon={<DollarSign size={20} className="text-[#9CA3AF]" />} title="No deals yet" subtitle="Create your first deal to start tracking revenue" cta="Create New Deal" onCta={() => navigate('/projects/add')} />
             ) : (
@@ -726,7 +726,7 @@ const ClientDetailContent = () => {
               action={() => navigate('/tasks')}
             />
             {loadingTasks ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div>
+              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div>
             ) : tasks.length === 0 ? (
               <EmptyState icon={<CheckSquare size={20} className="text-[#9CA3AF]" />} title="No tasks yet" subtitle="Create a task to keep track of to-dos" cta="Add New Task" onCta={() => setIsTaskModalOpen(true)} />
             ) : (
@@ -748,7 +748,7 @@ const ClientDetailContent = () => {
                     </div>
                   );
                 })}
-                <button onClick={() => setIsTaskModalOpen(true)} className="w-full text-left text-xs font-medium text-[#14B8A6] hover:text-[#0D9488] py-2 px-2 flex items-center gap-1 transition-colors">
+                <button onClick={() => setIsTaskModalOpen(true)} className="w-full text-left text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488] py-2 px-2 flex items-center gap-1 transition-colors">
                   <Plus size={12} />Add New Task
                 </button>
               </div>
@@ -778,7 +778,7 @@ const ClientDetailContent = () => {
               ))}
             </div>
             <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#F1F5F9]">
-              <button onClick={() => navigate('/invoice/create')} className="text-xs font-medium text-[#14B8A6] flex items-center gap-1 hover:text-[#0D9488] transition-colors">
+              <button onClick={() => navigate('/invoice/create')} className="text-xs font-medium text-[#5b4bd5] flex items-center gap-1 hover:text-[#0D9488] transition-colors">
                 <Plus size={12} />Create Invoice
               </button>
             </div>
@@ -823,7 +823,7 @@ const ClientDetailContent = () => {
               }}
             />
             {loadingInspections ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div>
+              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div>
             ) : inspections.length === 0 ? (
               <EmptyState
                 icon={<ClipboardList size={20} className="text-[#9CA3AF]" />}
@@ -907,7 +907,7 @@ const ClientDetailContent = () => {
                       <button
                         type="button"
                         onClick={item.action}
-                        className="mt-2 text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]"
+                        className="mt-2 text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]"
                       >
                         {item.actionLabel || "Open"}
                       </button>
@@ -929,7 +929,7 @@ const ClientDetailContent = () => {
               count={documents.length}
             />
             {loadingDocs ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div>
+              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div>
             ) : documents.length === 0 ? (
               <EmptyState icon={<FolderOpen size={20} className="text-[#9CA3AF]" />} title="No documents uploaded" subtitle="Upload certificates, contracts, and files" cta="Upload Document" onCta={() => navigate('/filemanager')} />
             ) : (
@@ -946,7 +946,7 @@ const ClientDetailContent = () => {
                         <p className="text-sm font-medium text-[#111827] truncate">{doc.originalName || doc.name}</p>
                         <p className="text-[10px] text-[#9CA3AF]">{sizeKb} KB · {ext.toUpperCase()} · {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString() : ''}</p>
                       </div>
-                      <a href={getDownloadUrl(doc.id)} target="_blank" rel="noreferrer" className="text-[#14B8A6] hover:text-[#0D9488] p-1"><Download size={14} /></a>
+                      <a href={getDownloadUrl(doc.id)} target="_blank" rel="noreferrer" className="text-[#5b4bd5] hover:text-[#0D9488] p-1"><Download size={14} /></a>
                     </div>
                   );
                 })}
@@ -983,7 +983,7 @@ const ClientDetailContent = () => {
                 <p className="text-[10px] text-[#9CA3AF] uppercase tracking-wider font-medium mb-2">Tags</p>
                 <div className="flex flex-wrap gap-1.5">
                   {tags.map((tag, i) => (
-                    <span key={i} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#14B8A6]/10 text-[#0D9488]">
+                    <span key={i} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#5b4bd5]/10 text-[#0D9488]">
                       <Tag size={10} className="mr-1" />{tag}
                     </span>
                   ))}
@@ -1005,7 +1005,7 @@ const ClientDetailContent = () => {
                 <Textarea placeholder="Type your note here..." className="resize-none min-h-[80px] bg-white" value={newNote} onChange={(e) => setNewNote(e.target.value)} autoFocus />
                 <div className="flex justify-end gap-2 mt-3">
                   <Button variant="outline" size="sm" onClick={() => setShowNoteForm(false)}>Cancel</Button>
-                  <Button size="sm" className="bg-[#14B8A6] text-white hover:bg-[#0D9488]" onClick={handleAddNote} disabled={savingNote || !newNote.trim()}>
+                  <Button size="sm" className="bg-[#5b4bd5] text-white hover:bg-[#0D9488]" onClick={handleAddNote} disabled={savingNote || !newNote.trim()}>
                     {savingNote ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                     {savingNote ? "Saving..." : "Save Note"}
                   </Button>
@@ -1055,7 +1055,7 @@ const ClientDetailContent = () => {
             </div>
             <div className="p-5 bg-[#F9FAFB] flex justify-end gap-2 border-t">
               <Button variant="outline" onClick={() => setIsTaskModalOpen(false)}>Cancel</Button>
-              <Button className="bg-[#14B8A6] hover:bg-[#0D9488] text-white" onClick={handleAddTask} disabled={savingTask}>
+              <Button className="bg-[#5b4bd5] hover:bg-[#0D9488] text-white" onClick={handleAddTask} disabled={savingTask}>
                 {savingTask ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}Add Task
               </Button>
             </div>
@@ -1130,7 +1130,7 @@ const ClientDetailContent = () => {
               Email
             </Button>
             <Button
-              className="h-11 rounded-md bg-[#14B8A6] text-white hover:bg-[#0D9488]"
+              className="h-11 rounded-md bg-[#5b4bd5] text-white hover:bg-[#0D9488]"
               onClick={() => navigate(`/client-list/${id}/edit`)}
             >
               <Pencil size={15} className="mr-2" />

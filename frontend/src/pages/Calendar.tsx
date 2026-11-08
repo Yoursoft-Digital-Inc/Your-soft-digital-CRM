@@ -190,7 +190,7 @@ const eventCategories: EventCategory[] = [
   { id: "client", name: "Client", color: "#F59E0B", icon: Building2 },
   { id: "deadline", name: "Deadline", color: "#EF4444", icon: Target },
   { id: "holiday", name: "Holiday", color: "#EC4899", icon: PartyPopper },
-  { id: "travel", name: "Travel", color: "#06B6D4", icon: Plane },
+  { id: "travel", name: "Travel", color: "#5b4bd5", icon: Plane },
   { id: "training", name: "Training", color: "#84CC16", icon: GraduationCap },
 ];
 

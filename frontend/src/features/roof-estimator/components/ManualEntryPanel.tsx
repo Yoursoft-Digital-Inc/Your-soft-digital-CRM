@@ -396,7 +396,7 @@ const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({ clients, onSaved })
                     <Button
                         onClick={handleSubmit}
                         disabled={saving || !address.trim() || roofAreaSqft <= 0}
-                        className="w-full h-12 bg-gradient-to-r from-[#6c5ce7] to-[#06B6D4] hover:from-[#6c5ce7]/90 hover:to-[#06B6D4]/90 text-white font-semibold text-sm shadow-md"
+                        className="w-full h-12 bg-gradient-to-r from-[#6c5ce7] to-[#5b4bd5] hover:from-[#6c5ce7]/90 hover:to-[#5b4bd5]/90 text-white font-semibold text-sm shadow-md"
                     >
                         {saving ? (
                             <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving Estimate...</>

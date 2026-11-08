@@ -331,7 +331,7 @@ const normalizeLookupKey = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, " ");
 
 const pickTagColor = (tagName: string): string => {
-  const palette = ["#14B8A6", "#6637F4", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"];
+  const palette = ["#5b4bd5", "#6637F4", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"];
   const hash = [...tagName].reduce((total, char) => total + char.charCodeAt(0), 0);
   return palette[hash % palette.length];
 };
@@ -1960,7 +1960,7 @@ const Pipeline = () => {
       {/* Schedule Meeting Dialog (Qualified Prompt) */}
       <Dialog open={meetingDialogOpen} onOpenChange={(open) => { if (!open) handleMeetingCancel(); }}>
         <DialogContent className="sm:max-w-[520px] rounded-xl p-0 overflow-hidden">
-          <div className="bg-gradient-to-r from-[#6637F4] to-[#06B6D4] p-6 text-white">
+          <div className="bg-gradient-to-r from-[#6637F4] to-[#5b4bd5] p-6 text-white">
             <DialogHeader>
               <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
                 <CalendarDays size={22} />

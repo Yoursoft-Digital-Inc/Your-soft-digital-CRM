@@ -247,7 +247,7 @@ const DEFAULT_EMAIL_LABELS: EmailLabel[] = [
   { id: "social", name: "Social", color: "#EC4899" },
 ];
 
-const NEW_LABEL_COLORS = ["#3B82F6", "#8B5CF6", "#8b5cf6", "#22C55E", "#EF4444", "#EC4899", "#F59E0B", "#14B8A6"];
+const NEW_LABEL_COLORS = ["#3B82F6", "#8B5CF6", "#8b5cf6", "#22C55E", "#EF4444", "#EC4899", "#F59E0B", "#5b4bd5"];
 
 const initialEmails: Email[] = [
   {

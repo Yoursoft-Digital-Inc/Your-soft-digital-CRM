@@ -707,7 +707,7 @@ const applicationTypes: { id: ApplicationType; label: string; icon: LucideIcon; 
   { id: "client", label: "Client Application", icon: Building2, color: "#10B981", description: "Client onboarding" },
   { id: "partner", label: "Partner Application", icon: Users, color: "#EC4899", description: "Partnership request" },
   { id: "vendor", label: "Vendor Application", icon: Package, color: "#F97316", description: "Vendor registration" },
-  { id: "grant", label: "Grant Application", icon: Award, color: "#14B8A6", description: "Grant or funding" },
+  { id: "grant", label: "Grant Application", icon: Award, color: "#5b4bd5", description: "Grant or funding" },
   { id: "membership", label: "Membership", icon: UserPlus, color: "#6366F1", description: "Membership request" },
 ];
 

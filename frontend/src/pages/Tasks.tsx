@@ -241,15 +241,15 @@ const taskCategories: TaskCategory[] = [
   { id: "roof_inspection", name: "Roof Inspection", icon: ClipboardCheck, color: "#3B82F6" },
   { id: "roof_repair", name: "Roof Repair", icon: Settings, color: "#EF4444" },
   { id: "roof_replacement", name: "Roof Replacement", icon: Upload, color: "#10B981" },
-  { id: "gutters_fascia", name: "Gutters & Fascia", icon: ArrowDownRight, color: "#06B6D4" },
+  { id: "gutters_fascia", name: "Gutters & Fascia", icon: ArrowDownRight, color: "#5b4bd5" },
   { id: "insurance_claim", name: "Insurance Claim", icon: AlertTriangle, color: "#F59E0B" },
   { id: "materials_delivery", name: "Materials & Delivery", icon: Inbox, color: "#8B5CF6" },
   { id: "permits_paperwork", name: "Permits & Paperwork", icon: FolderOpen, color: "#64748B" },
   { id: "customer_follow_up", name: "Customer Follow-up", icon: MessageSquare, color: "#EC4899" },
-  { id: "other", name: "Other", icon: FolderOpen, color: "#06B6D4" },
+  { id: "other", name: "Other", icon: FolderOpen, color: "#5b4bd5" },
 ];
 
-const PROJECT_COLORS = ["#3B82F6", "#10B981", "#8B5CF6", "#F59E0B", "#EC4899", "#EF4444", "#06B6D4", "#F97316"];
+const PROJECT_COLORS = ["#3B82F6", "#10B981", "#8B5CF6", "#F59E0B", "#EC4899", "#EF4444", "#5b4bd5", "#F97316"];
 const DEFAULT_TASK_CATEGORY = "roof_inspection";
 
 

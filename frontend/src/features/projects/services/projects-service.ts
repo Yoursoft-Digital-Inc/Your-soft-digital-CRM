@@ -188,7 +188,7 @@ const STATUS_COLOR_MAP: Partial<Record<ProjectStatus, string>> = {
   SCHEDULED: "#6366F1",
   IN_PROGRESS: "#6c5ce7",
   PLANNING: "#A855F7",
-  ACTIVE: "#14B8A6",
+  ACTIVE: "#5b4bd5",
   ON_HOLD: "#FB923C",
   COMPLETED: "#10B981",
   CANCELLED: "#EF4444",

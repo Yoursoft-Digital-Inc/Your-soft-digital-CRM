@@ -2653,7 +2653,7 @@ const ClientGroupsPage = () => {
         <Button
           onClick={handleCreateGroup}
           size="icon"
-          className="mobile-create-fab fixed bottom-20 right-4 z-40 h-12 w-12 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#0e7490] flex items-center justify-center"
+          className="mobile-create-fab fixed bottom-20 right-4 z-40 h-12 w-12 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#5b4bd5] flex items-center justify-center"
           aria-label="Create group"
         >
           <Plus size={20} />

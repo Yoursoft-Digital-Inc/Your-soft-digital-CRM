@@ -645,7 +645,7 @@ export function HeroSection() {
     <section className="relative isolate overflow-hidden bg-[#05111A]">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(102deg,#0F9F76_0%,#06B6D4_34%,#05111A_70%,#F59E0B_100%)]"
+        className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(102deg,#0F9F76_0%,#5b4bd5_34%,#05111A_70%,#F59E0B_100%)]"
       />
       <div
         aria-hidden
@@ -684,7 +684,7 @@ export function HeroSection() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Button asChild size="xl" className="rounded-full bg-[linear-gradient(90deg,#10B981_0%,#06B6D4_52%,#FB923C_100%)] text-white shadow-[0_18px_38px_-20px_rgba(6,182,212,0.38)] hover:brightness-105">
+              <Button asChild size="xl" className="rounded-full bg-[linear-gradient(90deg,#10B981_0%,#5b4bd5_52%,#FB923C_100%)] text-white shadow-[0_18px_38px_-20px_rgba(6,182,212,0.38)] hover:brightness-105">
                 <Link to="/signup">
                   Create Free Estimate
                   <ArrowRight className="h-4 w-4" />

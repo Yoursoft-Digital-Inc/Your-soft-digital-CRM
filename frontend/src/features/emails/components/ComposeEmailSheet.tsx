@@ -237,7 +237,7 @@ export function ComposeEmailSheet({
           <div className="flex items-start justify-between gap-4">
             <div>
               <SheetTitle className="flex items-center gap-2 text-[#0F172A]">
-                <Mail className="h-5 w-5 text-[#14B8A6]" />
+                <Mail className="h-5 w-5 text-[#5b4bd5]" />
                 Compose Email
               </SheetTitle>
               <SheetDescription>
@@ -308,14 +308,14 @@ export function ComposeEmailSheet({
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 placeholder="recipient@email.com"
-                className="h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#14B8A6]"
+                className="h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#5b4bd5]"
               />
               <div className="flex items-center gap-2">
                 {!showCc && (
                   <button
                     type="button"
                     onClick={() => setShowCc(true)}
-                    className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]"
+                    className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]"
                   >
                     Cc
                   </button>
@@ -324,7 +324,7 @@ export function ComposeEmailSheet({
                   <button
                     type="button"
                     onClick={() => setShowBcc(true)}
-                    className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]"
+                    className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]"
                   >
                     Bcc
                   </button>
@@ -341,7 +341,7 @@ export function ComposeEmailSheet({
                   value={cc}
                   onChange={(e) => setCc(e.target.value)}
                   placeholder="cc@email.com"
-                  className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#14B8A6]"
+                  className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#5b4bd5]"
                 />
                 <button
                   type="button"
@@ -366,7 +366,7 @@ export function ComposeEmailSheet({
                   value={bcc}
                   onChange={(e) => setBcc(e.target.value)}
                   placeholder="bcc@email.com"
-                  className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#14B8A6]"
+                  className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#5b4bd5]"
                 />
                 <button
                   type="button"
@@ -389,7 +389,7 @@ export function ComposeEmailSheet({
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Email subject"
-              className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#14B8A6]"
+              className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#5b4bd5]"
             />
           </div>
 
@@ -531,7 +531,7 @@ export function ComposeEmailSheet({
             </Button>
             <Button
               type="button"
-              className="bg-[#14B8A6] hover:bg-[#0D9488] text-white gap-2"
+              className="bg-[#5b4bd5] hover:bg-[#0D9488] text-white gap-2"
               onClick={handleSend}
               disabled={
                 isSending ||

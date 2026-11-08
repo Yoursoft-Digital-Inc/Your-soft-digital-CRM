@@ -349,7 +349,7 @@ const sourceIconMap: Record<string, { icon: any; color: string }> = {
   cold_call: { icon: Phone, color: "#F59E0B" },
   email_campaign: { icon: Mail, color: "#8B5CF6" },
   trade_show: { icon: Building2, color: "#EC4899" },
-  social_media: { icon: Twitter, color: "#06B6D4" },
+  social_media: { icon: Twitter, color: "#5b4bd5" },
   other: { icon: Target, color: "#64748B" },
 };
 
@@ -521,7 +521,7 @@ const parseCsvText = (content: string): string[][] => {
 };
 
 const pickTagColor = (tagName: string): string => {
-  const palette = ["#14B8A6", "#6637F4", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"];
+  const palette = ["#5b4bd5", "#6637F4", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"];
   const hash = [...tagName].reduce((total, char) => total + char.charCodeAt(0), 0);
   return palette[hash % palette.length];
 };
@@ -3422,7 +3422,7 @@ const ScheduleMeetingDialog = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[520px] rounded-xl p-0 overflow-hidden">
-        <div className="bg-gradient-to-r from-[#6637F4] to-[#06B6D4] p-6 text-white">
+        <div className="bg-gradient-to-r from-[#6637F4] to-[#5b4bd5] p-6 text-white">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
               <CalendarDays size={22} />

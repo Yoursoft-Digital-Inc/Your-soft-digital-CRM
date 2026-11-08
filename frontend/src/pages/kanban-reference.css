@@ -49,13 +49,14 @@
   box-shadow: 0 18px 48px rgba(108, 92, 231, 0.05);
 }
 
-.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-eyebrow {
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-eyebrow,
+.zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-eyebrow * {
   display: inline-flex !important;
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
-  opacity: 1;
-  visibility: visible;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .zodo-crm-reference-workspace[data-crm-route="/kanban"] .kanban-reference-hero::after {

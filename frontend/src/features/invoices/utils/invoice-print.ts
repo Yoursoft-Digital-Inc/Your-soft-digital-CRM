@@ -132,13 +132,13 @@ const renderInvoiceHtml = (invoice: PrintableInvoiceDocument) => {
       .brand-name { font-size: 15px; color: #475569; }
       .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px; border-radius: 16px; background: #f8fafc; margin-bottom: 28px; }
       .summary-grid .value { margin-top: 6px; font-size: 16px; font-weight: 600; color: #0f172a; }
-      .summary-grid .value.highlight { color: #0891b2; font-size: 22px; font-weight: 700; }
+      .summary-grid .value.highlight { color: #5b4bd5; font-size: 22px; font-weight: 700; }
       .party-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 28px; }
       .party-card { border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 16px; padding: 18px; }
       .party-name { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
       .party-line { margin: 4px 0; color: #475569; font-size: 14px; }
       table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
-      thead th { padding: 14px 10px; border-bottom: 2px solid #22d3ee; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; color: #64748b; text-align: left; }
+      thead th { padding: 14px 10px; border-bottom: 2px solid #8b5cf6; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; color: #64748b; text-align: left; }
       thead th.qty { width: 90px; text-align: center; }
       thead th.money { width: 140px; text-align: right; }
       tbody td { padding: 14px 10px; border-bottom: 1px solid rgba(15, 23, 42, 0.08); vertical-align: top; font-size: 14px; }
@@ -155,7 +155,7 @@ const renderInvoiceHtml = (invoice: PrintableInvoiceDocument) => {
       .summary-amount.positive { color: #16a34a; }
       .total-row { border-top: 1px solid rgba(15, 23, 42, 0.12); margin-top: 6px; padding-top: 14px; }
       .total-row .label { font-size: 15px; font-weight: 700; color: #0f172a; }
-      .total-row .amount { font-size: 24px; font-weight: 800; color: #0891b2; }
+      .total-row .amount { font-size: 24px; font-weight: 800; color: #5b4bd5; }
       .extra-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
       .extra-card { border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 16px; padding: 18px; min-height: 120px; }
       .extra-title { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.08em; }

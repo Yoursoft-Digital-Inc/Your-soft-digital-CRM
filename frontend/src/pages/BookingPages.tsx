@@ -174,7 +174,7 @@ interface AppUser {
 
 const themeOptions: ThemeOption[] = [
   { id: "default", name: "Default", primaryColor: "#8b5cf6", secondaryColor: "#FBBF24", preview: "bg-[#F1F5F9]" },
-  { id: "ocean", name: "Ocean", primaryColor: "#0EA5E9", secondaryColor: "#06B6D4", preview: "r from-sky-500 to-cyan-500" },
+  { id: "ocean", name: "Ocean", primaryColor: "#0EA5E9", secondaryColor: "#5b4bd5", preview: "r from-sky-500 to-cyan-500" },
   { id: "forest", name: "Forest", primaryColor: "#22C55E", secondaryColor: "#10B981", preview: "r from-green-500 to-emerald-500" },
   { id: "sunset", name: "Sunset", primaryColor: "#F97316", secondaryColor: "#EAB308", preview: "r from-orange-500 to-yellow-500" },
   { id: "purple", name: "Purple", primaryColor: "#8B5CF6", secondaryColor: "#A855F7", preview: "r from-violet-500 to-purple-500" },

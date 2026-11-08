@@ -211,7 +211,7 @@ export default function AnalyticsPage() {
                 const srcData = leads.value as any;
                 const srcArr = Array.isArray(srcData) ? srcData : srcData?.bySource || [];
                 if (srcArr.length) {
-                    const srcColors = ['#6c5ce7', '#7C3AED', '#16A34A', '#D97706', '#DC2626', '#EC4899', '#6366F1', '#14B8A6'];
+                    const srcColors = ['#6c5ce7', '#7C3AED', '#16A34A', '#D97706', '#DC2626', '#EC4899', '#6366F1', '#5b4bd5'];
                     setLeadSources(srcArr.map((s: any, i: number) => ({
                         name: s.sourceName || s.source || s.name || 'Unknown',
                         leads: s.count || s.leads || 0,

@@ -73,7 +73,7 @@ function LeadDocumentDownloadButton({ file }: { file: Pick<FileResponse, "id" | 
             type="button"
             variant="ghost"
             size="icon"
-            className="h-8 w-8 shrink-0 text-[#14B8A6] hover:text-[#0D9488]"
+            className="h-8 w-8 shrink-0 text-[#5b4bd5] hover:text-[#0D9488]"
             onClick={handleDownload}
             disabled={isDownloading}
             aria-label={`Download ${fileName}`}
@@ -712,7 +712,7 @@ const LeadDetailPage = () => {
     if (isLoading) {
         return (
             <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center">
-                <Loader2 className="animate-spin text-[#14B8A6]" size={40} />
+                <Loader2 className="animate-spin text-[#5b4bd5]" size={40} />
             </div>
         );
     }
@@ -762,13 +762,13 @@ const LeadDetailPage = () => {
                             </BreadcrumbLink>
                         </BreadcrumbItem>
                         <BreadcrumbSeparator />
-                        <BreadcrumbItem><BreadcrumbPage className="text-xs font-semibold text-[#14B8A6]">{fullName}</BreadcrumbPage></BreadcrumbItem>
+                        <BreadcrumbItem><BreadcrumbPage className="text-xs font-semibold text-[#5b4bd5]">{fullName}</BreadcrumbPage></BreadcrumbItem>
                     </BreadcrumbList></Breadcrumb>
                 </div>
                 <div className="px-6 pb-3 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                         <button onClick={handleBackNavigation} className="p-1.5 rounded-lg hover:bg-[#F9FAFB] text-[#6B7280] transition-colors flex-shrink-0"><ArrowLeft size={18} /></button>
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#14B8A6] to-[#0D9488] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#5b4bd5] to-[#0D9488] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
                             {getInitials(lead.firstName, lead.lastName)}
                         </div>
                         <div className="min-w-0">
@@ -786,8 +786,8 @@ const LeadDetailPage = () => {
                         </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
-                        {lead.phone && <a href={`tel:${lead.phone}`} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] transition-all"><Phone size={14} className="text-[#14B8A6]" />Call</a>}
-                        {lead.email && <button type="button" onClick={() => setShowComposeEmail(true)} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] transition-all"><Mail size={14} className="text-[#14B8A6]" />Email</button>}
+                        {lead.phone && <a href={`tel:${lead.phone}`} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] transition-all"><Phone size={14} className="text-[#5b4bd5]" />Call</a>}
+                        {lead.email && <button type="button" onClick={() => setShowComposeEmail(true)} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] transition-all"><Mail size={14} className="text-[#5b4bd5]" />Email</button>}
                         <WhatsAppActionButton
                             contactName={fullName}
                             phoneNumber={lead.phone}
@@ -850,7 +850,7 @@ const LeadDetailPage = () => {
                                     type="button"
                                     variant={activeTab === tab.id ? "default" : "outline"}
                                     size="sm"
-                                    className={activeTab === tab.id ? "bg-[#14B8A6] hover:bg-[#0D9488]" : ""}
+                                    className={activeTab === tab.id ? "bg-[#5b4bd5] hover:bg-[#0D9488]" : ""}
                                     onClick={() => scrollToSection(tab.id as "overview" | "notes" | "activity")}
                                 >
                                     {tab.label}
@@ -879,7 +879,7 @@ const LeadDetailPage = () => {
                                 { l: "Created By", v: creatorName },
                             ].filter(r => r.v).map((r, i) => (
                                 <div key={i} className="py-1"><p className="text-[10px] text-[#9CA3AF] uppercase tracking-wider font-medium">{r.l}</p>
-                                    {r.href ? <a href={r.href} className="text-[#14B8A6] hover:underline font-medium text-sm" target={r.href.startsWith('http') ? '_blank' : undefined} rel={r.href.startsWith('http') ? 'noreferrer' : undefined}>{r.v}</a> : <p className="font-medium text-[#111827]">{r.v}</p>}
+                                    {r.href ? <a href={r.href} className="text-[#5b4bd5] hover:underline font-medium text-sm" target={r.href.startsWith('http') ? '_blank' : undefined} rel={r.href.startsWith('http') ? 'noreferrer' : undefined}>{r.v}</a> : <p className="font-medium text-[#111827]">{r.v}</p>}
                                 </div>
                             ))}
                         </div>
@@ -937,7 +937,7 @@ const LeadDetailPage = () => {
                     <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 440ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#FCE7F3] flex items-center justify-center"><Shield size={14} className="text-[#DB2777]" /></div><h3 className="text-sm font-semibold text-[#111827]">Insurance & Assessment</h3></div>
-                            <button onClick={() => { setEditingClaim(null); setShowClaimDialog(true); }} className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]">+ New Claim</button>
+                            <button onClick={() => { setEditingClaim(null); setShowClaimDialog(true); }} className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]">+ New Claim</button>
                         </div>
                         <div className="space-y-0">
                             {[
@@ -962,9 +962,9 @@ const LeadDetailPage = () => {
                     <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 520ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#CCFBF1] flex items-center justify-center"><DollarSign size={14} className="text-[#0D9488]" /></div><h3 className="text-sm font-semibold text-[#111827]">Related Deals</h3><span className="text-xs bg-[#F1F5F9] text-[#6B7280] px-2 py-0.5 rounded-full font-medium">{relatedProjects.length}</span></div>
-                            <button onClick={() => navigate('/projects')} className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]">View All →</button>
+                            <button onClick={() => navigate('/projects')} className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]">View All →</button>
                         </div>
-                        {loadingProjects ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div> :
+                        {loadingProjects ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div> :
                             relatedProjects.length === 0 ? <div className="text-center py-8"><DollarSign size={24} className="text-[#D1D5DB] mx-auto mb-2" /><p className="text-xs text-[#9CA3AF]">No projects linked to this lead yet</p></div> :
                                 <div className="space-y-2">{relatedProjects.slice(0, 4).map((project: any) => {
                                     const status = String(project.status || 'PENDING').toUpperCase();
@@ -990,9 +990,9 @@ const LeadDetailPage = () => {
                     <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 600ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#FFF7ED] flex items-center justify-center"><CheckSquare size={14} className="text-[#EA580C]" /></div><h3 className="text-sm font-semibold text-[#111827]">Project Tasks</h3><span className="text-xs bg-[#F1F5F9] text-[#6B7280] px-2 py-0.5 rounded-full font-medium">{relatedTasks.length}</span></div>
-                            <button onClick={() => navigate('/tasks')} className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]">{openRelatedTasks} open</button>
+                            <button onClick={() => navigate('/tasks')} className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]">{openRelatedTasks} open</button>
                         </div>
-                        {loadingTasks ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div> :
+                        {loadingTasks ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div> :
                             relatedTasks.length === 0 ? <div className="text-center py-8"><CheckSquare size={24} className="text-[#D1D5DB] mx-auto mb-2" /><p className="text-xs text-[#9CA3AF]">No project tasks linked to this lead yet</p></div> :
                                 <div className="space-y-2">{relatedTasks.slice(0, 4).map((task: any) => (
                                     <div key={task.id} className="py-2 px-2 rounded-lg hover:bg-[#F9FAFB] transition-colors">
@@ -1012,9 +1012,9 @@ const LeadDetailPage = () => {
                     <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 680ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#FEF9C3] flex items-center justify-center"><FileText size={14} className="text-[#CA8A04]" /></div><h3 className="text-sm font-semibold text-[#111827]">Quotes</h3><span className="text-xs bg-[#F1F5F9] text-[#6B7280] px-2 py-0.5 rounded-full font-medium">{quotes.length}</span></div>
-                            <button onClick={() => navigate('/quotes')} className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]">View All →</button>
+                            <button onClick={() => navigate('/quotes')} className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]">View All →</button>
                         </div>
-                        {loadingQuotes ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div> :
+                        {loadingQuotes ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div> :
                             quotes.length === 0 ? <div className="text-center py-8"><FileText size={24} className="text-[#D1D5DB] mx-auto mb-2" /><p className="text-xs text-[#9CA3AF]">No quotes linked to this lead yet</p></div> :
                                 <div className="space-y-2">{quotes.slice(0, 4).map((quote: any) => (
                                     <div key={quote.id} className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-[#F9FAFB] transition-colors cursor-pointer" onClick={() => navigate('/quotes')}>
@@ -1034,15 +1034,15 @@ const LeadDetailPage = () => {
                     <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 760ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#EFF6FF] flex items-center justify-center"><Mail size={14} className="text-[#2563EB]" /></div><h3 className="text-sm font-semibold text-[#111827]">Emails</h3><span className="text-xs bg-[#F1F5F9] text-[#6B7280] px-2 py-0.5 rounded-full font-medium">{emails.length}</span></div>
-                            <button onClick={() => navigate('/letterbox')} className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]">Open Zodo Mail →</button>
+                            <button onClick={() => navigate('/letterbox')} className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]">Open Zodo Mail →</button>
                         </div>
-                        {loadingEmails ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div> :
+                        {loadingEmails ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div> :
                             emails.length === 0 ? <div className="text-center py-8"><Mail size={24} className="text-[#D1D5DB] mx-auto mb-2" /><p className="text-xs text-[#9CA3AF]">No mailbox emails linked to this lead yet</p></div> :
                                 <div className="space-y-2">{emails.slice(0, 4).map((email: any) => (
                                     <div key={email.id} className="py-2 px-2 rounded-lg hover:bg-[#F9FAFB] transition-colors">
                                         <div className="flex items-center justify-between gap-2">
                                             <p className="text-sm font-medium text-[#111827] truncate">{email.subject || "(No subject)"}</p>
-                                            {!email.isRead && <span className="w-2 h-2 rounded-full bg-[#14B8A6] flex-shrink-0" />}
+                                            {!email.isRead && <span className="w-2 h-2 rounded-full bg-[#5b4bd5] flex-shrink-0" />}
                                         </div>
                                         <div className="flex items-center gap-2 mt-1 text-xs text-[#6B7280]">
                                             <span className="truncate">{email.fromAddress || email.fromName || "Unknown sender"}</span>
@@ -1056,9 +1056,9 @@ const LeadDetailPage = () => {
                     <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 840ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#FFF7ED] flex items-center justify-center"><ClipboardList size={14} className="text-[#FF7B36]" /></div><h3 className="text-sm font-semibold text-[#111827]">Inspections</h3><span className="text-xs bg-[#F1F5F9] text-[#6B7280] px-2 py-0.5 rounded-full font-medium">{inspections.length}</span></div>
-                            <button onClick={() => { setEditingInspection(null); setShowInspectionDialog(true); }} className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]">+ New</button>
+                            <button onClick={() => { setEditingInspection(null); setShowInspectionDialog(true); }} className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]">+ New</button>
                         </div>
-                        {inspectionsLoading ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div> :
+                        {inspectionsLoading ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div> :
                             inspections.length === 0 ? <div className="text-center py-8"><ClipboardList size={24} className="text-[#D1D5DB] mx-auto mb-2" /><p className="text-xs text-[#9CA3AF]">No inspections yet</p></div> :
                                 <div className="space-y-2">{inspections.slice(0, 4).map((insp: any) => (
                                     <div key={insp.id} className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-[#F9FAFB] transition-colors">
@@ -1075,9 +1075,9 @@ const LeadDetailPage = () => {
                     <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all" style={{ animation: 'fadeSlideUp 0.4s ease 920ms both' }}>
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#EDE9FE] flex items-center justify-center"><Shield size={14} className="text-[#7C3AED]" /></div><h3 className="text-sm font-semibold text-[#111827]">Insurance Claims</h3><span className="text-xs bg-[#F1F5F9] text-[#6B7280] px-2 py-0.5 rounded-full font-medium">{insuranceClaims.length}</span></div>
-                            <button onClick={() => { setEditingClaim(null); setShowClaimDialog(true); }} className="text-xs font-medium text-[#14B8A6] hover:text-[#0D9488]">+ New</button>
+                            <button onClick={() => { setEditingClaim(null); setShowClaimDialog(true); }} className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]">+ New</button>
                         </div>
-                        {claimsLoading ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div> :
+                        {claimsLoading ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div> :
                             insuranceClaims.length === 0 ? <div className="text-center py-8"><Shield size={24} className="text-[#D1D5DB] mx-auto mb-2" /><p className="text-xs text-[#9CA3AF]">No insurance claims yet</p></div> :
                                 <div className="space-y-2">{insuranceClaims.map((claim: any) => (
                                     <div key={claim.id} className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-[#F9FAFB] transition-colors">
@@ -1095,7 +1095,7 @@ const LeadDetailPage = () => {
                         <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
                             <div className="flex items-center gap-2"><div className="w-7 h-7 rounded-lg bg-[#EDE9FE] flex items-center justify-center"><FolderOpen size={14} className="text-[#7C3AED]" /></div><h3 className="text-sm font-semibold text-[#111827]">Documents</h3><span className="text-xs bg-[#F1F5F9] text-[#6B7280] px-2 py-0.5 rounded-full font-medium">{documents.length}</span></div>
                         </div>
-                        {loadingDocs ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#14B8A6]" size={20} /></div> :
+                        {loadingDocs ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div> :
                             documents.length === 0 ? <div className="text-center py-8"><FolderOpen size={24} className="text-[#D1D5DB] mx-auto mb-2" /><p className="text-xs text-[#9CA3AF]">No documents linked to this lead yet</p></div> :
                                 <div className="space-y-2">{documents.slice(0, 4).map((doc) => {
                                     const ext = doc.extension || doc.name?.split('.').pop() || '';
@@ -1122,7 +1122,7 @@ const LeadDetailPage = () => {
                         </div>
                         <div className="bg-[#F9FAFB] p-3 rounded-lg mb-3 border border-[#E5E7EB]">
                             <Textarea placeholder="Type your note here..." className="resize-none min-h-[60px] bg-white text-sm" value={newNote} onChange={(e) => setNewNote(e.target.value)} />
-                            <div className="flex justify-end mt-2"><Button size="sm" className="bg-[#14B8A6] text-white hover:bg-[#0D9488] text-xs" onClick={handleAddNote} disabled={!newNote.trim() || isSavingNote}>{isSavingNote && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Save Note</Button></div>
+                            <div className="flex justify-end mt-2"><Button size="sm" className="bg-[#5b4bd5] text-white hover:bg-[#0D9488] text-xs" onClick={handleAddNote} disabled={!newNote.trim() || isSavingNote}>{isSavingNote && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Save Note</Button></div>
                         </div>
                         {notes.length === 0 ? <p className="text-center text-xs text-[#9CA3AF] py-4">No notes yet</p> :
                             <div className="space-y-2 max-h-[200px] overflow-y-auto">{notes.map(note => (
@@ -1142,7 +1142,7 @@ const LeadDetailPage = () => {
                     {lead.tags && lead.tags.length > 0 && (
                         <div className="bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.08)] lg:col-span-2" style={{ animation: 'fadeSlideUp 0.4s ease 840ms both' }}>
                             <div className="flex items-center gap-2 mb-3"><div className="w-7 h-7 rounded-lg bg-[#CCFBF1] flex items-center justify-center"><Tag size={14} className="text-[#0D9488]" /></div><h3 className="text-sm font-semibold text-[#111827]">Tags</h3></div>
-                            <div className="flex flex-wrap gap-2">{lead.tags.map((tag) => <span key={tag.id} className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#14B8A6]/10 text-[#0D9488]"><Tag size={10} className="mr-1" />{tag.name}</span>)}</div>
+                            <div className="flex flex-wrap gap-2">{lead.tags.map((tag) => <span key={tag.id} className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#5b4bd5]/10 text-[#0D9488]"><Tag size={10} className="mr-1" />{tag.name}</span>)}</div>
                         </div>
                     )}
                 </div>
@@ -1172,7 +1172,7 @@ const LeadDetailPage = () => {
                     </Button>
                     <Button
                         type="button"
-                        className="rounded-xl bg-[#14B8A6] hover:bg-[#0D9488]"
+                        className="rounded-xl bg-[#5b4bd5] hover:bg-[#0D9488]"
                         onClick={() => navigate("/leads", { state: { editLeadId: lead.id } })}
                     >
                         <Pencil size={15} className="mr-1.5" />

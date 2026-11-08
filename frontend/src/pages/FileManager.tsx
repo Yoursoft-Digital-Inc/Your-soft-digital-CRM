@@ -552,59 +552,33 @@ const getRelativeTime = (date: Date): string => {
   return date.toLocaleDateString();
 };
 
-const FileManagerReferenceHero = () => (
-  <div className="file-manager-reference-hero" aria-label="File Manager overview">
-    <div>
-      <h1>File Manager</h1>
-      <p>Manage, organize and share your important files seamlessly.</p>
-    </div>
-    <svg viewBox="0 0 560 210" aria-hidden="true">
+const FolderArtwork = ({ name }: { name: string }) => {
+  const lowerName = name.toLowerCase();
+  const isProjectFolder = lowerName.includes("project") || lowerName.includes("design") || lowerName.includes("marketing");
+
+  return (
+    <svg viewBox="0 0 160 112" aria-hidden="true">
       <defs>
-        <linearGradient id="zodo-file-hero-purple" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#9480f8" />
-          <stop offset="100%" stopColor="#6c5ce7" />
-        </linearGradient>
-        <linearGradient id="zodo-file-hero-blue" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#82a6fb" />
-          <stop offset="100%" stopColor="#5f7cf9" />
+        <linearGradient id="zodo-folder-artwork-gradient" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#c4b5fd" />
+          <stop offset="100%" stopColor="#8b5cf6" />
         </linearGradient>
       </defs>
-      <ellipse cx="150" cy="170" rx="120" ry="26" fill="#edeaff" opacity="0.7" />
-      <ellipse cx="400" cy="176" rx="150" ry="28" fill="#e7e3fd" opacity="0.8" />
-      <ellipse cx="285" cy="150" rx="70" ry="18" fill="#f3f0ff" opacity="0.9" />
-      <g transform="rotate(-10 130 105)">
-        <path d="M78 70q0-8 8-8h34l10 10h62q8 0 8 8v58q0 8-8 8H86q-8 0-8-8Z" fill="url(#zodo-file-hero-purple)" />
-        <rect x="96" y="58" width="52" height="34" rx="4" fill="#fff" opacity="0.85" />
-        <path d="M78 92h114q8 0 7 8l-4 38q-1 8-9 8H86q-8 0-9-8l-4-38q-1-8 5-8Z" fill="#8f7bf7" />
-      </g>
-      <path d="m150 128 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#f6c344" />
-      <g transform="translate(238 74)">
-        <path d="M18 44Q4 44 4 32q0-11 11-12Q18 8 31 8q12 0 16 10 12 0 12 12 0 14-14 14Z" fill="url(#zodo-file-hero-blue)" />
-        <path d="M26 26v14m0-14-5 5m5-5 5 5M40 40V26m0 14-5-5m5 5 5-5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-      <g transform="rotate(4 380 100)">
-        <path d="M330 62q0-8 8-8h36l10 10h66q8 0 8 8v60q0 8-8 8H338q-8 0-8-8Z" fill="url(#zodo-file-hero-blue)" />
-        <rect x="352" y="48" width="58" height="40" rx="4" fill="#fff" />
-        <rect x="360" y="58" width="42" height="4" rx="2" fill="#d9ddf6" />
-        <rect x="360" y="68" width="34" height="4" rx="2" fill="#e3e6fa" />
-        <path d="M330 88h120q8 0 7 8l-4 40q-1 8-9 8H332q-8 0-9-8l-4-40q-1-8 5-8Z" fill="#7288f7" />
-      </g>
-      <g transform="rotate(6 480 96)">
-        <rect x="452" y="52" width="58" height="80" rx="8" fill="#fff" stroke="#e6e3fb" />
-        <circle cx="466" cy="68" r="5" fill="#c9c2f9" />
-        <rect x="476" y="64" width="26" height="4" rx="2" fill="#e3e0fa" />
-        <rect x="460" y="82" width="42" height="4" rx="2" fill="#eceafb" />
-        <rect x="460" y="92" width="42" height="4" rx="2" fill="#eceafb" />
-        <rect x="460" y="102" width="30" height="4" rx="2" fill="#eceafb" />
-      </g>
-      <circle cx="472" cy="140" r="9" fill="#f39ed0" opacity="0.9" />
-      <path d="m92 40 3 7 7 3-7 3-3 7-3-7-7-3 7-3Zm428 20 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#f6c344" />
-      <circle cx="210" cy="52" r="4" fill="#b7a6fb" />
-      <circle cx="330" cy="38" r="3" fill="#f6c344" />
-      <circle cx="540" cy="120" r="4" fill="#c9c2f9" />
+      <path d="M18 36c0-9 7-16 16-16h28l12 12h60c9 0 16 7 16 16v34c0 15-12 27-27 27H45c-15 0-27-12-27-27V36Z" fill="#e9e3ff" />
+      <path d="M18 42h128c10 0 18 8 18 18v28c0 14-11 25-25 25H38c-14 0-25-11-25-25V60c0-10 8-18 18-18Z" fill="url(#zodo-folder-artwork-gradient)" opacity="0.95" />
+      <rect x="48" y="56" width="58" height="32" rx="6" fill="rgba(255,255,255,0.92)" />
+      <rect x="62" y="66" width="30" height="4" rx="2" fill="#ddd6fe" />
+      <rect x="62" y="75" width="22" height="4" rx="2" fill="#e9d5ff" />
+      {isProjectFolder && (
+        <g transform="translate(102 54)">
+          <circle cx="18" cy="18" r="12" fill="rgba(255,255,255,0.18)" />
+          <path d="M12 20h12l-2 12H14l-2-12Z" fill="#f6c344" opacity="0.92" />
+          <path d="M14 12l4-6 4 6" fill="none" stroke="#f6c344" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
     </svg>
-  </div>
-);
+  );
+};
 
 // ============================================
 // STAT CARD COMPONENT
@@ -678,49 +652,6 @@ const StatCard = ({
         <circle cx="160" cy="10" r="2.4" />
       </svg>
     </motion.div>
-  );
-};
-
-const FolderArtwork = ({ name }: { name: string }) => {
-  const lowerName = name.toLowerCase();
-  const hasImage = lowerName.includes("marketing") || lowerName.includes("design");
-  const hasReport = lowerName.includes("inspection");
-
-  return (
-    <svg viewBox="0 0 150 100" aria-hidden="true">
-      <defs>
-        <linearGradient id="zodo-folder-art" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#9db1ff" />
-          <stop offset="100%" stopColor="#7288f7" />
-        </linearGradient>
-      </defs>
-      <path d="M28 34q0-7 7-7h30l9 9h48q7 0 7 7v44q0 7-7 7H35q-7 0-7-7Z" fill="#7d90f5" />
-      <g transform="rotate(7 100 50)">
-        <rect x="78" y="20" width="40" height="50" rx="4" fill="#fff" stroke="#e4e7f7" />
-        {hasImage ? (
-          <>
-            <rect x="85" y="28" width="26" height="24" rx="3" fill="#f5efff" />
-            <circle cx="92" cy="35" r="3" fill="#f6c344" />
-            <path d="m86 49 7-8 5 5 5-6 8 9Z" fill="#64c7be" />
-          </>
-        ) : (
-          <>
-            <rect x="85" y="30" width="26" height="3.5" rx="1.75" fill="#dfe3f8" />
-            <rect x="85" y="39" width="20" height="3.5" rx="1.75" fill="#e8ebfa" />
-            <rect x="85" y="48" width="24" height="3.5" rx="1.75" fill="#e8ebfa" />
-            {hasReport ? <path d="m88 61 5 5 11-13" fill="none" stroke="#28c76f" strokeWidth="3" strokeLinecap="round" /> : null}
-          </>
-        )}
-      </g>
-      <path d="M28 48h96q7 0 6 7l-4 32q-1 7-8 7H36q-7 0-8-7l-4-32q-1-7 4-7Z" fill="url(#zodo-folder-art)" />
-      {lowerName.includes("project") ? (
-        <g transform="translate(38 66)">
-          <path d="M6 14h10l-1.5 8h-7Z" fill="#f2a65a" />
-          <path d="M11 12Q5 10 5 4q4 0 6 3 0-5 4-6 1 3-1 6 3-2 6 0-2 5-9 5Z" fill="#4caf7d" />
-          <rect x="22" y="10" width="14" height="11" rx="2" fill="#f6c344" />
-        </g>
-      ) : null}
-    </svg>
   );
 };
 

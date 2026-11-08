@@ -1412,7 +1412,6 @@ const KanbanPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             className="kanban-reference-hero relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-8"
           >
-            {/* Background Decorations */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl" />
             <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl" />
 
@@ -1425,19 +1424,17 @@ const KanbanPage: React.FC = () => {
                   className="kanban-reference-eyebrow flex items-center gap-2 mb-3"
                 >
                   <Sparkles size={20} className="text-violet-600" />
-                  <span className="text-violet-600 text-sm font-medium">
-                    Project Management
-                  </span>
+                  <span className="text-violet-600 text-sm font-medium">Project Management</span>
                 </motion.div>
+
                 <div className="kanban-reference-title-row">
-                  <Sparkles size={22} aria-hidden />
                   <h1 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-2">
                     <span className="text-violet-600">Kanban</span> Board
                   </h1>
                 </div>
+
                 <p className="text-[#475569] text-lg max-w-xl">Visualize, manage and move tasks effortlessly across your workflow.</p>
               </div>
-
             </div>
           </motion.div>
 

@@ -872,3 +872,13 @@ html.dark .tk-drop-menu button.active { background: #241f45; color: #a99cff; }
   html.dark .tk-row { background: #11162a; border-color: #282e46; }
   html.dark .tk-row:hover { background: #171d33; }
 }
+
+
+@media (max-width: 1024px) {
+    input[type="checkbox"]:not([role="switch"]) {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        min-height: 22px;
+    }
+}

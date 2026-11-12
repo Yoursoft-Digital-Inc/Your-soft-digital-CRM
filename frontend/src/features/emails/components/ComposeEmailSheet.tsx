@@ -4,11 +4,12 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/use-toast";
 import { getEmailConfigStatus, sendEmail as apiSendEmail } from "@/features/emails/services/emails-service";
-import { AlertTriangle, Bold, Italic, Link2, List, ListOrdered, Loader2, Mail, Paperclip, Send, Settings, Smile, Underline, X } from "lucide-react";
+import { AlertTriangle, Bold, Eye, Italic, Link2, List, ListOrdered, Loader2, Mail, Paperclip, Send, Settings, Smile, Underline, X } from "lucide-react";
 
 function plainTextToHtml(value: string) {
   return value
@@ -67,6 +68,7 @@ export function ComposeEmailSheet({
   const [showCc, setShowCc] = useState(false);
   const [showBcc, setShowBcc] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [trackOpens, setTrackOpens] = useState(false);
   const [isEditorFocused, setIsEditorFocused] = useState(false);
   const [mailboxStatus, setMailboxStatus] = useState<{
     smtpConfigured: boolean;
@@ -90,6 +92,7 @@ export function ComposeEmailSheet({
     setSubject(defaultSubject || (defaultRecipientName ? `Regarding ${defaultRecipientName}` : ""));
     setBodyHtml("");
     setAttachments(initialAttachments || []);
+    setTrackOpens(false);
     setShowCc(false);
     setShowBcc(false);
     setIsEditorFocused(false);
@@ -199,6 +202,7 @@ export function ComposeEmailSheet({
         : undefined;
 
       await apiSendEmail({
+        trackOpens,
         toAddresses,
         ccAddresses,
         bccAddresses,
@@ -500,8 +504,8 @@ export function ComposeEmailSheet({
           )}
         </div>
 
-        <div className="border-t border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-6 py-4 flex items-center justify-between gap-3">
-          <div>
+        <div className="border-t border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <input
               ref={fileInputRef}
               type="file"
@@ -523,6 +527,11 @@ export function ComposeEmailSheet({
               <Paperclip size={15} />
               Attach Files
             </Button>
+            <label className="inline-flex items-center gap-2 text-xs text-[#475569]" title="Detect when the recipient's mail app loads an image; this does not confirm that the message was read.">
+              <Checkbox checked={trackOpens} onCheckedChange={(checked) => setTrackOpens(checked === true)} />
+              <Eye size={14} aria-hidden="true" />
+              Track opens
+            </label>
           </div>
 
           <div className="flex items-center gap-2">

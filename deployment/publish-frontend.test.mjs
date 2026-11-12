@@ -42,7 +42,7 @@ test('asset-copy failure leaves old HTML active', t => {
 });
 test('release builds before backup/migration and publishes only after API health', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
-  const commands = ['git -C /var/www/zodo-crm archive', 'cd "$BUILD_DIR/backend"', 'npm ci --include=dev', 'npx tsc --outDir dist.next', 'npx vite build --outDir dist.next', 'node deployment/backup-database.cjs', 'npx prisma migrate deploy', 'bash "$BUILD_DIR/deployment/activate-backend.sh"', 'bash /var/www/zodo-crm/deployment/publish-frontend.sh'];
+  const commands = ['git -C /var/www/zodo-crm archive', 'cd "$BUILD_DIR/backend"', 'npm ci --include=dev', 'npx tsc --outDir dist.next', 'npx vite build --outDir dist.next', 'node deployment/backup-database.cjs', 'npx prisma migrate deploy', 'bash "$BUILD_DIR/deployment/activate-backend.sh"', 'bash "$BUILD_DIR/deployment/publish-frontend.sh"'];
   let previous = -1;
   for (const command of commands) {
     const current = workflow.indexOf(command);
@@ -52,4 +52,22 @@ test('release builds before backup/migration and publishes only after API health
   assert.ok(workflow.includes('npx tsc-alias --outDir dist.next'));
   assert.ok(!workflow.includes('rm -rf node_modules'));
   assert.ok(workflow.includes('https://api.zodo.ca/api/health "$RELEASE_SHA"'));
+});
+
+test('release reclaims only abandoned staging directories after taking the lock', () => {
+  const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const lock = workflow.indexOf('flock -w 900 9');
+  const cleanup = workflow.indexOf("find /var/www/zodo-crm -mindepth 1 -maxdepth 1 -type d -name '.release-build.??????'", lock);
+  const stage = workflow.indexOf('BUILD_DIR="$(mktemp -d /var/www/zodo-crm/.release-build.XXXXXX)"');
+  assert.ok(lock >= 0 && cleanup > lock && stage > cleanup);
+  assert.ok(workflow.includes('rm -rf -- "$BUILD_DIR"'));
+});
+
+test('release reclaims abandoned staging before uploading the bundle', () => {
+  const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const remoteCleanup = workflow.indexOf('sshpass -e ssh \\');
+  const upload = workflow.indexOf('sshpass -e scp \\');
+  assert.ok(remoteCleanup >= 0 && upload > remoteCleanup);
+  assert.ok(workflow.slice(remoteCleanup, upload).includes('flock -w 900 /tmp/zodo-roofing-deploy.lock'));
+  assert.ok(workflow.slice(remoteCleanup, upload).includes('.release-build.??????'));
 });

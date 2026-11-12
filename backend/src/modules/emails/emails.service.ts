@@ -19,6 +19,7 @@ import { config } from '../../config';
 import fs from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
+import { createOpenTrackingToken, withOpenTrackingPixel } from './email-open-tracking';
 
 export class EmailsService {
     async getEmailById(id: string, tenantId: string, mailboxOwnerUserId: string) {
@@ -149,6 +150,7 @@ export class EmailsService {
 
         const uploadedAttachments = await this.buildUploadedAttachments(tenantId, files);
 
+        const openTrackingToken = data.trackOpens ? createOpenTrackingToken() : undefined;
         const delivery = await mailerService.sendMailWithConfigDetailed(
             {
                 host: mailboxConfig.smtp.host,
@@ -164,7 +166,9 @@ export class EmailsService {
                 cc: ccAddresses,
                 bcc: bccAddresses,
                 subject: data.subject,
-                html: data.bodyHtml || data.bodyText || '',
+                html: openTrackingToken
+                    ? withOpenTrackingPixel(data.bodyHtml, data.bodyText, openTrackingToken)
+                    : data.bodyHtml || data.bodyText || '',
                 text: data.bodyText,
                 attachments: uploadedAttachments.map((attachment) => ({
                     filename: attachment.filename,
@@ -202,6 +206,7 @@ export class EmailsService {
         const email = await emailsRepository.send(tenantId, {
             ...data,
             messageId: delivery.messageId,
+            openTrackingToken,
             fromName: senderName,
             fromAddress: senderEmail,
             attachments: uploadedAttachments.map(({ filename, mimeType, size, path: attachmentPath }) => ({
@@ -390,6 +395,7 @@ export class EmailsService {
                 const senderEmail = mailboxConfig.smtp.senderEmail || mailboxConfig.smtp.user;
                 const senderName = mailboxConfig.smtp.senderName || 'ZODO CRM';
 
+                const openTrackingToken = draft.trackOpens ? createOpenTrackingToken() : undefined;
                 const claim = {
                     id: draft.id,
                     tenantId: draft.tenantId,
@@ -397,7 +403,6 @@ export class EmailsService {
                     messageId: `<${randomUUID()}@scheduled.zodo.invalid>`,
                 };
                 if (!await emailsRepository.claimScheduledDraft(draft, claim.messageId)) continue;
-
                 const delivery = await mailerService.sendMailWithConfigDetailed(
                     {
                         host: mailboxConfig.smtp.host,
@@ -413,7 +418,9 @@ export class EmailsService {
                         cc: ccAddresses,
                         bcc: bccAddresses,
                         subject: draft.subject,
-                        html: draft.bodyHtml || draft.bodyText || '',
+                        html: openTrackingToken
+                            ? withOpenTrackingPixel(draft.bodyHtml || undefined, draft.bodyText || undefined, openTrackingToken)
+                            : draft.bodyHtml || draft.bodyText || '',
                         text: draft.bodyText || undefined,
                         messageId: claim.messageId,
                         attachments,
@@ -430,6 +437,7 @@ export class EmailsService {
                     fromAddress: senderEmail,
                     sentAt: new Date(),
                     messageId: delivery.messageId,
+                    openTrackingToken,
                 });
                 if (!finalized) console.warn('[EmailScheduler] SMTP accepted but the claimed draft changed; manual review required', draft.id);
             } catch {

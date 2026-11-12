@@ -2423,8 +2423,6 @@ const FileManagerPage = () => {
           </div>
         </header>
 
-        <FileManagerReferenceHero />
-
         <div className="file-manager-body flex h-[calc(100vh-65px)] sm:h-[calc(100vh-81px)]">
           {/* Left Sidebar — hidden on mobile */}
           <aside className="file-manager-control-panel hidden md:flex w-72 border-r border-[rgba(15,23,42,0.06)] bg-white p-5 flex-col">

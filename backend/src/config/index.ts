@@ -175,6 +175,9 @@ export const config = {
     pass: parsed.data.SMTP_PASS,
     from: parsed.data.SMTP_FROM,
   },
+  publicApiUrl: (process.env.PUBLIC_API_URL || (parsed.data.NODE_ENV === 'development'
+    ? `http://localhost:${parsed.data.PORT}`
+    : parsed.data.PUBLIC_API_URL)).replace(/\/$/, ''),
   demo: {
     salesEmail: parsed.data.DEMO_SALES_EMAIL,
     fromName: parsed.data.DEMO_FROM_NAME,

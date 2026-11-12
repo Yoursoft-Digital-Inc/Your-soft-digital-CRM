@@ -56,6 +56,7 @@ import foldersRoutes from '../modules/folders/folders.routes';
 
 // Communication modules
 import emailsRoutes from '../modules/emails/emails.routes';
+import emailsPublicRoutes from '../modules/emails/emails-public.routes';
 import chatRoutes from '../modules/chat/chat.routes';
 
 // System modules
@@ -124,6 +125,7 @@ export function registerRoutes(app: Application): void {
   apiRouter.use('/public', (req, _res, next) => requestContextStore.run(req, next));
   apiRouter.use('/public', quotesPublicRoutes);
   apiRouter.use('/public', proposalsPublicRoutes);
+  apiRouter.use('/public', emailsPublicRoutes);
   apiRouter.use('/public', publicContactRoutes);
   apiRouter.use('/public/website-chat', websiteChatPublic);
   apiRouter.use('/public/update-subscriptions', updateSubscriptions);

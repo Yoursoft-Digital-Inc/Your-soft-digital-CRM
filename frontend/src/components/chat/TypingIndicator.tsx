@@ -199,9 +199,9 @@ interface WaveTypingIndicatorProps {
   className?: string;
 }
 
-export function WaveTypingIndicator({ 
-  color = "#8b5cf6", 
-  className 
+export function WaveTypingIndicator({
+  color = "#8b5cf6",
+  className
 }: WaveTypingIndicatorProps) {
   return (
     <motion.div
@@ -239,9 +239,9 @@ interface BounceTypingIndicatorProps {
   className?: string;
 }
 
-export function BounceTypingIndicator({ 
-  userName, 
-  className 
+export function BounceTypingIndicator({
+  userName,
+  className
 }: BounceTypingIndicatorProps) {
   return (
     <motion.div

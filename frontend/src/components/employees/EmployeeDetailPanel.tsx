@@ -204,10 +204,10 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
             <div className="flex flex-col h-full">
               {/* Header */}
               <div className="relative">
-                <div 
+                <div
                   className="h-32"
-                  style={{ 
-                    background: `linear-gradient(135deg, #8b5cf6 0%, #1a1a2e 100%)` 
+                  style={{
+                    background: `linear-gradient(135deg, #8b5cf6 0%, #1a1a2e 100%)`
                   }}
                 />
                 <Button
@@ -240,15 +240,15 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                     <p className="text-sm text-[#94A3B8]">{employee.employeeId}</p>
                   </div>
                   {!readOnly && <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="icon"
                       onClick={() => onEdit?.(employee)}
                     >
                       <Edit className="w-4 h-4" />
                     </Button>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="icon"
                       className="text-red-600 hover:text-red-700"
                       onClick={() => onDelete?.(employee)}
@@ -363,8 +363,8 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                               <span className="text-[#94A3B8]">/5.0</span>
                             </div>
                           </div>
-                          <Progress 
-                            value={(employee.performance.rating / 5) * 100} 
+                          <Progress
+                            value={(employee.performance.rating / 5) * 100}
                             className="h-2"
                           />
                           <div className="flex justify-between mt-3 text-sm text-[#475569]">
@@ -386,8 +386,8 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {employee.skills.map((skill) => (
-                          <Badge 
-                            key={skill} 
+                          <Badge
+                            key={skill}
                             variant="secondary"
                             className="bg-[#6c5ce7]/10 text-[#6c5ce7] hover:bg-[#6c5ce7]/20"
                           >

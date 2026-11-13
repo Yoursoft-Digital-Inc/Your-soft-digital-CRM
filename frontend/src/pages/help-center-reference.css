@@ -1,26 +1,163 @@
-@media (min-width: 768px) {
-  .help-reference-page main {
-    padding-top: 42px;
-  }
+/* Help Center renders with the shared reference `.hc-*` design system from
+   zodo-reference-scoped.css. Only live-app adjustments live here. */
 
-  .help-reference-page main > div {
-    max-width: 932px;
-  }
+.help-reference-page .crm-module-header {
+  padding: 12px 28px;
 }
 
-.help-reference-workspace-tools {
-  display: grid;
-  gap: 14px;
-  padding: 16px;
-  border: 1px solid #e7e5f4;
-  border-radius: 16px;
-  background: #fff;
+.help-reference-page .crm-module-header > div:first-child {
+  min-height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
-.help-reference-workspace-tools > div:first-child h2 {
-  color: #1e1e3f;
+.help-reference-page .hc-page {
+  min-height: 100%;
 }
 
-.help-reference-workspace-tools > [data-guidance="checklist-slot"]:empty {
+/* Guidance checklist host injected by GuidanceRoot */
+.hc-checklist-slot {
+  margin: 16px 26px 0;
+}
+
+.hc-checklist-slot:empty {
   display: none;
+}
+
+/* Expanded knowledge base answer */
+.hc-kb-answer {
+  margin: 0 8px 10px 34px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #f8f6ff;
+  color: #697386;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Live search results panel */
+.hc-search-results {
+  margin: 14px 26px 0;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #eceafb;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(31, 41, 64, 0.06);
+  max-height: 360px;
+  overflow: auto;
+}
+
+.hc-search-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8a94a6;
+  border-bottom: 1px solid #f2f0fb;
+}
+
+.hc-search-group {
+  padding: 8px 8px 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #8a6cf6;
+}
+
+.hc-search-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.hc-search-item:hover {
+  background: #f6f4ff;
+}
+
+.hc-search-item > i {
+  margin-top: 2px;
+  color: #8a6cf6;
+  font-size: 12px;
+}
+
+.hc-search-item > span {
+  min-width: 0;
+}
+
+.hc-search-item strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1f2940;
+}
+
+.hc-search-item small {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: #8a94a6;
+}
+
+/* Honest unavailable state inside the reference status card */
+.hc-status-pill.muted {
+  background: #eef0f4;
+  color: #6b7280;
+}
+
+.hc-status-note {
+  padding: 4px 6px 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #697386;
+}
+
+/* Optional feedback note */
+.hc-fb-text {
+  margin-top: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 10px 12px;
+  border: 1px solid #e5e1f6;
+  border-radius: 11px;
+  background: #fff;
+  color: #1f2940;
+  font: inherit;
+  font-size: 12.5px;
+  resize: vertical;
+  outline: none;
+}
+
+.hc-fb-text:focus {
+  border-color: #4413f6;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+}
+
+@media (max-width: 768px) {
+  .help-reference-page .crm-module-header {
+    padding: 12px 16px;
+  }
+
+  .hc-checklist-slot,
+  .hc-search-results {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
 }

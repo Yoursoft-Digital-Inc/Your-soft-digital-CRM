@@ -1,37 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowLeft,
-  CalendarClock,
-  CheckSquare,
-  Download,
-  FileText,
-  HardHat,
-  Loader2,
-  MapPin,
-  Pencil,
-  Plus,
-  ShieldCheck,
-  ShieldEllipsis,
-  Sparkles,
-  TrendingUp,
-  Upload,
-  Users,
-} from "lucide-react";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/components/ui/use-toast";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/components/ui/use-toast";
 import { getFiles, type FileResponse } from "@/features/files/services/files-service";
 import { RoofingStageRail } from "@/features/projects/components/RoofingStageRail";
 import {
@@ -52,7 +25,6 @@ import {
   getContractValue,
   getCrewSummary,
   getGrossProfit,
-  getIndicatorToneClasses,
   getInsuranceIndicator,
   getNextAction,
   getPermitIndicator,
@@ -72,7 +44,7 @@ import {
 import { createTask, getTasks, type TaskEntity } from "@/features/tasks/services/tasks-service";
 import { getEmployees } from "@/features/users/services/users-service";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { cn } from "@/lib/utils";
+import "./project-detail-reference.css";
 
 function readText(value: unknown): string {
   if (typeof value === "string") return value.trim();
@@ -104,16 +76,50 @@ function getTaskStatusLabel(status: unknown): string {
 
 function getTaskStatusTone(status: unknown): string {
   const text = readText(status).toUpperCase();
-  if (text === "DONE" || text === "COMPLETED") return "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]";
-  if (text === "IN_PROGRESS") return "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]";
-  return "border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] text-[#475569]";
+  if (text === "DONE" || text === "COMPLETED") return "green";
+  if (text === "IN_PROGRESS") return "blue";
+  return "grey";
 }
 
 function getTaskPriorityTone(priority: unknown): string {
   const text = readText(priority).toUpperCase();
-  if (text === "HIGH" || text === "URGENT" || text === "CRITICAL") return "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]";
-  if (text === "MEDIUM" || text === "NORMAL") return "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]";
-  return "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]";
+  if (text === "HIGH" || text === "URGENT" || text === "CRITICAL") return "red";
+  if (text === "MEDIUM" || text === "NORMAL") return "orange";
+  return "green";
+}
+
+function getStageTagTone(stageKey: string): string {
+  switch (stageKey) {
+    case "inspection":
+      return "blue";
+    case "estimate":
+      return "orange";
+    case "insurance":
+      return "purple";
+    case "permit":
+      return "green";
+    case "production":
+      return "purple";
+    case "quality-check":
+      return "orange";
+    default:
+      return "green";
+  }
+}
+
+function getToneTag(tone: string): string {
+  switch (tone) {
+    case "success":
+      return "green";
+    case "info":
+      return "blue";
+    case "warning":
+      return "orange";
+    case "danger":
+      return "red";
+    default:
+      return "grey";
+  }
 }
 
 function getAssigneeLabel(task: Record<string, unknown>): string {
@@ -135,32 +141,58 @@ function StatCard({
   label,
   value,
   supporting,
-  accent,
+  icon,
+  tone,
 }: {
   label: string;
   value: string;
   supporting?: string;
-  accent?: boolean;
+  icon: string;
+  tone: "blue" | "orange" | "green" | "purple" | "red";
 }) {
   return (
-    <div
-      className={cn(
-        "rounded-md border p-4 shadow-sm",
-        accent ? "border-[#BBF7D0] bg-[#F0FDF4]" : "border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]",
-      )}
-    >
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">{label}</p>
-      <p className={cn("mt-2 text-2xl font-semibold", accent ? "text-[#166534]" : "text-[#0F172A]")}>{value}</p>
-      {supporting ? <p className="mt-1 text-xs text-[#64748B]">{supporting}</p> : null}
+    <div className="rp-stat-card">
+      <div className="rp-card-header">
+        <div className="rp-card-info">
+          <span className="rp-card-title">{label}</span>
+          <h2 className="rp-card-value">{value}</h2>
+          {supporting ? <span className="rp-card-subtitle">{supporting}</span> : null}
+        </div>
+        <div className={`rp-card-icon-box ${tone}`}>
+          <i className={icon} />
+        </div>
+      </div>
     </div>
   );
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[rgba(15,23,42,0.06)] py-3 last:border-b-0 last:pb-0">
-      <span className="text-sm text-[#64748B]">{label}</span>
-      <span className="text-right text-sm font-medium text-[#0F172A]">{value}</span>
+    <div className="flex items-start justify-between gap-3 border-b border-[#f1f0f8] py-2 last:border-b-0">
+      <span className="text-xs text-[#6a6a8a]">{label}</span>
+      <span className="max-w-[62%] break-words text-right text-xs font-semibold text-[#141428]">{value}</span>
+    </div>
+  );
+}
+
+function PanelHead({
+  icon,
+  title,
+  description,
+}: {
+  icon: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="ci-card-head">
+      <div className="ci-card-icon">
+        <i className={icon} />
+      </div>
+      <div className="ci-card-titles">
+        <h2>{title}</h2>
+        <p>{description}</p>
+      </div>
     </div>
   );
 }
@@ -405,14 +437,15 @@ export default function ProjectDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC]">
-        <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-6">
-          <div className="space-y-4">
-            <Skeleton className="h-10 w-40 rounded-md" />
-            <Skeleton className="h-52 w-full rounded-md" />
-            <Skeleton className="h-36 w-full rounded-md" />
-            <Skeleton className="h-64 w-full rounded-md" />
+      <div className="content-area pd-page">
+        <div className="space-y-4">
+          <Skeleton className="h-14 w-full rounded-[16px]" />
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} className="h-[104px] w-full rounded-[14px]" />
+            ))}
           </div>
+          <Skeleton className="h-64 w-full rounded-[16px]" />
         </div>
       </div>
     );
@@ -420,22 +453,20 @@ export default function ProjectDetailPage() {
 
   if (!project) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4">
-        <Card className="w-full max-w-lg rounded-md border-[rgba(15,23,42,0.08)] shadow-sm">
-          <CardContent className="flex flex-col items-center py-14 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[#FEE2E2] text-[#B91C1C]">
-              <AlertCircle className="h-6 w-6" />
+      <div className="content-area pd-page">
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <div className="ir-form-card w-full max-w-lg text-center">
+            <div className="ir-stat-icon red mx-auto">
+              <i className="fa-solid fa-circle-exclamation" />
             </div>
-            <h2 className="mt-5 text-xl font-semibold text-[#0F172A]">Roofing job not found</h2>
-            <p className="mt-2 text-sm text-[#64748B]">
-              The project may have been deleted or the link is no longer valid.
-            </p>
-            <Button className="mt-5 rounded-md" variant="outline" onClick={() => navigate("/projects")}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+            <h2 className="ir-title mt-4 text-[22px]">Roofing job not found</h2>
+            <p className="ir-subtitle">The project may have been deleted or the link is no longer valid.</p>
+            <button type="button" className="ir-btn-ghost mt-5" onClick={() => navigate("/projects")}>
+              <i className="fa-solid fa-arrow-left" />
               Back to Operations Board
-            </Button>
-          </CardContent>
-        </Card>
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -524,394 +555,398 @@ export default function ProjectDetailPage() {
     return suggestions.slice(0, 3);
   })();
 
+  const taskSuggestionChip =
+    "inline-flex items-center gap-1.5 rounded-[10px] border border-[#e4e1f3] bg-white px-3 py-1.5 text-xs font-semibold text-[#1a1a2e] transition-colors hover:border-[#c9c0f5] hover:text-[#4413f6]";
+  const softTile = "rounded-[12px] border border-[#eceafb] bg-white p-4 shadow-[0_1px_3px_rgba(30,20,90,0.04)]";
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-28 md:pb-10">
-      <div className="mx-auto max-w-[1400px] px-4 py-5 md:px-6 md:py-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button variant="outline" className="rounded-md" onClick={() => navigate("/projects")}>
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Operations Board
-          </Button>
-
-          <Button
-            className="rounded-md"
-            variant="outline"
-            onClick={() => navigate(`/projects/${id}/edit`)}
-          >
-            <Pencil className="mr-2 h-4 w-4" />
-            Edit Job
-          </Button>
-        </div>
-
-        <Card className="mt-4 overflow-hidden rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
-          <CardContent className="bg-[radial-gradient(circle_at_top_right,_rgba(14,165,233,0.14),_transparent_28%),linear-gradient(180deg,#FFFFFF_0%,#F8FCFE_100%)] p-6 md:p-7">
-            <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
-              <div className="max-w-3xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge className={cn("rounded-md border px-2.5 py-1 text-xs font-medium", stageMeta.border, stageMeta.softBg, stageMeta.accentText)}>
-                    {stageMeta.label}
-                  </Badge>
-                  <Badge className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-2.5 py-1 text-xs font-medium text-[#334155]">
-                    {getProjectJobType(project)}
-                  </Badge>
-                  <Badge className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-2.5 py-1 text-xs font-medium text-[#334155]">
-                    Priority: {getProjectPriorityLabel(project)}
-                  </Badge>
-                  {stageKey === "production" ? (
-                    <Badge className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-1 text-xs font-medium text-[#166534]">
-                      <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-                      Production Live
-                    </Badge>
-                  ) : null}
-                </div>
-
-                <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">{getProjectCode(project)}</p>
-                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#0F172A]">{project.name}</h1>
-                <p className="mt-2 text-base text-[#475569]">
-                  {getProjectClientName(project)}{project.description ? ` • ${project.description}` : ""}
-                </p>
-
-                {stageOptions.length > 0 ? (
-                  <div className="mt-5 max-w-sm">
-                    <Label className="text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">Automated Stage</Label>
-                    <Select value={readText(project.stage?.id)} onValueChange={handleStageChange} disabled={updatingStage}>
-                      <SelectTrigger className="mt-2 rounded-md border-[rgba(15,23,42,0.1)] bg-white">
-                        <SelectValue placeholder="Move job stage" />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-md">
-                        {stageOptions.map((stage) => (
-                          <SelectItem key={stage.id} value={stage.id}>
-                            {stage.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="mt-2 text-xs text-[#64748B]">
-                      {updatingStage ? "Running stage workflow..." : "Changing this stage triggers project tasks, billing, and follow-up automation."}
-                    </p>
-                  </div>
-                ) : null}
-
-                <div className="mt-5">
-                  <RoofingStageRail currentStage={stageKey} />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2 xl:w-[440px]">
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                    <TrendingUp className="h-3.5 w-3.5" />
-                    Progress
-                  </div>
-                  <p className="mt-2 text-2xl font-semibold text-[#0F172A]">{progress}%</p>
-                  <Progress value={progress} className="mt-3 h-2 rounded-md bg-[#E2E8F0]" />
-                </div>
-
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                    <HardHat className="h-3.5 w-3.5" />
-                    Next Action
-                  </div>
-                  <p className="mt-2 text-base font-semibold text-[#0F172A]">{getNextAction(project)}</p>
-                  <p className="mt-1 text-xs text-[#64748B]">{workStatus}</p>
-                </div>
-
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                    <CalendarClock className="h-3.5 w-3.5" />
-                    Timeline
-                  </div>
-                  <p className="mt-2 text-base font-semibold text-[#0F172A]">{formatTimelineDate(dueDate)}</p>
-                  <p className="mt-1 text-xs text-[#64748B]">{formatRelativeTimeline(dueDate)}</p>
-                </div>
-
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                    <MapPin className="h-3.5 w-3.5" />
-                    Job Site
-                  </div>
-                  <p className="mt-2 text-base font-semibold text-[#0F172A]">{getProjectSite(project)}</p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {isMobile && (
-          <div className="sticky top-3 z-20 mt-4 overflow-x-auto rounded-2xl bg-white/95 p-2 shadow-sm backdrop-blur">
-            <Tabs value={mobileSection} onValueChange={(value) => scrollToSection(value as "overview" | "tasks" | "files" | "timeline")}>
-              <TabsList className="inline-flex w-max rounded-2xl bg-[#F8FAFC]">
-                <TabsTrigger value="overview" className="rounded-xl px-4">Overview</TabsTrigger>
-                <TabsTrigger value="tasks" className="rounded-xl px-4">Tasks</TabsTrigger>
-                <TabsTrigger value="files" className="rounded-xl px-4">Files</TabsTrigger>
-                <TabsTrigger value="timeline" className="rounded-xl px-4">Timeline</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-        )}
-
-        <div ref={overviewRef}>
-        <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-semibold text-[#0F172A]">Financial Visibility</CardTitle>
-            <p className="text-sm text-[#64748B]">
-              Keep contract value, actual spend, and profitability visible while the job moves through the board.
-            </p>
-          </CardHeader>
-          <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-            <StatCard label="Contract Value" value={formatCurrency(contractValue, currencyCode)} supporting="Booked revenue for this job" />
-            <StatCard
-              label="Estimated Cost"
-              value={formatCurrency(toNumber(project.estimatedCost), currencyCode)}
-              supporting="Expected production spend"
+    <div className="content-area pd-page">
+      {/* ===== HERO ===== */}
+      <section className="ir-hero">
+        <div className="ir-hero-copy">
+          <div className="ir-hero-art" aria-hidden="true">
+            <img
+              src="/assets/zodo-reference/roofing-project/bluehouse-roofingp.svg"
+              alt=""
+              className="h-full w-full object-contain"
             />
-            <StatCard label="Actual Cost" value={formatCurrency(actualCost, currencyCode)} supporting="Materials, labor, and expenses" />
-            <StatCard label="Gross Profit" value={formatCurrency(grossProfit, currencyCode)} supporting="Revenue minus actual cost" accent={grossProfit >= 0} />
-            <StatCard label="Profit Margin" value={`${profitMargin.toFixed(1)}%`} supporting="Margin on contract value" accent={profitMargin >= 20} />
-
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4 shadow-sm md:col-span-2 xl:col-span-5">
-              <div className="grid gap-3 md:grid-cols-3">
-                <DetailRow label="Material Cost" value={formatCurrency(materialCost, currencyCode)} />
-                <DetailRow label="Labor Cost" value={formatCurrency(laborCost, currencyCode)} />
-                <DetailRow label="Other Expenses" value={formatCurrency(expenseCost, currencyCode)} />
-              </div>
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`rp-tag ${getStageTagTone(stageKey)}`}>{stageMeta.label}</span>
+              <span className="rp-tag blue">{getProjectJobType(project)}</span>
+              <span className="rp-tag orange">Priority: {getProjectPriorityLabel(project)}</span>
+              {stageKey === "production" ? (
+                <span className="rp-tag green">
+                  <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" /> Production Live
+                </span>
+              ) : null}
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-semibold text-[#0F172A]">Invoice Preview</CardTitle>
-            <p className="text-sm text-[#64748B]">
-              This job continuously builds the invoice draft in the background so billing is ready when the roof is done.
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8aa8]">{getProjectCode(project)}</p>
+            <h1 className="ir-title">{project.name}</h1>
+            <p className="ir-subtitle">
+              {getProjectClientName(project)}
+              {project.description ? ` • ${project.description}` : ""}
             </p>
-          </CardHeader>
-          <CardContent className="grid gap-4 xl:grid-cols-[0.9fr,1.1fr]">
-            <div className="space-y-4">
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Draft Status</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <Badge className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-2.5 py-1 text-xs font-medium text-[#334155]">
-                        {liveInvoice ? liveInvoiceStatus.replace(/_/g, " ") : "Draft pending"}
-                      </Badge>
-                      <Badge className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-1 text-xs font-medium text-[#166534]">
-                        {isCompletedJob ? "Ready for review" : "Auto-sync active"}
-                      </Badge>
-                    </div>
-                  </div>
+          </div>
+        </div>
+        <div className="ir-hero-actions">
+          <button type="button" className="ir-btn-ghost" onClick={() => navigate("/projects")}>
+            <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+            Back to Board
+          </button>
+          <button type="button" className="ir-btn-primary" onClick={() => navigate(`/projects/${id}/edit`)}>
+            <i className="fa-solid fa-pen" aria-hidden="true" />
+            Edit Job
+          </button>
+        </div>
+      </section>
 
-                  {isCompletedJob && liveInvoice ? (
-                    <Button
-                      className="rounded-md"
-                      onClick={() =>
-                        navigate(
-                          `/invoice/create?projectId=${encodeURIComponent(project.id)}&invoiceId=${encodeURIComponent(readText(liveInvoice.id))}&mode=review`,
-                        )
-                      }
-                    >
-                      <FileText className="mr-2 h-4 w-4" />
-                      Review & Send Invoice
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      className="rounded-md"
-                      onClick={() => navigate(`/projects/${id}/edit`)}
-                    >
-                      <Pencil className="mr-2 h-4 w-4" />
-                      Update Job Costs
-                    </Button>
-                  )}
-                </div>
+      {/* ===== KPI GRID ===== */}
+      <div ref={overviewRef} className="rp-kpi-grid">
+        <StatCard
+          label="Contract Value"
+          value={formatCurrency(contractValue, currencyCode)}
+          supporting="Booked revenue for this job"
+          icon="fa-solid fa-file-invoice-dollar"
+          tone="purple"
+        />
+        <StatCard
+          label="Estimated Cost"
+          value={formatCurrency(toNumber(project.estimatedCost), currencyCode)}
+          supporting="Expected production spend"
+          icon="fa-solid fa-calculator"
+          tone="blue"
+        />
+        <StatCard
+          label="Actual Cost"
+          value={formatCurrency(actualCost, currencyCode)}
+          supporting="Materials, labor, and expenses"
+          icon="fa-solid fa-money-bill-trend-up"
+          tone="red"
+        />
+        <StatCard
+          label="Gross Profit"
+          value={formatCurrency(grossProfit, currencyCode)}
+          supporting="Revenue minus actual cost"
+          icon="fa-solid fa-arrow-trend-up"
+          tone="green"
+        />
+        <StatCard
+          label="Profit Margin"
+          value={`${profitMargin.toFixed(1)}%`}
+          supporting="Margin on contract value"
+          icon="fa-solid fa-percent"
+          tone="green"
+        />
+        <StatCard
+          label="Progress"
+          value={`${progress}%`}
+          supporting="Job completion"
+          icon="fa-solid fa-gauge-high"
+          tone="orange"
+        />
+      </div>
 
-                <div className="mt-4 space-y-1">
-                  <DetailRow label="Client" value={getProjectClientName(project)} />
-                  <DetailRow label="Job Site" value={getProjectSite(project)} />
-                  <DetailRow label="Linked Quote" value={readText(project.quote?.quoteNumber) || "No estimate linked"} />
-                  <DetailRow label="Sync Mode" value={isCompletedJob ? "Locked on completion" : "Live with every job update"} />
-                </div>
+      {isMobile && (
+        <div className="sticky top-3 z-20 mb-4 overflow-x-auto rounded-2xl bg-white p-2 shadow-[0_2px_10px_rgba(30,30,63,0.06)]">
+          <Tabs value={mobileSection} onValueChange={(value) => scrollToSection(value as "overview" | "tasks" | "files" | "timeline")}>
+            <TabsList className="inline-flex w-max rounded-2xl bg-[#f7f7fb]">
+              <TabsTrigger value="overview" className="rounded-xl px-4">Overview</TabsTrigger>
+              <TabsTrigger value="tasks" className="rounded-xl px-4">Tasks</TabsTrigger>
+              <TabsTrigger value="files" className="rounded-xl px-4">Files</TabsTrigger>
+              <TabsTrigger value="timeline" className="rounded-xl px-4">Timeline</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+      )}
+
+      <div className="ir-workspace">
+        {/* ===== MAIN COLUMN ===== */}
+        <div className="ir-form-col">
+          {/* Financial breakdown */}
+          <article className="ir-form-card">
+            <PanelHead
+              icon="fa-solid fa-chart-pie"
+              title="Financial Visibility"
+              description="Contract value, actual spend, and profitability while the job moves through the board."
+            />
+            <dl className="ir-summary-list mt-4">
+              <div>
+                <dt>Material Cost</dt>
+                <dd>{formatCurrency(materialCost, currencyCode)}</dd>
               </div>
+              <div>
+                <dt>Labor Cost</dt>
+                <dd>{formatCurrency(laborCost, currencyCode)}</dd>
+              </div>
+              <div>
+                <dt>Other Expenses</dt>
+                <dd>{formatCurrency(expenseCost, currencyCode)}</dd>
+              </div>
+              <div>
+                <dt>Estimated Cost</dt>
+                <dd>{formatCurrency(toNumber(project.estimatedCost), currencyCode)}</dd>
+              </div>
+              <div>
+                <dt>Gross Profit</dt>
+                <dd>{formatCurrency(grossProfit, currencyCode)}</dd>
+              </div>
+              <div>
+                <dt>Profit Margin</dt>
+                <dd>{profitMargin.toFixed(1)}%</dd>
+              </div>
+            </dl>
+          </article>
 
-              {missedBillingAmount > 0 ? (
-                <div className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] p-4 shadow-sm">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-[#92400E] shadow-sm">
-                      <AlertCircle className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#0F172A]">You forgot to bill {formatCurrency(missedBillingAmount, currencyCode)}</p>
-                      <p className="mt-1 text-sm text-[#64748B]">
-                        Some labor or add-ons are still outside the live invoice draft.
-                      </p>
-                      <div className="mt-3 space-y-2">
-                        {missedBillingRows.map((row) => (
-                          <div
-                            key={row.label}
-                            className="flex items-center justify-between rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 text-sm"
-                          >
-                            <span className="text-[#64748B]">{row.label}</span>
-                            <span className="font-medium text-[#0F172A]">{formatCurrency(row.value, currencyCode)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] p-4 shadow-sm">
-                  <p className="text-sm font-semibold text-[#0F172A]">Billing coverage looks clean</p>
-                  <p className="mt-1 text-sm text-[#64748B]">
-                    Materials, billable labor, and selected add-ons are flowing into the invoice draft automatically.
-                  </p>
-                </div>
-              )}
-
-              {invoiceSuggestions.length > 0 ? (
-                <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Smart Suggestions</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {invoiceSuggestions.map((suggestion) => (
-                      <Button
-                        key={suggestion}
-                        type="button"
-                        variant="outline"
-                        className="rounded-md"
-                        onClick={() => navigate(`/projects/${id}/edit`)}
-                      >
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        {suggestion}
-                      </Button>
-                    ))}
+          {/* Invoice preview */}
+          <article className="ir-form-card">
+            <div className="ci-card-head">
+              <div className="ci-card-icon">
+                <i className="fa-solid fa-file-invoice" />
+              </div>
+              <div className="ci-card-titles">
+                <h2>Invoice Preview</h2>
+                <p>This job continuously builds the invoice draft so billing is ready when the roof is done.</p>
+              </div>
+              {liveInvoice ? (
+                <div className="ci-due-card">
+                  <div className="ci-due-text">
+                    <span className="ci-due-label">Draft total</span>
+                    <span className="ci-due-value">{formatCurrency(liveInvoiceTotal, currencyCode)}</span>
                   </div>
                 </div>
               ) : null}
             </div>
 
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-              {!liveInvoice ? (
-                <div className="rounded-md border border-dashed border-[#D7E3EA] bg-[#F8FAFC] px-6 py-12 text-center">
-                  <FileText className="mx-auto h-8 w-8 text-[#94A3B8]" />
-                  <h3 className="mt-4 text-lg font-semibold text-[#0F172A]">Invoice draft is being prepared</h3>
-                  <p className="mt-2 text-sm text-[#64748B]">
-                    Link this job to a client estimate and the invoice preview will appear here automatically.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-[#0F172A]">{readText(liveInvoice.invoiceNumber) || "Draft invoice"}</p>
-                      <p className="mt-1 text-xs text-[#64748B]">
-                        {isCompletedJob ? "Final values are locked and ready for client review." : "Updates as materials, labor, and add-ons change."}
-                      </p>
-                    </div>
-                    <Badge className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#334155]">
-                      {formatCurrency(liveInvoiceTotal, currencyCode)}
-                    </Badge>
+            <div className="mt-5 grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
+              <div className="space-y-4">
+                <div className={softTile}>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Draft Status</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="rp-tag blue">{liveInvoice ? liveInvoiceStatus.replace(/_/g, " ") : "Draft pending"}</span>
+                    <span className="rp-tag green">{isCompletedJob ? "Ready for review" : "Auto-sync active"}</span>
                   </div>
 
-                  <div className="mt-4 overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)]">
-                    <table className="w-full">
+                  <div className="mt-3">
+                    {isCompletedJob && liveInvoice ? (
+                      <button
+                        type="button"
+                        className="ci-primary-btn"
+                        onClick={() =>
+                          navigate(
+                            `/invoice/create?projectId=${encodeURIComponent(project.id)}&invoiceId=${encodeURIComponent(readText(liveInvoice.id))}&mode=review`,
+                          )
+                        }
+                      >
+                        <i className="fa-solid fa-file-lines" aria-hidden="true" />
+                        Review &amp; Send Invoice
+                      </button>
+                    ) : (
+                      <button type="button" className="ci-ghost-btn" onClick={() => navigate(`/projects/${id}/edit`)}>
+                        <i className="fa-solid fa-pen" aria-hidden="true" />
+                        Update Job Costs
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mt-4">
+                    <DetailRow label="Client" value={getProjectClientName(project)} />
+                    <DetailRow label="Job Site" value={getProjectSite(project)} />
+                    <DetailRow label="Linked Quote" value={readText(project.quote?.quoteNumber) || "No estimate linked"} />
+                    <DetailRow label="Sync Mode" value={isCompletedJob ? "Locked on completion" : "Live with every job update"} />
+                  </div>
+                </div>
+
+                {missedBillingAmount > 0 ? (
+                  <div className="rounded-[14px] border border-[#fde9c8] bg-[#fffaf2] p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="ir-stat-icon orange">
+                        <i className="fa-solid fa-circle-exclamation" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[#141428]">
+                          You forgot to bill {formatCurrency(missedBillingAmount, currencyCode)}
+                        </p>
+                        <p className="mt-1 text-xs text-[#8a8aa8]">
+                          Some labor or add-ons are still outside the live invoice draft.
+                        </p>
+                        <div className="mt-3 space-y-2">
+                          {missedBillingRows.map((row) => (
+                            <div
+                              key={row.label}
+                              className="flex items-center justify-between rounded-[10px] border border-[#f3ead9] bg-white px-3 py-2 text-xs"
+                            >
+                              <span className="text-[#6a6a8a]">{row.label}</span>
+                              <span className="font-semibold text-[#141428]">{formatCurrency(row.value, currencyCode)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="ir-status-card">
+                    <div className="ir-status-icon">
+                      <i className="fa-solid fa-circle-check" />
+                    </div>
+                    <div>
+                      <h3>Billing coverage looks clean</h3>
+                      <p>Materials, billable labor, and selected add-ons are flowing into the invoice draft automatically.</p>
+                    </div>
+                  </div>
+                )}
+
+                {invoiceSuggestions.length > 0 ? (
+                  <div className={softTile}>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Smart Suggestions</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {invoiceSuggestions.map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          className={taskSuggestionChip}
+                          onClick={() => navigate(`/projects/${id}/edit`)}
+                        >
+                          <i className="fa-solid fa-wand-magic-sparkles text-[#4413f6]" aria-hidden="true" />
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              <div>
+                {!liveInvoice ? (
+                  <div className="flex h-full flex-col items-center justify-center rounded-[14px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-6 py-12 text-center">
+                    <i className="fa-regular fa-file-lines text-3xl text-[#a0a0b8]" aria-hidden="true" />
+                    <h3 className="mt-4 text-base font-bold text-[#141428]">Invoice draft is being prepared</h3>
+                    <p className="mt-2 max-w-sm text-xs text-[#8a8aa8]">
+                      Link this job to a client estimate and the invoice preview will appear here automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="ci-preview">
+                    <div className="ci-preview-top">
+                      <div className="ci-preview-brand">
+                        <i className="fa-solid fa-house-chimney text-xl text-[#4413f6]" aria-hidden="true" />
+                        <div>
+                          <strong>{readText(liveInvoice.invoiceNumber) || "Draft invoice"}</strong>
+                          <span>{isCompletedJob ? "Final values locked" : "Live draft"}</span>
+                        </div>
+                      </div>
+                      <div className="ci-preview-meta">
+                        <h3>INVOICE</h3>
+                        <p>{formatCurrency(liveInvoiceTotal, currencyCode)}</p>
+                      </div>
+                    </div>
+
+                    <div className="ci-preview-cols">
+                      <div className="ci-preview-col">
+                        <h4>Billed To</h4>
+                        <p>
+                          {getProjectClientName(project)}
+                          <span>{getProjectSite(project)}</span>
+                        </p>
+                      </div>
+                      <div className="ci-preview-col">
+                        <h4>Sync</h4>
+                        <p>
+                          {isCompletedJob ? "Locked on completion" : "Live with every update"}
+                          <span>{liveInvoiceStatus.replace(/_/g, " ")}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <table className="ci-preview-table">
                       <thead>
-                        <tr className="border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]">
-                          <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Line Item</th>
-                          <th className="px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Qty</th>
-                          <th className="px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Rate</th>
-                          <th className="px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Amount</th>
+                        <tr>
+                          <th>Line Item</th>
+                          <th style={{ textAlign: "right" }}>Qty</th>
+                          <th style={{ textAlign: "right" }}>Rate</th>
+                          <th style={{ textAlign: "right" }}>Amount</th>
                         </tr>
                       </thead>
                       <tbody>
                         {liveInvoiceItems.map((item, index) => (
-                          <tr key={`${readText(item.description)}-${index}`} className="border-b border-[rgba(15,23,42,0.06)] last:border-b-0">
-                            <td className="px-3 py-3">
-                              <p className="text-sm font-medium text-[#0F172A]">{readText(item.description) || "Line item"}</p>
-                            </td>
-                            <td className="px-3 py-3 text-right text-sm text-[#475569]">{toNumber(item.quantity).toFixed(2)}</td>
-                            <td className="px-3 py-3 text-right text-sm text-[#475569]">{formatCurrency(toNumber(item.unitPrice), currencyCode)}</td>
-                            <td className="px-3 py-3 text-right text-sm font-medium text-[#0F172A]">{formatCurrency(toNumber(item.amount), currencyCode)}</td>
+                          <tr key={`${readText(item.description)}-${index}`}>
+                            <td>{readText(item.description) || "Line item"}</td>
+                            <td style={{ textAlign: "right" }}>{toNumber(item.quantity).toFixed(2)}</td>
+                            <td style={{ textAlign: "right" }}>{formatCurrency(toNumber(item.unitPrice), currencyCode)}</td>
+                            <td style={{ textAlign: "right" }}>{formatCurrency(toNumber(item.amount), currencyCode)}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                  </div>
 
-                  <div className="mt-4 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4 shadow-sm">
-                    <DetailRow label="Subtotal" value={formatCurrency(liveInvoiceSubtotal, currencyCode)} />
-                    <DetailRow
-                      label={liveInvoiceTaxRate > 0 ? `Taxes (${liveInvoiceTaxRate.toFixed(1)}%)` : "Taxes"}
-                      value={formatCurrency(liveInvoiceTaxAmount, currencyCode)}
-                    />
-                    <DetailRow label="Paid" value={formatCurrency(liveInvoiceAmountPaid, currencyCode)} />
-                    <DetailRow label="Amount Due" value={formatCurrency(liveInvoiceAmountDue || liveInvoiceTotal, currencyCode)} />
-                    <DetailRow label="Profit Margin" value={`${profitMargin.toFixed(1)}%`} />
+                    <div className="ci-preview-totals">
+                      <div>
+                        <span>Subtotal</span>
+                        <strong>{formatCurrency(liveInvoiceSubtotal, currencyCode)}</strong>
+                      </div>
+                      <div>
+                        <span>{liveInvoiceTaxRate > 0 ? `Taxes (${liveInvoiceTaxRate.toFixed(1)}%)` : "Taxes"}</span>
+                        <strong>{formatCurrency(liveInvoiceTaxAmount, currencyCode)}</strong>
+                      </div>
+                      <div>
+                        <span>Paid</span>
+                        <strong>{formatCurrency(liveInvoiceAmountPaid, currencyCode)}</strong>
+                      </div>
+                      <div className="ci-preview-grand">
+                        <span>Amount Due</span>
+                        <strong>{formatCurrency(liveInvoiceAmountDue || liveInvoiceTotal, currencyCode)}</strong>
+                      </div>
+                    </div>
                   </div>
-                </>
-              )}
+                )}
+              </div>
             </div>
-          </CardContent>
-        </Card>
-        </div>
+          </article>
 
-        <div>
-        <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-semibold text-[#0F172A]">Production</CardTitle>
-            <p className="text-sm text-[#64748B]">
-              Crew readiness, permit and insurance checkpoints, and field execution details for this roofing job.
-            </p>
-          </CardHeader>
-          <CardContent className="grid gap-4 xl:grid-cols-[1.1fr,0.9fr]">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                  <Users className="h-3.5 w-3.5" />
-                  Crew Assigned
-                </div>
-                <p className="mt-2 text-lg font-semibold text-[#0F172A]">{crewSummary}</p>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  {hasCrewAssignment
-                    ? "Crew assignment captured for this job"
-                    : "Assign a crew when production is ready"}
+          {/* Production */}
+          <article className="ir-form-card">
+            <PanelHead
+              icon="fa-solid fa-helmet-safety"
+              title="Production"
+              description="Crew readiness, permit and insurance checkpoints, and field execution details for this roofing job."
+            />
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className={softTile}>
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Crew Assigned</p>
+                <p className="mt-2 text-base font-bold text-[#141428]">{crewSummary}</p>
+                <p className="mt-1 text-xs text-[#8a8aa8]">
+                  {hasCrewAssignment ? "Crew assignment captured for this job" : "Assign a crew when production is ready"}
                 </p>
               </div>
 
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                  <HardHat className="h-3.5 w-3.5" />
-                  Work Status
-                </div>
-                <p className="mt-2 text-lg font-semibold text-[#0F172A]">{workStatus}</p>
-                <p className="mt-1 text-xs text-[#64748B]">
+              <div className={softTile}>
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Work Status</p>
+                <p className="mt-2 text-base font-bold text-[#141428]">{workStatus}</p>
+                <p className="mt-1 text-xs text-[#8a8aa8]">
                   {stageKey === "production" ? "This job is currently in field operations." : "Move the job to Production when crews are scheduled."}
                 </p>
               </div>
 
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                  <ShieldEllipsis className="h-3.5 w-3.5" />
-                  Permit
+              <div className={softTile}>
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Permit</p>
+                <div className="mt-2">
+                  <span className={`rp-tag ${getToneTag(permit.tone)}`}>{permit.label}</span>
                 </div>
-                <div className={cn("mt-3 inline-flex rounded-md border px-2.5 py-1 text-xs font-medium", getIndicatorToneClasses(permit.tone))}>
-                  {permit.label}
-                </div>
-                <div className="mt-4 space-y-2 text-sm text-[#475569]">
+                <div className="mt-3">
                   <DetailRow label="Permit Number" value={readText(project.permitNumber) || "Not captured"} />
                   <DetailRow label="Submitted" value={formatTimelineDate(project.permitPulledDate)} />
                   <DetailRow label="Approved" value={formatTimelineDate(project.permitApprovedDate)} />
                 </div>
               </div>
 
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Insurance
+              <div className={softTile}>
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Insurance</p>
+                <div className="mt-2">
+                  <span className={`rp-tag ${getToneTag(insurance.tone)}`}>{insurance.label}</span>
                 </div>
-                <div className={cn("mt-3 inline-flex rounded-md border px-2.5 py-1 text-xs font-medium", getIndicatorToneClasses(insurance.tone))}>
-                  {insurance.label}
-                </div>
-                <div className="mt-4 space-y-2 text-sm text-[#475569]">
+                <div className="mt-3">
                   <DetailRow label="Carrier" value={readText(project.insuranceCompany) || "Not needed"} />
                   <DetailRow label="Claim #" value={readText(project.claimNumber) || "Not captured"} />
                   <DetailRow label="Policy #" value={readText(project.policyNumber) || "Not captured"} />
@@ -919,270 +954,402 @@ export default function ProjectDetailPage() {
               </div>
             </div>
 
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-              <h3 className="text-sm font-semibold text-[#0F172A]">Field Snapshot</h3>
-              <div className="mt-4 space-y-1">
-                <DetailRow label="Start Date" value={formatTimelineDate(startDate)} />
-                <DetailRow label="Target Finish" value={formatTimelineDate(dueDate)} />
-                <DetailRow label="Job Site" value={getProjectSite(project)} />
-                <DetailRow label="Roof Type" value={readText(project.roofType) || "Not captured"} />
-                <DetailRow label="Manufacturer" value={readText(project.shingleManufacturer) || "Not captured"} />
-                <DetailRow label="Color" value={readText(project.shingleColor) || "Not captured"} />
-              </div>
-
-              <div className="mt-5 rounded-md border border-[#E0F2FE] bg-[#F0F9FF] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5b4bd5]">Overview</p>
-                <p className="mt-2 text-sm text-[#0F172A]">
-                  {stageMeta.description}. Current next step: <span className="font-semibold">{getNextAction(project)}</span>.
-                </p>
-              </div>
-
-              {members.length > 0 ? (
-                <div className="mt-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">Assigned Team</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {members.slice(0, 8).map((member) => (
-                      <Badge key={readText(member.id) || getMemberName(member)} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#334155]">
-                        {getMemberName(member)}
-                      </Badge>
-                    ))}
-                  </div>
+            <div className="mt-4 grid gap-4 xl:grid-cols-2">
+              <div className={softTile}>
+                <h3 className="text-sm font-bold text-[#141428]">Field Snapshot</h3>
+                <div className="mt-3">
+                  <DetailRow label="Start Date" value={formatTimelineDate(startDate)} />
+                  <DetailRow label="Target Finish" value={formatTimelineDate(dueDate)} />
+                  <DetailRow label="Job Site" value={getProjectSite(project)} />
+                  <DetailRow label="Roof Type" value={readText(project.roofType) || "Not captured"} />
+                  <DetailRow label="Manufacturer" value={readText(project.shingleManufacturer) || "Not captured"} />
+                  <DetailRow label="Color" value={readText(project.shingleColor) || "Not captured"} />
                 </div>
-              ) : null}
-            </div>
-          </CardContent>
-        </Card>
-        </div>
-
-        <div ref={tasksRef}>
-        <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
-          <CardHeader className="pb-2">
-            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-              <div>
-                <CardTitle className="text-lg font-semibold text-[#0F172A]">Tasks</CardTitle>
-                <p className="mt-1 text-sm text-[#64748B]">
-                  Roofing-specific work items for inspection, permit coordination, installation, and closeout.
-                </p>
               </div>
-              <Button className="rounded-md bg-[#5b4bd5] hover:bg-[#155E75]" onClick={() => setShowAddTask(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Roofing Task
-              </Button>
+
+              <div className="flex flex-col gap-4">
+                <div className="rounded-[14px] border border-[#eceafb] bg-[#fbfaff] p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4413f6]">Overview</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#3a3a3a]">
+                    {stageMeta.description}. Current next step:{" "}
+                    <span className="font-bold text-[#141428]">{getNextAction(project)}</span>.
+                  </p>
+                </div>
+
+                {members.length > 0 ? (
+                  <div className={softTile}>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Assigned Team</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {members.slice(0, 8).map((member) => (
+                        <span key={readText(member.id) || getMemberName(member)} className="rp-tag purple">
+                          {getMemberName(member)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="mb-4 flex flex-wrap gap-2">
+          </article>
+
+          {/* Tasks */}
+          <article ref={tasksRef} className="ir-form-card">
+            <div className="ci-card-head">
+              <div className="ci-card-icon">
+                <i className="fa-regular fa-square-check" />
+              </div>
+              <div className="ci-card-titles">
+                <h2>Tasks</h2>
+                <p>Roofing-specific work items for inspection, permit coordination, installation, and closeout.</p>
+              </div>
+              <div className="ml-auto">
+                <button type="button" className="ci-primary-btn" onClick={() => setShowAddTask(true)}>
+                  <i className="fa-solid fa-plus" aria-hidden="true" />
+                  Add Roofing Task
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
               {ROOFING_TASK_SUGGESTIONS.map((suggestion) => (
                 <button
                   key={suggestion}
                   type="button"
                   onClick={() => setNewTask((current) => ({ ...current, title: suggestion }))}
-                  className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-1.5 text-sm text-[#334155] transition hover:border-[#BAE6FD] hover:bg-[#F0F9FF]"
+                  className={taskSuggestionChip}
                 >
                   {suggestion}
                 </button>
               ))}
             </div>
 
-            <div className="mb-5 grid gap-3 md:grid-cols-3">
-              <StatCard label="Open Tasks" value={String(displayTasks.length - doneTasks)} supporting="Still in progress" />
-              <StatCard label="Completed" value={String(doneTasks)} supporting="Finished work items" accent={doneTasks > 0} />
-              <StatCard
-                label="Completion"
-                value={`${displayTasks.length ? Math.round((doneTasks / displayTasks.length) * 100) : 0}%`}
-                supporting="Task completion across this job"
-              />
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div className="ir-stat-card">
+                <div className="ir-stat-icon orange">
+                  <i className="fa-regular fa-clock" />
+                </div>
+                <div>
+                  <strong>{displayTasks.length - doneTasks}</strong>
+                  <span>Open Tasks</span>
+                </div>
+              </div>
+              <div className="ir-stat-card">
+                <div className="ir-stat-icon green">
+                  <i className="fa-solid fa-circle-check" />
+                </div>
+                <div>
+                  <strong>{doneTasks}</strong>
+                  <span>Completed</span>
+                </div>
+              </div>
+              <div className="ir-stat-card">
+                <div className="ir-stat-icon purple">
+                  <i className="fa-solid fa-gauge-high" />
+                </div>
+                <div>
+                  <strong>{displayTasks.length ? Math.round((doneTasks / displayTasks.length) * 100) : 0}%</strong>
+                  <span>Completion</span>
+                </div>
+              </div>
             </div>
 
-            {loadingTasks ? (
-              <div className="flex items-center justify-center py-12 text-sm text-[#64748B]">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#5b4bd5]" />
-                Loading roofing tasks...
-              </div>
-            ) : displayTasks.length === 0 ? (
-              <div className="rounded-md border border-dashed border-[#D7E3EA] bg-[#F8FAFC] px-6 py-14 text-center">
-                <CheckSquare className="mx-auto h-8 w-8 text-[#94A3B8]" />
-                <h3 className="mt-4 text-lg font-semibold text-[#0F172A]">No tasks on this job yet</h3>
-                <p className="mt-2 text-sm text-[#64748B]">
-                  Start with inspection, permit submission, or material ordering so the crew has a clear next step.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {displayTasks.map((task, index) => (
-                  <div key={readText(task.id) || `${task.normalizedTitle}-${index}`} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge className={cn("rounded-md border px-2 py-1 text-xs font-medium", getTaskStatusTone(task.status))}>
-                            {task.statusLabel}
-                          </Badge>
-                          <Badge className={cn("rounded-md border px-2 py-1 text-xs font-medium", getTaskPriorityTone(task.priority))}>
-                            {readText(task.priority) || "Medium"}
-                          </Badge>
+            <div className="mt-4">
+              {loadingTasks ? (
+                <div className="flex items-center justify-center py-10 text-sm text-[#8a8aa8]">
+                  <i className="fa-solid fa-circle-notch fa-spin mr-2 text-[#4413f6]" aria-hidden="true" />
+                  Loading roofing tasks...
+                </div>
+              ) : displayTasks.length === 0 ? (
+                <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-6 py-12 text-center">
+                  <i className="fa-regular fa-square-check text-3xl text-[#a0a0b8]" aria-hidden="true" />
+                  <h3 className="mt-3 text-base font-bold text-[#141428]">No tasks on this job yet</h3>
+                  <p className="mt-2 max-w-md text-xs text-[#8a8aa8]">
+                    Start with inspection, permit submission, or material ordering so the crew has a clear next step.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {displayTasks.map((task, index) => (
+                    <div
+                      key={readText(task.id) || `${task.normalizedTitle}-${index}`}
+                      className="rounded-[14px] border border-[#ececf4] bg-white p-4 shadow-[0_2px_8px_rgba(30,30,63,0.03)] transition-shadow hover:border-[#d9d4f8] hover:shadow-[0_8px_18px_rgba(108,92,231,0.08)]"
+                    >
+                      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`rp-tag ${getTaskStatusTone(task.status)}`}>{task.statusLabel}</span>
+                            <span className={`rp-tag ${getTaskPriorityTone(task.priority)}`}>{readText(task.priority) || "Medium"}</span>
+                          </div>
+                          <h3 className="mt-2 text-sm font-bold text-[#141428]">{task.normalizedTitle}</h3>
+                          {readText(task.description) ? (
+                            <p className="mt-1 text-xs text-[#6a6a8a]">{readText(task.description)}</p>
+                          ) : null}
                         </div>
-                        <h3 className="mt-3 text-base font-semibold text-[#0F172A]">{task.normalizedTitle}</h3>
-                        {readText(task.description) ? (
-                          <p className="mt-1 text-sm text-[#64748B]">{readText(task.description)}</p>
-                        ) : null}
-                      </div>
 
-                      <div className="grid gap-2 text-sm text-[#475569] sm:grid-cols-3 lg:min-w-[360px]">
-                        <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-2">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Due</p>
-                          <p className="mt-1 font-medium text-[#0F172A]">{formatTimelineDate(readText(task.dueDate))}</p>
-                        </div>
-                        <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-2">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Assignee</p>
-                          <p className="mt-1 font-medium text-[#0F172A]">{getAssigneeLabel(task)}</p>
-                        </div>
-                        <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-2">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Relative</p>
-                          <p className="mt-1 font-medium text-[#0F172A]">{formatRelativeTimeline(readText(task.dueDate))}</p>
+                        <div className="grid gap-2 sm:grid-cols-3 lg:min-w-[360px]">
+                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Due</p>
+                            <p className="mt-1 text-xs font-semibold text-[#141428]">{formatTimelineDate(readText(task.dueDate))}</p>
+                          </div>
+                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Assignee</p>
+                            <p className="mt-1 truncate text-xs font-semibold text-[#141428]">{getAssigneeLabel(task)}</p>
+                          </div>
+                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Relative</p>
+                            <p className="mt-1 text-xs font-semibold text-[#141428]">{formatRelativeTimeline(readText(task.dueDate))}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-        </div>
-
-        <div ref={filesRef}>
-        <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
-          <CardHeader className="pb-2">
-            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-              <div>
-                <CardTitle className="text-lg font-semibold text-[#0F172A]">Files</CardTitle>
-                <p className="mt-1 text-sm text-[#64748B]">
-                  Documents are grouped the way a roofing team expects: inspection, contract, permit, insurance, and operations.
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-md"
-                onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
-              >
-                <Upload className="mr-2 h-4 w-4" />
-                Manage Files
-              </Button>
+                  ))}
+                </div>
+              )}
             </div>
-          </CardHeader>
-          <CardContent>
-            {loadingFiles ? (
-              <div className="flex items-center justify-center py-12 text-sm text-[#64748B]">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#5b4bd5]" />
-                Loading job files...
-              </div>
-            ) : (
-              <div className="grid gap-4 xl:grid-cols-2">
-                {groupedFiles.map((group) => (
-                  <div key={group.key} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-base font-semibold text-[#0F172A]">{getCategoryGroupLabel(group.key)}</h3>
-                        <p className="mt-1 text-sm text-[#64748B]">{group.items.length} file{group.items.length === 1 ? "" : "s"}</p>
-                      </div>
-                      <Badge className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#334155]">
-                        {group.label}
-                      </Badge>
-                    </div>
+          </article>
 
-                    <div className="mt-4 space-y-3">
-                      {group.items.length === 0 ? (
-                        <div className="rounded-md border border-dashed border-[#D7E3EA] bg-[#F8FAFC] px-3 py-5 text-center text-sm text-[#94A3B8]">
-                          No {group.label.toLowerCase()} files yet
+          {/* Files */}
+          <article ref={filesRef} className="ir-form-card">
+            <div className="ci-card-head">
+              <div className="ci-card-icon">
+                <i className="fa-regular fa-folder-open" />
+              </div>
+              <div className="ci-card-titles">
+                <h2>Files</h2>
+                <p>Documents are grouped the way a roofing team expects: inspection, contract, permit, insurance, and operations.</p>
+              </div>
+              <div className="ml-auto">
+                <button
+                  type="button"
+                  className="ci-ghost-btn"
+                  onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
+                >
+                  <i className="fa-solid fa-upload" aria-hidden="true" />
+                  Manage Files
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              {loadingFiles ? (
+                <div className="flex items-center justify-center py-10 text-sm text-[#8a8aa8]">
+                  <i className="fa-solid fa-circle-notch fa-spin mr-2 text-[#4413f6]" aria-hidden="true" />
+                  Loading job files...
+                </div>
+              ) : (
+                <div className="grid gap-4 xl:grid-cols-2">
+                  {groupedFiles.map((group) => (
+                    <div key={group.key} className="rounded-[14px] border border-[#ececf4] bg-white p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <h3 className="text-sm font-bold text-[#141428]">{getCategoryGroupLabel(group.key)}</h3>
+                          <p className="mt-1 text-xs text-[#8a8aa8]">
+                            {group.items.length} file{group.items.length === 1 ? "" : "s"}
+                          </p>
                         </div>
-                      ) : (
-                        group.items.map((item) => (
-                          <div key={item.id} className="flex items-start justify-between gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-3">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white text-[#5b4bd5] shadow-sm">
-                                  <FileText className="h-4 w-4" />
+                        <span className="rp-tag purple">{group.label}</span>
+                      </div>
+
+                      <div className="mt-3 space-y-3">
+                        {group.items.length === 0 ? (
+                          <div className="rounded-[10px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-3 py-4 text-center text-xs text-[#a0a0b8]">
+                            No {group.label.toLowerCase()} files yet
+                          </div>
+                        ) : (
+                          group.items.map((item) => (
+                            <div
+                              key={item.id}
+                              className="flex items-start justify-between gap-3 rounded-[10px] border border-[#f1f0f8] bg-[#fbfaff] p-3"
+                            >
+                              <div className="flex min-w-0 items-center gap-2">
+                                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] bg-white text-[#4413f6] shadow-[0_1px_3px_rgba(30,20,90,0.06)]">
+                                  <i className="fa-regular fa-file-lines" aria-hidden="true" />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="truncate text-sm font-semibold text-[#0F172A]">{item.title}</p>
-                                  <p className="text-xs text-[#64748B]">
+                                  <p className="truncate text-xs font-bold text-[#141428]">{item.title}</p>
+                                  <p className="text-[11px] text-[#8a8aa8]">
                                     {item.sourceLabel} • {item.dateLabel}
                                   </p>
                                 </div>
                               </div>
+
+                              {item.href ? (
+                                <a
+                                  href={item.href}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="rounded-[8px] border border-[#e4e1f3] bg-white p-2 text-[#4413f6] transition-colors hover:border-[#c9c0f5]"
+                                >
+                                  <i className="fa-solid fa-download" aria-hidden="true" />
+                                </a>
+                              ) : null}
                             </div>
-
-                            {item.href ? (
-                              <a
-                                href={item.href}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-2 text-[#5b4bd5] transition hover:bg-[#F0F9FF]"
-                              >
-                                <Download className="h-4 w-4" />
-                              </a>
-                            ) : null}
-                          </div>
-                        ))
-                      )}
+                          ))
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </article>
+
+          {/* Timeline */}
+          <article ref={timelineRef} className="ir-form-card">
+            <PanelHead
+              icon="fa-solid fa-clock-rotate-left"
+              title="Activity Timeline"
+              description="A running history of updates, task changes, and activity around this roofing job."
+            />
+            <div className="mt-4">
+              <ActivityTimeline entityType="Project" entityId={id!} />
+            </div>
+          </article>
         </div>
 
-        <div ref={timelineRef}>
-        <Card className="mt-6 rounded-md border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-lg transition-all">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-semibold text-[#0F172A]">Activity Timeline</CardTitle>
-            <p className="text-sm text-[#64748B]">
-              A running history of updates, task changes, and activity around this roofing job.
-            </p>
-          </CardHeader>
-          <CardContent>
-            <ActivityTimeline entityType="Project" entityId={id!} />
-          </CardContent>
-        </Card>
-        </div>
+        {/* ===== ASIDE ===== */}
+        <aside className="ir-aside">
+          <article className="ir-summary-card">
+            <h3>Job Summary</h3>
+            <dl className="ir-summary-list">
+              <div>
+                <dt>Job Code</dt>
+                <dd>{getProjectCode(project)}</dd>
+              </div>
+              <div>
+                <dt>Stage</dt>
+                <dd>{stageMeta.label}</dd>
+              </div>
+              <div>
+                <dt>Job Type</dt>
+                <dd>{getProjectJobType(project)}</dd>
+              </div>
+              <div>
+                <dt>Client</dt>
+                <dd>{getProjectClientName(project)}</dd>
+              </div>
+              <div>
+                <dt>Job Site</dt>
+                <dd>{getProjectSite(project)}</dd>
+              </div>
+              <div>
+                <dt>Start</dt>
+                <dd>{formatTimelineDate(startDate)}</dd>
+              </div>
+              <div>
+                <dt>Target Finish</dt>
+                <dd>{formatTimelineDate(dueDate)}</dd>
+              </div>
+              <div>
+                <dt>Crew</dt>
+                <dd>{crewSummary}</dd>
+              </div>
+              <div>
+                <dt>Next Action</dt>
+                <dd>{getNextAction(project)}</dd>
+              </div>
+              <div>
+                <dt>Work Status</dt>
+                <dd>{workStatus}</dd>
+              </div>
+            </dl>
+
+            <div className="ir-progress-row mt-4">{progress}% Complete</div>
+            <div className="ir-progress-track">
+              <span style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }} />
+            </div>
+            <p className="mt-2 text-[11px] text-[#8a8aa8]">{formatRelativeTimeline(dueDate)}</p>
+          </article>
+
+          {stageOptions.length > 0 ? (
+            <article className="ir-summary-card">
+              <h3>Automated Stage</h3>
+              <div className="ci-field">
+                <label htmlFor="project-stage">Pipeline stage</label>
+                <select
+                  id="project-stage"
+                  className="ci-select"
+                  value={readText(project.stage?.id)}
+                  onChange={(event) => handleStageChange(event.target.value)}
+                  disabled={updatingStage}
+                >
+                  {stageOptions.map((stage) => (
+                    <option key={stage.id} value={stage.id}>
+                      {stage.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-[#8a8aa8]">
+                {updatingStage
+                  ? "Running stage workflow..."
+                  : "Changing this stage triggers project tasks, billing, and follow-up automation."}
+              </p>
+            </article>
+          ) : null}
+
+          <article className="ir-summary-card">
+            <h3>Stage Progress</h3>
+            <RoofingStageRail currentStage={stageKey} />
+          </article>
+
+          <article className="ir-status-card">
+            <div className="ir-status-icon">
+              <i className={isCompletedJob ? "fa-solid fa-circle-check" : "fa-solid fa-helmet-safety"} />
+            </div>
+            <div>
+              <h3>{isCompletedJob ? "Job completed" : stageMeta.label}</h3>
+              <p>{stageMeta.description}</p>
+            </div>
+          </article>
+
+          <article className="ir-summary-card">
+            <h3>Quick Actions</h3>
+            <div className="ir-quick-actions">
+              <button type="button" className="ir-quick purple" onClick={() => navigate(`/projects/${id}/edit`)}>
+                <i className="fa-solid fa-pen" aria-hidden="true" /> Update Job Costs
+              </button>
+              <button type="button" className="ir-quick orange" onClick={() => setShowAddTask(true)}>
+                <i className="fa-solid fa-plus" aria-hidden="true" /> Add Roofing Task
+              </button>
+              <button
+                type="button"
+                className="ir-quick blue"
+                onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
+              >
+                <i className="fa-solid fa-upload" aria-hidden="true" /> Manage Files
+              </button>
+              <button type="button" className="ir-quick green" onClick={() => navigate("/projects")}>
+                <i className="fa-solid fa-briefcase" aria-hidden="true" /> Operations Board
+              </button>
+            </div>
+          </article>
+        </aside>
       </div>
 
       {isMobile ? (
-        <div className="fixed inset-x-4 bottom-4 z-40 grid grid-cols-3 gap-2 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/95 p-2 shadow-2xl backdrop-blur">
-          <Button
-            type="button"
-            variant="outline"
-            className="rounded-xl"
-            onClick={() => navigate(`/projects/${id}/edit`)}
-          >
-            <Pencil className="mr-1.5 h-4 w-4" />
+        <div className="fixed inset-x-4 bottom-4 z-40 grid grid-cols-3 gap-2 rounded-2xl border border-[#ececf4] bg-white/95 p-2 shadow-2xl backdrop-blur">
+          <button type="button" className="ir-btn-ghost justify-center" onClick={() => navigate(`/projects/${id}/edit`)}>
+            <i className="fa-solid fa-pen" aria-hidden="true" />
             Update
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="rounded-xl"
-            onClick={() => setShowAddTask(true)}
-          >
-            <Plus className="mr-1.5 h-4 w-4" />
+          </button>
+          <button type="button" className="ir-btn-ghost justify-center" onClick={() => setShowAddTask(true)}>
+            <i className="fa-solid fa-plus" aria-hidden="true" />
             Task
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            className="rounded-xl bg-[#5b4bd5] hover:bg-[#155E75]"
+            className="ir-btn-primary justify-center"
             onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
           >
-            <Download className="mr-1.5 h-4 w-4" />
+            <i className="fa-solid fa-download" aria-hidden="true" />
             File
-          </Button>
+          </button>
         </div>
       ) : null}
 
       <Dialog open={showAddTask} onOpenChange={setShowAddTask}>
-        <DialogContent className="rounded-md sm:max-w-[560px]">
+        <DialogContent className="sm:max-w-[560px]">
           <DialogHeader>
             <DialogTitle>Add Roofing Task</DialogTitle>
             <DialogDescription>
@@ -1197,129 +1364,133 @@ export default function ProjectDetailPage() {
                   key={suggestion}
                   type="button"
                   onClick={() => setNewTask((current) => ({ ...current, title: suggestion }))}
-                  className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-1.5 text-sm text-[#334155] transition hover:border-[#BAE6FD] hover:bg-[#F0F9FF]"
+                  className={taskSuggestionChip}
                 >
                   {suggestion}
                 </button>
               ))}
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="task-title">Task Name</Label>
-              <Input
+            <div className="ci-field">
+              <label htmlFor="task-title">Task Name</label>
+              <input
                 id="task-title"
+                className="ci-input"
+                style={{ paddingLeft: 14 }}
                 placeholder="Inspection"
                 value={newTask.title}
                 onChange={(event) => setNewTask((current) => ({ ...current, title: event.target.value }))}
-                className="rounded-md"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="task-description">Description</Label>
-              <Textarea
+            <div className="ci-field">
+              <label htmlFor="task-description">Description</label>
+              <textarea
                 id="task-description"
+                className="ci-textarea"
+                style={{ paddingLeft: 14 }}
                 placeholder="Add notes for the crew, permit runner, or office team..."
                 value={newTask.description}
                 onChange={(event) => setNewTask((current) => ({ ...current, description: event.target.value }))}
-                className="rounded-md"
               />
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label>Priority</Label>
-                <Select value={newTask.priority} onValueChange={(value) => setNewTask((current) => ({ ...current, priority: value }))}>
-                  <SelectTrigger className="rounded-md">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-md">
-                    <SelectItem value="LOW">Low</SelectItem>
-                    <SelectItem value="MEDIUM">Medium</SelectItem>
-                    <SelectItem value="HIGH">High</SelectItem>
-                    <SelectItem value="URGENT">Urgent</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="ci-field">
+                <label htmlFor="task-priority">Priority</label>
+                <select
+                  id="task-priority"
+                  className="ci-select"
+                  value={newTask.priority}
+                  onChange={(event) => setNewTask((current) => ({ ...current, priority: event.target.value }))}
+                >
+                  <option value="LOW">Low</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="HIGH">High</option>
+                  <option value="URGENT">Urgent</option>
+                </select>
               </div>
 
-              <div className="space-y-1.5">
-                <Label>Status</Label>
-                <Select value={newTask.status} onValueChange={(value) => setNewTask((current) => ({ ...current, status: value }))}>
-                  <SelectTrigger className="rounded-md">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-md">
-                    <SelectItem value="TODO">To Do</SelectItem>
-                    <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                    <SelectItem value="DONE">Done</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="ci-field">
+                <label htmlFor="task-status">Status</label>
+                <select
+                  id="task-status"
+                  className="ci-select"
+                  value={newTask.status}
+                  onChange={(event) => setNewTask((current) => ({ ...current, status: event.target.value }))}
+                >
+                  <option value="TODO">To Do</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="DONE">Done</option>
+                </select>
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="task-due-date">Due Date</Label>
-                <Input
+              <div className="ci-field">
+                <label htmlFor="task-due-date">Due Date</label>
+                <input
                   id="task-due-date"
                   type="date"
+                  className="ci-input"
+                  style={{ paddingLeft: 14 }}
                   value={newTask.dueDate}
                   onChange={(event) => setNewTask((current) => ({ ...current, dueDate: event.target.value }))}
-                  className="rounded-md"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label>Assign To</Label>
-                <Select value={newTask.assignedToId} onValueChange={(value) => setNewTask((current) => ({ ...current, assignedToId: value }))}>
-                  <SelectTrigger className="rounded-md">
-                    <SelectValue placeholder="Unassigned" />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-md">
-                    <SelectItem value="none">Unassigned</SelectItem>
-                    {employees.map((employee) => {
-                      const user = (employee.user as Record<string, unknown> | undefined) || {};
-                      const employeeId = readText(user.id) || readText(employee.id);
-                      const employeeName = [readText(user.firstName), readText(user.lastName)]
-                        .filter(Boolean)
-                        .join(" ")
-                        .trim();
+              <div className="ci-field">
+                <label htmlFor="task-assignee">Assign To</label>
+                <select
+                  id="task-assignee"
+                  className="ci-select"
+                  value={newTask.assignedToId}
+                  onChange={(event) => setNewTask((current) => ({ ...current, assignedToId: event.target.value }))}
+                >
+                  <option value="none">Unassigned</option>
+                  {employees.map((employee) => {
+                    const user = (employee.user as Record<string, unknown> | undefined) || {};
+                    const employeeId = readText(user.id) || readText(employee.id);
+                    const employeeName = [readText(user.firstName), readText(user.lastName)]
+                      .filter(Boolean)
+                      .join(" ")
+                      .trim();
 
-                      if (!employeeId || !employeeName) return null;
+                    if (!employeeId || !employeeName) return null;
 
-                      return (
-                        <SelectItem key={employeeId} value={employeeId}>
-                          {employeeName}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
+                    return (
+                      <option key={employeeId} value={employeeId}>
+                        {employeeName}
+                      </option>
+                    );
+                  })}
+                </select>
               </div>
             </div>
           </div>
 
           <DialogFooter>
-            <Button variant="outline" className="rounded-md" onClick={() => setShowAddTask(false)}>
+            <button type="button" className="ci-ghost-btn" onClick={() => setShowAddTask(false)}>
               Cancel
-            </Button>
-            <Button
-              className="rounded-md bg-[#5b4bd5] hover:bg-[#155E75]"
+            </button>
+            <button
+              type="button"
+              className="ci-primary-btn"
               onClick={handleCreateTask}
               disabled={creatingTask || !newTask.title.trim()}
             >
               {creatingTask ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
                   Creating...
                 </>
               ) : (
                 <>
-                  <Plus className="mr-2 h-4 w-4" />
+                  <i className="fa-solid fa-plus" aria-hidden="true" />
                   Create Task
                 </>
               )}
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

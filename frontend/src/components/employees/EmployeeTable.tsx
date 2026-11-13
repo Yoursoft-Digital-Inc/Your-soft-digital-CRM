@@ -1,26 +1,6 @@
 import React from 'react';
 import { format } from 'date-fns';
-import { 
-  MoreHorizontal, 
-  Eye, 
-  Edit, 
-  Trash2, 
-  Mail, 
-  Phone,
-  ArrowUpDown
-} from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,12 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Employee } from './types';
-import { 
-  getEmployeeStatusConfig, 
-  getEmploymentTypeConfig, 
-  getInitials,
-  formatCurrency 
-} from './utils';
+import { getEmployeeStatusConfig, getInitials } from './utils';
 
 interface EmployeeTableProps {
   employees: Employee[];
@@ -58,151 +33,113 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
   onEdit,
   onDelete,
   onSort,
-  sortField,
-  sortDirection,
 }) => {
   const allSelected = employees.length > 0 && selectedIds.length === employees.length;
-  const someSelected = selectedIds.length > 0 && selectedIds.length < employees.length;
-
-  const SortableHeader = ({ field, children }: { field: string; children: React.ReactNode }) => (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-3 h-8 hover:bg-transparent"
-      onClick={() => onSort?.(field)}
-    >
-      {children}
-      <ArrowUpDown className="ml-2 h-4 w-4" />
-    </Button>
-  );
 
   return (
-    <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
-      <Table>
-        <TableHeader>
-          <TableRow className="bg-white/5/50">
-            <TableHead className="w-12">
-              <Checkbox 
-                checked={allSelected}
-                onCheckedChange={onSelectAll}
-                ref={(ref) => {
-                  if (ref) {
-                    (ref as HTMLButtonElement).dataset.indeterminate = someSelected ? 'true' : 'false';
-                  }
-                }}
-              />
-            </TableHead>
-            <TableHead>
-              <SortableHeader field="name">Employee</SortableHeader>
-            </TableHead>
-            <TableHead>
-              <SortableHeader field="department">Department</SortableHeader>
-            </TableHead>
-            <TableHead>
-              <SortableHeader field="status">Status</SortableHeader>
-            </TableHead>
-            <TableHead>
-              <SortableHeader field="type">Type</SortableHeader>
-            </TableHead>
-            <TableHead>
-              <SortableHeader field="joinDate">Join Date</SortableHeader>
-            </TableHead>
-            <TableHead>Contact</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {employees.map((employee) => {
-            const statusConfig = getEmployeeStatusConfig(employee.status);
-            const employmentConfig = getEmploymentTypeConfig(employee.employmentType);
-            const isSelected = selectedIds.includes(employee.id);
+    <div className="at-card at-table-card" style={{ marginBottom: 18 }}>
+      <div className="at-card-head">
+        <strong>Employee Directory</strong>
+        <span className="at-card-sub">{employees.length} records</span>
+      </div>
+      <div className="at-table-wrap">
+        <table className="at-table">
+          <thead>
+            <tr>
+              <th style={{ width: 40 }}>
+                <Checkbox checked={allSelected} onCheckedChange={onSelectAll} aria-label="Select all employees" />
+              </th>
+              <th><button type="button" className="ae-view-all" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => onSort?.('name')}>Employee</button></th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Type</th>
+              <th>Join Date</th>
+              <th>Contact</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {employees.map((employee) => {
+              const statusConfig = getEmployeeStatusConfig(employee.status);
+              const isSelected = selectedIds.includes(employee.id);
 
-            return (
-              <TableRow 
-                key={employee.id}
-                className={isSelected ? 'bg-[#6c5ce7]/5' : ''}
-              >
-                <TableCell>
-                  <Checkbox 
-                    checked={isSelected}
-                    onCheckedChange={(checked) => onSelectOne(employee.id, checked as boolean)}
-                  />
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={employee.avatar} />
-                      <AvatarFallback className="bg-[#6c5ce7]/10 text-[#6c5ce7]">
+              return (
+                <tr key={employee.id} style={isSelected ? { background: '#f7f5ff' } : undefined}>
+                  <td>
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={(checked) => onSelectOne(employee.id, checked as boolean)}
+                      aria-label={`Select ${employee.firstName} ${employee.lastName}`}
+                    />
+                  </td>
+                  <td>
+                    <div className="at-emp">
+                      <span className="at-avatar" style={{ background: '#efeaff', color: '#6c5ce7' }}>
                         {getInitials(employee.firstName, employee.lastName)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-medium text-[#0F172A]">
-                        {employee.firstName} {employee.lastName}
-                      </p>
-                      <p className="text-sm text-[#475569]">{employee.position}</p>
+                      </span>
+                      <div>
+                        <strong>{employee.firstName} {employee.lastName}</strong>
+                        <small>{employee.position || 'Team member'}</small>
+                      </div>
                     </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <span className="text-slate-200">{employee.departmentName}</span>
-                </TableCell>
-                <TableCell>
-                  <Badge className={`${statusConfig.color} border-0`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot} mr-1.5`} />
-                    {statusConfig.label}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={employmentConfig.color}>
-                    {employmentConfig.label}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-[#475569]">
-                  {format(employee.joinDate, 'MMM d, yyyy')}
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                      <Mail className="h-4 w-4 text-[#94A3B8]" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                      <Phone className="h-4 w-4 text-[#94A3B8]" />
-                    </Button>
-                  </div>
-                </TableCell>
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onView?.(employee)}>
-                        <Eye className="mr-2 h-4 w-4" />
-                        View Profile
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => onEdit?.(employee)}>
-                        <Edit className="mr-2 h-4 w-4" />
-                        Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem 
-                        onClick={() => onDelete?.(employee)}
-                        className="text-red-600"
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+                  </td>
+                  <td>{employee.departmentName || 'Unassigned'}</td>
+                  <td>
+                    <span className={`at-status ${employee.status === 'active' ? 'excellent' : employee.status === 'on-leave' ? 'average' : 'good'}`}>
+                      {statusConfig.label}
+                    </span>
+                  </td>
+                  <td>{employee.employmentType}</td>
+                  <td>{format(employee.joinDate, 'MMM d, yyyy')}</td>
+                  <td>
+                    <div className="at-emp">
+                      <a href={`mailto:${employee.email}`} aria-label={`Email ${employee.firstName}`} style={{ color: '#6c5ce7' }}>
+                        <i className="fa-regular fa-envelope" aria-hidden="true" />
+                      </a>
+                      {employee.phone ? (
+                        <a href={`tel:${employee.phone}`} aria-label={`Call ${employee.firstName}`} style={{ color: '#6c5ce7' }}>
+                          <i className="fa-solid fa-phone" aria-hidden="true" />
+                        </a>
+                      ) : null}
+                    </div>
+                  </td>
+                  <td>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button type="button" className="at-row-menu-btn" aria-label="Row actions">
+                          <i className="fa-solid fa-ellipsis-vertical" aria-hidden="true" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => onView?.(employee)}>
+                          <i className="fa-regular fa-eye" aria-hidden="true" style={{ marginRight: 8 }} />
+                          View Profile
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onEdit?.(employee)}>
+                          <i className="fa-regular fa-pen-to-square" aria-hidden="true" style={{ marginRight: 8 }} />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => onDelete?.(employee)} className="text-red-600">
+                          <i className="fa-regular fa-trash-can" aria-hidden="true" style={{ marginRight: 8 }} />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </td>
+                </tr>
+              );
+            })}
+            {employees.length === 0 && (
+              <tr>
+                <td colSpan={8} style={{ textAlign: 'center', color: '#8a8aa8', padding: '28px 12px' }}>
+                  No employees to display.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

@@ -1,81 +1,11 @@
 // src/pages/AddProject.tsx
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-// import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useToast } from "@/components/ui/use-toast";
-import { NotificationBell } from "@/components/NotificationBell";
 import { Slider } from "@/components/ui/slider";
-import { Badge } from "@/components/ui/badge";
-import {
-  Bell,
-  ArrowLeft,
-  Loader2,
-  FolderPlus,
-  FileText,
-  User,
-  Users,
-  Calendar,
-  Clock,
-  Target,
-  Briefcase,
-  Building2,
-  DollarSign,
-  Tag,
-  Flag,
-  Paperclip,
-  Plus,
-  X,
-  Check,
-  CheckCircle2,
-  AlertCircle,
-  Info,
-  Sparkles,
-  ChevronRight,
-  Save,
-  Send,
-  Eye,
-  Layers,
-  BarChart3,
-  Milestone,
-  ListTodo,
-  Upload,
-  Image,
-  FileSpreadsheet,
-  Link2,
-  AtSign,
-  Hash,
-  Zap,
-  TrendingUp,
-  CircleDot,
-  Timer,
-  CalendarDays,
-  Shield,
-  UserPlus,
-  Settings,
-  HelpCircle,
-} from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import { createProject, updateProject, getProjectById } from "@/features/projects";
-import type { ProjectEntity } from "@/features/projects";
 import { getClients } from "@/features/clients/services/clients-service";
 import { getEmployees } from "@/features/users/services/users-service";
 
@@ -142,23 +72,23 @@ const toDisplayString = (value: unknown, fallback = ""): string => {
 // ============================================
 
 const statusOptions = [
-  { value: "DRAFT", label: "Draft", color: "slate", icon: CircleDot },
-  { value: "PENDING", label: "Pending", color: "blue", icon: Target },
-  { value: "APPROVED", label: "Approved", color: "teal", icon: CheckCircle2 },
-  { value: "SCHEDULED", label: "Scheduled", color: "blue", icon: CalendarDays },
-  { value: "IN_PROGRESS", label: "In Progress", color: "teal", icon: Timer },
-  { value: "ON_HOLD", label: "On Hold", color: "amber", icon: AlertCircle },
-  { value: "COMPLETED", label: "Completed", color: "green", icon: CheckCircle2 },
-  { value: "CANCELLED", label: "Cancelled", color: "red", icon: X },
-  { value: "WARRANTY_WORK", label: "Warranty Work", color: "blue", icon: Shield },
+  { value: "DRAFT", label: "Draft" },
+  { value: "PENDING", label: "Pending" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "SCHEDULED", label: "Scheduled" },
+  { value: "IN_PROGRESS", label: "In Progress" },
+  { value: "ON_HOLD", label: "On Hold" },
+  { value: "COMPLETED", label: "Completed" },
+  { value: "CANCELLED", label: "Cancelled" },
+  { value: "WARRANTY_WORK", label: "Warranty Work" },
 ];
 
 const priorityOptions = [
-  { value: "LOW", label: "Low", color: "bg-white/5 text-[#475569] border-[rgba(15,23,42,0.06)]" },
-  { value: "NORMAL", label: "Normal", color: "bg-blue-100 text-[#6c5ce7] border-blue-200" },
-  { value: "HIGH", label: "High", color: "bg-amber-100 text-amber-600 border-amber-200" },
-  { value: "URGENT", label: "Urgent", color: "bg-red-100 text-red-600 border-red-200" },
-  { value: "EMERGENCY", label: "Emergency", color: "bg-red-200 text-red-700 border-red-300" },
+  { value: "LOW", label: "Low", selected: "border-[#c9c0f5] bg-[#f7f7fb] text-[#5f6c85]" },
+  { value: "NORMAL", label: "Normal", selected: "border-[#4413f6] bg-[#f6f4ff] text-[#4413f6]" },
+  { value: "HIGH", label: "High", selected: "border-[#ff9f43] bg-[#fff8f0] text-[#e08b28]" },
+  { value: "URGENT", label: "Urgent", selected: "border-[#ff1e20] bg-[#fff5f5] text-[#e02020]" },
+  { value: "EMERGENCY", label: "Emergency", selected: "border-[#c9184a] bg-[#fdeef3] text-[#c9184a]" },
 ];
 
 const categoryOptions = [
@@ -171,8 +101,6 @@ const categoryOptions = [
   "Maintenance",
   "Other",
 ];
-
-
 
 // ============================================
 // UTILITY FUNCTIONS
@@ -188,20 +116,9 @@ const getInitials = (name: string) => {
     .slice(0, 2);
 };
 
-const getStatusColor = (status: string) => {
-  const colors: Record<string, { bg: string; text: string; dot: string }> = {
-    DRAFT: { bg: "bg-white/5", text: "text-[#475569]", dot: "bg-slate-400" },
-    PENDING: { bg: "bg-blue-100", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" },
-    APPROVED: { bg: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" },
-    SCHEDULED: { bg: "bg-blue-100", text: "text-blue-700", dot: "bg-blue-500" },
-    IN_PROGRESS: { bg: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" },
-    ON_HOLD: { bg: "bg-amber-100", text: "text-amber-600", dot: "bg-amber-500" },
-    COMPLETED: { bg: "bg-green-100", text: "text-green-600", dot: "bg-green-500" },
-    CANCELLED: { bg: "bg-red-100", text: "text-red-600", dot: "bg-red-500" },
-    WARRANTY_WORK: { bg: "bg-violet-100", text: "text-violet-700", dot: "bg-violet-500" },
-  };
-  return colors[status] || colors.PENDING;
-};
+const chipBase =
+  "inline-flex items-center gap-2 rounded-[10px] border px-3 py-1.5 text-xs font-semibold transition-colors";
+const tile = "rounded-[12px] border border-[#eceafb] bg-white p-3 shadow-[0_1px_3px_rgba(30,20,90,0.04)]";
 
 // ============================================
 // SECTION CARD COMPONENT
@@ -209,60 +126,46 @@ const getStatusColor = (status: string) => {
 
 const SectionCard = ({
   title,
-  icon: Icon,
+  description,
+  icon,
   children,
-  className,
+  badge,
   collapsible = false,
   defaultOpen = true,
-  badge,
 }: {
   title: string;
-  icon: React.ElementType;
+  description: string;
+  icon: string;
   children: React.ReactNode;
-  className?: string;
+  badge?: string;
   collapsible?: boolean;
   defaultOpen?: boolean;
-  badge?: string;
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={cn(
-        "bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden",
-        "hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
-        className
-      )}
-    >
+    <article className="ci-details-card">
       <div
-        className={cn(
-          "flex items-center justify-between p-5 border-b border-[rgba(15,23,42,0.06)]",
-          collapsible && "cursor-pointer hover:bg-[#F8FAFC]/50"
-        )}
-        onClick={() => collapsible && setIsOpen(!isOpen)}
+        className={cn("ci-card-head", collapsible && "cursor-pointer select-none")}
+        onClick={() => collapsible && setIsOpen((current) => !current)}
       >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center">
-            <Icon size={20} className="text-[#6c5ce7]" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-[#0F172A]">{title}</h3>
-            {badge && (
-              <span className="text-xs text-[#475569]">{badge}</span>
-            )}
-          </div>
+        <div className="ci-card-icon">
+          <i className={icon} aria-hidden="true" />
         </div>
-        {collapsible && (
-          <motion.div
-            animate={{ rotate: isOpen ? 90 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <ChevronRight size={20} className="text-[#475569]" />
-          </motion.div>
-        )}
+        <div className="ci-card-titles">
+          <h2>{title}</h2>
+          <p>{description}</p>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          {badge ? <span className="rp-tag purple">{badge}</span> : null}
+          {collapsible ? (
+            <span className="text-xs text-[#8a8aa8]">
+              <i className={isOpen ? "fa-solid fa-chevron-up" : "fa-solid fa-chevron-down"} aria-hidden="true" />
+            </span>
+          ) : null}
+        </div>
       </div>
+
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
@@ -270,12 +173,13 @@ const SectionCard = ({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
+            className="overflow-hidden"
           >
-            <div className="p-5">{children}</div>
+            <div className="pt-4">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </article>
   );
 };
 
@@ -293,55 +197,48 @@ const TeamMemberSelector = ({
   members: TeamMember[];
 }) => {
   return (
-    <div className="space-y-3">
+    <div className="grid gap-2 sm:grid-cols-2">
       {members.map((member, index) => {
         const isSelected = selectedMembers.includes(member.id);
         return (
           <motion.div
             key={String(member.id)}
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.05 }}
+            transition={{ delay: index * 0.03 }}
             role="button"
             tabIndex={0}
             onClick={() => onToggle(member.id)}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onToggle(member.id); }}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onToggle(member.id); }}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-md border cursor-pointer transition-all select-none",
+              "flex cursor-pointer items-center gap-3 rounded-[10px] border p-3 transition-colors select-none",
               isSelected
-                ? "border-[#8b5cf6] bg-[#6c5ce7]/5"
-                : "border-[rgba(15,23,42,0.06)] hover:border-slate-300 hover:bg-[#F8FAFC]"
+                ? "border-[#4413f6] bg-[#f6f4ff] shadow-[0_0_0_3px_rgba(108,92,231,0.10)]"
+                : "border-[#eceafb] bg-white hover:border-[#c9c0f5]"
             )}
           >
             <div className="relative">
-              <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-semibold text-sm">
+              <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#f1edfd] text-xs font-bold text-[#4413f6]">
                 {getInitials(member.name)}
               </div>
               {isSelected && (
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 w-5 h-5 bg-[#6c5ce7] rounded-full flex items-center justify-center"
-                >
-                  <CheckCircle2 size={12} className="text-white" />
-                </motion.div>
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#4413f6] text-[8px] text-white">
+                  <i className="fa-solid fa-check" aria-hidden="true" />
+                </span>
               )}
             </div>
-            <div className="flex-1">
-              <p className="font-medium text-[#0F172A] text-sm">{member.name}</p>
-              <p className="text-xs text-[#475569]">{member.role}</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-bold text-[#141428]">{member.name}</p>
+              <p className="truncate text-[11px] text-[#8a8aa8]">{member.role}</p>
             </div>
-            {/* Simple visual checkbox — no Radix component to swallow click events */}
-            <div
+            <span
               className={cn(
-                "w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors",
-                isSelected
-                  ? "bg-[#6c5ce7] border-[#6c5ce7]"
-                  : "border-slate-300 bg-white"
+                "flex h-4 w-4 flex-none items-center justify-center rounded border-2 text-[8px] transition-colors",
+                isSelected ? "border-[#4413f6] bg-[#4413f6] text-white" : "border-[#d8d4ea] bg-white"
               )}
             >
-              {isSelected && <Check size={14} className="text-white" />}
-            </div>
+              {isSelected ? <i className="fa-solid fa-check" aria-hidden="true" /> : null}
+            </span>
           </motion.div>
         );
       })}
@@ -365,54 +262,55 @@ const MilestoneEditor = ({
   onUpdate: (id: number, field: string, value: any) => void;
 }) => {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <AnimatePresence>
         {milestones.map((milestone, index) => (
           <motion.div
             key={milestone.id}
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="flex items-center gap-3 p-4 bg-[#F8FAFC] rounded-md group"
+            exit={{ opacity: 0, x: -16 }}
+            className="group flex items-center gap-3 rounded-[12px] border border-[#eceafb] bg-[#fbfaff] p-3"
           >
-            <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center text-[#6c5ce7] font-semibold text-sm">
-              {index + 1}
+            <span className="ir-step flex-none">{index + 1}</span>
+            <div className="grid flex-1 gap-3 sm:grid-cols-2">
+              <div className="ci-field">
+                <label>Milestone title</label>
+                <input
+                  className="ci-input"
+                  style={{ paddingLeft: 14 }}
+                  value={milestone.title}
+                  onChange={(e) => onUpdate(milestone.id, "title", e.target.value)}
+                  placeholder="Milestone title"
+                />
+              </div>
+              <div className="ci-field">
+                <label>Due date</label>
+                <input
+                  type="date"
+                  className="ci-input"
+                  style={{ paddingLeft: 14 }}
+                  value={milestone.dueDate}
+                  onChange={(e) => onUpdate(milestone.id, "dueDate", e.target.value)}
+                />
+              </div>
             </div>
-            <div className="flex-1 grid grid-cols-2 gap-3">
-              <Input
-                value={milestone.title}
-                onChange={(e) => onUpdate(milestone.id, "title", e.target.value)}
-                placeholder="Milestone title"
-                className="h-10 rounded-md border-[rgba(15,23,42,0.06)] bg-white focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
-              />
-              <Input
-                type="date"
-                value={milestone.dueDate}
-                onChange={(e) => onUpdate(milestone.id, "dueDate", e.target.value)}
-                className="h-10 rounded-md border-[rgba(15,23,42,0.06)] bg-white focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
-              />
-            </div>
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+            <button
+              type="button"
               onClick={() => onRemove(milestone.id)}
-              className="p-2 rounded-md text-[#475569] hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all"
+              className="rounded-[8px] p-2 text-[#8a8aa8] transition-colors hover:bg-[#fdecec] hover:text-[#ff1e20]"
+              aria-label="Remove milestone"
             >
-              <X size={16} />
-            </motion.button>
+              <i className="fa-solid fa-xmark" aria-hidden="true" />
+            </button>
           </motion.div>
         ))}
       </AnimatePresence>
 
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        onClick={onAdd}
-        className="w-full flex items-center justify-center gap-2 p-3 rounded-md border-2 border-dashed border-[rgba(15,23,42,0.06)] text-[#94A3B8] hover:border-[#8b5cf6] hover:text-[#6c5ce7] hover:bg-[#6c5ce7]/5 transition-all"
-      >
-        <Plus size={18} />
-        <span className="font-medium">Add Milestone</span>
-      </motion.button>
+      <button type="button" onClick={onAdd} className="rp-column-footer-add-btn">
+        <i className="fa-solid fa-plus" aria-hidden="true" />
+        Add Milestone
+      </button>
     </div>
   );
 };
@@ -444,15 +342,19 @@ const TagInput = ({
 
   return (
     <div className="space-y-3">
-      <div className="relative">
-        <Hash size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-        <Input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Type and press Enter to add tags"
-          className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
-        />
+      <div className="ci-field">
+        <label htmlFor="project-tags">Add tag</label>
+        <div className="ci-control">
+          <i className="fa-solid fa-hashtag ci-lead" aria-hidden="true" />
+          <input
+            id="project-tags"
+            className="ci-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Type and press Enter to add tags"
+          />
+        </div>
       </div>
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -460,18 +362,20 @@ const TagInput = ({
             {tags.map((tag) => (
               <motion.span
                 key={tag}
-                initial={{ opacity: 0, scale: 0.8 }}
+                initial={{ opacity: 0, scale: 0.85 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm font-medium"
+                exit={{ opacity: 0, scale: 0.85 }}
+                className="rp-tag purple"
               >
-                <Hash size={12} />
+                <i className="fa-solid fa-hashtag" aria-hidden="true" />
                 {tag}
                 <button
+                  type="button"
                   onClick={() => onRemove(tag)}
-                  className="ml-1 hover:bg-[#6c5ce7]/20 rounded p-0.5 transition-colors"
+                  className="ml-1 rounded p-0.5 transition-colors hover:bg-[#6c5ce7]/20"
+                  aria-label={`Remove ${tag}`}
                 >
-                  <X size={12} />
+                  <i className="fa-solid fa-xmark" aria-hidden="true" />
                 </button>
               </motion.span>
             ))}
@@ -515,16 +419,13 @@ const FileUploadZone = ({
   };
 
   return (
-    <div className="space-y-4">
-      <motion.div
+    <div className="space-y-3">
+      <div
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
-        animate={{
-          borderColor: isDragging ? "#8b5cf6" : "#e2e8f0",
-          backgroundColor: isDragging ? "rgba(23, 195, 178, 0.05)" : "transparent",
-        }}
-        className="border-2 border-dashed rounded-md p-8 text-center transition-all"
+        className="ir-upload"
+        style={isDragging ? { borderColor: "#4413f6", background: "#f3f0ff" } : undefined}
       >
         <input
           type="file"
@@ -533,25 +434,14 @@ const FileUploadZone = ({
           className="hidden"
           id="file-upload"
         />
-        <label htmlFor="file-upload" className="cursor-pointer">
-          <motion.div
-            animate={{ scale: isDragging ? 1.05 : 1 }}
-            className="flex flex-col items-center gap-3"
-          >
-            <div className="w-14 h-14 rounded-md bg-[#F1F5F9] flex items-center justify-center">
-              <Upload size={24} className="text-[#6c5ce7]" />
-            </div>
-            <div>
-              <p className="font-medium text-[#0F172A]">
-                Drop files here or <span className="text-[#6c5ce7]">browse</span>
-              </p>
-              <p className="text-sm text-[#475569] mt-1">
-                Support for PDF, DOC, images, and more
-              </p>
-            </div>
-          </motion.div>
+        <i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" />
+        <h3>Upload Project Files</h3>
+        <p>Drag &amp; drop files here or</p>
+        <label htmlFor="file-upload" className="ir-browse">
+          Browse Files
         </label>
-      </motion.div>
+        <small>PDF, DOC, spreadsheets and images</small>
+      </div>
 
       {files.length > 0 && (
         <div className="space-y-2">
@@ -559,36 +449,35 @@ const FileUploadZone = ({
             {files.map((file, index) => (
               <motion.div
                 key={`${file.name}-${index}`}
-                initial={{ opacity: 0, y: -10 }}
+                initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="flex items-center gap-3 p-3 bg-[#F8FAFC] rounded-md group"
+                exit={{ opacity: 0, x: -16 }}
+                className={cn(tile, "flex items-center gap-3")}
               >
-                <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
-                  {file.type.includes("image") ? (
-                    <Image size={18} className="text-[#6c5ce7]" />
-                  ) : file.type.includes("spreadsheet") || file.name.endsWith(".xlsx") ? (
-                    <FileSpreadsheet size={18} className="text-green-600" />
-                  ) : (
-                    <FileText size={18} className="text-[#6c5ce7]" />
-                  )}
+                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] bg-[#f1edfd] text-[#4413f6]">
+                  <i
+                    className={
+                      file.type.includes("image")
+                        ? "fa-regular fa-image"
+                        : file.type.includes("spreadsheet") || file.name.endsWith(".xlsx")
+                          ? "fa-regular fa-file-excel"
+                          : "fa-regular fa-file-lines"
+                    }
+                    aria-hidden="true"
+                  />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm text-[#0F172A] truncate">
-                    {file.name}
-                  </p>
-                  <p className="text-xs text-[#475569]">
-                    {(file.size / 1024).toFixed(1)} KB
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-bold text-[#141428]">{file.name}</p>
+                  <p className="text-[11px] text-[#8a8aa8]">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
-                <motion.button
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
+                <button
+                  type="button"
                   onClick={() => onRemove(index)}
-                  className="p-2 rounded-md text-[#475569] hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all"
+                  className="rounded-[8px] p-2 text-[#8a8aa8] transition-colors hover:bg-[#fdecec] hover:text-[#ff1e20]"
+                  aria-label={`Remove ${file.name}`}
                 >
-                  <X size={16} />
-                </motion.button>
+                  <i className="fa-solid fa-xmark" aria-hidden="true" />
+                </button>
               </motion.div>
             ))}
           </AnimatePresence>
@@ -609,36 +498,18 @@ const ProgressIndicator = ({
   value: number;
   onChange: (value: number) => void;
 }) => {
-  const getProgressColor = () => {
-    if (value < 25) return "from-slate-400 to-slate-500";
-    if (value < 50) return "from-amber-400 to-amber-500";
-    if (value < 75) return "from-blue-400 to-blue-500";
-    return "from-[#8b5cf6] to-emerald-500";
-  };
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm text-[#94A3B8]">Project Progress</span>
-        <motion.span
-          key={value}
-          initial={{ scale: 0.8 }}
-          animate={{ scale: 1 }}
-          className={cn(
-            "px-3 py-1 rounded-md font-bold text-lg",
-            value >= 75 ? "bg-[#6c5ce7]/10 text-[#6c5ce7]" : "bg-white/5 text-[#475569]"
-          )}
-        >
-          {value}%
-        </motion.span>
+        <span className="text-xs font-semibold text-[#6a6a8a]">Project Progress</span>
+        <span className="text-sm font-bold text-[#4413f6]">{value}%</span>
       </div>
       <div className="relative">
-        <div className="h-3 bg-white/5 rounded-full overflow-hidden">
-          <motion.div
-            className={cn("h-full rounded-full ", getProgressColor())}
+        <div className="ir-progress-track">
+          <motion.span
             initial={{ width: 0 }}
             animate={{ width: `${value}%` }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
           />
         </div>
         <Slider
@@ -649,7 +520,7 @@ const ProgressIndicator = ({
           className="absolute inset-0 opacity-0"
         />
       </div>
-      <div className="flex justify-between text-xs text-[#475569]">
+      <div className="flex justify-between text-[11px] text-[#8a8aa8]">
         <span>Not Started</span>
         <span>In Progress</span>
         <span>Completed</span>
@@ -672,7 +543,7 @@ const AddProjectPage = () => {
   const [editLoading, setEditLoading] = useState(false);
 
   // Sidebar
-    const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   // Form State
   const [name, setName] = useState("");
@@ -923,502 +794,427 @@ const AddProjectPage = () => {
   // RENDER
   // ============================================
 
-  const selectedStatusOption = statusOptions.find((s) => s.value === status);
-  const StatusIcon = selectedStatusOption?.icon || CircleDot;
+  const selectedClientName = apiClients.find((client) => client.id === clientId)?.name || "Not selected";
+  const selectedStatusLabel = statusOptions.find((option) => option.value === status)?.label || "Pending";
+  const ownerName = user ? `${user.firstName || ""} ${user.lastName || ""}`.trim() || "Workspace user" : "Workspace user";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-<main
-        className={cn(
-          "flex-1 transition-all duration-300"
-        )}
-      >
-        {/* ============================================ */}
-        {/* HEADER */}
-        {/* ============================================ */}
-        <header className="crm-module-header sticky top-0 z-30 backdrop-blur-xl bg-white/80 border-b border-[rgba(15,23,42,0.06)]/50">
-          <div className="flex h-16 items-center justify-between px-6">
-            <div className="flex items-center gap-4">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => navigate("/projects")}
-                className="p-2 rounded-md hover:bg-white/10 text-[#475569] transition-colors"
-              >
-                <ArrowLeft size={20} />
-              </motion.button>
-
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-[#475569]">Projects</span>
-                <ChevronRight size={16} className="text-[#475569]" />
-                <span className="font-medium text-[#0F172A]">{isEditMode ? "Edit Project" : "New Project"}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <NotificationBell
-                buttonClassName="border-0 bg-transparent p-2 text-[#475569] hover:bg-white/10"
-                iconClassName="text-[#475569]"
-                iconSize={20}
+    <div className="content-area ap-page">
+      <form onSubmit={(e) => handleSubmit(e, false)}>
+        {/* ===== HERO ===== */}
+        <section className="ir-hero">
+          <div className="ir-hero-copy">
+            <div className="ir-hero-art" aria-hidden="true">
+              <img
+                src="/assets/zodo-reference/purple-roof-house.svg"
+                alt=""
+                className="h-full w-full object-contain"
               />
-
-              <div className="flex items-center gap-3 pl-3 border-l border-[rgba(15,23,42,0.06)]">
-                <div className="w-9 h-9 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-semibold text-sm">
-                  {user ? getInitials(`${user.firstName} ${user.lastName}`) : "?"}
-                </div>
-              </div>
+            </div>
+            <div className="min-w-0">
+              <h1 className="ir-title">
+                {isEditMode ? "Edit" : "Create"} <span>{isEditMode ? "Project" : "New Project"}</span>
+              </h1>
+              <p className="ir-subtitle">
+                {isEditMode
+                  ? "Update the scope, schedule, crew, and budget for this project."
+                  : "Fill in the details to start a new project."}
+              </p>
             </div>
           </div>
-        </header>
+          <div className="ir-hero-actions">
+            <button type="button" className="ir-btn-ghost" onClick={() => navigate("/projects")}>
+              <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+              Back
+            </button>
+            <button
+              type="button"
+              className="ir-btn-ghost"
+              disabled={submitting && saveAsDraft}
+              onClick={(e) => handleSubmit(e, true)}
+            >
+              {submitting && saveAsDraft ? (
+                <>
+                  <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <i className="fa-regular fa-floppy-disk" aria-hidden="true" />
+                  Save Draft
+                </>
+              )}
+            </button>
+            <button type="submit" className="ir-btn-primary" disabled={submitting || editLoading}>
+              {submitting && !saveAsDraft ? (
+                <>
+                  <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <i className="fa-solid fa-check" aria-hidden="true" />
+                  {isEditMode ? "Update Project" : "Create Project"}
+                </>
+              )}
+            </button>
+          </div>
+        </section>
 
-        {/* ============================================ */}
-        {/* CONTENT */}
-        {/* ============================================ */}
-        <div className="p-6 max-w-6xl mx-auto">
-          {/* Page Title */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <div className="flex items-center gap-4 mb-2">
-              <div className="w-12 h-12 rounded-md bg-[#F1F5F9] flex items-center justify-center ">
-                <FolderPlus size={24} className="text-[#0F172A]" />
-              </div>
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">{isEditMode ? "Edit Project" : "Create New Project"}</h1>
-                <p className="text-[#94A3B8]">Fill in the details to start a new project</p>
-              </div>
-            </div>
-          </motion.div>
-
-          <form onSubmit={(e) => handleSubmit(e, false)}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-              {/* ============================================ */}
-              {/* LEFT COLUMN - Main Details */}
-              {/* ============================================ */}
-              <div className="col-span-2 space-y-6">
-                {/* Basic Information */}
-                <SectionCard title="Basic Information" icon={FileText}>
-                  <div className="space-y-5">
-                    {/* Project Name */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">
-                        Project Title <span className="text-red-500">*</span>
-                      </Label>
-                      <div className="relative">
-                        <Briefcase
-                          size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
-                        />
-                        <Input
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="Enter project title"
-                          required
-                          className="h-12 pl-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 text-base"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">Description</Label>
-                      <Textarea
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Describe the project scope, objectives, and key deliverables..."
-                        rows={4}
-                        className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
-                      />
-                    </div>
-
-                    {/* Client & Category */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-[#475569]">
-                          Client <span className="text-red-500">*</span>
-                        </Label>
-                        <Select value={clientId} onValueChange={setClientId}>
-                          <SelectTrigger className="h-12 rounded-md border-[rgba(15,23,42,0.06)]">
-                            <div className="flex items-center gap-2">
-                              <Building2 size={16} className="text-[#475569]" />
-                              <SelectValue placeholder="Select client" />
-                            </div>
-                          </SelectTrigger>
-                          <SelectContent className="rounded-md">
-                            {apiClients.map((client) => (
-                              <SelectItem
-                                key={client.id}
-                                value={String(client.id)}
-                                className="rounded-md"
-                              >
-                                {client.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-[#475569]">Category</Label>
-                        <Select value={category} onValueChange={setCategory}>
-                          <SelectTrigger className="h-12 rounded-md border-[rgba(15,23,42,0.06)]">
-                            <div className="flex items-center gap-2">
-                              <Layers size={16} className="text-[#475569]" />
-                              <SelectValue placeholder="Select category" />
-                            </div>
-                          </SelectTrigger>
-                          <SelectContent className="rounded-md">
-                            {categoryOptions.map((cat) => (
-                              <SelectItem key={cat} value={cat} className="rounded-md">
-                                {cat}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    {/* Project Manager */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">Project Manager</Label>
-                      <Select value={projectManager} onValueChange={setProjectManager}>
-                        <SelectTrigger className="h-12 rounded-md border-[rgba(15,23,42,0.06)]">
-                          <div className="flex items-center gap-2">
-                            <User size={16} className="text-[#475569]" />
-                            <SelectValue placeholder="Assign project manager" />
-                          </div>
-                        </SelectTrigger>
-                        <SelectContent className="rounded-md">
-                          {apiTeamMembers.map((member) => (
-                            <SelectItem
-                              key={member.id}
-                              value={String(member.id)}
-                              className="rounded-md"
-                            >
-                              <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] text-xs font-semibold">
-                                  {getInitials(member.name)}
-                                </div>
-                                {member.name}
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </SectionCard>
-
-                {/* Timeline & Progress */}
-                <SectionCard title="Timeline & Progress" icon={Calendar}>
-                  <div className="space-y-6">
-                    {/* Dates */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-[#475569]">Start Date</Label>
-                        <div className="relative">
-                          <CalendarDays
-                            size={16}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
-                          />
-                          <Input
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-[#475569]">Due Date</Label>
-                        <div className="relative">
-                          <CalendarDays
-                            size={16}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
-                          />
-                          <Input
-                            type="date"
-                            value={dueDate}
-                            onChange={(e) => setDueDate(e.target.value)}
-                            className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Progress */}
-                    <ProgressIndicator value={progress} onChange={setProgress} />
-                  </div>
-                </SectionCard>
-
-                {/* Milestones */}
-                <SectionCard
-                  title="Milestones"
-                  icon={Milestone}
-                  collapsible
-                  badge={`${milestones.length} milestones`}
-                >
-                  <MilestoneEditor
-                    milestones={milestones}
-                    onAdd={handleAddMilestone}
-                    onRemove={handleRemoveMilestone}
-                    onUpdate={handleUpdateMilestone}
-                  />
-                </SectionCard>
-
-                {/* Team Members */}
-                <SectionCard
-                  title="Team Members"
-                  icon={Users}
-                  collapsible
-                  badge={`${selectedTeamMembers.length} selected`}
-                >
-                  <TeamMemberSelector
-                    selectedMembers={selectedTeamMembers}
-                    onToggle={handleTeamMemberToggle}
-                    members={apiTeamMembers}
-                  />
-                </SectionCard>
-
-                {/* Attachments */}
-                <SectionCard
-                  title="Attachments"
-                  icon={Paperclip}
-                  collapsible
-                  defaultOpen={false}
-                  badge={files.length > 0 ? `${files.length} files` : undefined}
-                >
-                  <FileUploadZone
-                    files={files}
-                    onAdd={handleAddFiles}
-                    onRemove={handleRemoveFile}
-                  />
-                </SectionCard>
-              </div>
-
-              {/* ============================================ */}
-              {/* RIGHT COLUMN - Settings & Actions */}
-              {/* ============================================ */}
-              <div className="space-y-6">
-                {/* Status & Priority */}
-                <SectionCard title="Status & Priority" icon={Flag}>
-                  <div className="space-y-5">
-                    {/* Status */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">Status</Label>
-                      <Select value={status} onValueChange={setStatus}>
-                        <SelectTrigger className="h-12 rounded-md border-[rgba(15,23,42,0.06)]">
-                          <div className="flex items-center gap-2">
-                            <StatusIcon size={16} className="text-[#475569]" />
-                            <SelectValue />
-                          </div>
-                        </SelectTrigger>
-                        <SelectContent className="rounded-md">
-                          {statusOptions.map((opt) => {
-                            const Icon = opt.icon;
-                            const colors = getStatusColor(opt.value);
-                            return (
-                              <SelectItem
-                                key={opt.value}
-                                value={opt.value}
-                                className="rounded-md"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span
-                                    className={cn(
-                                      "w-2 h-2 rounded-full",
-                                      colors.dot
-                                    )}
-                                  />
-                                  {opt.label}
-                                </div>
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {/* Priority */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">Priority</Label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {priorityOptions.map((opt) => (
-                          <motion.button
-                            key={opt.value}
-                            type="button"
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            onClick={() => setPriority(opt.value)}
-                            className={cn(
-                              "p-3 rounded-md border text-sm font-medium transition-all",
-                              priority === opt.value
-                                ? opt.color
-                                : "border-[rgba(15,23,42,0.06)] text-[#94A3B8] hover:border-slate-300"
-                            )}
-                          >
-                            {opt.label}
-                          </motion.button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </SectionCard>
-
-                {/* Budget & Hours */}
-                <SectionCard title="Budget & Time" icon={DollarSign}>
-                  <div className="space-y-5">
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">Budget</Label>
-                      <div className="relative">
-                        <DollarSign
-                          size={16}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
-                        />
-                        <Input
-                          type="number"
-                          value={budget}
-                          onChange={(e) => setBudget(e.target.value)}
-                          placeholder="0.00"
-                          className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">
-                        Estimated Hours
-                      </Label>
-                      <div className="relative">
-                        <Clock
-                          size={16}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
-                        />
-                        <Input
-                          type="number"
-                          value={estimatedHours}
-                          onChange={(e) => setEstimatedHours(e.target.value)}
-                          placeholder="0"
-                          className="h-12 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </SectionCard>
-
-                {/* Tags */}
-                <SectionCard title="Tags" icon={Tag}>
-                  <TagInput tags={tags} onAdd={handleAddTag} onRemove={handleRemoveTag} />
-                </SectionCard>
-
-                {/* Notifications */}
-                <SectionCard title="Notifications" icon={Bell}>
-                  <div className="flex items-center justify-between p-3 bg-[#F8FAFC] rounded-md">
-                    <div>
-                      <p className="font-medium text-[#0F172A] text-sm">
-                        Notify Team Members
-                      </p>
-                      <p className="text-xs text-[#475569]">
-                        {isEditMode ? "Send email notifications when updated" : "Send email notifications when created"}
-                      </p>
-                    </div>
-                    <Checkbox
-                      checked={sendNotification}
-                      onCheckedChange={(checked) =>
-                        setSendNotification(checked as boolean)
-                      }
-                      className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+        <div className="ir-workspace">
+          {/* ===== MAIN COLUMN ===== */}
+          <div className="ir-form-col">
+            <SectionCard
+              title="Basic Information"
+              description="Name, client, and ownership for this project."
+              icon="fa-regular fa-file-lines"
+            >
+              <div className="ci-form-grid">
+                <div className="ci-field" style={{ gridColumn: "1 / -1" }}>
+                  <label htmlFor="project-title">
+                    Project Title <span className="ci-req">*</span>
+                  </label>
+                  <div className="ci-control">
+                    <i className="fa-solid fa-briefcase ci-lead" aria-hidden="true" />
+                    <input
+                      id="project-title"
+                      className="ci-input"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Enter project title"
+                      required
                     />
                   </div>
-                </SectionCard>
+                </div>
 
-                {/* Actions */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="sticky top-24 space-y-3"
-                >
-                  <Button
-                    type="submit"
-                    disabled={submitting && !saveAsDraft}
-                    className="w-full h-12 bg-[#F1F5F9]/90 hover:from-[#8b5cf6]/90 hover:to-[#8b5cf6] text-[#0F172A] rounded-md  text-base font-semibold"
+                <div className="ci-field">
+                  <label htmlFor="project-client">
+                    Client <span className="ci-req">*</span>
+                  </label>
+                  <select
+                    id="project-client"
+                    className="ci-select"
+                    value={clientId}
+                    onChange={(e) => setClientId(e.target.value)}
                   >
-                    {submitting && !saveAsDraft ? (
-                      <>
-                        <Loader2 size={18} className="animate-spin mr-2" />
-                        Creating...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={18} className="mr-2" />
-                        {submitting ? (isEditMode ? "Updating..." : "Creating...") : (isEditMode ? "Update Project" : "Create Project")}
-                      </>
-                    )}
-                  </Button>
+                    <option value="">Select client</option>
+                    {apiClients.map((client) => (
+                      <option key={client.id} value={String(client.id)}>
+                        {client.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={submitting && saveAsDraft}
-                    onClick={(e) => handleSubmit(e, true)}
-                    className="w-full h-11 rounded-md border-[rgba(15,23,42,0.06)] hover:bg-[#F8FAFC]"
+                <div className="ci-field">
+                  <label htmlFor="project-category">Category</label>
+                  <select
+                    id="project-category"
+                    className="ci-select"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
                   >
-                    {submitting && saveAsDraft ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin mr-2" />
-                        Saving...
-                      </>
-                    ) : (
-                      <>
-                        <Save size={16} className="mr-2" />
-                        Save as Draft
-                      </>
-                    )}
-                  </Button>
+                    <option value="">Select category</option>
+                    {categoryOptions.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => navigate("/projects")}
-                    className="w-full h-11 rounded-md text-[#94A3B8] hover:text-slate-200"
+                <div className="ci-field" style={{ gridColumn: "span 2" }}>
+                  <label htmlFor="project-manager">Project Manager</label>
+                  <select
+                    id="project-manager"
+                    className="ci-select"
+                    value={projectManager}
+                    onChange={(e) => setProjectManager(e.target.value)}
                   >
-                    Cancel
-                  </Button>
-                </motion.div>
+                    <option value="">Assign project manager</option>
+                    {apiTeamMembers.map((member) => (
+                      <option key={member.id} value={String(member.id)}>
+                        {member.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                {/* Help Card */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="p-4 bg-[#F1F5F9] rounded-md border border-[#8b5cf6]/20"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center flex-shrink-0">
-                      <HelpCircle size={16} className="text-[#6c5ce7]" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-[#0F172A] text-sm mb-1">
-                        Need Help?
-                      </p>
-                      <p className="text-xs text-[#94A3B8] leading-relaxed">
-                        Check our project management guide or contact support for
-                        assistance.
-                      </p>
-                      <button className="mt-2 text-xs font-medium text-[#6c5ce7] hover:underline">
-                        View Documentation →
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
+                <div className="ci-field" style={{ gridColumn: "1 / -1" }}>
+                  <label htmlFor="project-description">Description</label>
+                  <textarea
+                    id="project-description"
+                    className="ci-textarea"
+                    style={{ paddingLeft: 14 }}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe the project scope, objectives, and key deliverables..."
+                    rows={4}
+                  />
+                </div>
               </div>
-            </div>
-          </form>
+            </SectionCard>
+
+            <SectionCard
+              title="Timeline & Progress"
+              description="Start date, due date, and how far along the job is."
+              icon="fa-regular fa-calendar"
+            >
+              <div className="ci-form-grid">
+                <div className="ci-field" style={{ gridColumn: "span 2" }}>
+                  <label htmlFor="project-start">Start Date</label>
+                  <div className="ci-control">
+                    <i className="fa-regular fa-calendar-days ci-lead" aria-hidden="true" />
+                    <input
+                      id="project-start"
+                      type="date"
+                      className="ci-input"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="ci-field" style={{ gridColumn: "span 2" }}>
+                  <label htmlFor="project-due">Due Date</label>
+                  <div className="ci-control">
+                    <i className="fa-regular fa-calendar-check ci-lead" aria-hidden="true" />
+                    <input
+                      id="project-due"
+                      type="date"
+                      className="ci-input"
+                      value={dueDate}
+                      onChange={(e) => setDueDate(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ gridColumn: "1 / -1" }} className="rounded-[12px] border border-[#eceafb] bg-[#fbfaff] p-4">
+                  <ProgressIndicator value={progress} onChange={setProgress} />
+                </div>
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              title="Milestones"
+              description="Key checkpoints the client and crew track together."
+              icon="fa-solid fa-flag-checkered"
+              collapsible
+              badge={`${milestones.length} milestones`}
+            >
+              <MilestoneEditor
+                milestones={milestones}
+                onAdd={handleAddMilestone}
+                onRemove={handleRemoveMilestone}
+                onUpdate={handleUpdateMilestone}
+              />
+            </SectionCard>
+
+            <SectionCard
+              title="Team Members"
+              description="Assign the crew and office staff working this project."
+              icon="fa-solid fa-user-group"
+              collapsible
+              badge={`${selectedTeamMembers.length} selected`}
+            >
+              <TeamMemberSelector
+                selectedMembers={selectedTeamMembers}
+                onToggle={handleTeamMemberToggle}
+                members={apiTeamMembers}
+              />
+            </SectionCard>
+
+            <SectionCard
+              title="Attachments"
+              description="Contracts, permits, photos, and supporting documents."
+              icon="fa-regular fa-paperclip"
+              collapsible
+              defaultOpen={false}
+              badge={files.length > 0 ? `${files.length} files` : undefined}
+            >
+              <FileUploadZone files={files} onAdd={handleAddFiles} onRemove={handleRemoveFile} />
+            </SectionCard>
+          </div>
+
+          {/* ===== ASIDE ===== */}
+          <aside className="ir-aside">
+            <SectionCard
+              title="Status & Priority"
+              description="Where this project sits right now."
+              icon="fa-solid fa-flag"
+            >
+              <div className="space-y-4">
+                <div className="ci-field">
+                  <label htmlFor="project-status">Status</label>
+                  <select
+                    id="project-status"
+                    className="ci-select"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    {statusOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="ci-field">
+                  <label>Priority</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {priorityOptions.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setPriority(opt.value)}
+                        className={cn(
+                          chipBase,
+                          "justify-center",
+                          priority === opt.value
+                            ? opt.selected
+                            : "border-[#eceafb] bg-white text-[#8a8aa8] hover:border-[#c9c0f5]"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              title="Budget & Time"
+              description="Planned spend and estimated effort."
+              icon="fa-solid fa-dollar-sign"
+            >
+              <div className="space-y-4">
+                <div className="ci-field">
+                  <label htmlFor="project-budget">Budget</label>
+                  <div className="ci-control">
+                    <i className="fa-solid fa-dollar-sign ci-lead" aria-hidden="true" />
+                    <input
+                      id="project-budget"
+                      type="number"
+                      className="ci-input"
+                      value={budget}
+                      onChange={(e) => setBudget(e.target.value)}
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+
+                <div className="ci-field">
+                  <label htmlFor="project-hours">Estimated Hours</label>
+                  <div className="ci-control">
+                    <i className="fa-regular fa-clock ci-lead" aria-hidden="true" />
+                    <input
+                      id="project-hours"
+                      type="number"
+                      className="ci-input"
+                      value={estimatedHours}
+                      onChange={(e) => setEstimatedHours(e.target.value)}
+                      placeholder="0"
+                    />
+                  </div>
+                </div>
+              </div>
+            </SectionCard>
+
+            <SectionCard title="Tags" description="Internal labels for reporting and filters." icon="fa-solid fa-tag">
+              <TagInput tags={tags} onAdd={handleAddTag} onRemove={handleRemoveTag} />
+            </SectionCard>
+
+            <SectionCard
+              title="Notifications"
+              description="Email the team when this project changes."
+              icon="fa-regular fa-bell"
+            >
+              <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[#eceafb] bg-[#fbfaff] p-3">
+                <div>
+                  <p className="text-xs font-bold text-[#141428]">Notify Team Members</p>
+                  <p className="text-[11px] text-[#8a8aa8]">
+                    {isEditMode ? "Send email notifications when updated" : "Send email notifications when created"}
+                  </p>
+                </div>
+                <label className="ci-toggle">
+                  <input
+                    type="checkbox"
+                    checked={sendNotification}
+                    onChange={(e) => setSendNotification(e.target.checked)}
+                    aria-label="Notify team members"
+                  />
+                  <span className="ci-knob" />
+                </label>
+              </div>
+            </SectionCard>
+
+            <article className="ir-summary-card">
+              <h3>Project Snapshot</h3>
+              <dl className="ir-summary-list">
+                <div>
+                  <dt>Title</dt>
+                  <dd>{name.trim() || "Untitled project"}</dd>
+                </div>
+                <div>
+                  <dt>Client</dt>
+                  <dd>{selectedClientName}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>{selectedStatusLabel}</dd>
+                </div>
+                <div>
+                  <dt>Priority</dt>
+                  <dd>{priorityOptions.find((option) => option.value === priority)?.label || "Normal"}</dd>
+                </div>
+                <div>
+                  <dt>Progress</dt>
+                  <dd>{progress}%</dd>
+                </div>
+                <div>
+                  <dt>Team</dt>
+                  <dd>{selectedTeamMembers.length} members</dd>
+                </div>
+                <div>
+                  <dt>Prepared By</dt>
+                  <dd>{ownerName}</dd>
+                </div>
+              </dl>
+              <div className="ir-progress-row mt-4">{progress}% Complete</div>
+              <div className="ir-progress-track">
+                <span style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }} />
+              </div>
+            </article>
+
+            <article className="ir-status-card">
+              <div className="ir-status-icon">
+                <i className="fa-solid fa-circle-info" aria-hidden="true" />
+              </div>
+              <div>
+                <h3>{isEditMode ? "Editing an existing project" : "Draft-friendly form"}</h3>
+                <p>
+                  {isEditMode
+                    ? "Changes apply immediately after you update the project."
+                    : "Save as a draft any time — required fields are only enforced when you create the project."}
+                </p>
+              </div>
+            </article>
+
+            <article className="ir-summary-card">
+              <div className="ir-quick-actions">
+                <button type="button" className="ir-quick purple" onClick={() => navigate("/projects")}>
+                  <i className="fa-solid fa-briefcase" aria-hidden="true" /> Back to Projects
+                </button>
+              </div>
+              <p className="mt-3 text-[11px] leading-relaxed text-[#8a8aa8]">
+                Tip: use a specific title such as client/property plus scope, for example “Smith Residence - Roof Replacement”.
+              </p>
+            </article>
+          </aside>
         </div>
-      </main>
+      </form>
     </div>
   );
 };

@@ -78,7 +78,9 @@ jobs:
             RELEASE_SHA="${{ github.sha }}"
             SCOPED_RELEASE="${{ inputs.scopedMailRelease }}"
             BUNDLE_PATH="/tmp/zodo-release-$RELEASE_SHA.bundle"
+            echo "Fetching reviewed bundle..."
             git fetch "$BUNDLE_PATH" HEAD:refs/remotes/origin/main
+            echo "Bundle fetched."
             rm -f "$BUNDLE_PATH"
             if [ "$SCOPED_RELEASE" = "true" ]; then
               test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
@@ -88,7 +90,9 @@ jobs:
               PREPARE_SCRIPT="$(mktemp /tmp/zodo-release.XXXXXX)"
               trap 'rm -f "$PREPARE_SCRIPT"' EXIT
               git show "$RELEASE_SHA:deployment/prepare-release.sh" > "$PREPARE_SCRIPT"
+              echo "Release preparation script loaded."
               bash "$PREPARE_SCRIPT" /var/www/zodo-crm "$RELEASE_SHA"
+              echo "Release source prepared."
             fi
             
             echo "Building in isolation without replacing the running API dependencies..."

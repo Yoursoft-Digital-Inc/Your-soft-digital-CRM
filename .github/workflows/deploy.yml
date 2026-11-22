@@ -82,13 +82,16 @@ jobs:
             git fetch "$BUNDLE_PATH" HEAD:refs/remotes/origin/main
             echo "Bundle fetched."
             rm -f "$BUNDLE_PATH"
+            echo "Bundle removed; selecting release mode."
             if [ "$SCOPED_RELEASE" = "true" ]; then
               test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
               git merge-base --is-ancestor HEAD "$RELEASE_SHA"
               echo "Preserving tracked VPS source edits for this scoped mail release."
             else
+              echo "Creating release preparation script."
               PREPARE_SCRIPT="$(mktemp /tmp/zodo-release.XXXXXX)"
               trap 'rm -f "$PREPARE_SCRIPT"' EXIT
+              echo "Reading preparation script from commit."
               git show "$RELEASE_SHA:deployment/prepare-release.sh" > "$PREPARE_SCRIPT"
               echo "Release preparation script loaded."
               bash "$PREPARE_SCRIPT" /var/www/zodo-crm "$RELEASE_SHA"

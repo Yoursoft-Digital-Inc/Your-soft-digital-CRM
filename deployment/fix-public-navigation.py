@@ -39,6 +39,16 @@ def apply(root: Path) -> None:
         )
         replace_once(path, marker, marker + "\n" + redirects)
 
+    sales = root / "etc/nginx/sites-available/sales.zodo.ca"
+    legal_redirects = (
+        "    location = /cookie-policy { return 302 https://zodo.ca/cookie-policy/; }\n"
+        "    location = /cookie-policy/ { return 302 https://zodo.ca/cookie-policy/; }\n"
+        "    location = /accessibility { return 302 https://zodo.ca/accessibility/; }\n"
+        "    location = /accessibility/ { return 302 https://zodo.ca/accessibility/; }"
+    )
+    careers_marker = "    location = /careers/ { return 302 https://zodo.ca/careers/; }"
+    replace_once(sales, careers_marker, careers_marker + "\n" + legal_redirects)
+
     route_map = root / "etc/nginx/conf.d/zodo-spa-routes.conf"
     replace_once(
         route_map,

@@ -82,39 +82,47 @@ export const EmployeeStats: React.FC<EmployeeStatsProps> = ({
     {
       title: 'Total Employees',
       value: totalEmployees,
-      icon: <Users className="w-6 h-6 text-[#6c5ce7]" />,
-      color: 'bg-[#6c5ce7]/10',
+      icon: 'fa-solid fa-user',
+      tone: { background: '#efeaff', color: '#6c5ce7' },
     },
     {
-      title: 'Active Employees',
+      title: 'Active',
       value: activeEmployees,
-      icon: <UserCheck className="w-6 h-6 text-emerald-600" />,
-      color: 'bg-emerald-100',
+      icon: 'fa-regular fa-user',
+      tone: { background: '#e5f7ec', color: '#21a66a' },
     },
     {
       title: 'On Leave',
       value: onLeave,
-      icon: <Calendar className="w-6 h-6 text-amber-600" />,
-      color: 'bg-amber-100',
+      icon: 'fa-solid fa-plane',
+      tone: { background: '#fff3e0', color: '#f4790b' },
     },
     {
       title: 'Offline',
       value: Math.max(totalEmployees - activeEmployees - onLeave, 0),
-      icon: <UserX className="w-6 h-6 text-slate-500" />,
-      color: 'bg-slate-100',
+      icon: 'fa-regular fa-user',
+      tone: { background: '#f0f1f5', color: '#8a93a6' },
     },
     {
       title: 'Departments',
       value: departmentCount,
-      icon: <Building2 className="w-6 h-6 text-[#6C5CE7]" />,
-      color: 'bg-violet-100',
+      icon: 'fa-solid fa-building',
+      tone: { background: '#efeaff', color: '#6c5ce7' },
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-      {stats.map((stat, index) => (
-        <StatCard key={stat.title} {...stat} delay={index * 0.1} />
+    <div className="ae-stats">
+      {stats.map((stat) => (
+        <div key={stat.title} className="ae-stat">
+          <span className="ae-stat-ico" style={stat.tone}>
+            <i className={stat.icon} aria-hidden="true" />
+          </span>
+          <div>
+            <small>{stat.title}</small>
+            <strong>{stat.value}</strong>
+          </div>
+        </div>
       ))}
     </div>
   );

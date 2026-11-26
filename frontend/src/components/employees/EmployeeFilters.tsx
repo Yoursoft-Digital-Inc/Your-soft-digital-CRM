@@ -45,6 +45,7 @@ interface EmployeeFiltersProps {
   onFiltersChange: (filters: FilterState) => void;
   sortBy: string;
   onSortChange: (sort: string) => void;
+  toolbarActions?: React.ReactNode;
 }
 
 export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
@@ -57,6 +58,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
   onFiltersChange,
   sortBy,
   onSortChange,
+  toolbarActions,
 }) => {
   const { isMobile } = useIsMobile();
   const statusOptions: { value: EmployeeStatus; label: string }[] = [
@@ -195,46 +197,65 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
   );
 
   return (
-    <div className="space-y-4">
-      <div className="ae-filter-toolbar">
+    <div>
+      <div className="ae-toolbar">
         {/* Search Input */}
-        <div className="ae-filter-search relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-          <Input
-            placeholder="Search employees by name, email, or ID..."
+        <div className="ae-search">
+          <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+          <input
+            type="text"
+            placeholder="Search employees by name, email, role..."
             aria-label="Search employees"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-10 bg-white"
           />
+          <button type="button" className="ae-search-btn" title="Search" aria-label="Search">
+            <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+          </button>
         </div>
 
+        {/* Department Select */}
+        <label className="ae-select">
+          <select
+            value={filters.departments.length === 1 ? filters.departments[0] : 'all'}
+            aria-label="Filter by department"
+            onChange={(event) => {
+              const value = event.target.value;
+              onFiltersChange({
+                ...filters,
+                departments: value === 'all' ? [] : [value],
+              });
+            }}
+          >
+            <option value="all">All Departments</option>
+            {departments.map((dept) => (
+              <option key={dept.id} value={dept.id}>
+                {dept.name}
+              </option>
+            ))}
+          </select>
+          <i className="fa-solid fa-chevron-down" aria-hidden="true" />
+        </label>
+
         {/* Sort Select */}
-        <Select value={sortBy} onValueChange={onSortChange}>
-          <SelectTrigger className="ae-filter-sort bg-white" aria-label="Sort employees">
-            <SelectValue placeholder="Sort by" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="name-asc">Name (A-Z)</SelectItem>
-            <SelectItem value="name-desc">Name (Z-A)</SelectItem>
-            <SelectItem value="joinDate-desc">Newest First</SelectItem>
-            <SelectItem value="joinDate-asc">Oldest First</SelectItem>
-            <SelectItem value="department">Department</SelectItem>
-          </SelectContent>
-        </Select>
+        <label className="ae-select">
+          <select value={sortBy} onChange={(event) => onSortChange(event.target.value)} aria-label="Sort employees">
+            <option value="name-asc">Name (A-Z)</option>
+            <option value="name-desc">Name (Z-A)</option>
+            <option value="joinDate-desc">Newest First</option>
+            <option value="joinDate-asc">Oldest First</option>
+            <option value="department">Department</option>
+          </select>
+          <i className="fa-solid fa-chevron-down" aria-hidden="true" />
+        </label>
 
         {isMobile ? (
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" className="gap-2">
-                <SlidersHorizontal className="w-4 h-4" />
-                Filters
-                {activeFiltersCount > 0 && (
-                  <Badge className="ml-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]">
-                    {activeFiltersCount}
-                  </Badge>
-                )}
-              </Button>
+              <button type="button" className="ae-filters-btn">
+                <i className="fa-solid fa-filter" aria-hidden="true" />
+                Filters{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
+              </button>
             </SheetTrigger>
             <SheetContent
               side="bottom"
@@ -254,15 +275,11 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
         ) : (
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="gap-2">
-                <SlidersHorizontal className="w-4 h-4" />
-                Filters
-                {activeFiltersCount > 0 && (
-                  <Badge className="ml-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]">
-                    {activeFiltersCount}
-                  </Badge>
-                )}
-              </Button>
+              <button type="button" className="ae-filters-btn">
+                <i className="fa-solid fa-filter" aria-hidden="true" />
+                Filters{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
+                <i className="fa-solid fa-chevron-down" style={{ fontSize: 10 }} aria-hidden="true" />
+              </button>
             </PopoverTrigger>
             <PopoverContent className="w-80" align="end">
               {filterPanel}
@@ -271,30 +288,34 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
         )}
 
         {/* View Mode Toggle */}
-        {!isMobile && <div className="flex rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-1">
-          <Button
-            variant={viewMode === 'grid' ? 'default' : 'ghost'}
-            size="icon"
-            className={`h-8 w-8 ${viewMode === 'grid' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''}`}
-            onClick={() => onViewModeChange('grid')}
-            aria-label="Grid view"
-            aria-pressed={viewMode === 'grid'}
-            title="Grid view"
-          >
-            <LayoutGrid className="w-4 h-4" />
-          </Button>
-          <Button
-            variant={viewMode === 'table' ? 'default' : 'ghost'}
-            size="icon"
-            className={`h-8 w-8 ${viewMode === 'table' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''}`}
-            onClick={() => onViewModeChange('table')}
-            aria-label="Table view"
-            aria-pressed={viewMode === 'table'}
-            title="Table view"
-          >
-            <List className="w-4 h-4" />
-          </Button>
-        </div>}
+        {!isMobile && (
+          <div style={{ display: 'inline-flex', gap: 6 }}>
+            <button
+              type="button"
+              className="ae-filters-btn"
+              style={{ padding: '12px 13px' }}
+              onClick={() => onViewModeChange('grid')}
+              aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
+              title="Grid view"
+            >
+              <i className="fa-solid fa-table-cells-large" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ae-filters-btn"
+              style={{ padding: '12px 13px' }}
+              onClick={() => onViewModeChange('table')}
+              aria-label="Table view"
+              aria-pressed={viewMode === 'table'}
+              title="Table view"
+            >
+              <i className="fa-solid fa-list" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {toolbarActions}
       </div>
 
       {/* Active Filters Display */}
@@ -303,49 +324,43 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
           {filters.departments.map((deptId) => {
             const dept = departments.find(d => d.id === deptId);
             return dept ? (
-              <Badge
+              <button
                 key={deptId}
-                variant="secondary"
-                className="gap-1 bg-blue-100 text-blue-700 hover:bg-blue-200"
+                type="button"
+                className="ae-dept-pill"
+                style={{ border: 'none', cursor: 'pointer', marginBottom: 0 }}
+                onClick={() => handleDepartmentToggle(deptId)}
               >
-                {dept.name}
-                <X
-                  className="w-3 h-3 cursor-pointer"
-                  onClick={() => handleDepartmentToggle(deptId)}
-                />
-              </Badge>
+                {dept.name} <i className="fa-solid fa-xmark" aria-hidden="true" />
+              </button>
             ) : null;
           })}
           {filters.statuses.map((status) => {
             const option = statusOptions.find(o => o.value === status);
             return option ? (
-              <Badge
+              <button
                 key={status}
-                variant="secondary"
-                className="gap-1 bg-purple-100 text-purple-700 hover:bg-purple-200"
+                type="button"
+                className="ae-dept-pill"
+                style={{ border: 'none', cursor: 'pointer', marginBottom: 0 }}
+                onClick={() => handleStatusToggle(status)}
               >
-                {option.label}
-                <X
-                  className="w-3 h-3 cursor-pointer"
-                  onClick={() => handleStatusToggle(status)}
-                />
-              </Badge>
+                {option.label} <i className="fa-solid fa-xmark" aria-hidden="true" />
+              </button>
             ) : null;
           })}
           {filters.employmentTypes.map((type) => {
             const option = employmentTypeOptions.find(o => o.value === type);
             return option ? (
-              <Badge
+              <button
                 key={type}
-                variant="secondary"
-                className="gap-1 bg-amber-100 text-amber-700 hover:bg-amber-200"
+                type="button"
+                className="ae-dept-pill"
+                style={{ border: 'none', cursor: 'pointer', marginBottom: 0 }}
+                onClick={() => handleEmploymentTypeToggle(type)}
               >
-                {option.label}
-                <X
-                  className="w-3 h-3 cursor-pointer"
-                  onClick={() => handleEmploymentTypeToggle(type)}
-                />
-              </Badge>
+                {option.label} <i className="fa-solid fa-xmark" aria-hidden="true" />
+              </button>
             ) : null;
           })}
         </div>

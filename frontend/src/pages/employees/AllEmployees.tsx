@@ -254,41 +254,146 @@ const EmployeeReferenceBriefcaseArt = () => (
   </svg>
 );
 
+const departmentRailTones = [
+  { background: '#efeaff', color: '#6c5ce7', icon: 'fa-solid fa-code' },
+  { background: '#e5f7ec', color: '#21a66a', icon: 'fa-solid fa-pen-ruler' },
+  { background: '#fff3e0', color: '#f4790b', icon: 'fa-solid fa-briefcase' },
+  { background: '#fdeef5', color: '#d6409f', icon: 'fa-solid fa-headset' },
+  { background: '#e8f3fe', color: '#2f7cf6', icon: 'fa-solid fa-chart-line' },
+  { background: '#fff8e1', color: '#e0a416', icon: 'fa-solid fa-bullhorn' },
+];
+
 const EmployeeReferenceOverview = ({
   employees,
   departments,
   onViewDepartments,
   onSelectDepartment,
+  onAddEmployee,
+  onExport,
 }: {
   employees: Employee[];
   departments: Department[];
   onViewDepartments: () => void;
   onSelectDepartment: (id: string) => void;
+  onAddEmployee: () => void;
+  onExport: () => void;
 }) => {
   const active = employees.filter((employee) => employee.status === 'active').length;
   const onLeave = employees.filter((employee) => employee.status === 'on-leave').length;
-  const activeDegrees = employees.length ? Math.round(active / employees.length * 360) : 0;
+  const activeShare = employees.length ? Math.round(active / employees.length * 100) : 0;
+  const leaveShare = employees.length ? Math.round(onLeave / employees.length * 100) : 0;
+  const presentDash = `${(activeShare * 2.764).toFixed(1)} 277`;
+  const leaveDash = `${(leaveShare * 2.764).toFixed(1)} 277`;
+  const leaveOffset = `${-(activeShare * 2.764).toFixed(1)}`;
 
   return (
-    <aside className="ae-reference-insights" aria-label="Employee overview">
-      <section className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5">
-        <h2 className="mb-4 text-base font-bold text-[#1a1a35]">Team Overview</h2>
-        <div className="flex items-center gap-5">
-          <div className="flex-1 space-y-3 text-xs">
-            {([['Total Employees', employees.length, Users, '#6c5ce7'], ['Active Employees', active, UserPlus, '#418ad8'], ['Departments', departments.length, BriefcaseBusiness, '#52bd7c'], ['On Leave', onLeave, CheckCircle2, '#e9a03b']] as const).map(([label,value,Icon,color]) => (
-              <div key={String(label)} className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-lg" style={{ backgroundColor: `${color}15`, color: String(color) }}><Icon size={13}/></span><span className="flex-1 text-[#6f6f86]">{String(label)}</span><strong className="text-[#1a1a35]">{String(value)}</strong></div>
-            ))}
+    <aside className="ae-rail" aria-label="Employee overview">
+      <div className="ae-rail-card">
+        <h3 className="ae-rail-title">Team Overview</h3>
+        <div className="ae-overview">
+          <div className="ae-overview-rows">
+            <div>
+              <span className="ae-ov-ico" style={{ background: '#efeaff', color: '#6c5ce7' }}><i className="fa-solid fa-users" aria-hidden="true" /></span>
+              <small>Total Employees</small>
+              <strong>{employees.length}</strong>
+            </div>
+            <div>
+              <span className="ae-ov-ico" style={{ background: '#e8f3fe', color: '#2f7cf6' }}><i className="fa-regular fa-user" aria-hidden="true" /></span>
+              <small>Active Employees</small>
+              <strong>{active}</strong>
+            </div>
+            <div>
+              <span className="ae-ov-ico" style={{ background: '#e5f7ec', color: '#21a66a' }}><i className="fa-regular fa-square-check" aria-hidden="true" /></span>
+              <small>Departments</small>
+              <strong>{departments.length}</strong>
+            </div>
+            <div>
+              <span className="ae-ov-ico" style={{ background: '#fff3e0', color: '#f4790b' }}><i className="fa-regular fa-circle-check" aria-hidden="true" /></span>
+              <small>On Leave</small>
+              <strong>{onLeave}</strong>
+            </div>
           </div>
-          <div className="grid h-24 w-24 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(#6c5ce7 0deg ${activeDegrees}deg, #55bce8 ${activeDegrees}deg 360deg)` }}><div className="grid h-16 w-16 place-items-center rounded-full bg-white text-[#6c5ce7]"><Users size={24}/></div></div>
+          <div className="ae-donut" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#ece9fb" strokeWidth="14" />
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#6c5ce7" strokeWidth="14" strokeLinecap="round" strokeDasharray={presentDash} transform="rotate(-90 60 60)" />
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#38bdf8" strokeWidth="14" strokeLinecap="round" strokeDasharray={leaveDash} strokeDashoffset={leaveOffset} transform="rotate(-90 60 60)" />
+              <circle cx="60" cy="60" r="30" fill="#ffffff" />
+              <text x="60" y="58" textAnchor="middle" fontSize="16" fontWeight="800" fill="#1f2a4a" fontFamily="Inter, sans-serif">{activeShare}%</text>
+              <text x="60" y="72" textAnchor="middle" fontSize="8" fontWeight="600" fill="#8a93a6" fontFamily="Inter, sans-serif">Active</text>
+            </svg>
+          </div>
         </div>
-      </section>
-      <section className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5">
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-base font-bold text-[#1a1a35]">Departments</h2><button type="button" onClick={onViewDepartments} className="text-xs font-semibold text-[#6c5ce7]">View All</button></div>
-        <div className="space-y-2">
-          {departments.slice(0,5).map((department) => <button type="button" key={department.id} onClick={() => onSelectDepartment(department.id)} className="ae-department-filter flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-[#f7f6ff]"><span className="grid h-8 w-8 flex-none place-items-center rounded-lg bg-[#f1efff] text-[#6c5ce7]"><Building2 size={15}/></span><strong className="min-w-0 flex-1 text-xs text-[#343449]">{department.name}</strong><span className="text-[11px] text-[#6f6f86]">{department.employeeCount || 0} employees</span></button>)}
-          {departments.length === 0 && <p className="text-sm text-[#6f6f86]">No departments yet.</p>}
+      </div>
+
+      <div className="ae-rail-card">
+        <div className="ae-rail-head">
+          <h3 className="ae-rail-title">Departments</h3>
+          <button type="button" onClick={onViewDepartments} className="ae-view-all" style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            View All <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+          </button>
         </div>
-      </section>
+        <div className="ae-dept-list">
+          {departments.slice(0, 6).map((department, index) => {
+            const tone = departmentRailTones[index % departmentRailTones.length];
+            return (
+              <button
+                key={department.id}
+                type="button"
+                className="ae-dept-row"
+                onClick={() => onSelectDepartment(department.id)}
+              >
+                <span className="ae-dept-ico" style={{ background: tone.background, color: tone.color }}>
+                  <i className={tone.icon} aria-hidden="true" />
+                </span>
+                <small>{department.name}</small>
+                <em>{department.employeeCount || 0} employees</em>
+                <i className="fa-solid fa-chevron-right ae-dept-chev" aria-hidden="true" />
+              </button>
+            );
+          })}
+          {departments.length === 0 && <p style={{ fontSize: 12, color: '#8a93a6' }}>No departments yet.</p>}
+        </div>
+      </div>
+
+      <div className="ae-rail-card">
+        <h3 className="ae-rail-title">Quick Actions</h3>
+        <div className="ae-quick">
+          <button type="button" className="ae-quick-btn" onClick={onAddEmployee}>
+            <i className="fa-regular fa-user-plus" aria-hidden="true" /> Add New Employee
+          </button>
+          <button type="button" className="ae-quick-btn" onClick={onExport}>
+            <i className="fa-regular fa-circle-down" aria-hidden="true" /> Download Directory
+          </button>
+        </div>
+      </div>
+
+      <div className="ae-help-card">
+        <div className="ae-help-art" aria-hidden="true">
+          <svg viewBox="0 0 70 70" fill="none">
+            <path d="M15 40a20 20 0 0 1 40 0" stroke="#6c5ce7" strokeWidth="6" strokeLinecap="round" fill="none" />
+            <rect x="11" y="38" width="10" height="16" rx="5" fill="#6c5ce7" />
+            <rect x="49" y="38" width="10" height="16" rx="5" fill="#6c5ce7" />
+            <path d="M55 52q0 10-14 10" stroke="#6c5ce7" strokeWidth="4" strokeLinecap="round" fill="none" />
+            <circle cx="40" cy="62" r="4" fill="#8a6cf6" />
+            <circle cx="26" cy="30" r="3" fill="#b7a8f7" />
+            <circle cx="44" cy="28" r="3" fill="#b7a8f7" />
+          </svg>
+        </div>
+        <div className="ae-help-tt">
+          <strong>Need Help?</strong>
+          <small>Contact HR Support</small>
+        </div>
+        <a
+          className="ae-help-btn"
+          href={`mailto:support@zodo.com?subject=${encodeURIComponent('HR support request')}`}
+          title="Contact HR Support"
+          aria-label="Contact HR Support"
+          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+        >
+          <i className="fa-solid fa-headset" aria-hidden="true" />
+        </a>
+      </div>
     </aside>
   );
 };
@@ -801,45 +906,17 @@ const AllEmployeesPage: React.FC = () => {
   });
 
   return (
-    <div className="all-employees-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" data-testid="employees-page" data-workspace-create-event="zodo:employees-create" {...pullHandlers}>
+    <div className="content-area ae-page" data-testid="employees-page" data-workspace-create-event="zodo:employees-create" {...pullHandlers}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
-      <div className="crm-module-header sticky top-0 z-20 -mx-4 rounded-xl px-4 py-4 sm:-mx-6 sm:px-6">
-        <div className="crm-toolbar-row">
-        <div className="crm-toolbar-meta">
-          <h1 className="crm-toolbar-title">All Employees</h1>
-          <p className="crm-toolbar-copy">
-            Manage your team members and their information
-          </p>
-        </div>
-        <div className="crm-toolbar-actions hidden sm:flex">
-          <Button variant="outline" className="crm-toolbar-button crm-toolbar-button-secondary gap-2">
-            <Upload className="w-4 h-4" />
-            Import
-          </Button>
-          <Button variant="outline" className="crm-toolbar-button crm-toolbar-button-secondary gap-2" onClick={handleExport}>
-            <Download className="w-4 h-4" />
-            Export
-          </Button>
-          <Button
-            onClick={openCreateEmployee}
-            className="crm-toolbar-button crm-toolbar-button-primary gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Add Employee
-          </Button>
-        </div>
-        </div>
-      </div>
-
-      <div className="ae-directory-layout">
-      <div className="ae-directory-main">
-        <section className="ae-directory-hero">
-          <div className="ae-hero-art"><EmployeeReferencePeopleArt /></div>
+      <div className="ae-body">
+        <div className="ae-main">
+        <section className="ae-hero">
+          <div className="ae-hero-art-left"><EmployeeReferencePeopleArt /></div>
           <div className="ae-hero-copy">
             <h1>All Employees</h1>
             <p>Manage your team members and their information</p>
           </div>
-          <div className="ae-hero-art"><EmployeeReferenceBriefcaseArt /></div>
+          <div className="ae-hero-art-right"><EmployeeReferenceBriefcaseArt /></div>
         </section>
 
       <EmployeeFilters
@@ -852,6 +929,16 @@ const AllEmployeesPage: React.FC = () => {
         onFiltersChange={setFilters}
         sortBy={sortBy}
         onSortChange={setSortBy}
+        toolbarActions={(
+          <>
+            <button type="button" className="ae-filters-btn" onClick={handleExport}>
+              <i className="fa-solid fa-download" aria-hidden="true" /> Export
+            </button>
+            <button type="button" className="ae-primary" onClick={openCreateEmployee}>
+              <i className="fa-solid fa-plus" aria-hidden="true" /> Add Employee
+            </button>
+          </>
+        )}
       />
 
       <div className="all-employees-reference-stats">
@@ -1026,6 +1113,8 @@ const AllEmployeesPage: React.FC = () => {
         departments={departments}
         onViewDepartments={() => navigate(demoMode ? '/demo/employees/departments' : '/employees/departments')}
         onSelectDepartment={(id) => setFilters((current) => ({ ...current, departments: [id] }))}
+        onAddEmployee={openCreateEmployee}
+        onExport={handleExport}
       />
       </div>
 

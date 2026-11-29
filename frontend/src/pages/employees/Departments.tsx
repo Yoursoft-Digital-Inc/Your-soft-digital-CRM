@@ -35,6 +35,7 @@ import {
 } from '@/features/clients/components/responsive-helpers';
 import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
 import { isDemoPath, showDemoBlockedToast } from '@/features/demo/demo-safety';
+import './departments-reference.css';
 import {
   getDepartments as fetchDepartments,
   getEmployees,

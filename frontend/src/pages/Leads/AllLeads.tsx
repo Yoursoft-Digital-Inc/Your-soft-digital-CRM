@@ -2763,7 +2763,7 @@ export const LeadFormDialog = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="zf-label-row"><Flame size={14} /> Temperature</Label> 
+                  <Label className="zf-label-row"><Flame size={14} /> Temperature</Label>
                   <Select
                     value={formData.temperature}
                     onValueChange={(val) => setFormData({ ...formData, temperature: val as Lead["temperature"] })}

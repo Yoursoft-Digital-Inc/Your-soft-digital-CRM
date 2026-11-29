@@ -67,6 +67,8 @@ function mockedRequire(name) {
   if (name.endsWith('/RoofingStageRail')) return { RoofingStageRail: component('RoofingStageRail') };
   if (name.endsWith('/AiInsightBadge')) return { AiInsightBadge: () => null, getClientInsights: () => [] };
   if (name.endsWith('/NotificationBell')) return { NotificationBell: () => null };
+  if (name === '@/components/forms/FormIllustration') return { FormIllustration: component('FormIllustration') };
+  if (name === '@/components/forms/FormShell') return moduleProxy(component);
   if (name.endsWith('/WorkspaceThemeToggle')) return { WorkspaceThemeToggle: () => null };
   if (name.endsWith('/AddressAutocompleteInput')) return () => null;
   if (name.endsWith('/invoice-tax')) return { canadianProvinces: [], getInvoiceTaxDefaults: () => ({}), getRecordedInvoiceTaxRate: () => 0 };

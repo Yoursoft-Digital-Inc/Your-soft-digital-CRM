@@ -6,11 +6,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { 
   Select, 
@@ -25,6 +23,13 @@ import {
   PopoverTrigger 
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import {
+  FormField,
+  FormActions,
+  FormSecondaryButton,
+  FormPrimaryButton,
+  FormAside,
+} from "@/components/forms/FormShell";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
@@ -61,92 +66,91 @@ export const AddBookingDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Add New Booking</DialogTitle>
-          <DialogDescription>
-            Fill in the details for the new appointment.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="client" className="text-right">
-                Client
-              </Label>
-              <Select name="client" required>
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a client" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="DEVBHBOMI AUXILLARY">DEVBHBOMI AUXILLARY</SelectItem>
-                  <SelectItem value="Ansh Construction">Ansh Construction</SelectItem>
-                  <SelectItem value="Harsh Sharma">Harsh Sharma</SelectItem>
-                  <SelectItem value="other-clients" disabled>...other clients</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="date" className="text-right">
-                Date
-              </Label>
-              <Popover>
-                <PopoverTrigger asChild className="col-span-3">
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !date && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? format(date, "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={date}
-                    onSelect={setDate}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
+              <div className="zf-header-icon">
+                <CalendarIcon size={20} />
+              </div>
+              <DialogHeader className="zf-header-text">
+                <DialogTitle className="zf-header-title">Add New Booking</DialogTitle>
+                <DialogDescription className="zf-header-desc">
+                  Fill in the details for the new appointment.
+                </DialogDescription>
+              </DialogHeader>
             </div>
 
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="time" className="text-right">
-                Time
-              </Label>
-              <Input
-                id="time"
-                name="time"
-                type="time"
-                className="col-span-3"
-                required
-              />
-            </div>
+            <form onSubmit={handleSubmit} className="zf-body space-y-4">
+              <FormField label="Client" required>
+                <Select name="client" required>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a client" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="DEVBHBOMI AUXILLARY">DEVBHBOMI AUXILLARY</SelectItem>
+                    <SelectItem value="Ansh Construction">Ansh Construction</SelectItem>
+                    <SelectItem value="Harsh Sharma">Harsh Sharma</SelectItem>
+                    <SelectItem value="other-clients" disabled>...other clients</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormField>
 
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="notes" className="text-right">
-                Notes
-              </Label>
-              <Textarea
-                id="notes"
-                name="notes"
-                placeholder="Booking details or agenda..."
-                className="col-span-3"
-              />
-            </div>
+              <div className="zf-grid2">
+                <FormField label="Date">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        data-zf-trigger="date"
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !date && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {date ? format(date, "PPP") : <span>Pick a date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={setDate}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </FormField>
+
+                <FormField label="Time" required>
+                  <Input id="time" name="time" type="time" required />
+                </FormField>
+              </div>
+
+              <FormField label="Notes">
+                <Textarea
+                  id="notes"
+                  name="notes"
+                  placeholder="Booking details or agenda..."
+                />
+              </FormField>
+
+              <FormActions>
+                <FormSecondaryButton onClick={() => onOpenChange(false)}>
+                  Cancel
+                </FormSecondaryButton>
+                <FormPrimaryButton type="submit">Create Booking</FormPrimaryButton>
+              </FormActions>
+            </form>
           </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit">Create Booking</Button>
-          </DialogFooter>
-        </form>
+
+          <FormAside
+            variant="calendar"
+            title="Schedule with confidence"
+            caption="Pick a client, date and time — the crew sees it instantly."
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );

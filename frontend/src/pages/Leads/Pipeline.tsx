@@ -17,8 +17,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   Drawer,
   DrawerContent,
@@ -1859,20 +1860,22 @@ const Pipeline = () => {
 
       {/* Convert Lead to Client Dialog */}
       <Dialog open={!!convertingLead} onOpenChange={(open) => { if (!open) handleConvertCancel(); }}>
-        <DialogContent className="sm:max-w-[480px]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg">
-              <ArrowRightLeft className="h-5 w-5 text-[#6637F4]" />
-              Convert Lead to Client
-            </DialogTitle>
-            <DialogDescription>
-              This will create a new client from <strong>{convertingLead?.lead.firstName} {convertingLead?.lead.lastName}</strong>
-              {convertingLead?.lead.company && <> at <strong>{convertingLead.lead.company}</strong></>}.
-              The lead will be marked as <strong>Won</strong>.
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+          <div className="zf-split">
+            <div className="zf-split-main">
+          <div className="zf-header">
+            <div className="zf-header-icon"><ArrowRightLeft size={20} /></div>
+            <DialogHeader className="zf-header-text">
+              <DialogTitle className="zf-header-title">Convert Lead to Client</DialogTitle>
+              <DialogDescription className="zf-header-desc">
+                This will create a new client from <strong>{convertingLead?.lead.firstName} {convertingLead?.lead.lastName}</strong>
+                {convertingLead?.lead.company && <> at <strong>{convertingLead.lead.company}</strong></>}.
+                The lead will be marked as <strong>Won</strong>.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
-          <div className="space-y-6 py-2">
+          <div className="zf-body space-y-6">
             {/* Client Type */}
             <div className="space-y-3">
               <Label className="text-sm font-semibold text-[#0F172A]">Client Type</Label>
@@ -1943,37 +1946,41 @@ const Pipeline = () => {
             )}
           </div>
 
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={handleConvertCancel} disabled={convertLoading}>Cancel</Button>
+          <div className="zf-footer">
+            <Button data-zf-secondary onClick={handleConvertCancel} disabled={convertLoading}>Cancel</Button>
             <Button
               onClick={handleConvertConfirm}
               disabled={convertLoading}
-              className="bg-green-600 hover:bg-green-700 text-white gap-2"
+              data-zf-primary
+              className="gap-2"
             >
               {convertLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRightLeft className="h-4 w-4" />}
               {convertLoading ? "Converting..." : "Convert to Client"}
             </Button>
-          </DialogFooter>
+          </div>
+            </div>
+            <FormAside variant="client" title="Win the deal" caption="Turn a qualified lead into a client record in one click." />
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Schedule Meeting Dialog (Qualified Prompt) */}
       <Dialog open={meetingDialogOpen} onOpenChange={(open) => { if (!open) handleMeetingCancel(); }}>
-        <DialogContent className="sm:max-w-[520px] rounded-xl p-0 overflow-hidden">
-          <div className="bg-gradient-to-r from-[#6637F4] to-[#5b4bd5] p-6 text-white">
-            <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
-                <CalendarDays size={22} />
-                Schedule Meeting
-              </DialogTitle>
-              <DialogDescription className="text-white/80 mt-1">
-                <span className="font-semibold text-white">{qualifyingLead?.lead.firstName} {qualifyingLead?.lead.lastName}</span> has been qualified!
+        <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+          <div className="zf-split">
+            <div className="zf-split-main">
+          <div className="zf-header">
+            <div className="zf-header-icon"><CalendarDays size={20} /></div>
+            <DialogHeader className="zf-header-text">
+              <DialogTitle className="zf-header-title">Schedule Meeting</DialogTitle>
+              <DialogDescription className="zf-header-desc">
+                <span className="font-semibold">{qualifyingLead?.lead.firstName} {qualifyingLead?.lead.lastName}</span> has been qualified!
                 Schedule a meeting to move forward.
               </DialogDescription>
             </DialogHeader>
           </div>
 
-          <form onSubmit={handleMeetingSchedule} className="p-6 space-y-5">
+          <form onSubmit={handleMeetingSchedule} className="zf-body space-y-5">
             {/* Meeting Type */}
             <div>
               <Label className="text-sm font-semibold text-[#0F172A] mb-3 block">Meeting Type</Label>
@@ -2107,21 +2114,24 @@ const Pipeline = () => {
               <Textarea id="pipeMeetingNotes" value={meetingNotes} onChange={(e) => setMeetingNotes(e.target.value)} placeholder="Agenda, topics..." rows={2} className="mt-1.5 rounded-lg resize-none" />
             </div>
 
-            <DialogFooter className="gap-2 pt-2">
-              <Button type="button" variant="ghost" onClick={handleMeetingSkip} className="text-gray-500 hover:text-gray-700">
+            <div className="zf-footer">
+              <Button type="button" data-zf-secondary onClick={handleMeetingSkip}>
                 Skip for now
               </Button>
               <Button
                 type="submit"
                 disabled={meetingSubmitting}
-                className={`rounded-lg gap-2 text-white ${meetingType === "online" ? "bg-[#6637F4] hover:bg-[#6637F4]/90" : "bg-[#F59E0B] hover:bg-[#F59E0B]/90"
-                  }`}
+                data-zf-primary
+                className="gap-2"
               >
                 {meetingSubmitting ? <RefreshCw size={16} className="animate-spin" /> : meetingType === "online" ? <Video size={16} /> : <MapPin size={16} />}
                 {meetingSubmitting ? "Scheduling..." : "Schedule Meeting"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
+            </div>
+            <FormAside variant="calendar" title="Book the next step" caption="Schedule meetings and follow-ups without leaving the pipeline." />
+          </div>
         </DialogContent>
       </Dialog>
 

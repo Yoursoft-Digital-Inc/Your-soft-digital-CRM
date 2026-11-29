@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Select,
@@ -1274,19 +1275,24 @@ const TaskFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0EEFF] sticky top-0 bg-white z-10">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
-              {task ? "Edit Task" : "Create Task"}
-            </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
-              {task ? "Update task details" : "Add a new task to your list"}
-            </DialogDescription>
-          </DialogHeader>
-        </div>
+      <DialogContent className="zf-dialog zf-scope zf-lg p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
+              <div className="zf-header-icon">
+                <CheckSquare size={20} />
+              </div>
+              <DialogHeader className="zf-header-text">
+                <DialogTitle className="zf-header-title">
+                  {task ? "Edit Task" : "Create Task"}
+                </DialogTitle>
+                <DialogDescription className="zf-header-desc">
+                  {task ? "Update task details, assignment and schedule" : "Add a new task, assign teammates and track progress"}
+                </DialogDescription>
+              </DialogHeader>
+            </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Title */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">
@@ -1650,15 +1656,15 @@ const TaskFormDialog = ({
             />
           </div>
 
-          <DialogFooter className="pt-4 gap-3">
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <DialogFooter className="zf-footer">
+            <Button type="button" variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
               Cancel
             </Button>
             <Button
               type="submit"
               data-testid="demo-submit-task"
               disabled={!formData.title.trim()}
-              className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md"
+              className="zf-btn zf-btn-primary"
             >
               {task ? (
                 <>
@@ -1672,6 +1678,15 @@ const TaskFormDialog = ({
             </Button>
           </DialogFooter>
         </form>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="task" size={210} />
+            <div className="zf-illus-caption">
+              <strong>Organize the work</strong>
+              <span>Assign teammates, set priorities and keep every task on track.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

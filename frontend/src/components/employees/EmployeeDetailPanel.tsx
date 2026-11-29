@@ -30,7 +30,8 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { FormAside } from '@/components/forms/FormShell';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -526,20 +527,20 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
             defaultSubject={`Regarding ${employeeName}`}
           />
           <Dialog open={showMeetingDialog} onOpenChange={setShowMeetingDialog}>
-            <DialogContent className="sm:max-w-[520px] rounded-xl p-0 overflow-hidden">
-              <div className="bg-gradient-to-r from-[#6c5ce7] to-[#1a1a2e] p-6 text-white">
-                <DialogHeader>
-                  <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
-                    <Calendar size={22} />
-                    Schedule Meeting
-                  </DialogTitle>
-                  <DialogDescription className="text-white/80 mt-1">
-                    Schedule a meeting with <span className="font-semibold text-white">{employeeName}</span>.
+            <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+              <div className="zf-split">
+                <div className="zf-split-main">
+              <div className="zf-header">
+                <div className="zf-header-icon"><Calendar size={20} /></div>
+                <DialogHeader className="zf-header-text">
+                  <DialogTitle className="zf-header-title">Schedule Meeting</DialogTitle>
+                  <DialogDescription className="zf-header-desc">
+                    Schedule a meeting with <span className="font-semibold">{employeeName}</span>.
                   </DialogDescription>
                 </DialogHeader>
               </div>
 
-              <form onSubmit={handleScheduleMeeting} className="p-6 space-y-5">
+              <form onSubmit={handleScheduleMeeting} className="zf-body space-y-5">
                 <div>
                   <Label className="text-sm font-semibold text-[#0F172A] mb-3 block">Meeting Type</Label>
                   <div className="grid grid-cols-2 gap-3">
@@ -680,22 +681,19 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                   />
                 </div>
 
-                <DialogFooter className="gap-2 pt-2">
+                <div className="zf-footer">
                   <Button
                     type="button"
-                    variant="ghost"
+                    data-zf-secondary
                     onClick={() => setShowMeetingDialog(false)}
-                    className="text-gray-500 hover:text-gray-700"
                   >
                     Cancel
                   </Button>
                   <Button
                     type="submit"
                     disabled={meetingSubmitting}
-                    className={`rounded-lg gap-2 text-white ${meetingType === 'online'
-                      ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90'
-                      : 'bg-[#F59E0B] hover:bg-[#F59E0B]/90'
-                      }`}
+                    data-zf-primary
+                    className="gap-2"
                   >
                     {meetingSubmitting ? (
                       <RefreshCw size={16} className="animate-spin" />
@@ -706,8 +704,11 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                     )}
                     {meetingSubmitting ? 'Scheduling...' : 'Schedule Meeting'}
                   </Button>
-                </DialogFooter>
+                </div>
               </form>
+                </div>
+                <FormAside variant="calendar" title="Meet your team" caption="Schedule a meeting with any team member in seconds." />
+              </div>
             </DialogContent>
           </Dialog>
         </>

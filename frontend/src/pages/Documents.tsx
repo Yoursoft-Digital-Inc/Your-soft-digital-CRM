@@ -12,8 +12,9 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -476,14 +477,19 @@ const DocumentsPage = () => {
 
       {/* Upload Dialog */}
       <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
-        <DialogContent className="sm:max-w-[500px] p-0 rounded-md overflow-hidden">
-          <div className="p-6 border-b border-[rgba(15,23,42,0.06)]">
-            <DialogHeader><DialogTitle className="text-xl font-bold text-[#0F172A]">Upload Document</DialogTitle>
-              <DialogDescription className="text-[#94A3B8]">Add a new document to your CRM.</DialogDescription></DialogHeader>
+        <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+          <div className="zf-split">
+          <div className="zf-split-main">
+          <div className="zf-header">
+            <div className="zf-header-icon"><Upload size={20} /></div>
+            <DialogHeader className="zf-header-text">
+              <DialogTitle className="zf-header-title">Upload Document</DialogTitle>
+              <DialogDescription className="zf-header-desc">Add a new document to your CRM.</DialogDescription>
+            </DialogHeader>
           </div>
-          <div className="p-6 space-y-4">
+          <div className="zf-body space-y-4">
             {/* Drop zone */}
-            <div className="border-2 border-dashed border-[rgba(15,23,42,0.1)] rounded-md p-8 text-center hover:border-[#6c5ce7]/30 transition-colors cursor-pointer">
+            <div className="border-2 border-dashed border-[rgba(15,23,42,0.1)] rounded-md p-8 text-center hover:border-[#1264ff]/30 transition-colors cursor-pointer">
               <Upload size={32} className="text-[#94A3B8] mx-auto mb-3" />
               <p className="text-sm font-medium text-[#0F172A]">Drop files here or click to browse</p>
               <p className="text-xs text-[#94A3B8] mt-1">Supports PDF, DOCX, XLSX, PNG, JPG, MP4, ZIP</p>
@@ -502,10 +508,17 @@ const DocumentsPage = () => {
                 <Input value={uploadForm.tags} onChange={e => setUploadForm(p => ({ ...p, tags: e.target.value }))} placeholder="contract, active" className="mt-1 rounded-md" /></div>
             </div>
           </div>
-          <DialogFooter className="p-6 pt-0 gap-3">
-            <Button variant="outline" onClick={() => setIsUploadOpen(false)} className="rounded-md">Cancel</Button>
-            <Button onClick={handleUpload} disabled={!uploadForm.name} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"><Upload size={16} className="mr-2" />Upload</Button>
-          </DialogFooter>
+          <div className="zf-footer">
+            <Button variant="outline" data-zf-secondary onClick={() => setIsUploadOpen(false)}>Cancel</Button>
+            <Button onClick={handleUpload} disabled={!uploadForm.name} data-zf-primary><Upload size={16} className="mr-2" />Upload</Button>
+          </div>
+          </div>
+          <FormAside
+            variant="upload"
+            title="Secure file storage"
+            caption="Upload contracts, plans, and photos to one place."
+          />
+          </div>
         </DialogContent>
       </Dialog>
 

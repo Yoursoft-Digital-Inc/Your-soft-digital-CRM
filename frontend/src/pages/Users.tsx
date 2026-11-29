@@ -88,6 +88,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -916,19 +917,24 @@ const UserFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn("[&>button]:z-20", isMobile ? "left-0 top-auto bottom-0 max-h-[92vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0" : "max-h-[90vh] overflow-y-auto rounded-md p-0 sm:max-w-[600px]")}>
-        <div className="sticky top-0 z-10 border-b border-[rgba(15,23,42,0.06)] bg-white p-6">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className={cn("zf-dialog zf-scope zf-lg p-0 overflow-hidden", "[&>button]:z-20", isMobile ? "left-0 top-auto bottom-0 max-h-[92vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0 sm:max-w-none" : "max-h-[90vh] sm:max-w-none")}>
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header sticky top-0 z-10">
+          <div className="zf-header-icon">
+            <UserPlus size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {user ? "Edit User" : "Add New User"}
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               {user ? "Update team member details" : "Create a new team member account"}
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 p-6">
+        <form onSubmit={handleSubmit} className="zf-body space-y-6">
           <div className="flex items-center gap-6">
             <div className="relative">
               <div className="flex h-20 w-20 items-center justify-center rounded-md bg-[#F1F5F9] text-xl font-bold text-[#0F172A]">
@@ -948,33 +954,29 @@ const UserFormDialog = ({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">
-                Full Name <span className="text-red-500">*</span>
+              <Label className="zf-label-row">
+                <User size={14} /> Full Name <span className="zf-req">*</span>
               </Label>
-              <div className="relative">
-                <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <div>
                 <Input
                   value={formData.fullName}
                   onChange={(event) => setFormData((current) => ({ ...current, fullName: event.target.value }))}
                   placeholder="Avery Thompson"
-                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">
-                Email Address <span className="text-red-500">*</span>
+              <Label className="zf-label-row">
+                <Mail size={14} /> Email Address <span className="zf-req">*</span>
               </Label>
-              <div className="relative">
-                <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <div>
                 <Input
                   type="email"
                   value={formData.email}
                   onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
                   placeholder="avery@zodo.ca"
-                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                   disabled={Boolean(user)}
                   required
                 />
@@ -985,27 +987,27 @@ const UserFormDialog = ({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Phone Number</Label>
-              <div className="relative">
-                <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <Label className="zf-label-row">
+                <Phone size={14} /> Phone Number
+              </Label>
+              <div>
                 <Input
                   value={formData.phone}
                   onChange={(event) => setFormData((current) => ({ ...current, phone: event.target.value }))}
                   placeholder="+1 (555) 123-4567"
-                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Position / Title</Label>
-              <div className="relative">
-                <Briefcase size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <Label className="zf-label-row">
+                <Briefcase size={14} /> Position / Title
+              </Label>
+              <div>
                 <Input
                   value={formData.position}
                   onChange={(event) => setFormData((current) => ({ ...current, position: event.target.value }))}
                   placeholder="Production Manager"
-                  className="h-11 rounded-md border-[rgba(15,23,42,0.06)] pl-10 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
                 />
               </div>
             </div>
@@ -1013,7 +1015,7 @@ const UserFormDialog = ({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Role</Label>
+              <Label className="zf-label-row"><ShieldCheck size={14} /> Role</Label>
               <Select
                 value={formData.roleId || SELECT_NONE_VALUE}
                 onValueChange={(value) =>
@@ -1046,7 +1048,7 @@ const UserFormDialog = ({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Department</Label>
+              <Label className="zf-label-row"><Building2 size={14} /> Department</Label>
               <Select
                 value={formData.department || SELECT_NONE_VALUE}
                 onValueChange={(value) =>
@@ -1077,7 +1079,7 @@ const UserFormDialog = ({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Status</Label>
+            <Label className="zf-label-row"><Activity size={14} /> Status</Label>
             <Select
               value={formData.status}
               onValueChange={(value) => setFormData((current) => ({ ...current, status: value as UserStatus }))}
@@ -1115,14 +1117,14 @@ const UserFormDialog = ({
             </div>
           )}
 
-          <DialogFooter className="gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <DialogFooter className="zf-footer">
+            <Button type="button" variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={saving || !formData.fullName || !formData.email || !formData.roleId}
-              className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
+              className="zf-btn zf-btn-primary"
             >
               {saving ? (
                 <>
@@ -1138,6 +1140,15 @@ const UserFormDialog = ({
             </Button>
           </DialogFooter>
         </form>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="team" size={220} />
+            <div className="zf-illus-caption">
+              <strong>People first</strong>
+              <span>Give every team member a role that fits their craft.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -1216,22 +1227,27 @@ const RoleFormDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className={isMobile ? "left-0 top-auto bottom-0 max-h-[92vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0" : "max-h-[90vh] overflow-y-auto rounded-md p-0 sm:max-w-[760px]"}>
-        <div className="sticky top-0 z-10 border-b border-[rgba(15,23,42,0.06)] bg-white p-6">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className={cn("zf-dialog zf-scope zf-lg p-0 overflow-hidden", isMobile ? "left-0 top-auto bottom-0 max-h-[92vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0 sm:max-w-none" : "max-h-[90vh] sm:max-w-none")}>
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header sticky top-0 z-10">
+          <div className="zf-header-icon">
+            <ShieldCheck size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {role ? "Edit Role" : "Create Role"}
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               Manage tenant-specific permissions for this role.
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 p-6">
+        <form onSubmit={handleSubmit} className="zf-body space-y-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Role Name</Label>
+              <Label className="zf-label-row"><ShieldCheck size={14} /> Role Name</Label>
               <Input
                 value={formValues.name}
                 onChange={(event) => setFormValues((current) => ({ ...current, name: event.target.value }))}
@@ -1241,7 +1257,7 @@ const RoleFormDialog = ({
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Permission Count</Label>
+              <Label className="zf-label-row"><Key size={14} /> Permission Count</Label>
               <div className="flex h-11 items-center rounded-md border border-[rgba(15,23,42,0.06)] px-4 text-sm text-[#475569]">
                 {formValues.permissionIds.length} permissions selected
               </div>
@@ -1249,7 +1265,7 @@ const RoleFormDialog = ({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Description</Label>
+            <Label className="zf-label-row"><List size={14} /> Description</Label>
             <Textarea
               value={formValues.description}
               onChange={(event) => setFormValues((current) => ({ ...current, description: event.target.value }))}
@@ -1297,11 +1313,11 @@ const RoleFormDialog = ({
             </div>
           </div>
 
-          <DialogFooter className="gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <DialogFooter className="zf-footer">
+            <Button type="button" variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
               Cancel
             </Button>
-            <Button type="submit" disabled={saving} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
+            <Button type="submit" disabled={saving} className="zf-btn zf-btn-primary">
               {saving ? (
                 <>
                   <RefreshCw size={16} className="mr-2 animate-spin" />
@@ -1316,6 +1332,15 @@ const RoleFormDialog = ({
             </Button>
           </DialogFooter>
         </form>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="security" size={220} />
+            <div className="zf-illus-caption">
+              <strong>Right access, every time</strong>
+              <span>Shape roles around how your crews actually work.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -1620,20 +1645,25 @@ const InviteUsersDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="rounded-md p-0 sm:max-w-[520px]">
-        <div className="border-b border-[rgba(15,23,42,0.06)] bg-white p-6">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">Invite Team Members</DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon">
+            <MailPlus size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">Invite Team Members</DialogTitle>
+            <DialogDescription className="zf-header-desc">
               Send secure invitations to join this workspace.
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <div className="space-y-5 p-6">
+        <div className="zf-body space-y-5">
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
-              Email Addresses <span className="text-red-500">*</span>
+            <Label className="zf-label-row">
+              <MailPlus size={14} /> Email Addresses <span className="zf-req">*</span>
             </Label>
             <Textarea
               value={emails}
@@ -1646,7 +1676,7 @@ const InviteUsersDialog = ({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Assign Role</Label>
+            <Label className="zf-label-row"><Crown size={14} /> Assign Role</Label>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {roles.map((role) => {
                 const roleVisual = getRoleVisual(role.name);
@@ -1703,14 +1733,14 @@ const InviteUsersDialog = ({
           )}
         </div>
 
-        <DialogFooter className="gap-3 p-6 pt-0">
-          <Button variant="outline" onClick={onClose} className="rounded-md">
+        <DialogFooter className="zf-footer">
+          <Button variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
             Cancel
           </Button>
           <Button
             onClick={handleInvite}
             disabled={sending || !emails.trim() || !roleId}
-            className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
+            className="zf-btn zf-btn-primary"
           >
             {sending ? (
               <>
@@ -1725,6 +1755,15 @@ const InviteUsersDialog = ({
             )}
           </Button>
         </DialogFooter>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="team" size={210} />
+            <div className="zf-illus-caption">
+              <strong>Grow the crew</strong>
+              <span>Secure invites, ready-to-work accounts.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

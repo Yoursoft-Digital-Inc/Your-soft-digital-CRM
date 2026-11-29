@@ -48,10 +48,10 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import api from '@/lib/axios';
 import { API_ORIGIN } from '@/services/api/config';
 import { Department, Employee, EmploymentType, EmployeeStatus } from './types';
+import { FormAside } from '@/components/forms/FormShell';
 import { toast } from 'sonner';
 import { getStoredEmployee, updateStoredAccessContext } from '@/features/auth/lib/auth-storage';
 import {
@@ -130,7 +130,6 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
   editingEmployee,
   onEmployeeUpdated,
 }) => {
-  const { isMobile } = useIsMobile();
   const [showPortalPassword, setShowPortalPassword] = useState(false);
   const [activeStep, setActiveStep] = useState<EmployeeFormStep>('basic');
   const [avatarPreview, setAvatarPreview] = useState(editingEmployee?.avatar || '');
@@ -363,18 +362,19 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-employee-dialog
-        className={
-          isMobile
-            ? "left-0 top-auto bottom-0 max-h-[92vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl px-4 pb-8 pt-6"
-            : "max-h-[90vh] max-w-2xl overflow-y-auto"
-        }
+        className="zf-dialog zf-scope zf-lg p-0 overflow-hidden"
       >
-        <DialogHeader>
-          <DialogTitle className="text-xl font-semibold text-[#0F172A]">
-            {editingEmployee ? 'Edit Employee' : 'Add New Employee'}
-          </DialogTitle>
-          <DialogDescription>{editingEmployee ? 'Update employee details.' : 'Employee details and crew portal access.'}</DialogDescription>
-        </DialogHeader>
+        <div className="zf-split">
+        <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><User size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
+              {editingEmployee ? 'Edit Employee' : 'Add New Employee'}
+            </DialogTitle>
+            <DialogDescription className="zf-header-desc">{editingEmployee ? 'Update employee details.' : 'Employee details and crew portal access.'}</DialogDescription>
+          </DialogHeader>
+        </div>
 
         <Form {...form}>
           <form
@@ -394,6 +394,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
             }}
             className="space-y-6"
           >
+            <div className="zf-body">
             <Tabs value={activeStep} onValueChange={(value) => { void goToStep(value as EmployeeFormStep); }} className="w-full">
               <TabsList className={`grid h-auto w-full grid-cols-2 ${editingEmployee ? 'sm:grid-cols-4' : 'sm:grid-cols-5'}`}>
                 <TabsTrigger value="basic">Basic Info</TabsTrigger>
@@ -409,7 +410,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                   <div className="relative">
                     <Avatar className="w-24 h-24 border-4 border-[rgba(15,23,42,0.06)]">
                       <AvatarImage src={avatarPreview || editingEmployee?.avatar || ''} />
-                      <AvatarFallback className="bg-[#6c5ce7]/10 text-[#6c5ce7] text-2xl">
+                      <AvatarFallback className="bg-[#1264ff]/10 text-[#1264ff] text-2xl">
                         {form.getValues('firstName') || form.getValues('lastName')
                           ? `${(form.getValues('firstName') || '').charAt(0)}${(form.getValues('lastName') || '').charAt(0)}`.toUpperCase()
                           : <User className="w-10 h-10" />}
@@ -886,11 +887,13 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                 </TabsContent>
               ) : null}
             </Tabs>
+            </div>
 
-            <div className="flex flex-wrap justify-end gap-3 pt-4 border-t">
+            <div className="zf-footer">
               <Button
                 type="button"
                 variant="outline"
+                data-zf-secondary
                 onClick={() => onOpenChange(false)}
               >
                 Cancel
@@ -899,6 +902,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                 <Button
                   type="button"
                   variant="outline"
+                  data-zf-secondary
                   onClick={handlePreviousStep}
                 >
                   Previous
@@ -907,7 +911,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
               {isLastStep ? (
                 <Button
                   type="submit"
-                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
+                  data-zf-primary
                   onClick={() => {
                     submitIntentRef.current = true;
                   }}
@@ -917,7 +921,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
               ) : (
                 <Button
                   type="button"
-                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
+                  data-zf-primary
                   onClick={() => { void handleNextStep(); }}
                 >
                   Next
@@ -926,6 +930,13 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
             </div>
           </form>
         </Form>
+        </div>
+        <FormAside
+          variant="team"
+          title="Grow your crew"
+          caption="Add employees, departments, and Crew Portal access."
+        />
+        </div>
       </DialogContent>
     </Dialog>
   );

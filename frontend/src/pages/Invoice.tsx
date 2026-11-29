@@ -39,6 +39,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import { NotificationBell } from "@/components/NotificationBell";
 import {
   AlertDialog,
@@ -1180,13 +1181,18 @@ const RecordPaymentDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[450px] p-0 rounded-md overflow-hidden">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)]  from-green-500/10 to-transparent">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon">
+            <Wallet size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               Record Payment
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               {selectedInvoice
                 ? `Record a payment for invoice ${selectedInvoice.invoiceNumber}`
                 : "Select an invoice and record its payment."}
@@ -1194,7 +1200,7 @@ const RecordPaymentDialog = ({
           </DialogHeader>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="zf-body space-y-5">
           {!invoice && (
             <div className="space-y-2">
               <label className="text-sm font-medium text-[#475569]">
@@ -1265,7 +1271,7 @@ const RecordPaymentDialog = ({
 
           {/* Payment Method */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-[#475569]">Payment Method</label>
+            <label className="zf-label-row">Payment Method</label>
             <div className="grid grid-cols-2 gap-2">
               {paymentMethods.map((pm) => (
                 <motion.button
@@ -1295,7 +1301,7 @@ const RecordPaymentDialog = ({
 
           {/* Notes */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-[#475569]">Notes (optional)</label>
+            <label className="zf-label-row">Notes (optional)</label>
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -1305,14 +1311,14 @@ const RecordPaymentDialog = ({
           </div>
         </div>
 
-        <DialogFooter className="p-6 pt-0 gap-3">
-          <Button variant="outline" onClick={onClose} className="rounded-md">
+        <DialogFooter className="zf-footer">
+          <Button variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
             Cancel
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={isSubmitting || !selectedInvoice || !amount || parseFloat(amount) <= 0}
-            className="bg-green-600 hover:bg-green-700 text-[#0F172A] rounded-md"
+            className="zf-btn zf-btn-primary"
           >
             {isSubmitting ? (
               <Loader2 size={16} className="animate-spin mr-2" />
@@ -1322,6 +1328,15 @@ const RecordPaymentDialog = ({
             Record Payment
           </Button>
         </DialogFooter>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="payment" size={210} />
+            <div className="zf-illus-caption">
+              <strong>Money in, organized</strong>
+              <span>Log payments against invoices in seconds.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -1364,19 +1379,24 @@ const SendInvoiceDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[450px] p-0 rounded-md overflow-hidden">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon">
+            <Send size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               Send Invoice
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               Send invoice {invoice?.invoiceNumber} to the client
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="zf-body space-y-5">
           {/* Invoice Preview */}
           <div className="p-4 bg-[#F8FAFC] rounded-md flex items-center gap-4">
             <div className="w-12 h-12 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
@@ -1408,7 +1428,7 @@ const SendInvoiceDialog = ({
 
           {/* Custom Message */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-[#475569]">Personal Message (optional)</label>
+            <label className="zf-label-row">Personal Message (optional)</label>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -1427,14 +1447,14 @@ const SendInvoiceDialog = ({
           </div>
         </div>
 
-        <DialogFooter className="p-6 pt-0 gap-3">
-          <Button variant="outline" onClick={onClose} className="rounded-md">
+        <DialogFooter className="zf-footer">
+          <Button variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
             Cancel
           </Button>
           <Button
             onClick={handleSend}
             disabled={isSending || !email}
-            className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md "
+            className="zf-btn zf-btn-primary"
           >
             {isSending ? (
               <Loader2 size={16} className="animate-spin mr-2" />
@@ -1444,6 +1464,15 @@ const SendInvoiceDialog = ({
             Send Invoice
           </Button>
         </DialogFooter>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="invoice" size={210} />
+            <div className="zf-illus-caption">
+              <strong>Delivered with confidence</strong>
+              <span>Professional invoices, straight to the client's inbox.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

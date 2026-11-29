@@ -4,9 +4,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,9 +31,9 @@ import {
   Loader2,
   Sparkles,
   Flag,
-  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FormAside } from "@/components/forms/FormShell";
 
 // ============================================
 // TYPES
@@ -67,8 +67,8 @@ const statusOptions = [
     value: "todo",
     label: "To Do",
     icon: Circle,
-    color: "text-[#6637F4]",
-    bg: "bg-[#6637F4]/10",
+    color: "text-[#1264ff]",
+    bg: "bg-[#1264ff]/10",
   },
   {
     value: "in-progress",
@@ -158,7 +158,7 @@ const StyledInput = ({
       <Input
         {...props}
         className={cn(
-          "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6637F4] focus:ring-2 focus:ring-[#6637F4]/20 transition-all",
+          "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 transition-all",
           Icon && "pl-10",
           props.className
         )}
@@ -288,45 +288,30 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[520px] p-0 rounded-md overflow-hidden border-[rgba(15,23,42,0.06)]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+        <div className="zf-split-main">
         {/* ============================================ */}
         {/* HEADER */}
         {/* ============================================ */}
-        <div className="relative p-6 border-b border-[rgba(15,23,42,0.06)] /10/5 to-transparent">
-          {/* Background Decoration */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#6637F4]/5 rounded-full blur-2xl" />
-
-          <DialogHeader className="relative">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-md bg-[#6637F4]/20 flex items-center justify-center">
-                <Sparkles size={18} className="text-[#6637F4]" />
-              </div>
-              <div>
-                <DialogTitle className="text-xl font-bold text-[#0F172A]">
-                  {isEditMode ? "Edit Task" : "Create New Task"}
-                </DialogTitle>
-                <p className="text-sm text-[#94A3B8]">
-                  {isEditMode
-                    ? "Update the task details below"
-                    : "Fill in the details to create a new task"}
-                </p>
-              </div>
-            </div>
+        <div className="zf-header">
+          <div className="zf-header-icon"><Sparkles size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
+              {isEditMode ? "Edit Task" : "Create New Task"}
+            </DialogTitle>
+            <DialogDescription className="zf-header-desc">
+              {isEditMode
+                ? "Update the task details below"
+                : "Fill in the details to create a new task"}
+            </DialogDescription>
           </DialogHeader>
-
-          {/* Close Button */}
-          <button
-            onClick={handleClose}
-            className="absolute top-4 right-4 p-2 rounded-md hover:bg-white/10 text-[#475569] hover:text-[#475569] transition-colors"
-          >
-            <X size={18} />
-          </button>
         </div>
 
         {/* ============================================ */}
         {/* FORM */}
         {/* ============================================ */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Title */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -353,7 +338,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
                 onChange={(e) => handleChange("title", e.target.value)}
                 placeholder="Enter task title..."
                 className={cn(
-                  "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6637F4] focus:ring-2 focus:ring-[#6637F4]/20 transition-all",
+                  "h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 transition-all",
                   errors.title && "border-red-300 focus:border-red-400 focus:ring-red-200"
                 )}
               />
@@ -369,7 +354,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
               value={formData.description}
               onChange={(e) => handleChange("description", e.target.value)}
               placeholder="Add a description..."
-              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6637F4] focus:ring-2 focus:ring-[#6637F4]/20 resize-none transition-all"
+              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none transition-all"
             />
           </div>
 
@@ -382,7 +367,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
                 value={formData.status}
                 onValueChange={(val) => handleChange("status", val)}
               >
-                <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6637F4] focus:ring-2 focus:ring-[#6637F4]/20">
+                <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20">
                   <SelectValue>
                     {selectedStatus && (
                       <div className="flex items-center gap-2">
@@ -400,7 +385,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
                     <SelectItem
                       key={option.value}
                       value={option.value}
-                      className="rounded-md focus:bg-[#6637F4]/10"
+                      className="rounded-md focus:bg-[#1264ff]/10"
                     >
                       <div className="flex items-center gap-2">
                         <div
@@ -428,7 +413,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
                   handleChange("priority", val)
                 }
               >
-                <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6637F4] focus:ring-2 focus:ring-[#6637F4]/20">
+                <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20">
                   <SelectValue>
                     {selectedPriority && (
                       <div className="flex items-center gap-2">
@@ -445,7 +430,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
                     <SelectItem
                       key={option.value}
                       value={option.value}
-                      className="rounded-md focus:bg-[#6637F4]/10"
+                      className="rounded-md focus:bg-[#1264ff]/10"
                     >
                       <div className="flex items-center gap-2">
                         <div
@@ -488,7 +473,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
                   type="date"
                   value={formData.dueDate}
                   onChange={(e) => handleChange("dueDate", e.target.value)}
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6637F4] focus:ring-2 focus:ring-[#6637F4]/20 transition-all"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 transition-all"
                 />
               </div>
             </div>
@@ -509,7 +494,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
                 value={formData.tags}
                 onChange={(e) => handleChange("tags", e.target.value)}
                 placeholder="design, frontend, bug..."
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6637F4] focus:ring-2 focus:ring-[#6637F4]/20 transition-all"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 transition-all"
               />
             </div>
 
@@ -533,7 +518,7 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: index * 0.05 }}
-                        className="px-2.5 py-1 rounded-md bg-[#6637F4]/10 text-[#6637F4] text-xs font-medium"
+                        className="px-2.5 py-1 rounded-md bg-[#1264ff]/10 text-[#1264ff] text-xs font-medium"
                       >
                         #{tag}
                       </motion.span>
@@ -551,46 +536,51 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
           {/* ============================================ */}
           {/* FOOTER */}
           {/* ============================================ */}
-          <DialogFooter className="gap-3 pt-4 border-t border-[rgba(15,23,42,0.06)] mt-6">
+          <div className="zf-footer">
             <Button
               type="button"
               variant="outline"
+              data-zf-secondary
               onClick={handleClose}
               disabled={isLoading}
-              className="rounded-md border-[rgba(15,23,42,0.06)] hover:bg-white/5"
             >
               Cancel
             </Button>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button
-                type="submit"
-                disabled={isLoading || !formData.title.trim()}
-                className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md  min-w-[120px]"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin mr-2" />
-                    {isEditMode ? "Updating..." : "Creating..."}
-                  </>
-                ) : (
-                  <>
-                    {isEditMode ? (
-                      <>
-                        <CheckCircle2 size={16} className="mr-2" />
-                        Update Task
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={16} className="mr-2" />
-                        Create Task
-                      </>
-                    )}
-                  </>
-                )}
-              </Button>
-            </motion.div>
-          </DialogFooter>
+            <Button
+              type="submit"
+              data-zf-primary
+              disabled={isLoading || !formData.title.trim()}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 size={16} className="animate-spin mr-2" />
+                  {isEditMode ? "Updating..." : "Creating..."}
+                </>
+              ) : (
+                <>
+                  {isEditMode ? (
+                    <>
+                      <CheckCircle2 size={16} className="mr-2" />
+                      Update Task
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={16} className="mr-2" />
+                      Create Task
+                    </>
+                  )}
+                </>
+              )}
+            </Button>
+          </div>
         </form>
+        </div>
+        <FormAside
+          variant="task"
+          title="Plan the work"
+          caption="Assign tasks, set priority, and track progress."
+        />
+        </div>
       </DialogContent>
     </Dialog>
   );

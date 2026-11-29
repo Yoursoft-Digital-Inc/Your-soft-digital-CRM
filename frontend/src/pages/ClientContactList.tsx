@@ -26,8 +26,10 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import FieldErrorMessage from "@/components/forms/FieldErrorMessage";
 import {
   Drawer,
@@ -988,7 +990,7 @@ const ContactDialog = ({
   const isEditMode = Boolean(contact);
 
   const formBody = (
-    <form onSubmit={handleSubmit} className={cn("space-y-5", isMobile ? "px-4 pb-4" : "p-6 max-h-[70vh] overflow-y-auto")}>
+    <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Contact Name */}
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 space-y-2">
@@ -1197,19 +1199,19 @@ const ContactDialog = ({
           </div>
 
           {/* Actions */}
-          <DialogFooter className="gap-3 pt-4">
+          <DialogFooter className="zf-footer">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              className="rounded-md border-[rgba(15,23,42,0.06)]"
+              className="zf-btn zf-btn-secondary"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isLoading || !formData.contactPerson.trim() || !formData.contactEmail.trim()}
-              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md "
+              className="zf-btn zf-btn-primary"
             >
               {isLoading ? (
                 <Loader2 size={16} className="animate-spin mr-2" />
@@ -1240,15 +1242,32 @@ const ContactDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[550px] p-0 rounded-md overflow-hidden">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog zf-scope zf-lg p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon">
+            <UserPlus size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {isEditMode ? "Edit Contact" : "Add New Contact"}
             </DialogTitle>
+            <DialogDescription className="zf-header-desc">
+              {isEditMode ? "Update contact information" : "Add a new business contact to your directory"}
+            </DialogDescription>
           </DialogHeader>
         </div>
         {formBody}
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="team" size={220} />
+            <div className="zf-illus-caption">
+              <strong>Build your network</strong>
+              <span>Every deal runs through the right people.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

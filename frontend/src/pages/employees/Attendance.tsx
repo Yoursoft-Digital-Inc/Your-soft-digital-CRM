@@ -56,6 +56,7 @@ import {
 } from '@/components/employees';
 import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
 import { isDemoPath, showDemoBlockedToast } from '@/features/demo/demo-safety';
+import './attendance-reference.css';
 import {
   ATTENDANCE_LOCATION_ACCURACY_LIMIT_METERS,
   ATTENDANCE_LOCATION_ACTION_MAX_AGE_MS,
@@ -1338,7 +1339,7 @@ const AttendancePage: React.FC = () => {
 
         {isAdminUser && (
         <TabsContent value="overview" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
             <CheckInOutCard
               timeZone={timeZone}
               isCheckedIn={currentStatus?.isCheckedIn === true}
@@ -1359,7 +1360,7 @@ const AttendancePage: React.FC = () => {
               locationState={locationCardState}
             />
 
-            <div className="lg:col-span-2">
+            <div className="min-w-0">
               <AttendanceSummaryCard
                 totalWorkingDays={recordedTeamMonthlySummary.totalWorkingDays}
                 presentDays={recordedTeamMonthlySummary.presentCount}
@@ -1558,7 +1559,7 @@ const AttendancePage: React.FC = () => {
         )}
 
         <TabsContent value="my-attendance" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
             <CheckInOutCard
               timeZone={timeZone}
               isCheckedIn={currentStatus?.isCheckedIn === true}
@@ -1579,7 +1580,7 @@ const AttendancePage: React.FC = () => {
               locationState={locationCardState}
             />
 
-            <div className="lg:col-span-2">
+            <div className="min-w-0">
               <AttendanceSummaryCard
                 totalWorkingDays={displayedMonthlySummary.totalWorkingDays}
                 presentDays={displayedMonthlySummary.presentCount}

@@ -655,8 +655,14 @@ def lock_profile(stack, product):
     for path in LOCKS:
         # Nginx files may contain multiple products: serialize with both existing
         # application deployments, the existing Sales public deploy and this publisher.
-        flags = os.O_RDWR | os.O_CREAT | getattr(os, 'O_NOFOLLOW', 0)
-        descriptor = os.open(path, flags, 0o600)
+        flags = os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+        try:
+            descriptor = os.open(path, flags)
+        except FileNotFoundError:
+            try:
+                descriptor = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o600)
+            except FileExistsError:
+                descriptor = os.open(path, flags)
         stream = stack.enter_context(os.fdopen(descriptor, 'a'))
         fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
 

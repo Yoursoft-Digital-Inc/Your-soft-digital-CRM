@@ -987,6 +987,11 @@ html.dark .crm-title-accent {
   transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* md:hidden page-toolbar buttons are mobile-only companions of the command bar action; this unlayered rule would otherwise beat Tailwind's md:hidden utility, so restore the intended visibility. */
+@media (min-width: 768px){
+  .crm-toolbar-button.md\:hidden{display:none}
+}
+
 .crm-toolbar-button svg {
   width: 1rem;
   height: 1rem;

@@ -65,6 +65,11 @@
 }
 .tk-addtask-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
 .tk-addtask-btn .tk-chev { color: rgba(255, 255, 255, 0.75); }
+
+/* Desktop: the global command bar already provides Add Task; the page-head copy is mobile-only. */
+@media (min-width: 768px){
+  .tk-head-actions .tk-addtask-btn { display: none; }
+}
 .tk-avatar { position: relative; }
 .tk-avatar .tk-online {
   position: absolute; right: -1px; bottom: -1px;

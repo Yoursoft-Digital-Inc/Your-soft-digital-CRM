@@ -67,7 +67,8 @@ import {
   UserPlus,
   GitBranch,
   Layers,
-  Award,
+  Crown,
+  ArrowRight,
   Star,
   CalendarOff,
   UserCheck,
@@ -1333,8 +1334,8 @@ export function Sidebar({
           </button>
         </nav>
 
-        {/* Upgrade Banner - Only when expanded + plan-aware + dismissible */}
-        {!demoMode && !collapsed && !upgradeDismissed && (() => {
+        {/* Upgrade Card - premium, plan-aware, dismissible; compact crown + tooltip when collapsed */}
+        {!demoMode && (() => {
           // Read plan from localStorage
           let plan = 'free';
           try {
@@ -1348,32 +1349,102 @@ export function Sidebar({
           }
           // Don't show for premium/pro users
           if (plan === 'premium' || plan === 'pro') return null;
+          if (upgradeDismissed) return null;
           const upgradeTarget = plan === 'standard' ? 'Premium' : plan === 'basic' ? 'Standard or Premium' : 'Pro';
+
+          if (collapsed) {
+            return (
+              <div className="group relative mx-auto mb-3 flex-shrink-0">
+                <Link
+                  to="/settings/billing"
+                  aria-label={`Upgrade to ${upgradeTarget}`}
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#6637F4] to-[#7C3AED] text-white shadow-[0_6px_16px_rgba(102,55,244,0.35)] transition-transform duration-200 hover:scale-105"
+                >
+                  <Crown size={18} aria-hidden="true" />
+                </Link>
+                <div className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible card-shadow dark:border-white/10 dark:bg-[#1B1530] dark:text-white">
+                  Upgrade to {upgradeTarget}
+                </div>
+              </div>
+            );
+          }
+
           return (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mx-4 mb-4"
+              className="mx-3 mb-4 flex-shrink-0"
             >
-              <div className="rounded-md bg-white border border-[rgba(15,23,42,0.06)] p-4 relative">
+              <div className="group relative overflow-hidden rounded-[20px] border border-[#E7E1FF] bg-gradient-to-br from-[#F4F1FF] via-white to-[#EFE8FF] p-4 shadow-[0_10px_28px_rgba(102,55,244,0.10)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(102,55,244,0.18)] dark:border-white/10 dark:bg-gradient-to-br dark:from-[#1C1631] dark:via-[#151226] dark:to-[#1C1631] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
                 <button
                   onClick={() => setUpgradeDismissed(true)}
-                  className="absolute top-2 right-2 p-1 rounded-md text-[#94A3B8] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
+                  aria-label="Dismiss upgrade offer"
+                  className="absolute right-2 top-2 rounded-md p-1 text-[#94A3B8] transition-colors hover:bg-[#6637F4]/10 hover:text-[#0F172A] dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <X size={14} />
                 </button>
-                <div className="flex items-center gap-2 mb-2">
-                  <Award size={16} className="text-[#FF7B36]" />
-                  <span className="text-sm font-semibold text-[#0F172A]">Upgrade to {upgradeTarget}</span>
+                <div className="mb-1.5 flex items-center gap-2 pr-6">
+                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-[#6637F4]/10 text-[#6637F4] dark:bg-[#8B5CF6]/20 dark:text-[#A78BFA]">
+                    <Crown size={15} aria-hidden="true" />
+                  </span>
+                  <span className="text-sm font-bold text-[#0F172A] dark:text-white">Upgrade to {upgradeTarget}</span>
                 </div>
-                <p className="text-xs text-[#475569] mb-3">
-                  Unlock advanced analytics, custom reports, and more.
-                </p>
-                <button
-                  className="w-full py-2 bg-[#FF7B36] hover:bg-[#FF7B36]/90 text-white text-xs font-semibold rounded-lg transition-colors"
-                >
-                  Upgrade Now
-                </button>
+                <div className="flex items-end justify-between gap-1">
+                  <div className="min-w-0">
+                    <p className="mb-3 text-xs leading-relaxed text-[#475569] dark:text-[#A9A7BE]">
+                      Unlock advanced analytics, custom reports, and more.
+                    </p>
+                    <Link
+                      to="/settings/billing"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6637F4] to-[#7C3AED] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(102,55,244,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_10px_22px_rgba(102,55,244,0.5)] active:scale-[0.98]"
+                    >
+                      Upgrade Now
+                      <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                  <svg viewBox="0 0 72 104" className="h-[104px] w-[72px] flex-shrink-0 -rotate-[8deg]" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="upBody" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stopColor="#8B74FF" />
+                        <stop offset="0.5" stopColor="#6637F4" />
+                        <stop offset="1" stopColor="#4C1FD0" />
+                      </linearGradient>
+                      <linearGradient id="upGloss" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.5" />
+                        <stop offset="0.45" stopColor="#FFFFFF" stopOpacity="0.06" />
+                        <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+                      </linearGradient>
+                      <linearGradient id="upFin" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stopColor="#5B34E8" />
+                        <stop offset="1" stopColor="#3F1BB8" />
+                      </linearGradient>
+                      <radialGradient id="upWin" cx="0.35" cy="0.3" r="0.9">
+                        <stop offset="0" stopColor="#EAF2FF" />
+                        <stop offset="0.5" stopColor="#9CC2FF" />
+                        <stop offset="1" stopColor="#3B82F6" />
+                      </radialGradient>
+                      <linearGradient id="upTrail" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="#A78BFA" stopOpacity="0.85" />
+                        <stop offset="1" stopColor="#A78BFA" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M36 78 C33 88 33 96 36 103 C39 96 39 88 36 78 Z" fill="url(#upTrail)" />
+                    <path d="M28 76 C26 84 27 90 29 95" stroke="url(#upTrail)" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.55" />
+                    <path d="M44 76 C46 84 45 90 43 95" stroke="url(#upTrail)" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.55" />
+                    <path d="M25 56 L14 74 L27 68 Z" fill="url(#upFin)" />
+                    <path d="M47 56 L58 74 L45 68 Z" fill="url(#upFin)" />
+                    <path d="M36 8 C44 20 48 34 48 50 L48 62 C48 70 42 76 36 76 C30 76 24 70 24 62 L24 50 C24 34 28 20 36 8 Z" fill="url(#upBody)" />
+                    <path d="M36 8 C44 20 48 34 48 50 L48 62 C48 70 42 76 36 76 C30 76 24 70 24 62 L24 50 C24 34 28 20 36 8 Z" fill="url(#upGloss)" />
+                    <path d="M36 8 C40 14 43 21 44.5 28 L27.5 28 C29 21 32 14 36 8 Z" fill="#C7B8FF" opacity="0.92" />
+                    <circle cx="36" cy="46" r="9" fill="#2A1566" />
+                    <circle cx="36" cy="46" r="7.4" fill="url(#upWin)" />
+                    <circle cx="33.6" cy="43.6" r="2.1" fill="#FFFFFF" opacity="0.85" />
+                    <path d="M24 62 C26 68 30 72 36 72 C42 72 46 68 48 62" stroke="#3F1BB8" strokeWidth="1.5" fill="none" opacity="0.45" />
+                    <path d="M58 22 l1.3 3 3 1.3 -3 1.3 -1.3 3 -1.3 -3 -3 -1.3 3 -1.3 Z" fill="#C4B5FD" />
+                    <circle cx="14" cy="36" r="1.3" fill="#A78BFA" />
+                    <circle cx="62" cy="50" r="1" fill="#C4B5FD" />
+                  </svg>
+                </div>
               </div>
             </motion.div>
           );
@@ -1545,7 +1616,7 @@ export function Sidebar({
         )}
       </aside>
 
-      {/* Spacer — hidden on mobile, matches sidebar width on desktop */}
+      {/* Spacer â€” hidden on mobile, matches sidebar width on desktop */}
       {!isMobile && (
         <div
           className={cn(

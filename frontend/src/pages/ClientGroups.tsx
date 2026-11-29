@@ -47,6 +47,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import {
   Drawer,
   DrawerContent,
@@ -1169,19 +1170,24 @@ const GroupFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px] p-0 rounded-md overflow-hidden max-h-[90vh]">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog zf-scope zf-lg p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon">
+            <Users size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {group ? "Edit Group" : "Create New Group"}
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               {group ? "Update group settings" : "Create a new client group for better organization"}
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-h-[calc(90vh-88px)] overflow-y-auto p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Group Name */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">
@@ -1321,14 +1327,14 @@ const GroupFormDialog = ({
             />
           </div>
 
-          <DialogFooter className="pt-4 gap-3">
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <DialogFooter className="zf-footer">
+            <Button type="button" variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={!formData.name.trim()}
-              className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md"
+              className="zf-btn zf-btn-primary"
             >
               {group ? (
                 <>
@@ -1342,6 +1348,15 @@ const GroupFormDialog = ({
             </Button>
           </DialogFooter>
         </form>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="client" size={220} />
+            <div className="zf-illus-caption">
+              <strong>Keep clients organized</strong>
+              <span>Group customers by tier, region or project type.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

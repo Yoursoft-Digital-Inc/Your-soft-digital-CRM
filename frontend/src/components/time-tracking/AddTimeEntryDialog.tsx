@@ -9,7 +9,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { Project, Task, TimeEntry } from "./types";
 import { getProjectColor, formatDuration } from "./utils";
+import { FormAside } from "@/components/forms/FormShell";
 
 interface AddTimeEntryDialogProps {
   open: boolean;
@@ -121,12 +121,17 @@ export function AddTimeEntryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>{editingEntry ? "Edit Time Entry" : "Add Time Entry"}</DialogTitle>
-        </DialogHeader>
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+        <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Clock size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">{editingEntry ? "Edit Time Entry" : "Add Time Entry"}</DialogTitle>
+          </DialogHeader>
+        </div>
 
-        <div className="space-y-4 py-4">
+        <div className="zf-body space-y-4">
           {/* Description */}
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
@@ -252,7 +257,7 @@ export function AddTimeEntryDialog({
           {/* Billable Toggle */}
           <div className="flex items-center justify-between p-3 bg-white/5 rounded-md">
             <div className="flex items-center gap-2">
-              <DollarSign size={18} className={formData.isBillable ? "text-[#6c5ce7]" : "text-[#94A3B8]"} />
+              <DollarSign size={18} className={formData.isBillable ? "text-[#1264ff]" : "text-[#94A3B8]"} />
               <div>
                 <p className="text-sm font-medium text-slate-200">Billable</p>
                 <p className="text-xs text-[#475569]">Track this time as billable</p>
@@ -261,7 +266,7 @@ export function AddTimeEntryDialog({
             <Switch
               checked={formData.isBillable}
               onCheckedChange={(checked) => setFormData({ ...formData, isBillable: checked })}
-              className="data-[state=checked]:bg-[#6c5ce7]"
+              className="data-[state=checked]:bg-[#1264ff]"
             />
           </div>
 
@@ -282,7 +287,7 @@ export function AddTimeEntryDialog({
                 />
               </div>
               {earnings > 0 && (
-                <p className="text-sm text-[#6c5ce7]">
+                <p className="text-sm text-[#1264ff]">
                   Earnings: ${earnings.toFixed(2)}
                 </p>
               )}
@@ -290,18 +295,25 @@ export function AddTimeEntryDialog({
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <div className="zf-footer">
+          <Button variant="outline" data-zf-secondary onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={!isValid}
-            className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90"
+            data-zf-primary
           >
             {editingEntry ? "Update Entry" : "Add Entry"}
           </Button>
-        </DialogFooter>
+        </div>
+        </div>
+        <FormAside
+          variant="payment"
+          title="Log your hours"
+          caption="Track billable time against projects and tasks."
+        />
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -50,6 +50,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -203,17 +204,24 @@ function PaymentForm({
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{payment ? "Edit Payment" : "Record Payment"}</DialogTitle>
-          <DialogDescription>
-            {payment ? "Update the transaction details and invoice balance." : "Apply a received payment to an outstanding invoice."}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="zf-dialog zf-scope zf-lg p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon">
+            <Wallet size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">{payment ? "Edit Payment" : "Record Payment"}</DialogTitle>
+            <DialogDescription className="zf-header-desc">
+              {payment ? "Update the transaction details and invoice balance." : "Apply a received payment to an outstanding invoice."}
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
-        <div className="grid gap-5 py-2 sm:grid-cols-2">
+        <div className="zf-body grid gap-5 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
-            <Label>Invoice</Label>
+            <Label className="zf-label-row"><FileText size={14} /> Invoice</Label>
             {payment ? (
               <div className="flex min-h-11 items-center justify-between rounded-md border bg-slate-50 px-3 text-sm">
                 <span>{payment.invoice?.invoiceNumber || "Standalone payment"}</span>
@@ -243,11 +251,11 @@ function PaymentForm({
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="payment-amount">Amount *</Label>
+            <Label htmlFor="payment-amount" className="zf-label-row"><Banknote size={14} /> Amount *</Label>
             <Input id="payment-amount" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Method *</Label>
+            <Label className="zf-label-row"><CreditCard size={14} /> Method *</Label>
             <Select value={paymentMethod} onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -256,26 +264,35 @@ function PaymentForm({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="payment-date">Payment Date *</Label>
+            <Label htmlFor="payment-date" className="zf-label-row"><CalendarDays size={14} /> Payment Date *</Label>
             <Input id="payment-date" type="date" value={paymentDate} onChange={(event) => setPaymentDate(event.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="payment-reference">Reference</Label>
+            <Label htmlFor="payment-reference" className="zf-label-row"><Hash size={14} /> Reference</Label>
             <Input id="payment-reference" value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Transaction or check number" />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="payment-notes">Notes</Label>
+            <Label htmlFor="payment-notes" className="zf-label-row"><FileText size={14} /> Notes</Label>
             <Textarea id="payment-notes" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Optional internal notes" rows={3} />
           </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} disabled={saving || (!payment && invoices.length === 0)}>
+        <DialogFooter className="zf-footer">
+          <Button variant="outline" className="zf-btn zf-btn-secondary" onClick={onClose}>Cancel</Button>
+          <Button className="zf-btn zf-btn-primary" onClick={save} disabled={saving || (!payment && invoices.length === 0)}>
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {payment ? "Save Changes" : "Record Payment"}
           </Button>
         </DialogFooter>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="payment" size={210} />
+            <div className="zf-illus-caption">
+              <strong>Get paid faster</strong>
+              <span>Every payment logged keeps cash flow crystal clear.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

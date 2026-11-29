@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { NotificationBell } from "@/components/NotificationBell";
 import FieldErrorMessage from "@/components/forms/FieldErrorMessage";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import {
   Bell,
   Loader2,
@@ -448,7 +449,7 @@ const StyledCard = ({
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay }}
     className={cn(
-      "bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
+      "bg-white rounded-xl border border-[#eef2fb] overflow-hidden hover:border-[#b9d0ff] hover:shadow-lg  transition-all",
       className
     )}
   >
@@ -468,11 +469,12 @@ const StyledCardHeader = ({
   subtitle?: string;
   color?: "teal" | "gold" | "navy" | "purple";
 }) => {
+  // Meeting-form vocabulary: every section header uses the zf icon chip
   const colorClasses = {
-    teal: "bg-[#6c5ce7]/10 text-[#6c5ce7]",
-    gold: "bg-[#D97706]/10 text-[#D97706]",
-    navy: "bg-[#F8FAFC]/10 text-[#0F172A]",
-    purple: "bg-purple-500/10 text-purple-500",
+    teal: "bg-[#e8f0ff] text-[#1264ff]",
+    gold: "bg-[#e8f0ff] text-[#1264ff]",
+    navy: "bg-[#e8f0ff] text-[#1264ff]",
+    purple: "bg-[#e8f0ff] text-[#1264ff]",
   };
 
   return (
@@ -480,7 +482,7 @@ const StyledCardHeader = ({
       <div className="flex items-center gap-3">
         <div
           className={cn(
-            "w-10 h-10 rounded-md flex items-center justify-center",
+            "w-10 h-10 rounded-xl flex items-center justify-center",
             colorClasses[color]
           )}
         >
@@ -511,28 +513,20 @@ const StyledInput = ({
   onClearError?: () => void;
 } & React.InputHTMLAttributes<HTMLInputElement>) => (
   <div className="space-y-2">
-    <Label className="text-sm font-medium text-[#475569]">
+    <Label className="zf-label-row">
+      {Icon && <Icon size={14} />}
       {label}
-      {required && <span className="text-red-500 ml-1">*</span>}
+      {required && <span className="zf-req ml-1">*</span>}
     </Label>
-    <div className="relative">
-      {Icon && (
-        <Icon
-          size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
-        />
+    <Input
+      {...props}
+      className={cn(
+        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 transition-all",
+        error && "border-red-500 focus:border-red-500 focus:ring-red-500/20",
+        props.className
       )}
-      <Input
-        {...props}
-        className={cn(
-          "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 transition-all",
-          error && "border-red-500 focus:border-red-500 focus:ring-red-500/20",
-          Icon && "pl-10",
-          props.className
-        )}
-        aria-invalid={Boolean(error)}
-      />
-    </div>
+      aria-invalid={Boolean(error)}
+    />
     {error ? <FieldErrorMessage message={error} onDismiss={onClearError} /> : null}
   </div>
 );
@@ -558,13 +552,13 @@ const StyledSelect = ({
   onClearError?: () => void;
 }) => (
   <div className="space-y-2">
-    <Label className="text-sm font-medium text-[#475569]">
+    <Label className="zf-label-row">
       {label}
-      {required && <span className="text-red-500 ml-1">*</span>}
+      {required && <span className="zf-req ml-1">*</span>}
     </Label>
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className={cn(
-        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20",
+        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20",
         error && "border-red-500 focus:border-red-500 focus:ring-red-500/20"
       )}>
         <SelectValue placeholder={placeholder} />
@@ -574,7 +568,7 @@ const StyledSelect = ({
           <SelectItem
             key={option.value}
             value={option.value}
-            className="rounded-md focus:bg-[#6c5ce7]/10 focus:text-[#6c5ce7]"
+            className="rounded-md focus:bg-[#1264ff]/10 focus:text-[#1264ff]"
           >
             {option.label}
           </SelectItem>
@@ -794,8 +788,8 @@ const AddClientPage = () => {
             animate={{ opacity: 1, scale: 1 }}
             className="text-center"
           >
-            <div className="w-16 h-16 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center mx-auto mb-4">
-              <Loader2 className="w-8 h-8 text-[#6c5ce7] animate-spin" />
+            <div className="w-16 h-16 rounded-md bg-[#1264ff]/10 flex items-center justify-center mx-auto mb-4">
+              <Loader2 className="w-8 h-8 text-[#1264ff] animate-spin" />
             </div>
             <p className="text-[#94A3B8] font-medium">Loading client data...</p>
           </motion.div>
@@ -830,19 +824,19 @@ const AddClientPage = () => {
               <div className="hidden sm:flex items-center gap-2 text-sm">
                 <button
                   onClick={() => navigate("/dashboard")}
-                  className="text-[#475569] hover:text-[#6c5ce7] transition-colors"
+                  className="text-[#475569] hover:text-[#1264ff] transition-colors"
                 >
                   Dashboard
                 </button>
                 <ChevronRight size={14} className="text-[#475569]" />
                 <button
                   onClick={() => navigate("/client-list")}
-                  className="text-[#475569] hover:text-[#6c5ce7] transition-colors"
+                  className="text-[#475569] hover:text-[#1264ff] transition-colors"
                 >
                   Clients
                 </button>
                 <ChevronRight size={14} className="text-[#475569]" />
-                <span className="font-semibold text-[#6c5ce7]">
+                <span className="font-semibold text-[#1264ff]">
                   {isEditMode ? "Edit Client" : "New Client"}
                 </span>
               </div>
@@ -859,7 +853,7 @@ const AddClientPage = () => {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => navigate("/client-list")}
-                className="hidden sm:flex px-4 py-2.5 rounded-md border border-[rgba(15,23,42,0.06)] text-[#475569] hover:bg-[#F8FAFC] transition-colors items-center gap-2 font-medium"
+                className="zf-btn zf-btn-secondary hidden sm:flex"
               >
                 <X size={16} />
                 <span>Cancel</span>
@@ -870,7 +864,7 @@ const AddClientPage = () => {
                 whileTap={{ scale: 0.95 }}
                 onClick={handleSubmit}
                 disabled={isLoading}
-                className="hidden sm:flex px-4 py-2.5 rounded-md bg-[#6c5ce7] text-white  hover:bg-[#6c5ce7]/90 transition-colors items-center gap-2 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className="zf-btn zf-btn-primary hidden sm:flex disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -893,11 +887,11 @@ const AddClientPage = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-8"
+            className="relative overflow-hidden rounded-3xl bg-[#f5f8ff] p-8 ring-1 ring-[#dfe7ff]"
           >
             {/* Background Decorations */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#6c5ce7]/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-[#D97706]/10 rounded-full blur-3xl" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[#1264ff]/10 rounded-full blur-3xl" />
+            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-[#7429f5]/10 rounded-full blur-3xl" />
 
             <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               <div>
@@ -905,10 +899,12 @@ const AddClientPage = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="flex items-center gap-2 mb-3"
+                  className="flex items-center gap-3 mb-3"
                 >
-                  <Sparkles size={20} className="text-[#D97706]" />
-                  <span className="text-[#D97706] text-sm font-medium">
+                  <span className="zf-header-icon">
+                    <Users size={20} />
+                  </span>
+                  <span className="text-[#1264ff] text-sm font-semibold">
                     Client Management
                   </span>
                 </motion.div>
@@ -916,13 +912,13 @@ const AddClientPage = () => {
                   {isEditMode ? (
                     <>
                       Edit{" "}
-                      <span className="text-[#6c5ce7]">
+                      <span className="bg-gradient-to-r from-[#1264ff] to-[#7429f5] bg-clip-text text-transparent">
                         {formData.clientName || "Client"}
                       </span>
                     </>
                   ) : (
                     <>
-                      Add New <span className="text-[#6c5ce7]">Client</span>
+                      Add New <span className="bg-gradient-to-r from-[#1264ff] to-[#7429f5] bg-clip-text text-transparent">Client</span>
                     </>
                   )}
                 </h1>
@@ -939,7 +935,7 @@ const AddClientPage = () => {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.3 }}
-                  className="flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-[rgba(15,23,42,0.06)] rounded-md p-4"
+                  className="flex items-center gap-3 bg-white/70 backdrop-blur-sm border border-[#dfe7ff] rounded-2xl p-4"
                 >
                   <div
                     className={cn(
@@ -969,7 +965,7 @@ const AddClientPage = () => {
           </motion.div>
 
           {/* Form Content */}
-          <form onSubmit={handleSubmit} className="space-y-6 pb-20 md:pb-0">
+          <form onSubmit={handleSubmit} className="zf-scope space-y-6 pb-20 md:pb-0">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* ============================================ */}
               {/* LEFT COLUMN */}
@@ -992,8 +988,8 @@ const AddClientPage = () => {
                           className={cn(
                             "w-24 h-24 rounded-md border-2 border-dashed flex items-center justify-center overflow-hidden bg-[#F8FAFC] transition-all cursor-pointer",
                             previewImage
-                              ? "border-[#8b5cf6]"
-                              : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/50"
+                              ? "border-[#1264ff]"
+                              : "border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/50"
                           )}
                         >
                           {previewImage ? (
@@ -1012,7 +1008,7 @@ const AddClientPage = () => {
                           onChange={handleImageChange}
                           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         />
-                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-[#6c5ce7] text-white rounded-md  flex items-center justify-center pointer-events-none">
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-[#1264ff] text-white rounded-lg flex items-center justify-center pointer-events-none">
                           <Upload size={14} />
                         </div>
                       </div>
@@ -1177,7 +1173,7 @@ const AddClientPage = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div className="md:col-span-2 space-y-3">
                         <div className="space-y-2">
-                          <Label className="text-sm font-medium text-[#475569]">
+                          <Label className="zf-label-row">
                             Street Address
                           </Label>
                           <AddressAutocompleteInput
@@ -1204,7 +1200,7 @@ const AddClientPage = () => {
                                 });
                               }
                             }
-                            className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 transition-all"
+                            className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 transition-all"
                             iconClassName="text-[#475569]"
                           />
                         </div>
@@ -1213,7 +1209,7 @@ const AddClientPage = () => {
                           placeholder="Suite 100 (Optional)"
                           value={formData.billingAddressLine2}
                           onChange={handleInputChange}
-                          className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                          className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                         />
                       </div>
 
@@ -1250,20 +1246,15 @@ const AddClientPage = () => {
                       />
 
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-[#475569]">
+                        <Label className="zf-label-row">
+                          <Globe size={14} />
                           Country
                         </Label>
-                        <div className="relative">
-                          <Globe
-                            size={16}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
-                          />
-                          <Input
-                            value="Canada"
-                            disabled
-                            className="h-11 pl-10 rounded-md bg-[#F8FAFC] border-[rgba(15,23,42,0.06)]"
-                          />
-                        </div>
+                        <Input
+                          value="Canada"
+                          disabled
+                          className="h-11 rounded-md bg-[#F8FAFC] border-[rgba(15,23,42,0.06)]"
+                        />
                       </div>
                     </div>
                   </div>
@@ -1279,7 +1270,7 @@ const AddClientPage = () => {
                   />
                   <div className="p-6">
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">
+                      <Label className="zf-label-row">
                         Notes
                       </Label>
                       <Textarea
@@ -1287,7 +1278,7 @@ const AddClientPage = () => {
                         placeholder="Internal notes about this client..."
                         value={formData.notes}
                         onChange={handleInputChange}
-                        className="min-h-[120px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
+                        className="min-h-[120px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
                       />
                     </div>
                   </div>
@@ -1298,6 +1289,24 @@ const AddClientPage = () => {
               {/* RIGHT COLUMN */}
               {/* ============================================ */}
               <div className="space-y-6">
+                {/* Illustration card — meeting-form style aside */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 }}
+                  className="hidden lg:flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#eef2fb] bg-[radial-gradient(120%_90%_at_50%_0%,#eaf1ff_0%,#f5f8ff_55%,#ffffff_100%)] p-7 text-center"
+                >
+                  <FormIllustration variant="client" size={170} />
+                  <div className="zf-illus-caption">
+                    <strong>{isEditMode ? "Update Client Profile" : "Build a Client Profile"}</strong>
+                    <span>
+                      {isEditMode
+                        ? "Changes sync across quotes, invoices and projects."
+                        : "Contact, billing and roof details live in one place."}
+                    </span>
+                  </div>
+                </motion.div>
+
                 {/* Primary Contact */}
                 <StyledCard delay={0.2}>
                   <StyledCardHeader
@@ -1571,7 +1580,7 @@ const AddClientPage = () => {
                         placeholder="Any HOA restrictions or requirements..."
                         value={formData.hoaRestrictions}
                         onChange={handleInputChange}
-                        className="min-h-[60px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                        className="min-h-[60px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                       />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1651,11 +1660,11 @@ const AddClientPage = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="bg-[#6c5ce7]/10 border border-[#8b5cf6]/20 rounded-md p-5"
+                    className="bg-[#e8f0ff] border border-[#dfe7ff] rounded-2xl p-5"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/20 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle2 size={18} className="text-[#6c5ce7]" />
+                      <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center flex-shrink-0">
+                        <CheckCircle2 size={18} className="text-[#1264ff]" />
                       </div>
                       <div>
                         <h4 className="font-semibold text-[#0F172A]">
@@ -1675,11 +1684,11 @@ const AddClientPage = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="bg-[#D97706]/10 border border-[#FBBF24]/20 rounded-md p-5"
+                  className="bg-[#f5f8ff] border border-[#dfe7ff] rounded-2xl p-5"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-md bg-[#D97706]/20 flex items-center justify-center flex-shrink-0">
-                      <Sparkles size={18} className="text-[#D97706]" />
+                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center flex-shrink-0">
+                      <Sparkles size={18} className="text-[#7429f5]" />
                     </div>
                     <div>
                       <h4 className="font-semibold text-[#0F172A]">
@@ -1704,7 +1713,7 @@ const AddClientPage = () => {
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 rounded-md"
+                    className="zf-btn zf-btn-secondary h-11 rounded-md"
                     onClick={() => navigate("/client-list")}
                   >
                     <X size={15} className="mr-2" />
@@ -1712,7 +1721,7 @@ const AddClientPage = () => {
                   </Button>
                   <Button
                     type="submit"
-                    className="h-11 rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
+                    className="zf-btn zf-btn-primary h-11 rounded-md"
                     disabled={isLoading}
                   >
                     {isLoading ? (

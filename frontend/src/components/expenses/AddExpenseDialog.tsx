@@ -26,7 +26,8 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar as CalendarIcon, Wallet } from "lucide-react";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import { useState } from "react";
 
 interface AddExpenseDialogProps {
@@ -61,49 +62,53 @@ export const AddExpenseDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Add New Expense</DialogTitle>
-          <DialogDescription>
-            Log a new business expense.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="item" className="text-right">
-                Item/Service
-              </Label>
-              <Input
-                id="item"
-                name="item"
-                placeholder="e.g. Software Subscription"
-                className="col-span-3"
-                required
-              />
-            </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="amount" className="text-right">
-                Amount ($)
-              </Label>
-              <Input
-                id="amount"
-                name="amount"
-                type="number"
-                step="0.01"
-                placeholder="e.g. 99.00"
-                className="col-span-3"
-                required
-              />
-            </div>
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon">
+            <Wallet size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">Add New Expense</DialogTitle>
+            <DialogDescription className="zf-header-desc">
+              Log a new business expense.
+            </DialogDescription>
+          </DialogHeader>
+        </div>
+        <form onSubmit={handleSubmit} className="zf-body space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="item" className="zf-label-row">
+              Item/Service
+            </Label>
+            <Input
+              id="item"
+              name="item"
+              placeholder="e.g. Software Subscription"
+              required
+            />
+          </div>
 
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="category" className="text-right">
-                Category
-              </Label>
-              <Select name="category" defaultValue="software" required>
-                <SelectTrigger className="col-span-3">
+          <div className="space-y-2">
+            <Label htmlFor="amount" className="zf-label-row">
+              Amount ($)
+            </Label>
+            <Input
+              id="amount"
+              name="amount"
+              type="number"
+              step="0.01"
+              placeholder="e.g. 99.00"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="category" className="zf-label-row">
+              Category
+            </Label>
+            <Select name="category" defaultValue="software" required>
+                <SelectTrigger>
                   <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -116,12 +121,12 @@ export const AddExpenseDialog = ({
               </Select>
             </div>
 
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="date" className="text-right">
-                Date
-              </Label>
-              <Popover>
-                <PopoverTrigger asChild className="col-span-3">
+          <div className="space-y-2">
+            <Label htmlFor="date" className="zf-label-row">
+              Date
+            </Label>
+            <Popover>
+              <PopoverTrigger asChild>
                   <Button
                     variant={"outline"}
                     className={cn(
@@ -142,27 +147,34 @@ export const AddExpenseDialog = ({
                   />
                 </PopoverContent>
               </Popover>
-            </div>
-
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="vendor" className="text-right">
-                Vendor
-              </Label>
-              <Input
-                id="vendor"
-                name="vendor"
-                placeholder="e.g. Hostinger"
-                className="col-span-3"
-              />
-            </div>
           </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+
+          <div className="space-y-2">
+            <Label htmlFor="vendor" className="zf-label-row">
+              Vendor
+            </Label>
+            <Input
+              id="vendor"
+              name="vendor"
+              placeholder="e.g. Hostinger"
+            />
+          </div>
+          <DialogFooter className="zf-footer">
+            <Button type="button" variant="outline" className="zf-btn zf-btn-secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit">Log Expense</Button>
+            <Button type="submit" className="zf-btn zf-btn-primary">Log Expense</Button>
           </DialogFooter>
         </form>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="payment" size={210} />
+            <div className="zf-illus-caption">
+              <strong>Track every dollar</strong>
+              <span>Keep expenses logged and margins clear.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -47,10 +47,10 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   Drawer,
   DrawerContent,
@@ -1869,13 +1869,18 @@ export default function ProjectsPage() {
       </Drawer>
 
       <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
-        <DialogContent className="max-h-[88vh] overflow-y-auto rounded-md sm:max-w-[720px]">
-          <DialogHeader>
-            <DialogTitle>{editingTemplate ? "Edit Template" : "Create Template"}</DialogTitle>
-            <DialogDescription>Build a reusable job template with default tasks, timeline, and crew size.</DialogDescription>
-          </DialogHeader>
+        <DialogContent className="zf-dialog zf-scope zf-lg p-0 overflow-hidden">
+          <div className="zf-split">
+          <div className="zf-split-main">
+          <div className="zf-header">
+            <div className="zf-header-icon"><FolderKanban size={20} /></div>
+            <DialogHeader className="zf-header-text">
+              <DialogTitle className="zf-header-title">{editingTemplate ? "Edit Template" : "Create Template"}</DialogTitle>
+              <DialogDescription className="zf-header-desc">Build a reusable job template with default tasks, timeline, and crew size.</DialogDescription>
+            </DialogHeader>
+          </div>
 
-          <div className="space-y-4">
+          <div className="zf-body space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <label className="text-xs font-medium text-[#475569]">Template Name</label>
@@ -2001,19 +2006,26 @@ export default function ProjectsPage() {
             </div>
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" className="rounded-md" onClick={() => setTemplateDialogOpen(false)}>
+          <div className="zf-footer">
+            <Button type="button" variant="outline" data-zf-secondary onClick={() => setTemplateDialogOpen(false)}>
               Cancel
             </Button>
             <Button
               type="button"
-              className="rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]"
+              data-zf-primary
               disabled={templateMutation.isPending || !templateForm.name.trim()}
               onClick={() => templateMutation.mutate({ template: templateForm, existingId: editingTemplate?.id })}
             >
               {templateMutation.isPending ? "Saving..." : "Save Template"}
             </Button>
-          </DialogFooter>
+          </div>
+          </div>
+          <FormAside
+            variant="building"
+            title="Reusable job templates"
+            caption="Define default tasks, timeline, and crew size once."
+          />
+          </div>
         </DialogContent>
       </Dialog>
 

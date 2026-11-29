@@ -18,6 +18,7 @@ import InspectionEditor from "@/components/inspections/InspectionEditor";
 import {
     Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import { useToast } from "@/hooks/use-toast";
 import { getLeadById, updateLead, convertLead, getInspectionsByLeadId, deleteInspection, getInsuranceClaimsByLeadId, createInsuranceClaim, updateInsuranceClaim, deleteInsuranceClaim, type LeadEntity } from "@/features/leads";
 import { getFiles, downloadFile, type FileResponse } from "@/features/files/services/files-service";
@@ -300,20 +301,22 @@ const ConvertLeadDialog = ({ open, onClose, lead, onSuccess }: ConvertDialogProp
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[480px]">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-lg">
-                        <ArrowRightLeft className="h-5 w-5 text-[#6637F4]" />
-                        Convert Lead to Client
-                    </DialogTitle>
-                    <DialogDescription>
-                        This will create a new client from <strong>{lead.firstName} {lead.lastName}</strong>
-                        {lead.companyName && <> at <strong>{lead.companyName}</strong></>}.
-                        The lead will be marked as <strong>Won</strong>.
-                    </DialogDescription>
-                </DialogHeader>
+            <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+                <div className="zf-split">
+                    <div className="zf-split-main">
+                <div className="zf-header">
+                    <div className="zf-header-icon"><ArrowRightLeft size={20} /></div>
+                    <DialogHeader className="zf-header-text">
+                        <DialogTitle className="zf-header-title">Convert Lead to Client</DialogTitle>
+                        <DialogDescription className="zf-header-desc">
+                            This will create a new client from <strong>{lead.firstName} {lead.lastName}</strong>
+                            {lead.companyName && <> at <strong>{lead.companyName}</strong></>}.
+                            The lead will be marked as <strong>Won</strong>.
+                        </DialogDescription>
+                    </DialogHeader>
+                </div>
 
-                <div className="space-y-6 py-2">
+                <div className="zf-body space-y-6">
                     {/* Client Type */}
                     <div className="space-y-3">
                         <Label className="text-sm font-semibold text-[#0F172A]">Client Type</Label>
@@ -384,17 +387,21 @@ const ConvertLeadDialog = ({ open, onClose, lead, onSuccess }: ConvertDialogProp
                     )}
                 </div>
 
-                <DialogFooter className="gap-2">
-                    <Button variant="outline" onClick={onClose} disabled={loading}>Cancel</Button>
+                <div className="zf-footer">
+                    <Button data-zf-secondary onClick={onClose} disabled={loading}>Cancel</Button>
                     <Button
                         onClick={handleConvert}
                         disabled={loading}
-                        className="bg-green-600 hover:bg-green-700 text-white gap-2"
+                        data-zf-primary
+                        className="gap-2"
                     >
                         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRightLeft className="h-4 w-4" />}
                         {loading ? "Converting..." : "Convert to Client"}
                     </Button>
-                </DialogFooter>
+                </div>
+                    </div>
+                    <FormAside variant="client" title="Win the deal" caption="Turn a qualified lead into a client record in one click." />
+                </div>
             </DialogContent>
         </Dialog>
     );

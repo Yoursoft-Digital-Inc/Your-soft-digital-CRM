@@ -29,9 +29,9 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import { NotificationBell } from "@/components/NotificationBell";
 import {
   AlertDialog,
@@ -841,17 +841,22 @@ const CreateBookingWizard = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden">
+      <DialogContent className="zf-dialog zf-scope zf-lg p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
         {/* Header */}
         <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F1F5F9]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
-              New Booking
-            </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
-              Schedule a new appointment in 4 easy steps
-            </DialogDescription>
-          </DialogHeader>
+          <div className="flex items-start gap-3 pr-10">
+            <div className="zf-header-icon"><Calendar size={20} /></div>
+            <DialogHeader className="zf-header-text">
+              <DialogTitle className="zf-header-title">
+                New Booking
+              </DialogTitle>
+              <DialogDescription className="zf-header-desc">
+                Schedule a new appointment in 4 easy steps
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
           {/* Progress Steps */}
           <div className="flex items-center justify-between mt-6">
@@ -903,7 +908,7 @@ const CreateBookingWizard = ({
         </div>
 
         {/* Content */}
-        <div className="p-6 max-h-[60vh] overflow-y-auto">
+        <div className="zf-body">
           <AnimatePresence mode="wait">
             {/* Step 1: Service & Provider */}
             {step === 1 && (
@@ -1253,13 +1258,12 @@ const CreateBookingWizard = ({
         </div>
 
         {/* Footer */}
-        <DialogFooter className="p-6 pt-0 gap-3">
+        <div className="zf-footer">
           {step > 1 && (
             <Button
               type="button"
-              variant="outline"
+              data-zf-secondary
               onClick={() => setStep(step - 1)}
-              className="rounded-md"
             >
               <ChevronLeft size={16} className="mr-1" />
               Back
@@ -1270,7 +1274,8 @@ const CreateBookingWizard = ({
               type="button"
               onClick={() => setStep(step + 1)}
               disabled={!canProceed()}
-              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md flex-1"
+              data-zf-primary
+              className="flex-1"
             >
               Continue
               <ChevronRight size={16} className="ml-1" />
@@ -1280,7 +1285,8 @@ const CreateBookingWizard = ({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="bg-[#F1F5F9]/90 hover:from-[#8b5cf6]/90 hover:to-[#8b5cf6] text-[#0F172A] rounded-md  flex-1"
+              data-zf-primary
+              className="flex-1"
             >
               {isSubmitting ? (
                 <>
@@ -1295,7 +1301,10 @@ const CreateBookingWizard = ({
               )}
             </Button>
           )}
-        </DialogFooter>
+        </div>
+          </div>
+          <FormAside variant="calendar" title="Book in a few clicks" caption="Pick a service, provider, time, and confirm — all in one flow." />
+        </div>
       </DialogContent>
     </Dialog>
   );

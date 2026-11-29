@@ -29,8 +29,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import { Employee, Department } from './types';
+import { FormAside } from '@/components/forms/FormShell';
 
 const departmentFormSchema = z.object({
   name: z.string().min(2, 'Department name must be at least 2 characters'),
@@ -71,7 +71,6 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
   onSubmit,
   editingDepartment,
 }) => {
-  const { isMobile } = useIsMobile();
   const form = useForm<DepartmentFormValues>({
     resolver: zodResolver(departmentFormSchema),
     defaultValues: {
@@ -112,24 +111,23 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={
-          isMobile
-            ? "left-0 top-auto bottom-0 max-h-[88vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl px-4 pb-8 pt-6"
-            : "max-w-lg"
-        }
-      >
-        <DialogHeader>
-          <DialogTitle className="text-xl font-semibold text-[#0F172A]">
-            {editingDepartment ? 'Edit Department' : 'Create New Department'}
-          </DialogTitle>
-          <DialogDescription>
-            Department details, leadership, and annual budget.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+        <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Building2 size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
+              {editingDepartment ? 'Edit Department' : 'Create New Department'}
+            </DialogTitle>
+            <DialogDescription className="zf-header-desc">
+              Department details, leadership, and annual budget.
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="zf-body space-y-5">
             <div className="grid grid-cols-3 gap-4">
               <FormField
                 control={form.control}
@@ -267,23 +265,31 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
               )}
             />
 
-            <div className="flex justify-end gap-3 pt-4 border-t">
+            <div className="zf-footer">
               <Button 
                 type="button" 
                 variant="outline" 
+                data-zf-secondary
                 onClick={() => onOpenChange(false)}
               >
                 Cancel
               </Button>
               <Button 
                 type="submit"
-                className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
+                data-zf-primary
               >
                 {editingDepartment ? 'Update Department' : 'Create Department'}
               </Button>
             </div>
           </form>
         </Form>
+        </div>
+        <FormAside
+          variant="team"
+          title="Build your org"
+          caption="Set up departments, leaders, and annual budgets."
+        />
+        </div>
       </DialogContent>
     </Dialog>
   );

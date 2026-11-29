@@ -32,6 +32,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import {
@@ -1421,17 +1422,20 @@ const AddProductDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA] sticky top-0 bg-white z-10">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">Add New Product</DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Package size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">Add New Product</DialogTitle>
+            <DialogDescription className="zf-header-desc">
               Add a new product to your inventory
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Product Images */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">Product Images</Label>
@@ -1586,19 +1590,22 @@ const AddProductDialog = ({
             </div>
           </div>
 
-          <DialogFooter className="pt-4 gap-3">
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <div className="zf-footer">
+            <Button type="button" data-zf-secondary onClick={onClose}>
               Cancel
             </Button>
             <Button
               type="submit"
-              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+              data-zf-primary
             >
               <Plus size={16} className="mr-2" />
               Add Product
             </Button>
-          </DialogFooter>
+          </div>
         </form>
+          </div>
+          <FormAside variant="invoice" title="Sell more, faster" caption="List products with pricing, stock, and images in one place." />
+        </div>
       </DialogContent>
     </Dialog>
   );

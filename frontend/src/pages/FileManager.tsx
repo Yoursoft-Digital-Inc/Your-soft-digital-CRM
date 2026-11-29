@@ -23,9 +23,9 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   Select,
   SelectContent,
@@ -1313,17 +1313,20 @@ const CreateFolderDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] p-0 rounded-md overflow-hidden">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">Create New Folder</DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Folder size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">Create New Folder</DialogTitle>
+            <DialogDescription className="zf-header-desc">
               Add a new folder to organize your files
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">Folder Name</Label>
             <div className="relative">
@@ -1363,20 +1366,23 @@ const CreateFolderDialog = ({
             </div>
           </div>
 
-          <DialogFooter className="pt-4 gap-3">
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <div className="zf-footer">
+            <Button type="button" data-zf-secondary onClick={onClose}>
               Cancel
             </Button>
             <Button
               type="submit"
+              data-zf-primary
               disabled={!name.trim()}
-              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
             >
               <FolderPlus size={16} className="mr-2" />
               Create Folder
             </Button>
-          </DialogFooter>
+          </div>
         </form>
+          </div>
+          <FormAside variant="document" title="Organize everything" caption="Create folders to keep contracts, plans, and photos tidy." />
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -1414,17 +1420,18 @@ const ShareDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px] p-0 rounded-md overflow-hidden">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">Share "{item.name}"</DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Share2 size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">Share "{item.name}"</DialogTitle>
+            <DialogDescription className="zf-header-desc">
               Share this {item.type} with others
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="zf-body space-y-5">
           {/* Share Link */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">Share Link</Label>
@@ -1516,15 +1523,15 @@ const ShareDialog = ({
           </div>
         </div>
 
-        <DialogFooter className="p-6 pt-0 gap-3">
-          <Button variant="outline" onClick={onClose} className="rounded-md">
+        <div className="zf-footer">
+          <Button data-zf-secondary onClick={onClose}>
             Cancel
           </Button>
-          <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
+          <Button data-zf-primary>
             <Share2 size={16} className="mr-2" />
             Share
           </Button>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );

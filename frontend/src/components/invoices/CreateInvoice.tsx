@@ -37,6 +37,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import { useToast } from "@/components/ui/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -802,7 +803,7 @@ const AddressBlock = ({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2 space-y-1">
-          <Label className="text-xs text-[#94A3B8]">Business Name *</Label>
+          <Label className="zf-label-row">Business Name *</Label>
           <div className="relative">
             <Building2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
             <Input
@@ -821,7 +822,7 @@ const AddressBlock = ({
         </div>
 
         <div className="space-y-1">
-          <Label className="text-xs text-[#94A3B8]">Email</Label>
+          <Label className="zf-label-row">Email</Label>
           <div className="relative">
             <AtSign size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
             <Input
@@ -835,7 +836,7 @@ const AddressBlock = ({
         </div>
 
         <div className="space-y-1">
-          <Label className="text-xs text-[#94A3B8]">Phone</Label>
+          <Label className="zf-label-row">Phone</Label>
           <div className="relative">
             <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
             <Input
@@ -848,7 +849,7 @@ const AddressBlock = ({
         </div>
 
         <div className="col-span-2 space-y-1">
-          <Label className="text-xs text-[#94A3B8]">Address</Label>
+          <Label className="zf-label-row">Address</Label>
           <Controller
             name={`${prefix}.address`}
             control={control}
@@ -874,7 +875,7 @@ const AddressBlock = ({
         </div>
 
         <div className="space-y-1">
-          <Label className="text-xs text-[#94A3B8]">City</Label>
+          <Label className="zf-label-row">City</Label>
           <Input
             {...register(`${prefix}.city`)}
             placeholder="City"
@@ -884,7 +885,7 @@ const AddressBlock = ({
         </div>
 
         <div className="space-y-1">
-          <Label className="text-xs text-[#94A3B8]">Province</Label>
+          <Label className="zf-label-row">Province</Label>
           <Controller
             name={`${prefix}.province`}
             control={control}
@@ -906,7 +907,7 @@ const AddressBlock = ({
         </div>
 
         <div className="space-y-1">
-          <Label className="text-xs text-[#94A3B8]">Postal Code</Label>
+          <Label className="zf-label-row">Postal Code</Label>
           <Input
             {...register(`${prefix}.postalCode`)}
             placeholder="A1A 1A1"
@@ -916,7 +917,7 @@ const AddressBlock = ({
         </div>
 
         <div className="space-y-1">
-          <Label className="text-xs text-[#94A3B8]">GST/HST Number</Label>
+          <Label className="zf-label-row">GST/HST Number</Label>
           <Input
             {...register(`${prefix}.gstNumber`)}
             placeholder="123456789RT0001"
@@ -1999,7 +2000,7 @@ const CreateInvoicePage = () => {
     options?: { required?: boolean; type?: string; placeholder?: string; className?: string },
   ) => (
     <div className={cn("space-y-1.5", options?.className)}>
-      <Label className="text-xs font-medium text-[#64748B]">
+      <Label className="zf-label-row">
         {label}
         {options?.required ? <span className="ml-1 text-red-500">*</span> : null}
       </Label>
@@ -2027,7 +2028,7 @@ const CreateInvoicePage = () => {
     placeholder = "Select",
   ) => (
     <div className="space-y-1.5">
-      <Label className="text-xs font-medium text-[#64748B]">{label}</Label>
+      <Label className="zf-label-row">{label}</Label>
       <Select value={String(newClientForm[field] ?? "")} onValueChange={(value) => updateNewClientField(field, value as never)}>
         <SelectTrigger className="h-10 rounded-md border-[rgba(15,23,42,0.06)] text-sm">
           <SelectValue placeholder={placeholder} />
@@ -2336,7 +2337,7 @@ const CreateInvoicePage = () => {
         {/* ============================================ */}
         <div className="p-6">
           <FormProvider {...methods}>
-            <form onSubmit={handleSubmit(onSave)}>
+            <form onSubmit={handleSubmit(onSave)} className="zf-scope">
               <div className={cn("grid gap-6", showPreview ? "grid-cols-2" : "grid-cols-1")}>
                 {/* Form Section */}
                 <div className="space-y-6">
@@ -2412,7 +2413,7 @@ const CreateInvoicePage = () => {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       {/* Invoice Number */}
                       <div className="space-y-1">
-                        <Label className="text-xs text-[#94A3B8]">Invoice Number *</Label>
+                        <Label className="zf-label-row">Invoice Number *</Label>
                         <div className="relative">
                           <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
                           <Input
@@ -2425,7 +2426,7 @@ const CreateInvoicePage = () => {
 
                       {/* Invoice Date */}
                       <div className="space-y-1">
-                        <Label className="text-xs text-[#94A3B8]">Invoice Date *</Label>
+                        <Label className="zf-label-row">Invoice Date *</Label>
                         <div className="relative">
                           <CalendarDays size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
                           <Input
@@ -2439,7 +2440,7 @@ const CreateInvoicePage = () => {
 
                       {/* Payment Terms */}
                       <div className="space-y-1">
-                        <Label className="text-xs text-[#94A3B8]">Payment Terms</Label>
+                        <Label className="zf-label-row">Payment Terms</Label>
                         <Controller
                           name="paymentTerms"
                           control={control}
@@ -2462,7 +2463,7 @@ const CreateInvoicePage = () => {
 
                       {/* Due Date */}
                       <div className="space-y-1">
-                        <Label className="text-xs text-[#94A3B8]">Due Date *</Label>
+                        <Label className="zf-label-row">Due Date *</Label>
                         <div className="relative">
                           <CalendarDays size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
                           <Input
@@ -2476,7 +2477,7 @@ const CreateInvoicePage = () => {
 
                       {/* Currency */}
                       <div className="space-y-1">
-                        <Label className="text-xs text-[#94A3B8]">Currency</Label>
+                        <Label className="zf-label-row">Currency</Label>
                         <Controller
                           name="currency"
                           control={control}
@@ -2499,7 +2500,7 @@ const CreateInvoicePage = () => {
 
                       {/* Client Province (for tax calculation) */}
                       <div className="space-y-1">
-                        <Label className="text-xs text-[#94A3B8] flex items-center gap-1">
+                        <Label className="zf-label-row">
                           Tax Province
                           <span className="relative group">
                             <HelpCircle size={12} className="text-[#475569] cursor-help" />
@@ -2710,7 +2711,7 @@ const CreateInvoicePage = () => {
                     <SectionCard title="Notes & Terms" icon={FileText}>
                       <div className="space-y-4">
                         <div className="space-y-1">
-                          <Label className="text-xs text-[#94A3B8]">Notes to Client</Label>
+                          <Label className="zf-label-row">Notes to Client</Label>
                           <Textarea
                             {...register("notes")}
                             placeholder="Add any notes for your client (e.g., project address, material specifications, warranty details, cleanup included)..."
@@ -2719,7 +2720,7 @@ const CreateInvoicePage = () => {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs text-[#94A3B8]">Terms & Conditions</Label>
+                          <Label className="zf-label-row">Terms & Conditions</Label>
                           <Textarea
                             {...register("terms")}
                             placeholder="Payment terms, late fees, etc..."
@@ -2736,7 +2737,7 @@ const CreateInvoicePage = () => {
                         {/* Discount */}
                         <div className="flex items-center gap-3">
                           <div className="flex-1 space-y-1">
-                            <Label className="text-xs text-[#94A3B8]">Discount</Label>
+                            <Label className="zf-label-row">Discount</Label>
                             <div className="flex gap-2">
                               <Input
                                 type="number"
@@ -2884,7 +2885,7 @@ const CreateInvoicePage = () => {
                                 exit={{ opacity: 0, height: 0 }}
                                 className="space-y-1 pl-4"
                               >
-                                <Label className="text-xs text-[#94A3B8]">Frequency</Label>
+                                <Label className="zf-label-row">Frequency</Label>
                                 <Controller
                                   name="recurringFrequency"
                                   control={control}
@@ -2996,18 +2997,22 @@ const CreateInvoicePage = () => {
         </div>
       </main>
       <Dialog open={isNewClientOpen} onOpenChange={(open) => !isCreatingClient && setIsNewClientOpen(open)}>
-        <DialogContent className="max-h-[92vh] max-w-6xl overflow-hidden rounded-md p-0">
-          <DialogHeader className="border-b border-[rgba(15,23,42,0.06)] px-6 py-5">
-            <DialogTitle className="flex items-center gap-2 text-xl text-[#0F172A]">
-              <Users size={20} className="text-[#6c5ce7]" />
-              New Client
-            </DialogTitle>
-            <DialogDescription>
-              Add the client without leaving this invoice. The saved client will be selected automatically.
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="zf-dialog zf-scope zf-xl p-0 overflow-hidden">
+          <div className="zf-split">
+            <div className="zf-split-main">
+          <div className="zf-header">
+            <div className="zf-header-icon">
+              <Users size={20} />
+            </div>
+            <DialogHeader className="zf-header-text">
+              <DialogTitle className="zf-header-title">New Client</DialogTitle>
+              <DialogDescription className="zf-header-desc">
+                Add the client without leaving this invoice. The saved client will be selected automatically.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
-          <div className="max-h-[calc(92vh-150px)] overflow-y-auto px-6 py-5">
+          <div className="zf-body">
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="space-y-5 lg:col-span-2">
                 <SectionCard title="Basic Information" icon={Users}>
@@ -3034,7 +3039,7 @@ const CreateInvoicePage = () => {
                 <SectionCard title="Billing Address" icon={MapPin}>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="space-y-1.5 md:col-span-2">
-                      <Label className="text-xs font-medium text-[#64748B]">Street Address</Label>
+                      <Label className="zf-label-row">Street Address</Label>
                       <AddressAutocompleteInput
                         value={newClientForm.billingAddressLine1}
                         onValueChange={(value) => updateNewClientField("billingAddressLine1", value)}
@@ -3201,15 +3206,24 @@ const CreateInvoicePage = () => {
             </div>
           </div>
 
-          <DialogFooter className="border-t border-[rgba(15,23,42,0.06)] px-6 py-4">
-            <Button type="button" variant="outline" className="rounded-md" onClick={() => setIsNewClientOpen(false)} disabled={isCreatingClient}>
+          <DialogFooter className="zf-footer">
+            <Button type="button" variant="outline" className="zf-btn zf-btn-secondary rounded-md" onClick={() => setIsNewClientOpen(false)} disabled={isCreatingClient}>
               Cancel
             </Button>
-            <Button type="button" className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90" onClick={handleCreateClientFromInvoice} disabled={isCreatingClient}>
+            <Button type="button" className="zf-btn zf-btn-primary rounded-md" onClick={handleCreateClientFromInvoice} disabled={isCreatingClient}>
               {isCreatingClient ? <Loader2 size={16} className="mr-2 animate-spin" /> : <Save size={16} className="mr-2" />}
               Save Client
             </Button>
           </DialogFooter>
+            </div>
+            <aside className="zf-illus-panel">
+              <FormIllustration variant="client" size={220} />
+              <div className="zf-illus-caption">
+                <strong>Bill the right people</strong>
+                <span>Create clients on the fly and keep invoicing flowing.</span>
+              </div>
+            </aside>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

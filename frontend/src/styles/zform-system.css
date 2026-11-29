@@ -1,0 +1,545 @@
+/* ============================================================================
+   ZODO CRM — Form Design System (zf-*)
+   Derived from the Create Meeting reference modal (calendar-reference.css).
+   Opt a modal in with: DialogContent className="zf-dialog zf-scope"
+   Never changes behavior — pure presentation, all logic preserved.
+   ========================================================================== */
+
+:root {
+  --zf-bg: #ffffff;
+  --zf-bg-tint: #f5f8ff;
+  --zf-ink: #111b58;
+  --zf-ink-soft: #3d4a78;
+  --zf-muted: #6474b5;
+  --zf-line: #dfe7ff;
+  --zf-line-soft: #eef2fb;
+  --zf-blue: #1264ff;
+  --zf-violet: #7429f5;
+  --zf-chip: #e8f0ff;
+  --zf-radius: 24px;
+  --zf-radius-field: 12px;
+  --zf-shadow: 0 30px 90px rgba(17, 27, 88, 0.25);
+  --zf-gradient: linear-gradient(90deg, #1264ff, #7429f5);
+  --zf-focus-ring: 0 0 0 3px rgba(18, 100, 255, 0.14);
+}
+
+html.dark {
+  --zf-bg: #10141f;
+  --zf-bg-tint: #141a2b;
+  --zf-ink: #eef1fb;
+  --zf-ink-soft: #c3cbe8;
+  --zf-muted: #8f97b8;
+  --zf-line: #2b3450;
+  --zf-line-soft: #232c45;
+  --zf-chip: #1b2540;
+  --zf-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  --zf-focus-ring: 0 0 0 3px rgba(120, 140, 255, 0.22);
+}
+
+/* ---------- Dialog shell ---------- */
+.zf-dialog {
+  border: 0 !important;
+  border-radius: var(--zf-radius) !important;
+  background: var(--zf-bg) !important;
+  box-shadow: var(--zf-shadow) !important;
+  padding: 0 !important;
+  color: var(--zf-ink);
+}
+
+.zf-dialog > button {
+  top: 16px !important;
+  right: 16px !important;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--zf-ink) !important;
+  opacity: 1;
+}
+
+.zf-dialog > button:hover { background: var(--zf-chip); }
+
+/* Mobile bottom-sheet dialogs keep square bottom corners */
+.zf-dialog.rounded-b-none {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.zf-sm { width: min(560px, calc(100vw - 24px)); max-width: min(560px, calc(100vw - 24px)); }
+.zf-md { width: min(720px, calc(100vw - 24px)); max-width: min(720px, calc(100vw - 24px)); }
+.zf-lg { width: min(920px, calc(100vw - 24px)); max-width: min(920px, calc(100vw - 24px)); }
+.zf-xl { width: min(1120px, calc(100vw - 24px)); max-width: min(1120px, calc(100vw - 24px)); }
+
+/* Two-column layout: fields + right illustration panel (large forms) */
+.zf-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  max-height: min(88dvh, 860px);
+}
+
+.zf-split-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.zf-split-main > form { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.zf-split-main .zf-body { flex: 1; overflow-y: auto; }
+
+.zf-illus-panel {
+  border-radius: 0 var(--zf-radius) var(--zf-radius) 0;
+}
+
+.zf-illus-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 20px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #eaf1ff 0%, #f5f8ff 55%, #ffffff 100%);
+  border-left: 1px solid var(--zf-line-soft);
+}
+
+html.dark .zf-illus-panel {
+  background: radial-gradient(120% 90% at 50% 0%, #182142 0%, #12172a 60%, #10141f 100%);
+}
+
+.zf-illus-caption { text-align: center; }
+.zf-illus-caption strong { display: block; font-size: 15px; font-weight: 700; color: var(--zf-ink); }
+.zf-illus-caption span { display: block; margin-top: 2px; font-size: 12px; color: var(--zf-muted); }
+
+/* ---------- Header ---------- */
+.zf-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 64px 16px 24px;
+  border-bottom: 1px solid var(--zf-line-soft);
+  background: var(--zf-bg);
+}
+
+.zf-header-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--zf-chip);
+  color: var(--zf-blue);
+}
+
+.zf-header-text { min-width: 0; }
+
+.zf-header-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--zf-ink);
+}
+
+.zf-header-desc {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--zf-muted);
+}
+
+/* ---------- Body / sections ---------- */
+.zf-body { padding: 20px 24px 8px; }
+
+.zf-body label { font-size: 13px; font-weight: 600; color: var(--zf-ink-soft); }
+
+.zf-section { margin-bottom: 20px; }
+
+.zf-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--zf-muted);
+}
+
+.zf-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--zf-line-soft);
+}
+
+/* ---------- ZODO 4-color brand accents ----------
+   Icon chips stay blue (matching the meeting / task reference). The logo's
+   four colors (green, cyan, yellow, orange) appear as thin accent bars on
+   updated form dialogs and as a small dot on each section title, so each form carries
+   the ZODO identity without disturbing the blue field/header language. */
+.zf-dialog::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(
+    90deg,
+    hsl(var(--brand-green)),
+    hsl(var(--brand-cyan)) 38%,
+    hsl(var(--brand-yellow)) 68%,
+    hsl(var(--brand-orange))
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.zf-section-title::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    hsl(var(--brand-green)),
+    hsl(var(--brand-cyan)) 40%,
+    hsl(var(--brand-yellow)) 70%,
+    hsl(var(--brand-orange))
+  );
+}
+
+.zf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.zf-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+.zf-field { min-width: 0; }
+.zf-field + .zf-field { margin-top: 14px; }
+.zf-grid2 .zf-field + .zf-field,
+.zf-grid3 .zf-field + .zf-field { margin-top: 0; }
+
+.zf-field > label,
+.zf-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zf-ink-soft);
+}
+
+.zf-required { color: #e5484d; margin-left: 2px; }
+.zf-hint { margin-top: 5px; font-size: 11.5px; color: var(--zf-muted); }
+.zf-error { margin-top: 5px; font-size: 11.5px; color: #e5484d; }
+
+/* ---------- Footer / actions ---------- */
+.zf-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--zf-line-soft);
+  background: var(--zf-bg);
+  border-radius: 0 0 var(--zf-radius) var(--zf-radius);
+}
+
+.zf-footer-info { margin-right: auto; font-size: 12px; color: var(--zf-muted); }
+
+.zf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: box-shadow 0.2s, filter 0.2s, background 0.2s, transform 0.15s;
+}
+
+.zf-btn:active { transform: translateY(1px); }
+
+.zf-btn-primary {
+  border: 0;
+  background: var(--zf-gradient);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(18, 100, 255, 0.25);
+}
+
+.zf-btn-primary:hover { filter: brightness(1.06); box-shadow: 0 10px 26px rgba(18, 100, 255, 0.34); }
+.zf-btn-primary:disabled { opacity: 0.6; box-shadow: none; }
+
+.zf-btn-secondary {
+  border: 1px solid var(--zf-line);
+  background: var(--zf-bg);
+  color: var(--zf-blue);
+}
+
+html.dark .zf-btn-secondary { color: var(--zf-ink-soft); }
+.zf-btn-secondary:hover { background: var(--zf-bg-tint); }
+
+.zf-btn-ghost {
+  border: 1px solid var(--zf-line);
+  background: var(--zf-bg);
+  color: var(--zf-ink);
+}
+.zf-btn-ghost:hover { background: var(--zf-bg-tint); }
+
+/* ---------- Scoped primitive restyle (the standardizer) ----------
+   Any shadcn Input / Textarea / SelectTrigger / Checkbox / Switch /
+   date-popover trigger inside .zf-scope adopts the reference look.
+   Field names, handlers, validation: untouched. */
+
+.zf-scope input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.zf-scope textarea,
+.zf-scope button[role="combobox"],
+.zf-scope .zf-input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--zf-line) !important;
+  border-radius: var(--zf-radius-field) !important;
+  background: var(--zf-bg) !important;
+  padding: 0 14px;
+  font-size: 13.5px !important;
+  color: var(--zf-ink) !important;
+  box-shadow: none !important;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  text-align: left;
+}
+
+.zf-scope input::placeholder,
+.zf-scope textarea::placeholder { color: #9aa4c8; }
+html.dark .zf-scope input::placeholder,
+html.dark .zf-scope textarea::placeholder { color: #6d7699; }
+
+.zf-scope input:focus-visible,
+.zf-scope input:focus,
+.zf-scope textarea:focus,
+.zf-scope textarea:focus-visible,
+.zf-scope button[role="combobox"]:focus-visible,
+.zf-scope button[role="combobox"]:focus {
+  outline: none;
+  border-color: var(--zf-blue) !important;
+  box-shadow: var(--zf-focus-ring) !important;
+}
+
+.zf-scope button[role="combobox"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  padding: 0 14px !important;
+}
+
+.zf-scope button[role="combobox"] > svg { color: var(--zf-muted); margin-left: auto; }
+
+.zf-scope textarea {
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+/* Date-range / popover trigger buttons that follow the outline Button pattern */
+.zf-scope [data-zf-trigger="date"],
+.zf-scope button.zf-date-trigger {
+  justify-content: flex-start;
+  text-align: left;
+  font-weight: 400;
+}
+
+/* Checkbox + Switch accent */
+.zf-scope [role="checkbox"][data-state="checked"],
+.zf-scope [data-slot="checkbox"][data-state="checked"] {
+  background: var(--zf-gradient) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+
+.zf-scope [data-slot="switch"][data-state="checked"],
+.zf-scope [role="switch"][data-state="checked"] {
+  background: var(--zf-blue) !important;
+}
+
+.zf-scope input[type="checkbox"],
+.zf-scope input[type="radio"] { accent-color: var(--zf-blue); }
+
+/* Select dropdown content polish */
+.zf-scope [role="listbox"],
+.zf-popup [role="listbox"] {
+  border: 1px solid var(--zf-line-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 44px rgba(17, 27, 88, 0.16) !important;
+  padding: 6px !important;
+}
+
+.zf-scope [role="option"][data-highlighted],
+.zf-popup [role="option"][data-highlighted] {
+  background: var(--zf-chip) !important;
+  color: var(--zf-blue) !important;
+  border-radius: 9px !important;
+}
+
+/* ---------- Field with in-input icon (meeting-modal style) ---------- */
+.zf-icon-input {
+  position: relative;
+}
+
+.zf-icon-input > svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--zf-blue);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.zf-icon-input input,
+.zf-icon-input textarea {
+  padding-left: 42px !important;
+}
+
+.zf-label-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--zf-ink);
+  margin-bottom: 8px;
+}
+
+.zf-label-row svg {
+  color: var(--zf-blue);
+}
+
+.zf-scope .zf-label-row {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--zf-ink);
+}
+
+/* Avoid double gaps when the field column already uses space-y rhythm */
+.space-y-1 > .zf-label-row,
+.space-y-2 > .zf-label-row,
+.space-y-3 > .zf-label-row {
+  margin-bottom: 0;
+}
+
+.zf-req {
+  color: #ef4444;
+}
+
+/* Slim premium scrollbar inside form bodies */
+.zf-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.zf-body::-webkit-scrollbar-thumb {
+  background: #cdd9f5;
+  border-radius: 999px;
+}
+
+.zf-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Radio group chips (segmented choices) */
+.zf-chipset { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.zf-chip-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--zf-line);
+  border-radius: 999px;
+  background: var(--zf-bg);
+  color: var(--zf-ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.zf-chip-option:hover { border-color: var(--zf-blue); color: var(--zf-blue); }
+
+.zf-chip-option[data-selected="true"],
+.zf-chip-option.is-active {
+  border-color: transparent;
+  background: var(--zf-gradient);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(18, 100, 255, 0.28);
+}
+
+/* Drag & drop upload zone */
+.zf-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 130px;
+  padding: 22px;
+  border: 1.5px dashed var(--zf-line);
+  border-radius: 16px;
+  background: var(--zf-bg-tint);
+  color: var(--zf-muted);
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s;
+}
+
+.zf-dropzone:hover,
+.zf-dropzone.is-dragging {
+  border-color: var(--zf-blue);
+  background: var(--zf-chip);
+}
+
+.zf-dropzone strong { color: var(--zf-blue); font-weight: 600; }
+.zf-dropzone small { font-size: 11px; color: var(--zf-muted); }
+
+/* Inline pills / tags inside fields */
+.zf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--zf-chip);
+  color: var(--zf-blue);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1023px) {
+  .zf-split { grid-template-columns: minmax(0, 1fr); }
+  .zf-illus-panel { display: none; }
+  .zf-split-main > .zf-header { border-radius: var(--zf-radius) var(--zf-radius) 0 0; }
+}
+
+@media (max-width: 767px) {
+  /* Sheets stack naturally: disable the split scroll contract */
+  .zf-split { display: block; max-height: none; }
+  .zf-split-main { display: block; }
+  .zf-split-main .zf-body { overflow: visible; }
+
+  .zf-dialog { border-radius: 18px !important; }
+  .zf-header { padding: 14px 56px 12px 16px; }
+  .zf-body { padding: 16px 16px 4px; }
+  .zf-grid2, .zf-grid3 { grid-template-columns: 1fr; gap: 0; }
+  .zf-grid2 .zf-field + .zf-field,
+  .zf-grid3 .zf-field + .zf-field { margin-top: 14px; }
+  .zf-footer { padding: 12px 16px; gap: 8px; }
+  .zf-btn { flex: 1; height: 46px; }
+  .zf-scope input:not([type="checkbox"]):not([type="radio"]),
+  .zf-scope textarea,
+  .zf-scope button[role="combobox"] { min-height: 48px; font-size: 15px !important; }
+}
+
+@media (max-width: 380px) {
+  .zf-header-title { font-size: 17px; }
+  .zf-footer { flex-wrap: wrap; }
+}

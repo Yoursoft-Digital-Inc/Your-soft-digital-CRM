@@ -31,6 +31,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -135,7 +136,7 @@ const serviceCategories: ServiceCategory[] = [
   { id: "development", name: "Development", icon: Zap, color: "#3B82F6" },
   { id: "design", name: "Design", icon: Layers, color: "#EC4899" },
   { id: "marketing", name: "Marketing", icon: TrendingUp, color: "#F97316" },
-  { id: "maintenance", name: "Maintenance", icon: RefreshCw, color: "#8b5cf6" },
+  { id: "maintenance", name: "Maintenance", icon: RefreshCw, color: "#1264ff" },
   { id: "training", name: "Training", icon: Activity, color: "#10B981" },
   { id: "support", name: "Support", icon: Tag, color: "#6366F1" },
   { id: "other", name: "Other", icon: Package, color: "#64748B" },
@@ -199,7 +200,7 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
+    teal: { bg: "bg-[#1264ff]", light: "bg-[#1264ff]/10", text: "text-[#1264ff]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#0F172A]", light: "bg-[#0F172A]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
@@ -215,7 +216,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all overflow-hidden group"
+      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
@@ -267,7 +268,7 @@ const ServiceRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+          className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff]"
         />
       </TableCell>
       <TableCell>
@@ -279,7 +280,7 @@ const ServiceRow = ({
             <CategoryIcon size={18} style={{ color: categoryInfo.color }} />
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
+            <p className="font-medium text-[#0F172A] group-hover:text-[#1264ff] transition-colors">
               {service.name}
             </p>
             {service.description && (
@@ -408,8 +409,8 @@ const ServiceCard = ({
       className={cn(
         "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
         isSelected
-          ? "border-[#8b5cf6] ring-2 ring-[#8b5cf6]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg"
+          ? "border-[#1264ff] ring-2 ring-[#1264ff]/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg"
       )}
       onClick={onView}
     >
@@ -421,7 +422,7 @@ const ServiceCard = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6] bg-white"
+          className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff] bg-white"
         />
       </div>
 
@@ -474,7 +475,7 @@ const ServiceCard = ({
             <CategoryIcon size={24} style={{ color: categoryInfo.color }} />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors">
+            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#1264ff] transition-colors">
               {service.name}
             </h3>
             {service.description && (
@@ -590,19 +591,22 @@ const ServiceFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[560px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA] sticky top-0 bg-white z-10">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Package size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {service ? "Edit Service" : "Create New Service"}
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               {service ? "Update service details" : "Add a new service offering to your catalog"}
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Service Name */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">
@@ -615,7 +619,7 @@ const ServiceFormDialog = ({
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g., Website Development, SEO Audit"
                 required
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
               />
             </div>
           </div>
@@ -628,7 +632,7 @@ const ServiceFormDialog = ({
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the service..."
               rows={3}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
             />
           </div>
 
@@ -639,7 +643,7 @@ const ServiceFormDialog = ({
               value={formData.category}
               onValueChange={(val) => setFormData({ ...formData, category: val })}
             >
-              <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20">
+              <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="rounded-md">
@@ -671,7 +675,7 @@ const ServiceFormDialog = ({
                   value={formData.basePrice}
                   onChange={(e) => setFormData({ ...formData, basePrice: e.target.value })}
                   placeholder="0.00"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                 />
               </div>
             </div>
@@ -685,26 +689,25 @@ const ServiceFormDialog = ({
                   value={formData.durationMinutes}
                   onChange={(e) => setFormData({ ...formData, durationMinutes: e.target.value })}
                   placeholder="60"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                 />
               </div>
             </div>
           </div>
 
           {/* Actions */}
-          <DialogFooter className="pt-4 border-t border-[rgba(15,23,42,0.06)]">
+          <div className="zf-footer">
             <Button
               type="button"
-              variant="outline"
+              data-zf-secondary
               onClick={onClose}
-              className="rounded-md border-[rgba(15,23,42,0.06)]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
+              data-zf-primary
               disabled={saving || !formData.name.trim()}
-              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
             >
               {saving ? (
                 <><Loader2 size={16} className="mr-2 animate-spin" /> Saving...</>
@@ -714,8 +717,11 @@ const ServiceFormDialog = ({
                 "Create Service"
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
+          </div>
+          <FormAside variant="building" title="Grow your catalog" caption="Define services, pricing, and durations once and reuse them." />
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -999,7 +1005,7 @@ export default function ServicesPage() {
                 <RefreshCw size={16} className="mr-2" /> Refresh
               </Button>
               <Button
-                className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+                className="bg-[#1264ff] hover:bg-[#1264ff]/90 text-white rounded-md"
                 onClick={() => setShowCreateDialog(true)}
               >
                 <Plus size={16} className="mr-2" /> Add Service
@@ -1025,7 +1031,7 @@ export default function ServicesPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search services..."
-                  className="h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                 />
                 {searchQuery && (
                   <button
@@ -1078,7 +1084,7 @@ export default function ServicesPage() {
                   onClick={() => setViewMode("list")}
                   className={cn(
                     "p-2 rounded-md transition-all",
-                    viewMode === "list" ? "bg-white shadow-sm text-[#6c5ce7]" : "text-[#94A3B8] hover:text-[#475569]"
+                    viewMode === "list" ? "bg-white shadow-sm text-[#1264ff]" : "text-[#94A3B8] hover:text-[#475569]"
                   )}
                 >
                   <List size={16} />
@@ -1087,7 +1093,7 @@ export default function ServicesPage() {
                   onClick={() => setViewMode("grid")}
                   className={cn(
                     "p-2 rounded-md transition-all",
-                    viewMode === "grid" ? "bg-white shadow-sm text-[#6c5ce7]" : "text-[#94A3B8] hover:text-[#475569]"
+                    viewMode === "grid" ? "bg-white shadow-sm text-[#1264ff]" : "text-[#94A3B8] hover:text-[#475569]"
                   )}
                 >
                   <LayoutGrid size={16} />
@@ -1099,7 +1105,7 @@ export default function ServicesPage() {
           {/* ── CONTENT ── */}
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 size={32} className="animate-spin text-[#6c5ce7]" />
+              <Loader2 size={32} className="animate-spin text-[#1264ff]" />
             </div>
           ) : filteredServices.length === 0 ? (
             <motion.div
@@ -1107,8 +1113,8 @@ export default function ServicesPage() {
               animate={{ opacity: 1 }}
               className="flex flex-col items-center justify-center py-20 bg-white rounded-md border border-[rgba(15,23,42,0.06)]"
             >
-              <div className="w-16 h-16 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center mb-4">
-                <Package size={32} className="text-[#6c5ce7]" />
+              <div className="w-16 h-16 rounded-full bg-[#1264ff]/10 flex items-center justify-center mb-4">
+                <Package size={32} className="text-[#1264ff]" />
               </div>
               <h3 className="text-lg font-semibold text-[#0F172A]">No services found</h3>
               <p className="text-sm text-[#94A3B8] mt-1 mb-4">
@@ -1118,7 +1124,7 @@ export default function ServicesPage() {
               </p>
               {!searchQuery && statusFilter === "all" && categoryFilter === "all" && (
                 <Button
-                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+                  className="bg-[#1264ff] hover:bg-[#1264ff]/90 text-white rounded-md"
                   onClick={() => setShowCreateDialog(true)}
                 >
                   <Plus size={16} className="mr-2" /> Create Service
@@ -1135,7 +1141,7 @@ export default function ServicesPage() {
                       <Checkbox
                         checked={selectedIds.size === paginatedServices.length && paginatedServices.length > 0}
                         onCheckedChange={toggleSelectAll}
-                        className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+                        className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff]"
                       />
                     </TableHead>
                     <TableHead className="text-[#475569] font-semibold text-xs uppercase tracking-wider">Service</TableHead>
@@ -1209,7 +1215,7 @@ export default function ServicesPage() {
                         size="icon"
                         className={cn(
                           "h-8 w-8 rounded-md text-xs",
-                          p === page && "bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
+                          p === page && "bg-[#1264ff] hover:bg-[#1264ff]/90 text-white"
                         )}
                         onClick={() => setPage(p)}
                       >

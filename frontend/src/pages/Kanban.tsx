@@ -17,8 +17,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -293,7 +293,8 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
 
         {(canUpdate || canDelete) && <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`}             className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-[#475569]" />}
+            <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`} className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-[#475569]" />}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -757,17 +758,20 @@ const TaskDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !submitting.current) onClose(); }}>
-      <DialogContent className="sm:max-w-[500px] rounded-md p-0 overflow-hidden">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+        <div className="zf-split-main">
         {/* Header */}
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+        <div className="zf-header">
+          <div className="zf-header-icon"><CheckCircle2 size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {task ? "Edit Task" : "Create New Task"}
             </DialogTitle>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} aria-busy={isLoading} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} aria-busy={isLoading} className="zf-body space-y-5">
           <fieldset disabled={isLoading} className="space-y-5">
           {/* Title */}
           <div className="space-y-2">
@@ -781,7 +785,7 @@ const TaskDialog = ({
               }
               placeholder="Enter task title..."
               required
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20"
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
             />
           </div>
 
@@ -796,7 +800,7 @@ const TaskDialog = ({
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder="Add a description..."
-              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20 resize-none"
+              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
             />
           </div>
 
@@ -885,7 +889,7 @@ const TaskDialog = ({
                   setFormData({ ...formData, assignee: e.target.value })
                 }
                 placeholder={demoMode ? "Enter name..." : "Unassigned"}
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
               />
             </div>
 
@@ -897,7 +901,7 @@ const TaskDialog = ({
                 onChange={(e) =>
                   setFormData({ ...formData, dueDate: e.target.value })
                 }
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
               />
             </div>
           </div>
@@ -913,35 +917,42 @@ const TaskDialog = ({
                 setFormData({ ...formData, tags: e.target.value })
               }
               placeholder="design, frontend, urgent..."
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/20"
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
             />
           </div>
 
           {/* Actions */}
           </fieldset>
           {saveError && <p role="alert" className="text-sm text-red-600">{saveError}</p>}
-          <DialogFooter className="gap-3 pt-4">
+          <div className="zf-footer">
             <Button
               type="button"
               variant="outline"
+              data-zf-secondary
               disabled={isLoading}
               onClick={() => { if (!submitting.current) onClose(); }}
-              className="rounded-md"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isLoading || !formData.title.trim()}
-              className="bg-violet-600 hover:bg-violet-700 text-white rounded-md "
+              data-zf-primary
             >
               {isLoading ? (
                 <Loader2 size={16} className="animate-spin mr-2" />
               ) : null}
               {task ? "Update Task" : "Create Task"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
+        </div>
+        <FormAside
+          variant="task"
+          title="Move work forward"
+          caption="Create tasks, set priority, and track them across the board."
+        />
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -1400,6 +1411,7 @@ const KanbanPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             className="kanban-reference-hero relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-8"
           >
+            {/* Background Decorations */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl" />
             <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl" />
 
@@ -1412,17 +1424,18 @@ const KanbanPage: React.FC = () => {
                   className="kanban-reference-eyebrow flex items-center gap-2 mb-3"
                 >
                   <Sparkles size={20} className="text-violet-600" />
-                  <span className="text-violet-600 text-sm font-medium">Project Management</span>
+                  <span className="text-violet-600 text-sm font-medium">
+                    Project Management
+                  </span>
                 </motion.div>
-
                 <div className="kanban-reference-title-row">
                   <h1 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-2">
                     <span className="text-violet-600">Kanban</span> Board
                   </h1>
                 </div>
-
                 <p className="text-[#475569] text-lg max-w-xl">Visualize, manage and move tasks effortlessly across your workflow.</p>
               </div>
+
             </div>
           </motion.div>
 
@@ -1430,7 +1443,7 @@ const KanbanPage: React.FC = () => {
             {[{ id: "total", title: "Total Tasks", tasks: columns.flatMap((column) => column.tasks), color: "purple", icon: Sparkles }, ...columns].map((item, index) => {
               const Icon = item.icon;
               const count = item.tasks.length;
-              return <motion.div key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="kanban-reference-stat-card rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
+              return <motion.div key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
                 <div className="flex items-center justify-between gap-3"><div><p className="text-xs text-[#85859e]">{item.title}</p><strong className="mt-1 block text-2xl text-[#1a1a2e]">{count}</strong><span className="text-[10px] text-[#aaaabd]">{item.id === "total" ? "Across all columns" : `${totalTasks ? Math.round(count / totalTasks * 100) : 0}% of total`}</span></div><div className={cn("grid h-10 w-10 place-items-center rounded-full", columnColors[item.color as keyof typeof columnColors]?.bg || "bg-[#f1efff]")}><Icon size={17} className={columnColors[item.color as keyof typeof columnColors]?.text || "text-[#6c5ce7]"}/></div></div>
               </motion.div>;
             })}
@@ -1438,14 +1451,14 @@ const KanbanPage: React.FC = () => {
 
           {/* Kanban Columns — viewport-height constrained so all columns are equal */}
           {isMobile ? (
-            <div className="kanban-mobile-columns flex gap-4 overflow-x-auto pb-4">
+            <div className="flex gap-4 overflow-x-auto pb-4">
               {getFilteredColumns().map((column, index) => (
                 <motion.div
                   key={column.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 * index }}
-                  className="kanban-mobile-column min-w-[300px] max-w-[300px] flex-shrink-0"
+                  className="min-w-[300px] max-w-[300px] flex-shrink-0"
                 >
                   <KanbanColumnComponent
                     column={column}
@@ -1463,14 +1476,14 @@ const KanbanPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="kanban-desktop-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" style={{ height: 'calc(100vh - 320px)', minHeight: '400px' }}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" style={{ height: 'calc(100vh - 320px)', minHeight: '400px' }}>
               {getFilteredColumns().map((column, index) => (
                 <motion.div
                   key={column.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 * index }}
-                  className="kanban-desktop-column h-full"
+                  className="h-full"
                 >
                   <KanbanColumnComponent
                     column={column}

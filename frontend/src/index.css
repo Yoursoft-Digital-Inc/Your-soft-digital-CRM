@@ -247,6 +247,16 @@
     --ring: 256 89% 58%;
     --radius: 1rem;
 
+    /* === ZODO brand (logo 4 colors) === */
+    --brand-green: 125 44% 49%;
+    /* Green #4CAF50 */
+    --brand-cyan: 199 76% 52%;
+    /* Cyan #29ABE2 */
+    --brand-yellow: 46 90% 53%;
+    /* Yellow #F5C518 */
+    --brand-orange: 20 88% 54%;
+    /* Orange #F26522 */
+
     /* === Sidebar === */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 264 3% 42%;
@@ -303,6 +313,12 @@
     --border: 217 33% 22%;
     --input: 217 33% 22%;
     --ring: 256 89% 66%;
+
+    /* === ZODO brand (logo 4 colors, brightened for dark) === */
+    --brand-green: 125 50% 55%;
+    --brand-cyan: 199 80% 58%;
+    --brand-yellow: 46 92% 60%;
+    --brand-orange: 20 90% 60%;
 
     --sidebar-background: 222 47% 9%;
     --sidebar-foreground: 213 31% 91%;
@@ -985,6 +1001,11 @@ html.dark .crm-title-accent {
   font-weight: 600;
   line-height: 1;
   transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* md:hidden page-toolbar buttons are mobile-only companions of the command bar action; this unlayered rule would otherwise beat Tailwind's md:hidden utility, so restore the intended visibility. */
+@media (min-width: 768px){
+  .crm-toolbar-button.md\:hidden{display:none}
 }
 
 .crm-toolbar-button svg {

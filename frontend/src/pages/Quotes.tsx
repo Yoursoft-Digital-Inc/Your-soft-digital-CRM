@@ -27,6 +27,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -553,26 +554,30 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !saving && onClose()}>
-      <DialogContent className="w-[calc(100vw-1rem)] max-w-[700px] rounded-md p-0 overflow-hidden max-h-[92dvh] overflow-y-auto sm:max-w-[700px]">
-        <div className={cn("border-b border-[rgba(15,23,42,0.06)]", isMobile ? "p-4" : "p-6")}>
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog zf-scope zf-lg p-0 overflow-hidden max-h-[92dvh]">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon">
+            <FileText size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {quote ? "Edit Quote" : "Create New Quote"}
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               {quote ? `Editing ${quote.quoteNumber}` : "Fill in the details to create a professional roofing quote"}
             </DialogDescription>
           </DialogHeader>
         </div>
-        <form onSubmit={handleSubmit}>
-          <div className={cn("space-y-5", isMobile ? "p-4" : "p-6")}>
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
             {/* Client & Project Info */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div><Label className="text-xs text-[#475569]">Quote Title *</Label>
+              <div><Label className="zf-label-row">Quote Title *</Label>
                 <Input value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
                   placeholder="e.g. Asphalt Shingle Roof Replacement" className="mt-1 rounded-md" required />
               </div>
-              <div><Label className="text-xs text-[#475569]">Project Name</Label>
+              <div><Label className="zf-label-row">Project Name</Label>
                 <Input value={formData.projectName} onChange={e => setFormData(p => ({ ...p, projectName: e.target.value }))}
                   placeholder="e.g. Johnson Residence Roof Replacement" className="mt-1 rounded-md" />
               </div>
@@ -580,7 +585,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
 
             {/* Recipient Type Toggle */}
             <div>
-              <Label className="text-xs text-[#475569] mb-2 block">Send To *</Label>
+              <Label className="zf-label-row mb-2 block">Send To *</Label>
               <div className="mb-3 flex flex-wrap gap-2">
                 <button type="button"
                   className={cn("px-4 py-1.5 rounded-full text-sm font-medium transition-all",
@@ -691,21 +696,21 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                   )}
                 </div>
               </div>
-              <div><Label className="text-xs text-[#475569]">Email</Label>
+              <div><Label className="zf-label-row">Email</Label>
                 <Input value={formData.clientEmail} onChange={e => { emailEdited.current = true; setFormData(p => ({ ...p, clientEmail: e.target.value })); }}
                   placeholder="homeowner@example.com" type="email" className="mt-1 rounded-md" />
               </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
-              <div><Label className="text-xs text-[#475569]">Company</Label>
+              <div><Label className="zf-label-row">Company</Label>
                 <Input value={formData.clientCompany} onChange={e => setFormData(p => ({ ...p, clientCompany: e.target.value }))}
                   placeholder="HOA, builder, or property company" className="mt-1 rounded-md" />
               </div>
-              <div><Label className="text-xs text-[#475569]">Valid Until</Label>
+              <div><Label className="zf-label-row">Valid Until</Label>
                 <Input type="date" value={formData.validUntil} onChange={e => setFormData(p => ({ ...p, validUntil: e.target.value }))}
                   className="mt-1 rounded-md" />
               </div>
-              <div><Label className="text-xs text-[#475569]">Priority</Label>
+              <div><Label className="zf-label-row">Priority</Label>
                 <Select value={formData.priority} onValueChange={v => setFormData(p => ({ ...p, priority: v as Quote["priority"] }))}>
                   <SelectTrigger className="mt-1 rounded-md"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="low">Low</SelectItem><SelectItem value="medium">Medium</SelectItem><SelectItem value="high">High</SelectItem></SelectContent>
@@ -739,7 +744,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                       </div>
                       <div className="space-y-3">
                         <div>
-                          <Label className="text-xs text-[#475569]">Description</Label>
+                          <Label className="zf-label-row">Description</Label>
                           <Input
                             value={item.description}
                             onChange={e => updateItem(idx, "description", e.target.value)}
@@ -749,7 +754,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <Label className="text-xs text-[#475569]">Qty</Label>
+                            <Label className="zf-label-row">Qty</Label>
                             <Input
                               type="number"
                               value={item.quantity}
@@ -759,7 +764,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                             />
                           </div>
                           <div>
-                            <Label className="text-xs text-[#475569]">Rate</Label>
+                            <Label className="zf-label-row">Rate</Label>
                             <Input
                               type="number"
                               value={item.rate}
@@ -838,7 +843,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                 : roofEstimates;
               return filteredEstimates.length > 0 ? (
                 <div>
-                  <Label className="text-xs text-[#475569] mb-1.5 block">📎 Attach Roof Estimate PDF</Label>
+                  <Label className="zf-label-row mb-1.5 block">📎 Attach Roof Estimate PDF</Label>
                   <Select value={selectedEstimateId} onValueChange={setSelectedEstimateId}>
                     <SelectTrigger className="rounded-md">
                       <SelectValue placeholder="Select a roof estimate (optional)" />
@@ -859,24 +864,32 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
 
             {/* Notes & Terms */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div><Label className="text-xs text-[#475569]">Notes</Label>
+              <div><Label className="zf-label-row">Notes</Label>
                 <Textarea value={formData.notes} onChange={e => setFormData(p => ({ ...p, notes: e.target.value }))}
                   placeholder="Internal notes about access, steep pitch, insurance scope, or supplements..." className="mt-1 rounded-md h-20" />
               </div>
-              <div><Label className="text-xs text-[#475569]">Terms & Conditions</Label>
+              <div><Label className="zf-label-row">Terms & Conditions</Label>
                 <Textarea value={formData.terms} onChange={e => setFormData(p => ({ ...p, terms: e.target.value }))}
                   placeholder="Material deposit, scheduling, workmanship warranty, and final payment terms..." className="mt-1 rounded-md h-20" />
               </div>
             </div>
-          </div>
-          <DialogFooter className={cn("gap-3 border-t border-[rgba(15,23,42,0.06)]", isMobile ? "p-4 pt-4 flex-col" : "p-6 pt-0")}>
-            <Button type="button" variant="outline" onClick={onClose} disabled={saving} className={cn("rounded-md", isMobile && "w-full")}>Cancel</Button>
+          <DialogFooter className={cn("zf-footer", isMobile && "flex-col")}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving} className={cn("zf-btn zf-btn-secondary rounded-md", isMobile && "w-full")}>Cancel</Button>
             <Button type="submit" disabled={saving || !formData.title || !hasRecipient}
-              className={cn("bg-[#6c5ce7] hover:bg-[#5b4bd5] text-white rounded-md", isMobile && "w-full")}>
+              className={cn("zf-btn zf-btn-primary rounded-md", isMobile && "w-full")}>
               {quote ? <><CheckCircle2 size={16} className="mr-2" />Update Quote</> : <><Plus size={16} className="mr-2" />Create Quote</>}
             </Button>
           </DialogFooter>
         </form>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="estimate" size={220} />
+            <div className="zf-illus-caption">
+              <strong>Win more jobs</strong>
+              <span>Polished quotes that speak for your craftsmanship.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );

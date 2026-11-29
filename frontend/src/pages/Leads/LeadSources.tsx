@@ -28,9 +28,9 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -290,7 +290,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#6637F4]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg  transition-all overflow-hidden group"
     >
       <div
         className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all"
@@ -366,7 +366,7 @@ const SourceCard = ({
       className={cn(
         "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
         source.isActive
-          ? "border-[rgba(15,23,42,0.06)] hover:border-[#6637F4]/30 hover:shadow-lg "
+          ? "border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg "
           : "border-[rgba(15,23,42,0.06)] opacity-60"
       )}
       onClick={onView}
@@ -396,7 +396,7 @@ const SourceCard = ({
             <SourceIcon size={28} style={{ color: source.color }} />
           </div>
           <div>
-            <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6637F4] transition-colors">
+            <h3 className="font-semibold text-[#0F172A] group-hover:text-[#1264ff] transition-colors">
               {source.name}
             </h3>
             <span
@@ -416,7 +416,7 @@ const SourceCard = ({
           </div>
           <div className="p-3 bg-[#F7F7FB] rounded-md">
             <p className="text-xs text-[#475569] mb-1">Conversion</p>
-            <p className="text-lg font-bold text-[#6637F4]">{formatPercent(source.conversionRate)}</p>
+            <p className="text-lg font-bold text-[#1264ff]">{formatPercent(source.conversionRate)}</p>
           </div>
           <div className="p-3 bg-[#F7F7FB] rounded-md">
             <p className="text-xs text-[#475569] mb-1">Revenue</p>
@@ -526,7 +526,7 @@ const SourceRow = ({
             <SourceIcon size={20} style={{ color: source.color }} />
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] group-hover:text-[#6637F4] transition-colors">
+            <p className="font-medium text-[#0F172A] group-hover:text-[#1264ff] transition-colors">
               {source.name}
             </p>
             <p className="text-xs text-[#94A3B8]">{source.description}</p>
@@ -609,7 +609,7 @@ const SourceRow = ({
         <Switch
           checked={source.isActive}
           onCheckedChange={onToggle}
-          className="data-[state=checked]:bg-[#6637F4]"
+          className="data-[state=checked]:bg-[#1264ff]"
         />
       </TableCell>
       <TableCell>
@@ -732,19 +732,22 @@ const SourceFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px] p-0 rounded-md overflow-hidden">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0EEFF]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+        <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Megaphone size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {source ? "Edit Lead Source" : "Add Lead Source"}
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               {source ? "Update source configuration" : "Configure a new lead source"}
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Source Name */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">
@@ -817,7 +820,7 @@ const SourceFormDialog = ({
                   onClick={() => setFormData({ ...formData, color })}
                   className={cn(
                     "w-8 h-8 rounded-md transition-all",
-                    formData.color === color && "ring-2 ring-offset-2 ring-[#6637F4]"
+                    formData.color === color && "ring-2 ring-offset-2 ring-[#1264ff]"
                   )}
                   style={{ backgroundColor: color }}
                 />
@@ -874,18 +877,18 @@ const SourceFormDialog = ({
             <Switch
               checked={formData.isActive}
               onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-              className="data-[state=checked]:bg-[#6637F4]"
+              className="data-[state=checked]:bg-[#1264ff]"
             />
           </div>
 
-          <DialogFooter className="pt-4 gap-3">
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <div className="zf-footer">
+            <Button type="button" variant="outline" data-zf-secondary onClick={onClose}>
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={!formData.name}
-              className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md"
+              data-zf-primary
             >
               {source ? (
                 <>
@@ -897,8 +900,15 @@ const SourceFormDialog = ({
                 </>
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
+        </div>
+        <FormAside
+          variant="campaign"
+          title="Track every source"
+          caption="Configure lead sources, colors, and tracking URLs."
+        />
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -1069,11 +1079,11 @@ const LeadSources = () => {
             <div className="flex items-center justify-between">
               <div>
                 <div className="hidden sm:flex items-center gap-2 text-sm text-[#94A3B8] mb-1">
-                  <Link to="/dashboard" className="hover:text-[#6637F4]">
+                  <Link to="/dashboard" className="hover:text-[#1264ff]">
                     Dashboard
                   </Link>
                   <ChevronRight size={14} />
-                  <Link to="/leads" className="hover:text-[#6637F4]">
+                  <Link to="/leads" className="hover:text-[#1264ff]">
                     Leads
                   </Link>
                   <ChevronRight size={14} />
@@ -1099,7 +1109,7 @@ const LeadSources = () => {
                     setCurrentSource(null);
                     setIsFormOpen(true);
                   }}
-                  className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md gap-2 md:hidden"
+                  className="bg-[#1264ff] hover:bg-[#1264ff]/90 text-white rounded-md gap-2 md:hidden"
                 >
                   <Plus size={18} />
                   Add Source
@@ -1116,7 +1126,7 @@ const LeadSources = () => {
               title="Total Sources"
               value={stats.totalSources}
               icon={Target}
-              color="#6637F4"
+              color="#1264ff"
             />
             <StatCard
               title="Active Sources"
@@ -1189,7 +1199,7 @@ const LeadSources = () => {
                       id="active-only"
                       checked={showActiveOnly}
                       onCheckedChange={setShowActiveOnly}
-                      className="data-[state=checked]:bg-[#6637F4]"
+                      className="data-[state=checked]:bg-[#1264ff]"
                     />
                     <Label htmlFor="active-only" className="text-sm text-[#475569] cursor-pointer">
                       Active only

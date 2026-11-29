@@ -32,6 +32,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -199,7 +200,7 @@ const expenseCategories: ExpenseCategory[] = [
   { id: "travel", name: "Travel & Transport", icon: Plane, color: "#3B82F6", budget: 5000, spent: 3200 },
   { id: "meals", name: "Meals & Entertainment", icon: Utensils, color: "#F97316", budget: 2000, spent: 1450 },
   { id: "office", name: "Office Supplies", icon: Briefcase, color: "#8B5CF6", budget: 1500, spent: 890 },
-  { id: "software", name: "Software & Tools", icon: Monitor, color: "#8b5cf6", budget: 3000, spent: 2100 },
+  { id: "software", name: "Software & Tools", icon: Monitor, color: "#1264ff", budget: 3000, spent: 2100 },
   { id: "utilities", name: "Utilities", icon: Zap, color: "#EAB308", budget: 1000, spent: 750 },
   { id: "marketing", name: "Marketing", icon: TrendingUp, color: "#EC4899", budget: 4000, spent: 2800 },
   { id: "rent", name: "Rent & Facilities", icon: Building2, color: "#6B7280", budget: 8000, spent: 8000 },
@@ -269,7 +270,7 @@ const getStatusColor = (status: string) => {
     case "rejected":
       return { bg: "bg-red-50", text: "text-red-600", dot: "bg-red-500" };
     case "reimbursed":
-      return { bg: "bg-blue-50", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" };
+      return { bg: "bg-blue-50", text: "text-[#1264ff]", dot: "bg-[#1264ff]" };
     default:
       return { bg: "bg-[#F8FAFC]", text: "text-[#475569]", dot: "bg-[#F8FAFC]0" };
   }
@@ -309,12 +310,12 @@ const StatCard = ({
   trend?: "up" | "down";
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
+    teal: { bg: "bg-[#1264ff]", light: "bg-[#1264ff]/10", text: "text-[#1264ff]" },
     gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
     navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
-    blue: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-blue-500" },
+    blue: { bg: "bg-[#1264ff]", light: "bg-[#1264ff]/10", text: "text-blue-500" },
     red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
   };
 
@@ -326,7 +327,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg  transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
@@ -392,7 +393,7 @@ const ExpenseRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+          className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff]"
         />
       </TableCell>
       <TableCell>
@@ -404,7 +405,7 @@ const ExpenseRow = ({
             <CategoryIcon size={18} style={{ color: categoryInfo.color }} />
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
+            <p className="font-medium text-[#0F172A] group-hover:text-[#1264ff] transition-colors">
               {expense.item}
             </p>
             <p className="text-sm text-[#94A3B8]">{expense.vendor}</p>
@@ -543,8 +544,8 @@ const ExpenseCard = ({
       className={cn(
         "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
         isSelected
-          ? "border-[#8b5cf6] ring-2 ring-[#8b5cf6]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg "
+          ? "border-[#1264ff] ring-2 ring-[#1264ff]/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg "
       )}
       onClick={onView}
     >
@@ -556,7 +557,7 @@ const ExpenseCard = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6] bg-white"
+          className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff] bg-white"
         />
       </div>
 
@@ -618,7 +619,7 @@ const ExpenseCard = ({
             <CategoryIcon size={24} style={{ color: categoryInfo.color }} />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors">
+            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#1264ff] transition-colors">
               {expense.item}
             </h3>
             <p className="text-sm text-[#94A3B8] truncate">{expense.vendor}</p>
@@ -764,19 +765,22 @@ const ExpenseFormDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA] sticky top-0 bg-white z-10">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Receipt size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {expense ? "Edit Expense" : "Add New Expense"}
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               {expense ? "Update expense details" : "Record a new business expense"}
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Item Name */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">
@@ -789,7 +793,7 @@ const ExpenseFormDialog = ({
                 onChange={(e) => setFormData({ ...formData, item: e.target.value })}
                 placeholder="e.g., Office Supplies, Travel, Software"
                 required
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
               />
             </div>
           </div>
@@ -802,7 +806,7 @@ const ExpenseFormDialog = ({
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Add details about this expense..."
               rows={2}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
             />
           </div>
 
@@ -821,7 +825,7 @@ const ExpenseFormDialog = ({
                   onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                   placeholder="0.00"
                   required
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                 />
               </div>
             </div>
@@ -836,7 +840,7 @@ const ExpenseFormDialog = ({
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                   required
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                 />
               </div>
             </div>
@@ -855,7 +859,7 @@ const ExpenseFormDialog = ({
                   onChange={(e) => setFormData({ ...formData, vendor: e.target.value })}
                   placeholder="Company or vendor name"
                   required
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                 />
               </div>
             </div>
@@ -934,7 +938,7 @@ const ExpenseFormDialog = ({
                   value={formData.project}
                   onChange={(e) => setFormData({ ...formData, project: e.target.value })}
                   placeholder="Associated project"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                 />
               </div>
             </div>
@@ -946,7 +950,7 @@ const ExpenseFormDialog = ({
                   value={formData.client}
                   onChange={(e) => setFormData({ ...formData, client: e.target.value })}
                   placeholder="Associated client"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
                 />
               </div>
             </div>
@@ -961,7 +965,7 @@ const ExpenseFormDialog = ({
                 value={formData.tags}
                 onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
                 placeholder="Add tags separated by commas"
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
               />
             </div>
           </div>
@@ -969,7 +973,7 @@ const ExpenseFormDialog = ({
           {/* Receipt Upload */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-[#475569]">Receipt</Label>
-            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-6 text-center hover:border-[#8b5cf6] transition-colors cursor-pointer">
+            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-6 text-center hover:border-[#1264ff] transition-colors cursor-pointer">
               <label className="cursor-pointer">
                 <div className="w-12 h-12 mx-auto mb-3 rounded-md bg-white/5 flex items-center justify-center">
                   <Paperclip size={24} className="text-[#475569]" />
@@ -996,18 +1000,18 @@ const ExpenseFormDialog = ({
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               placeholder="Additional notes..."
               rows={2}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
             />
           </div>
 
-          <DialogFooter className="pt-4 gap-3">
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <div className="zf-footer">
+            <Button type="button" data-zf-secondary onClick={onClose}>
               Cancel
             </Button>
             <Button
               type="submit"
+              data-zf-primary
               disabled={saving || !formData.item || !formData.amount || !formData.vendor}
-              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
             >
               {saving ? (
                 <>
@@ -1021,8 +1025,11 @@ const ExpenseFormDialog = ({
                 </>
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
+          </div>
+          <FormAside variant="invoice" title="Stay on top of spend" caption="Track vendors, categories, and receipts in one place." />
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -1132,7 +1139,7 @@ const ExpenseDetailsDialog = ({
                 <div className="p-4 bg-[#F8FAFC] rounded-md">
                   <p className="text-xs text-[#475569] mb-1">Project</p>
                   <div className="flex items-center gap-2">
-                    <Briefcase size={16} className="text-[#6c5ce7]" />
+                    <Briefcase size={16} className="text-[#1264ff]" />
                     <span className="font-medium text-[#0F172A]">{expense.project}</span>
                   </div>
                 </div>
@@ -1157,7 +1164,7 @@ const ExpenseDetailsDialog = ({
                 {expense.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1 bg-[#6c5ce7]/10 text-[#6c5ce7] rounded-md text-sm font-medium"
+                    className="px-3 py-1 bg-[#1264ff]/10 text-[#1264ff] rounded-md text-sm font-medium"
                   >
                     {tag}
                   </span>
@@ -1201,8 +1208,8 @@ const ExpenseDetailsDialog = ({
             <p className="text-xs text-[#475569] mb-3">Activity</p>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center flex-shrink-0">
-                  <Plus size={14} className="text-[#6c5ce7]" />
+                <div className="w-8 h-8 rounded-full bg-[#1264ff]/10 flex items-center justify-center flex-shrink-0">
+                  <Plus size={14} className="text-[#1264ff]" />
                 </div>
                 <div>
                   <p className="text-sm text-[#0F172A]">Expense created</p>
@@ -1768,7 +1775,7 @@ const Expenses = () => {
                     setCurrentExpense(null);
                     setIsFormOpen(true);
                   }}
-                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md gap-2"
+                  className="bg-[#1264ff] hover:bg-[#1264ff]/90 text-white rounded-md gap-2"
                 >
                   <Plus size={18} />
                   Add Expense
@@ -1930,7 +1937,7 @@ const Expenses = () => {
                             <Calendar size={14} className="mr-2" />
                             Date
                             {sortBy === "date" && (
-                              <Check size={14} className="ml-auto text-[#6c5ce7]" />
+                              <Check size={14} className="ml-auto text-[#1264ff]" />
                             )}
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -1943,7 +1950,7 @@ const Expenses = () => {
                             <DollarSign size={14} className="mr-2" />
                             Amount
                             {sortBy === "amount" && (
-                              <Check size={14} className="ml-auto text-[#6c5ce7]" />
+                              <Check size={14} className="ml-auto text-[#1264ff]" />
                             )}
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -1956,7 +1963,7 @@ const Expenses = () => {
                             <Activity size={14} className="mr-2" />
                             Status
                             {sortBy === "status" && (
-                              <Check size={14} className="ml-auto text-[#6c5ce7]" />
+                              <Check size={14} className="ml-auto text-[#1264ff]" />
                             )}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -1968,7 +1975,7 @@ const Expenses = () => {
                       <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="flex items-center gap-3 mt-4 p-3 bg-[#6c5ce7]/10 rounded-md"
+                        className="flex items-center gap-3 mt-4 p-3 bg-[#1264ff]/10 rounded-md"
                       >
                         <span className="text-sm font-medium text-[#0F172A]">
                           {selectedExpenses.size} selected
@@ -2020,7 +2027,7 @@ const Expenses = () => {
                                   filteredExpenses.length > 0
                                 }
                                 onCheckedChange={toggleSelectAll}
-                                className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+                                className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff]"
                               />
                             </TableHead>
                             <TableHead>Expense</TableHead>

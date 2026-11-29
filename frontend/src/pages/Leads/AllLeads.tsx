@@ -45,6 +45,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { FormIllustration } from "@/components/forms/FormIllustration";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -145,6 +146,13 @@ import {
   Briefcase,
   User,
   Users,
+  Home,
+  Wrench,
+  Hash,
+  FileText,
+  ClipboardList,
+  ShieldCheck,
+  Tag,
   UserPlus,
   UserCheck,
   Star,
@@ -162,7 +170,6 @@ import {
   Activity,
   Zap,
   Sparkles,
-  Tag,
   MessageSquare,
   Send,
   ExternalLink,
@@ -1831,47 +1838,52 @@ export const LeadFormDialog = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
         className={cn(
-          "overflow-hidden p-0",
+          "zf-dialog zf-scope overflow-hidden p-0",
           isMobile
             ? "max-h-[92dvh] w-[calc(100vw-16px)] max-w-none rounded-t-[24px] rounded-b-none border-none p-0 sm:max-w-none"
-            : "sm:max-w-[780px] rounded-md max-h-[90vh] overflow-y-auto"
+            : "sm:max-w-[1140px] max-h-[92dvh]"
         )}
       >
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0EEFF] sticky top-0 bg-white z-10">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#0F172A]">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header sticky top-0 z-10">
+          <div className="zf-header-icon">
+            <UserPlus size={20} />
+          </div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {lead ? "Edit Lead" : "Add New Lead"}
             </DialogTitle>
-            <DialogDescription className="text-[#94A3B8]">
+            <DialogDescription className="zf-header-desc">
               {lead ? "Update lead information" : "Capture a new potential customer"}
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="zf-body">
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-            <TabsList className="mb-6 flex w-full flex-wrap gap-1 overflow-x-auto bg-white/5 p-1 rounded-md">
-              <TabsTrigger value="basic" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm">
+            <TabsList className="mb-6 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-[#eef2fb] p-1.5">
+              <TabsTrigger value="basic" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
                 Basic Info
               </TabsTrigger>
-              <TabsTrigger value="property" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm">
+              <TabsTrigger value="property" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
                 Property
               </TabsTrigger>
-              <TabsTrigger value="service" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm">
+              <TabsTrigger value="service" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
                 Service
               </TabsTrigger>
-              <TabsTrigger value="qualification" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm">
+              <TabsTrigger value="qualification" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
                 Qualification
               </TabsTrigger>
               {formData.isInsuranceClaim === "Yes" && (
-                <TabsTrigger value="insurance" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm">
+                <TabsTrigger value="insurance" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
                   Insurance
                 </TabsTrigger>
               )}
-              <TabsTrigger value="assessment" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm">
+              <TabsTrigger value="assessment" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
                 Assessment
               </TabsTrigger>
-              <TabsTrigger value="details" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm">
+              <TabsTrigger value="details" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
                 Lead Details
               </TabsTrigger>
             </TabsList>
@@ -1880,8 +1892,8 @@ export const LeadFormDialog = ({
             <TabsContent value="basic" className="space-y-4 mt-0">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">
-                    First Name <span className="text-red-500">*</span>
+                  <Label className="zf-label-row">
+                    <User size={14} /> First Name <span className="zf-req">*</span>
                   </Label>
                   <Input
                     value={formData.firstName}
@@ -1893,8 +1905,8 @@ export const LeadFormDialog = ({
                   {renderFieldError("firstName")}
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">
-                    Last Name <span className="text-red-500">*</span>
+                  <Label className="zf-label-row">
+                    <User size={14} /> Last Name <span className="zf-req">*</span>
                   </Label>
                   <Input
                     value={formData.lastName}
@@ -1908,42 +1920,38 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">
-                  Email Address <span className="text-red-500">*</span>
+                <Label className="zf-label-row">
+                  <Mail size={14} /> Email Address <span className="zf-req">*</span>
                 </Label>
-                <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-                  <Input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFieldValue("email", e.target.value)}
-                    placeholder="john@company.com"
-                    required
-                    className={cn("h-11 pl-10 rounded-md", getFieldErrorClass("email"))}
-                  />
-                </div>
+                <Input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFieldValue("email", e.target.value)}
+                  placeholder="john@company.com"
+                  required
+                  className={cn("h-11 rounded-md", getFieldErrorClass("email"))}
+                />
                 {renderFieldError("email")}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">
-                    Phone Number <span className="text-red-500">*</span>
+                  <Label className="zf-label-row">
+                    <Phone size={14} /> Phone Number <span className="zf-req">*</span>
                   </Label>
-                  <div className="relative">
-                    <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-                    <Input
-                      value={formData.phone}
-                      onChange={(e) => setFieldValue("phone", e.target.value)}
-                      placeholder="+1 (416) 555-0123"
-                      required
-                      className={cn("h-11 pl-10 rounded-md", getFieldErrorClass("phone"))}
-                    />
-                  </div>
+                  <Input
+                    value={formData.phone}
+                    onChange={(e) => setFieldValue("phone", e.target.value)}
+                    placeholder="+1 (416) 555-0123"
+                    required
+                    className={cn("h-11 rounded-md", getFieldErrorClass("phone"))}
+                  />
                   {renderFieldError("phone")}
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Secondary Phone</Label>
+                  <Label className="zf-label-row">
+                    <Phone size={14} /> Secondary Phone
+                  </Label>
                   <Input
                     value={formData.secondaryPhone}
                     onChange={(e) => setFieldValue("secondaryPhone", e.target.value)}
@@ -1955,7 +1963,9 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Spouse / Co-Owner Name</Label>
+                <Label className="zf-label-row">
+                  <Users size={14} /> Spouse / Co-Owner Name
+                </Label>
                 <Input
                   value={formData.spouseCoOwnerName}
                   onChange={(e) => setFieldValue("spouseCoOwnerName", e.target.value)}
@@ -1966,24 +1976,23 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Company</Label>
-                <div className="relative">
-                  <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-                  <Input
-                    value={formData.companyName}
-                    onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                    placeholder="Acme Inc."
-                    className="h-11 pl-10 rounded-md"
-                  />
-                </div>
+                <Label className="zf-label-row">
+                  <Building2 size={14} /> Company
+                </Label>
+                <Input
+                  value={formData.companyName}
+                  onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                  placeholder="Acme Inc."
+                  className="h-11 rounded-md"
+                />
               </div>
             </TabsContent>
 
             {/* ── TAB: Property Info ──────────────────────────────────────── */}
             <TabsContent value="property" className="space-y-4 mt-0">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">
-                  Property Address
+                <Label className="zf-label-row">
+                  <MapPin size={14} /> Property Address
                 </Label>
                 <AddressAutocompleteInput
                   value={formData.propertyAddress}
@@ -2011,7 +2020,7 @@ export const LeadFormDialog = ({
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">City</Label>
+                  <Label className="zf-label-row"><MapPin size={14} /> City</Label>
                   <Input
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
@@ -2020,7 +2029,7 @@ export const LeadFormDialog = ({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">State / Province</Label>
+                  <Label className="zf-label-row"><Globe size={14} /> State / Province</Label>
                   <Input
                     value={formData.state}
                     onChange={(e) => setFormData({ ...formData, state: e.target.value })}
@@ -2029,7 +2038,7 @@ export const LeadFormDialog = ({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Zip Code</Label>
+                  <Label className="zf-label-row"><Hash size={14} /> Zip Code</Label>
                   <Input
                     value={formData.zipCode}
                     onChange={(e) => setFieldValue("zipCode", e.target.value)}
@@ -2041,7 +2050,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Property Type</Label>
+                <Label className="zf-label-row"><Home size={14} /> Property Type</Label>
                 <Select
                   value={formData.propertyType}
                   onValueChange={(val) => setFormData({ ...formData, propertyType: val })}
@@ -2058,24 +2067,21 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Location (General)</Label>
-                <div className="relative">
-                  <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-                  <Input
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    placeholder="Toronto, ON"
-                    className="h-11 pl-10 rounded-md"
-                  />
-                </div>
+                <Label className="zf-label-row"><MapPin size={14} /> Location (General)</Label>
+                <Input
+                  value={formData.location}
+                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  placeholder="Toronto, ON"
+                  className="h-11 rounded-md"
+                />
               </div>
             </TabsContent>
 
             {/* ── TAB: Service Details ────────────────────────────────────── */}
             <TabsContent value="service" className="space-y-4 mt-0">
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">
-                  What Service Do You Need?
+                <Label className="zf-label-row">
+                  <Wrench size={14} /> What Service Do You Need?
                 </Label>
                 <Select
                   value={formData.serviceType}
@@ -2095,7 +2101,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Is This an Insurance Claim?</Label>
+                <Label className="zf-label-row"><ShieldCheck size={14} /> Is This an Insurance Claim?</Label>
                 <Select
                   value={formData.isInsuranceClaim}
                   onValueChange={(val) => setFieldValue("isInsuranceClaim", val)}
@@ -2112,7 +2118,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">How Urgent Is This?</Label>
+                <Label className="zf-label-row"><Clock size={14} /> How Urgent Is This?</Label>
                 <Select
                   value={formData.urgencyLevel}
                   onValueChange={(val) => setFormData({ ...formData, urgencyLevel: val })}
@@ -2131,7 +2137,7 @@ export const LeadFormDialog = ({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Preferred Contact Method</Label>
+                  <Label className="zf-label-row"><MessageSquare size={14} /> Preferred Contact Method</Label>
                   <Select
                     value={formData.preferredContactMethod}
                     onValueChange={(val) => setFormData({ ...formData, preferredContactMethod: val })}
@@ -2147,7 +2153,7 @@ export const LeadFormDialog = ({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Best Time to Reach</Label>
+                  <Label className="zf-label-row"><Calendar size={14} /> Best Time to Reach</Label>
                   <Select
                     value={formData.bestTimeToContact}
                     onValueChange={(val) => setFormData({ ...formData, bestTimeToContact: val })}
@@ -2165,7 +2171,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Describe the Issue</Label>
+                <Label className="zf-label-row"><FileText size={14} /> Describe the Issue</Label>
                 <Textarea
                   value={formData.issueDescription}
                   onChange={(e) => setFieldValue("issueDescription", e.target.value)}
@@ -2178,7 +2184,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">How Did You Hear About Us?</Label>
+                <Label className="zf-label-row"><Star size={14} /> How Did You Hear About Us?</Label>
                 <Select
                   value={formData.source}
                   onValueChange={(val) => setFormData({ ...formData, source: val })}
@@ -2229,7 +2235,7 @@ export const LeadFormDialog = ({
                 <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Ownership Verification</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Are You the Homeowner?</Label>
+                    <Label className="zf-label-row"><User size={14} /> Are You the Homeowner?</Label>
                     <Select value={formData.isHomeowner} onValueChange={(val) => setFormData({ ...formData, isHomeowner: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2240,7 +2246,7 @@ export const LeadFormDialog = ({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Are You the Decision Maker?</Label>
+                    <Label className="zf-label-row"><Users size={14} /> Are You the Decision Maker?</Label>
                     <Select value={formData.isDecisionMaker} onValueChange={(val) => setFormData({ ...formData, isDecisionMaker: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2258,7 +2264,7 @@ export const LeadFormDialog = ({
                 <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Roof Details</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Approximate Roof Age</Label>
+                    <Label className="zf-label-row"><Clock size={14} /> Approximate Roof Age</Label>
                     <Select value={formData.roofAge} onValueChange={(val) => setFormData({ ...formData, roofAge: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2269,7 +2275,7 @@ export const LeadFormDialog = ({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Current Roof Material</Label>
+                    <Label className="zf-label-row"><Home size={14} /> Current Roof Material</Label>
                     <Select value={formData.currentRoofMaterial} onValueChange={(val) => setFormData({ ...formData, currentRoofMaterial: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2283,7 +2289,7 @@ export const LeadFormDialog = ({
 
                 <div className="grid grid-cols-2 gap-4 mt-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Number of Stories</Label>
+                    <Label className="zf-label-row"><Building2 size={14} /> Number of Stories</Label>
                     <Select value={formData.numberOfStories} onValueChange={(val) => setFormData({ ...formData, numberOfStories: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2294,7 +2300,7 @@ export const LeadFormDialog = ({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Previous Roof Work?</Label>
+                    <Label className="zf-label-row"><ClipboardList size={14} /> Previous Roof Work?</Label>
                     <Select value={formData.previousRoofWork} onValueChange={(val) => setFormData({ ...formData, previousRoofWork: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2308,7 +2314,7 @@ export const LeadFormDialog = ({
 
                 {formData.previousRoofWork === "Yes" && (
                   <div className="space-y-2 mt-4">
-                    <Label className="text-sm font-medium text-[#475569]">Previous Work Details</Label>
+                    <Label className="zf-label-row"><FileText size={14} /> Previous Work Details</Label>
                     <Input
                       value={formData.previousRoofWorkDetails}
                       onChange={(e) => setFormData({ ...formData, previousRoofWorkDetails: e.target.value })}
@@ -2319,7 +2325,7 @@ export const LeadFormDialog = ({
                 )}
 
                 <div className="space-y-2 mt-4">
-                  <Label className="text-sm font-medium text-[#475569]">Known Damage Types</Label>
+                  <Label className="zf-label-row"><Wrench size={14} /> Known Damage Types</Label>
                   <div className="flex flex-wrap gap-2">
                     {["Leak", "Missing Shingles", "Storm Damage", "Hail Damage", "Wind Damage", "Age/Wear", "Sagging/Structural", "Unknown"].map((dtype) => (
                       <label key={dtype} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs cursor-pointer border transition-colors ${formData.knownDamageType.includes(dtype)
@@ -2338,7 +2344,7 @@ export const LeadFormDialog = ({
                 </div>
 
                 <div className="space-y-2 mt-4">
-                  <Label className="text-sm font-medium text-[#475569]">When Did Damage Occur?</Label>
+                  <Label className="zf-label-row"><Calendar size={14} /> When Did Damage Occur?</Label>
                   <Input
                     value={formData.damageOccurrenceDate}
                     onChange={(e) => setFormData({ ...formData, damageOccurrenceDate: e.target.value })}
@@ -2353,7 +2359,7 @@ export const LeadFormDialog = ({
                 <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Budget & Timeline</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Budget Range</Label>
+                    <Label className="zf-label-row"><DollarSign size={14} /> Budget Range</Label>
                     <Select value={formData.budgetRange} onValueChange={(val) => setFormData({ ...formData, budgetRange: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2364,7 +2370,7 @@ export const LeadFormDialog = ({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Timeline for Work</Label>
+                    <Label className="zf-label-row"><Calendar size={14} /> Timeline for Work</Label>
                     <Select value={formData.workTimeline} onValueChange={(val) => setFormData({ ...formData, workTimeline: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2378,7 +2384,7 @@ export const LeadFormDialog = ({
 
                 <div className="grid grid-cols-3 gap-4 mt-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Financing Needed?</Label>
+                    <Label className="zf-label-row"><DollarSign size={14} /> Financing Needed?</Label>
                     <Select value={formData.financingNeeded} onValueChange={(val) => setFormData({ ...formData, financingNeeded: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2389,7 +2395,7 @@ export const LeadFormDialog = ({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Getting Other Quotes?</Label>
+                    <Label className="zf-label-row"><Star size={14} /> Getting Other Quotes?</Label>
                     <Select value={formData.gettingOtherQuotes} onValueChange={(val) => setFieldValue("gettingOtherQuotes", val)}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2399,7 +2405,7 @@ export const LeadFormDialog = ({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-[#475569]">Top Priority</Label>
+                    <Label className="zf-label-row"><ClipboardList size={14} /> Top Priority</Label>
                     <Select value={formData.topPriority} onValueChange={(val) => setFormData({ ...formData, topPriority: val })}>
                       <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2413,7 +2419,7 @@ export const LeadFormDialog = ({
 
                 {formData.gettingOtherQuotes === "Yes" && (
                   <div className="space-y-2 mt-4">
-                    <Label className="text-sm font-medium text-[#475569]">How Many Other Quotes?</Label>
+                    <Label className="zf-label-row"><Star size={14} /> How Many Other Quotes?</Label>
                     <Input
                       type="number"
                       min={1}
@@ -2432,7 +2438,7 @@ export const LeadFormDialog = ({
               <div>
                 <h4 className="text-sm font-semibold text-[#0F172A] mb-3">HOA Information</h4>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">HOA Community?</Label>
+                  <Label className="zf-label-row"><Building2 size={14} /> HOA Community?</Label>
                   <Select value={formData.isHOA} onValueChange={(val) => setFormData({ ...formData, isHOA: val })}>
                     <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent className="rounded-md">
@@ -2444,7 +2450,7 @@ export const LeadFormDialog = ({
                 </div>
                 {formData.isHOA === "Yes" && (
                   <div className="space-y-2 mt-4">
-                    <Label className="text-sm font-medium text-[#475569]">HOA Restrictions Details</Label>
+                    <Label className="zf-label-row"><FileText size={14} /> HOA Restrictions Details</Label>
                     <Textarea
                       value={formData.hoaRestrictions}
                       onChange={(e) => setFormData({ ...formData, hoaRestrictions: e.target.value })}
@@ -2461,8 +2467,8 @@ export const LeadFormDialog = ({
             {formData.isInsuranceClaim === "Yes" && (
               <TabsContent value="insurance" className="space-y-4 mt-0">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">
-                    Insurance Company Name <span className="text-red-500">*</span>
+                  <Label className="zf-label-row">
+                    <ShieldCheck size={14} /> Insurance Company Name <span className="zf-req">*</span>
                   </Label>
                   <Input
                     value={formData.insuranceCompanyName}
@@ -2474,7 +2480,7 @@ export const LeadFormDialog = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Has Claim Been Filed?</Label>
+                  <Label className="zf-label-row"><FileText size={14} /> Has Claim Been Filed?</Label>
                   <Select value={formData.hasClaimBeenFiled} onValueChange={(val) => setFormData({ ...formData, hasClaimBeenFiled: val })}>
                     <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent className="rounded-md">
@@ -2486,7 +2492,7 @@ export const LeadFormDialog = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Claim Number</Label>
+                  <Label className="zf-label-row"><Hash size={14} /> Claim Number</Label>
                   <Input
                     value={formData.claimNumber}
                     onChange={(e) => setFormData({ ...formData, claimNumber: e.target.value })}
@@ -2496,7 +2502,7 @@ export const LeadFormDialog = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Adjuster Assigned?</Label>
+                  <Label className="zf-label-row"><Users size={14} /> Adjuster Assigned?</Label>
                   <Select value={formData.adjusterAssigned} onValueChange={(val) => setFieldValue("adjusterAssigned", val)}>
                     <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent className="rounded-md">
@@ -2511,7 +2517,7 @@ export const LeadFormDialog = ({
                   <>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-[#475569]">Adjuster Name</Label>
+                        <Label className="zf-label-row"><User size={14} /> Adjuster Name</Label>
                         <Input
                           value={formData.adjusterName}
                           onChange={(e) => setFieldValue("adjusterName", e.target.value)}
@@ -2521,7 +2527,7 @@ export const LeadFormDialog = ({
                         {renderFieldError("adjusterName")}
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-[#475569]">Adjuster Phone</Label>
+                        <Label className="zf-label-row"><Phone size={14} /> Adjuster Phone</Label>
                         <Input
                           value={formData.adjusterPhone}
                           onChange={(e) => setFieldValue("adjusterPhone", e.target.value)}
@@ -2532,7 +2538,7 @@ export const LeadFormDialog = ({
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">Adjuster Email</Label>
+                      <Label className="zf-label-row"><Mail size={14} /> Adjuster Email</Label>
                       <Input
                         type="email"
                         value={formData.adjusterEmail}
@@ -2546,7 +2552,7 @@ export const LeadFormDialog = ({
                 )}
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Adjuster Meeting Date</Label>
+                  <Label className="zf-label-row"><Calendar size={14} /> Adjuster Meeting Date</Label>
                   <Input
                     type="date"
                     value={formData.adjusterMeetingDate ? formData.adjusterMeetingDate.split("T")[0] : ""}
@@ -2561,7 +2567,7 @@ export const LeadFormDialog = ({
             <TabsContent value="assessment" className="space-y-4 mt-0">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Lead Score (1-10)</Label>
+                  <Label className="zf-label-row"><Star size={14} /> Lead Score (1-10)</Label>
                   <Input
                     type="number"
                     min={1}
@@ -2574,7 +2580,7 @@ export const LeadFormDialog = ({
                   {renderFieldError("leadScore")}
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Next Step</Label>
+                  <Label className="zf-label-row"><ClipboardList size={14} /> Next Step</Label>
                   <Select value={formData.nextStep} onValueChange={(val) => setFormData({ ...formData, nextStep: val })}>
                     <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Select next step" /></SelectTrigger>
                     <SelectContent className="rounded-md">
@@ -2588,7 +2594,7 @@ export const LeadFormDialog = ({
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Follow-Up Date</Label>
+                  <Label className="zf-label-row"><Calendar size={14} /> Follow-Up Date</Label>
                   <div className="flex flex-wrap gap-3">
                     <Input
                       type="date"
@@ -2644,7 +2650,7 @@ export const LeadFormDialog = ({
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Inspection Date</Label>
+                  <Label className="zf-label-row"><Calendar size={14} /> Inspection Date</Label>
                   <div className="flex flex-wrap gap-3">
                     <Input
                       type="date"
@@ -2702,7 +2708,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Disqualified Reason</Label>
+                <Label className="zf-label-row"><FileText size={14} /> Disqualified Reason</Label>
                 <Select value={formData.disqualifiedReason} onValueChange={(val) => setFormData({ ...formData, disqualifiedReason: val })}>
                   <SelectTrigger className="h-11 rounded-md"><SelectValue placeholder="Only if disqualified" /></SelectTrigger>
                   <SelectContent className="rounded-md">
@@ -2714,8 +2720,8 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">
-                  Qualification Notes
+                <Label className="zf-label-row">
+                  <FileText size={14} /> Qualification Notes
                 </Label>
                 <Textarea
                   value={formData.qualificationCallNotes}
@@ -2732,7 +2738,7 @@ export const LeadFormDialog = ({
             <TabsContent value="details" className="space-y-4 mt-0">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Status</Label>
+                  <Label className="zf-label-row"><Star size={14} /> Status</Label>
                   <Select
                     value={formData.status}
                     onValueChange={(val) => setFormData({ ...formData, status: val as Lead["status"] })}
@@ -2757,7 +2763,7 @@ export const LeadFormDialog = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Temperature</Label>
+                  <Label className="zf-label-row"><Flame size={14} /> Temperature</Label>
                   <Select
                     value={formData.temperature}
                     onValueChange={(val) => setFormData({ ...formData, temperature: val as Lead["temperature"] })}
@@ -2787,7 +2793,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Potential Value</Label>
+                <Label className="zf-label-row"><DollarSign size={14} /> Potential Value</Label>
                 <div className="relative">
                   <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
                   <Input
@@ -2802,7 +2808,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Assigned To</Label>
+                <Label className="zf-label-row"><Users size={14} /> Assigned To</Label>
                 <Select
                   value={formData.assignedToId}
                   onValueChange={(val) => setFormData({ ...formData, assignedToId: val })}
@@ -2827,7 +2833,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Lead Source</Label>
+                <Label className="zf-label-row"><Globe size={14} /> Lead Source</Label>
                 <Select
                   value={formData.leadSourceId}
                   onValueChange={(val) => setFormData({ ...formData, leadSourceId: val })}
@@ -2852,7 +2858,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Tags</Label>
+                <Label className="zf-label-row"><Tag size={14} /> Tags</Label>
                 <div className="relative">
                   <Tag size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
                   <Input
@@ -2867,7 +2873,7 @@ export const LeadFormDialog = ({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Job Title</Label>
+                  <Label className="zf-label-row"><User size={14} /> Job Title</Label>
                   <div className="relative">
                     <Briefcase size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
                     <Input
@@ -2879,7 +2885,7 @@ export const LeadFormDialog = ({
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-[#475569]">Website</Label>
+                  <Label className="zf-label-row"><Globe size={14} /> Website</Label>
                   <div className="relative">
                     <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
                     <Input
@@ -2894,7 +2900,7 @@ export const LeadFormDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium text-[#475569]">Notes</Label>
+                <Label className="zf-label-row"><FileText size={14} /> Notes</Label>
                 <Textarea
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -2906,12 +2912,12 @@ export const LeadFormDialog = ({
             </TabsContent>
           </Tabs>
 
-          <DialogFooter className={cn("gap-3 pt-6 sm:justify-between", isMobile && "sticky bottom-0 -mx-6 -mb-6 border-t bg-white px-6 py-4")}>
-            <Button type="button" variant="outline" onClick={onClose} className="rounded-md">
+          <DialogFooter className={cn("zf-footer", isMobile && "sticky bottom-0 border-t")}>
+            <Button type="button" variant="outline" onClick={onClose} className="zf-btn zf-btn-secondary">
               Cancel
             </Button>
             {activeTabIndex > 0 && (
-              <Button type="button" variant="outline" onClick={handlePrevious} className="rounded-md">
+              <Button type="button" variant="outline" onClick={handlePrevious} className="zf-btn zf-btn-ghost">
                 Previous
               </Button>
             )}
@@ -2919,7 +2925,7 @@ export const LeadFormDialog = ({
               type="button"
               onClick={isLastTab ? () => void submitLeadForm() : handleNext}
               disabled={saving}
-              className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md"
+              className="zf-btn zf-btn-primary"
             >
               {saving ? (
                 <>
@@ -2940,6 +2946,15 @@ export const LeadFormDialog = ({
             </Button>
           </DialogFooter>
         </form>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="lead" size={230} />
+            <div className="zf-illus-caption">
+              <strong>Grow your pipeline</strong>
+              <span>Every great roofing project starts with one new lead.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -3421,22 +3436,24 @@ const ScheduleMeetingDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[520px] rounded-xl p-0 overflow-hidden">
-        <div className="bg-gradient-to-r from-[#6637F4] to-[#5b4bd5] p-6 text-white">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
-              <CalendarDays size={22} />
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><CalendarDays size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">
               {isFollowUpMode ? "Schedule Follow-up" : "Schedule Meeting"}
             </DialogTitle>
-            <DialogDescription className="text-white/80 mt-1">
+            <DialogDescription className="zf-header-desc">
               {isFollowUpMode ? (
                 <>
                   Schedule the next touchpoint for{" "}
-                  <span className="font-semibold text-white">{lead.firstName} {lead.lastName}</span>.
+                  <span className="font-semibold">{lead.firstName} {lead.lastName}</span>.
                 </>
               ) : (
                 <>
-                  <span className="font-semibold text-white">{lead.firstName} {lead.lastName}</span> has been qualified!
+                  <span className="font-semibold">{lead.firstName} {lead.lastName}</span> has been qualified!
                   Schedule a meeting to move forward.
                 </>
               )}
@@ -3444,7 +3461,7 @@ const ScheduleMeetingDialog = ({
           </DialogHeader>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Meeting Type Selection */}
           <div>
             <Label className="text-sm font-semibold text-[#0F172A] mb-3 block">Meeting Type</Label>
@@ -3497,7 +3514,7 @@ const ScheduleMeetingDialog = ({
 
           {/* Meeting Title */}
           <div>
-            <Label htmlFor="meetingTitle" className="text-sm font-medium text-[#475569]">Meeting Title</Label>
+            <Label htmlFor="meetingTitle" className="zf-label-row"><ClipboardList size={14} /> Meeting Title</Label>
             <Input
               id="meetingTitle"
               value={meetingTitle}
@@ -3510,7 +3527,7 @@ const ScheduleMeetingDialog = ({
           {/* Date & Time Row */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label htmlFor="meetingDate" className="text-sm font-medium text-[#475569]">Date</Label>
+              <Label htmlFor="meetingDate" className="zf-label-row"><Calendar size={14} /> Date</Label>
               <Input
                 id="meetingDate"
                 type="date"
@@ -3521,7 +3538,7 @@ const ScheduleMeetingDialog = ({
               />
             </div>
             <div>
-              <Label htmlFor="meetingTime" className="text-sm font-medium text-[#475569]">Time</Label>
+              <Label htmlFor="meetingTime" className="zf-label-row"><Clock size={14} /> Time</Label>
               <Input
                 id="meetingTime"
                 type="time"
@@ -3532,7 +3549,7 @@ const ScheduleMeetingDialog = ({
               />
             </div>
             <div>
-              <Label htmlFor="meetingDuration" className="text-sm font-medium text-[#475569]">Duration</Label>
+              <Label htmlFor="meetingDuration" className="zf-label-row"><Clock size={14} /> Duration</Label>
               <Select value={meetingDuration} onValueChange={setMeetingDuration}>
                 <SelectTrigger className="mt-1.5 rounded-lg">
                   <SelectValue />
@@ -3552,7 +3569,7 @@ const ScheduleMeetingDialog = ({
           {/* Conditional: Online → Meeting Link, Offline → Location */}
           {meetingType === "online" ? (
             <div>
-              <Label htmlFor="meetingLink" className="text-sm font-medium text-[#475569]">Meeting Link</Label>
+              <Label htmlFor="meetingLink" className="zf-label-row"><Globe size={14} /> Meeting Link</Label>
               <div className="relative mt-1.5">
                 <Video size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6637F4]" />
                 <Input
@@ -3566,7 +3583,7 @@ const ScheduleMeetingDialog = ({
             </div>
           ) : (
             <div>
-              <Label htmlFor="meetingLocation" className="text-sm font-medium text-[#475569]">Location</Label>
+              <Label htmlFor="meetingLocation" className="zf-label-row"><MapPin size={14} /> Location</Label>
               <div className="relative mt-1.5" ref={locAutocompleteRef}>
                 <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#F59E0B] z-10" />
                 <Input
@@ -3599,7 +3616,7 @@ const ScheduleMeetingDialog = ({
 
           {/* Notes */}
           <div>
-            <Label htmlFor="meetingNotes" className="text-sm font-medium text-[#475569]">Notes (optional)</Label>
+            <Label htmlFor="meetingNotes" className="zf-label-row"><FileText size={14} /> Notes (optional)</Label>
             <Textarea
               id="meetingNotes"
               value={meetingNotes}
@@ -3610,22 +3627,19 @@ const ScheduleMeetingDialog = ({
             />
           </div>
 
-          <DialogFooter className="gap-2 pt-2">
+          <div className="zf-footer">
             <Button
               type="button"
-              variant="ghost"
+              data-zf-secondary
               onClick={onSkip}
-              className="text-gray-500 hover:text-gray-700"
             >
               {isFollowUpMode ? "Cancel" : "Skip for now"}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className={`rounded-lg gap-2 text-white ${meetingType === "online"
-                ? "bg-[#6637F4] hover:bg-[#6637F4]/90"
-                : "bg-[#F59E0B] hover:bg-[#F59E0B]/90"
-                }`}
+              data-zf-primary
+              className="gap-2"
             >
               {isSubmitting ? (
                 <RefreshCw size={16} className="animate-spin" />
@@ -3636,8 +3650,17 @@ const ScheduleMeetingDialog = ({
               )}
               {isSubmitting ? "Scheduling..." : isFollowUpMode ? "Schedule Follow-up" : "Schedule Meeting"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
+          </div>
+          <aside className="zf-illus-panel">
+            <FormIllustration variant="calendar" size={230} />
+            <div className="zf-illus-caption">
+              <strong>Book the next step</strong>
+              <span>Schedule meetings and follow-ups without leaving the lead.</span>
+            </div>
+          </aside>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -6209,7 +6232,7 @@ const AllLeads = () => {
           </DrawerHeader>
           <div className="space-y-4 px-4 pb-4">
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-[#475569]">Lead Source</Label>
+              <Label className="zf-label-row"><Globe size={14} /> Lead Source</Label>
               <Select value={selectedSource} onValueChange={setSelectedSource}>
                 <SelectTrigger className="rounded-md">
                   <SelectValue placeholder="All Sources" />
@@ -6229,7 +6252,7 @@ const AllLeads = () => {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-[#475569]">Status</Label>
+              <Label className="zf-label-row"><Star size={14} /> Status</Label>
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
                 <SelectTrigger className="rounded-md">
                   <SelectValue placeholder="All Statuses" />
@@ -6246,7 +6269,7 @@ const AllLeads = () => {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-[#475569]">Temperature</Label>
+              <Label className="zf-label-row"><Flame size={14} /> Temperature</Label>
               <Select value={selectedTemperature} onValueChange={setSelectedTemperature}>
                 <SelectTrigger className="rounded-md">
                   <SelectValue placeholder="All Temperatures" />

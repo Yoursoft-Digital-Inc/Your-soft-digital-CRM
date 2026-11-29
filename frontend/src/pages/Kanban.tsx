@@ -1368,18 +1368,6 @@ const KanbanPage: React.FC = () => {
             {/* Right Section */}
             <div className="crm-toolbar-actions">
               <CoachMark label="About moving work cards">Drag a card, or use its action menu to choose a stage. The move is complete only after it has been saved.</CoachMark>
-              {canCreate && <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => openAddDialog()}
-                className={cn(
-                  "crm-toolbar-button crm-toolbar-button-primary",
-                  isMobile && "hidden"
-                )}
-              >
-                <Plus size={16} />
-                <span>Add Task</span>
-              </motion.button>}
 
               <NotificationBell
                 buttonClassName="border-0 bg-white/5 p-2.5 text-[#475569] hover:bg-slate-200"

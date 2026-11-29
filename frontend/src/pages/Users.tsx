@@ -3014,7 +3014,7 @@ export default function UsersPage() {
                   <MailPlus size={16} className="mr-2" />
                   Invite Users
                 </Button>
-                <Button onClick={handleCreateUser} className="crm-toolbar-button crm-toolbar-button-primary">
+                <Button onClick={handleCreateUser} className="crm-toolbar-button crm-toolbar-button-primary md:hidden">
                   <UserPlus size={16} className="mr-2" />
                   Add User
                 </Button>

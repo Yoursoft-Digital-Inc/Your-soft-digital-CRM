@@ -1627,7 +1627,7 @@ const ClientListPage = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => navigate("/client-list/add")}
-                  className="crm-toolbar-button crm-toolbar-button-primary"
+                  className="crm-toolbar-button crm-toolbar-button-primary md:hidden"
                 >
                   <Plus size={16} />
                   <span>Add Client</span>

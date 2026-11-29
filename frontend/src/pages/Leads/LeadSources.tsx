@@ -958,6 +958,15 @@ const LeadSources = () => {
     fetchSources();
   }, []);
 
+  useEffect(() => {
+    const openCreateSource = () => {
+      setCurrentSource(null);
+      setIsFormOpen(true);
+    };
+    window.addEventListener("zodo:lead-sources-create", openCreateSource);
+    return () => window.removeEventListener("zodo:lead-sources-create", openCreateSource);
+  }, []);
+
   // Filtered sources
   const filteredSources = sources.filter((source) => {
     const matchesSearch =
@@ -1090,7 +1099,7 @@ const LeadSources = () => {
                     setCurrentSource(null);
                     setIsFormOpen(true);
                   }}
-                  className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md gap-2"
+                  className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md gap-2 md:hidden"
                 >
                   <Plus size={18} />
                   Add Source

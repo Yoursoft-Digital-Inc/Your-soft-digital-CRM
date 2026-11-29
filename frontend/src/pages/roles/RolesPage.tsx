@@ -384,7 +384,7 @@ export default function RolesPage() {
                             <button onClick={handleExport} className="crm-toolbar-button crm-toolbar-button-secondary">
                                 <Download size={14} /> Export
                             </button>
-                            <button onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} className="crm-toolbar-button crm-toolbar-button-primary">
+                            <button onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} className="crm-toolbar-button crm-toolbar-button-primary md:hidden">
                                 <Plus size={14} /> New Role
                             </button>
                         </div>

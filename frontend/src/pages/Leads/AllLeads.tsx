@@ -5265,7 +5265,7 @@ const AllLeads = () => {
                       setCurrentLead(null);
                       setIsFormOpen(true);
                     }}
-                    className="crm-toolbar-button crm-toolbar-button-primary gap-2"
+                    className="crm-toolbar-button crm-toolbar-button-primary gap-2 md:hidden"
                     size="sm"
                   >
                     <UserPlus size={16} />

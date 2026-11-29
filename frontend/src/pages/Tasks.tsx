@@ -2630,7 +2630,7 @@ const TasksPage = () => {
               </div>
               <button type="button" className="tk-mobile-filter" onClick={() => setShowMobileSidebar(!showMobileSidebar)}><Filter size={15}/> Filters</button>
               <span className="tk-coachmark"><CoachMark label="About follow-up tasks">Choose an owner and a due date, then save the task. A click on Add Task alone does not create a record.</CoachMark></span>
-              <button type="button" data-testid="demo-add-task" className="tk-addtask-btn" onClick={() => { setCurrentTask(null); setIsFormOpen(true); }}><Plus size={15}/> Add Task <ChevronDown size={12}/></button>
+              <button type="button" data-testid="demo-add-task" className="tk-addtask-btn md:hidden" onClick={() => { setCurrentTask(null); setIsFormOpen(true); }}><Plus size={15}/> Add Task <ChevronDown size={12}/></button>
             </div>
           </div>
           {/* Stats Cards */}

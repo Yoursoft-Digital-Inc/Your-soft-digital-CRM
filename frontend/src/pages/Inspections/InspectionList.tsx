@@ -782,7 +782,7 @@ const InspectionList = () => {
                                 </Tooltip>
                             </TooltipProvider>
                             {canUpdateInspections && <Button
-                                className="crm-toolbar-button crm-toolbar-button-primary gap-2"
+                                className="crm-toolbar-button crm-toolbar-button-primary gap-2 md:hidden"
                                 onClick={() => navigate("/inspections/new")}
                             >
                                 <Plus size={16} />

@@ -1628,8 +1628,22 @@ const OrderDetailsDialog = ({
 }) => {
   if (!order) return null;
 
-  const statusColors = getStatusColor(order.status);
-  const paymentColors = getStatusColor(order.paymentStatus);
+  const statusTone =
+    order.status === "delivered"
+      ? "tone-green"
+      : order.status === "cancelled"
+        ? "tone-red"
+        : order.status === "shipped"
+          ? "tone-cyan"
+          : order.status === "processing"
+            ? "tone-blue"
+            : "tone-amber";
+  const paymentTone =
+    order.paymentStatus === "paid"
+      ? "tone-green"
+      : order.paymentStatus === "refunded"
+        ? "tone-red"
+        : "tone-amber";
 
   const statusSteps = [
     { key: "pending", label: "Pending", icon: Clock },
@@ -1642,15 +1656,16 @@ const OrderDetailsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[800px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA] sticky top-0 bg-white z-10">
-          <DialogHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <DialogTitle className="text-xl font-bold text-[#0F172A]">
-                  Order {order.orderNumber}
-                </DialogTitle>
-                <DialogDescription className="text-[#94A3B8]">
+      <DialogContent className="zf-dialog sm:max-w-[920px] p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
+              <div className="zf-header-icon">
+                <ShoppingBag size={20} />
+              </div>
+              <DialogHeader className="zf-header-text">
+                <DialogTitle className="zf-header-title">Order {order.orderNumber}</DialogTitle>
+                <DialogDescription className="zf-header-desc">
                   Placed on {new Date(order.createdAt).toLocaleDateString("en-US", {
                     weekday: "long",
                     year: "numeric",
@@ -1658,237 +1673,256 @@ const OrderDetailsDialog = ({
                     day: "numeric",
                   })}
                 </DialogDescription>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium",
-                  statusColors.bg, statusColors.text
-                )}>
-                  <span className={cn("w-2 h-2 rounded-full", statusColors.dot)} />
-                  {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+              </DialogHeader>
+              <div className="zf-header-badges">
+                <span className={cn("zf-badge capitalize", statusTone)}>
+                  <span className="zf-dot" style={{ backgroundColor: "currentColor" }} />
+                  {order.status}
                 </span>
               </div>
             </div>
-          </DialogHeader>
-        </div>
 
-        <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-          {/* Order Status Timeline */}
-          {order.status !== "cancelled" && order.status !== "refunded" && (
-            <div className="bg-[#F8FAFC] rounded-md p-5">
-              <h4 className="font-semibold text-[#0F172A] mb-4">Order Progress</h4>
-              <div className="flex items-center justify-between">
-                {statusSteps.map((step, index) => {
-                  const StepIcon = step.icon;
-                  const isCompleted = index <= currentStepIndex;
-                  const isCurrent = index === currentStepIndex;
+            <div className="zf-body">
+              {/* Order Status Timeline */}
+              {order.status !== "cancelled" && order.status !== "refunded" && (
+                <div className="zf-detail-rec">
+                  <h4 className="font-semibold text-[#0F172A] mb-4">Order Progress</h4>
+                  <div className="flex items-center justify-between">
+                    {statusSteps.map((step, index) => {
+                      const StepIcon = step.icon;
+                      const isCompleted = index <= currentStepIndex;
 
-                  return (
-                    <React.Fragment key={step.key}>
-                      <div className="flex flex-col items-center">
-                        <div className={cn(
-                          "w-12 h-12 rounded-md flex items-center justify-center mb-2 transition-all",
-                          isCompleted
-                            ? "bg-[#6c5ce7] text-white"
-                            : "bg-slate-200 text-[#475569]"
-                        )}>
-                          <StepIcon size={20} />
-                        </div>
-                        <span className={cn(
-                          "text-xs font-medium",
-                          isCompleted ? "text-[#6c5ce7]" : "text-[#475569]"
-                        )}>
-                          {step.label}
-                        </span>
-                      </div>
-                      {index < statusSteps.length - 1 && (
-                        <div className={cn(
-                          "flex-1 h-1 rounded-full mx-2",
-                          index < currentStepIndex ? "bg-[#6c5ce7]" : "bg-slate-200"
-                        )} />
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            {/* Customer Info */}
-            <div className="space-y-4">
-              <h4 className="font-semibold text-[#0F172A]">Customer Information</h4>
-              <div className="flex items-center gap-3 p-4 bg-[#F8FAFC] rounded-md">
-                {order.customer.avatar ? (
-                  <img
-                    src={order.customer.avatar}
-                    alt={order.customer.name}
-                    className="w-12 h-12 rounded-md object-cover"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold">
-                    {getInitials(order.customer.name)}
+                      return (
+                        <React.Fragment key={step.key}>
+                          <div className="flex flex-col items-center">
+                            <div className={cn(
+                              "w-12 h-12 rounded-md flex items-center justify-center mb-2 transition-all",
+                              isCompleted
+                                ? "bg-[#6c5ce7] text-white"
+                                : "bg-slate-200 text-[#475569]"
+                            )}>
+                              <StepIcon size={20} />
+                            </div>
+                            <span className={cn(
+                              "text-xs font-medium",
+                              isCompleted ? "text-[#6c5ce7]" : "text-[#475569]"
+                            )}>
+                              {step.label}
+                            </span>
+                          </div>
+                          {index < statusSteps.length - 1 && (
+                            <div className={cn(
+                              "flex-1 h-1 rounded-full mx-2",
+                              index < currentStepIndex ? "bg-[#6c5ce7]" : "bg-slate-200"
+                            )} />
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
                   </div>
-                )}
-                <div>
-                  <p className="font-semibold text-[#0F172A]">{order.customer.name}</p>
-                  <p className="text-sm text-[#94A3B8]">{order.customer.email}</p>
+                </div>
+              )}
+
+              {/* Customer Information */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-cyan">
+                  <Users size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Customer</p>
+                  <div className="zf-detail-person mt-1">
+                    {order.customer.avatar ? (
+                      <img
+                        src={order.customer.avatar}
+                        alt={order.customer.name}
+                        className="zf-header-avatar"
+                        style={{ width: 32, height: 32 }}
+                      />
+                    ) : (
+                      <span className="zf-detail-chip" style={{ width: 32, height: 32, borderRadius: 999, fontSize: 11 }}>
+                        {getInitials(order.customer.name)}
+                      </span>
+                    )}
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">{order.customer.name}</p>
+                      <p className="zf-detail-sub">{order.customer.email}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <div className="p-4 bg-[#F8FAFC] rounded-md">
-                  <p className="text-xs text-[#94A3B8] mb-2">Shipping Address</p>
-                  <p className="text-sm text-[#0F172A] font-medium">{order.shippingAddress.name}</p>
-                  <p className="text-sm text-[#475569]">{order.shippingAddress.line1}</p>
+              {/* Shipping Address */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-green">
+                  <Truck size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Shipping Address</p>
+                  <p className="zf-detail-sub font-medium">{order.shippingAddress.name}</p>
+                  <p className="zf-detail-sub">{order.shippingAddress.line1}</p>
                   {order.shippingAddress.line2 && (
-                    <p className="text-sm text-[#475569]">{order.shippingAddress.line2}</p>
+                    <p className="zf-detail-sub">{order.shippingAddress.line2}</p>
                   )}
-                  <p className="text-sm text-[#475569]">
+                  <p className="zf-detail-sub">
                     {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.postalCode}
                   </p>
-                  <p className="text-sm text-[#475569]">{order.shippingAddress.country}</p>
+                  <p className="zf-detail-sub">{order.shippingAddress.country}</p>
                   {order.shippingAddress.phone && (
-                    <p className="text-sm text-[#94A3B8] mt-2">{order.shippingAddress.phone}</p>
+                    <p className="zf-detail-sub">{order.shippingAddress.phone}</p>
                   )}
                 </div>
               </div>
-            </div>
 
-            {/* Payment Info */}
-            <div className="space-y-4">
-              <h4 className="font-semibold text-[#0F172A]">Payment Information</h4>
-              <div className="p-4 bg-[#F8FAFC] rounded-md space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#94A3B8]">Payment Method</span>
-                  <span className="text-sm font-medium text-[#0F172A]">{order.paymentMethod}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#94A3B8]">Payment Status</span>
-                  <span className={cn(
-                    "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium",
-                    paymentColors.bg, paymentColors.text
-                  )}>
-                    {order.paymentStatus === "paid" && <CheckCircle2 size={12} />}
-                    {order.paymentStatus.charAt(0).toUpperCase() + order.paymentStatus.slice(1)}
+              {/* Payment Information */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-blue">
+                  <CreditCard size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Payment</p>
+                  <p className="zf-detail-sub">{order.paymentMethod}</p>
+                  <span className={cn("zf-badge capitalize mt-1.5", paymentTone)}>
+                    {order.paymentStatus === "paid" && <CheckCircle2 size={11} />}
+                    {order.paymentStatus}
                   </span>
                 </div>
               </div>
 
+              {/* Order Notes */}
               {order.notes && (
-                <div className="p-4 bg-yellow-50 rounded-md">
-                  <p className="text-xs text-yellow-600 font-medium mb-1">Order Notes</p>
-                  <p className="text-sm text-yellow-800">{order.notes}</p>
+                <div className="zf-detail-note">
+                  <p className="zf-detail-title">Order Notes</p>
+                  <p className="zf-detail-sub">{order.notes}</p>
                 </div>
               )}
-            </div>
-          </div>
 
-          {/* Order Items */}
-          <div className="space-y-4">
-            <h4 className="font-semibold text-[#0F172A]">Order Items</h4>
-            <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-[#F8FAFC]">
-                    <TableHead>Product</TableHead>
-                    <TableHead className="text-center">Quantity</TableHead>
-                    <TableHead className="text-right">Price</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {order.items.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={item.productImage}
-                            alt={item.productName}
-                            className="w-12 h-12 rounded-md object-cover"
-                          />
-                          <div>
-                            <p className="font-medium text-[#0F172A]">{item.productName}</p>
-                            {item.variant && (
-                              <p className="text-xs text-[#94A3B8]">{item.variant}</p>
-                            )}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">{item.quantity}</TableCell>
-                      <TableCell className="text-right">{formatCurrency(item.price)}</TableCell>
-                      <TableCell className="text-right font-medium">{formatCurrency(item.total)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-
-          {/* Order Summary */}
-          <div className="flex justify-end">
-            <div className="w-80 space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-[#94A3B8]">Subtotal</span>
-                <span className="text-[#0F172A]">{formatCurrency(order.subtotal)}</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-[#94A3B8]">Tax</span>
-                <span className="text-[#0F172A]">{formatCurrency(order.tax)}</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-[#94A3B8]">Shipping</span>
-                <span className="text-[#0F172A]">
-                  {order.shipping === 0 ? "Free" : formatCurrency(order.shipping)}
+              {/* Order Items */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip">
+                  <Package size={18} />
                 </span>
-              </div>
-              {order.discount > 0 && (
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-green-600">Discount</span>
-                  <span className="text-green-600">-{formatCurrency(order.discount)}</span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Order Items ({order.items.length})</p>
+                  <div className="zf-table-wrap mt-2">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="bg-[#F8FAFC]">
+                          <TableHead>Product</TableHead>
+                          <TableHead className="text-center">Quantity</TableHead>
+                          <TableHead className="text-right">Price</TableHead>
+                          <TableHead className="text-right">Total</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {order.items.map((item) => (
+                          <TableRow key={item.id}>
+                            <TableCell>
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src={item.productImage}
+                                  alt={item.productName}
+                                  className="w-12 h-12 rounded-md object-cover"
+                                />
+                                <div>
+                                  <p className="font-medium text-[#0F172A]">{item.productName}</p>
+                                  {item.variant && (
+                                    <p className="text-xs text-[#94A3B8]">{item.variant}</p>
+                                  )}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-center">{item.quantity}</TableCell>
+                            <TableCell className="text-right">{formatCurrency(item.price)}</TableCell>
+                            <TableCell className="text-right font-medium">{formatCurrency(item.total)}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
                 </div>
-              )}
-              <div className="flex items-center justify-between pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                <span className="font-semibold text-[#0F172A]">Total</span>
-                <span className="text-xl font-bold text-[#0F172A]">{formatCurrency(order.total)}</span>
+              </div>
+
+              {/* Order Summary */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-green">
+                  <CircleDollarSign size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Order Summary</p>
+                  <div className="space-y-1.5 mt-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="zf-detail-sub">Subtotal</span>
+                      <span className="zf-detail-title">{formatCurrency(order.subtotal)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="zf-detail-sub">Tax</span>
+                      <span className="zf-detail-title">{formatCurrency(order.tax)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="zf-detail-sub">Shipping</span>
+                      <span className="zf-detail-title">
+                        {order.shipping === 0 ? "Free" : formatCurrency(order.shipping)}
+                      </span>
+                    </div>
+                    {order.discount > 0 && (
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="zf-detail-sub" style={{ color: "#28c76f" }}>Discount</span>
+                        <span className="zf-detail-title" style={{ color: "#28c76f" }}>-{formatCurrency(order.discount)}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between pt-2 border-t border-[rgba(15,23,42,0.06)]">
+                      <span className="zf-detail-title">Total</span>
+                      <span className="zf-amount">{formatCurrency(order.total)}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <DialogFooter className="p-6 pt-0 gap-3 border-t border-[rgba(15,23,42,0.06)]">
-          <Button variant="outline" className="rounded-md">
-            <FileText size={16} className="mr-2" />
-            Print Invoice
-          </Button>
-          {order.status === "pending" && (
-            <Button
-              onClick={() => onUpdateStatus("processing")}
-              className="bg-[#6c5ce7] hover:bg-[#6c5ce7] text-white rounded-md"
-            >
-              <RefreshCw size={16} className="mr-2" />
-              Start Processing
-            </Button>
-          )}
-          {order.status === "processing" && (
-            <Button
-              onClick={() => onUpdateStatus("shipped")}
-              className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
-            >
-              <Truck size={16} className="mr-2" />
-              Mark as Shipped
-            </Button>
-          )}
-          {order.status === "shipped" && (
-            <Button
-              onClick={() => onUpdateStatus("delivered")}
-              className="bg-green-500 hover:bg-green-600 text-[#0F172A] rounded-md"
-            >
-              <PackageCheck size={16} className="mr-2" />
-              Mark as Delivered
-            </Button>
-          )}
-        </DialogFooter>
+            <div className="zf-footer">
+              <div className="zf-footer-info">Order {order.orderNumber}</div>
+              <button type="button" className="zf-btn zf-btn-secondary">
+                <FileText size={15} />
+                Print Invoice
+              </button>
+              {order.status === "pending" && (
+                <button
+                  type="button"
+                  className="zf-btn zf-btn-primary"
+                  onClick={() => onUpdateStatus("processing")}
+                >
+                  <RefreshCw size={15} />
+                  Start Processing
+                </button>
+              )}
+              {order.status === "processing" && (
+                <button
+                  type="button"
+                  className="zf-btn zf-btn-primary"
+                  onClick={() => onUpdateStatus("shipped")}
+                >
+                  <Truck size={15} />
+                  Mark as Shipped
+                </button>
+              )}
+              {order.status === "shipped" && (
+                <button
+                  type="button"
+                  className="zf-btn zf-btn-success"
+                  onClick={() => onUpdateStatus("delivered")}
+                >
+                  <PackageCheck size={15} />
+                  Mark as Delivered
+                </button>
+              )}
+            </div>
+          </div>
+          <FormAside
+            variant="invoice"
+            title="Order at a glance"
+            caption="Items, payment and delivery in one place"
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );

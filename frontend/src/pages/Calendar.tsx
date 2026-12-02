@@ -128,8 +128,12 @@ import {
   Image as ImageIcon,
   ArrowRight,
   CalendarCheck,
+  Lock,
+  Flame,
   type LucideIcon,
 } from "lucide-react";
+import { FormAside } from "@/components/forms/FormShell";
+import { zfPrompt, captureEditorRange, restoreEditorRange } from "@/components/forms/ZfPrompt";
 
 // ============================================
 // TYPES
@@ -1238,8 +1242,8 @@ const meetingTabs: { id: MeetingTabId; label: string; icon: LucideIcon }[] = [
   { id: "reminder", label: "Reminder", icon: Bell },
 ];
 
-const timeSlotOptions = Array.from({ length: 30 }, (_, index) => {
-  const minutes = 6 * 60 + index * 30; // 06:00 – 20:30 in 30-minute slots
+const timeSlotOptions = Array.from({ length: 48 }, (_, index) => {
+  const minutes = index * 30; // 00:00 – 23:30 in 30-minute slots (full 24 hours)
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 });
 
@@ -1436,9 +1440,19 @@ const EventFormDialog = ({
     syncEditorDescription();
   };
 
-  const insertEditorLink = () => {
-    const url = window.prompt("Enter the URL to link");
-    if (url) runEditorCommand("createLink", url);
+  const insertEditorLink = async () => {
+    const savedRange = captureEditorRange(editorRef.current);
+    const url = await zfPrompt({
+      title: "Insert Link",
+      label: "Enter the URL to link",
+      placeholder: "https://example.com",
+      confirmText: "Insert Link",
+      icon: LinkIcon,
+    });
+    if (!url) return;
+    editorRef.current?.focus();
+    restoreEditorRange(savedRange);
+    runEditorCommand("createLink", url);
   };
 
   const insertEditorEmoji = (emoji: string) => {
@@ -2002,198 +2016,178 @@ const EventDetailsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px] p-0 rounded-md overflow-hidden">
+      <DialogContent className="zf-dialog sm:max-w-[860px] p-0 overflow-hidden">
         <DialogHeader className="sr-only">
           <DialogTitle>{event.title}</DialogTitle>
           <DialogDescription>Calendar event details</DialogDescription>
         </DialogHeader>
-        {/* Header with Color */}
-        <div
-          className="p-6 text-[#0F172A]"
-          style={{ backgroundColor: event.color }}
-        >
-          <div className="flex items-start justify-between">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-md bg-white/20 flex items-center justify-center">
-                <CategoryIcon size={24} className="text-[#0F172A]" />
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
+              <div className="zf-header-icon">
+                <CategoryIcon size={20} />
               </div>
-              <div>
-                <h2 className="text-xl font-bold">{event.title}</h2>
-                <p className="text-[#0F172A]/80 capitalize">{event.category}</p>
+              <div className="zf-header-text">
+                <div className="zf-header-title">{event.title}</div>
+                <div className="zf-header-desc capitalize">{event.category}</div>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              {event.priority === "high" && (
-                <span className="px-2 py-1 bg-white/20 rounded-md text-xs font-medium">
-                  High Priority
-                </span>
-              )}
-              {event.isPrivate && (
-                <span className="px-2 py-1 bg-white/20 rounded-md text-xs font-medium">
-                  Private
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="p-6 space-y-5">
-          {/* Date & Time */}
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-md bg-white/5 flex items-center justify-center">
-              <Clock size={18} className="text-[#94A3B8]" />
-            </div>
-            <div>
-              <p className="font-medium text-[#0F172A]">
-                {formatDate(event.start)}
-              </p>
-              {event.allDay ? (
-                <p className="text-sm text-[#94A3B8]">All Day</p>
-              ) : (
-                <p className="text-sm text-[#94A3B8]">
-                  {formatTime(event.start)} - {formatTime(event.end)} ({getEventDuration(event.start, event.end)})
-                </p>
-              )}
-              {event.recurrence && (
-                <div className="flex items-center gap-1 text-sm text-[#6637F4] mt-1">
-                  <Repeat size={14} />
-                  <span className="capitalize">
-                    Repeats {event.recurrence.frequency}
+              <div className="zf-header-badges">
+                {event.priority === "high" && (
+                  <span className="zf-badge tone-red">
+                    <Flame size={11} />
+                    High Priority
                   </span>
+                )}
+                {event.isPrivate && (
+                  <span className="zf-badge">
+                    <Lock size={11} />
+                    Private
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="zf-body">
+              {/* Date & Time */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip">
+                  <Clock size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">{formatDate(event.start)}</p>
+                  {event.allDay ? (
+                    <p className="zf-detail-sub">All Day</p>
+                  ) : (
+                    <p className="zf-detail-sub">
+                      {formatTime(event.start)} - {formatTime(event.end)} ({getEventDuration(event.start, event.end)})
+                    </p>
+                  )}
+                  {event.recurrence && (
+                    <span className="zf-detail-sub zf-detail-rec">
+                      <Repeat size={13} />
+                      Repeats {event.recurrence.frequency}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Location */}
+              {event.location && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-green">
+                    <MapPin size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Location</p>
+                    <p className="zf-detail-sub">{event.location}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Meeting Link */}
+              {event.meetingLink && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-blue">
+                    <Video size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Meeting Link</p>
+                    <p className="zf-detail-sub">
+                      <a
+                        href={event.meetingLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Join Meeting <ExternalLink size={12} />
+                      </a>
+                    </p>
+                  </div>
+                  <button type="button" className="zf-btn zf-btn-primary zf-btn-sm">
+                    <Video size={14} />
+                    Join
+                  </button>
+                </div>
+              )}
+
+              {/* Description */}
+              {event.description && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-amber">
+                    <AlertCircle size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Description</p>
+                    <p className="zf-detail-sub">{event.description}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Attendees */}
+              {event.attendees && event.attendees.length > 0 && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-cyan">
+                    <Users size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Attendees ({event.attendees.length})</p>
+                    <div className="zf-detail-list">
+                      {event.attendees.map((attendee) => (
+                        <div key={attendee.id} className="zf-detail-person">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={attendee.avatar} />
+                            <AvatarFallback className="text-xs bg-slate-200">
+                              {getInitials(attendee.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="zf-detail-main">
+                            <p className="zf-detail-title">{attendee.name}</p>
+                            <p className="zf-detail-sub">{attendee.email}</p>
+                          </div>
+                          <span
+                            className={cn(
+                              "zf-badge capitalize",
+                              attendee.status === "accepted" && "tone-green",
+                              attendee.status === "pending" && "tone-amber",
+                              attendee.status === "declined" && "tone-red",
+                              attendee.status === "tentative" && "tone-blue"
+                            )}
+                          >
+                            {attendee.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Notes */}
+              {event.notes && (
+                <div className="zf-detail-note">
+                  <p className="zf-detail-title">Notes</p>
+                  <p className="zf-detail-sub">{event.notes}</p>
                 </div>
               )}
             </div>
+
+            <div className="zf-footer">
+              <div className="zf-footer-info">Created by {event.createdBy}</div>
+              <button type="button" className="zf-btn zf-btn-danger" onClick={onDelete}>
+                <Trash2 size={15} />
+                Delete
+              </button>
+              <button type="button" className="zf-btn zf-btn-primary" onClick={onEdit}>
+                <Pencil size={15} />
+                Edit Event
+              </button>
+            </div>
           </div>
-
-          {/* Location */}
-          {event.location && (
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-md bg-white/5 flex items-center justify-center">
-                <MapPin size={18} className="text-[#94A3B8]" />
-              </div>
-              <div>
-                <p className="font-medium text-[#0F172A]">Location</p>
-                <p className="text-sm text-[#94A3B8]">{event.location}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Meeting Link */}
-          {event.meetingLink && (
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-md bg-blue-100 flex items-center justify-center">
-                <Video size={18} className="text-blue-500" />
-              </div>
-              <div className="flex-1">
-                <p className="font-medium text-[#0F172A]">Meeting Link</p>
-                <a
-                  href={event.meetingLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-blue-500 hover:underline flex items-center gap-1"
-                >
-                  Join Meeting <ExternalLink size={12} />
-                </a>
-              </div>
-              <Button
-                size="sm"
-                className="bg-[#6637F4] hover:bg-[#6637F4] text-white rounded-md"
-              >
-                <Video size={14} className="mr-1" />
-                Join
-              </Button>
-            </div>
-          )}
-
-          {/* Description */}
-          {event.description && (
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-md bg-white/5 flex items-center justify-center">
-                <AlertCircle size={18} className="text-[#94A3B8]" />
-              </div>
-              <div>
-                <p className="font-medium text-[#0F172A]">Description</p>
-                <p className="text-sm text-[#94A3B8]">{event.description}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Attendees */}
-          {event.attendees && event.attendees.length > 0 && (
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-md bg-white/5 flex items-center justify-center">
-                <Users size={18} className="text-[#94A3B8]" />
-              </div>
-              <div className="flex-1">
-                <p className="font-medium text-[#0F172A] mb-2">
-                  Attendees ({event.attendees.length})
-                </p>
-                <div className="space-y-2">
-                  {event.attendees.map((attendee) => (
-                    <div key={attendee.id} className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={attendee.avatar} />
-                        <AvatarFallback className="text-xs bg-slate-200">
-                          {getInitials(attendee.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-[#0F172A]">
-                          {attendee.name}
-                        </p>
-                        <p className="text-xs text-[#94A3B8]">{attendee.email}</p>
-                      </div>
-                      <span
-                        className={cn(
-                          "px-2 py-0.5 rounded-full text-xs font-medium capitalize",
-                          attendee.status === "accepted" && "bg-green-100 text-green-600",
-                          attendee.status === "pending" && "bg-yellow-100 text-yellow-600",
-                          attendee.status === "declined" && "bg-red-100 text-red-600",
-                          attendee.status === "tentative" && "bg-blue-100 text-[#6637F4]"
-                        )}
-                      >
-                        {attendee.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Notes */}
-          {event.notes && (
-            <div className="p-4 bg-[#F7F7FB] rounded-md">
-              <p className="text-xs text-[#475569] mb-1">Notes</p>
-              <p className="text-sm text-[#475569]">{event.notes}</p>
-            </div>
-          )}
-
-          {/* Created By */}
-          <div className="pt-4 border-t border-[rgba(15,23,42,0.06)]">
-            <p className="text-xs text-[#475569]">
-              Created by {event.createdBy}
-            </p>
-          </div>
+          <FormAside
+            variant="calendar"
+            title="Schedule at a glance"
+            caption="Every detail of this event, in one place"
+          />
         </div>
-
-        <DialogFooter className="p-6 pt-0 gap-3 border-t border-[rgba(15,23,42,0.06)]">
-          <Button
-            variant="outline"
-            onClick={onDelete}
-            className="rounded-md text-red-600 border-red-200 hover:bg-red-50"
-          >
-            <Trash2 size={16} className="mr-2" />
-            Delete
-          </Button>
-          <Button
-            onClick={onEdit}
-            className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md"
-          >
-            <Pencil size={16} className="mr-2" />
-            Edit Event
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -2597,11 +2591,11 @@ const CalendarPage = () => {
           </div>
 
           <section className="calendar-reference-stats" aria-label="Calendar statistics">
-            <article className="calendar-reference-stat"><div><span>Total Events</span><strong>{todayCount}</strong><small>Today</small></div><span className="calendar-reference-stat-icon purple"><CalendarIcon size={19} /></span><svg className="calendar-reference-stat-decor" viewBox="0 0 60 50" aria-hidden="true"><rect x="10" y="8" width="40" height="36" rx="6" fill="#f3f0ff" /><rect x="18" y="4" width="6" height="8" rx="2" fill="#c4b5fd" /><rect x="36" y="4" width="6" height="8" rx="2" fill="#c4b5fd" /><line x1="10" y1="18" x2="50" y2="18" stroke="#c4b5fd" strokeWidth="2" /><circle cx="44" cy="38" r="8" fill="#6c5ce7" /><text x="44" y="41" fontSize="8" fill="#fff" fontWeight="700" textAnchor="middle">+</text></svg></article>
-            <article className="calendar-reference-stat"><div><span>Meetings</span><strong>{meetingCount}</strong><small>{totalMeetingHours.toFixed(1)}h Today</small></div><span className="calendar-reference-stat-icon green"><Users size={19} /></span><svg className="calendar-reference-stat-decor" viewBox="0 0 60 50" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="#e8f8ef" /><circle cx="38" cy="22" r="10" fill="#e8f8ef" /><circle cx="30" cy="34" r="10" fill="#e8f8ef" /></svg></article>
+            <article className="calendar-reference-stat"><div><span>Total Events</span><strong>{todayCount}</strong><small>Today</small></div><span className="calendar-reference-stat-icon purple"><CalendarIcon size={19} /></span></article>
+            <article className="calendar-reference-stat"><div><span>Meetings</span><strong>{meetingCount}</strong><small>{totalMeetingHours.toFixed(1)}h Today</small></div><span className="calendar-reference-stat-icon green"><Users size={19} /></span></article>
             <article className="calendar-reference-stat"><div><span>Focus Time</span><strong>{focusHours.toFixed(1)}h</strong><small>Available</small></div><span className="calendar-reference-stat-ring" style={{ background: `conic-gradient(#28c76f ${(focusHours / 8) * 100}%, #e8f8ef 0)` }}><b>{Math.round((focusHours / 8) * 100)}%</b></span></article>
-            <article className="calendar-reference-stat"><div><span>This Week</span><strong>{thisWeekCount}</strong><small>Events</small></div><span className="calendar-reference-stat-icon orange"><ChartNoAxesColumn size={19} /></span><svg className="calendar-reference-stat-decor" viewBox="0 0 60 50" aria-hidden="true"><rect x="8" y="30" width="8" height="14" rx="2" fill="#fff8eb" /><rect x="20" y="18" width="8" height="26" rx="2" fill="#fff8eb" /><rect x="32" y="24" width="8" height="20" rx="2" fill="#fff8eb" /><rect x="44" y="12" width="8" height="32" rx="2" fill="#ff9f43" /></svg></article>
-            <article className="calendar-reference-stat"><div><span>Next Free Slot</span><strong className="calendar-reference-free-slot">{getNextFreeSlot().replace(/^Tomorrow /, "")}</strong><small>{getNextFreeSlot().startsWith("Tomorrow") ? "Tomorrow" : "Today"}</small></div><span className="calendar-reference-stat-icon purple"><Clock size={19} /></span><svg className="calendar-reference-stat-decor" viewBox="0 0 60 50" aria-hidden="true"><circle cx="30" cy="26" r="16" fill="#f3f0ff" /><path d="M30 14 L30 26 L40 32" stroke="#6c5ce7" strokeWidth="3" fill="none" strokeLinecap="round" /></svg></article>
+            <article className="calendar-reference-stat"><div><span>This Week</span><strong>{thisWeekCount}</strong><small>Events</small></div><span className="calendar-reference-stat-icon orange"><ChartNoAxesColumn size={19} /></span></article>
+            <article className="calendar-reference-stat"><div><span>Next Free Slot</span><strong className="calendar-reference-free-slot">{getNextFreeSlot().replace(/^Tomorrow /, "")}</strong><small>{getNextFreeSlot().startsWith("Tomorrow") ? "Tomorrow" : "Today"}</small></div><span className="calendar-reference-stat-icon purple"><Clock size={19} /></span></article>
           </section>
 
           {/* ===== SMART ALERTS ===== */}
@@ -2745,7 +2739,7 @@ const CalendarPage = () => {
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
         <DialogContent className="max-w-[640px] max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Calendar settings</DialogTitle><DialogDescription>Choose a date and filter event categories.</DialogDescription></DialogHeader>
-          <label className="calendar-reference-dialog-search"><Search size={15} /><Input aria-label="Filter calendar events" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search events..." /></label>
+          <label className="calendar-reference-dialog-search"><Search size={15} /><Input className="zf-keep" aria-label="Filter calendar events" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search events..." /></label>
           <div className="grid gap-4 sm:grid-cols-2">
             <MiniCalendar selectedDate={selectedDate} onDateSelect={(date) => { setSelectedDate(date); setCurrentDate(date); setSettingsOpen(false); }} events={events} />
             <CategoryFilter selectedCategories={selectedCategories} onToggleCategory={toggleCategory} />

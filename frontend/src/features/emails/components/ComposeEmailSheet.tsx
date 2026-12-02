@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/use-toast";
+import { zfPrompt, captureEditorRange, restoreEditorRange } from "@/components/forms/ZfPrompt";
 import { getEmailConfigStatus, sendEmail as apiSendEmail } from "@/features/emails/services/emails-service";
 import { AlertTriangle, Bold, Italic, Link2, List, ListOrdered, Loader2, Mail, Paperclip, Send, Settings, Smile, Underline, X } from "lucide-react";
 
@@ -425,9 +426,18 @@ export function ComposeEmailSheet({
                     <TooltipTrigger asChild>
                       <button
                         type="button"
-                        onClick={() => {
-                          const url = window.prompt("Enter a link URL");
+                        onClick={async () => {
+                          const savedRange = captureEditorRange(editorRef.current);
+                          const url = await zfPrompt({
+                            title: "Insert Link",
+                            label: "Enter a link URL",
+                            placeholder: "https://example.com",
+                            confirmText: "Insert Link",
+                            icon: Link2,
+                          });
                           if (!url) return;
+                          editorRef.current?.focus();
+                          restoreEditorRange(savedRange);
                           applyEditorCommand("createLink", url);
                         }}
                         className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#64748B] transition-colors"

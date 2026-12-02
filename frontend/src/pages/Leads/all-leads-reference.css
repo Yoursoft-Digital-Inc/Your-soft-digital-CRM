@@ -1,6 +1,7 @@
 .all-leads-reference {
   color: #28283a;
-  background: #f7f7fb;
+  background: #f5f6fc;
+  background-image: linear-gradient(180deg, #efedfb 0%, rgba(245, 246, 252, 0) 280px);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   letter-spacing: 0;
 }
@@ -156,34 +157,61 @@
 
 .all-leads-stats > div > div {
   min-height: 152px;
-  padding: 16px 16px 8px;
-  border-color: #ececf4;
-  border-radius: 16px;
+  padding: 18px 18px 14px;
+  border: 1px solid #ececf4;
+  border-radius: 18px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
 }
 
 .all-leads-reference .al-kpi-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow: hidden;
   background: #fff;
+  transition: box-shadow 200ms ease;
+}
+
+.all-leads-reference .al-kpi-card:hover {
+  box-shadow: 0 12px 28px rgba(108, 92, 231, 0.12);
 }
 
 .all-leads-reference .al-kpi-top {
   display: flex;
   align-items: flex-start;
+  justify-content: space-between;
   gap: 12px;
 }
 
-.all-leads-reference .kpi-icon-container {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+.all-leads-reference .al-kpi-chip {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 12px;
+}
+
+.all-leads-reference .al-kpi-chip.tone-purple { color: #6c5ce7; background: #f3f0ff; }
+.all-leads-reference .al-kpi-chip.tone-red { color: #ef4444; background: #fdecec; }
+.all-leads-reference .al-kpi-chip.tone-amber { color: #f59e0b; background: #fff8eb; }
+.all-leads-reference .al-kpi-chip.tone-green { color: #28c76f; background: #e8f8ef; }
+.all-leads-reference .al-kpi-chip.tone-blue { color: #3b82f6; background: #e8f0ff; }
+
+.all-leads-reference .al-kpi-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.all-leads-reference .al-kpi-spark {
+  display: block;
+  width: 96px;
+  height: 34px;
+  flex: 0 0 96px;
 }
 
 .all-leads-reference .al-kpi-text {
@@ -220,17 +248,6 @@
 .all-leads-reference .kpi-trend-label {
   color: #8888aa;
   font-weight: 400;
-}
-
-.all-leads-reference .al-kpi-sparkline {
-  height: 36px;
-  margin-top: auto;
-}
-
-.all-leads-reference .al-kpi-sparkline svg {
-  display: block;
-  width: 100%;
-  height: 36px;
 }
 
 .all-leads-workspace-grid {
@@ -272,7 +289,7 @@
   width: 100%;
   min-height: 42px;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
   align-items: center;
   gap: 9px;
   padding: 0 12px;
@@ -287,11 +304,23 @@
 .all-leads-quick-filter:hover,
 .all-leads-source-row:hover { background: #f7f6fc; }
 
-.all-leads-quick-filter svg { color: #9a86e9; }
-.all-leads-quick-filter:nth-of-type(2) svg { color: #4ca7e3; }
-.all-leads-quick-filter:nth-of-type(3) svg { color: #e7a346; }
-.all-leads-quick-filter:nth-of-type(4) svg { color: #db6868; }
-.all-leads-quick-filter:nth-of-type(5) svg { color: #55b883; }
+.al-qf-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: #6c5ce7;
+  background: #f3f0ff;
+}
+.all-leads-quick-filter:nth-of-type(1) .al-qf-chip { color: #6c5ce7; background: #f3f0ff; }
+.all-leads-quick-filter:nth-of-type(2) .al-qf-chip { color: #4f9bea; background: #e8f0ff; }
+.all-leads-quick-filter:nth-of-type(3) .al-qf-chip { color: #f59e0b; background: #fff8eb; }
+.all-leads-quick-filter:nth-of-type(4) .al-qf-chip { color: #ef4444; background: #fdecec; }
+.all-leads-quick-filter:nth-of-type(5) .al-qf-chip { color: #28c76f; background: #e8f8ef; }
+.all-leads-quick-filter:nth-of-type(6) .al-qf-chip { color: #64748b; background: #f1f5f9; }
+.all-leads-quick-filter.is-active .al-qf-chip { background: #fff; }
 
 .all-leads-quick-filter.is-active {
   color: #6748d6;
@@ -383,11 +412,75 @@
 .all-leads-recent-row strong { overflow: hidden; flex: 1; color: #33334c; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .all-leads-recent-status { padding: 3px 6px; border-radius: 12px; background: #f2efff; color: #6545d5; font-size: 9px; text-transform: capitalize; }
 .all-leads-recent-row time { color: #9999ad; font-size: 9px; white-space: nowrap; }
-.all-leads-grow-card { position: relative; min-height: 190px; overflow: hidden; padding: 20px; border-radius: 16px; background: linear-gradient(135deg, #a08dfa, #8468f5 55%, #4413f6); color: #fff; }
+.all-leads-grow-card { position: relative; min-height: 190px; overflow: hidden; padding: 20px; border-radius: 18px; background: linear-gradient(135deg, #7c6af0, #a78bfa); color: #fff; box-shadow: 0 10px 26px rgba(124, 106, 240, 0.28); }
 .all-leads-grow-card h2 { position: relative; z-index: 1; font-size: 15px; font-weight: 700; }
 .all-leads-grow-card p { position: relative; z-index: 1; max-width: 210px; margin-top: 8px; font-size: 12px; line-height: 1.55; }
 .all-leads-grow-card button { position: relative; z-index: 1; display: flex; align-items: center; gap: 7px; margin-top: 17px; padding: 8px 11px; border-radius: 7px; background: #fff; color: #6343d3; font-size: 11px; font-weight: 700; }
 .all-leads-grow-mark { position: absolute; right: 10px; bottom: -17px; color: rgba(255,255,255,.25); }
+
+/* ── AI Lead Intelligence panel (calendar-family gradient) ───────── */
+.all-leads-ai-panel {
+  position: relative;
+  overflow: hidden;
+  min-height: 154px;
+  padding: 18px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #7c6af0, #a78bfa);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(124, 106, 240, 0.28);
+}
+.all-leads-ai-panel > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fff;
+}
+.all-leads-ai-panel > div:first-child strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.all-leads-ai-panel > div:first-child > span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 10px;
+  font-weight: 700;
+}
+.all-leads-ai-panel p {
+  position: relative;
+  z-index: 1;
+  max-width: 200px;
+  margin-top: 12px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.all-leads-ai-art {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  width: 88px;
+  height: 76px;
+  pointer-events: none;
+}
+.all-leads-ai-art svg { width: 100%; height: 100%; }
+
+/* ── Illustrated empty state ─────────────────────────────────────── */
+.al-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 16px 36px;
+  text-align: center;
+}
+.al-empty-art { width: 190px; height: 124px; }
+.al-empty-title { margin-top: 10px; color: #3e3e5d; font-size: 14px; font-weight: 700; }
+.al-empty-sub { margin-top: 3px; color: #8a8fa8; font-size: 12px; }
 
 .all-leads-main-card { border-color: #ececf4 !important; }
 
@@ -574,13 +667,20 @@
   }
   .all-leads-reference .al-kpi-card { gap: 2px; }
   .all-leads-reference .al-kpi-top { gap: 8px; }
-  .all-leads-reference .kpi-icon-container { width: 28px; height: 28px; flex-basis: 28px; font-size: 12px; border-radius: 50%; }
+  .all-leads-reference .al-kpi-chip { width: 30px; height: 30px; flex-basis: 30px; border-radius: 9px; }
+  .all-leads-reference .al-kpi-chip svg { width: 15px; height: 15px; }
   .all-leads-reference .kpi-title { font-size: 10px; font-weight: 600; color: #6b7280; }
   .all-leads-reference .kpi-value { font-size: 18px !important; font-weight: 700; letter-spacing: -.02em; }
   .all-leads-reference .kpi-trend { font-size: 9px; margin-top: 1px; }
   .all-leads-reference .al-kpi-caption { display: none; }
-  .all-leads-reference .al-kpi-sparkline { height: 20px; margin-top: 4px; opacity: .5; }
-  .all-leads-reference .al-kpi-sparkline svg { height: 20px; }
+  .all-leads-reference .al-kpi-spark { width: 64px; height: 22px; flex-basis: 64px; opacity: .85; }
+  .all-leads-ai-panel { min-height: 118px; padding: 14px; border-radius: 14px; }
+  .all-leads-ai-panel p { max-width: 68%; font-size: 11px; }
+  .all-leads-ai-art { width: 62px; height: 54px; right: 10px; bottom: 6px; }
+  .al-qf-chip { width: 22px; height: 22px; border-radius: 6px; }
+  .al-qf-chip svg { width: 12px; height: 12px; }
+  .al-empty-state { padding: 20px 12px 24px; }
+  .al-empty-art { width: 150px; height: 98px; }
   /* Workspace grid */
   .all-leads-workspace-grid { grid-template-columns: 1fr !important; gap: 12px; }
   .all-leads-filter-rail {
@@ -639,10 +739,10 @@
   .all-leads-stats { gap: 6px !important; padding: 8px 0 6px; }
   .all-leads-stats > div { min-width: 120px !important; }
   .all-leads-stats > div > div { padding: 8px 9px; border-radius: 9px; }
-  .all-leads-reference .kpi-icon-container { width: 24px; height: 24px; flex-basis: 24px; font-size: 11px; }
+  .all-leads-reference .al-kpi-chip { width: 26px; height: 26px; flex-basis: 26px; }
   .all-leads-reference .kpi-value { font-size: 15px !important; }
   .all-leads-reference .kpi-title { font-size: 9px; }
-  .all-leads-reference .al-kpi-sparkline { display: none; }
+  .all-leads-reference .al-kpi-spark { display: none; }
   .all-leads-rail-card { min-width: 175px; padding: 10px; border-radius: 9px; }
   .all-leads-main-card > div:first-child { padding: 8px 10px; }
   .all-leads-main-card [role="tab"] { font-size: 10px; padding: 4px 8px; min-height: 30px; }
@@ -651,7 +751,7 @@
 }
 
 /* ── Dark mode ────────────────────────────────────────────────────── */
-html.dark .all-leads-reference { background: #080b18; color: #f1f2f8; }
+html.dark .all-leads-reference { background: #080b18; background-image: none; color: #f1f2f8; }
 html.dark .all-leads-command-bar { background: #11162a; border-bottom-color: #1e2438; }
 html.dark .all-leads-command-icon { background: #171d33; border-color: #282e46; color: #c6cadb; }
 html.dark .all-leads-command-icon:hover { color: #a78bfa; background: #1b2138; border-color: #3d3670; }
@@ -681,7 +781,14 @@ html.dark .all-leads-source-row { color: #c6cadb; }
 html.dark .all-leads-quick-filter:hover,
 html.dark .all-leads-source-row:hover { background: #1b2138; }
 html.dark .all-leads-quick-filter.is-active { color: #a78bfa; background: #1b2138; }
-html.dark .all-leads-quick-filter svg { color: #a78bfa; }
+html.dark .al-qf-chip { background: #1b2138; }
+html.dark .all-leads-quick-filter:nth-of-type(1) .al-qf-chip { color: #a78bfa; }
+html.dark .all-leads-quick-filter:nth-of-type(2) .al-qf-chip { color: #60a5fa; }
+html.dark .all-leads-quick-filter:nth-of-type(3) .al-qf-chip { color: #fbbf24; }
+html.dark .all-leads-quick-filter:nth-of-type(4) .al-qf-chip { color: #f87171; }
+html.dark .all-leads-quick-filter:nth-of-type(5) .al-qf-chip { color: #34d399; }
+html.dark .all-leads-quick-filter:nth-of-type(6) .al-qf-chip { color: #94a3b8; }
+html.dark .all-leads-quick-filter.is-active .al-qf-chip { background: #11162a; }
 html.dark .all-leads-source-heading > span { color: #f1f2f8; }
 html.dark .all-leads-source-heading small { color: #6b7a8f; }
 html.dark .all-leads-source-icon { background: #1b2138; }
@@ -712,6 +819,14 @@ html.dark .all-leads-recent-row strong { color: #f1f2f8; }
 html.dark .all-leads-recent-status { background: #1b2138; color: #a78bfa; }
 html.dark .all-leads-recent-row time { color: #6b7a8f; }
 html.dark .all-leads-grow-card { box-shadow: 0 8px 32px rgba(68,19,246,.2); }
+html.dark .all-leads-ai-panel { background: linear-gradient(135deg, #4c3a99, #3a2e73); box-shadow: none; }
+html.dark .al-kpi-chip.tone-purple { color: #a78bfa; background: #1b2138; }
+html.dark .al-kpi-chip.tone-red { color: #f87171; background: #2a1215; }
+html.dark .al-kpi-chip.tone-amber { color: #fbbf24; background: #2a2010; }
+html.dark .al-kpi-chip.tone-green { color: #34d399; background: #0c1f1a; }
+html.dark .al-kpi-chip.tone-blue { color: #60a5fa; background: #101b2e; }
+html.dark .al-empty-title { color: #f1f2f8; }
+html.dark .al-empty-sub { color: #9da3bb; }
 
 /* Dark mode – mobile overrides */
 @media (max-width: 800px) {
@@ -749,10 +864,16 @@ html.dark .all-leads-grow-card { box-shadow: 0 8px 32px rgba(68,19,246,.2); }
 
 /* ── Mobile lead card (enterprise) ────────────────────────────────── */
 .al-title-accent {
-  color: #2563eb;
+  background: linear-gradient(90deg, #4413f6, #8b7cf7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 html.dark .al-title-accent {
-  color: #60a5fa;
+  background: linear-gradient(90deg, #a78bfa, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .al-mobile-card {

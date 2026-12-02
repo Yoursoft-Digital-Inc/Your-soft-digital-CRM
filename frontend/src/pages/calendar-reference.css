@@ -1015,7 +1015,6 @@
   .calendar-reference-stat strong{font-size:20px;font-weight:700;letter-spacing:-.02em;color:#111827}
   .calendar-reference-stat small{font-size:9px;color:#9ca3af;margin-top:0}
   .calendar-reference-stat-icon{width:26px;height:26px;border-radius:50%}
-  .calendar-reference-stat-decor{display:none}
   .calendar-reference-stat-ring{width:28px;height:28px;border-radius:50%}
   .calendar-reference-stat-ring b{width:20px;height:20px;font-size:7px;border-radius:50%}
   /* Calendar grid – refined */
@@ -1235,6 +1234,13 @@
 .calendar-reference-legend b { margin-left: auto; color: #1e1e3f; font-weight: 600; white-space: nowrap; }
 .calendar-reference-dialog-search { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #e0e0ea; border-radius: 10px; color: #858597; }
 .calendar-reference-dialog-search input { border: 0; box-shadow: none; }
+/* Keep the neutral grey search box: no purple focus ring / border on the inner input */
+.calendar-reference-dialog-search input:focus,
+.calendar-reference-dialog-search input:focus-visible {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
 @media (max-width: 1279px) {
   .calendar-reference-left { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -1243,7 +1249,6 @@
   .calendar-reference-overview-item { gap: 6px; padding: 9px; }
 }
 .calendar-reference-stat { position: relative; overflow: hidden; }
-.calendar-reference-stat-decor { position: absolute; right: 10px; bottom: 6px; width: 50px; height: 42px; opacity: .7; pointer-events: none; }
 @media (max-width: 1279px) {
   .calendar-reference-left { order: 1; }
   .calendar-reference-main { order: 2; }

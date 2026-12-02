@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/drawer";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -2646,183 +2647,158 @@ const ClientListPage = () => {
         open={!!quickViewClient}
         onOpenChange={() => setQuickViewClient(null)}
       >
-        <DialogContent className="sm:max-w-[600px] rounded-md p-0 overflow-hidden">
+        <DialogContent className="zf-dialog sm:max-w-[880px] p-0 overflow-hidden">
           {quickViewClient && (
-            <>
-              {/* Header */}
-              <div className="relative p-6 bg-[#F1F5F9]/30">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#6c5ce7]/10 rounded-full blur-2xl" />
-                <div className="relative flex items-center gap-4">
+            <div className="zf-split">
+              <div className="zf-split-main">
+                <div className="zf-header">
                   {quickViewClient.profileImage ? (
                     <img
                       src={quickViewClient.profileImage}
                       alt={quickViewClient.clientName}
-                      className="w-16 h-16 rounded-md object-cover border-2 border-white/20"
+                      className="zf-header-avatar"
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-md bg-white/20 backdrop-blur flex items-center justify-center text-[#0F172A] font-bold text-xl">
-                      {getInitials(quickViewClient.clientName)}
+                    <div className="zf-header-icon">
+                      <Users size={20} />
                     </div>
                   )}
-                  <div>
-                    <h2 className="text-xl font-bold text-[#0F172A]">
-                      {quickViewClient.clientName}
-                    </h2>
-                    <p className="text-[#0F172A]/70">{quickViewClient.clientType}</p>
-                    <div className="flex items-center gap-2 mt-2">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold",
-                          quickViewClient.status === "Active"
-                            ? "bg-emerald-500/20 text-emerald-300"
-                            : "bg-[#F8FAFC]0/20 text-[#475569]"
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            "w-1.5 h-1.5 rounded-full",
-                            quickViewClient.status === "Active"
-                              ? "bg-emerald-400"
-                              : "bg-slate-400"
-                          )}
-                        />
-                        {quickViewClient.status}
-                      </span>
-                      {quickViewClient.clientCategory && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#D97706]/20 text-[#D97706] text-xs font-semibold">
-                          {quickViewClient.clientCategory}
-                        </span>
+                  <div className="zf-header-text">
+                    <div className="zf-header-title">{quickViewClient.clientName}</div>
+                    <div className="zf-header-desc">{quickViewClient.clientType}</div>
+                  </div>
+                  <div className="zf-header-badges">
+                    <span
+                      className={cn(
+                        "zf-badge",
+                        quickViewClient.status === "Active" ? "tone-green" : ""
                       )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-                {/* Contact Info */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <p className="text-xs text-[#475569] uppercase tracking-wider">
-                      Primary Contact
-                    </p>
-                    <p className="font-medium text-[#0F172A]">
-                      {quickViewClient.primaryContactName || "-"}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-[#475569] uppercase tracking-wider">
-                      Email
-                    </p>
-                    <p className="font-medium text-[#0F172A]">
-                      {quickViewClient.primaryEmail}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-[#475569] uppercase tracking-wider">
-                      Phone
-                    </p>
-                    <p className="font-medium text-[#0F172A]">
-                      {quickViewClient.phone || "-"}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-[#475569] uppercase tracking-wider">
-                      Location
-                    </p>
-                    <p className="font-medium text-[#0F172A]">
-                      {quickViewClient.city}
-                      {quickViewClient.state && `, ${quickViewClient.state}`}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Financial Stats */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-emerald-50 rounded-md">
-                    <p className="text-xs text-emerald-600 uppercase tracking-wider mb-1">
-                      Total Revenue
-                    </p>
-                    <p className="text-xl sm:text-2xl font-bold text-emerald-700">
-                      {formatCurrency(quickViewClient.totalRevenue)}
-                    </p>
-                  </div>
-                  <div
-                    className={cn(
-                      "p-4 rounded-md",
-                      (quickViewClient.outstandingBalance || 0) > 0
-                        ? "bg-red-50"
-                        : "bg-emerald-50"
+                    >
+                      <span className="zf-dot" style={{ backgroundColor: "currentColor" }} />
+                      {quickViewClient.status}
+                    </span>
+                    {quickViewClient.clientCategory && (
+                      <span className="zf-badge tone-amber">{quickViewClient.clientCategory}</span>
                     )}
-                  >
-                    <p
-                      className={cn(
-                        "text-xs uppercase tracking-wider mb-1",
-                        (quickViewClient.outstandingBalance || 0) > 0
-                          ? "text-red-600"
-                          : "text-emerald-600"
-                      )}
-                    >
-                      Outstanding Balance
-                    </p>
-                    <p
-                      className={cn(
-                        "text-xl sm:text-2xl font-bold",
-                        (quickViewClient.outstandingBalance || 0) > 0
-                          ? "text-red-700"
-                          : "text-emerald-700"
-                      )}
-                    >
-                      {formatCurrency(quickViewClient.outstandingBalance)}
-                    </p>
                   </div>
                 </div>
 
-                {/* Tags */}
-                {quickViewClient.tags && (
-                  <div>
-                    <p className="text-xs text-[#475569] uppercase tracking-wider mb-2">
-                      Tags
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {quickViewClient.tags.split(",").map((tag, i) => (
-                        <span
-                          key={i}
-                          className="px-3 py-1 rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm font-medium"
-                        >
-                          {tag.trim()}
-                        </span>
-                      ))}
+                <div className="zf-body">
+                  {/* Financial Stats */}
+                  <div className="zf-stat-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+                    <div className="zf-stat-tile tone-green">
+                      <strong>{formatCurrency(quickViewClient.totalRevenue)}</strong>
+                      <span>Total Revenue</span>
+                    </div>
+                    <div
+                      className={cn(
+                        "zf-stat-tile",
+                        (quickViewClient.outstandingBalance || 0) > 0 ? "tone-red" : "tone-green"
+                      )}
+                    >
+                      <strong>{formatCurrency(quickViewClient.outstandingBalance)}</strong>
+                      <span>Outstanding Balance</span>
                     </div>
                   </div>
-                )}
 
-                {/* Actions */}
-                <div className="flex gap-3 pt-4 border-t border-[rgba(15,23,42,0.06)]">
-                  <Button
+                  {/* Primary Contact */}
+                  <div className="zf-detail-row">
+                    <span className="zf-detail-chip tone-cyan">
+                      <User size={18} />
+                    </span>
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">Primary Contact</p>
+                      <p className="zf-detail-sub">{quickViewClient.primaryContactName || "-"}</p>
+                    </div>
+                  </div>
+
+                  {/* Email */}
+                  <div className="zf-detail-row">
+                    <span className="zf-detail-chip tone-blue">
+                      <Mail size={18} />
+                    </span>
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">Email</p>
+                      <p className="zf-detail-sub">{quickViewClient.primaryEmail}</p>
+                    </div>
+                  </div>
+
+                  {/* Phone */}
+                  <div className="zf-detail-row">
+                    <span className="zf-detail-chip tone-green">
+                      <Phone size={18} />
+                    </span>
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">Phone</p>
+                      <p className="zf-detail-sub">{quickViewClient.phone || "-"}</p>
+                    </div>
+                  </div>
+
+                  {/* Location */}
+                  <div className="zf-detail-row">
+                    <span className="zf-detail-chip tone-amber">
+                      <MapPin size={18} />
+                    </span>
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">Location</p>
+                      <p className="zf-detail-sub">
+                        {quickViewClient.city}
+                        {quickViewClient.state && `, ${quickViewClient.state}`}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Tags */}
+                  {quickViewClient.tags && (
+                    <div className="zf-detail-row">
+                      <span className="zf-detail-chip">
+                        <Tag size={18} />
+                      </span>
+                      <div className="zf-detail-main">
+                        <p className="zf-detail-title">Tags</p>
+                        <div className="flex flex-wrap gap-1.5 mt-1.5">
+                          {quickViewClient.tags.split(",").map((tag, i) => (
+                            <span key={i} className="zf-badge">
+                              {tag.trim()}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="zf-footer">
+                  <button
+                    type="button"
+                    className="zf-btn zf-btn-primary"
                     onClick={() => {
                       setQuickViewClient(null);
                       navigate(`/client-list/${quickViewClient.id}`);
                     }}
-                    className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
                   >
-                    <Eye size={16} className="mr-2" />
+                    <Eye size={15} />
                     View Full Profile
-                  </Button>
-                  <Button
-                    variant="outline"
+                  </button>
+                  <button
+                    type="button"
+                    className="zf-btn zf-btn-secondary"
                     onClick={() => {
                       setQuickViewClient(null);
                       navigate(`/client-list/${quickViewClient.id}/edit`);
                     }}
-                    className="flex-1 rounded-md border-[rgba(15,23,42,0.06)]"
                   >
-                    <Pencil size={16} className="mr-2" />
+                    <Pencil size={15} />
                     Edit Client
-                  </Button>
+                  </button>
                 </div>
               </div>
-            </>
+              <FormAside
+                variant="client"
+                title="Client at a glance"
+                caption="Contact, revenue and balance in one place"
+              />
+            </div>
           )}
         </DialogContent>
       </Dialog>

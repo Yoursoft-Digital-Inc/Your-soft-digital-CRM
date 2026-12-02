@@ -1054,7 +1054,6 @@ const ExpenseDetailsDialog = ({
 }) => {
   if (!expense) return null;
 
-  const statusColors = getStatusColor(expense.status);
   const categoryInfo = getCategoryInfo(expense.category);
   const CategoryIcon = categoryInfo.icon;
   const paymentInfo = getPaymentMethodInfo(expense.paymentMethod);
@@ -1062,200 +1061,242 @@ const ExpenseDetailsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
-          <DialogHeader>
-            <div className="flex items-center justify-between">
-              <DialogTitle className="text-xl font-bold text-[#0F172A]">
-                Expense Details
-              </DialogTitle>
-              <span className={cn(
-                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium capitalize",
-                statusColors.bg, statusColors.text
-              )}>
-                <span className={cn("w-2 h-2 rounded-full", statusColors.dot)} />
-                {expense.status}
-              </span>
+      <DialogContent className="zf-dialog sm:max-w-[880px] p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
+              <div className="zf-header-icon">
+                <CategoryIcon size={20} />
+              </div>
+              <DialogHeader className="zf-header-text">
+                <DialogTitle className="zf-header-title">{expense.item}</DialogTitle>
+                <DialogDescription className="zf-header-desc">{expense.vendor}</DialogDescription>
+              </DialogHeader>
+              <div className="zf-header-badges">
+                <span
+                  className={cn(
+                    "zf-badge capitalize",
+                    expense.status === "approved"
+                      ? "tone-green"
+                      : expense.status === "rejected"
+                        ? "tone-red"
+                        : "tone-amber"
+                  )}
+                >
+                  <span className="zf-dot" style={{ backgroundColor: "currentColor" }} />
+                  {expense.status}
+                </span>
+              </div>
             </div>
-          </DialogHeader>
-        </div>
 
-        <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-          {/* Header */}
-          <div className="flex items-start gap-4">
-            <div
-              className="w-14 h-14 rounded-md flex items-center justify-center"
-              style={{ backgroundColor: `${categoryInfo.color}15` }}
-            >
-              <CategoryIcon size={28} style={{ color: categoryInfo.color }} />
-            </div>
-            <div className="flex-1">
-              <h3 className="text-lg font-semibold text-[#0F172A]">{expense.item}</h3>
-              <p className="text-[#94A3B8]">{expense.vendor}</p>
+            <div className="zf-body">
+              {/* Amount */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-green">
+                  <CircleDollarSign size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title zf-amount">
+                    {formatCurrency(expense.amount, expense.currency)}
+                  </p>
+                  <p className="zf-detail-sub">{formatDate(expense.date)}</p>
+                </div>
+              </div>
+
+              {/* Description */}
               {expense.description && (
-                <p className="text-sm text-[#475569] mt-1">{expense.description}</p>
+                <div className="zf-detail-note">
+                  <p className="zf-detail-title">Description</p>
+                  <p className="zf-detail-sub">{expense.description}</p>
+                </div>
               )}
-            </div>
-            <div className="text-right">
-              <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-                {formatCurrency(expense.amount, expense.currency)}
-              </p>
-              <p className="text-sm text-[#475569]">{formatDate(expense.date)}</p>
-            </div>
-          </div>
 
-          {/* Details Grid */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-[#F8FAFC] rounded-md">
-              <p className="text-xs text-[#475569] mb-1">Category</p>
-              <div className="flex items-center gap-2">
-                <CategoryIcon size={16} style={{ color: categoryInfo.color }} />
-                <span className="font-medium text-[#0F172A]">{categoryInfo.name}</span>
+              {/* Category */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip">
+                  <CategoryIcon size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Category</p>
+                  <p className="zf-detail-sub">{categoryInfo.name}</p>
+                </div>
               </div>
-            </div>
-            <div className="p-4 bg-[#F8FAFC] rounded-md">
-              <p className="text-xs text-[#475569] mb-1">Payment Method</p>
-              <div className="flex items-center gap-2">
-                <PaymentIcon size={16} className="text-[#94A3B8]" />
-                <span className="font-medium text-[#0F172A]">{paymentInfo.name}</span>
-              </div>
-            </div>
-            <div className="p-4 bg-[#F8FAFC] rounded-md">
-              <p className="text-xs text-[#475569] mb-1">Submitted By</p>
-              <span className="font-medium text-[#0F172A]">{expense.submittedBy}</span>
-            </div>
-            <div className="p-4 bg-[#F8FAFC] rounded-md">
-              <p className="text-xs text-[#475569] mb-1">Approved By</p>
-              <span className="font-medium text-[#0F172A]">
-                {expense.approvedBy || "Pending"}
-              </span>
-            </div>
-          </div>
 
-          {/* Project & Client */}
-          {(expense.project || expense.client) && (
-            <div className="grid grid-cols-2 gap-4">
+              {/* Payment Method */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-blue">
+                  <PaymentIcon size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Payment Method</p>
+                  <p className="zf-detail-sub">{paymentInfo.name}</p>
+                </div>
+              </div>
+
+              {/* Submitted By */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-cyan">
+                  <UserCheck size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Submitted By</p>
+                  <p className="zf-detail-sub">{expense.submittedBy}</p>
+                </div>
+              </div>
+
+              {/* Approved By */}
+              <div className="zf-detail-row">
+                <span className={cn("zf-detail-chip", expense.approvedBy ? "tone-green" : "tone-amber")}>
+                  <CheckCircle2 size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Approved By</p>
+                  <p className="zf-detail-sub">{expense.approvedBy || "Pending"}</p>
+                </div>
+              </div>
+
+              {/* Project */}
               {expense.project && (
-                <div className="p-4 bg-[#F8FAFC] rounded-md">
-                  <p className="text-xs text-[#475569] mb-1">Project</p>
-                  <div className="flex items-center gap-2">
-                    <Briefcase size={16} className="text-[#1264ff]" />
-                    <span className="font-medium text-[#0F172A]">{expense.project}</span>
-                  </div>
-                </div>
-              )}
-              {expense.client && (
-                <div className="p-4 bg-[#F8FAFC] rounded-md">
-                  <p className="text-xs text-[#475569] mb-1">Client</p>
-                  <div className="flex items-center gap-2">
-                    <Users size={16} className="text-[#D97706]" />
-                    <span className="font-medium text-[#0F172A]">{expense.client}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Tags */}
-          {expense.tags && expense.tags.length > 0 && (
-            <div>
-              <p className="text-xs text-[#475569] mb-2">Tags</p>
-              <div className="flex flex-wrap gap-2">
-                {expense.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 bg-[#1264ff]/10 text-[#1264ff] rounded-md text-sm font-medium"
-                  >
-                    {tag}
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-blue">
+                    <Briefcase size={18} />
                   </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Notes */}
-          {expense.notes && (
-            <div className="p-4 bg-yellow-50 rounded-md border border-yellow-100">
-              <p className="text-xs text-yellow-600 font-medium mb-1">Notes</p>
-              <p className="text-sm text-yellow-800">{expense.notes}</p>
-            </div>
-          )}
-
-          {/* Receipt */}
-          <div className="p-4 bg-[#F8FAFC] rounded-md">
-            <p className="text-xs text-[#475569] mb-2">Receipt</p>
-            {expense.receiptUrl ? (
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-white rounded-md flex items-center justify-center border border-[rgba(15,23,42,0.06)]">
-                  <ImageIcon size={20} className="text-[#475569]" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-[#0F172A]">receipt.pdf</p>
-                  <p className="text-xs text-[#475569]">Uploaded on {formatDate(expense.createdAt)}</p>
-                </div>
-                <Button variant="outline" size="sm" className="rounded-md">
-                  <Download size={14} className="mr-1" />
-                  Download
-                </Button>
-              </div>
-            ) : (
-              <p className="text-sm text-[#94A3B8]">No receipt attached</p>
-            )}
-          </div>
-
-          {/* Timeline */}
-          <div>
-            <p className="text-xs text-[#475569] mb-3">Activity</p>
-            <div className="space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#1264ff]/10 flex items-center justify-center flex-shrink-0">
-                  <Plus size={14} className="text-[#1264ff]" />
-                </div>
-                <div>
-                  <p className="text-sm text-[#0F172A]">Expense created</p>
-                  <p className="text-xs text-[#475569]">{getRelativeTime(expense.createdAt)}</p>
-                </div>
-              </div>
-              {expense.status === "approved" && expense.approvedBy && (
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                    <CheckCircle2 size={14} className="text-green-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-[#0F172A]">Approved by {expense.approvedBy}</p>
-                    <p className="text-xs text-[#475569]">{getRelativeTime(expense.updatedAt || expense.createdAt)}</p>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Project</p>
+                    <p className="zf-detail-sub">{expense.project}</p>
                   </div>
                 </div>
               )}
+
+              {/* Client */}
+              {expense.client && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-amber">
+                    <Users size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Client</p>
+                    <p className="zf-detail-sub">{expense.client}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Tags */}
+              {expense.tags && expense.tags.length > 0 && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip">
+                    <Tag size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Tags</p>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {expense.tags.map((tag) => (
+                        <span key={tag} className="zf-badge tone-blue">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Notes */}
+              {expense.notes && (
+                <div className="zf-detail-note">
+                  <p className="zf-detail-title">Notes</p>
+                  <p className="zf-detail-sub">{expense.notes}</p>
+                </div>
+              )}
+
+              {/* Receipt */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-blue">
+                  <ImageIcon size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Receipt</p>
+                  {expense.receiptUrl ? (
+                    <>
+                      <p className="zf-detail-sub">receipt.pdf · Uploaded on {formatDate(expense.createdAt)}</p>
+                    </>
+                  ) : (
+                    <p className="zf-detail-sub">No receipt attached</p>
+                  )}
+                </div>
+                {expense.receiptUrl ? (
+                  <button type="button" className="zf-btn zf-btn-secondary zf-btn-sm">
+                    <Download size={14} />
+                    Download
+                  </button>
+                ) : null}
+              </div>
+
+              {/* Activity */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-purple">
+                  <Receipt size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Activity</p>
+                  <div className="zf-detail-list">
+                    <div className="zf-detail-person">
+                      <span className="zf-detail-chip tone-blue" style={{ width: 28, height: 28, borderRadius: 999 }}>
+                        <Plus size={13} />
+                      </span>
+                      <div className="zf-detail-main">
+                        <p className="zf-detail-title">Expense created</p>
+                        <p className="zf-detail-sub">{getRelativeTime(expense.createdAt)}</p>
+                      </div>
+                    </div>
+                    {expense.status === "approved" && expense.approvedBy && (
+                      <div className="zf-detail-person">
+                        <span className="zf-detail-chip tone-green" style={{ width: 28, height: 28, borderRadius: 999 }}>
+                          <CheckCircle2 size={13} />
+                        </span>
+                        <div className="zf-detail-main">
+                          <p className="zf-detail-title">Approved by {expense.approvedBy}</p>
+                          <p className="zf-detail-sub">{getRelativeTime(expense.updatedAt || expense.createdAt)}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="zf-footer">
+              {expense.status === "pending" && (
+                <>
+                  <button
+                    type="button"
+                    className="zf-btn zf-btn-danger"
+                    onClick={() => onStatusChange("rejected")}
+                  >
+                    <X size={15} />
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    className="zf-btn zf-btn-success"
+                    onClick={() => onStatusChange("approved")}
+                  >
+                    <CheckCircle2 size={15} />
+                    Approve
+                  </button>
+                </>
+              )}
+              <button type="button" className="zf-btn zf-btn-secondary" onClick={onEdit}>
+                <Pencil size={15} />
+                Edit
+              </button>
             </div>
           </div>
+          <FormAside
+            variant="payment"
+            title="Expense at a glance"
+            caption="Amounts, approvals and receipts in one place"
+          />
         </div>
-
-        <DialogFooter className="p-6 pt-0 gap-3 border-t border-[rgba(15,23,42,0.06)]">
-          {expense.status === "pending" && (
-            <>
-              <Button
-                variant="outline"
-                onClick={() => onStatusChange("rejected")}
-                className="rounded-md text-red-600 border-red-200 hover:bg-red-50"
-              >
-                <X size={16} className="mr-2" />
-                Reject
-              </Button>
-              <Button
-                onClick={() => onStatusChange("approved")}
-                className="bg-green-500 hover:bg-green-600 text-[#0F172A] rounded-md"
-              >
-                <CheckCircle2 size={16} className="mr-2" />
-                Approve
-              </Button>
-            </>
-          )}
-          <Button variant="outline" onClick={onEdit} className="rounded-md">
-            <Pencil size={16} className="mr-2" />
-            Edit
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

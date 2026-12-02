@@ -21,6 +21,7 @@ import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FormIllustration } from "@/components/forms/FormIllustration";
+import { FormAside } from "@/components/forms/FormShell";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Select,
@@ -1731,19 +1732,18 @@ const TaskDetailsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0EEFF]">
-          <div className="flex items-start justify-between">
-            <div className="flex items-start gap-4">
+      <DialogContent className="zf-dialog sm:max-w-[880px] p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
               <button
                 onClick={onToggleComplete}
                 aria-label={task.status === "completed" ? "Mark task incomplete" : "Complete task"}
                 disabled={!canUpdate}
                 className={cn(
-                  "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all mt-1",
+                  "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all",
                   task.status === "completed"
-                    ? "bg-green-500 border-green-500 text-[#0F172A]"
+                    ? "bg-green-500 border-green-500 text-white"
                     : canUpdate
                       ? "border-slate-300 hover:border-[#6637F4]"
                       : "border-slate-300 cursor-default"
@@ -1751,250 +1751,257 @@ const TaskDetailsDialog = ({
               >
                 {task.status === "completed" && <Check size={14} />}
               </button>
-              <div>
+              <div className="zf-header-icon">
+                <CategoryIcon size={20} />
+              </div>
+              <DialogHeader className="zf-header-text">
                 <DialogTitle
                   className={cn(
-                    "text-xl font-bold text-[#0F172A]",
-                    task.status === "completed" && "line-through text-[#475569]"
+                    "zf-header-title",
+                    task.status === "completed" && "line-through opacity-60"
                   )}
                 >
                   {task.title}
                 </DialogTitle>
-                <div className="flex items-center gap-2 mt-2">
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium"
-                    style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
-                  >
-                    <StatusIcon size={12} />
-                    {statusInfo.name}
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium"
-                    style={{ backgroundColor: priorityInfo.bgColor, color: priorityInfo.color }}
-                  >
-                    <Flag size={12} />
-                    {priorityInfo.name}
-                  </span>
-                </div>
-              </div>
-            </div>
-            {canUpdate ? (
-              <button
-                onClick={onToggleStar}
-                className="p-2 rounded-md hover:bg-white/10 transition-colors"
-              >
-                {task.isStarred ? (
-                  <Star size={20} className="text-yellow-500 fill-yellow-500" />
-                ) : (
-                  <Star size={20} className="text-[#475569]" />
-                )}
-              </button>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-          {/* Description */}
-          {task.description && (
-            <div>
-              <h3 className="text-sm font-semibold text-[#0F172A] mb-2">Description</h3>
-              <p className="text-sm text-[#475569] whitespace-pre-wrap">{task.description}</p>
-            </div>
-          )}
-
-          {/* Details Grid */}
-          <div className="grid grid-cols-2 gap-4">
-            {/* Project */}
-            {task.project && (
-              <div className="p-4 bg-[#F7F7FB] rounded-md">
-                <p className="text-xs text-[#475569] mb-1">Project</p>
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: task.projectColor }}
-                  />
-                  <span className="font-medium text-[#0F172A]">{task.project}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Category */}
-            <div className="p-4 bg-[#F7F7FB] rounded-md">
-              <p className="text-xs text-[#475569] mb-1">Category</p>
-              <div className="flex items-center gap-2">
-                <CategoryIcon size={16} style={{ color: categoryInfo.color }} />
-                <span className="font-medium text-[#0F172A]">{categoryInfo.name}</span>
-              </div>
-            </div>
-
-            {/* Due Date */}
-            {task.dueDate && (
-              <div
-                className={cn(
-                  "p-4 rounded-md",
-                  overdue ? "bg-red-50 border border-red-100" : "bg-[#F7F7FB]"
-                )}
-              >
-                <p className={cn("text-xs mb-1", overdue ? "text-red-500" : "text-[#475569]")}>
-                  Due Date
-                </p>
-                <div className="flex items-center gap-2">
-                  <CalendarIcon size={16} className={overdue ? "text-red-500" : "text-[#94A3B8]"} />
-                  <span className={cn("font-medium", overdue ? "text-red-600" : "text-[#0F172A]")}>
-                    {formatDate(task.dueDate)}
-                    {overdue && " (Overdue)"}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Estimated Time */}
-            {task.estimatedTime && (
-              <div className="p-4 bg-[#F7F7FB] rounded-md">
-                <p className="text-xs text-[#475569] mb-1">Estimated Time</p>
-                <div className="flex items-center gap-2">
-                  <Clock size={16} className="text-[#94A3B8]" />
-                  <span className="font-medium text-[#0F172A]">
-                    {formatTime(task.estimatedTime)}
-                  </span>
-                  {task.actualTime && (
-                    <span className="text-sm text-[#475569]">
-                      ({formatTime(task.actualTime)} spent)
-                    </span>
+                <DialogDescription className="zf-header-desc">
+                  {categoryInfo.name}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="zf-header-badges">
+                <span
+                  className={cn(
+                    "zf-badge",
+                    task.status === "completed"
+                      ? "tone-green"
+                      : task.status === "in_progress"
+                        ? "tone-blue"
+                        : "tone-amber"
                   )}
+                >
+                  <StatusIcon size={11} />
+                  {statusInfo.name}
+                </span>
+                <span
+                  className={cn(
+                    "zf-badge",
+                    task.priority === "high"
+                      ? "tone-red"
+                      : task.priority === "medium"
+                        ? "tone-amber"
+                        : "tone-cyan"
+                  )}
+                >
+                  <Flag size={11} />
+                  {priorityInfo.name}
+                </span>
+                {canUpdate ? (
+                  <button
+                    type="button"
+                    onClick={onToggleStar}
+                    className="zf-star-btn"
+                    aria-label={task.isStarred ? "Unstar task" : "Star task"}
+                  >
+                    {task.isStarred ? (
+                      <Star size={18} className="text-yellow-500 fill-yellow-500" />
+                    ) : (
+                      <Star size={18} />
+                    )}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="zf-body">
+              {/* Description */}
+              {task.description && (
+                <div className="zf-detail-note">
+                  <p className="zf-detail-title">Description</p>
+                  <p className="zf-detail-sub whitespace-pre-wrap">{task.description}</p>
+                </div>
+              )}
+
+              {/* Project */}
+              {task.project && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip">
+                    <span className="zf-dot" style={{ backgroundColor: task.projectColor }} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Project</p>
+                    <p className="zf-detail-sub">{task.project}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Category */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-cyan">
+                  <CategoryIcon size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Category</p>
+                  <p className="zf-detail-sub">{categoryInfo.name}</p>
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* Assignees */}
-          {task.assignees && task.assignees.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-[#0F172A] mb-3">
-                Assignees ({task.assignees.length})
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {task.assignees.map((assignee) => (
-                  <div
-                    key={assignee.id}
-                    className="flex items-center gap-2 px-3 py-2 bg-[#F7F7FB] rounded-md"
-                  >
-                    <Avatar className="h-7 w-7">
-                      <AvatarImage src={assignee.avatar} />
-                      <AvatarFallback className="text-xs bg-slate-200">
-                        {getInitials(assignee.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="text-sm font-medium text-[#0F172A]">{assignee.name}</p>
-                      <p className="text-xs text-[#94A3B8]">{assignee.email}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Subtasks */}
-          {task.subtasks && task.subtasks.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-[#0F172A]">
-                  Subtasks ({task.subtasks.filter((st) => st.completed).length}/{task.subtasks.length})
-                </h3>
-                <span className="text-sm text-[#6637F4] font-medium">{subtaskProgress}%</span>
-              </div>
-              <Progress value={subtaskProgress} className="h-2 mb-3" />
-              <div className="space-y-2">
-                {task.subtasks.map((subtask) => (
-                  <div
-                    key={subtask.id}
-                    onClick={() => {
-                      if (canUpdate) {
-                        onToggleSubtask(subtask.id);
-                      }
-                    }}
-                    className={cn(
-                      "flex items-center gap-3 p-3 bg-[#F7F7FB] rounded-md transition-colors",
-                      canUpdate ? "cursor-pointer hover:bg-white/10" : "cursor-default"
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
-                        subtask.completed
-                          ? "bg-green-500 border-green-500 text-[#0F172A]"
-                          : "border-slate-300"
-                      )}
-                    >
-                      {subtask.completed && <Check size={12} />}
-                    </div>
-                    <span
-                      className={cn(
-                        "flex-1 text-sm",
-                        subtask.completed && "line-through text-[#475569]"
-                      )}
-                    >
-                      {subtask.title}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Tags */}
-          {task.tags && task.tags.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-[#0F172A] mb-3">Tags</h3>
-              <div className="flex flex-wrap gap-2">
-                {task.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 bg-[#6637F4]/10 text-[#6637F4] rounded-md text-sm font-medium"
-                  >
-                    #{tag}
+              {/* Due Date */}
+              {task.dueDate && (
+                <div className="zf-detail-row">
+                  <span className={cn("zf-detail-chip", overdue ? "tone-red" : "tone-amber")}>
+                    <CalendarIcon size={18} />
                   </span>
-                ))}
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Due Date</p>
+                    <p className={cn("zf-detail-sub", overdue && "tone-red-text")}>
+                      {formatDate(task.dueDate)}
+                      {overdue && " (Overdue)"}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Estimated Time */}
+              {task.estimatedTime && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-blue">
+                    <Clock size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Estimated Time</p>
+                    <p className="zf-detail-sub">
+                      {formatTime(task.estimatedTime)}
+                      {task.actualTime && ` (${formatTime(task.actualTime)} spent)`}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Assignees */}
+              {task.assignees && task.assignees.length > 0 && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-cyan">
+                    <Users size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Assignees ({task.assignees.length})</p>
+                    <div className="zf-detail-list">
+                      {task.assignees.map((assignee) => (
+                        <div key={assignee.id} className="zf-detail-person">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={assignee.avatar} />
+                            <AvatarFallback className="text-xs bg-slate-200">
+                              {getInitials(assignee.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="zf-detail-main">
+                            <p className="zf-detail-title">{assignee.name}</p>
+                            <p className="zf-detail-sub">{assignee.email}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Subtasks */}
+              {task.subtasks && task.subtasks.length > 0 && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-green">
+                    <ListChecks size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <div className="flex items-center justify-between">
+                      <p className="zf-detail-title">
+                        Subtasks ({task.subtasks.filter((st) => st.completed).length}/{task.subtasks.length})
+                      </p>
+                      <span className="zf-badge">{subtaskProgress}%</span>
+                    </div>
+                    <Progress value={subtaskProgress} className="h-2 my-2" />
+                    <div className="zf-detail-list">
+                      {task.subtasks.map((subtask) => (
+                        <div
+                          key={subtask.id}
+                          onClick={() => {
+                            if (canUpdate) {
+                              onToggleSubtask(subtask.id);
+                            }
+                          }}
+                          className={cn(
+                            "zf-detail-person",
+                            canUpdate ? "cursor-pointer" : "cursor-default"
+                          )}
+                        >
+                          <div
+                            className={cn(
+                              "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
+                              subtask.completed
+                                ? "bg-green-500 border-green-500 text-white"
+                                : "border-slate-300"
+                            )}
+                          >
+                            {subtask.completed && <Check size={12} />}
+                          </div>
+                          <span
+                            className={cn(
+                              "flex-1 text-sm",
+                              subtask.completed && "line-through text-[#475569]"
+                            )}
+                          >
+                            {subtask.title}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Tags */}
+              {task.tags && task.tags.length > 0 && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip">
+                    <Tag size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Tags</p>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {task.tags.map((tag) => (
+                        <span key={tag} className="zf-badge">
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="zf-footer">
+              <div className="zf-footer-info">
+                Created by {task.createdBy} · {formatDate(task.createdAt)}
+                {task.completedDate && ` · Completed ${formatDate(task.completedDate)}`}
               </div>
+              {canDelete ? (
+                <button type="button" className="zf-btn zf-btn-danger" onClick={onDelete}>
+                  <Trash2 size={15} />
+                  Delete
+                </button>
+              ) : null}
+              {canUpdate ? (
+                <button type="button" className="zf-btn zf-btn-primary" onClick={onEdit}>
+                  <Pencil size={15} />
+                  Edit Task
+                </button>
+              ) : null}
             </div>
-          )}
-
-          {/* Activity Info */}
-          <div className="pt-4 border-t border-[rgba(15,23,42,0.06)]">
-            <div className="flex items-center justify-between text-sm text-[#94A3B8]">
-              <span>Created by {task.createdBy}</span>
-              <span>{formatDate(task.createdAt)}</span>
-            </div>
-            {task.completedDate && (
-              <p className="text-sm text-green-600 mt-1">
-                Completed on {formatDate(task.completedDate)}
-              </p>
-            )}
           </div>
+          <FormAside
+            variant="task"
+            title="Task at a glance"
+            caption="Status, subtasks and assignees in one place"
+          />
         </div>
-
-        <DialogFooter className="p-6 pt-0 gap-3 border-t border-[rgba(15,23,42,0.06)]">
-          {canDelete ? (
-            <Button
-              variant="outline"
-              onClick={onDelete}
-              className="rounded-md text-red-600 border-red-200 hover:bg-red-50"
-            >
-              <Trash2 size={16} className="mr-2" />
-              Delete
-            </Button>
-          ) : null}
-          {canUpdate ? (
-            <Button
-              onClick={onEdit}
-              className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md"
-            >
-              <Pencil size={16} className="mr-2" />
-              Edit Task
-            </Button>
-          ) : null}
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

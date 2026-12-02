@@ -1703,37 +1703,43 @@ const FilePreviewDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-5xl w-[95vw] p-0 rounded-xl overflow-hidden max-h-[95vh]">
+      <DialogContent className="zf-dialog max-w-5xl w-[95vw] p-0 overflow-hidden">
         <DialogHeader className="sr-only">
           <DialogTitle>{file.name}</DialogTitle>
           <DialogDescription>Preview of {file.name}</DialogDescription>
         </DialogHeader>
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-lg bg-[#6c5ce7]/10 flex items-center justify-center flex-shrink-0">
-              <FileText size={20} className="text-[#6c5ce7]" />
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
+              <div className="zf-header-icon">
+                <FileText size={20} />
+              </div>
+              <div className="zf-header-text">
+                <div className="zf-header-title" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{file.name}</div>
+                <div className="zf-header-desc">
+                  {file.fileType?.toUpperCase()} • {file.sizeFormatted} • {file.modified}
+                </div>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h3 className="font-semibold text-[#0F172A] truncate">{file.name}</h3>
-              <p className="text-xs text-[#94A3B8]">{file.fileType?.toUpperCase()} • {file.sizeFormatted} • {file.modified}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onDownload}
-              className="rounded-md border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]"
-            >
-              <Download size={14} className="mr-1" /> Download
-            </Button>
-          </div>
-        </div>
 
-        {/* Preview Content */}
-        <div className="p-4 overflow-auto" style={{ maxHeight: 'calc(95vh - 80px)' }}>
-          {renderPreview()}
+            {/* Preview Content */}
+            <div className="zf-body">
+              {renderPreview()}
+            </div>
+
+            <div className="zf-footer">
+              <div className="zf-footer-info">{file.sizeFormatted} • {file.modified}</div>
+              <button type="button" className="zf-btn zf-btn-primary" onClick={onDownload}>
+                <Download size={15} />
+                Download
+              </button>
+            </div>
+          </div>
+          <FormAside
+            variant="document"
+            title="File preview"
+            caption="Preview, verify and download in one place"
+          />
         </div>
       </DialogContent>
     </Dialog>

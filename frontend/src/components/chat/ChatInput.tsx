@@ -7,12 +7,14 @@ import {
   Smile,
   Send,
   Mic,
+  Phone,
   Image as ImageIcon,
   FileText,
   MapPin,
   Contact,
   X,
 } from "lucide-react";
+import { zfPrompt } from "@/components/forms/ZfPrompt";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -106,31 +108,55 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
     }
   };
 
-  const handleInsertLocation = () => {
-    const address = window.prompt("Enter the address or site location");
+  const handleInsertLocation = async () => {
+    const address = await zfPrompt({
+      title: "Insert Location",
+      label: "Enter the address or site location",
+      placeholder: "123 Main St, Toronto",
+      confirmText: "Insert Location",
+      icon: MapPin,
+    });
     if (!address?.trim()) return;
     const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(address.trim())}`;
     setMessageInput((prev) => `${prev}${prev ? " " : ""}${address.trim()} ${mapsUrl}`.trim());
   };
 
-  const handleInsertContact = () => {
-    const contactName = window.prompt("Enter the contact name");
+  const handleInsertContact = async () => {
+    const contactName = await zfPrompt({
+      title: "Insert Contact",
+      label: "Enter the contact name",
+      placeholder: "Jane Doe",
+      confirmText: "Next",
+      icon: Contact,
+    });
     if (!contactName?.trim()) return;
-    const contactValue = window.prompt("Enter the phone number or email");
+    const contactValue = await zfPrompt({
+      title: "Insert Contact",
+      label: "Enter the phone number or email",
+      placeholder: "+1 555 000 0000 or jane@example.com",
+      confirmText: "Insert Contact",
+      icon: Phone,
+    });
     if (!contactValue?.trim()) return;
     setMessageInput((prev) =>
       `${prev}${prev ? "\n" : ""}Contact: ${contactName.trim()} - ${contactValue.trim()}`.trim(),
     );
   };
 
-  const handleVoiceInput = () => {
+  const handleVoiceInput = async () => {
     const SpeechRecognitionCtor =
       typeof window !== "undefined"
         ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
         : undefined;
 
     if (!SpeechRecognitionCtor) {
-      const dictatedText = window.prompt("Voice input is not available in this browser. Type what you want to add:");
+      const dictatedText = await zfPrompt({
+        title: "Voice Input Unavailable",
+        label: "Voice input is not available in this browser. Type what you want to add.",
+        placeholder: "Type your message…",
+        confirmText: "Add Text",
+        icon: Mic,
+      });
       if (dictatedText?.trim()) {
         setMessageInput((prev) => `${prev}${prev ? " " : ""}${dictatedText.trim()}`.trim());
       }

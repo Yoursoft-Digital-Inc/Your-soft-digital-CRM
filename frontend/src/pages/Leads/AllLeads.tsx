@@ -46,6 +46,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { FormIllustration } from "@/components/forms/FormIllustration";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -597,6 +598,7 @@ const StatCard = ({
   changeLabel,
   icon: Icon,
   color,
+  tone = "purple",
   prefix = "",
   suffix = "",
   delay = 0,
@@ -608,28 +610,36 @@ const StatCard = ({
   changeLabel?: string;
   icon: LucideIcon;
   color: string;
+  tone?: string;
   prefix?: string;
   suffix?: string;
   delay?: number;
   sparklineData?: number[];
 }) => {
-  // Generate sparkline path from data
+  // Generate a smooth (catmull-rom) sparkline path from data
   const sparklinePath = useMemo(() => {
     const data = sparklineData || [];
     if (data.length < 2) return "";
     const max = Math.max(...data);
     const min = Math.min(...data);
     const range = max - min || 1;
-    const width = 120;
+    const width = 96;
     const height = 30;
     const step = width / (data.length - 1);
-    return data
-      .map((v, i) => {
-        const x = i * step;
-        const y = height - ((v - min) / range) * (height - 4) - 2;
-        return `${i === 0 ? "M" : "L"} ${x} ${y}`;
-      })
-      .join(" ");
+    const pts = data.map(
+      (v, i) => [i * step, height - ((v - min) / range) * (height - 6) - 3] as const
+    );
+    let path = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      path += ` C ${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${
+        p2[0] - (p3[0] - p1[0]) / 6
+      } ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`;
+    }
+    return path;
   }, [sparklineData]);
 
   return (
@@ -641,12 +651,6 @@ const StatCard = ({
       className="al-kpi-card group"
     >
       <div className="al-kpi-top">
-        <div
-          className="kpi-icon-container"
-          style={{ backgroundColor: `${color}15`, color }}
-        >
-          <Icon size={18} />
-        </div>
         <div className="al-kpi-text">
           <p className="kpi-title">{title}</p>
           <p className="kpi-value">
@@ -664,35 +668,43 @@ const StatCard = ({
               <span>{Math.abs(change)}%</span>
               {changeLabel && <span className="kpi-trend-label">{changeLabel}</span>}
             </div>
-          ) : changeLabel ? <div className="kpi-trend-label al-kpi-caption">{changeLabel}</div> : null}
+          ) : null}
         </div>
+        <span className={`al-kpi-chip tone-${tone}`}>
+          <Icon size={19} />
+        </span>
       </div>
 
-      {/* Sparkline Chart */}
-      {sparklinePath && (
-        <div className="al-kpi-sparkline">
-          <svg width="160" height="36" viewBox="0 0 120 30" preserveAspectRatio="none">
+      {/* Soft gradient sparkline + caption footer */}
+      <div className="al-kpi-foot">
+        {change === undefined && changeLabel ? (
+          <p className="al-kpi-caption">{changeLabel}</p>
+        ) : (
+          <span />
+        )}
+        {sparklinePath && (
+          <svg className="al-kpi-spark" viewBox="0 0 96 30" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id={`sparkGrad-${title.replace(/\s+/g, "")}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={color} stopOpacity="0.15" />
+                <stop offset="0%" stopColor={color} stopOpacity="0.22" />
                 <stop offset="100%" stopColor={color} stopOpacity="0" />
               </linearGradient>
             </defs>
             <path
-              d={sparklinePath + ` L 120 30 L 0 30 Z`}
+              d={sparklinePath + ` L 96 30 L 0 30 Z`}
               fill={`url(#sparkGrad-${title.replace(/\s+/g, "")})`}
             />
             <path
               d={sparklinePath}
               fill="none"
               stroke={color}
-              strokeWidth="1.5"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </svg>
-        </div>
-      )}
+        )}
+      </div>
     </motion.div>
   );
 };
@@ -2989,64 +3001,61 @@ const LeadDetailsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="relative p-6 border-b border-[rgba(15,23,42,0.06)] /10 via-transparent/10">
-          <div className="flex items-start gap-4">
-            <div className="relative">
-              <Avatar className="h-16 w-16 border-2 border-white card-shadow">
-                <AvatarImage src={lead.avatar} />
-                <AvatarFallback className="bg-[#F1F5F9]/70 text-[#0F172A] font-bold text-lg">
-                  {getInitials(lead.firstName, lead.lastName)}
-                </AvatarFallback>
-              </Avatar>
-              <div
-                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center border-2 border-white"
-                style={{ backgroundColor: sourceInfo.color }}
-              >
-                <SourceIcon size={12} className="text-[#0F172A]" />
-              </div>
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-xl font-bold text-[#0F172A]">
+      <DialogContent className="zf-dialog sm:max-w-[880px] p-0 overflow-hidden">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Lead details</DialogTitle>
+          <DialogDescription>
+            Details for {lead.firstName} {lead.lastName}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
+              {lead.avatar ? (
+                <img
+                  src={lead.avatar}
+                  alt={`${lead.firstName} ${lead.lastName}`}
+                  className="zf-header-avatar"
+                />
+              ) : (
+                <div className="zf-header-icon">
+                  <User size={20} />
+                </div>
+              )}
+              <div className="zf-header-text">
+                <div className="zf-header-title">
                   {lead.firstName} {lead.lastName}
-                </h2>
+                </div>
+                <div className="zf-header-desc">
+                  {lead.jobTitle}
+                  {lead.companyName ? ` · ${lead.companyName}` : ""}
+                </div>
+              </div>
+              <div className="zf-header-badges">
                 <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
+                  className="zf-badge"
                   style={{ backgroundColor: tempInfo.bg, color: tempInfo.color }}
                 >
-                  <TempIcon size={12} />
+                  <TempIcon size={11} />
                   {tempInfo.label}
                 </span>
-              </div>
-              <p className="text-[#475569]">{lead.jobTitle}</p>
-              <p className="text-sm text-[#94A3B8]">{lead.companyName}</p>
-            </div>
-            <span
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium"
-              style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
-            >
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: statusInfo.color }} />
-              {statusInfo.name}
-            </span>
-          </div>
-        </div>
-
-        <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-          {/* Score & Value */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-[#F7F7FB] rounded-md">
-              <p className="text-xs text-[#475569] mb-2">Lead Score</p>
-              <div className="flex items-center gap-3">
                 <span
-                  className="text-3xl font-bold"
-                  style={{ color: getScoreColor(lead.leadScore) }}
+                  className="zf-badge"
+                  style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
                 >
-                  {lead.leadScore}
+                  <span className="zf-dot" style={{ backgroundColor: "currentColor" }} />
+                  {statusInfo.name}
                 </span>
-                <div className="flex-1">
-                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              </div>
+            </div>
+
+            <div className="zf-body">
+              {/* Score & Value */}
+              <div className="zf-stat-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+                <div className="zf-stat-tile">
+                  <strong style={{ color: getScoreColor(lead.leadScore) }}>{lead.leadScore}</strong>
+                  <span>Lead Score</span>
+                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -3056,261 +3065,276 @@ const LeadDetailsDialog = ({
                     />
                   </div>
                 </div>
+                <div className="zf-stat-tile tone-green">
+                  <strong>{formatCurrency(lead.potentialValue, lead.currency)}</strong>
+                  <span>Potential Value</span>
+                </div>
               </div>
-            </div>
-            <div className="p-4 bg-[#F7F7FB] rounded-md">
-              <p className="text-xs text-[#475569] mb-2">Potential Value</p>
-              <span className="text-3xl font-bold text-[#0F172A]">
-                {formatCurrency(lead.potentialValue, lead.currency)}
-              </span>
-            </div>
-          </div>
 
-          {/* Contact Info */}
-          <div>
-            <h3 className="text-sm font-semibold text-[#0F172A] mb-3">Contact Information</h3>
-            <div className="grid grid-cols-2 gap-3">
-              <a
-                href={`mailto:${lead.email}`}
-                className="flex items-center gap-3 p-3 bg-[#F7F7FB] rounded-md hover:bg-white/10 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-md bg-blue-100 flex items-center justify-center">
-                  <Mail size={18} className="text-[#6637F4]" />
+              {/* Contact Information */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-blue">
+                  <Mail size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Email</p>
+                  <p className="zf-detail-sub">
+                    <a href={`mailto:${lead.email}`}>{lead.email}</a>
+                  </p>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-[#475569]">Email</p>
-                  <p className="text-sm font-medium text-[#0F172A] truncate">{lead.email}</p>
+              </div>
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-green">
+                  <Phone size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Phone</p>
+                  <p className="zf-detail-sub">
+                    <a href={`tel:${lead.phone}`}>{lead.phone}</a>
+                  </p>
                 </div>
-              </a>
-              <a
-                href={`tel:${lead.phone}`}
-                className="flex items-center gap-3 p-3 bg-[#F7F7FB] rounded-md hover:bg-white/10 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-md bg-green-100 flex items-center justify-center">
-                  <Phone size={18} className="text-green-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-[#475569]">Phone</p>
-                  <p className="text-sm font-medium text-[#0F172A] truncate">{lead.phone}</p>
-                </div>
-              </a>
-              <div className="flex items-center gap-3 p-3 bg-[#F7F7FB] rounded-md">
-                <div className="w-10 h-10 rounded-md bg-purple-100 flex items-center justify-center">
-                  <MapPin size={18} className="text-purple-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-[#475569]">Location</p>
-                  <p className="text-sm font-medium text-[#0F172A] truncate">{lead.location}</p>
+              </div>
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-amber">
+                  <MapPin size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Location</p>
+                  <p className="zf-detail-sub">{lead.location}</p>
                 </div>
               </div>
               {lead.website && (
-                <a
-                  href={lead.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 bg-[#F7F7FB] rounded-md hover:bg-white/10 transition-colors"
-                >
-                  <div className="w-10 h-10 rounded-md bg-[#6637F4]/10 flex items-center justify-center">
-                    <Globe size={18} className="text-[#6637F4]" />
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip">
+                    <Globe size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Website</p>
+                    <p className="zf-detail-sub">
+                      <a href={lead.website} target="_blank" rel="noopener noreferrer">
+                        {lead.website} <ExternalLink size={11} />
+                      </a>
+                    </p>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs text-[#475569]">Website</p>
-                    <p className="text-sm font-medium text-[#0F172A] truncate">{lead.website}</p>
-                  </div>
-                  <ExternalLink size={14} className="text-[#475569]" />
-                </a>
+                </div>
               )}
-            </div>
-          </div>
 
-          {/* Social Links */}
-          {lead.socialLinks && Object.keys(lead.socialLinks).length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-[#0F172A] mb-3">Social Profiles</h3>
-              <div className="flex items-center gap-2">
-                {lead.socialLinks.linkedin && (
-                  <a
-                    href={lead.socialLinks.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 bg-[#0A66C2]/10 rounded-md hover:bg-[#0A66C2]/20 transition-colors"
-                  >
-                    <Linkedin size={20} className="text-[#0A66C2]" />
-                  </a>
-                )}
-                {lead.socialLinks.twitter && (
-                  <a
-                    href={lead.socialLinks.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 bg-[#1DA1F2]/10 rounded-md hover:bg-[#1DA1F2]/20 transition-colors"
-                  >
-                    <Twitter size={20} className="text-[#1DA1F2]" />
-                  </a>
-                )}
-                {lead.socialLinks.facebook && (
-                  <a
-                    href={lead.socialLinks.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 bg-[#1877F2]/10 rounded-md hover:bg-[#1877F2]/20 transition-colors"
-                  >
-                    <Facebook size={20} className="text-[#1877F2]" />
-                  </a>
-                )}
-              </div>
-            </div>
-          )}
+              {/* Social Profiles */}
+              {lead.socialLinks && Object.keys(lead.socialLinks).length > 0 && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-cyan">
+                    <Globe size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Social Profiles</p>
+                    <div className="flex items-center gap-2 mt-1.5">
+                      {lead.socialLinks.linkedin && (
+                        <a
+                          href={lead.socialLinks.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 bg-[#0A66C2]/10 rounded-md hover:bg-[#0A66C2]/20 transition-colors"
+                        >
+                          <Linkedin size={18} className="text-[#0A66C2]" />
+                        </a>
+                      )}
+                      {lead.socialLinks.twitter && (
+                        <a
+                          href={lead.socialLinks.twitter}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 bg-[#1DA1F2]/10 rounded-md hover:bg-[#1DA1F2]/20 transition-colors"
+                        >
+                          <Twitter size={18} className="text-[#1DA1F2]" />
+                        </a>
+                      )}
+                      {lead.socialLinks.facebook && (
+                        <a
+                          href={lead.socialLinks.facebook}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 bg-[#1877F2]/10 rounded-md hover:bg-[#1877F2]/20 transition-colors"
+                        >
+                          <Facebook size={18} className="text-[#1877F2]" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
-          {/* Lead Details */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-[#F7F7FB] rounded-md">
-              <p className="text-xs text-[#475569] mb-1">Lead Source</p>
-              <div className="flex items-center gap-2">
-                <SourceIcon size={16} style={{ color: sourceInfo.color }} />
-                <span className="font-medium text-[#0F172A]">{sourceInfo.name}</span>
+              {/* Lead Source */}
+              <div className="zf-detail-row">
+                <span
+                  className="zf-detail-chip"
+                  style={{ background: `${sourceInfo.color}1a`, color: sourceInfo.color }}
+                >
+                  <SourceIcon size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Lead Source</p>
+                  <p className="zf-detail-sub">{sourceInfo.name}</p>
+                </div>
               </div>
-            </div>
-            <div className="p-4 bg-[#F7F7FB] rounded-md">
-              <p className="text-xs text-[#475569] mb-1">Assigned To</p>
-              <div className="flex items-center gap-2">
-                {lead.assignedTo ? (
-                  <>
-                    <Avatar className="h-5 w-5">
-                      <AvatarFallback className="text-xs bg-slate-200">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
-                    </Avatar>
-                    <span className="font-medium text-[#0F172A]">{lead.assignedTo}</span>
-                  </>
-                ) : (
-                  <span className="font-medium text-[#94A3B8] italic">Unassigned</span>
-                )}
-              </div>
-            </div>
-          </div>
 
-          {/* Follow-up Dates */}
-          {(lead.lastContact || lead.nextFollowUp) && (
-            <div className="grid grid-cols-2 gap-4">
+              {/* Assigned To */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-cyan">
+                  <UserCheck size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Assigned To</p>
+                  {lead.assignedTo ? (
+                    <div className="zf-detail-person mt-1">
+                      <Avatar className="h-6 w-6">
+                        <AvatarFallback className="text-xs bg-slate-200">
+                          {lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="zf-detail-title">{lead.assignedTo}</span>
+                    </div>
+                  ) : (
+                    <p className="zf-detail-sub italic">Unassigned</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Follow-up Dates */}
               {lead.lastContact && (
-                <div className="p-4 bg-[#F7F7FB] rounded-md">
-                  <p className="text-xs text-[#475569] mb-1">Last Contact</p>
-                  <div className="flex items-center gap-2">
-                    <Calendar size={16} className="text-[#94A3B8]" />
-                    <span className="font-medium text-[#0F172A]">{formatDate(lead.lastContact)}</span>
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip tone-blue">
+                    <Calendar size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Last Contact</p>
+                    <p className="zf-detail-sub">{formatDate(lead.lastContact)}</p>
                   </div>
                 </div>
               )}
               {lead.nextFollowUp && (
-                <div className="p-4 bg-[#6637F4]/10 rounded-md border border-[#6637F4]/20">
-                  <p className="text-xs text-[#6637F4] mb-1">Next Follow-up</p>
-                  <div className="flex items-center gap-2">
-                    <CalendarDays size={16} className="text-[#6637F4]" />
-                    <span className="font-medium text-[#0F172A]">{formatDate(lead.nextFollowUp)}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Tags */}
-          {lead.tags && lead.tags.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-[#0F172A] mb-3">Tags</h3>
-              <div className="flex flex-wrap gap-2">
-                {lead.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 bg-[#6637F4]/10 text-[#6637F4] rounded-md text-sm font-medium"
-                  >
-                    {tag}
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip">
+                    <CalendarDays size={18} />
                   </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Notes */}
-          {lead.notes && (
-            <div>
-              <h3 className="text-sm font-semibold text-[#0F172A] mb-3">Notes</h3>
-              <div className="p-4 bg-[#F7F7FB] rounded-md">
-                <p className="text-sm text-[#475569]">{lead.notes}</p>
-              </div>
-            </div>
-          )}
-
-          {/* AI Insights Section */}
-          {(() => {
-            const insights = getLeadInsights(lead);
-            return insights.length > 0 ? (
-              <div className="ai-insight-enter">
-                <div className="flex items-center gap-2 mb-2">
-                  <Sparkles size={14} className="text-[#6637F4]" />
-                  <h3 className="text-sm font-semibold text-[#0F172A]">AI Insights</h3>
-                  <span className="ai-tag">AI</span>
-                </div>
-                <div className="p-4 bg-[#F0EEFF] rounded-md border border-[#6637F4]/15 space-y-2">
-                  <div className="flex flex-wrap gap-1.5">
-                    {insights.map((type) => (
-                      <AiInsightBadge key={type} type={type} size="md" />
-                    ))}
-                  </div>
-                  <p className="text-[11px] text-[#475569] leading-relaxed">
-                    {lead.leadScore >= 80
-                      ? `High-value lead with ${lead.leadScore}% score. Recommend prioritizing engagement.`
-                      : lead.leadScore >= 50
-                        ? `Moderate lead score (${lead.leadScore}%). Consider nurturing through targeted outreach.`
-                        : `Lead needs attention — score at ${lead.leadScore}%. Review qualification criteria.`}
-                  </p>
-                </div>
-              </div>
-            ) : null;
-          })()}
-
-          {/* Activity Timeline */}
-          <div>
-            <h3 className="text-sm font-semibold text-[#0F172A] mb-3">Activity</h3>
-            <div className="space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#6637F4]/10 flex items-center justify-center flex-shrink-0">
-                  <Plus size={14} className="text-[#6637F4]" />
-                </div>
-                <div>
-                  <p className="text-sm text-[#0F172A]">Lead created</p>
-                  <p className="text-xs text-[#475569]">{getRelativeTime(lead.createdAt)}</p>
-                </div>
-              </div>
-              {lead.lastContact && (
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                    <MessageSquare size={14} className="text-[#6637F4]" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-[#0F172A]">Last contacted</p>
-                    <p className="text-xs text-[#475569]">{formatDate(lead.lastContact)}</p>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Next Follow-up</p>
+                    <p className="zf-detail-sub">{formatDate(lead.nextFollowUp)}</p>
                   </div>
                 </div>
               )}
+
+              {/* Tags */}
+              {lead.tags && lead.tags.length > 0 && (
+                <div className="zf-detail-row">
+                  <span className="zf-detail-chip">
+                    <Tag size={18} />
+                  </span>
+                  <div className="zf-detail-main">
+                    <p className="zf-detail-title">Tags</p>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {lead.tags.map((tag) => (
+                        <span key={tag} className="zf-badge">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Notes */}
+              {lead.notes && (
+                <div className="zf-detail-note">
+                  <p className="zf-detail-title">Notes</p>
+                  <p className="zf-detail-sub">{lead.notes}</p>
+                </div>
+              )}
+
+              {/* AI Insights Section */}
+              {(() => {
+                const insights = getLeadInsights(lead);
+                return insights.length > 0 ? (
+                  <div className="ai-insight-enter">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Sparkles size={14} className="text-[#6637F4]" />
+                      <h3 className="text-sm font-semibold text-[#0F172A]">AI Insights</h3>
+                      <span className="ai-tag">AI</span>
+                    </div>
+                    <div className="p-4 bg-[#F0EEFF] rounded-md border border-[#6637F4]/15 space-y-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {insights.map((type) => (
+                          <AiInsightBadge key={type} type={type} size="md" />
+                        ))}
+                      </div>
+                      <p className="text-[11px] text-[#475569] leading-relaxed">
+                        {lead.leadScore >= 80
+                          ? `High-value lead with ${lead.leadScore}% score. Recommend prioritizing engagement.`
+                          : lead.leadScore >= 50
+                            ? `Moderate lead score (${lead.leadScore}%). Consider nurturing through targeted outreach.`
+                            : `Lead needs attention — score at ${lead.leadScore}%. Review qualification criteria.`}
+                      </p>
+                    </div>
+                  </div>
+                ) : null;
+              })()}
+
+              {/* Activity */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-purple">
+                  <Activity size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Activity</p>
+                  <div className="zf-detail-list">
+                    <div className="zf-detail-person">
+                      <span className="zf-detail-chip tone-blue" style={{ width: 28, height: 28, borderRadius: 999 }}>
+                        <Plus size={13} />
+                      </span>
+                      <div className="zf-detail-main">
+                        <p className="zf-detail-title">Lead created</p>
+                        <p className="zf-detail-sub">{getRelativeTime(lead.createdAt)}</p>
+                      </div>
+                    </div>
+                    {lead.lastContact && (
+                      <div className="zf-detail-person">
+                        <span className="zf-detail-chip tone-green" style={{ width: 28, height: 28, borderRadius: 999 }}>
+                          <MessageSquare size={13} />
+                        </span>
+                        <div className="zf-detail-main">
+                          <p className="zf-detail-title">Last contacted</p>
+                          <p className="zf-detail-sub">{formatDate(lead.lastContact)}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="zf-footer">
+              <div className="zf-footer-info">Created {getRelativeTime(lead.createdAt)}</div>
+              <button type="button" className="zf-btn zf-btn-secondary">
+                <Mail size={15} />
+                Send Email
+              </button>
+              <button type="button" className="zf-btn zf-btn-secondary">
+                <Phone size={15} />
+                Call
+              </button>
+              {canEdit ? (
+                <button type="button" className="zf-btn zf-btn-primary" onClick={onEdit}>
+                  <Pencil size={15} />
+                  Edit Lead
+                </button>
+              ) : null}
             </div>
           </div>
+          <FormAside
+            variant="lead"
+            title="Lead at a glance"
+            caption="Score, contacts and follow-ups in one place"
+          />
         </div>
-
-        <DialogFooter className="p-6 pt-0 gap-3 border-t border-[rgba(15,23,42,0.06)]">
-          <Button variant="outline" className="rounded-md gap-2">
-            <Mail size={16} />
-            Send Email
-          </Button>
-          <Button variant="outline" className="rounded-md gap-2">
-            <Phone size={16} />
-            Call
-          </Button>
-          {canEdit ? (
-            <Button onClick={onEdit} className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-md gap-2">
-              <Pencil size={16} />
-              Edit Lead
-            </Button>
-          ) : null}
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -5324,7 +5348,8 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries(() => true),
                 icon: Target,
-                color: "#6637F4",
+                color: "#6c5ce7",
+                tone: "purple",
               },
               {
                 title: "Hot Leads",
@@ -5332,7 +5357,8 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries((lead) => lead.temperature === "HOT"),
                 icon: Flame,
-                color: "#EF4444",
+                color: "#ef4444",
+                tone: "red",
                 delay: 0.1,
               },
               {
@@ -5341,7 +5367,8 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries((lead) => lead.status === "QUALIFIED"),
                 icon: UserCheck,
-                color: "#F59E0B",
+                color: "#f59e0b",
+                tone: "amber",
                 delay: 0.2,
               },
               {
@@ -5350,7 +5377,8 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries((lead) => lead.status === "WON"),
                 icon: CheckCircle2,
-                color: "#10B981",
+                color: "#28c76f",
+                tone: "green",
                 delay: 0.3,
               },
               {
@@ -5359,7 +5387,8 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries(() => true, true),
                 icon: DollarSign,
-                color: "#FBBF24",
+                color: "#3b82f6",
+                tone: "blue",
                 delay: 0.4,
               },
             ].map((card) => (
@@ -5371,6 +5400,29 @@ const AllLeads = () => {
 
           <div className="all-leads-workspace-grid">
             <aside className="all-leads-filter-rail" aria-label="Lead filters and source summary">
+              <section className="all-leads-ai-panel">
+                <div><strong><Sparkles size={15} /> AI Lead Intelligence</strong><span>AI</span></div>
+                <p>
+                  {hotCount > 0
+                    ? `${hotCount} hot lead${hotCount > 1 ? "s" : ""} waiting on follow-up — work these first today.`
+                    : qualifiedCount > 0
+                      ? `${qualifiedCount} qualified lead${qualifiedCount > 1 ? "s" : ""} ready to be converted into deals.`
+                      : leads.length === 0
+                        ? "Add your first lead to unlock AI pipeline insights."
+                        : "Your pipeline looks balanced today."}
+                </p>
+                <div className="all-leads-ai-art" aria-hidden="true">
+                  <svg viewBox="0 0 100 90">
+                    <path d="M24 16 H76 L59 42 V64 L41 72 V42 Z" fill="#fff" opacity=".92" />
+                    <circle cx="50" cy="28" r="4.5" fill="#7c6af0" />
+                    <circle cx="50" cy="50" r="3" fill="#a78bfa" />
+                    <path d="M84 14 l2.7 5.6 6.1 .9 -4.4 4.3 1 6.1 -5.4 -2.9 -5.4 2.9 1 -6.1 -4.4 -4.3 6.1 -.9 Z" fill="#fff" opacity=".85" />
+                    <circle cx="16" cy="46" r="3" fill="#fff" opacity=".7" />
+                    <circle cx="86" cy="52" r="2.5" fill="#fff" opacity=".55" />
+                    <circle cx="24" cy="70" r="2" fill="#fff" opacity=".45" />
+                  </svg>
+                </div>
+              </section>
               <section className="all-leads-rail-card">
                 <h2><Filter size={15} /> Quick Filters</h2>
                 {[
@@ -5387,7 +5439,7 @@ const AllLeads = () => {
                     className={cn("all-leads-quick-filter", activeTab === id && "is-active")}
                     onClick={() => setActiveTab(String(id))}
                   >
-                    {React.createElement(Icon as LucideIcon, { size: 14 })}
+                    <span className="al-qf-chip">{React.createElement(Icon as LucideIcon, { size: 14 })}</span>
                     <span>{String(label)}</span>
                     <strong>{String(count)}</strong>
                   </button>
@@ -5862,10 +5914,20 @@ const AllLeads = () => {
                       {filteredLeads.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={10} className="text-center py-12">
-                            <div className="flex flex-col items-center">
-                              <Target size={48} className="text-[#475569] mb-3" />
-                              <p className="text-[#94A3B8] font-medium">No leads found</p>
-                              <p className="text-[#475569] text-sm">Try adjusting your filters</p>
+                            <div className="al-empty-state">
+                              <svg className="al-empty-art" viewBox="0 0 200 130" aria-hidden="true">
+                                <ellipse cx="100" cy="114" rx="64" ry="9" fill="#edeafd" />
+                                <path d="M62 24 H138 L112 60 V90 L88 100 V60 Z" fill="#f3f0ff" stroke="#c4b5fd" strokeWidth="2.5" strokeLinejoin="round" />
+                                <circle cx="100" cy="40" r="5" fill="#a78bfa" />
+                                <circle cx="100" cy="68" r="3.5" fill="#c4b5fd" />
+                                <circle cx="147" cy="42" r="15" fill="#fff" stroke="#c4b5fd" strokeWidth="2.5" />
+                                <path d="M158 53 L169 64" stroke="#c4b5fd" strokeWidth="4.5" strokeLinecap="round" />
+                                <path d="M40 30 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8 Z" fill="#f5c518" opacity=".9" />
+                                <circle cx="50" cy="78" r="3" fill="#c4b5fd" />
+                                <circle cx="152" cy="88" r="4" fill="#edeafd" />
+                              </svg>
+                              <p className="al-empty-title">No leads found</p>
+                              <p className="al-empty-sub">Try adjusting your filters</p>
                             </div>
                           </TableCell>
                         </TableRow>
@@ -5905,10 +5967,22 @@ const AllLeads = () => {
                 ) : (
                   <div className="p-3 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
                     {filteredLeads.length === 0 ? (
-                      <div className="col-span-3 text-center py-12">
-                        <Target size={48} className="text-[#475569] mx-auto mb-3" />
-                        <p className="text-[#94A3B8] font-medium">No leads found</p>
-                        <p className="text-[#475569] text-sm">Try adjusting your filters</p>
+                      <div className="col-span-3">
+                        <div className="al-empty-state">
+                          <svg className="al-empty-art" viewBox="0 0 200 130" aria-hidden="true">
+                            <ellipse cx="100" cy="114" rx="64" ry="9" fill="#edeafd" />
+                            <path d="M62 24 H138 L112 60 V90 L88 100 V60 Z" fill="#f3f0ff" stroke="#c4b5fd" strokeWidth="2.5" strokeLinejoin="round" />
+                            <circle cx="100" cy="40" r="5" fill="#a78bfa" />
+                            <circle cx="100" cy="68" r="3.5" fill="#c4b5fd" />
+                            <circle cx="147" cy="42" r="15" fill="#fff" stroke="#c4b5fd" strokeWidth="2.5" />
+                            <path d="M158 53 L169 64" stroke="#c4b5fd" strokeWidth="4.5" strokeLinecap="round" />
+                            <path d="M40 30 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8 Z" fill="#f5c518" opacity=".9" />
+                            <circle cx="50" cy="78" r="3" fill="#c4b5fd" />
+                            <circle cx="152" cy="88" r="4" fill="#edeafd" />
+                          </svg>
+                          <p className="al-empty-title">No leads found</p>
+                          <p className="al-empty-sub">Try adjusting your filters</p>
+                        </div>
                       </div>
                     ) : (
                       filteredLeads.map((lead, index) => (

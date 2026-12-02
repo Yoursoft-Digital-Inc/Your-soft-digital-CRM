@@ -278,7 +278,7 @@ export function WorkspaceCommandBar({ onOpenSearch, onCreate, onSave, onExport }
               <i className="fa-solid fa-plus" aria-hidden /><span>Add Event</span><i className="fa-solid fa-chevron-down" aria-hidden />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuContent align="end" className="w-[var(--radix-dropdown-menu-trigger-width)]">
             <DropdownMenuItem onClick={() => window.dispatchEvent(new CustomEvent("zodo:calendar-create", { detail: "work" }))}>Add Event</DropdownMenuItem>
             <DropdownMenuItem onClick={() => window.dispatchEvent(new CustomEvent("zodo:calendar-create", { detail: "meeting" }))}>Add Meeting</DropdownMenuItem>
           </DropdownMenuContent>

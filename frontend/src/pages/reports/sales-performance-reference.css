@@ -156,3 +156,59 @@
     display: none;
   }
 }
+
+/* ── Dark mode ────────────────────────────────────────────────────── */
+html.dark .reports-reference-page { background: #080b18; }
+html.dark .reports-reference-page > div { background: transparent; }
+html.dark .reports-reference-page > div > div:nth-child(2) {
+  border-color: #1e2438;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+html.dark .reports-reference-page > div > div:nth-child(2) button {
+  background: #171d33;
+  border-color: #282e46;
+  color: #c6cadb;
+}
+html.dark .reports-reference-page > div > div:nth-child(2) button[class*="bg-[#6c5ce7]"] {
+  background: #6c5ce7 !important;
+  border-color: #6c5ce7 !important;
+  color: #fff !important;
+}
+html.dark .reports-reference-stat {
+  border-color: #1e2438;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+html.dark .reports-reference-stat > p:nth-of-type(1) { color: #f1f2f8; }
+html.dark .reports-reference-stat > p:nth-of-type(2) { color: #c6cadb; }
+html.dark .reports-reference-change { color: #34d399; }
+html.dark .reports-reference-stat.lavender .reports-reference-change { color: #f87171; }
+html.dark .reports-reference-charts > div {
+  border-color: #1e2438;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+html.dark .reports-reference-illustration {
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, .16);
+  border-radius: 16px;
+}
+html.dark .reports-reference-pipeline-center strong { color: #f1f2f8; }
+html.dark .reports-reference-pipeline-center span { color: #9da3bb; }
+html.dark .reports-reference-pipeline-legend > div { color: #9da3bb; }
+html.dark .reports-reference-pipeline-legend strong { color: #f1f2f8; }
+html.dark .reports-reference-pipeline-empty { color: #9da3bb; }
+
+/* Dark mode – recharts surfaces */
+html.dark .reports-reference-page .recharts-cartesian-axis-tick text { fill: #9da3bb; }
+html.dark .reports-reference-page .recharts-cartesian-grid line { stroke: rgba(255, 255, 255, .07); }
+html.dark .reports-reference-page .recharts-tooltip-cursor { fill: rgba(255, 255, 255, .07); }
+html.dark .reports-reference-page .recharts-pie-sector path { stroke: #0f172a; }
+html.dark .reports-reference-page .recharts-tooltip-wrapper > div {
+  background: #171d33 !important;
+  border: 1px solid #282e46 !important;
+  color: #f1f2f8 !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35) !important;
+}
+html.dark .reports-reference-page .recharts-tooltip-label,
+html.dark .reports-reference-page .recharts-tooltip-item {
+  color: #c6cadb !important;
+}

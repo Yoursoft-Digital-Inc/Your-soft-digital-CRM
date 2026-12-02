@@ -54,6 +54,7 @@ import {
 } from "@/components/ui/tooltip";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useToast } from "@/components/ui/use-toast";
+import { zfPrompt, captureEditorRange, restoreEditorRange } from "@/components/forms/ZfPrompt";
 import { cn } from "@/lib/utils";
 import useIsMobile from "@/hooks/useIsMobile";
 import {
@@ -845,8 +846,14 @@ const ComposeEmailDialog = ({
     void saveDraft();
   };
 
-  const handleScheduleSend = () => {
-    const input = window.prompt("Schedule send for (YYYY-MM-DD HH:MM, 24-hour time)");
+  const handleScheduleSend = async () => {
+    const input = await zfPrompt({
+      title: "Schedule Send",
+      label: "Pick a future date and time (YYYY-MM-DD HH:MM, 24-hour time)",
+      placeholder: "2026-04-02 09:00",
+      confirmText: "Schedule Send",
+      icon: Clock,
+    });
     if (!input) return;
 
     const normalized = input.trim().replace(" ", "T");
@@ -1157,9 +1164,18 @@ const ComposeEmailDialog = ({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={() => {
-                      const url = window.prompt("Enter a link URL");
+                    onClick={async () => {
+                      const savedRange = captureEditorRange(editorRef.current);
+                      const url = await zfPrompt({
+                        title: "Insert Link",
+                        label: "Enter a link URL",
+                        placeholder: "https://example.com",
+                        confirmText: "Insert Link",
+                        icon: Link2,
+                      });
                       if (!url) return;
+                      editorRef.current?.focus();
+                      restoreEditorRange(savedRange);
                       applyEditorCommand("createLink", url);
                     }}
                     className="p-2 rounded-md hover:bg-slate-200 text-[#94A3B8] transition-colors"
@@ -3095,7 +3111,13 @@ const LetterBoxPage = () => {
   }, []);
 
   const handleCreateLabel = async () => {
-    const name = window.prompt("Enter a new label name");
+    const name = await zfPrompt({
+      title: "New Label",
+      label: "Enter a new label name",
+      placeholder: "e.g. Roofing Quotes",
+      confirmText: "Create Label",
+      icon: Tag,
+    });
     if (!name || !name.trim()) return;
 
     const color = NEW_LABEL_COLORS[availableLabels.length % NEW_LABEL_COLORS.length];

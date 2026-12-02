@@ -711,3 +711,64 @@
     padding: 10px !important;
   }
 }
+
+/* ── Dark mode ────────────────────────────────────────────────────── */
+html.dark .rp-page-container { background: #080b18; }
+html.dark .rp-title { color: #f1f2f8; }
+html.dark .rp-subtitle,
+html.dark .rp-card-title,
+html.dark .rp-meta-item,
+html.dark .rp-column-subtitle { color: #9da3bb; }
+html.dark .rp-action-btn-circle,
+html.dark .rp-action-btn-text,
+html.dark .rp-dropdown-btn,
+html.dark .rp-view-controls,
+html.dark .rp-search-groups { background: #171d33; border-color: #282e46; }
+html.dark .rp-action-btn-circle,
+html.dark .rp-action-btn-text,
+html.dark .rp-dropdown-btn { color: #c6cadb; }
+html.dark .rp-action-btn-text.active { background: #241b4d; border-color: #3d3670; color: #a78bfa; }
+html.dark .rp-tabs-container { background: #11162a; }
+html.dark .rp-tab { color: #9da3bb; }
+html.dark .rp-tab:hover { color: #f1f2f8; }
+html.dark .rp-tab.active { background: #1b2138; color: #a78bfa; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+html.dark .rp-stat-card { background: #11162a; border-color: #1e2438; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+html.dark .rp-stat-card:hover { border-color: #3d3670; box-shadow: 0 7px 18px rgba(0,0,0,.25); }
+html.dark .rp-stat-card [class*="text-[#1e1e3f]"],
+html.dark .rp-card-value,
+html.dark .rp-column-title,
+html.dark .rp-job-title { color: #f1f2f8; }
+html.dark .rp-stat-card [class*="text-[#3e3e3e]"] { color: #c6cadb; }
+html.dark .rp-stat-card [class*="text-[#555]"],
+html.dark .rp-card-subtitle { color: #9da3bb; }
+html.dark .rp-card-icon-box.blue { background: rgba(2,132,199,.16); }
+html.dark .rp-card-icon-box.orange { background: rgba(255,159,67,.16); }
+html.dark .rp-card-icon-box.green { background: rgba(0,158,71,.16); }
+html.dark .rp-card-icon-box.purple { background: rgba(68,19,246,.16); }
+html.dark .rp-card-icon-box.red { background: rgba(255,30,32,.16); }
+html.dark .rp-search-groups input { color: #f1f2f8; }
+html.dark .rp-view-btn { color: #9da3bb; }
+html.dark .rp-view-btn.active { background: #241b4d; color: #a78bfa; }
+html.dark .rp-kanban-board::-webkit-scrollbar-thumb { background: #282e46; }
+html.dark .rp-column,
+html.dark .rp-column.blue,
+html.dark .rp-column.orange,
+html.dark .rp-column.purple,
+html.dark .rp-column.green,
+html.dark .rp-column.amber,
+html.dark .rp-column.teal,
+html.dark .rp-column.pink { background: #0c1122; }
+html.dark .rp-column .rp-column-badge { background: #1b2138; }
+html.dark .rp-column-actions button { color: #9da3bb; }
+html.dark .rp-column-actions button:hover { background: rgba(255,255,255,.06); color: #f1f2f8; }
+html.dark .rp-column-footer-add-btn { background: #11162a; border-color: #282e46; color: #9da3bb; }
+html.dark .rp-job-card { background: #11162a; border-color: #1e2438; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+html.dark .rp-job-card:hover { border-color: #3d3670; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+html.dark .rp-job-thumb { background: #1b2138; }
+html.dark .rp-job-card-bottom { border-top-color: #1e2438; }
+html.dark .rp-tag.blue { background: rgba(2,132,199,.16); color: #7cc4f0; }
+html.dark .rp-tag.orange { background: rgba(255,159,67,.16); color: #ffc078; }
+html.dark .rp-tag.purple { background: rgba(68,19,246,.16); color: #b3a0fc; }
+html.dark .rp-tag.green { background: rgba(0,158,71,.16); color: #6ee7a0; }
+html.dark .rp-tag.red { background: rgba(255,30,32,.16); color: #ff8a8b; }
+html.dark .rp-tag.gray { background: rgba(148,163,184,.14); color: #9da3bb; }

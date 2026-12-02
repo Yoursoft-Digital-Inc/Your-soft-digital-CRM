@@ -33,6 +33,8 @@ import {
   getMyEmployeeProfile,
   type EmployeeProfileEntity,
 } from "@/features/users/services/users-service";
+import { Pencil, Smile, Send, Search } from "lucide-react";
+import { zfPrompt } from "@/components/forms/ZfPrompt";
 import useIsMobile from "@/hooks/useIsMobile";
 import { isDemoPath, showDemoBlockedToast } from "@/features/demo/demo-safety";
 
@@ -548,7 +550,13 @@ export default function ChatPage() {
     const existing = messages.find((message) => message.id === messageId);
     if (!existing) return;
 
-    const nextContent = window.prompt("Edit your message", existing.content);
+    const nextContent = await zfPrompt({
+      title: "Edit Message",
+      label: "Update the message content",
+      defaultValue: existing.content,
+      confirmText: "Save Changes",
+      icon: Pencil,
+    });
     if (nextContent === null) return;
     if (!nextContent.trim()) {
       toast.error("Message content cannot be empty.", CHAT_TOAST_OPTIONS);
@@ -585,15 +593,27 @@ export default function ChatPage() {
     });
   }, [selectedConversationId]);
 
-  const handleReactMessage = useCallback((message: Message) => {
-    const emoji = window.prompt("Add a quick reaction emoji", "👍");
+  const handleReactMessage = useCallback(async (message: Message) => {
+    const emoji = await zfPrompt({
+      title: "Quick Reaction",
+      label: "Add a quick reaction emoji",
+      defaultValue: "👍",
+      confirmText: "Add Reaction",
+      icon: Smile,
+    });
     if (!emoji?.trim()) return;
     toast.success(`Reaction ${emoji.trim()} added for ${message.senderName || "this message"}.`, CHAT_TOAST_OPTIONS);
   }, []);
 
   const handleForwardMessage = useCallback(async (message: Message) => {
     if (blockDemoMutation("Message forwarding disabled")) return;
-    const target = window.prompt("Forward to which employee? Enter name or email.");
+    const target = await zfPrompt({
+      title: "Forward Message",
+      label: "Forward to which employee? Enter name or email.",
+      placeholder: "name or email",
+      confirmText: "Forward",
+      icon: Send,
+    });
     if (!target?.trim()) return;
 
     const user = directoryUsers.find((entry) => {
@@ -713,8 +733,14 @@ export default function ChatPage() {
     }
   }, [blockDemoMutation, searchParams, selectedConversationId, setSearchParams]);
 
-  const handleSearchInChat = useCallback(() => {
-    const input = window.prompt("Search this chat", chatSearchTerm);
+  const handleSearchInChat = useCallback(async () => {
+    const input = await zfPrompt({
+      title: "Search Chat",
+      label: "Filter messages in this conversation",
+      defaultValue: chatSearchTerm,
+      confirmText: "Search",
+      icon: Search,
+    });
     if (input === null) return;
     setChatSearchTerm(input.trim());
     if (input.trim()) {

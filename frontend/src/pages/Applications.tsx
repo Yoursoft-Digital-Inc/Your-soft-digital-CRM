@@ -103,6 +103,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/components/ui/use-toast";
+import { zfPrompt } from "@/components/forms/ZfPrompt";
 import { cn } from "@/lib/utils";
 import { format, formatDistanceToNow, isToday, isYesterday, differenceInDays, addDays, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 import {
@@ -5038,8 +5039,14 @@ const Applications = () => {
     );
   }, []);
 
-  const handleSaveView = useCallback(() => {
-    const viewName = prompt("Enter a name for this view:");
+  const handleSaveView = useCallback(async () => {
+    const viewName = await zfPrompt({
+      title: "Save View",
+      label: "Enter a name for this view",
+      placeholder: "e.g. Hot Leads This Week",
+      confirmText: "Save View",
+      icon: BookmarkPlus,
+    });
     if (viewName) {
       const newView: SavedView = {
         id: `view_${Date.now()}`,

@@ -48,6 +48,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { FormIllustration } from "@/components/forms/FormIllustration";
+import { FormAside } from "@/components/forms/FormShell";
 import {
   Drawer,
   DrawerContent,
@@ -1606,200 +1607,194 @@ const GroupDetailsDialog = ({
     : 0;
 
   const content = (
-    <>
-      {/* Header */}
-      <div
-        className="p-6 border-b border-[rgba(15,23,42,0.06)]"
-        style={{ background: `linear-gradient(to right, ${group.color}15, transparent)` }}
-      >
-        <div className="flex items-start justify-between">
-          <div className="flex items-start gap-4">
-            <div
-              className="w-16 h-16 rounded-md flex items-center justify-center"
-              style={{ backgroundColor: `${group.color}20` }}
-            >
-              <IconComponent size={32} style={{ color: group.color }} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">{group.name}</h2>
-                {group.isDefault && (
-                  <span className="px-2 py-0.5 bg-slate-200 text-[#475569] text-xs font-medium rounded">
-                    Default
-                  </span>
-                )}
-                {group.isAutomatic && (
-                  <span className="px-2 py-0.5 bg-yellow-100 text-yellow-600 text-xs font-medium rounded flex items-center gap-1">
-                    <Zap size={10} /> Auto
-                  </span>
-                )}
-              </div>
-              <p className="text-[#94A3B8] mb-2">{group.description}</p>
-              <span
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium capitalize"
-                style={{ backgroundColor: `${group.color}15`, color: group.color }}
-              >
-                <Tag size={14} />
-                {typeInfo.name}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-4 bg-[#F8FAFC] rounded-md text-center">
-            <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{group.memberCount}</p>
-            <p className="text-sm text-[#94A3B8]">Total Members</p>
-          </div>
-          <div className="p-4 bg-green-50 rounded-md text-center">
-            <p className="text-xl sm:text-2xl font-bold text-green-600">{group.memberDetailsAvailable ? activeMembers : "—"}</p>
-            <p className="text-sm text-[#94A3B8]">Active</p>
-          </div>
-          <div className="p-4 bg-[#4413f6]/10 rounded-md text-center">
-            <p className="text-xl sm:text-2xl font-bold text-[#4413f6]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
-            <p className="text-sm text-[#94A3B8]">Total Revenue</p>
-          </div>
-          <div className="p-4 bg-[#D97706]/10 rounded-md text-center">
-            <p className="text-xl sm:text-2xl font-bold text-[#D97706]">{group.memberDetailsAvailable ? avgProjects : "—"}</p>
-            <p className="text-sm text-[#94A3B8]">Avg Projects</p>
-          </div>
-        </div>
-
-        {/* Auto Rules */}
-        {group.isAutomatic && group.rules && group.rules.length > 0 && (
-          <div>
-            <h3 className="text-sm font-semibold text-[#0F172A] mb-3 flex items-center gap-2">
-              <Zap size={16} className="text-yellow-500" />
-              Automatic Membership Rules
-            </h3>
-            <div className="space-y-2">
-              {group.rules.map((rule) => (
-                <div
-                  key={rule.id}
-                  className="flex items-center gap-3 p-3 bg-yellow-50 border border-yellow-100 rounded-md text-sm"
-                >
-                  <span className="font-medium text-slate-200 capitalize">{rule.field}</span>
-                  <span className="text-[#94A3B8]">{rule.operator.replace(/([A-Z])/g, ' $1').toLowerCase()}</span>
-                  <span className="font-medium text-[#0F172A]">{rule.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Members List */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-[#0F172A]">
-              Members ({group.memberCount})
-            </h3>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onManageMembers}
-              disabled={!group.memberDetailsAvailable}
-              className="rounded-md"
-            >
-              <UserPlus size={14} className="mr-1" />
-              Manage
-            </Button>
-          </div>
-          {!group.memberDetailsAvailable && <p className="mb-3 text-sm text-[#64748B]">Member names and activity are unavailable from the group API.</p>}
-          <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-[#F8FAFC]">
-                  <TableHead>Client</TableHead>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Revenue</TableHead>
-                  <TableHead>Projects</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {group.members.slice(0, 5).map((member) => (
-                  <TableRow key={member.id} className="hover:bg-[#F8FAFC]">
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={member.avatar} />
-                          <AvatarFallback className="text-xs bg-slate-200">
-                            {getInitials(member.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-medium text-[#0F172A]">{member.name}</p>
-                          <p className="text-xs text-[#94A3B8]">{member.email}</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-[#475569]">{member.company}</TableCell>
-                    <TableCell className="font-medium text-[#0F172A]">
-                      {formatCurrency(member.totalRevenue)}
-                    </TableCell>
-                    <TableCell className="text-sm text-[#475569]">{member.projectsCount}</TableCell>
-                    <TableCell>
-                      <span
-                        className={cn(
-                          "px-2 py-1 rounded-full text-xs font-medium capitalize",
-                          member.status === "active" && "bg-green-100 text-green-600",
-                          member.status === "inactive" && "bg-white/5 text-[#475569]",
-                          member.status === "pending" && "bg-yellow-100 text-yellow-600"
-                        )}
-                      >
-                        {member.status}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {group.memberCount > 5 && (
-              <div className="p-3 text-center border-t border-[rgba(15,23,42,0.06)]">
-                <Button variant="link" size="sm" onClick={onManageMembers} disabled={!group.memberDetailsAvailable}>
-                  View all {group.memberCount} members
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Meta Info */}
-        <div className="pt-4 border-t border-[rgba(15,23,42,0.06)] grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="text-[#475569]">Created by</p>
-            <p className="font-medium text-[#0F172A]">{group.createdBy}</p>
-          </div>
-          <div>
-            <p className="text-[#475569]">Created on</p>
-            <p className="font-medium text-[#0F172A]">{formatDate(group.createdAt)}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t border-[rgba(15,23,42,0.06)] p-6 pt-0">
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Button variant="outline" className="rounded-md gap-2" onClick={onEmail} disabled={!group.memberDetailsAvailable} title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
-            <Mail size={16} />
-            Email Group
-          </Button>
-          <Button variant="outline" className="rounded-md gap-2" onClick={onExportMembers} disabled={!group.memberDetailsAvailable} title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
-            <Download size={16} />
-            Export
-          </Button>
-          <Button
-            onClick={onEdit}
-            className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md gap-2"
+    <div className="zf-split">
+      <div className="zf-split-main">
+        <div className="zf-header">
+          <div
+            className="zf-header-icon"
+            style={{ background: `${group.color}1a`, color: group.color }}
           >
-            <Pencil size={16} />
+            <IconComponent size={20} />
+          </div>
+          <div className="zf-header-text">
+            <div className="zf-header-title">{group.name}</div>
+            <div className="zf-header-desc">{group.description}</div>
+          </div>
+          <div className="zf-header-badges">
+            {group.isDefault && <span className="zf-badge">Default</span>}
+            {group.isAutomatic && (
+              <span className="zf-badge tone-amber">
+                <Zap size={11} /> Auto
+              </span>
+            )}
+            <span className="zf-badge tone-blue capitalize">
+              <Tag size={11} />
+              {typeInfo.name}
+            </span>
+          </div>
+        </div>
+
+        <div className="zf-body">
+          {/* Stats Grid */}
+          <div className="zf-stat-grid">
+            <div className="zf-stat-tile">
+              <strong>{group.memberCount}</strong>
+              <span>Total Members</span>
+            </div>
+            <div className="zf-stat-tile tone-green">
+              <strong>{group.memberDetailsAvailable ? activeMembers : "—"}</strong>
+              <span>Active</span>
+            </div>
+            <div className="zf-stat-tile tone-purple">
+              <strong>{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</strong>
+              <span>Total Revenue</span>
+            </div>
+            <div className="zf-stat-tile tone-amber">
+              <strong>{group.memberDetailsAvailable ? avgProjects : "—"}</strong>
+              <span>Avg Projects</span>
+            </div>
+          </div>
+
+          {/* Auto Rules */}
+          {group.isAutomatic && group.rules && group.rules.length > 0 && (
+            <div className="zf-detail-row">
+              <span className="zf-detail-chip tone-amber">
+                <Zap size={18} />
+              </span>
+              <div className="zf-detail-main">
+                <p className="zf-detail-title">Automatic Membership Rules</p>
+                <div className="zf-detail-list">
+                  {group.rules.map((rule) => (
+                    <div key={rule.id} className="zf-detail-person">
+                      <span className="zf-detail-title capitalize">{rule.field}</span>
+                      <span className="zf-detail-sub">
+                        {rule.operator.replace(/([A-Z])/g, ' $1').toLowerCase()}
+                      </span>
+                      <span className="zf-detail-title">{rule.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Members List */}
+          <div className="zf-detail-row">
+            <span className="zf-detail-chip tone-cyan">
+              <Users size={18} />
+            </span>
+            <div className="zf-detail-main">
+              <div className="flex items-center justify-between gap-2">
+                <p className="zf-detail-title">Members ({group.memberCount})</p>
+                <button
+                  type="button"
+                  onClick={onManageMembers}
+                  disabled={!group.memberDetailsAvailable}
+                  className="zf-btn zf-btn-secondary zf-btn-sm"
+                >
+                  <UserPlus size={13} />
+                  Manage
+                </button>
+              </div>
+              {!group.memberDetailsAvailable && (
+                <p className="zf-detail-sub">Member names and activity are unavailable from the group API.</p>
+              )}
+              <div className="zf-table-wrap mt-2">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-[#F8FAFC]">
+                      <TableHead>Client</TableHead>
+                      <TableHead>Company</TableHead>
+                      <TableHead>Revenue</TableHead>
+                      <TableHead>Projects</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {group.members.slice(0, 5).map((member) => (
+                      <TableRow key={member.id} className="hover:bg-[#F8FAFC]">
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={member.avatar} />
+                              <AvatarFallback className="text-xs bg-slate-200">
+                                {getInitials(member.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="font-medium text-[#0F172A]">{member.name}</p>
+                              <p className="text-xs text-[#94A3B8]">{member.email}</p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm text-[#475569]">{member.company}</TableCell>
+                        <TableCell className="font-medium text-[#0F172A]">
+                          {formatCurrency(member.totalRevenue)}
+                        </TableCell>
+                        <TableCell className="text-sm text-[#475569]">{member.projectsCount}</TableCell>
+                        <TableCell>
+                          <span
+                            className={cn(
+                              "zf-badge capitalize",
+                              member.status === "active" && "tone-green",
+                              member.status === "pending" && "tone-amber"
+                            )}
+                          >
+                            {member.status}
+                          </span>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                {group.memberCount > 5 && (
+                  <div className="p-2 text-center border-t border-[rgba(15,23,42,0.06)]">
+                    <Button variant="link" size="sm" onClick={onManageMembers} disabled={!group.memberDetailsAvailable}>
+                      View all {group.memberCount} members
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="zf-footer">
+          <div className="zf-footer-info">
+            Created by {group.createdBy} · {formatDate(group.createdAt)}
+          </div>
+          <button
+            type="button"
+            className="zf-btn zf-btn-secondary"
+            onClick={onEmail}
+            disabled={!group.memberDetailsAvailable}
+            title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}
+          >
+            <Mail size={15} />
+            Email Group
+          </button>
+          <button
+            type="button"
+            className="zf-btn zf-btn-secondary"
+            onClick={onExportMembers}
+            disabled={!group.memberDetailsAvailable}
+            title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}
+          >
+            <Download size={15} />
+            Export
+          </button>
+          <button type="button" className="zf-btn zf-btn-primary" onClick={onEdit}>
+            <Pencil size={15} />
             Edit Group
-          </Button>
+          </button>
         </div>
       </div>
-    </>
+      <FormAside
+        variant="team"
+        title="Group at a glance"
+        caption="Members, revenue and rules in one place"
+      />
+    </div>
   );
 
   if (isMobile) {
@@ -1814,7 +1809,7 @@ const GroupDetailsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[700px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
+      <DialogContent className="zf-dialog sm:max-w-[900px] p-0 overflow-hidden">
         {content}
       </DialogContent>
     </Dialog>

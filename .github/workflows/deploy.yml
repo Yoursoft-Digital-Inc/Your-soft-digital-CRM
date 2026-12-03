@@ -55,6 +55,7 @@ jobs:
           AUDIT_DIR="$(mktemp -d /tmp/zodo-roofing-audit.XXXXXX)"
           trap 'rm -rf -- "$AUDIT_DIR"' EXIT
           cd "$APP_DIR"
+          git rev-parse HEAD > "$AUDIT_DIR/head.txt"
           git status --short --untracked-files=all > "$AUDIT_DIR/status.txt"
           git diff --binary HEAD -- . ':(exclude)**/.env*' ':(exclude)**/*.pem' ':(exclude)**/*.key' > "$AUDIT_DIR/tracked.patch"
           git ls-files --others --exclude-standard -z > "$AUDIT_DIR/untracked-all.nul"
@@ -77,7 +78,7 @@ jobs:
               output.write("\n".join(excluded) + ("\n" if excluded else ""))
           PY
           tar --null --create --gzip --file "$AUDIT_DIR/untracked-source.tar.gz" --files-from "$AUDIT_DIR/untracked-source.nul"
-          tar --create --gzip --file - -C "$AUDIT_DIR" status.txt tracked.patch excluded.txt untracked-source.tar.gz
+          tar --create --gzip --file - -C "$AUDIT_DIR" head.txt status.txt tracked.patch excluded.txt untracked-source.tar.gz
           REMOTE_AUDIT
           tar -tzf "$RUNNER_TEMP/roofing-production-tree-audit.tar.gz" >/dev/null
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

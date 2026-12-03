@@ -54,6 +54,19 @@ test('release builds before backup/migration and publishes only after API health
   assert.ok(workflow.includes('https://api.zodo.ca/api/health "$RELEASE_SHA"'));
 });
 
+test('production-tree audit is read-only and cannot invoke deployment', () => {
+  const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const auditStart = workflow.indexOf('  audit-production-tree:');
+  const deployStart = workflow.indexOf('  deploy:', auditStart);
+  const auditJob = workflow.slice(auditStart, deployStart);
+  assert.ok(workflow.includes('auditProductionTree'));
+  assert.ok(workflow.includes("github.event_name == 'workflow_dispatch' && inputs.auditProductionTree"));
+  assert.ok(workflow.includes("github.event_name != 'workflow_dispatch' || inputs.auditProductionTree != true"));
+  assert.ok(auditJob.includes('git diff --binary HEAD'));
+  assert.ok(auditJob.includes('actions/upload-artifact@'));
+  assert.doesNotMatch(auditJob, /migrate deploy|activate-backend|publish-frontend|rsync -a --delete/);
+});
+
 test('release reclaims only abandoned staging directories after taking the lock', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
   const lock = workflow.indexOf('flock -w 900 9');

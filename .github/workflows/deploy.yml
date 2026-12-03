@@ -10,13 +10,84 @@ on:
         type: boolean
         required: true
         default: false
+      auditProductionTree:
+        description: Export a read-only report of VPS-only source changes without deploying
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: roofing-crm-release
   cancel-in-progress: false
 
 jobs:
+  audit-production-tree:
+    if: github.event_name == 'workflow_dispatch' && inputs.auditProductionTree
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install sshpass
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends sshpass
+      - name: Export production-only source changes read-only
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          sshpass -e ssh \
+            -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=zodo-admin-vps \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/deployment/publish-privacy-known-hosts" \
+            -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" 'bash -se' \
+            > "$RUNNER_TEMP/roofing-production-tree-audit.tar.gz" <<'REMOTE_AUDIT'
+          set -euo pipefail
+          APP_DIR=/var/www/zodo-crm
+          AUDIT_DIR="$(mktemp -d /tmp/zodo-roofing-audit.XXXXXX)"
+          trap 'rm -rf -- "$AUDIT_DIR"' EXIT
+          cd "$APP_DIR"
+          git status --short --untracked-files=all > "$AUDIT_DIR/status.txt"
+          git diff --binary HEAD -- . ':(exclude)**/.env*' ':(exclude)**/*.pem' ':(exclude)**/*.key' > "$AUDIT_DIR/tracked.patch"
+          git ls-files --others --exclude-standard -z > "$AUDIT_DIR/untracked-all.nul"
+          python3 - "$AUDIT_DIR/untracked-all.nul" "$AUDIT_DIR/untracked-source.nul" "$AUDIT_DIR/excluded.txt" <<'PY'
+          import sys
+          from pathlib import PurePosixPath
+
+          source_path, include_path, excluded_path = sys.argv[1:]
+          paths = [item.decode("utf-8", "surrogateescape") for item in open(source_path, "rb").read().split(b"\0") if item]
+          include, excluded = [], []
+          for name in paths:
+              path = PurePosixPath(name)
+              parts = set(path.parts)
+              sensitive = path.name.lower().startswith(".env") or path.suffix.lower() in {".pem", ".key", ".pt", ".bak"}
+              generated = bool(parts & {".group-rollback", "checkpoints", "node_modules", "dist", "dist.next"})
+              (excluded if sensitive or generated else include).append(name)
+          with open(include_path, "wb") as output:
+              output.write(b"\0".join(name.encode("utf-8", "surrogateescape") for name in include) + (b"\0" if include else b""))
+          with open(excluded_path, "w", encoding="utf-8") as output:
+              output.write("\n".join(excluded) + ("\n" if excluded else ""))
+          PY
+          tar --null --create --gzip --file "$AUDIT_DIR/untracked-source.tar.gz" --files-from "$AUDIT_DIR/untracked-source.nul"
+          tar --create --gzip --file - -C "$AUDIT_DIR" status.txt tracked.patch excluded.txt untracked-source.tar.gz
+          REMOTE_AUDIT
+          tar -tzf "$RUNNER_TEMP/roofing-production-tree-audit.tar.gz" >/dev/null
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: roofing-production-tree-audit
+          path: ${{ runner.temp }}/roofing-production-tree-audit.tar.gz
+          retention-days: 1
+
   deploy:
+    if: github.event_name != 'workflow_dispatch' || inputs.auditProductionTree != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

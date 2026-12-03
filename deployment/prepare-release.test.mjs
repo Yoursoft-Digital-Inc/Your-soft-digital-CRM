@@ -40,11 +40,22 @@ test('fast-forwards to the exact reviewed release, not a later main commit', t =
   git(f.origin, 'add', '.');
   git(f.origin, 'commit', '-m', 'later');
   git(f.server, 'fetch', 'origin', 'main');
-  assert.equal(f.run().status, 0);
+  const result = f.run();
+  assert.equal(result.status, 0, result.stderr);
   assert.equal(git(f.server, 'rev-parse', 'HEAD'), f.release);
 });
 
 for (const staged of [false, true]) {
+  test(`accepts ${staged ? 'staged' : 'unstaged'} server edits already identical to the release`, t => {
+    const f = fixture(t);
+    writeFileSync(join(f.server, 'app.txt'), 'release\n');
+    if (staged) git(f.server, 'add', 'app.txt');
+    assert.equal(f.run().status, 0);
+    assert.equal(git(f.server, 'rev-parse', 'HEAD'), f.release);
+    assert.equal(git(f.server, 'status', '--porcelain'), '');
+    assert.equal(readFileSync(join(f.server, 'app.txt'), 'utf8'), 'release\n');
+  });
+
   test(`preserves ${staged ? 'staged' : 'unstaged'} server edits`, t => {
     const f = fixture(t);
     writeFileSync(join(f.server, 'app.txt'), 'server edit');
@@ -54,6 +65,22 @@ for (const staged of [false, true]) {
     assert.equal(git(f.server, 'rev-parse', 'HEAD'), f.base);
   });
 }
+
+test('accepts an untracked server file only when its bytes and mode match the release', t => {
+  const f = fixture(t);
+  writeFileSync(join(f.origin, 'new.txt'), 'release file\n');
+  git(f.origin, 'add', 'new.txt');
+  git(f.origin, 'commit', '-m', 'add release file');
+  const release = git(f.origin, 'rev-parse', 'HEAD');
+  git(f.server, 'fetch', 'origin', 'main');
+  writeFileSync(join(f.server, 'new.txt'), 'release file\n');
+
+  const result = f.run(release);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git(f.server, 'rev-parse', 'HEAD'), release);
+  assert.equal(git(f.server, 'status', '--porcelain'), '');
+  assert.equal(readFileSync(join(f.server, 'new.txt'), 'utf8'), 'release file\n');
+});
 
 test('preserves server-only commits', t => {
   const f = fixture(t);

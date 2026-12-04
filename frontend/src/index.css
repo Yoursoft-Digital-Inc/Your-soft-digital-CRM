@@ -1038,6 +1038,19 @@ html.dark .crm-title-accent {
   color: #6c5ce7;
 }
 
+html.dark .crm-toolbar-button-secondary {
+  border-color: #282e46;
+  background: #171d33;
+  color: #c6cadb;
+  box-shadow: none;
+}
+
+html.dark .crm-toolbar-button-secondary:hover {
+  border-color: #3d3670;
+  background: #1b2138;
+  color: #a78bfa;
+}
+
 .crm-toolbar-icon-button {
   width: 2.75rem;
   padding: 0;

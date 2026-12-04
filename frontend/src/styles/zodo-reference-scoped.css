@@ -330,6 +330,34 @@ position: absolute;
   border-color: #4413f6;
 }
 
+.zodo-crm-v2 .header-priority select {
+  min-width: 104px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #303044;
+  font-size: 13px;
+  box-shadow: none;
+  appearance: none;
+}
+
+.zodo-crm-v2 .header-priority i.fa-bolt { color: #6c5ce7; }
+.zodo-crm-v2 .header-priority i.fa-chevron-down { color: #8a8aa8; font-size: 11px; }
+
+html.dark .zodo-crm-v2 .header-priority { background: #171d33; border-color: #282e46; }
+html.dark .zodo-crm-v2 .header-priority select { background: transparent; color: #c6cadb; }
+html.dark .zodo-crm-v2 .header-priority select option { background: #11162a; color: #f1f2f8; }
+html.dark .zodo-crm-v2 .header-priority i.fa-bolt { color: #a78bfa; }
+html.dark .zodo-crm-v2 .header-priority i.fa-chevron-down { color: #9da3bb; }
+
+html.dark .zodo-crm-v2 .header-search { background: #11162a; border-color: #282e46; }
+html.dark .zodo-crm-v2 .header-search > i,
+html.dark .zodo-crm-v2 .header-search > span { color: #9da3bb; }
+html.dark .zodo-crm-v2 .header-search .shortcut { background: #1b2138; border-color: #282e46; color: #9da3bb; }
+
+html.dark .zodo-crm-v2 .top-header { background: #0d1020; border-bottom-color: #1e2438; }
+
 .zodo-crm-v2 .header-create-btn {
   background: #4413f6;
   color: white;
@@ -11400,6 +11428,8 @@ height: 60px;
 .zodo-crm-v2 .sp-ticket-menu { min-width: 160px; }
 .zodo-crm-v2 .sp-ticket-menu .sp-danger { color: #ff1e20; }
 .zodo-crm-v2 .sp-ticket-menu .sp-danger:hover { background: #fff5f5; color: #ff1e20; }
+/* Open row menu must escape the card's overflow clipping and paint above sibling cards. */
+.zodo-crm-v2 .sp-ticket-card.sp-menu-open { overflow: visible; z-index: 60; }
 .zodo-crm-v2 .sp-status-menu { position: fixed; z-index: 80; min-width: 150px; }
 
 /* Compact + grid views */

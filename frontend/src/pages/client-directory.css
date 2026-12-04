@@ -255,6 +255,17 @@ html.dark .cd-analytics-card {
 html.dark .cd-analytics-card h3,
 html.dark .cd-analytics-card p { color: #9da3bb; }
 html.dark .cd-analytics-card span { color: #f1f2f8; }
+html.dark .cd-analytics-card h2,
+html.dark .cd-analytics-card strong { color: #f1f2f8; }
+html.dark .cd-analytics-card p[class~="text-[#009e47]"] { color: #53d68a; }
+html.dark .cd-analytics-card [class~="bg-[#f3f0ff]"] { background: #241f45; color: #b6a8ff; }
+html.dark .cd-analytics-card [class~="bg-[#f5f5fa]"] { background: #1b2138; border-color: #282e46; color: #9da3bb; }
+html.dark .cd-analytics-card [class~="bg-[#e8f8ef]"] { background: rgba(30, 184, 115, .16); color: #53d68a; }
+html.dark .cd-analytics-card [class~="bg-[#fdecec]"] { background: rgba(234, 84, 85, .16); color: #ff8a8a; }
+html.dark .cd-analytics-card [class~="bg-[#f1f2f8]"] { background: #1b2138; }
+html.dark .cd-analytics-card [class~="bg-[#ececf4]"] { background: #262c46; }
+html.dark .cd-analytics-card [class~="border-[#dddde8]"] { border-color: #1e2438; }
+html.dark .cd-analytics-card [class*="repeating-linear-gradient"] { background-image: repeating-linear-gradient(to top, transparent 0px, transparent 34px, #1e2438 35px); }
 
 html.dark .client-directory-results tbody tr { background: #11162a; }
 html.dark .client-directory-results tbody td { border-color: #1e2438; }

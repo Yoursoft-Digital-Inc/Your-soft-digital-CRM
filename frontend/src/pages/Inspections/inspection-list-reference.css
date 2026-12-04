@@ -101,3 +101,29 @@
     min-width: 0;
   }
 }
+
+/* ── Dark mode ────────────────────────────────────────────────────── */
+html.dark .inspection-list-page { background: #080b18; }
+html.dark .inspection-list-page .crm-toolbar-title { color: #f1f2f8; }
+html.dark .inspection-list-page .inspection-list-reference-heading h2 { color: #f1f2f8; }
+html.dark .inspection-list-page .inspection-list-reference-heading .text-sm { color: #9da3bb; }
+html.dark .inspection-list-page .inspection-list-reference-heading > span { background: #0d2b33; color: #53c7de; }
+html.dark .inspection-list-page .inspection-list-stat-card { border-color: #1e2438; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+html.dark .inspection-list-page .inspection-list-stat-card p { color: #9da3bb; }
+html.dark .inspection-list-page .inspection-list-stat-card p.text-2xl { color: #f1f2f8; }
+html.dark .inspection-list-page .inspection-list-workspace { border-color: #1e2438; }
+html.dark .inspection-list-page .inspection-list-workspace .border-gray-100 { border-color: #1e2438; }
+html.dark .inspection-list-page .inspection-list-workspace [class~="bg-blue-50/50"] { background: rgba(59, 130, 246, .14); }
+html.dark .inspection-list-page .inspection-list-workspace [class~="text-[#1E40AF]"] { color: #8ab4ff; }
+html.dark .inspection-list-page .inspection-list-workspace [class~="border-[#1E40AF]"] { border-color: #3b82f6; }
+html.dark .inspection-list-page .inspection-list-workspace .bg-gray-100 { background-color: #1b2138; }
+html.dark .inspection-list-page .inspection-list-workspace .text-gray-900 { color: #f1f2f8; }
+html.dark .inspection-list-page .inspection-list-workspace .text-gray-700 { color: #c6cadb; }
+html.dark .inspection-list-page .inspection-list-workspace .text-gray-600 { color: #9da3bb; }
+html.dark .inspection-list-page .inspection-list-workspace .text-gray-500 { color: #9da3bb; }
+html.dark .inspection-list-page .inspection-list-workspace [class*="bg-[#f2efff]"] { background-color: #241f45; }
+html.dark .inspection-list-page .inspection-list-workspace [class*="text-[#6153c6]"] { color: #b6a8ff; }
+html.dark .inspection-list-page .inspection-list-workspace tbody tr { background: #11162a; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+html.dark .inspection-list-page .inspection-list-workspace tbody tr:hover { background: #171d33; box-shadow: 0 8px 18px rgba(0, 0, 0, .3); }
+html.dark .inspection-list-page .inspection-list-workspace tbody td { border-color: #1e2438; }
+html.dark .inspection-list-page .inspection-list-workspace tbody span[style] { background-color: rgba(148, 163, 184, .12) !important; }

@@ -11533,6 +11533,8 @@ input.ci-tax-input[type='number'] { -moz-appearance: textfield; appearance: text
 .sp-ticket-menu { min-width: 160px; }
 .sp-ticket-menu .sp-danger { color: #ff1e20; }
 .sp-ticket-menu .sp-danger:hover { background: #fff5f5; color: #ff1e20; }
+/* Open row menu must escape the card's overflow clipping and paint above sibling cards. */
+.sp-ticket-card.sp-menu-open { overflow: visible; z-index: 60; }
 .sp-status-menu { position: fixed; z-index: 80; min-width: 150px; }
 
 /* Compact + grid views */

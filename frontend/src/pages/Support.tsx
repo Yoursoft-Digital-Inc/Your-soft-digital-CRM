@@ -1235,7 +1235,7 @@ const SupportPage = () => {
                 return (
                   <article
                     key={ticket.id}
-                    className="sp-ticket-card"
+                    className={cn("sp-ticket-card", ticketMenuId === ticket.id && "sp-menu-open")}
                     data-id={ticket.ticketNumber}
                     data-status={ticket.status}
                     data-priority={ticket.priority}

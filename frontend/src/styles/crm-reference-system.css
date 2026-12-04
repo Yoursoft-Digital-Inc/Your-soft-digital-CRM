@@ -168,6 +168,10 @@
   box-shadow: none;
 }
 
+.workspace-command-bar .header-priority i.fa-bolt { color: #6c5ce7; }
+.workspace-command-bar .header-priority select { color: #303044; }
+.workspace-command-bar .header-priority i.fa-chevron-down { color: #8a8aa8; }
+
 .workspace-command-create {
   min-height: 40px;
   display: inline-flex;
@@ -342,6 +346,17 @@ html.dark .workspace-command-notification,
 html.dark .workspace-command-user-copy small {
   color: #b9bed0;
 }
+
+html.dark .workspace-command-bar .header-priority { background: #171d33; border-color: #282e46; }
+html.dark .workspace-command-bar .header-priority select { background: transparent; color: #c6cadb; }
+html.dark .workspace-command-bar .header-priority select option { background: #11162a; color: #f1f2f8; }
+html.dark .workspace-command-bar .header-priority i.fa-bolt { color: #a78bfa; }
+html.dark .workspace-command-bar .header-priority i.fa-chevron-down { color: #9da3bb; }
+
+html.dark .workspace-command-bar .header-search { background: #11162a; border-color: #282e46; }
+html.dark .workspace-command-bar .header-search > i,
+html.dark .workspace-command-bar .header-search > span { color: #9da3bb; }
+html.dark .workspace-command-bar .header-search .shortcut { background: #1b2138; border-color: #282e46; color: #9da3bb; }
 
 html.dark .workspace-theme-toggle:hover {
   border-color: #7869ee;

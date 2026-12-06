@@ -1,0 +1,115 @@
+/* Client Groups — Planora template look (Contacts.jsx company cards + people table).
+   Scoped to the page root inside `.pl-tpl`; tokens only, so light and dark both work. */
+.pl-tpl .plg-page .co-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  margin-top: 4px;
+}
+.pl-tpl .plg-page .co-grid > * {
+  min-width: 0;
+}
+.pl-tpl .plg-card {
+  position: relative;
+  cursor: pointer;
+}
+.pl-tpl .plg-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pl-tpl .plg-card .lp-chips {
+  margin: 0;
+}
+.pl-tpl .plg-card .co-name h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pl-tpl .plg-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .plg-ic {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--kc) 14%, var(--card));
+  color: var(--kc);
+}
+.pl-tpl .plg-auto {
+  flex-shrink: 0;
+  color: var(--amber);
+}
+.pl-tpl .plg-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pl-tpl .plg-stats dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .plg-updated {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pl-tpl .plg-none {
+  font-size: 12.5px;
+}
+.pl-tpl .plg-members {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pl-tpl .plg-inline-chip {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.pl-tpl .plg-table .person strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pl-tpl .plg-clear {
+  margin-left: 10px;
+}
+.pl-tpl .plg-empty-ic {
+  color: var(--accent-text);
+}
+.pl-tpl .plg-empty-ic.red {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 12%, var(--card));
+}
+.pl-tpl .plg-empty .btn svg {
+  flex-shrink: 0;
+}
+.pl-tpl .plg-empty-acts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.pl-tpl .plg-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 88px;
+  z-index: 40;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 18px;
+}
+.pl-tpl .plg-page .toolbar {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .pl-tpl .plg-page .toolbar .search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .pl-tpl .plg-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px;
+  }
+  .pl-tpl .plg-card {
+    padding: 18px;
+  }
+}

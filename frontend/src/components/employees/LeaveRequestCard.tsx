@@ -102,7 +102,7 @@ export const LeaveRequestCard: React.FC<LeaveRequestCardProps> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm overflow-hidden hover:shadow-md transition-shadow"
     >
       <div className="p-5">
         {/* Header */}
@@ -110,14 +110,14 @@ export const LeaveRequestCard: React.FC<LeaveRequestCardProps> = ({
           <div className="flex items-center gap-3">
             <Avatar className="h-12 w-12">
               <AvatarImage src={request.employeeAvatar} />
-              <AvatarFallback className="bg-[#6c5ce7]/10 text-[#6c5ce7]">
+              <AvatarFallback className="bg-primary/10 text-primary">
                 {getInitials(nameParts[0], nameParts[1] || '')}
               </AvatarFallback>
             </Avatar>
             <div>
-              <h4 className="font-semibold text-[#0F172A]">{request.employeeName}</h4>
-              <p className="text-sm text-[#475569]">{request.employeePosition}</p>
-              <p className="text-xs text-[#94A3B8]">{request.departmentName}</p>
+              <h4 className="font-semibold text-foreground">{request.employeeName}</h4>
+              <p className="text-sm text-ink-2">{request.employeePosition}</p>
+              <p className="text-xs text-muted-foreground">{request.departmentName}</p>
             </div>
           </div>
           
@@ -190,29 +190,29 @@ export const LeaveRequestCard: React.FC<LeaveRequestCardProps> = ({
         <div className="bg-white/5 rounded-md p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="text-center">
-              <p className="text-xs text-[#475569] mb-1">From</p>
-              <p className="font-semibold text-[#0F172A]">
+              <p className="text-xs text-ink-2 mb-1">From</p>
+              <p className="font-semibold text-foreground">
                 {format(request.startDate, 'MMM d')}
               </p>
-              <p className="text-xs text-[#94A3B8]">
+              <p className="text-xs text-muted-foreground">
                 {format(request.startDate, 'yyyy')}
               </p>
             </div>
             <div className="flex-1 px-4">
               <div className="border-t-2 border-dashed border-[rgba(15,23,42,0.06)] relative">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white/5 px-2">
-                  <span className="text-sm font-medium text-[#6c5ce7]">
+                  <span className="text-sm font-medium text-primary">
                     {request.totalDays} day{request.totalDays !== 1 ? 's' : ''}
                   </span>
                 </div>
               </div>
             </div>
             <div className="text-center">
-              <p className="text-xs text-[#475569] mb-1">To</p>
-              <p className="font-semibold text-[#0F172A]">
+              <p className="text-xs text-ink-2 mb-1">To</p>
+              <p className="font-semibold text-foreground">
                 {format(request.endDate, 'MMM d')}
               </p>
-              <p className="text-xs text-[#94A3B8]">
+              <p className="text-xs text-muted-foreground">
                 {format(request.endDate, 'yyyy')}
               </p>
             </div>
@@ -221,7 +221,7 @@ export const LeaveRequestCard: React.FC<LeaveRequestCardProps> = ({
 
         {/* Reason */}
         <div className="mb-4">
-          <p className="text-sm text-[#475569] line-clamp-2">
+          <p className="text-sm text-ink-2 line-clamp-2">
             <span className="font-medium text-slate-200">Reason: </span>
             {request.reason}
           </p>
@@ -239,13 +239,13 @@ export const LeaveRequestCard: React.FC<LeaveRequestCardProps> = ({
 
         {/* Footer */}
         <div className="flex items-center justify-between pt-4 border-t border-[rgba(15,23,42,0.06)]">
-          <div className="flex items-center gap-1 text-xs text-[#475569]">
+          <div className="flex items-center gap-1 text-xs text-ink-2">
             <Clock className="w-3.5 h-3.5" />
             <span>Applied {format(request.appliedAt, 'MMM d, yyyy')}</span>
           </div>
           
           {request.approvedBy && (
-            <div className="text-xs text-[#475569]">
+            <div className="text-xs text-ink-2">
               {request.status === 'approved' ? 'Approved' : 'Reviewed'} by {request.approvedBy}
             </div>
           )}
@@ -263,7 +263,7 @@ export const LeaveRequestCard: React.FC<LeaveRequestCardProps> = ({
               Reject
             </Button>
             <Button
-              className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-[#0F172A]"
+              className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-foreground"
               onClick={() => onApprove?.(request)}
             >
               <Check className="w-4 h-4 mr-1" />

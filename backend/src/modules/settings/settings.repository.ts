@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
 import { ConflictError, ForbiddenError } from '../../common/errors/HttpErrors';
 import { assertSecurityChange, type SecurityProof } from './security-activation';
+import { forgetSecurityPolicy } from './security-policy-cache';
 import { normalizeImapTransportConfig, normalizeSmtpTransportConfig } from '../../common/utils/email-transport';
 import { decryptSecret, encryptSecret, isMaskedSecret } from '../../common/utils/secret-crypto';
 import {
@@ -244,6 +245,7 @@ export class SettingsRepository {
         });
       }
     });
+    forgetSecurityPolicy(tenantId);
 
     return this.ensure(tenantId);
   }

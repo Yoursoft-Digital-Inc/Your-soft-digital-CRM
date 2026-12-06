@@ -61,7 +61,7 @@ function PublishedGuide({ post }: { post: BlogPost }) {
             <h1 className="mt-4 max-w-4xl text-4xl font-bold leading-tight text-slate-950 md:text-6xl">{post.title}</h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600">{post.description}</p>
             <p className="mt-6 text-sm text-slate-500">{post.author} · {new Date(`${post.date}T12:00:00Z`).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })} · {readMinutes(post)} min read</p>
-            <img src={image} alt={post.imageAlt} className="mt-10 aspect-[12/5] w-full rounded-xl bg-white object-contain p-4 shadow-sm md:p-8" />
+            <img src={image} alt={post.imageAlt} className="mt-10 aspect-[12/5] w-full rounded-xl bg-card object-contain p-4 shadow-sm md:p-8" />
           </div>
         </header>
 
@@ -95,7 +95,7 @@ function PublishedGuide({ post }: { post: BlogPost }) {
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <h2 className="mb-6 text-2xl font-bold text-slate-950">Keep reading</h2>
             <div className="grid gap-4 md:grid-cols-3">{related.map((candidate) => (
-              <Link key={candidate.slug} to={`/blog/${candidate.slug}`} className="rounded-lg border border-slate-200 bg-white p-5 hover:border-blue-300 hover:shadow-sm">
+              <Link key={candidate.slug} to={`/blog/${candidate.slug}`} className="rounded-lg border border-slate-200 bg-card p-5 hover:border-blue-300 hover:shadow-sm">
                 <span className="text-xs font-bold uppercase tracking-wide text-blue-700">{candidate.category}</span>
                 <h3 className="mt-2 text-lg font-bold leading-snug text-slate-900">{candidate.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">{candidate.description}</p>
@@ -144,7 +144,7 @@ export default function BlogArticlePage() {
             <p className="mt-4 text-base leading-8 text-muted-foreground">
               The best CRM process removes duplicate entry and gives the next person enough context to act. These four practices keep the customer lifecycle moving without hiding important decisions.
             </p>
-            <div className="mt-8 divide-y divide-border rounded-lg border border-border bg-white px-5">
+            <div className="mt-8 divide-y divide-border rounded-lg border border-border bg-card px-5">
               {article.points.map((point) => (
                 <div key={point} className="flex gap-3 py-5">
                   <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-brand-green" />

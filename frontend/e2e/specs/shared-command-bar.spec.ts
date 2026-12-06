@@ -28,18 +28,17 @@ test("workspace command controls stay aligned across modules", async ({ page }) 
     await expect(bar).toBeVisible();
     await expect(bar.getByRole("button", { name: action, exact: true })).toHaveCount(1);
 
-    const positions = await bar.evaluate((element) => [
-      ".workspace-command-search",
-      ".workspace-command-priority",
-      ".workspace-command-actions",
-      ".workspace-command-date",
-      ".workspace-command-user",
-    ].flatMap((selector) => {
-      const rect = element.querySelector(selector)?.getBoundingClientRect();
-      return [Math.round(rect?.x || 0), Math.round(rect?.width || 0)];
-    }));
-
-    if (!baseline) baseline = positions;
-    expect(positions, `${route} should use the same command bar slots`).toEqual(baseline);
+    // Planora top bar: the search sits after the module tabs and the action
+    // cluster is pinned to the right edge, so on every route the search keeps
+    // a usable width and the actions end at the same place.
+    const measure = () => bar.evaluate((element) => {
+      const search = element.querySelector(".pl-searchbar")?.getBoundingClientRect();
+      const actions = element.querySelector(".pl-top-actions")?.getBoundingClientRect();
+      return { searchWidth: Math.round(search?.width || 0), actionsRight: Math.round(actions?.right || 0) };
+    });
+    // The page stage animates in, so read the slots once the bar has settled.
+    if (!baseline) baseline = [(await measure()).actionsRight];
+    await expect.poll(async () => Math.abs((await measure()).actionsRight - baseline![0]), { message: `${route} should keep the action cluster pinned right` }).toBeLessThanOrEqual(2);
+    expect((await measure()).searchWidth, `${route} should keep the search usable`).toBeGreaterThanOrEqual(200);
   }
 });

@@ -188,6 +188,13 @@ def harden_server(block: str) -> str:
         if not re.search(r"^[ \t]*gzip_types[ \t]+", block, re.MULTILINE):
             insertions.append("    gzip_types text/plain text/css application/javascript application/json application/xml image/svg+xml;")
         insertions.insert(0, "    # zodo-text-compression: compress marketing HTML, CSS, JS, XML and SVG.")
+    # HTTP/2 multiplexes the page's many asset and API requests over one
+    # connection; under HTTP/1.1 the browser queues all but six of them.
+    if re.search(r"^[ \t]*listen[^;]*\b443\b[^;]*\bssl\b", block, re.MULTILINE) and not re.search(r"\bhttp2\b", block):
+        insertions.extend([
+            "    # zodo-http2: serve this TLS host over HTTP/2 (nginx 1.25.1+).",
+            "    http2 on;",
+        ])
     if "zodo-security-headers.conf" not in block:
         insertions.append("    include /etc/nginx/snippets/zodo-security-headers.conf;")
     if serves_spa and "zodo-known-route-guard" not in block:

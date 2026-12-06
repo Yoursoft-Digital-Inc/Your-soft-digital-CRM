@@ -1,0 +1,214 @@
+/* ============================================================
+   Tasks page — the roofing CRM parts the template Tasks page has
+   no style for. Everything else comes from the template
+   (src/styles/planora/tpl/pages-tasks.css). Scoped to .pl-tpl.
+   ============================================================ */
+
+.pl-tpl .tasks-page > * {
+  min-width: 0;
+}
+
+/* ---------------- summary: five compact cards in one row ---------------- */
+.pl-tpl .tk-summary .tk-stat-card {
+  min-width: 0;
+  overflow: hidden;
+}
+.pl-tpl .tk-summary .tsum-main {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+.pl-tpl .tk-summary .tsum-main .ring {
+  flex: none;
+}
+.pl-tpl .tk-summary .tsum-pct {
+  font-size: 15px;
+}
+.pl-tpl .tk-summary .tsum-text {
+  min-width: 0;
+}
+.pl-tpl .tk-summary .tsum-text .eyebrow,
+.pl-tpl .tk-summary .tsum-text h3,
+.pl-tpl .tk-summary .tsum-text p {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .tk-summary .tsum-main h3 {
+  margin: 2px 0;
+  font-size: 16px;
+}
+.pl-tpl .tk-summary .tsum-main p {
+  font-size: 12px;
+}
+.pl-tpl .tk-summary .tstat {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 10px;
+  padding: 14px 16px;
+}
+.pl-tpl .tk-summary .tstat .progress {
+  grid-column: 1 / -1;
+}
+.pl-tpl .tk-summary .tstat-text {
+  display: grid;
+  min-width: 0;
+}
+.pl-tpl .tk-summary .tstat strong {
+  font-size: 22px;
+}
+.pl-tpl .tk-summary .tstat small {
+  margin-bottom: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1115px) {
+  .pl-tpl .tk-summary .tsum-main {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ---------------- page actions ---------------- */
+.pl-tpl .tasks-coach {
+  display: inline-flex;
+  align-items: center;
+}
+/* The workspace header owns the desktop create action; keep the page action for mobile. */
+@media (min-width: 768px) {
+  .pl-tpl .tasks-page .btn.tasks-add-mobile {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .pl-tpl .tasks-coach {
+    display: none;
+  }
+}
+
+/* ---------------- grid view: board cards in a grid ---------------- */
+.pl-tpl .tgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.pl-tpl .tgrid .tcard {
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Cards and rows open the task */
+.pl-tpl .tcard,
+.pl-tpl .tasks-table tr.tl-row {
+  cursor: pointer;
+}
+.pl-tpl .tcard-star {
+  display: inline-grid;
+  place-items: center;
+  color: var(--amber);
+}
+.pl-tpl .tcard-star svg,
+.pl-tpl .tl-star {
+  fill: currentColor;
+}
+.pl-tpl .tl-star {
+  display: inline-block;
+  color: var(--amber);
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.pl-tpl .tcard-flag {
+  display: inline-grid;
+  place-items: center;
+  color: var(--accent-text);
+}
+
+/* Linked job on a task card / list row */
+.pl-tpl .tcard-deal,
+.pl-tpl .tl-job {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .tl-job {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--accent-text);
+}
+
+/* Urgent priority reads stronger than High */
+.pl-tpl .chip.priority.urgent {
+  background: var(--red);
+  color: #fff;
+}
+.dark .pl-tpl .chip.priority.urgent {
+  /* the dark-mode red is a light shade: dark ink keeps it readable */
+  color: var(--red-950);
+}
+
+/* Filters popover: long lists scroll */
+.pl-tpl .tfilters-pop {
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+}
+
+/* Insights popover */
+.pl-tpl .tins-text {
+  padding: 0 10px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.pl-tpl .tins-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 10px 6px;
+}
+.pl-tpl .tins-focus {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 12px 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pl-tpl .tins-focus strong {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.pl-tpl .tins-focus small {
+  display: block;
+  font-size: 11.5px;
+}
+.pl-tpl .tins-focus .tins-pct {
+  font-size: 12px;
+}
+
+/* Phones: the quick-filter tabs scroll inside the toolbar instead of widening the page. */
+@media (max-width: 640px) {
+  .pl-tpl .tasks-toolbar {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .pl-tpl .tasks-toolbar .tfilter {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pl-tpl .tasks-toolbar .tfilter::-webkit-scrollbar {
+    display: none;
+  }
+}

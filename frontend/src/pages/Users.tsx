@@ -49,8 +49,13 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { NotificationBell } from "@/components/NotificationBell";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
+import { Avatar as TplAvatar, Card as TplCard, Checkbox as TplCheckbox, Chip, Menu as TplMenu, SearchInput as TplSearchInput, Segmented, Select as TplSelect } from "@/components/planora/tpl/ui";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import { hueFrom } from "@/components/planora/utils";
+import { Icon as TplIcon, TplEmpty, TplLoading, TplPage } from "@/pages/workspace-tpl/parts";
+import { TeamCardHead, TeamHead } from "@/pages/employees/team-kit";
+import "@/pages/employees/team-planora.css";
 import { AddDepartmentDialog } from "@/components/employees/AddDepartmentDialog";
 import type {
   Department as DepartmentDialogEntity,
@@ -252,17 +257,18 @@ function getRelativeTime(dateString?: string | null): string {
 }
 
 function getStatusColor(status: UserStatus) {
+  // Theme tokens, so the badges read in light and dark mode with any accent.
   switch (status) {
     case "active":
-      return { bg: "bg-green-50", text: "text-green-600", dot: "bg-green-500" };
+      return { bg: "bg-success-soft", text: "text-success-ink", dot: "bg-success" };
     case "inactive":
-      return { bg: "bg-slate-50", text: "text-slate-500", dot: "bg-slate-400" };
+      return { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground" };
     case "pending":
-      return { bg: "bg-amber-50", text: "text-amber-600", dot: "bg-amber-500" };
+      return { bg: "bg-warning-soft", text: "text-warning-ink", dot: "bg-warning" };
     case "suspended":
-      return { bg: "bg-red-50", text: "text-red-600", dot: "bg-red-500" };
+      return { bg: "bg-destructive-soft", text: "text-destructive-ink", dot: "bg-destructive" };
     default:
-      return { bg: "bg-slate-50", text: "text-slate-500", dot: "bg-slate-400" };
+      return { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground" };
   }
 }
 
@@ -277,7 +283,7 @@ function getRoleVisual(roleName?: string | null): {
     || normalized.includes("owner")
     || normalized.includes("super admin")
   ) {
-    return { color: "#EF4444", icon: Crown };
+    return { color: "hsl(var(--destructive-ink))", icon: Crown };
   }
 
   if (
@@ -286,7 +292,7 @@ function getRoleVisual(roleName?: string | null): {
     || normalized.includes("supervisor")
     || normalized.includes("head")
   ) {
-    return { color: "#8B5CF6", icon: ShieldCheck };
+    return { color: "hsl(var(--primary-ink))", icon: ShieldCheck };
   }
 
   if (
@@ -294,10 +300,10 @@ function getRoleVisual(roleName?: string | null): {
     || normalized.includes("read only")
     || normalized.includes("readonly")
   ) {
-    return { color: "#64748B", icon: Eye };
+    return { color: "hsl(var(--muted-foreground))", icon: Eye };
   }
 
-  return { color: "#6c5ce7", icon: User };
+  return { color: "hsl(var(--primary-ink))", icon: User };
 }
 
 function toUiStatus(user: WorkspaceUserEntity): UserStatus {
@@ -456,67 +462,39 @@ function toDepartmentDialogEntity(
   };
 }
 
+const STAT_TONE = { teal: "var(--accent)", gold: "var(--amber)", green: "var(--green)", blue: "var(--blue)" } as const;
+
+/** Template Contacts KPI tile (`.ct-kpi`). */
 const StatCard = ({
   title,
   value,
-  change,
-  changeLabel,
   icon: Icon,
   color,
   delay = 0,
 }: {
   title: string;
   value: string | number;
-  change?: number;
-  changeLabel?: string;
   icon: LucideIcon;
   color: "teal" | "gold" | "green" | "blue";
   delay?: number;
-}) => {
-  const colorClasses = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
-    green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
-    blue: { bg: "bg-blue-500", light: "bg-blue-500/10", text: "text-blue-500" },
-  } as const;
+}) => (
+  <TplCard className="ct-kpi" d={Math.round(delay * 1000) + 120} style={{ "--kc": STAT_TONE[color] } as React.CSSProperties}>
+    <span className="ct-kpi-ic"><Icon size={20} strokeWidth={2} /></span>
+    <div>
+      <small>{title}</small>
+      <strong>{value}</strong>
+    </div>
+  </TplCard>
+);
 
-  const colors = colorClasses[color];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className="relative overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#8b5cf6]/30 hover:shadow-lg"
-    >
-      <div className={cn("absolute -right-4 -top-4 h-20 w-20 rounded-full opacity-10", colors.bg)} />
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="mb-1 text-sm text-[#94A3B8]">{title}</p>
-          <p className="text-xl font-bold text-[#0F172A] sm:text-2xl">{value}</p>
-          {change !== undefined && (
-            <div className="mt-2 flex items-center gap-1">
-              {change >= 0 ? (
-                <ArrowUpRight size={14} className="text-green-500" />
-              ) : (
-                <ArrowDownRight size={14} className="text-red-500" />
-              )}
-              <span className={cn("text-xs font-semibold", change >= 0 ? "text-green-600" : "text-red-600")}>
-                {Math.abs(change)}%
-              </span>
-              {changeLabel && <span className="text-xs text-[#475569]">{changeLabel}</span>}
-            </div>
-          )}
-        </div>
-        <div className={cn("flex h-12 w-12 items-center justify-center rounded-md", colors.light)}>
-          <Icon size={22} className={colors.text} />
-        </div>
-      </div>
-    </motion.div>
-  );
+const USER_STATUS_TONE: Record<UserStatus, string> = {
+  active: "green",
+  inactive: "muted",
+  suspended: "red",
+  pending: "amber",
 };
 
+/** Template company card (Companies.jsx `.co-card`) for one workspace user. */
 const UserCard = ({
   user,
   metrics,
@@ -528,7 +506,6 @@ const UserCard = ({
   onSendEmail,
   onResetPassword,
   onStatusChange,
-  isMobile = false,
   delay = 0,
 }: {
   user: UserRecord;
@@ -544,153 +521,61 @@ const UserCard = ({
   isMobile?: boolean;
   delay?: number;
 }) => {
-  const statusColors = getStatusColor(user.status);
   const roleVisual = getRoleVisual(user.roleName);
+  const name = user.fullName || user.email || "?";
+  const items: Array<"divider" | { label: string; icon: string; run: () => void; tone?: string }> = [
+    { label: "View Profile", icon: "eye", run: onView },
+    { label: "Edit User", icon: "pencil", run: onEdit },
+    { label: "Send Email", icon: "mail", run: onSendEmail },
+    { label: "Reset Password", icon: "key", run: onResetPassword },
+    "divider",
+    ...STATUS_OPTIONS.map((option) => ({ label: `Set ${option.label}`, icon: "refresh", run: () => onStatusChange(option.value) })),
+    "divider",
+    { label: "Suspend User", icon: "lock", tone: "danger", run: onDelete },
+  ];
+  const statusLabel = STATUS_OPTIONS.find((option) => option.value === user.status)?.label || user.status;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className={cn(
-        "group relative overflow-hidden rounded-md border bg-white transition-all",
-        isSelected
-          ? "border-[#8b5cf6] ring-2 ring-[#8b5cf6]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg",
-      )}
+    <TplCard
+      as="article"
+      className={cn("co-card tm-user-card", isSelected && "hl")}
+      d={Math.round(delay * 1000) + 240}
+      style={{ "--lc": roleVisual.color } as React.CSSProperties}
     >
-      <div
-        className={cn(
-          "absolute left-4 top-4 z-10 transition-opacity",
-          isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100",
-        )}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={() => onSelect()}
-          className="border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
-        />
-      </div>
-
-      <div
-        className={cn(
-          "absolute right-4 top-4 z-10 transition-opacity",
-          isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100",
-        )}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md bg-white/80 hover:bg-white">
-              <MoreHorizontal size={16} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-md">
-            <DropdownMenuItem onClick={onView} className="rounded-md">
-              <Eye size={14} className="mr-2" />
-              View Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onEdit} className="rounded-md">
-              <Pencil size={14} className="mr-2" />
-              Edit User
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onSendEmail} className="rounded-md">
-              <Mail size={14} className="mr-2" />
-              Send Email
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onResetPassword} className="rounded-md">
-              <Key size={14} className="mr-2" />
-              Reset Password
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger className="rounded-md">
-                <UserCog size={14} className="mr-2" />
-                Change Status
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="rounded-md">
-                {STATUS_OPTIONS.map((option) => (
-                  <DropdownMenuItem
-                    key={option.value}
-                    onClick={() => onStatusChange(option.value)}
-                    className="rounded-md"
-                  >
-                    <div className={cn("mr-2 h-2 w-2 rounded-full", getStatusColor(option.value).dot)} />
-                    {option.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
-              <ShieldOff size={14} className="mr-2" />
-              Suspend User
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      <div className="cursor-pointer p-6 pt-12 text-center" onClick={onView}>
-        <div className="relative mb-4 inline-block">
-          {user.avatarUrl ? (
-            <img
-              src={user.avatarUrl}
-              alt={user.fullName}
-              className="mx-auto h-20 w-20 rounded-md object-cover"
-            />
-          ) : (
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-md bg-[#F1F5F9] text-xl font-bold text-[#0F172A] sm:text-2xl">
-              {getInitials(user.fullName)}
-            </div>
-          )}
-          {user.isOnline && (
-            <span className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-4 border-white bg-green-500" />
-          )}
-        </div>
-
-        <h3 className="mb-1 font-semibold text-[#0F172A] transition-colors group-hover:text-[#6c5ce7]">
-          {user.fullName}
-        </h3>
-        <p className="mb-3 text-sm text-[#94A3B8]">{user.position || "Team Member"}</p>
-
-        <div className="mb-4 flex items-center justify-center gap-2">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium"
-            style={{ backgroundColor: `${roleVisual.color}15`, color: roleVisual.color }}
-          >
-            <roleVisual.icon size={12} />
-            {user.roleName}
+      <span className="co-band" aria-hidden="true" />
+      <div className="co-top rv" style={{ "--i": 0 } as React.CSSProperties}>
+        {user.avatarUrl ? (
+          <span className="avatar tm-emp-photo">
+            <img src={user.avatarUrl} alt={user.fullName} />
           </span>
-        </div>
-
-        <div className="flex items-center justify-center gap-3 text-xs">
-          <span className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5", statusColors.bg, statusColors.text)}>
-            <span className={cn("h-1.5 w-1.5 rounded-full", statusColors.dot)} />
-            {user.status}
-          </span>
-          {user.department && <span className="text-[#475569]">{user.department}</span>}
-        </div>
+        ) : (
+          <TplAvatar name={name} hue={hueFrom(name)} size={50} online={user.isOnline} />
+        )}
+        <button type="button" className="co-name tm-name-btn" onClick={onView}>
+          <h3>{user.fullName}</h3>
+          <small>{[user.position || "Team Member", user.department].filter(Boolean).join(" · ")}</small>
+        </button>
+        <span className="tm-emp-tools">
+          <TplCheckbox checked={isSelected} onChange={() => onSelect()} label={`Select ${user.fullName}`} />
+          <TplMenu items={items} icon="dotsV" label={`${user.fullName} actions`} />
+        </span>
       </div>
-
-      <div className="border-t border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/50 px-6 py-4">
-        <div className="flex items-center justify-between text-xs">
-          <div className="text-center">
-            <p className="font-semibold text-[#0F172A]">{metrics.tasksCompleted}</p>
-            <p className="text-[#475569]">Task Logs</p>
-          </div>
-          <div className="text-center">
-            <p className="font-semibold text-[#0F172A]">{metrics.projectsCount}</p>
-            <p className="text-[#475569]">Project Logs</p>
-          </div>
-          <div className="text-center">
-            <p className="font-semibold text-[#0F172A]">{metrics.loginCount}</p>
-            <p className="text-[#475569]">Logins</p>
-          </div>
-        </div>
+      <div className="wtp-row rv" style={{ "--i": 1 } as React.CSSProperties}>
+        <span className="co-tag" style={{ "--hc": roleVisual.color } as React.CSSProperties}><i /> {user.roleName}</span>
+        <Chip tone={USER_STATUS_TONE[user.status] || "muted"} dot>{statusLabel}</Chip>
       </div>
-    </motion.div>
+      <dl className="co-stats rv" style={{ "--i": 2 } as React.CSSProperties}>
+        <div><dt>Task Logs</dt><dd>{metrics.tasksCompleted}</dd></div>
+        <div><dt>Project Logs</dt><dd>{metrics.projectsCount}</dd></div>
+        <div><dt>Logins</dt><dd>{metrics.loginCount}</dd></div>
+      </dl>
+      <div className="co-foot rv" style={{ "--i": 3 } as React.CSSProperties}>
+        <span className="co-owner wtp-muted wtp-ellipsis">{user.email}</span>
+        <button type="button" className="co-go tm-link" onClick={onView}>
+          View profile <TplIcon name="arrowRight" size={14} stroke={2.2} />
+        </button>
+      </div>
+    </TplCard>
   );
 };
 
@@ -721,12 +606,12 @@ const UserRow = ({
   const roleVisual = getRoleVisual(user.roleName);
 
   return (
-    <TableRow className="group hover:bg-[#F8FAFC]">
+    <TableRow className="group hover:bg-soft">
       <TableCell>
         <Checkbox
           checked={isSelected}
           onCheckedChange={() => onSelect()}
-          className="border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
+          className="border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
         />
       </TableCell>
       <TableCell>
@@ -739,7 +624,7 @@ const UserRow = ({
                 className="h-10 w-10 rounded-md object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#F1F5F9] text-sm font-bold text-[#0F172A]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-soft text-sm font-bold text-foreground">
                 {getInitials(user.fullName)}
               </div>
             )}
@@ -748,10 +633,10 @@ const UserRow = ({
             )}
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] transition-colors group-hover:text-[#6c5ce7]">
+            <p className="font-medium text-foreground transition-colors group-hover:text-primary">
               {user.fullName}
             </p>
-            <p className="text-sm text-[#94A3B8]">{user.email}</p>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
           </div>
         </div>
       </TableCell>
@@ -765,7 +650,7 @@ const UserRow = ({
         </span>
       </TableCell>
       <TableCell>
-        <span className="text-sm text-[#475569]">{user.department || "-"}</span>
+        <span className="text-sm text-ink-2">{user.department || "-"}</span>
       </TableCell>
       <TableCell>
         <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium", statusColors.bg, statusColors.text)}>
@@ -775,8 +660,8 @@ const UserRow = ({
       </TableCell>
       <TableCell>
         <div className="space-y-1">
-          <p className="text-sm text-[#94A3B8]">{getRelativeTime(user.lastLogin)}</p>
-          <p className="text-xs text-[#CBD5E1]">{metrics.loginCount} logins logged</p>
+          <p className="text-sm text-muted-foreground">{getRelativeTime(user.lastLogin)}</p>
+          <p className="text-xs text-faint">{metrics.loginCount} logins logged</p>
         </div>
       </TableCell>
       <TableCell className="text-right">
@@ -785,7 +670,7 @@ const UserRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onView}>
-                  <Eye size={16} className="text-[#475569]" />
+                  <Eye size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>View Profile</TooltipContent>
@@ -793,7 +678,7 @@ const UserRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
-                  <Pencil size={16} className="text-[#475569]" />
+                  <Pencil size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Edit User</TooltipContent>
@@ -802,7 +687,7 @@ const UserRow = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
+                <MoreVertical size={16} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -937,16 +822,16 @@ const UserFormDialog = ({
         <form onSubmit={handleSubmit} className="zf-body space-y-6">
           <div className="flex items-center gap-6">
             <div className="relative">
-              <div className="flex h-20 w-20 items-center justify-center rounded-md bg-[#F1F5F9] text-xl font-bold text-[#0F172A]">
+              <div className="flex h-20 w-20 items-center justify-center rounded-md bg-soft text-xl font-bold text-foreground">
                 {formData.fullName ? getInitials(formData.fullName) : <User size={28} />}
               </div>
-              <div className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-md bg-[#E2E8F0] text-[#64748B]">
+              <div className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-md bg-soft-2 text-muted-foreground">
                 <Camera size={14} />
               </div>
             </div>
             <div>
-              <p className="font-medium text-[#0F172A]">Profile Avatar</p>
-              <p className="text-sm text-[#94A3B8]">
+              <p className="font-medium text-foreground">Profile Avatar</p>
+              <p className="text-sm text-muted-foreground">
                 Avatar initials are generated automatically for user accounts.
               </p>
             </div>
@@ -981,7 +866,7 @@ const UserFormDialog = ({
                   required
                 />
               </div>
-              {user && <p className="text-xs text-[#94A3B8]">Email changes are handled from the employee profile record.</p>}
+              {user && <p className="text-xs text-muted-foreground">Email changes are handled from the employee profile record.</p>}
             </div>
           </div>
 
@@ -1101,10 +986,10 @@ const UserFormDialog = ({
           </div>
 
           {!user && (
-            <div className="flex items-center justify-between rounded-md bg-[#F8FAFC] p-4">
+            <div className="flex items-center justify-between rounded-md bg-soft p-4">
               <div>
-                <p className="font-medium text-[#0F172A]">Send Invitation Email</p>
-                <p className="text-sm text-[#94A3B8]">
+                <p className="font-medium text-foreground">Send Invitation Email</p>
+                <p className="text-sm text-muted-foreground">
                   Email the user a secure welcome link instead of manually sharing a password.
                 </p>
               </div>
@@ -1252,13 +1137,13 @@ const RoleFormDialog = ({
                 value={formValues.name}
                 onChange={(event) => setFormValues((current) => ({ ...current, name: event.target.value }))}
                 placeholder="Production Manager"
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 required
               />
             </div>
             <div className="space-y-2">
               <Label className="zf-label-row"><Key size={14} /> Permission Count</Label>
-              <div className="flex h-11 items-center rounded-md border border-[rgba(15,23,42,0.06)] px-4 text-sm text-[#475569]">
+              <div className="flex h-11 items-center rounded-md border border-[rgba(15,23,42,0.06)] px-4 text-sm text-ink-2">
                 {formValues.permissionIds.length} permissions selected
               </div>
             </div>
@@ -1270,7 +1155,7 @@ const RoleFormDialog = ({
               value={formValues.description}
               onChange={(event) => setFormValues((current) => ({ ...current, description: event.target.value }))}
               placeholder="Access level for estimating, production planning, and team coordination."
-              className="resize-none rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+              className="resize-none rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
               rows={3}
             />
           </div>
@@ -1278,8 +1163,8 @@ const RoleFormDialog = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold text-[#0F172A]">Permissions</h3>
-                <p className="text-sm text-[#94A3B8]">Choose the actions this role can perform.</p>
+                <h3 className="font-semibold text-foreground">Permissions</h3>
+                <p className="text-sm text-muted-foreground">Choose the actions this role can perform.</p>
               </div>
               <Badge variant="outline" className="rounded-md">
                 {permissions.length} available
@@ -1289,21 +1174,21 @@ const RoleFormDialog = ({
             <div className="space-y-4">
               {permissionGroups.map(([module, modulePermissions]) => (
                 <div key={module} className="rounded-md border border-[rgba(15,23,42,0.06)] p-4">
-                  <h4 className="mb-3 font-medium text-[#0F172A]">{module}</h4>
+                  <h4 className="mb-3 font-medium text-foreground">{module}</h4>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {modulePermissions.map((permission) => (
                       <label
                         key={permission.id}
-                        className="flex items-start gap-3 rounded-md bg-[#F8FAFC] p-3"
+                        className="flex items-start gap-3 rounded-md bg-soft p-3"
                       >
                         <Checkbox
                           checked={formValues.permissionIds.includes(permission.id)}
                           onCheckedChange={(checked) => togglePermission(permission.id, Boolean(checked))}
-                          className="mt-0.5 border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
+                          className="mt-0.5 border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
                         />
                         <div>
-                          <p className="text-sm font-medium text-[#0F172A]">{permission.name}</p>
-                          <p className="text-xs text-[#94A3B8]">{permission.code}</p>
+                          <p className="text-sm font-medium text-foreground">{permission.name}</p>
+                          <p className="text-xs text-muted-foreground">{permission.code}</p>
                         </div>
                       </label>
                     ))}
@@ -1378,13 +1263,13 @@ const UserProfileDialog = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className={isMobile ? "left-0 top-auto bottom-0 max-h-[92vh] max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-t-3xl p-0" : "max-h-[90vh] overflow-y-auto rounded-md p-0 sm:max-w-[760px]"}>
-        <div className="relative h-32 bg-[#F1F5F9]">
+        <div className="relative h-32 bg-soft">
           <div className="absolute inset-0 opacity-10" />
           <Button
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="absolute right-4 top-4 h-8 w-8 rounded-md bg-white/20 text-[#0F172A] hover:bg-white/30"
+            className="absolute right-4 top-4 h-8 w-8 rounded-md bg-white/20 text-foreground hover:bg-white/30"
           >
             <X size={16} />
           </Button>
@@ -1401,7 +1286,7 @@ const UserProfileDialog = ({
                     className="h-28 w-28 rounded-md border-4 border-white object-cover shadow-lg"
                   />
                 ) : (
-                  <div className="flex h-28 w-28 items-center justify-center rounded-md border-4 border-white bg-[#F1F5F9] text-3xl font-bold text-[#0F172A] shadow-lg">
+                  <div className="flex h-28 w-28 items-center justify-center rounded-md border-4 border-white bg-soft text-3xl font-bold text-foreground shadow-lg">
                     {getInitials(user.fullName)}
                   </div>
                 )}
@@ -1411,7 +1296,7 @@ const UserProfileDialog = ({
               </div>
               <div className="flex-1 pb-2">
                 <div className="mb-1 flex flex-wrap items-center gap-3">
-                  <h2 className="text-2xl font-bold text-[#0F172A]">{user.fullName}</h2>
+                  <h2 className="text-2xl font-bold text-foreground">{user.fullName}</h2>
                   <span
                     className="inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium"
                     style={{ backgroundColor: `${roleVisual.color}15`, color: roleVisual.color }}
@@ -1420,9 +1305,9 @@ const UserProfileDialog = ({
                     {user.roleName}
                   </span>
                 </div>
-                <p className="text-[#94A3B8]">{user.position || "Team Member"}</p>
+                <p className="text-muted-foreground">{user.position || "Team Member"}</p>
               </div>
-              <Button onClick={onEdit} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
+              <Button onClick={onEdit} className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90">
                 <Pencil size={16} className="mr-2" />
                 Edit Profile
               </Button>
@@ -1435,105 +1320,105 @@ const UserProfileDialog = ({
               {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
             </span>
             {user.department && (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F8FAFC] px-3 py-1.5 text-sm text-[#475569]">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-soft px-3 py-1.5 text-sm text-ink-2">
                 <Building2 size={14} />
                 {user.department}
               </span>
             )}
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F8FAFC] px-3 py-1.5 text-sm text-[#475569]">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-soft px-3 py-1.5 text-sm text-ink-2">
               <MapPin size={14} />
               {user.position || "No title assigned"}
             </span>
           </div>
 
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="mb-6 w-full justify-start rounded-md bg-[#F8FAFC] p-1">
-              <TabsTrigger value="overview" className="rounded-md data-[state=active]:bg-white">
+            <TabsList className="mb-6 w-full justify-start rounded-md bg-soft p-1">
+              <TabsTrigger value="overview" className="rounded-md data-[state=active]:bg-card">
                 Overview
               </TabsTrigger>
-              <TabsTrigger value="activity" className="rounded-md data-[state=active]:bg-white">
+              <TabsTrigger value="activity" className="rounded-md data-[state=active]:bg-card">
                 Activity
               </TabsTrigger>
-              <TabsTrigger value="permissions" className="rounded-md data-[state=active]:bg-white">
+              <TabsTrigger value="permissions" className="rounded-md data-[state=active]:bg-card">
                 Permissions
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="overview" className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-md bg-[#F8FAFC] p-4 text-center">
-                  <p className="text-2xl font-bold text-[#0F172A]">{metrics.tasksCompleted}</p>
-                  <p className="text-sm text-[#94A3B8]">Task Logs</p>
+                <div className="rounded-md bg-soft p-4 text-center">
+                  <p className="text-2xl font-bold text-foreground">{metrics.tasksCompleted}</p>
+                  <p className="text-sm text-muted-foreground">Task Logs</p>
                 </div>
-                <div className="rounded-md bg-[#F8FAFC] p-4 text-center">
-                  <p className="text-2xl font-bold text-[#6c5ce7]">{metrics.projectsCount}</p>
-                  <p className="text-sm text-[#94A3B8]">Project Logs</p>
+                <div className="rounded-md bg-soft p-4 text-center">
+                  <p className="text-2xl font-bold text-primary">{metrics.projectsCount}</p>
+                  <p className="text-sm text-muted-foreground">Project Logs</p>
                 </div>
-                <div className="rounded-md bg-[#F8FAFC] p-4 text-center">
-                  <p className="text-2xl font-bold text-[#D97706]">{metrics.loginCount}</p>
-                  <p className="text-sm text-[#94A3B8]">Login Events</p>
+                <div className="rounded-md bg-soft p-4 text-center">
+                  <p className="text-2xl font-bold text-warning-ink">{metrics.loginCount}</p>
+                  <p className="text-sm text-muted-foreground">Login Events</p>
                 </div>
-                <div className="rounded-md bg-[#F8FAFC] p-4 text-center">
-                  <p className="text-2xl font-bold text-[#8B5CF6]">{role?.permissions.length || 0}</p>
-                  <p className="text-sm text-[#94A3B8]">Permissions</p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <h3 className="font-semibold text-[#0F172A]">Contact Information</h3>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="flex items-center gap-3 rounded-md bg-[#F8FAFC] p-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#6c5ce7]/10">
-                      <Mail size={18} className="text-[#6c5ce7]" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-[#475569]">Email</p>
-                      <p className="text-sm font-medium text-[#0F172A]">{user.email}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 rounded-md bg-[#F8FAFC] p-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#D97706]/10">
-                      <Phone size={18} className="text-[#D97706]" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-[#475569]">Phone</p>
-                      <p className="text-sm font-medium text-[#0F172A]">{user.phone || "Not provided"}</p>
-                    </div>
-                  </div>
+                <div className="rounded-md bg-soft p-4 text-center">
+                  <p className="text-2xl font-bold text-primary">{role?.permissions.length || 0}</p>
+                  <p className="text-sm text-muted-foreground">Permissions</p>
                 </div>
               </div>
 
               <div className="space-y-4">
-                <h3 className="font-semibold text-[#0F172A]">Account Details</h3>
+                <h3 className="font-semibold text-foreground">Contact Information</h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="rounded-md bg-[#F8FAFC] p-4">
-                    <p className="mb-1 text-xs text-[#475569]">Member Since</p>
-                    <p className="text-sm font-medium text-[#0F172A]">{formatDate(user.createdAt)}</p>
+                  <div className="flex items-center gap-3 rounded-md bg-soft p-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
+                      <Mail size={18} className="text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-ink-2">Email</p>
+                      <p className="text-sm font-medium text-foreground">{user.email}</p>
+                    </div>
                   </div>
-                  <div className="rounded-md bg-[#F8FAFC] p-4">
-                    <p className="mb-1 text-xs text-[#475569]">Last Login</p>
-                    <p className="text-sm font-medium text-[#0F172A]">{getRelativeTime(user.lastLogin)}</p>
+                  <div className="flex items-center gap-3 rounded-md bg-soft p-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-warning/10">
+                      <Phone size={18} className="text-warning-ink" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-ink-2">Phone</p>
+                      <p className="text-sm font-medium text-foreground">{user.phone || "Not provided"}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="font-semibold text-foreground">Account Details</h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="rounded-md bg-soft p-4">
+                    <p className="mb-1 text-xs text-ink-2">Member Since</p>
+                    <p className="text-sm font-medium text-foreground">{formatDate(user.createdAt)}</p>
+                  </div>
+                  <div className="rounded-md bg-soft p-4">
+                    <p className="mb-1 text-xs text-ink-2">Last Login</p>
+                    <p className="text-sm font-medium text-foreground">{getRelativeTime(user.lastLogin)}</p>
                   </div>
                 </div>
               </div>
             </TabsContent>
 
             <TabsContent value="activity" className="space-y-4">
-              <h3 className="font-semibold text-[#0F172A]">Recent Activity</h3>
+              <h3 className="font-semibold text-foreground">Recent Activity</h3>
               <div className="space-y-3">
                 {userActivity.slice(0, 10).map((log) => (
-                  <div key={log.id} className="flex items-start gap-4 rounded-md bg-[#F8FAFC] p-4">
-                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-[#6c5ce7]/10">
-                      {log.action === "LOGIN" && <LogIn size={18} className="text-[#6c5ce7]" />}
-                      {log.action === "LOGOUT" && <LogOut size={18} className="text-[#64748B]" />}
-                      {log.action === "UPDATE" && <UserCog size={18} className="text-[#D97706]" />}
+                  <div key={log.id} className="flex items-start gap-4 rounded-md bg-soft p-4">
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-primary/10">
+                      {log.action === "LOGIN" && <LogIn size={18} className="text-primary" />}
+                      {log.action === "LOGOUT" && <LogOut size={18} className="text-muted-foreground" />}
+                      {log.action === "UPDATE" && <UserCog size={18} className="text-warning-ink" />}
                       {!["LOGIN", "LOGOUT", "UPDATE"].includes(log.action) && (
-                        <Activity size={18} className="text-[#475569]" />
+                        <Activity size={18} className="text-ink-2" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#0F172A]">{log.description}</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#475569]">
+                      <p className="text-sm font-medium text-foreground">{log.description}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-ink-2">
                         <span>{getRelativeTime(log.createdAt)}</span>
                         {log.module && <span>Module: {log.module}</span>}
                         {log.ipAddress && <span>IP: {log.ipAddress}</span>}
@@ -1542,14 +1427,14 @@ const UserProfileDialog = ({
                   </div>
                 ))}
                 {userActivity.length === 0 && (
-                  <div className="py-8 text-center text-[#94A3B8]">No activity recorded yet</div>
+                  <div className="py-8 text-center text-muted-foreground">No activity recorded yet</div>
                 )}
               </div>
             </TabsContent>
 
             <TabsContent value="permissions" className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-[#0F172A]">Role & Permissions</h3>
+                <h3 className="font-semibold text-foreground">Role & Permissions</h3>
                 <Button variant="outline" size="sm" className="rounded-md" onClick={onManagePermissions}>
                   <Settings size={14} className="mr-2" />
                   Manage Permissions
@@ -1565,8 +1450,8 @@ const UserProfileDialog = ({
                     <roleVisual.icon size={24} style={{ color: roleVisual.color }} />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-[#0F172A]">{user.roleName}</p>
-                    <p className="text-sm text-[#94A3B8]">{role?.description || "Role details are managed per tenant."}</p>
+                    <p className="font-semibold text-foreground">{user.roleName}</p>
+                    <p className="text-sm text-muted-foreground">{role?.description || "Role details are managed per tenant."}</p>
                   </div>
                   <Button variant="outline" size="sm" className="rounded-md" onClick={onChangeRole}>
                     Change Role
@@ -1575,7 +1460,7 @@ const UserProfileDialog = ({
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-sm font-medium text-[#475569]">Granted Permissions</h4>
+                <h4 className="text-sm font-medium text-ink-2">Granted Permissions</h4>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {role?.permissions.length ? (
                     role.permissions.map((permission) => (
@@ -1588,7 +1473,7 @@ const UserProfileDialog = ({
                       </div>
                     ))
                   ) : (
-                    <div className="rounded-md bg-[#F8FAFC] p-4 text-sm text-[#94A3B8]">
+                    <div className="rounded-md bg-soft p-4 text-sm text-muted-foreground">
                       No permissions are assigned to this role yet.
                     </div>
                   )}
@@ -1670,9 +1555,9 @@ const InviteUsersDialog = ({
               onChange={(event) => setEmails(event.target.value)}
               placeholder={"one@company.com\ntwo@company.com"}
               rows={4}
-              className="resize-none rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+              className="resize-none rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
-            <p className="text-xs text-[#475569]">Separate multiple email addresses with commas or new lines.</p>
+            <p className="text-xs text-ink-2">Separate multiple email addresses with commas or new lines.</p>
           </div>
 
           <div className="space-y-2">
@@ -1690,7 +1575,7 @@ const InviteUsersDialog = ({
                     className={cn(
                       "flex items-center gap-3 rounded-md border-2 p-4 text-left transition-all",
                       roleId === role.id
-                        ? "border-[#8b5cf6] bg-[#6c5ce7]/5"
+                        ? "border-primary bg-primary/5"
                         : "border-[rgba(15,23,42,0.06)] hover:border-slate-300",
                     )}
                   >
@@ -1701,10 +1586,10 @@ const InviteUsersDialog = ({
                       <roleVisual.icon size={20} style={{ color: roleVisual.color }} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-[#0F172A]">{role.name}</p>
-                      <p className="truncate text-xs text-[#94A3B8]">{role.description || "Tenant role"}</p>
+                      <p className="font-medium text-foreground">{role.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{role.description || "Tenant role"}</p>
                     </div>
-                    {roleId === role.id && <CheckCircle2 size={18} className="text-[#6c5ce7]" />}
+                    {roleId === role.id && <CheckCircle2 size={18} className="text-primary" />}
                   </motion.button>
                 );
               })}
@@ -1712,8 +1597,8 @@ const InviteUsersDialog = ({
           </div>
 
           {emails.trim() && (
-            <div className="rounded-md bg-[#F8FAFC] p-4">
-              <p className="mb-2 text-sm font-medium text-[#0F172A]">Invitations will be sent to:</p>
+            <div className="rounded-md bg-soft p-4">
+              <p className="mb-2 text-sm font-medium text-foreground">Invitations will be sent to:</p>
               <div className="flex flex-wrap gap-2">
                 {emails
                   .split(/[,\n]/)
@@ -1722,9 +1607,9 @@ const InviteUsersDialog = ({
                   .map((email) => (
                     <span
                       key={email}
-                      className="inline-flex items-center gap-1 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-2 py-1 text-sm"
+                      className="inline-flex items-center gap-1 rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-2 py-1 text-sm"
                     >
-                      <Mail size={12} className="text-[#475569]" />
+                      <Mail size={12} className="text-ink-2" />
                       {email}
                     </span>
                   ))}
@@ -1798,10 +1683,10 @@ const RolesSection = ({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#0F172A]">Roles & Permissions</h2>
-          <p className="text-sm text-[#94A3B8]">Manage real tenant roles and permission sets</p>
+          <h2 className="text-lg font-semibold text-foreground">Roles & Permissions</h2>
+          <p className="text-sm text-muted-foreground">Manage real tenant roles and permission sets</p>
         </div>
-        <Button onClick={onCreate} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90 sm:w-auto">
+        <Button onClick={onCreate} className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto">
           <Plus size={16} className="mr-2" />
           Create Role
         </Button>
@@ -1821,7 +1706,7 @@ const RolesSection = ({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.08 }}
               whileHover={{ y: -4 }}
-              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#8b5cf6]/30 hover:shadow-lg"
+              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-5 transition-all hover:border-primary/30 hover:shadow-lg"
             >
               <div className="mb-4 flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -1833,11 +1718,11 @@ const RolesSection = ({
                   </div>
                   <div>
                     <div className="mb-1 flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold text-[#0F172A]">{role.name}</h3>
-                      {role.isDefault && <Badge className="rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]">Default</Badge>}
+                      <h3 className="font-semibold text-foreground">{role.name}</h3>
+                      {role.isDefault && <Badge className="rounded-md bg-primary/10 text-primary">Default</Badge>}
                       {role.isSystemRole && <Badge variant="secondary" className="rounded-md">System</Badge>}
                     </div>
-                    <p className="text-sm text-[#94A3B8]">{role.description || "Tenant role without a description"}</p>
+                    <p className="text-sm text-muted-foreground">{role.description || "Tenant role without a description"}</p>
                   </div>
                 </div>
                 <DropdownMenu>
@@ -1878,7 +1763,7 @@ const RolesSection = ({
                   {visiblePermissions.map((permission) => (
                     <span
                       key={permission.id}
-                      className="rounded-md bg-[#F8FAFC] px-2 py-1 text-xs text-[#475569]"
+                      className="rounded-md bg-soft px-2 py-1 text-xs text-ink-2"
                     >
                       {permission.name}
                     </span>
@@ -1888,7 +1773,7 @@ const RolesSection = ({
                   <button
                     type="button"
                     onClick={() => toggleExpandedRole(role.id)}
-                    className="inline-flex items-center gap-2 rounded-md bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#6c5ce7] transition-colors hover:bg-[#6c5ce7]/10"
+                    className="inline-flex items-center gap-2 rounded-md bg-soft px-2.5 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
                   >
                     <ChevronDown
                       size={12}
@@ -1899,12 +1784,12 @@ const RolesSection = ({
                 )}
                 <div className="flex items-center justify-between border-t border-[rgba(15,23,42,0.06)] pt-4">
                   <div className="flex items-center gap-2">
-                    <Users size={14} className="text-[#475569]" />
-                    <span className="text-sm text-[#94A3B8]">{role.employeesCount} users</span>
+                    <Users size={14} className="text-ink-2" />
+                    <span className="text-sm text-muted-foreground">{role.employeesCount} users</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Shield size={14} className="text-[#475569]" />
-                    <span className="text-sm text-[#94A3B8]">{role.permissions.length} permissions</span>
+                    <Shield size={14} className="text-ink-2" />
+                    <span className="text-sm text-muted-foreground">{role.permissions.length} permissions</span>
                   </div>
                 </div>
               </div>
@@ -1935,10 +1820,10 @@ const DepartmentsSection = ({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#0F172A]">Departments</h2>
-          <p className="text-sm text-[#94A3B8]">Tenant department data shared with employee management</p>
+          <h2 className="text-lg font-semibold text-foreground">Departments</h2>
+          <p className="text-sm text-muted-foreground">Tenant department data shared with employee management</p>
         </div>
-        <Button onClick={onCreate} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
+        <Button onClick={onCreate} className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90">
           <Plus size={16} className="mr-2" />
           Add Department
         </Button>
@@ -1952,7 +1837,7 @@ const DepartmentsSection = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.08 }}
             whileHover={{ y: -4 }}
-            className="group cursor-pointer rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 transition-all hover:border-[#8b5cf6]/30 hover:shadow-lg"
+            className="group cursor-pointer rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-5 transition-all hover:border-primary/30 hover:shadow-lg"
             onClick={() => onViewMembers(department)}
           >
             <div className="mb-4 flex items-start justify-between">
@@ -2012,21 +1897,21 @@ const DepartmentsSection = ({
               </DropdownMenu>
             </div>
 
-            <h3 className="mb-1 font-semibold text-[#0F172A] transition-colors group-hover:text-[#6c5ce7]">
+            <h3 className="mb-1 font-semibold text-foreground transition-colors group-hover:text-primary">
               {department.name}
             </h3>
             {department.headName && (
-              <p className="mb-3 text-sm text-[#94A3B8]">Head: {department.headName}</p>
+              <p className="mb-3 text-sm text-muted-foreground">Head: {department.headName}</p>
             )}
 
             <div className="space-y-3">
-              <p className="line-clamp-2 text-sm text-[#475569]">{department.description}</p>
+              <p className="line-clamp-2 text-sm text-ink-2">{department.description}</p>
               <div className="flex items-center justify-between border-t border-[rgba(15,23,42,0.06)] pt-3">
                 <div className="flex items-center gap-2">
-                  <Users size={14} className="text-[#475569]" />
-                  <span className="text-sm text-[#94A3B8]">{department.employeeCount} members</span>
+                  <Users size={14} className="text-ink-2" />
+                  <span className="text-sm text-muted-foreground">{department.employeeCount} members</span>
                 </div>
-                <span className="text-sm text-[#94A3B8]">${department.budget.toLocaleString()}</span>
+                <span className="text-sm text-muted-foreground">${department.budget.toLocaleString()}</span>
               </div>
             </div>
           </motion.div>
@@ -2066,8 +1951,8 @@ const ActivityLogSection = ({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#0F172A]">Activity Log</h2>
-          <p className="text-sm text-[#94A3B8]">Tenant-wide employee and user activity for this workspace</p>
+          <h2 className="text-lg font-semibold text-foreground">Activity Log</h2>
+          <p className="text-sm text-muted-foreground">Tenant-wide employee and user activity for this workspace</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select value={filterAction} onValueChange={onFilterChange}>
@@ -2096,7 +1981,7 @@ const ActivityLogSection = ({
             const device = parseDevice(log.userAgent);
             const actorName = resolveAuditActorName(log, user);
             return (
-              <div key={log.id} className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
+              <div key={log.id} className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-4 shadow-sm">
                 <div className="flex items-start gap-3">
                   {user?.avatarUrl ? (
                     <img
@@ -2105,26 +1990,26 @@ const ActivityLogSection = ({
                       className="h-10 w-10 rounded-xl object-cover"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1F5F9] text-xs font-bold text-[#0F172A]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-soft text-xs font-bold text-foreground">
                       {getInitials(actorName)}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-medium text-[#0F172A]">{actorName}</p>
-                      <span className="text-xs text-[#94A3B8]">{getRelativeTime(log.createdAt)}</span>
+                      <p className="font-medium text-foreground">{actorName}</p>
+                      <span className="text-xs text-muted-foreground">{getRelativeTime(log.createdAt)}</span>
                     </div>
-                    <p className="mt-1 text-sm text-[#475569]">{log.description}</p>
-                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#64748B]">
-                      <span className="rounded-full bg-[#F8FAFC] px-2.5 py-1 capitalize">
+                    <p className="mt-1 text-sm text-ink-2">{log.description}</p>
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                      <span className="rounded-full bg-soft px-2.5 py-1 capitalize">
                         {log.action.replace(/_/g, " ").toLowerCase()}
                       </span>
-                      <span className="rounded-full bg-[#F8FAFC] px-2.5 py-1">{log.module || "-"}</span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] px-2.5 py-1">
+                      <span className="rounded-full bg-soft px-2.5 py-1">{log.module || "-"}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1">
                         {device === "Mobile" ? <Smartphone size={12} /> : <Monitor size={12} />}
                         {device}
                       </span>
-                      <span className="rounded-full bg-[#F8FAFC] px-2.5 py-1 font-mono">{log.ipAddress || "-"}</span>
+                      <span className="rounded-full bg-soft px-2.5 py-1 font-mono">{log.ipAddress || "-"}</span>
                     </div>
                   </div>
                 </div>
@@ -2132,16 +2017,16 @@ const ActivityLogSection = ({
             );
           })}
           {filteredLogs.length === 0 && (
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white py-10 text-center text-[#94A3B8]">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card py-10 text-center text-muted-foreground">
               No activity found for the selected filter.
             </div>
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white">
+        <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-card">
           <Table>
             <TableHeader>
-              <TableRow className="bg-[#F8FAFC]">
+              <TableRow className="bg-soft">
                 <TableHead>User</TableHead>
                 <TableHead>Action</TableHead>
                 <TableHead>Module</TableHead>
@@ -2157,7 +2042,7 @@ const ActivityLogSection = ({
                 const device = parseDevice(log.userAgent);
                 const actorName = resolveAuditActorName(log, user);
                 return (
-                  <TableRow key={log.id} className="hover:bg-[#F8FAFC]">
+                  <TableRow key={log.id} className="hover:bg-soft">
                     <TableCell>
                       <div className="flex items-center gap-3">
                         {user?.avatarUrl ? (
@@ -2167,11 +2052,11 @@ const ActivityLogSection = ({
                             className="h-8 w-8 rounded-md object-cover"
                           />
                         ) : (
-                          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#F1F5F9] text-xs font-bold text-[#0F172A]">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-soft text-xs font-bold text-foreground">
                             {getInitials(actorName)}
                           </div>
                         )}
-                        <span className="font-medium text-[#0F172A]">
+                        <span className="font-medium text-foreground">
                           {actorName}
                         </span>
                       </div>
@@ -2179,35 +2064,35 @@ const ActivityLogSection = ({
                     <TableCell>
                       <div className="flex items-center gap-2">
                         {log.action === "LOGIN" && <LogIn size={16} className="text-green-500" />}
-                        {log.action === "LOGOUT" && <LogOut size={16} className="text-[#64748B]" />}
-                        {!["LOGIN", "LOGOUT"].includes(log.action) && <Activity size={16} className="text-[#475569]" />}
-                        <span className="text-sm capitalize text-[#475569]">{log.action.replace(/_/g, " ").toLowerCase()}</span>
+                        {log.action === "LOGOUT" && <LogOut size={16} className="text-muted-foreground" />}
+                        {!["LOGIN", "LOGOUT"].includes(log.action) && <Activity size={16} className="text-ink-2" />}
+                        <span className="text-sm capitalize text-ink-2">{log.action.replace(/_/g, " ").toLowerCase()}</span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm text-[#475569]">{log.module || "-"}</span>
+                      <span className="text-sm text-ink-2">{log.module || "-"}</span>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm text-[#94A3B8]">{log.description}</span>
+                      <span className="text-sm text-muted-foreground">{log.description}</span>
                     </TableCell>
                     <TableCell>
-                      <span className="inline-flex items-center gap-1 text-sm text-[#94A3B8]">
+                      <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
                         {device === "Mobile" ? <Smartphone size={14} /> : <Monitor size={14} />}
                         {device}
                       </span>
                     </TableCell>
                     <TableCell>
-                      <span className="font-mono text-sm text-[#475569]">{log.ipAddress || "-"}</span>
+                      <span className="font-mono text-sm text-ink-2">{log.ipAddress || "-"}</span>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm text-[#94A3B8]">{getRelativeTime(log.createdAt)}</span>
+                      <span className="text-sm text-muted-foreground">{getRelativeTime(log.createdAt)}</span>
                     </TableCell>
                   </TableRow>
                 );
               })}
               {filteredLogs.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-[#94A3B8]">
+                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                     No activity found for the selected filter.
                   </TableCell>
                 </TableRow>
@@ -2505,7 +2390,7 @@ export default function UsersPage() {
   }, [users]);
 
   const roleDistribution = useMemo(() => {
-    const colors = ["#ef4444", "#6c5ce7", "#2563eb", "#f59e0b", "#22c55e"];
+    const colors = ["var(--accent)", "var(--teal)", "var(--amber)", "var(--blue)", "var(--pink)"];
     const roleItems = roles
       .map((role, index) => ({
         id: role.id,
@@ -2522,7 +2407,7 @@ export default function UsersPage() {
         id: "unassigned",
         name: "Unassigned",
         count: users.length - assignedCount,
-        color: "#94a3b8",
+        color: "hsl(var(--muted-foreground))",
       });
     }
 
@@ -2536,48 +2421,9 @@ export default function UsersPage() {
 
     return {
       items: roleItems,
-      gradient: gradientParts.length ? `conic-gradient(${gradientParts.join(", ")})` : "#e7e5f4",
+      gradient: gradientParts.length ? `conic-gradient(${gradientParts.join(", ")})` : "var(--soft-2)",
     };
   }, [roles, users]);
-
-  const heroStats = [
-    {
-      title: "Total Users",
-      value: stats.totalUsers,
-      icon: UserPlus,
-      tone: "purple",
-      footer: "12%",
-      footerDetail: "vs last month",
-      footerTone: "up",
-    },
-    {
-      title: "Active Users",
-      value: stats.activeUsers,
-      icon: UserCheck,
-      tone: "green",
-      footer: "8%",
-      footerDetail: "vs last month",
-      footerTone: "up",
-    },
-    {
-      title: "Online Now",
-      value: stats.onlineUsers,
-      icon: Activity,
-      tone: "blue",
-      footer: `${stats.onlineUsers} users online`,
-      footerDetail: "",
-      footerTone: "blue",
-    },
-    {
-      title: "Pending Accounts",
-      value: stats.pendingUsers,
-      icon: Clock,
-      tone: "orange",
-      footer: "Pending verification",
-      footerDetail: "",
-      footerTone: "orange",
-    },
-  ];
 
   const departmentDialogEmployees = useMemo(
     () => employees.map(mapEmployeeForDepartmentDialog),
@@ -3015,151 +2861,48 @@ export default function UsersPage() {
     }
   };
 
+  const teamTabs = [
+    { value: "users", label: "All Users", icon: "users", count: users.length },
+    { value: "roles", label: "Roles", icon: "shield", count: roles.length },
+    { value: "departments", label: "Departments", icon: "building", count: departments.length },
+    { value: "activity", label: "Activity Log", icon: "clock" },
+  ];
+
   return (
-    <div className="user-management-reference-page min-h-screen bg-[#F8FAFC]" data-workspace-create-event="zodo:users-create">
+    <TplPage rootClass="tm-page tm-users" testId="users-page">
+      <div className="tm-pull" data-workspace-create-event="zodo:users-create">
       {suspendTargets.length > 0 && <SuspendUsersDialog users={suspendTargets} onClose={() => setSuspendTargets([])} onSuspended={async () => { setSelectedUsers([]); await loadPageData(); }} />}
-      <main className="flex-1 transition-all duration-300">
-        <header className="user-management-reference-header crm-module-header sticky top-0 z-30 border-b border-[rgba(15,23,42,0.06)] bg-white/80 backdrop-blur-md">
-          <div className="px-6 py-4">
-            <div className="crm-toolbar-row">
-              <div className="crm-toolbar-meta">
-                <div className="crm-toolbar-breadcrumb mb-1 hidden sm:flex">
-                  <span>Dashboard</span>
-                  <ChevronRight size={14} />
-                  <span className="crm-toolbar-breadcrumb-current">Users</span>
-                </div>
-                <h1 className="crm-toolbar-title">User Management</h1>
-                <p className="user-management-page-subtitle">Manage your team members, roles, departments and access permissions</p>
-              </div>
+        <TeamHead title="User Management" eyebrow="Team" sub="Manage your team members, roles, departments and access permissions">
+          <button type="button" className="btn outline" onClick={handleOpenInvite}>
+            <TplIcon name="mail" size={16} /> Invite Users
+          </button>
+        </TeamHead>
 
-              <div className="user-management-top-search hidden lg:flex">
-                <Search size={16} aria-hidden="true" />
-                <input
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  type="search"
-                  placeholder="Search by name, email or role..."
-                  aria-label="Search users"
-                />
-                <span><kbd>⌘</kbd><kbd>K</kbd></span>
-              </div>
+        <div className="toolbar tm-toolbar tm-tabs-bar">
+          <Segmented items={teamTabs} value={activeTab} onChange={setActiveTab} label="User management sections" />
+        </div>
 
-              <div className="crm-toolbar-actions hidden sm:flex">
-                <Button
-                  variant="outline"
-                  onClick={handleOpenInvite}
-                  className="crm-toolbar-button crm-toolbar-button-secondary"
-                >
-                  <MailPlus size={16} className="mr-2" />
-                  Invite Users
-                </Button>
-                <Button onClick={handleCreateUser} className="crm-toolbar-button crm-toolbar-button-primary md:hidden">
-                  <UserPlus size={16} className="mr-2" />
-                  Add User
-                </Button>
-
-                <NotificationBell
-                  buttonClassName="border-0 bg-white/5 p-2.5 hover:bg-slate-200"
-                  iconClassName="text-[#475569]"
-                  iconSize={20}
-                />
-
-                <div className="flex items-center gap-3 border-l border-[rgba(15,23,42,0.06)] pl-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#F1F5F9] font-bold text-[#0F172A]">
-                    {profile.initials}
-                  </div>
-                  <div className="hidden sm:block">
-                    <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>{profile.name}</p>
-                    <p className="max-w-40 truncate text-xs text-[#94A3B8]" title={profile.role}>{profile.role}</p>
-                  </div>
-                  <ChevronDown size={16} className="text-[#475569]" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <div className="user-management-reference-content p-6">
-          <div className="user-management-reference-layout">
-            <div className="user-management-reference-main">
-              <section className="user-management-reference-hero" aria-labelledby="user-management-hero-title">
-                <div className="user-management-reference-hero-copy">
-                  <h2 id="user-management-hero-title">Control Access, Empower Your Team</h2>
-                  <p>Manage users, roles, departments and permissions in one secure place.</p>
-                  <div className="user-management-reference-stats">
-                    {heroStats.map((metric) => {
-                      const MetricIcon = metric.icon;
-                      return (
-                        <article key={metric.title} className="user-management-reference-stat">
-                          <div className="user-management-reference-stat-top">
-                            <span>{metric.title}</span>
-                            <span className={`user-management-reference-stat-icon ${metric.tone}`}>
-                              <MetricIcon size={15} />
-                            </span>
-                          </div>
-                          <strong>{metric.value}</strong>
-                          <div className={`user-management-reference-stat-foot ${metric.footerTone}`}>
-                            {metric.footerTone === "up" ? <ArrowUpRight size={13} /> : <span className="user-management-stat-dot" />}
-                            <span>{metric.footer}</span>
-                            {metric.footerDetail && <em>{metric.footerDetail}</em>}
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className="user-management-reference-hero-art">
-                  <UserManagementHeroArt />
-                </div>
-              </section>
-
-              <nav className="user-management-reference-tabs" aria-label="User management sections">
-                {[
-                  { id: "users", label: "All Users", icon: Users },
-                  { id: "roles", label: "Roles", icon: Shield },
-                  { id: "departments", label: "Departments", icon: Building2 },
-                  { id: "activity", label: "Activity Log", icon: Activity },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={cn("user-management-reference-tab", activeTab === tab.id && "active")}
-                    aria-current={activeTab === tab.id ? "page" : undefined}
-                  >
-                    <tab.icon size={16} />
-                    {tab.label}
-                  </button>
-                ))}
-              </nav>
-
+        <div className="tm-split">
+          <div className="tm-stack">
           {activeTab === "users" && (
-            <div className="space-y-6">
-              <div className="user-management-legacy-stats grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatCard title="Total Users" value={stats.totalUsers} change={12} changeLabel="vs last month" icon={Users} color="teal" delay={0} />
-                <StatCard title="Active Users" value={stats.activeUsers} change={8} changeLabel="vs last month" icon={UserCheck} color="green" delay={0.08} />
+            <div className="tm-stack">
+              <div className="ct-kpis wtp-kpis">
+                <StatCard title="Total Users" value={stats.totalUsers} icon={Users} color="teal" delay={0} />
+                <StatCard title="Active Users" value={stats.activeUsers} icon={UserCheck} color="green" delay={0.08} />
                 <StatCard title="Online Now" value={stats.onlineUsers} icon={Activity} color="blue" delay={0.16} />
                 <StatCard title="Pending Accounts" value={stats.pendingUsers} icon={Clock} color="gold" delay={0.24} />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
-                <div className="flex flex-wrap items-center gap-3">
+              <div className="card toolbar tm-users-bar">
+                <div className="tm-users-bar-left">
                   <Checkbox
                     checked={allVisibleSelected}
                     onCheckedChange={handleSelectAll}
                     aria-label="Select all visible users"
-                    className="border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
+                    className="border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
                   />
 
-                  <div className="relative w-full sm:w-auto">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-                    <Input
-                      value={searchTerm}
-                      onChange={(event) => setSearchTerm(event.target.value)}
-                      placeholder="Search users..."
-                      className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] pl-9 focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 sm:w-64"
-                    />
-                  </div>
+                  <TplSearchInput value={searchTerm} onChange={setSearchTerm} placeholder="Search users..." />
 
                   <AnimatePresence>
                     {selectedUsers.length > 0 && (
@@ -3167,13 +2910,13 @@ export default function UsersPage() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
-                        className="flex items-center gap-2 rounded-md bg-[#6c5ce7]/10 px-3 py-1.5"
+                        className="tm-selection"
                       >
-                        <span className="text-sm font-medium text-[#6c5ce7]">{selectedUsers.length} selected</span>
-                        <div className="h-4 w-px bg-[#6c5ce7]/30" />
+                        <span>{selectedUsers.length} selected</span>
+                        <i aria-hidden="true" />
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-7 rounded-md text-[#6c5ce7]">
+                            <Button variant="ghost" size="sm" className="h-7 rounded-md text-primary">
                               Actions <ChevronDown size={14} className="ml-1" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -3192,90 +2935,61 @@ export default function UsersPage() {
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
-                        <button onClick={() => setSelectedUsers([])} className="rounded-md p-1 hover:bg-[#6c5ce7]/20">
-                          <X size={14} className="text-[#6c5ce7]" />
+                        <button type="button" onClick={() => setSelectedUsers([])} className="icon-btn sm" aria-label="Clear selection">
+                          <X size={14} />
                         </button>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <Select value={filterRole} onValueChange={setFilterRole}>
-                    <SelectTrigger className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] sm:w-36">
-                      <SelectValue placeholder="Role" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-md">
-                      <SelectItem value="all" className="rounded-md">All Roles</SelectItem>
-                      {roles.map((role) => (
-                        <SelectItem key={role.id} value={role.id} className="rounded-md">
-                          {role.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={filterStatus} onValueChange={setFilterStatus}>
-                    <SelectTrigger className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] sm:w-36">
-                      <SelectValue placeholder="Status" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-md">
-                      <SelectItem value="all" className="rounded-md">All Status</SelectItem>
-                      {STATUS_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value} className="rounded-md">
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={filterDepartment} onValueChange={setFilterDepartment}>
-                    <SelectTrigger className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] sm:w-44">
-                      <SelectValue placeholder="Department" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-md">
-                      <SelectItem value="all" className="rounded-md">All Departments</SelectItem>
-                      {departments.map((department) => (
-                        <SelectItem key={department.id} value={department.name} className="rounded-md">
-                          {department.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <div className="hidden items-center rounded-md bg-[#F8FAFC] p-1 sm:flex">
-                    <button
-                      onClick={() => setViewMode("grid")}
-                      className={cn(
-                        "rounded-md p-2 transition-all",
-                        viewMode === "grid" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#94A3B8] hover:text-[#475569]",
-                      )}
-                    >
-                      <LayoutGrid size={18} />
-                    </button>
-                    <button
-                      onClick={() => setViewMode("list")}
-                      className={cn(
-                        "rounded-md p-2 transition-all",
-                        viewMode === "list" ? "bg-white text-[#6c5ce7] shadow-sm" : "text-[#94A3B8] hover:text-[#475569]",
-                      )}
-                    >
-                      <List size={18} />
-                    </button>
-                  </div>
-
-                  <Button variant="outline" onClick={() => void loadPageData()} className="rounded-md border-[rgba(15,23,42,0.06)]">
-                    <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-                  </Button>
+                <div className="tm-users-bar-right">
+                  <TplSelect
+                    value={filterRole}
+                    onChange={setFilterRole}
+                    icon="shield"
+                    label="Role"
+                    align="end"
+                    options={[{ value: "all", label: "All Roles" }, ...roles.map((role) => ({ value: role.id, label: role.name }))]}
+                  />
+                  <TplSelect
+                    value={filterStatus}
+                    onChange={setFilterStatus}
+                    icon="filter"
+                    label="Status"
+                    align="end"
+                    options={[{ value: "all", label: "All Status" }, ...STATUS_OPTIONS.map((option) => ({ value: option.value, label: option.label }))]}
+                  />
+                  <TplSelect
+                    value={filterDepartment}
+                    onChange={setFilterDepartment}
+                    icon="building"
+                    label="Department"
+                    align="end"
+                    options={[{ value: "all", label: "All Departments" }, ...departments.map((department) => ({ value: department.name, label: department.name }))]}
+                  />
+                  <Segmented
+                    className="tm-view-seg hide-sm"
+                    iconOnly
+                    size="sm"
+                    label="View"
+                    value={viewMode}
+                    onChange={(value: string) => setViewMode(value as typeof viewMode)}
+                    items={[
+                      { value: "grid", label: "Grid view", icon: "grid" },
+                      { value: "list", label: "List view", icon: "list" },
+                    ]}
+                  />
+                  <button type="button" className="icon-btn" onClick={() => void loadPageData()} aria-label="Refresh users">
+                    <TplIcon name="refresh" size={17} className={loading ? "wtp-spin" : undefined} />
+                  </button>
                 </div>
               </div>
 
               {loading ? (
-                <div className="flex items-center justify-center py-20">
-                  <RefreshCw size={32} className="animate-spin text-[#6c5ce7]" />
-                </div>
+                <section className="card"><TplLoading label="Loading users…" /></section>
               ) : isMobile || viewMode === "grid" ? (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="co-grid tm-user-grid">
                   <AnimatePresence>
                     {filteredUsers.map((user, index) => (
                       <UserCard
@@ -3297,15 +3011,16 @@ export default function UsersPage() {
                   </AnimatePresence>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white">
+                <div className="card tm-list-card tm-legacy-table">
                   <Table>
                     <TableHeader>
-                      <TableRow className="bg-[#F8FAFC]">
+                      <TableRow>
                         <TableHead className="w-12">
                           <Checkbox
                             checked={allVisibleSelected}
                             onCheckedChange={handleSelectAll}
-                            className="border-[#8b5cf6] data-[state=checked]:border-[#8b5cf6] data-[state=checked]:bg-[#6c5ce7]"
+                            aria-label="Select all users in table"
+                            className="border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
                           />
                         </TableHead>
                         <TableHead>User</TableHead>
@@ -3338,23 +3053,18 @@ export default function UsersPage() {
               )}
 
               {!loading && filteredUsers.length === 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col items-center justify-center rounded-md border border-[rgba(15,23,42,0.06)] bg-white py-20"
-                >
-                  <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-md bg-[#F8FAFC]">
-                    <Users size={40} className="text-[#475569]" />
-                  </div>
-                  <h3 className="mb-2 text-lg font-semibold text-[#0F172A]">No users found</h3>
-                  <p className="mb-6 text-center text-[#94A3B8]">
-                    {searchTerm ? `No users match "${searchTerm}"` : "Add your first user to get started"}
-                  </p>
-                  <Button onClick={handleCreateUser} className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
-                    <UserPlus size={16} className="mr-2" />
-                    Add User
-                  </Button>
-                </motion.div>
+                <section className="card">
+                  <TplEmpty
+                    icon="users"
+                    title="No users found"
+                    body={searchTerm ? `No users match "${searchTerm}"` : "Add your first user to get started"}
+                    action={(
+                      <button type="button" className="btn accent sm" onClick={handleCreateUser}>
+                        <TplIcon name="userPlus" size={15} /> Add User
+                      </button>
+                    )}
+                  />
+                </section>
               )}
             </div>
           )}
@@ -3403,88 +3113,79 @@ export default function UsersPage() {
               isMobile={isMobile}
             />
           )}
-            </div>
+          </div>
 
-            <aside className="user-management-reference-rail" aria-label="User management summary">
-              <section className="user-management-reference-card user-management-reference-quick-actions">
-                <h3>Quick Actions</h3>
-                <div className="user-management-reference-quick-art">
-                  <UserQuickActionsArt />
-                </div>
-                <button type="button" onClick={handleCreateUser}>
-                  <UserPlus size={15} /> Add New User <ChevronRight size={14} />
+          <aside className="tm-stack tm-aside" aria-label="User management summary">
+            <TplCard className="tm-side-card" d={260}>
+              <TeamCardHead title="Quick Actions" sub={<span className="tm-signed" title={profile.role}>Signed in as {profile.name}</span>} />
+              <div className="tm-quick">
+                <button type="button" className="tm-quick-btn" onClick={handleCreateUser}>
+                  <TplIcon name="userPlus" size={16} /> <span>Add New User</span> <TplIcon name="chevRight" size={14} />
                 </button>
-                <button type="button" onClick={handleOpenInvite}>
-                  <MailPlus size={15} /> Invite Users <ChevronRight size={14} />
+                <button type="button" className="tm-quick-btn" onClick={handleOpenInvite}>
+                  <TplIcon name="mail" size={16} /> <span>Invite Users</span> <TplIcon name="chevRight" size={14} />
                 </button>
-                <button type="button" onClick={() => setActiveTab("roles")}>
-                  <UserCog size={15} /> Manage Roles <ChevronRight size={14} />
+                <button type="button" className="tm-quick-btn" onClick={() => setActiveTab("roles")}>
+                  <TplIcon name="shield" size={16} /> <span>Manage Roles</span> <TplIcon name="chevRight" size={14} />
                 </button>
-                <button type="button" onClick={() => setActiveTab("departments")}>
-                  <Building2 size={15} /> Manage Departments <ChevronRight size={14} />
+                <button type="button" className="tm-quick-btn" onClick={() => setActiveTab("departments")}>
+                  <TplIcon name="building" size={16} /> <span>Manage Departments</span> <TplIcon name="chevRight" size={14} />
                 </button>
-              </section>
+              </div>
+            </TplCard>
 
-              <section className="user-management-reference-card">
-                <h3>User Role Distribution</h3>
-                <div className="user-management-reference-donut-wrap">
-                  <div className="user-management-reference-donut" style={{ background: roleDistribution.gradient }}>
+            <TplCard className="tm-side-card" d={320}>
+              <TeamCardHead title="User Role Distribution" />
+              <div className="tm-overview-body">
+                <div className="tm-donut" style={{ background: roleDistribution.gradient }}>
+                  <span>
                     <strong>{users.length}</strong>
                     <small>Total Users</small>
-                  </div>
-                  <div className="user-management-reference-legend">
-                    {roleDistribution.items.slice(0, 4).map((role) => (
-                      <div key={role.id}>
-                        <i style={{ backgroundColor: role.color }} />
-                        <span>{role.name}</span>
-                        <strong>{role.count} ({users.length ? ((role.count / users.length) * 100).toFixed(1) : "0.0"}%)</strong>
-                      </div>
-                    ))}
-                  </div>
+                  </span>
                 </div>
-                <button type="button" className="user-management-reference-soft-button" onClick={() => setActiveTab("roles")}>
-                  View Role Reports <ArrowUpRight size={14} />
-                </button>
-              </section>
+                <ul className="tm-legend">
+                  {roleDistribution.items.slice(0, 4).map((role) => (
+                    <li key={role.id}>
+                      <i style={{ backgroundColor: role.color }} />
+                      <span className="wtp-ellipsis">{role.name}</span>
+                      <b>{role.count} ({users.length ? ((role.count / users.length) * 100).toFixed(1) : "0.0"}%)</b>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button type="button" className="btn soft sm tm-block-btn" onClick={() => setActiveTab("roles")}>
+                View Role Reports <TplIcon name="arrowUpRight" size={14} />
+              </button>
+            </TplCard>
 
-              <section className="user-management-reference-card">
-                <h3>Recent Invites</h3>
-                <div className="user-management-reference-invites">
-                  <p className="user-management-reference-empty-invites">Invitation history is not available.</p>
-                </div>
-              </section>
+            <TplCard className="tm-side-card" d={380}>
+              <TeamCardHead title="Recent Invites" />
+              <p className="tm-muted-note">Invitation history is not available.</p>
+            </TplCard>
 
-              <section className="user-management-reference-help">
-                <div>
-                  <h3>Need Help?</h3>
-                  <p>Learn how to manage users, roles and permissions.</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      window.location.href = window.location.pathname.startsWith("/demo") ? "/demo/help" : "/help";
-                    }}
-                  >
-                    View Help Center
-                  </button>
-                </div>
-                <svg viewBox="0 0 120 100" fill="none" aria-hidden="true">
-                  <path d="M28 62q0-34 32-34t32 34" stroke="#6c5ce7" strokeWidth="9" strokeLinecap="round" />
-                  <rect x="20" y="58" width="15" height="26" rx="7.5" fill="#7c5cf0" />
-                  <rect x="85" y="58" width="15" height="26" rx="7.5" fill="#7c5cf0" />
-                  <path d="M92 84q0 10-14 10" stroke="#6c5ce7" strokeWidth="4" strokeLinecap="round" />
-                  <circle cx="76" cy="94" r="4" fill="#6c5ce7" />
-                  <rect x="92" y="70" width="24" height="16" rx="8" fill="#f472b6" />
-                  <path d="m98 86-3 8 8-5Z" fill="#f472b6" />
-                  <g fill="#ffffff"><circle cx="99" cy="78" r="1.6" /><circle cx="104" cy="78" r="1.6" /><circle cx="109" cy="78" r="1.6" /></g>
-                </svg>
-              </section>
-            </aside>
-          </div>
+            <TplCard className="tm-side-card tm-help" d={440}>
+              <Illustration name="crewLadder" className="tm-help-art" />
+              <div>
+                <strong>Need Help?</strong>
+                <small>Learn how to manage users, roles and permissions.</small>
+              </div>
+              <button
+                type="button"
+                className="btn outline sm"
+                onClick={() => {
+                  window.location.href = window.location.pathname.startsWith("/demo") ? "/demo/help" : "/help";
+                }}
+              >
+                View Help Center
+              </button>
+            </TplCard>
+          </aside>
         </div>
-      </main>
+      </div>
 
       {isMobile && (
-        <Button
+        <button
+          type="button"
           onClick={() => {
             if (activeTab === "users") {
               handleCreateUser();
@@ -3500,12 +3201,11 @@ export default function UsersPage() {
               setShowDepartmentDialog(true);
             }
           }}
-          size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#6c5ce7]/90 sm:hidden"
+          className="btn accent mobile-create-fab wtp-fab"
           aria-label="Create Team Item"
         >
           <Plus size={20} />
-        </Button>
+        </button>
       )}
 
       <UserFormDialog
@@ -3579,7 +3279,7 @@ export default function UsersPage() {
       <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent className="rounded-md">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-[#0F172A]">
+            <AlertDialogTitle className="text-foreground">
               Delete {deleteTarget?.type ? `${deleteTarget.type.charAt(0).toUpperCase()}${deleteTarget.type.slice(1)}` : "Item"}?
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -3588,13 +3288,13 @@ export default function UsersPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void confirmDelete()} className="rounded-md bg-red-500 text-white hover:bg-red-600">
+            <AlertDialogAction onClick={() => void confirmDelete()} className="rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90">
               <Trash2 size={16} className="mr-2" />
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </TplPage>
   );
 }

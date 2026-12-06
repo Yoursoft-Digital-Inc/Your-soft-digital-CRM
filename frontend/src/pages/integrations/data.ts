@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 export type IntegrationStatus = "configured" | "not_configured" | "coming_soon" | "loading" | "unavailable";
-export type IntegrationCategory = "All" | "Communication" | "CRM & Sales" | "Marketing" | "Finance" | "Productivity" | "Developer" | "AI & Analytics" | "Storage";
+export type IntegrationCategory = "All" | "Roofing & Field" | "Communication" | "CRM & Sales" | "Marketing" | "Finance" | "Productivity" | "Developer" | "AI & Analytics" | "Storage";
 
 export interface Integration {
     id: string;
@@ -19,6 +19,8 @@ export interface Integration {
     bgColor: string;
     settingsKey?: "smtp" | "imap";
     setupPath?: string;
+    /** Label of the button that opens `setupPath`. */
+    actionLabel?: string;
 }
 
 export type EmailConfigurationState =
@@ -26,18 +28,25 @@ export type EmailConfigurationState =
     | { status: "loaded"; smtp?: boolean; imap?: boolean };
 
 export const categories: IntegrationCategory[] = [
-    "All", "Communication", "CRM & Sales", "Marketing", "Finance", "Productivity", "Developer", "AI & Analytics", "Storage",
+    "All", "Roofing & Field", "Communication", "CRM & Sales", "Marketing", "Finance", "Productivity", "Developer", "AI & Analytics", "Storage",
 ];
 
 // The catalog describes capabilities, never tenant connections or activity.
 export const integrations: Integration[] = [
-    { id: "smtp", name: "Email (SMTP)", description: "Outgoing email configuration for your mailbox", icon: Mail, category: "Communication", status: "loading", color: "text-[#6c5ce7]", bgColor: "bg-[#6c5ce7]/10", settingsKey: "smtp" },
-    { id: "imap", name: "Email (IMAP)", description: "Incoming email configuration for your mailbox", icon: Mail, category: "Communication", status: "loading", color: "text-[#16A34A]", bgColor: "bg-[#16A34A]/10", settingsKey: "imap" },
-    { id: "whatsapp", name: "WhatsApp Business", description: "Customer messaging through Meta or Twilio", icon: MessageSquare, category: "Communication", status: "coming_soon", color: "text-[#16A34A]", bgColor: "bg-[#16A34A]/10" },
+    { id: "smtp", name: "Email (SMTP)", description: "Outgoing email configuration for your mailbox", icon: Mail, category: "Communication", status: "loading", color: "text-primary", bgColor: "bg-primary/10", settingsKey: "smtp" },
+    { id: "imap", name: "Email (IMAP)", description: "Incoming email configuration for your mailbox", icon: Mail, category: "Communication", status: "loading", color: "text-success-ink", bgColor: "bg-success/10", settingsKey: "imap" },
+    { id: "whatsapp", name: "WhatsApp Business", description: "Homeowner messaging through Meta or Twilio", icon: MessageSquare, category: "Communication", status: "coming_soon", color: "text-success-ink", bgColor: "bg-success/10" },
+    // Roofing & Field
+    { id: "eagleview", name: "EagleView Measurements", description: "Aerial roof measurement reports ordered from the Roof Estimator", icon: Target, category: "Roofing & Field", status: "unavailable", color: "text-[#0F6CBD]", bgColor: "bg-[#0F6CBD]/10", setupPath: "/roof-estimator", actionLabel: "Open Roof Estimator" },
+    { id: "hover", name: "Hover 3D Measurements", description: "Import 3D property models and roof pitch measurements", icon: Target, category: "Roofing & Field", status: "coming_soon", color: "text-[#2563EB]", bgColor: "bg-[#2563EB]/10" },
+    { id: "companycam", name: "CompanyCam", description: "Attach crew job-site photos to roofing jobs and inspections", icon: FileText, category: "Roofing & Field", status: "coming_soon", color: "text-[#0EA5E9]", bgColor: "bg-[#0EA5E9]/10" },
+    { id: "hailtrace", name: "HailTrace", description: "Storm and hail maps to plan canvassing after weather events", icon: Globe, category: "Roofing & Field", status: "coming_soon", color: "text-[#7C3AED]", bgColor: "bg-[#7C3AED]/10" },
+    { id: "abc-supply", name: "ABC Supply", description: "Order shingles, underlayment and roofing materials for jobs", icon: Receipt, category: "Roofing & Field", status: "coming_soon", color: "text-[#C2410C]", bgColor: "bg-[#C2410C]/10" },
+
     // Communication
     { id: "slack", name: "Slack", description: "Send notifications and updates to Slack channels", icon: MessageSquare, category: "Communication", status: "coming_soon", color: "text-[#E01E5A]", bgColor: "bg-[#E01E5A]/10" },
     { id: "teams", name: "Microsoft Teams", description: "Collaborate with your team via Teams integration", icon: Users, category: "Communication", status: "coming_soon", color: "text-[#6264A7]", bgColor: "bg-[#6264A7]/10" },
-    { id: "twilio", name: "Twilio", description: "SMS and voice notifications for leads and clients", icon: Phone, category: "Communication", status: "coming_soon", color: "text-[#F22F46]", bgColor: "bg-[#F22F46]/10" },
+    { id: "twilio", name: "Twilio", description: "SMS and voice updates for homeowners and crews", icon: Phone, category: "Communication", status: "coming_soon", color: "text-[#F22F46]", bgColor: "bg-[#F22F46]/10" },
     { id: "zoom", name: "Zoom", description: "Schedule and join meetings directly from CRM", icon: Video, category: "Communication", status: "coming_soon", color: "text-[#2D8CFF]", bgColor: "bg-[#2D8CFF]/10" },
 
     // CRM & Sales
@@ -51,20 +60,20 @@ export const integrations: Integration[] = [
     { id: "google-ads", name: "Google Ads", description: "Track ad campaigns and lead attribution", icon: Globe, category: "Marketing", status: "coming_soon", color: "text-[#4285F4]", bgColor: "bg-[#4285F4]/10" },
 
     // Finance
-    { id: "stripe", name: "Stripe", description: "Receive invoice payments directly into your company's Stripe account", icon: CreditCard, category: "Finance", status: "unavailable", color: "text-[#635BFF]", bgColor: "bg-[#635BFF]/10", setupPath: "/workspace/integrations/stripe" },
+    { id: "stripe", name: "Stripe", description: "Receive homeowner invoice payments directly into your company's Stripe account", icon: CreditCard, category: "Finance", status: "unavailable", color: "text-[#635BFF]", bgColor: "bg-[#635BFF]/10", setupPath: "/workspace/integrations/stripe", actionLabel: "Payment settings" },
     { id: "quickbooks", name: "QuickBooks", description: "Sync invoices and financial data", icon: Receipt, category: "Finance", status: "coming_soon", color: "text-[#2CA01C]", bgColor: "bg-[#2CA01C]/10" },
     { id: "paypal", name: "PayPal", description: "Accept PayPal payments on invoices", icon: CreditCard, category: "Finance", status: "coming_soon", color: "text-[#003087]", bgColor: "bg-[#003087]/10" },
 
     // Productivity
     { id: "google-cal", name: "Google Calendar", description: "Bidirectional calendar sync", icon: Calendar, category: "Productivity", status: "coming_soon", color: "text-[#4285F4]", bgColor: "bg-[#4285F4]/10" },
-    { id: "notion", name: "Notion", description: "Sync projects and docs with Notion workspace", icon: FileText, category: "Productivity", status: "coming_soon", color: "text-[#000000]", bgColor: "bg-[#000000]/10" },
+    { id: "notion", name: "Notion", description: "Sync projects and docs with Notion workspace", icon: FileText, category: "Productivity", status: "coming_soon", color: "text-[#6B7280]", bgColor: "bg-[#6B7280]/10" },
     { id: "zapier", name: "Zapier", description: "Connect with 5,000+ apps via automated workflows", icon: Zap, category: "Productivity", status: "coming_soon", color: "text-[#FF4F00]", bgColor: "bg-[#FF4F00]/10" },
     { id: "clockify", name: "Clockify", description: "Sync time tracking and timesheets", icon: Clock, category: "Productivity", status: "coming_soon", color: "text-[#03A9F4]", bgColor: "bg-[#03A9F4]/10" },
 
     // Developer
-    { id: "github", name: "GitHub", description: "Link repositories, track issues and PRs", icon: Github, category: "Developer", status: "coming_soon", color: "text-[#333333]", bgColor: "bg-[#333333]/10" },
+    { id: "github", name: "GitHub", description: "Link repositories, track issues and PRs", icon: Github, category: "Developer", status: "coming_soon", color: "text-[#6B7280]", bgColor: "bg-[#6B7280]/10" },
     { id: "jira", name: "Jira", description: "Sync tasks and sprints with Jira projects", icon: FolderKanban, category: "Developer", status: "coming_soon", color: "text-[#0052CC]", bgColor: "bg-[#0052CC]/10" },
-    { id: "webhooks", name: "Custom Webhooks", description: "Send real-time event data to any endpoint", icon: Webhook, category: "Developer", status: "coming_soon", color: "text-[#6c5ce7]", bgColor: "bg-[#6c5ce7]/10" },
+    { id: "webhooks", name: "Custom Webhooks", description: "Send real-time event data to any endpoint", icon: Webhook, category: "Developer", status: "coming_soon", color: "text-primary", bgColor: "bg-primary/10" },
 
     // AI & Analytics
     { id: "openai", name: "OpenAI", description: "Workspace-managed OpenAI provider connection", icon: Sparkles, category: "AI & Analytics", status: "coming_soon", color: "text-[#10A37F]", bgColor: "bg-[#10A37F]/10" },

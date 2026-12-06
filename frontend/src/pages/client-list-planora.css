@@ -1,0 +1,536 @@
+/* ============================================================
+   Client directory (/client-list) — Planora template look.
+   Builds on the template's .dk KPI tiles, .card, .toolbar,
+   .table.ct-table and .co-card; adds the roofing property art.
+   Tokens only, so light and dark both work.
+   ============================================================ */
+
+/* ---------------- KPI strip: six tiles on one row ---------------- */
+.pl-tpl .lp-page .cdir-kpis.dk-row {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 16px;
+}
+.pl-tpl .cdir-kpis .dk {
+  min-width: 0;
+  padding: 18px 16px 16px 18px;
+}
+.pl-tpl .cdir-kpis .dk-label {
+  min-width: 0;
+}
+.pl-tpl .cdir-kpi-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .cdir-kpis .dk-val {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .cdir-kpi-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.pl-tpl .cdir-kpi-foot .dk-note {
+  min-width: 0;
+}
+.pl-tpl .cdir-delta {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pl-tpl .cdir-delta.up {
+  color: var(--green);
+}
+.pl-tpl .cdir-delta.down {
+  color: var(--red);
+}
+
+/* ---------------- analytics cards: four on one row ---------------- */
+.pl-tpl .cdir-insights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.pl-tpl .cdir-insights > * {
+  min-width: 0;
+}
+.pl-tpl .cdir-status {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.pl-tpl .cdir-status .donut {
+  flex: none;
+}
+.pl-tpl .cdir-status .donut-txt {
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+.pl-tpl .cdir-status .donut-txt strong {
+  font-size: 22px;
+  font-weight: 800;
+}
+.pl-tpl .cdir-status .donut-txt em {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pl-tpl .cdir-legend {
+  flex: 1;
+  min-width: 130px;
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+.pl-tpl .cdir-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pl-tpl .cdir-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.pl-tpl .cdir-legend span {
+  flex: 1;
+  color: var(--ink-2);
+}
+.pl-tpl .cdir-legend b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pl-tpl .cdir-sources {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-tpl .cdir-sources li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pl-tpl .cdir-sources img {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.pl-tpl .cdir-sources li > div {
+  flex: 1;
+  min-width: 0;
+}
+.pl-tpl .cdir-sources p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 7px;
+  font-size: 12.5px;
+}
+.pl-tpl .cdir-sources strong {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .cdir-sources small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pl-tpl .cdir-sources .progress {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.pl-tpl .cdir-sources .progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.pl-tpl .cdir-insights .lp-row > .chip {
+  flex: none;
+  margin-left: auto;
+}
+.pl-tpl .cdir-rev-total {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+.pl-tpl .cdir-rev-note {
+  margin: 4px 0 14px;
+  font-size: 12px;
+  color: var(--green);
+}
+.pl-tpl .cdir-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  height: 128px;
+}
+.pl-tpl .cdir-week-col {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.pl-tpl .cdir-week-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--soft);
+}
+.pl-tpl .cdir-week-track i {
+  display: block;
+  width: 60%;
+  max-width: 16px;
+  border-radius: 6px 6px 2px 2px;
+  background: color-mix(in srgb, var(--accent) 35%, var(--soft-2));
+}
+.pl-tpl .cdir-week-track i.hot {
+  background: var(--accent);
+}
+.pl-tpl .cdir-week-col small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ---------------- table card ---------------- */
+.pl-tpl .client-directory-results {
+  scroll-margin-top: 90px;
+}
+.pl-tpl .cdir-toolbar .cdir-select {
+  width: auto;
+  min-width: 132px;
+  height: 42px;
+  gap: 8px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.pl-tpl .cdir-select:hover {
+  background: var(--soft-2);
+}
+.pl-tpl .cdir-pager-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pl-tpl .cdir-pager-sum .cdir-select {
+  width: auto;
+  height: 34px;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.pl-tpl .cdir-table {
+  min-width: 1380px;
+}
+.pl-tpl .cdir-table .person strong {
+  white-space: nowrap;
+}
+.pl-tpl .cdir-table th.td-menu {
+  text-align: right;
+}
+.pl-tpl .th-sort.on {
+  color: var(--accent-text);
+}
+.pl-tpl .cdir-prop {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pl-tpl .cdir-prop strong {
+  display: block;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+}
+.pl-tpl .cdir-prop small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pl-tpl .cdir-house {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--card)), var(--soft));
+  overflow: hidden;
+}
+.pl-tpl .cdir-house img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+.pl-tpl .cdir-house.lg {
+  width: 58px;
+  height: 50px;
+  border-radius: 14px;
+}
+.pl-tpl .cdir-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.pl-tpl .cdir-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.pl-tpl .cdir-cat svg {
+  color: var(--accent-text);
+}
+.pl-tpl .cdir-due {
+  color: var(--red);
+}
+.pl-tpl .cdir-paid {
+  color: var(--green);
+}
+.pl-tpl .cdir-last {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.pl-tpl .cdir-last.late {
+  color: var(--red);
+}
+.pl-tpl .cdir-overdue {
+  margin-left: 6px;
+}
+.pl-tpl .cdir-tags {
+  display: inline-flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+.pl-tpl .cdir-tags.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.pl-tpl .cdir-fav {
+  color: var(--faint);
+}
+.pl-tpl .cdir-fav.on,
+.pl-tpl .cdir-fav:hover {
+  color: var(--amber);
+}
+.pl-tpl .cdir-fav.on svg {
+  fill: currentColor;
+}
+.pl-tpl .cdir-danger {
+  color: var(--red);
+}
+
+/* ---------------- grid cards (property art on top) ---------------- */
+.pl-tpl .cdir-grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+.pl-tpl .cdir-card {
+  cursor: pointer;
+  min-width: 0;
+}
+.pl-tpl .cdir-card-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 112px;
+  margin: -4px -4px 14px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--card)), var(--soft));
+  overflow: hidden;
+}
+.pl-tpl .cdir-card-art img {
+  height: 88%;
+  object-fit: contain;
+}
+.pl-tpl .cdir-card-check {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+.pl-tpl .cdir-card-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.pl-tpl .cdir-card .co-name {
+  min-width: 0;
+}
+.pl-tpl .cdir-card-acts {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.pl-tpl .cdir-card-addr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  min-width: 0;
+}
+.pl-tpl .cdir-card-addr span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .cdir-card .co-stats dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------- phone cards ---------------- */
+.pl-tpl .cdir-mlist {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.pl-tpl .cdir-mlist > * {
+  min-width: 0;
+}
+.pl-tpl .cdir-mcard {
+  padding: 14px;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.pl-tpl .cdir-mcard.sel {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.pl-tpl .cdir-mcard-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.pl-tpl .cdir-mcard-name {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.pl-tpl .cdir-mcard-name strong {
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .cdir-mcard-name small {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .cdir-mcard-addr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pl-tpl .cdir-mcard-chips {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  flex: none;
+}
+.pl-tpl .cdir-mcard-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.pl-tpl .cdir-mcard-stats > div {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  min-width: 0;
+}
+.pl-tpl .cdir-mcard-stats dt {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+.pl-tpl .cdir-mcard-stats dd {
+  margin: 3px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------------- responsive ---------------- */
+@media (max-width: 1360px) {
+  .pl-tpl .lp-page .cdir-kpis.dk-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .pl-tpl .cdir-insights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .pl-tpl .lp-page .cdir-kpis.dk-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+  .pl-tpl .cdir-insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .cdir-toolbar .search-input {
+    flex: 1 1 100px;
+    width: auto;
+  }
+}
+@media (max-width: 420px) {
+  .pl-tpl .cdir-kpis .dk {
+    padding: 14px 12px;
+  }
+  .pl-tpl .cdir-kpi-foot {
+    flex-wrap: wrap;
+  }
+}

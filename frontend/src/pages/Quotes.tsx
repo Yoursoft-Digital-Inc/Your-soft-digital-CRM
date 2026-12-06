@@ -1,6 +1,6 @@
 // src/pages/Quotes.tsx
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useState, useMemo, useEffect, useCallback, useRef, type CSSProperties } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
@@ -35,25 +35,24 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
-  ListCardSkeleton,
   PullToRefreshIndicator,
   SwipeActionCard,
   usePullToRefresh,
 } from "@/features/clients/components/responsive-helpers";
 import { cn } from "@/lib/utils";
+import { Avatar, Card, PageHead, Ring, Segmented } from "@/components/planora/tpl/ui";
+import Illustration from "@/components/planora/tpl/Illustrations";
 import {
-  Plus, Search, Eye, Pencil, Trash2, MoreVertical, MoreHorizontal, Filter,
-  LayoutGrid, List, ChevronDown, ChevronLeft, ChevronRight, Download, Upload,
-  RefreshCw, X, Sparkles, Copy, Send, Mail, Printer, CheckCircle2, XCircle,
-  AlertCircle, Clock3, FileText, DollarSign, TrendingUp, TrendingDown,
-  ArrowUp, ArrowDown, Activity, Zap, FileDown, FilePlus, AlertTriangle,
-  Hash, Calendar, CalendarDays, Target, Users, ArrowRight, FileStack,
-  type LucideIcon,
+  Button as TplButton, FinCard, FinChip, FinLoading, FinPage, FinSearch, FinToolbar, Icon, statusTone,
+} from "./finance-tpl/kit";
+import {
+  Plus, Eye, Pencil, Trash2, X, Copy, Send, Printer, CheckCircle2,
+  FileDown, FileText, Users, Target, ArrowRight, Download, Ruler,
 } from "lucide-react";
 import {
   Quote as QuoteData, QuoteItem, quoteStatusOptions, dateFilterOptions,
-  getInitials, formatCurrency, formatDate, getRelativeTime, getDaysUntilExpiry,
-  isExpired, getStatusConfig, getAiInsights, isSignedQuote, isRejectedQuote, canSendForSignature,
+  getInitials, formatCurrency, formatDate, getDaysUntilExpiry,
+  isExpired, getAiInsights, isSignedQuote, isRejectedQuote, canSendForSignature,
 } from "./quotes-data";
 import {
   getAllQuotes, createQuote, updateQuote, deleteQuote as deleteQuoteApi,
@@ -63,6 +62,7 @@ import { createProjectFromQuote } from "@/features/projects";
 import { getClients, type ClientEntity } from "@/features/clients/services/clients-service";
 import { getLeads, type LeadEntity } from "@/features/leads/services/leads-service";
 import { getEstimates, type RoofEstimate } from "@/features/roof-estimator";
+import "./quotes-planora.css";
 
 type Quote = QuoteData & { taxRate?: number | null };
 
@@ -78,135 +78,160 @@ const mobileQuoteTabs = [
 ] as const;
 
 // ============================================
-// STAT CARD
+// ROOFING DISPLAY HELPERS (presentation only)
 // ============================================
-const StatCard = ({ title, value, subtitle, icon: Icon, color, trend, delay = 0 }: {
-  title: string; value: string | number; subtitle: string; icon: LucideIcon;
-  color: "teal" | "gold" | "purple" | "green" | "red" | "blue"; trend?: { value: number; positive: boolean }; delay?: number;
-}) => {
-  const colorClasses: Record<string, { bg: string; light: string; text: string }> = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
-    purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
-    green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
-    red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
-    blue: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-blue-500" },
+const ROOF_TYPES: Array<[RegExp, string]> = [
+  [/\b(asphalt|shingle|architectural)/i, "Asphalt shingle"],
+  [/\b(standing seam|metal|steel)/i, "Metal"],
+  [/\b(tpo|epdm|flat|modified bitumen|built-up)/i, "Flat / low slope"],
+  [/\b(cedar|shake)/i, "Cedar shake"],
+  [/\b(slate)/i, "Slate"],
+  [/\b(tile|clay|concrete tile)/i, "Tile"],
+];
+
+/** Roof type read from the estimate's own title and scope lines; nothing is invented. */
+const roofTypeOf = (quote: Pick<Quote, "title" | "projectName" | "items">) => {
+  const text = [quote.title, quote.projectName, ...(quote.items || []).map((item) => item.description)].filter(Boolean).join(" ");
+  return ROOF_TYPES.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+};
+
+const statusLabel = (quote: Quote) => {
+  const expiredOpen = isExpired(quote.validUntil, quote.status) && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status);
+  return {
+    expiredOpen,
+    tone: expiredOpen ? ("amber" as const) : statusTone(quote.status),
+    label: expiredOpen ? "Expired" : quote.status.charAt(0).toUpperCase() + quote.status.slice(1),
   };
-  const colors = colorClasses[color];
+};
+
+const HOUSES = ["/assets/zodo-reference/purple-roof-house.svg", "/assets/zodo-reference/orange-roof-house.svg"];
+
+// ============================================
+// STAT CARD (template KPI tile)
+// ============================================
+const KPI_TONE: Record<string, string> = {
+  teal: "var(--teal)", gold: "var(--amber)", purple: "var(--accent)", green: "var(--green)", red: "var(--red)", blue: "var(--blue)",
+};
+
+const StatCard = ({ title, value, subtitle, icon, color, trend, ring, delay = 0 }: {
+  title: string; value: string | number; subtitle: string; icon: string;
+  color: "teal" | "gold" | "purple" | "green" | "red" | "blue"; trend?: { value: number; positive: boolean }; ring?: number; delay?: number;
+}) => {
+  const tone = KPI_TONE[color] ?? "var(--accent)";
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all overflow-hidden group">
-      <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <div className="flex items-baseline gap-2">
-            <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{value}</p>
-            {trend && (
-              <span className={cn("flex items-center text-xs font-semibold", trend.positive ? "text-green-600" : "text-red-600")}>
-                {trend.positive ? <ArrowUp size={12} /> : <ArrowDown size={12} />}{trend.value}%
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-[#475569] mt-1">{subtitle}</p>
-        </div>
-        <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
-          <Icon size={18} className={colors.text} />
-        </div>
+    <Card className={cn("ct-kpi", ring != null && "score")} d={160 + delay * 1000} style={{ "--kc": tone } as CSSProperties}>
+      {ring != null ? (
+        <Ring value={ring} size={62} stroke={7} color={tone}>
+          <b className="ct-ring-val">{value}</b>
+        </Ring>
+      ) : (
+        <span className="ct-kpi-ic rv" style={{ "--i": 0 } as CSSProperties}>
+          <Icon name={icon} size={19} stroke={2} />
+        </span>
+      )}
+      <div>
+        <small className="rv" style={{ "--i": 1 } as CSSProperties}>{title}</small>
+        <strong className="rv" style={{ "--i": 2 } as CSSProperties}>
+          {value}
+          {trend ? <span className={cn("qt-trend", trend.positive ? "up" : "down")}>{trend.positive ? "+" : "-"}{trend.value}%</span> : null}
+        </strong>
+        <em className="rv" style={{ "--i": 3 } as CSSProperties}>{subtitle}</em>
       </div>
-    </motion.div>
+    </Card>
   );
 };
 
 // ============================================
 // QUOTE ROW (Table View)
 // ============================================
-const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSend, onDuplicate, onConvert }: {
+const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSend, onDuplicate, onConvert, estimate }: {
   quote: Quote; isSelected: boolean; onSelect: (c: boolean) => void;
   onView: () => void; onEdit: () => void; onDelete: () => void;
   onSend: () => void; onDuplicate: () => void; onConvert: () => void;
+  estimate?: RoofEstimate;
 }) => {
-  const statusConfig = getStatusConfig(quote.status);
-  const StatusIcon = statusConfig.icon;
   const expired = isExpired(quote.validUntil, quote.status);
   const daysLeft = getDaysUntilExpiry(quote.validUntil);
+  const status = statusLabel(quote);
+  const recipient = quote.leadId ? (quote.leadName || quote.clientName) : quote.clientName;
+  const roofType = roofTypeOf(quote);
 
   return (
     <motion.tr initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className={cn("group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0", isSelected && "bg-[#6c5ce7]/5")}
+      data-state={isSelected ? "selected" : undefined}
+      className="fin-click"
       onClick={onView}>
-      <td className="py-4 px-4" onClick={e => e.stopPropagation()}>
-        <Checkbox checked={isSelected} onCheckedChange={onSelect} className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
+      <td onClick={e => e.stopPropagation()}>
+        <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${quote.quoteNumber}`} />
       </td>
-      <td className="py-4 px-4">
-        <div className="flex items-center gap-3">
-          <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", expired ? "bg-red-100" : "bg-[#6c5ce7]/10")}>
-            <FileStack size={18} className={expired ? "text-red-600" : "text-[#6c5ce7]"} />
-          </div>
-          <div>
-            <p className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">{quote.quoteNumber}</p>
-            <p className="text-xs text-[#475569] truncate max-w-[200px]">{quote.title || "Untitled estimate"}</p>
-          </div>
-        </div>
-      </td>
-      <td className="py-4 px-4">
-        <div className="flex items-center gap-3">
-          <div className={cn("w-8 h-8 rounded-md flex items-center justify-center text-xs font-semibold",
-            quote.leadId ? "bg-[#D97706]/10 text-[#D97706]" : "bg-[#F1F5F9] text-[#0F172A]")}>
-            {getInitials(quote.leadId ? (quote.leadName || quote.clientName) : quote.clientName)}
-          </div>
-          <div>
-            <p className="text-sm font-medium text-[#0F172A]">{quote.leadId ? (quote.leadName || quote.clientName) : quote.clientName}</p>
-            <span className={cn("inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5",
-              quote.leadId ? "bg-[#D97706]/10 text-[#D97706]" : "bg-[#6c5ce7]/10 text-[#6c5ce7]")}>
-              {quote.leadId ? "Lead" : "Client"}
-            </span>
+      <td>
+        <div className="person">
+          <span className="ct-kpi-ic fin-row-ic" style={{ "--kc": expired ? "var(--red)" : "var(--accent)" } as CSSProperties}>
+            <Icon name="file" size={18} />
+          </span>
+          <div className="person-text">
+            <strong>{quote.quoteNumber}</strong>
+            <small className="fin-clip">{quote.title || "Untitled estimate"}</small>
           </div>
         </div>
       </td>
-      <td className="py-4 px-4">
-        <div className={cn("flex items-center gap-2", expired ? "text-red-600" : "text-[#475569]")}>
-          <CalendarDays size={14} className={expired ? "text-red-400" : "text-[#475569]"} />
-          <div>
-            <p className="text-sm">{formatDate(quote.validUntil)}</p>
-            {daysLeft !== null && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) && (
-              <p className={cn("text-xs", expired ? "text-red-500 font-semibold" : "text-[#475569]")}>
-                {expired ? `Expired ${Math.abs(daysLeft)} days ago` : daysLeft === 0 ? "Expires today" : `${daysLeft} days left`}
-              </p>
-            )}
+      <td>
+        <div className="person">
+          <Avatar name={recipient || "?"} size={32} />
+          <div className="person-text">
+            <strong className="fin-clip">{recipient}</strong>
+            <FinChip tone={quote.leadId ? "amber" : "accent"} dot={false}>{quote.leadId ? "Lead" : "Client"}</FinChip>
           </div>
         </div>
       </td>
-      <td className="py-4 px-4">
-        <span className={cn("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold",
-          expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "bg-amber-100 text-amber-600" : statusConfig.bg,
-          expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "" : statusConfig.text)}>
-          {expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? <AlertTriangle size={12} /> : <StatusIcon size={12} />}
-          {expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "Expired" : quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}
-        </span>
+      <td>
+        <div className="person-text qt-job">
+          <strong className="fin-clip">{quote.projectName || "No job linked"}</strong>
+          <small className="fin-clip">
+            {estimate?.address || (roofType ?? "Roof type not set")}
+          </small>
+          {roofType && estimate ? <span className="qt-roof-tag"><Icon name="home" size={12} />{roofType}</span> : null}
+        </div>
       </td>
-      <td className="py-4 px-4 text-right">
-        <p className="font-bold text-[#0F172A]">{formatCurrency(quote.total)}</p>
-        <p className="text-xs text-[#475569]">{quote.items.length} items</p>
+      <td className="nowrap">
+        <div className="person-text">
+          <strong className={cn(expired && "fin-text-red")}>{formatDate(quote.validUntil)}</strong>
+          {daysLeft !== null && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) && (
+            <small className={cn(expired && "fin-text-red")}>
+              {expired ? `Expired ${Math.abs(daysLeft)} days ago` : daysLeft === 0 ? "Expires today" : `${daysLeft} days left`}
+            </small>
+          )}
+        </div>
       </td>
-      <td className="py-4 px-4" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      <td>
+        <FinChip tone={status.tone}>{status.label}</FinChip>
+      </td>
+      <td className="num">
+        <div className="person-text">
+          <strong>{formatCurrency(quote.total)}</strong>
+          <small>{quote.items.length} items</small>
+        </div>
+      </td>
+      <td className="td-menu" onClick={e => e.stopPropagation()}>
+        <div className="fin-row-actions">
           {canSendForSignature(quote.status) && (
-            <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={onSend}
-              className="p-2 rounded-md hover:bg-[#6c5ce7]/10 text-[#6c5ce7] transition-colors" title="Send for Signature">
-              <Send size={16} />
-            </motion.button>
+            <TplButton variant="ghost" size="icon" onClick={onSend} title="Send for Signature" aria-label={`Send ${quote.quoteNumber} for signature`}>
+              <Icon name="send" size={16} />
+            </TplButton>
           )}
           {isSignedQuote(quote.status) && !quote.linkedProjectId && (
-            <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={onConvert}
-              className="p-2 rounded-md hover:bg-green-100 text-green-600 transition-colors" title="Convert to Job">
-              <ArrowRight size={16} />
-            </motion.button>
+            <TplButton variant="ghost" size="icon" onClick={onConvert} title="Convert to Job" aria-label={`Convert ${quote.quoteNumber} to a job`}>
+              <Icon name="arrowRight" size={16} />
+            </TplButton>
+          )}
+          {!isSignedQuote(quote.status) && (
+            <TplButton variant="ghost" size="icon" onClick={onEdit} title="Edit Quote" aria-label={`Edit ${quote.quoteNumber}`}>
+              <Icon name="pencil" size={16} />
+            </TplButton>
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="p-2 rounded-md hover:bg-white/10 text-[#475569] transition-colors"><MoreVertical size={16} /></button>
+              <TplButton variant="ghost" size="icon" aria-label={`Actions for ${quote.quoteNumber}`}><Icon name="dotsV" size={16} /></TplButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
               <DropdownMenuItem onClick={onView} className="rounded-md"><Eye size={14} className="mr-2" />View Quote</DropdownMenuItem>
@@ -217,10 +242,10 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
               <DropdownMenuItem className="rounded-md"><FileDown size={14} className="mr-2" />Download PDF</DropdownMenuItem>
               <DropdownMenuItem className="rounded-md"><Printer size={14} className="mr-2" />Print</DropdownMenuItem>
               {isSignedQuote(quote.status) && !quote.linkedProjectId && (
-                <><DropdownMenuSeparator /><DropdownMenuItem onClick={onConvert} className="rounded-md text-green-600"><ArrowRight size={14} className="mr-2" />Convert to Job</DropdownMenuItem></>
+                <><DropdownMenuSeparator /><DropdownMenuItem onClick={onConvert} className="rounded-md text-success"><ArrowRight size={14} className="mr-2" />Convert to Job</DropdownMenuItem></>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="rounded-md text-red-600 focus:text-red-600 focus:bg-red-50" onClick={onDelete}>
+              <DropdownMenuItem className="rounded-md text-destructive focus:text-destructive" onClick={onDelete}>
                 <Trash2 size={14} className="mr-2" />Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -232,104 +257,103 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
 };
 
 // ============================================
-// QUOTE CARD (Grid View)
+// QUOTE CARD (Grid View) — template card with the roofing house art
 // ============================================
-const QuoteCard = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSend, onConvert }: {
-  quote: Quote; isSelected: boolean; onSelect: (c: boolean) => void;
+const QuoteCard = ({ quote, index = 0, isSelected, onSelect, onView, onEdit, onDelete, onSend, onConvert, estimate }: {
+  quote: Quote; index?: number; isSelected: boolean; onSelect: (c: boolean) => void;
   onView: () => void; onEdit: () => void; onDelete: () => void; onSend: () => void; onConvert: () => void;
+  estimate?: RoofEstimate;
 }) => {
-  const statusConfig = getStatusConfig(quote.status);
-  const StatusIcon = statusConfig.icon;
   const expired = isExpired(quote.validUntil, quote.status);
+  const status = statusLabel(quote);
+  const toneVar = status.tone === "neutral" ? "var(--muted)" : `var(--${status.tone})`;
+  const roofType = roofTypeOf(quote);
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }}
-      whileHover={{ y: -4 }}
-      className={cn("bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden cursor-pointer group",
-        "hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all",
-        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5", expired && "border-amber-200")}
-      onClick={onView}>
-      <div className={cn("h-1", expired ? "bg-amber-500" : statusConfig.dot)} />
-      <div className="p-5">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <Checkbox checked={isSelected} onCheckedChange={onSelect} onClick={e => e.stopPropagation()}
-              className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
-            <div className={cn("w-11 h-11 rounded-md flex items-center justify-center", expired ? "bg-amber-100" : "bg-[#F1F5F9]")}>
-              <FileStack size={20} className={expired ? "text-amber-600" : "text-[#6c5ce7]"} />
-            </div>
-          </div>
+    <Card
+      as="article"
+      className={cn("co-card fin-svc-card qt-card", isSelected && "hl")}
+      d={240 + index * 40}
+      style={{ "--lc": toneVar } as CSSProperties}
+      onClick={onView}
+    >
+      <div className="qt-card-art" aria-hidden="true">
+        <img src={HOUSES[index % HOUSES.length]} alt="" loading="lazy" />
+        <FinChip tone={status.tone} className="qt-card-chip">{status.label}</FinChip>
+      </div>
+      <div className="co-top rv" style={{ "--i": 0 } as CSSProperties}>
+        <div className="co-name">
+          <h4>{quote.quoteNumber}</h4>
+          <small>{quote.title || "Untitled estimate"}</small>
+        </div>
+        <div className="fin-svc-menu" onClick={e => e.stopPropagation()}>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
-              <button className="p-1.5 rounded-md hover:bg-white/10 text-[#475569] opacity-0 group-hover:opacity-100 transition-all">
-                <MoreHorizontal size={16} />
-              </button>
+            <DropdownMenuTrigger asChild>
+              <TplButton variant="ghost" size="icon" aria-label={`Actions for ${quote.quoteNumber}`}>
+                <Icon name="dotsH" size={16} />
+              </TplButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
               <DropdownMenuItem onClick={onView} className="rounded-md"><Eye size={14} className="mr-2" />View</DropdownMenuItem>
               {!isSignedQuote(quote.status) && <DropdownMenuItem onClick={onEdit} className="rounded-md"><Pencil size={14} className="mr-2" />Edit</DropdownMenuItem>}
               <DropdownMenuItem onClick={onSend} className="rounded-md"><Send size={14} className="mr-2" />Send for Signature</DropdownMenuItem>
               {isSignedQuote(quote.status) && !quote.linkedProjectId && (
-                <DropdownMenuItem onClick={onConvert} className="rounded-md text-green-600"><ArrowRight size={14} className="mr-2" />Convert to Job</DropdownMenuItem>
+                <DropdownMenuItem onClick={onConvert} className="rounded-md text-success"><ArrowRight size={14} className="mr-2" />Convert to Job</DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="rounded-md text-red-600" onClick={onDelete}><Trash2 size={14} className="mr-2" />Delete</DropdownMenuItem>
+              <DropdownMenuItem className="rounded-md text-destructive" onClick={onDelete}><Trash2 size={14} className="mr-2" />Delete</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <div className="mb-3">
-          <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-bold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">{quote.quoteNumber}</h3>
-            <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold",
-              expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "bg-amber-100 text-amber-600" : statusConfig.bg,
-              expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "" : statusConfig.text)}>
-              {expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? <AlertTriangle size={10} /> : <StatusIcon size={10} />}
-              {expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "Expired" : quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}
-            </span>
-          </div>
-          <p className="text-xs text-[#475569] truncate">{quote.title || "Untitled estimate"}</p>
-        </div>
-        <div className="flex items-center gap-2 mb-4">
-          <div className="w-7 h-7 rounded-md bg-white/5 flex items-center justify-center text-[#475569] text-xs font-semibold">
-            {getInitials(quote.clientName)}
-          </div>
-          <span className="text-sm text-[#475569]">{quote.clientName}</span>
-        </div>
-        <div className="flex items-center justify-between pt-4 border-t border-[rgba(15,23,42,0.06)]">
-          <div>
-            <p className="text-xs text-[#475569]">Total</p>
-            <p className="text-lg font-bold text-[#0F172A]">{formatCurrency(quote.total)}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs text-[#475569]">Valid Until</p>
-            <p className={cn("text-sm font-medium", expired ? "text-amber-600" : "text-[#475569]")}>{formatDate(quote.validUntil)}</p>
-          </div>
-        </div>
-        <div className="flex gap-2 mt-4 pt-4 border-t border-[rgba(15,23,42,0.06)]" onClick={e => e.stopPropagation()}>
-          {canSendForSignature(quote.status) ? (
-            <Button size="sm" onClick={onSend} className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md h-9">
-              <Send size={14} className="mr-1.5" />Send for Signature
-            </Button>
-          ) : isSignedQuote(quote.status) && !quote.linkedProjectId ? (
-            <Button size="sm" onClick={onConvert} className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-md h-9">
-              <ArrowRight size={14} className="mr-1.5" />Convert to Job
-            </Button>
-          ) : (
-            <Button size="sm" onClick={onView} className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md h-9">
-              <Eye size={14} className="mr-1.5" />View
-            </Button>
-          )}
-          {!isSignedQuote(quote.status) ? (
-            <Button size="sm" variant="outline" onClick={onEdit} className="flex-1 rounded-md h-9 border-[rgba(15,23,42,0.06)]">
-              <Pencil size={14} className="mr-1.5" />Edit
-            </Button>
-          ) : (
-            <Button size="sm" variant="outline" onClick={onView} className="flex-1 rounded-md h-9 border-[rgba(15,23,42,0.06)]">
-              <Eye size={14} className="mr-1.5" />View
-            </Button>
-          )}
-        </div>
       </div>
-    </motion.div>
+      <p className="fin-svc-price rv" style={{ "--i": 1 } as CSSProperties}>
+        <strong>{formatCurrency(quote.total)}</strong>
+      </p>
+      <dl className="co-stats rv" style={{ "--i": 2 } as CSSProperties}>
+        <div>
+          <dt>{quote.leadId ? "Lead" : "Client"}</dt>
+          <dd className="fin-clip">{quote.leadId ? (quote.leadName || quote.clientName) : quote.clientName}</dd>
+        </div>
+        <div>
+          <dt>Job</dt>
+          <dd className="fin-clip">{quote.projectName || "—"}</dd>
+        </div>
+        <div>
+          <dt>Roof</dt>
+          <dd className="fin-clip">{roofType || (estimate ? `${Math.round(estimate.roofAreaSqft).toLocaleString("en-US")} sq ft` : "—")}</dd>
+        </div>
+        <div>
+          <dt>Valid Until</dt>
+          <dd className={cn(expired && "fin-text-red")}>{formatDate(quote.validUntil)}</dd>
+        </div>
+      </dl>
+      <div className="co-foot fin-card-actions rv" style={{ "--i": 3 } as CSSProperties} onClick={e => e.stopPropagation()}>
+        <span className="co-owner">
+          <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${quote.quoteNumber}`} />
+        </span>
+        {canSendForSignature(quote.status) ? (
+          <TplButton size="sm" onClick={onSend}>
+            <Icon name="send" size={14} />Send for Signature
+          </TplButton>
+        ) : isSignedQuote(quote.status) && !quote.linkedProjectId ? (
+          <TplButton size="sm" onClick={onConvert}>
+            <Icon name="arrowRight" size={14} />Convert to Job
+          </TplButton>
+        ) : (
+          <TplButton size="sm" onClick={onView}>
+            <Icon name="eye" size={14} />View
+          </TplButton>
+        )}
+        {!isSignedQuote(quote.status) ? (
+          <TplButton size="sm" variant="outline" onClick={onEdit}>
+            <Icon name="pencil" size={14} />Edit
+          </TplButton>
+        ) : (
+          <TplButton size="sm" variant="outline" onClick={onView}>
+            <Icon name="eye" size={14} />View
+          </TplButton>
+        )}
+      </div>
+    </Card>
   );
 };
 
@@ -344,12 +368,11 @@ const MobileQuoteCard = ({
   onTap: () => void;
   onQuickAction: () => void;
 }) => {
-  const statusConfig = getStatusConfig(quote.status);
-  const StatusIcon = statusConfig.icon;
   const expired = isExpired(quote.validUntil, quote.status);
   const recipientLabel = quote.leadId ? "Lead" : "Client";
   const quickLabel =
     canSendForSignature(quote.status) ? "Send" : isSignedQuote(quote.status) && !quote.linkedProjectId ? "Convert" : "View";
+  const roofType = roofTypeOf(quote);
 
   return (
     <motion.div
@@ -357,66 +380,56 @@ const MobileQuoteCard = ({
       aria-label={`Quote ${quote.quoteNumber}`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className={cn(
-        "w-full rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 text-left shadow-sm transition-all",
-        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
-      )}
+      className={cn("card qt-m-card", isSelected && "hl")}
     >
       <button
         type="button"
         onClick={onTap}
         aria-label={`View quote ${quote.quoteNumber} for ${quote.leadId ? quote.leadName || quote.clientName : quote.clientName}`}
-        className="block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c5ce7] focus-visible:ring-offset-2"
+        className="qt-m-tap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex items-start gap-3">
-            <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", expired ? "bg-amber-100" : "bg-[#6c5ce7]/10")}>
-              <FileStack size={18} className={expired ? "text-amber-600" : "text-[#6c5ce7]"} />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[#0F172A]">{quote.quoteNumber}</p>
-              <p className="truncate text-sm text-[#475569]">{quote.leadId ? quote.leadName || quote.clientName : quote.clientName}</p>
-              <div className="mt-1 inline-flex rounded-full bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#475569]">
-                {recipientLabel}
-              </div>
-            </div>
-          </div>
-          <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold", statusConfig.bg, statusConfig.text)}>
-            <StatusIcon size={11} />
-            {quote.status}
+        <span className="qt-m-top">
+          <span className="ct-kpi-ic fin-svc-ic" style={{ "--kc": expired ? "var(--amber)" : "var(--accent)" } as CSSProperties}>
+            <Icon name="file" size={20} />
           </span>
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-            <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Amount</p>
-            <p className="mt-1 text-base font-semibold text-[#0F172A]">{formatCurrency(quote.total)}</p>
-          </div>
-          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-            <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Valid Until</p>
-            <p className={cn("mt-1 text-sm font-semibold", expired ? "text-amber-600" : "text-[#0F172A]")}>
-              {formatDate(quote.validUntil)}
-            </p>
-          </div>
-        </div>
+          <span className="qt-m-name">
+            <strong>{quote.quoteNumber}</strong>
+            <small>{quote.leadId ? quote.leadName || quote.clientName : quote.clientName}</small>
+          </span>
+          <FinChip tone={statusTone(quote.status)} className="qt-m-status">{quote.status}</FinChip>
+        </span>
+        <span className="qt-m-meta">
+          <FinChip tone={quote.leadId ? "amber" : "accent"} dot={false}>{recipientLabel}</FinChip>
+          {quote.projectName ? <span className="fin-clip">{quote.projectName}</span> : null}
+          {roofType ? <span className="qt-roof-tag"><Icon name="home" size={12} />{roofType}</span> : null}
+        </span>
+        <span className="qt-m-stats">
+          <span>
+            <small>Amount</small>
+            <b>{formatCurrency(quote.total)}</b>
+          </span>
+          <span>
+            <small>Valid Until</small>
+            <b className={cn(expired && "fin-text-amber")}>{formatDate(quote.validUntil)}</b>
+          </span>
+        </span>
       </button>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3">
-        <div>
-          <p className="text-xs text-[#94A3B8]">Created</p>
-          <p className="text-sm font-medium text-[#475569]">{formatDate(quote.createdAt)}</p>
-        </div>
-        <Button
+      <div className="qt-m-foot">
+        <span className="qt-m-created">
+          <small>Created</small>
+          <b>{formatDate(quote.createdAt)}</b>
+        </span>
+        <TplButton
           type="button"
           size="sm"
           onClick={(event) => {
             event.stopPropagation();
             onQuickAction();
           }}
-          className="h-9 rounded-xl bg-[#6c5ce7] px-3 text-white hover:bg-[#6c5ce7]/90"
         >
           {quickLabel}
-        </Button>
+        </TplButton>
       </div>
     </motion.div>
   );
@@ -590,16 +603,16 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                 <button type="button"
                   className={cn("px-4 py-1.5 rounded-full text-sm font-medium transition-all",
                     recipientType === "client"
-                      ? "bg-[#6c5ce7] text-white shadow-sm"
-                      : "bg-gray-100 text-[#475569] hover:bg-gray-200")}
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "bg-soft text-ink-2 hover:text-foreground")}
                   onClick={() => setRecipientType("client")}>
                   <Users className="inline w-3.5 h-3.5 mr-1.5" />Client
                 </button>
                 <button type="button"
                   className={cn("px-4 py-1.5 rounded-full text-sm font-medium transition-all",
                     recipientType === "lead"
-                      ? "bg-[#D97706] text-white shadow-sm"
-                      : "bg-gray-100 text-[#475569] hover:bg-gray-200")}
+                      ? "bg-warning text-white shadow-sm"
+                      : "bg-soft text-ink-2 hover:text-foreground")}
                   onClick={() => setRecipientType("lead")}>
                   <Target className="inline w-3.5 h-3.5 mr-1.5" />Lead
                 </button>
@@ -609,7 +622,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
             {/* Client / Lead Selector */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <Label className="text-xs text-[#475569]">
+                <Label className="text-xs text-ink-2">
                   {recipientType === "client" ? "Client Name *" : "Lead Name *"}
                 </Label>
                 <div className="relative mt-1">
@@ -628,7 +641,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                     required
                   />
                   {recipientSearch && (
-                    <div className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg">
+                    <div className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-border bg-card shadow-lg">
                       {recipientType === "client" ? (
                         <>
                           {clients
@@ -644,18 +657,18 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                               const cCompany = String((c as any).companyName || "");
                               return (
                                 <button key={cId} type="button"
-                                  className="w-full text-left px-3 py-2 hover:bg-gray-50 text-sm border-b last:border-b-0"
+                                  className="w-full text-left px-3 py-2 hover:bg-soft text-sm border-b last:border-b-0"
                                   onClick={() => {
                                     setFormData(p => ({ ...p, clientId: cId, clientName: cName, clientEmail: cEmail, clientCompany: cCompany }));
                                     setRecipientSearch("");
                                   }}>
-                                  <p className="font-medium text-[#0F172A]">{cName}</p>
-                                  {cEmail && <p className="text-xs text-[#94A3B8]">{cEmail}</p>}
+                                  <p className="font-medium text-foreground">{cName}</p>
+                                  {cEmail && <p className="text-xs text-muted-foreground">{cEmail}</p>}
                                 </button>
                               );
                             })}
                           {clients.filter(c => String(c.clientName || "").toLowerCase().includes(recipientSearch.toLowerCase())).length === 0 && (
-                            <p className="px-3 py-2 text-sm text-[#94A3B8]">No clients found</p>
+                            <p className="px-3 py-2 text-sm text-muted-foreground">No clients found</p>
                           )}
                         </>
                       ) : (
@@ -673,14 +686,14 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                               const lCompany = String(l.companyName || "");
                               return (
                                 <button key={lId} type="button"
-                                  className="w-full text-left px-3 py-2 hover:bg-gray-50 text-sm border-b last:border-b-0"
+                                  className="w-full text-left px-3 py-2 hover:bg-soft text-sm border-b last:border-b-0"
                                   onClick={() => {
                                     setFormData(p => ({ ...p, leadId: lId, leadName: lName, clientEmail: lEmail, clientCompany: lCompany }));
                                     setRecipientSearch("");
                                   }}>
-                                  <p className="font-medium text-[#0F172A]">{lName}</p>
-                                  {lEmail && <p className="text-xs text-[#94A3B8]">{lEmail}</p>}
-                                  {lCompany && <p className="text-xs text-[#CBD5E1]">{lCompany}</p>}
+                                  <p className="font-medium text-foreground">{lName}</p>
+                                  {lEmail && <p className="text-xs text-muted-foreground">{lEmail}</p>}
+                                  {lCompany && <p className="text-xs text-faint">{lCompany}</p>}
                                 </button>
                               );
                             })}
@@ -688,7 +701,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                             const name = [l.firstName, l.lastName].filter(Boolean).join(" ") || String(l.companyName || "");
                             return name.toLowerCase().includes(recipientSearch.toLowerCase());
                           }).length === 0 && (
-                              <p className="px-3 py-2 text-sm text-[#94A3B8]">No leads found</p>
+                              <p className="px-3 py-2 text-sm text-muted-foreground">No leads found</p>
                             )}
                         </>
                       )}
@@ -721,7 +734,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
             {/* Line Items */}
             <div>
               <div className="mb-3 flex items-center justify-between gap-3">
-                <Label className="text-sm font-semibold text-[#0F172A]">Line Items</Label>
+                <Label className="text-sm font-semibold text-foreground">Line Items</Label>
                 <Button type="button" variant="outline" size="sm" onClick={addItem} className="h-8 rounded-md text-xs shrink-0">
                   <Plus size={14} className="mr-1" />Add Item
                 </Button>
@@ -729,14 +742,14 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
               {isMobile ? (
                 <div className="space-y-3">
                   {formData.items.map((item, idx) => (
-                    <div key={item.id} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#FCFDFE] p-3">
+                    <div key={item.id} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-info-soft p-3">
                       <div className="mb-3 flex items-start justify-between gap-3">
-                        <Label className="text-xs font-medium text-[#475569]">Line Item {idx + 1}</Label>
+                        <Label className="text-xs font-medium text-ink-2">Line Item {idx + 1}</Label>
                         {formData.items.length > 1 && (
                           <button
                             type="button"
                             onClick={() => removeItem(idx)}
-                            className="rounded p-1 text-[#94A3B8] hover:bg-red-50 hover:text-red-500"
+                            className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                           >
                             <X size={14} />
                           </button>
@@ -774,9 +787,9 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                             />
                           </div>
                         </div>
-                        <div className="flex items-center justify-between rounded-md bg-[#F8FAFC] px-3 py-2">
-                          <span className="text-xs font-medium text-[#475569]">Amount</span>
-                          <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-[#0F172A]">{formatCurrency(item.amount)}</span>
+                        <div className="flex items-center justify-between rounded-md bg-soft px-3 py-2">
+                          <span className="text-xs font-medium text-ink-2">Amount</span>
+                          <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">{formatCurrency(item.amount)}</span>
                         </div>
                       </div>
                     </div>
@@ -785,7 +798,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
               ) : (
                 <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-x-auto">
                   <table className="w-full min-w-[640px] text-sm">
-                    <thead><tr className="bg-[#F8FAFC] text-[#475569]">
+                    <thead><tr className="bg-soft text-ink-2">
                       <th className="text-left px-3 py-2 text-xs font-medium">Description</th>
                       <th className="text-center px-3 py-2 text-xs font-medium w-20">Qty</th>
                       <th className="text-right px-3 py-2 text-xs font-medium w-32">Rate</th>
@@ -801,10 +814,10 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                             className="h-8 rounded-md text-sm text-center" min={1} /></td>
                           <td className="px-3 py-2"><Input type="number" value={item.rate} onChange={e => updateItem(idx, "rate", Number(e.target.value))}
                             className="h-8 rounded-md text-sm text-right tabular-nums" min={0} /></td>
-                          <td className="px-3 py-2 text-right font-medium text-[#0F172A] whitespace-nowrap tabular-nums">{formatCurrency(item.amount)}</td>
+                          <td className="px-3 py-2 text-right font-medium text-foreground whitespace-nowrap tabular-nums">{formatCurrency(item.amount)}</td>
                           <td className="px-2 py-2">
                             {formData.items.length > 1 && (
-                              <button type="button" onClick={() => removeItem(idx)} className="p-1 rounded hover:bg-red-50 text-[#94A3B8] hover:text-red-500"><X size={14} /></button>
+                              <button type="button" onClick={() => removeItem(idx)} className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive"><X size={14} /></button>
                             )}
                           </td>
                         </tr>
@@ -816,20 +829,20 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
               {/* Totals */}
               <div className="mt-3 flex justify-end">
                 <div className="w-full space-y-2 sm:w-64">
-                  <div className="flex justify-between text-sm"><span className="text-[#475569]">Subtotal</span><span className="font-medium">{formatCurrency(subtotal)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink-2">Subtotal</span><span className="font-medium">{formatCurrency(subtotal)}</span></div>
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-[#475569]">Tax (%)</span>
+                    <span className="text-ink-2">Tax (%)</span>
                     <Input type="number" value={formData.tax} onChange={e => setFormData(p => ({ ...p, tax: Number(e.target.value) }))}
                       className="w-16 h-7 text-xs text-center rounded-md" min={0} max={100} step="any" />
                     <span className="font-medium w-20 text-right">{formatCurrency(taxAmount)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-[#475569]">Discount</span>
+                    <span className="text-ink-2">Discount</span>
                     <Input type="number" value={formData.discount} onChange={e => setFormData(p => ({ ...p, discount: Number(e.target.value) }))}
                       className="w-20 h-7 text-xs text-center rounded-md" min={0} />
                   </div>
                   <div className="flex justify-between text-base font-bold pt-2 border-t border-[rgba(15,23,42,0.06)]">
-                    <span>Total</span><span className="text-[#6c5ce7]">{formatCurrency(total)}</span>
+                    <span>Total</span><span className="text-primary">{formatCurrency(total)}</span>
                   </div>
                 </div>
               </div>
@@ -857,9 +870,14 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-[10px] text-[#94A3B8] mt-1">This PDF will be attached when the quote is sent via email.</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">This PDF will be attached when the quote is sent via email.</p>
                 </div>
-              ) : null;
+              ) : (
+                <p className="flex items-center gap-2 rounded-md bg-soft px-3 py-2 text-xs text-muted-foreground">
+                  <Ruler size={14} className="shrink-0 text-primary" />
+                  No AI roof estimate for this recipient yet. Measure the roof in the AI Roof Estimator to attach its report.
+                </p>
+              );
             })()}
 
             {/* Notes & Terms */}
@@ -898,67 +916,82 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
 // ============================================
 // QUOTE DETAIL DIALOG
 // ============================================
-const QuoteDetailDialog = ({ isOpen, onClose, quote, onEdit, onDelete, onSend, onConvert }: {
-  isOpen: boolean; onClose: () => void; quote: Quote | null;
-  onEdit: () => void; onDelete: () => void; onSend: () => void; onConvert: () => void;
+const QuoteDetailDialog = ({ isOpen, onClose, quote, estimate, onEdit, onDelete, onSend, onConvert, onOpenEstimator }: {
+  isOpen: boolean; onClose: () => void; quote: Quote | null; estimate?: RoofEstimate;
+  onEdit: () => void; onDelete: () => void; onSend: () => void; onConvert: () => void; onOpenEstimator: () => void;
 }) => {
   if (!quote) return null;
-  const statusConfig = getStatusConfig(quote.status);
-  const StatusIcon = statusConfig.icon;
+  const status = statusLabel(quote);
   const expired = isExpired(quote.validUntil, quote.status);
+  const roofType = roofTypeOf(quote);
+  const facts: Array<[string, string]> = [
+    ["Created", formatDate(quote.createdAt)],
+    ["Valid Until", formatDate(quote.validUntil)],
+    ...(quote.sentAt ? [["Sent", formatDate(quote.sentAt)] as [string, string]] : []),
+    ...(quote.viewCount !== undefined && quote.viewCount > 0 ? [["Viewed", `${quote.viewCount} time${quote.viewCount === 1 ? "" : "s"}`] as [string, string]] : []),
+    ...(quote.lastViewedAt ? [["Last Viewed", formatDate(quote.lastViewedAt)] as [string, string]] : []),
+    ...(quote.acceptedAt && !quote.signedAt ? [["Accepted On", formatDate(quote.acceptedAt)] as [string, string]] : []),
+    ...(quote.signedAt ? [["Signed On", formatDate(quote.signedAt)] as [string, string]] : []),
+  ];
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent data-guidance="estimate-preview" className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#6c5ce7]/5 to-transparent">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-xl font-bold text-[#0F172A]">{quote.quoteNumber}</h2>
-                <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold", statusConfig.bg, statusConfig.text)}>
-                  <StatusIcon size={12} />{quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}
-                </span>
-                {quote.priority === "high" && <span className="px-2 py-0.5 bg-red-100 text-red-600 rounded-full text-xs font-semibold">High Priority</span>}
-              </div>
-              <p className="text-sm text-[#475569]">{quote.title || "Untitled estimate"}</p>
+      <DialogContent data-guidance="estimate-preview" className="qt-detail sm:max-w-[640px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
+        <div className="qt-detail-head">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <h2 className="text-xl font-bold text-foreground">{quote.quoteNumber}</h2>
+              <FinChip tone={status.tone}>{quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}</FinChip>
+              {quote.priority === "high" && <FinChip tone="red" dot={false}>High Priority</FinChip>}
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-[#6c5ce7]">{formatCurrency(quote.total)}</p>
+            <p className="text-sm text-muted-foreground">{quote.title || "Untitled estimate"}</p>
           </div>
+          <p className="qt-detail-total">{formatCurrency(quote.total)}</p>
         </div>
         <div className="p-6 space-y-5">
           {/* Client Info */}
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-sm font-semibold text-[#0F172A]">
+            <div className="w-10 h-10 shrink-0 rounded-md bg-soft flex items-center justify-center text-sm font-semibold text-foreground">
               {getInitials(quote.clientName)}
             </div>
-            <div><p className="font-medium text-[#0F172A]">{quote.clientName}</p>
-              {quote.clientCompany && <p className="text-xs text-[#475569]">{quote.clientCompany}</p>}
-              {quote.clientEmail && <p className="text-xs text-[#94A3B8]">{quote.clientEmail}</p>}
+            <div className="min-w-0"><p className="font-medium text-foreground">{quote.clientName}</p>
+              {quote.clientCompany && <p className="text-xs text-muted-foreground">{quote.clientCompany}</p>}
+              {quote.clientEmail && <p className="text-xs text-muted-foreground break-all">{quote.clientEmail}</p>}
             </div>
+          </div>
+          {/* Job & roof */}
+          <div className="qt-detail-roof">
+            <img src={HOUSES[0]} alt="" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-muted-foreground">Job &amp; property</p>
+              <p className="text-sm font-semibold text-foreground">{quote.projectName || "No job linked yet"}</p>
+              <p className="text-xs text-muted-foreground break-words">
+                {[estimate?.address, roofType, estimate ? `${Math.round(estimate.roofAreaSqft).toLocaleString("en-US")} sq ft roof` : null].filter(Boolean).join(" · ") || "Roof details come from the attached AI roof estimate."}
+              </p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={onOpenEstimator} className="shrink-0 rounded-md">
+              <Ruler size={14} className="mr-1.5" />{estimate ? "Open roof estimate" : "AI Roof Estimator"}
+            </Button>
           </div>
           {/* Dates */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Created</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.createdAt)}</p></div>
-            <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Valid Until</p>
-              <p className={cn("text-sm font-medium", expired ? "text-amber-600" : "text-[#0F172A]")}>{formatDate(quote.validUntil)}</p>
-            </div>
-            {quote.sentAt && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Sent</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.sentAt)}</p></div>}
-            {quote.viewCount !== undefined && quote.viewCount > 0 && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Viewed</p><p className="text-sm font-medium text-[#0F172A]">{quote.viewCount} time{quote.viewCount === 1 ? "" : "s"}</p></div>}
-            {quote.lastViewedAt && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Last Viewed</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.lastViewedAt)}</p></div>}
-            {quote.acceptedAt && !quote.signedAt && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Accepted On</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.acceptedAt)}</p></div>}
-            {quote.signedAt && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Signed On</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.signedAt)}</p></div>}
+            {facts.map(([label, value]) => (
+              <div key={label} className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">{label}</p>
+                <p className={cn("text-sm font-medium", label === "Valid Until" && expired ? "text-warning-ink" : "text-foreground")}>{value}</p>
+              </div>
+            ))}
           </div>
           {(quote.publicToken || quote.signedBy) && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {quote.publicToken && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Share Link</p><p className="text-sm font-medium text-[#0F172A] break-all">{`${window.location.origin}/estimate/sign/${quote.publicToken}`}</p></div>}
-              {quote.signedBy && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Signed By</p><p className="text-sm font-medium text-[#0F172A]">{quote.signedBy}</p></div>}
+              {quote.publicToken && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Share Link</p><p className="text-sm font-medium text-foreground break-all">{`${window.location.origin}/estimate/sign/${quote.publicToken}`}</p></div>}
+              {quote.signedBy && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Signed By</p><p className="text-sm font-medium text-foreground">{quote.signedBy}</p></div>}
             </div>
           )}
           {/* Line Items */}
           <div>
-            <p className="text-sm font-semibold text-[#0F172A] mb-2">Line Items ({quote.items.length})</p>
-            <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
+            <p className="text-sm font-semibold text-foreground mb-2">Line Items ({quote.items.length})</p>
+            <div className="border border-border rounded-md overflow-x-auto">
               <table className="w-full text-sm">
-                <thead><tr className="bg-[#F8FAFC] text-[#475569]">
+                <thead><tr className="bg-soft text-muted-foreground">
                   <th className="text-left px-3 py-2 text-xs font-medium">Description</th>
                   <th className="text-center px-3 py-2 text-xs font-medium">Qty</th>
                   <th className="text-right px-3 py-2 text-xs font-medium">Rate</th>
@@ -966,40 +999,40 @@ const QuoteDetailDialog = ({ isOpen, onClose, quote, onEdit, onDelete, onSend, o
                 </tr></thead>
                 <tbody>
                   {quote.items.map(item => (
-                    <tr key={item.id} className="border-t border-[rgba(15,23,42,0.06)]">
-                      <td className="px-3 py-2 text-[#0F172A]">{item.description}</td>
-                      <td className="px-3 py-2 text-center text-[#475569]">{item.quantity}</td>
-                      <td className="px-3 py-2 text-right text-[#475569]">{formatCurrency(item.rate)}</td>
-                      <td className="px-3 py-2 text-right font-medium text-[#0F172A]">{formatCurrency(item.amount)}</td>
+                    <tr key={item.id} className="border-t border-border">
+                      <td className="px-3 py-2 text-foreground">{item.description}</td>
+                      <td className="px-3 py-2 text-center text-muted-foreground">{item.quantity}</td>
+                      <td className="px-3 py-2 text-right text-muted-foreground">{formatCurrency(item.rate)}</td>
+                      <td className="px-3 py-2 text-right font-medium text-foreground">{formatCurrency(item.amount)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <div className="px-3 py-2 bg-[#F8FAFC] space-y-1">
-                <div className="flex justify-between text-sm"><span className="text-[#475569]">Subtotal</span><span>{formatCurrency(quote.subtotal)}</span></div>
-                <div className="flex justify-between text-sm"><span className="text-[#475569]">Tax</span><span>{formatCurrency(quote.tax)}</span></div>
-                {quote.discount > 0 && <div className="flex justify-between text-sm"><span className="text-[#475569]">Discount</span><span className="text-green-600">-{formatCurrency(quote.discount)}</span></div>}
-                <div className="flex justify-between text-base font-bold pt-1 border-t border-[rgba(15,23,42,0.06)]"><span>Total</span><span className="text-[#6c5ce7]">{formatCurrency(quote.total)}</span></div>
+              <div className="px-3 py-2 bg-soft space-y-1">
+                <div className="flex justify-between text-sm"><span className="text-muted-foreground">Subtotal</span><span>{formatCurrency(quote.subtotal)}</span></div>
+                <div className="flex justify-between text-sm"><span className="text-muted-foreground">Tax</span><span>{formatCurrency(quote.tax)}</span></div>
+                {quote.discount > 0 && <div className="flex justify-between text-sm"><span className="text-muted-foreground">Discount</span><span className="text-success">-{formatCurrency(quote.discount)}</span></div>}
+                <div className="flex justify-between text-base font-bold pt-1 border-t border-border"><span>Total</span><span className="text-primary">{formatCurrency(quote.total)}</span></div>
               </div>
             </div>
           </div>
           {/* Notes & Terms */}
-          {quote.notes && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8] mb-1">Notes</p><p className="text-sm text-[#475569]">{quote.notes}</p></div>}
-          {quote.terms && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8] mb-1">Terms & Conditions</p><p className="text-sm text-[#475569]">{quote.terms}</p></div>}
+          {quote.notes && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground mb-1">Notes</p><p className="text-sm text-ink-2">{quote.notes}</p></div>}
+          {quote.terms && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground mb-1">Terms & Conditions</p><p className="text-sm text-ink-2">{quote.terms}</p></div>}
           {quote.tags && quote.tags.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">
               {quote.tags.map(tag => <Badge key={tag} variant="secondary" className="rounded-md text-xs">{tag}</Badge>)}
             </div>
           )}
         </div>
-        <DialogFooter className="p-6 pt-0 gap-2 border-t border-[rgba(15,23,42,0.06)] flex-wrap">
-          <Button variant="outline" onClick={onDelete} className="rounded-md text-red-600 border-red-200 hover:bg-red-50">
+        <DialogFooter className="p-6 pt-4 gap-2 border-t border-border flex-wrap">
+          <Button variant="outline" onClick={onDelete} className="rounded-md text-destructive hover:bg-destructive/10">
             <Trash2 size={16} className="mr-2" />Delete
           </Button>
           <div className="flex-1" />
-          {canSendForSignature(quote.status) && <Button onClick={onSend} className="rounded-md bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"><Send size={16} className="mr-2" />Send for Signature</Button>}
-          {isSignedQuote(quote.status) && !quote.linkedProjectId && <Button onClick={onConvert} className="rounded-md bg-green-600 hover:bg-green-700 text-white"><ArrowRight size={16} className="mr-2" />Convert to Job</Button>}
-          {!isSignedQuote(quote.status) && <Button onClick={onEdit} className="rounded-md bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"><Pencil size={16} className="mr-2" />Edit</Button>}
+          {canSendForSignature(quote.status) && <Button onClick={onSend} className="rounded-md"><Send size={16} className="mr-2" />Send for Signature</Button>}
+          {isSignedQuote(quote.status) && !quote.linkedProjectId && <Button onClick={onConvert} className="rounded-md"><ArrowRight size={16} className="mr-2" />Convert to Job</Button>}
+          {!isSignedQuote(quote.status) && <Button onClick={onEdit} className="rounded-md"><Pencil size={16} className="mr-2" />Edit</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1070,7 +1103,10 @@ const QuotesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const { isMobile } = useIsMobile();
+  const location = useLocation();
+  const routePrefix = location.pathname.startsWith("/demo") ? "/demo" : "";
   const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [roofEstimates, setRoofEstimates] = useState<RoofEstimate[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -1110,6 +1146,22 @@ const QuotesPage = () => {
   });
 
   useEffect(() => { fetchQuotes(); }, [fetchQuotes]);
+
+  // AI roof estimates attached to estimates: shown as the property / roof line.
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve()
+      .then(() => getEstimates())
+      .then((data) => { if (!cancelled) setRoofEstimates(Array.isArray(data) ? data : []); })
+      .catch(() => { });
+    return () => { cancelled = true; };
+  }, []);
+  const estimateById = useMemo(() => new Map(roofEstimates.map((estimate) => [estimate.id, estimate])), [roofEstimates]);
+  const estimateFor = (quote: Quote | null) => (quote?.roofEstimateId ? estimateById.get(quote.roofEstimateId) : undefined);
+  const openEstimator = (quote: Quote | null) => {
+    const estimate = estimateFor(quote);
+    navigate(estimate ? `${routePrefix}/roof-estimator/${estimate.id}/edit` : `${routePrefix}/roof-estimator`);
+  };
 
   useEffect(() => {
     const handleOnline = () => setIsOffline(false);
@@ -1426,424 +1478,341 @@ const QuotesPage = () => {
     else setSelectedQuotes(new Set());
   };
 
+
+  const openCreate = () => { setCurrentQuote(null); setIsFormOpen(true); };
+  const insightTone: Record<string, string> = { warning: "warn", success: "ok", info: "info", danger: "danger" };
+  const insightIcon: Record<string, string> = { warning: "info", success: "checkCircle", info: "zap", danger: "close" };
+  const showingFrom = filteredQuotes.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+  const showingTo = Math.min(currentPage * itemsPerPage, filteredQuotes.length);
+
+  const pager = (
+    <div className="pager">
+      <span>Showing <b>{showingFrom}-{showingTo}</b> of <b>{filteredQuotes.length}</b></span>
+      {totalPages > 1 && (
+        <div className="pager-btns">
+          <TplButton variant="outline" size="sm" disabled={currentPage === 1} onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} aria-label="Previous page">
+            <Icon name="chevLeft" size={15} />
+          </TplButton>
+          {!isMobile && Array.from({ length: totalPages }, (_, i) => (
+            <TplButton key={i} variant={currentPage === i + 1 ? "default" : "outline"} size="sm" onClick={() => setCurrentPage(i + 1)} aria-current={currentPage === i + 1 ? "page" : undefined}>
+              {i + 1}
+            </TplButton>
+          ))}
+          <TplButton variant="outline" size="sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} aria-label="Next page">
+            <Icon name="chevRight" size={15} />
+          </TplButton>
+        </div>
+      )}
+    </div>
+  );
+
+  const emptyState = (
+    <div className="empty qt-empty">
+      <Illustration name="estimateSheet" />
+      <strong>No quotes found</strong>
+      <p>{quotes.length === 0 ? "Create your first roofing estimate to get started, or measure a roof with the AI Roof Estimator." : "No estimates match the current search and filters."}</p>
+      <div className="qt-empty-actions">
+        <TplButton onClick={openCreate}>
+          <Icon name="plus" size={16} stroke={2.4} />Create Quote
+        </TplButton>
+        <TplButton variant="outline" onClick={() => openEstimator(null)}>
+          <Icon name="target" size={16} />AI Roof Estimator
+        </TplButton>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="flex h-screen min-w-0 overflow-x-hidden bg-[#F8FAFC]">
-      <div
-        className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden"
-        onTouchStart={isMobile ? handlers.onTouchStart : undefined}
-        onTouchMove={isMobile ? handlers.onTouchMove : undefined}
-        onTouchEnd={isMobile ? handlers.onTouchEnd : undefined}
-      >
-        <div className={cn("mx-auto w-full max-w-[1600px] min-w-0 overflow-x-hidden p-6", isMobile && "px-4 pb-24 pt-4")}>
+    <div
+      className="qt-ptr"
+      onTouchStart={isMobile ? handlers.onTouchStart : undefined}
+      onTouchMove={isMobile ? handlers.onTouchMove : undefined}
+      onTouchEnd={isMobile ? handlers.onTouchEnd : undefined}
+    >
+      <FinPage className="qt-page" testId="quotes-page">
           <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
           {isOffline && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
-            >
-              <AlertTriangle size={16} className="shrink-0" />
-              You&apos;re offline. Showing the latest loaded quotes until the connection comes back.
-            </motion.div>
+            <div role="status" className="fin-alert warn">
+              <Icon name="info" size={16} />
+              <span>You&apos;re offline. Showing the latest loaded quotes until the connection comes back.</span>
+            </div>
           )}
-          {/* Header */}
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className={cn("mb-6 flex items-center justify-between gap-4", isMobile && "flex-wrap items-start")}>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#6c5ce7]/10">
-                  <FileStack size={20} className="text-[#6c5ce7]" />
-                </div>
-                <div className="min-w-0">
-                  <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Quotes</h1>
-                  <p className="text-sm text-[#94A3B8] break-words">{stats.totalCount} quotes · Pipeline value {formatCurrency(stats.totalValue)}</p>
-                </div>
-              </div>
-            </div>
-            <div className={cn("flex items-center gap-3", isMobile && "ml-auto shrink-0")}>
-              <Button variant="outline" size="sm" className="rounded-md border-[rgba(15,23,42,0.06)]" onClick={() => fetchQuotes()} disabled={loading}>
-                <RefreshCw size={16} className={`mr-2 ${loading ? "animate-spin" : ""}`} />Refresh
-              </Button>
-              {isMobile ? (
-                <Button variant="outline" size="sm" className="rounded-md border-[rgba(15,23,42,0.06)]" onClick={() => setFiltersOpen(true)}>
-                  <Filter size={16} />
-                </Button>
-              ) : (
-                <>
-                  <Button variant="outline" size="sm" className="rounded-md border-[rgba(15,23,42,0.06)]" onClick={handleExport}>
-                    <Download size={16} className="mr-2" />Export
-                  </Button>
-                  <Button size="sm" className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
-                    onClick={() => { setCurrentQuote(null); setIsFormOpen(true); }}>
-                    <Plus size={16} className="mr-2" />New Quote
-                  </Button>
-                </>
-              )}
-            </div>
-          </motion.div>
 
-          {/* AI Insights Strip */}
-          <AnimatePresence>
-            {aiInsights.length > 0 && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
-                className="mb-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#6c5ce7]/10 to-purple-500/10 rounded-full">
-                    <Sparkles size={12} className="text-[#6c5ce7]" />
-                    <span className="text-xs font-semibold text-[#6c5ce7]">AI Insights</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Template page head (title keeps "Quotes" for existing heading lookups). */}
+          <PageHead
+            title="Estimates & Quotes"
+            eyebrow="Finance"
+            sub={`${stats.totalCount} quotes · Pipeline value ${formatCurrency(stats.totalValue)}`}
+          >
+            <TplButton variant="outline" onClick={() => fetchQuotes()} disabled={loading}>
+              <Icon name="refresh" size={16} className={loading ? "fin-spin" : undefined} />Refresh
+            </TplButton>
+            {isMobile ? (
+              <TplButton variant="outline" size="icon" onClick={() => setFiltersOpen(true)} aria-label="Filter quotes">
+                <Icon name="filter" size={16} />
+              </TplButton>
+            ) : (
+              <>
+                <TplButton variant="outline" onClick={() => openEstimator(null)}>
+                  <Icon name="target" size={16} />AI Roof Estimator
+                </TplButton>
+                <TplButton variant="outline" onClick={handleExport}>
+                  <Icon name="download" size={16} />Export
+                </TplButton>
+                <TplButton onClick={openCreate}>
+                  <Icon name="plus" size={16} stroke={2.4} />New Quote
+                </TplButton>
+              </>
+            )}
+          </PageHead>
+
+          {/* AI Insights — derived from the loaded estimates */}
+          {aiInsights.length > 0 && (
+              <FinCard title={<span className="qt-insight-title"><Icon name="sparkle" size={16} /> AI Insights</span>} className="fin-insights">
+                <div className="fin-insight-grid">
                   {aiInsights.map(insight => (
-                    <motion.div key={insight.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      className={cn("p-3 rounded-md border flex items-start gap-3 group",
-                        insight.type === "warning" && "bg-amber-50 border-amber-200",
-                        insight.type === "success" && "bg-green-50 border-green-200",
-                        insight.type === "info" && "bg-blue-50 border-blue-200",
-                        insight.type === "danger" && "bg-red-50 border-red-200")}>
-                      <div className={cn("w-8 h-8 rounded-md flex items-center justify-center shrink-0",
-                        insight.type === "warning" && "bg-amber-100", insight.type === "success" && "bg-green-100",
-                        insight.type === "info" && "bg-blue-100", insight.type === "danger" && "bg-red-100")}>
-                        {insight.type === "warning" && <AlertTriangle size={16} className="text-amber-600" />}
-                        {insight.type === "success" && <CheckCircle2 size={16} className="text-green-600" />}
-                        {insight.type === "info" && <Zap size={16} className="text-blue-600" />}
-                        {insight.type === "danger" && <XCircle size={16} className="text-red-600" />}
+                    <div key={insight.id} className={cn("fin-alert", insightTone[insight.type])}>
+                      <Icon name={insightIcon[insight.type] ?? "info"} size={16} />
+                      <div className="fin-insight-text">
+                        <strong>{insight.title}</strong>
+                        <span>{insight.message}</span>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-[#0F172A]">{insight.title}</p>
-                        <p className="text-xs text-[#475569]">{insight.message}</p>
-                      </div>
-                      <button onClick={() => setDismissedInsights(p => [...p, insight.id])}
-                        className="p-1 rounded hover:bg-white/50 text-[#94A3B8] opacity-0 group-hover:opacity-100 transition-opacity">
-                        <X size={12} />
-                      </button>
-                    </motion.div>
+                      <TplButton variant="ghost" size="icon" onClick={() => setDismissedInsights(p => [...p, insight.id])} aria-label={`Dismiss ${insight.title}`}>
+                        <Icon name="close" size={13} stroke={2.4} />
+                      </TplButton>
+                    </div>
                   ))}
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </FinCard>
+          )}
 
-          {/* Stats Cards */}
-          <div
-            className={cn(
-              "mb-6 w-full max-w-full",
-              isMobile
-                ? "flex gap-3 overflow-x-auto overscroll-x-contain pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                : "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6"
-            )}
-          >
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Total Pipeline" value={formatCurrency(stats.totalValue)} subtitle={`${stats.totalCount} quotes`} icon={DollarSign} color="teal" delay={0} /></div>
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Signed Value" value={formatCurrency(stats.acceptedValue)} subtitle="Contracts ready to convert" icon={CheckCircle2} color="green" delay={0.05} /></div>
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Pending" value={formatCurrency(stats.pendingValue)} subtitle="Awaiting response" icon={Clock3} color="gold" delay={0.1} /></div>
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Win Rate" value={`${stats.conversionRate}%`} subtitle="Conversion rate" icon={Target} color="purple" delay={0.15} /></div>
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Avg. Value" value={formatCurrency(stats.avgValue)} subtitle="Per quote" icon={TrendingUp} color="blue" delay={0.2} /></div>
-            <div className={cn(isMobile && "w-[calc(100vw-2rem)] max-w-[220px] shrink-0")}><StatCard title="Expiring Soon" value={stats.expiringSoonCount} subtitle="Within 7 days" icon={AlertTriangle} color="red" delay={0.25} /></div>
+          {/* KPI strip (template Contacts `.ct-kpis`) */}
+          <div className="ct-kpis qt-kpis" style={{ "--n": 6 } as CSSProperties}>
+            <StatCard title="Total Pipeline" value={formatCurrency(stats.totalValue)} subtitle={`${stats.totalCount} quotes`} icon="dollar" color="purple" delay={0} />
+            <StatCard title="Signed Value" value={formatCurrency(stats.acceptedValue)} subtitle="Contracts ready to convert" icon="checkCircle" color="green" delay={0.05} />
+            <StatCard title="Pending" value={formatCurrency(stats.pendingValue)} subtitle="Awaiting response" icon="clock" color="gold" delay={0.1} />
+            <StatCard title="Win Rate" value={`${stats.conversionRate}%`} subtitle="Conversion rate" icon="target" color="teal" ring={Math.max(0, Math.min(1, stats.conversionRate / 100))} delay={0.15} />
+            <StatCard title="Avg. Value" value={formatCurrency(stats.avgValue)} subtitle="Per quote" icon="trend" color="blue" delay={0.2} />
+            <StatCard title="Expiring Soon" value={stats.expiringSoonCount} subtitle="Within 7 days" icon="calendar" color="red" delay={0.25} />
           </div>
 
           {isMobile ? (
-            <div className="space-y-4">
-              <div className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-                <div className="relative">
-                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
-                  <Input
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Search quotes..."
-                    className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] pl-10"
-                  />
-                  {searchQuery && (
-                    <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]">
-                      <X size={14} />
-                    </button>
-                  )}
+            <>
+              <FinCard className="ct-table-card">
+                <FinToolbar>
+                  <FinSearch value={searchQuery} onChange={setSearchQuery} placeholder="Search quotes..." className="grow" />
+                  <TplButton type="button" variant="outline" onClick={() => setFiltersOpen(true)}>
+                    <Icon name="filter" size={16} />Filter
+                  </TplButton>
+                </FinToolbar>
+                <div className="fin-filters">
+                  <Tabs value={mobileStatusTab} onValueChange={(value) => setMobileStatusTab(value as (typeof mobileQuoteTabs)[number]["value"])}>
+                    <TabsList className="fin-tabs">
+                      {mobileQuoteTabs.map((tab) => (
+                        <TabsTrigger key={tab.value} value={tab.value}>
+                          {tab.label}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
+                  </Tabs>
+                  <p className="muted fin-hint">
+                    Swipe right to view, swipe left to delete, and long press a quote to start multi-select.
+                  </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    <Tabs value={mobileStatusTab} onValueChange={(value) => setMobileStatusTab(value as (typeof mobileQuoteTabs)[number]["value"])}>
-                      <TabsList className="inline-flex w-max rounded-2xl bg-[#F8FAFC] p-1">
-                        {mobileQuoteTabs.map((tab) => (
-                          <TabsTrigger key={tab.value} value={tab.value} className="rounded-xl px-4 text-xs">
-                            {tab.label}
-                          </TabsTrigger>
-                        ))}
-                      </TabsList>
-                    </Tabs>
-                  </div>
-                  <Button type="button" variant="outline" onClick={() => setFiltersOpen(true)} className="h-10 shrink-0 rounded-xl border-[rgba(15,23,42,0.06)] px-3">
-                    <Filter size={16} className="mr-2" />
-                    Filter
-                  </Button>
-                </div>
-
-                <p className="text-xs text-[#94A3B8]">
-                  Swipe right to view, swipe left to delete, and long press a quote to start multi-select.
-                </p>
-              </div>
-
-              {selectedQuotes.size > 0 && (
-                <div className="sticky top-4 z-20 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-3 shadow-sm">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium text-[#0F172A]">{selectedQuotes.size} selected</span>
-                    <div className="flex items-center gap-2">
-                      <Button size="sm" onClick={handleBulkSend} className="h-9 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
-                        <Send size={14} className="mr-1.5" />
-                        Send
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={handleBulkDelete} className="h-9 rounded-xl border-red-200 text-red-600 hover:bg-red-50">
-                        <Trash2 size={14} className="mr-1.5" />
-                        Delete
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {loading ? (
-                <ListCardSkeleton rows={4} />
-              ) : filteredQuotes.length === 0 ? (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-10 text-center shadow-sm">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#F1F5F9]">
-                    <FileStack size={32} className="text-[#94A3B8]" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#0F172A]">No quotes found</h3>
-                  <p className="mt-2 text-sm text-[#94A3B8]">Create a quote to start building your pipeline.</p>
-                </motion.div>
-              ) : (
-                <div className="space-y-3">
-                  {paginatedQuotes.map((quote) => {
-                    const isSelected = selectedQuotes.has(quote.id);
-                    return (
-                      <SwipeActionCard
-                        key={quote.id}
-                        onView={() => { setCurrentQuote(quote); setIsDetailOpen(true); }}
-                        onDelete={() => setDeleteQuoteId(quote.id)}
-                        onLongPress={() => {
-                          const nextSelection = new Set(selectedQuotes);
-                          if (isSelected) nextSelection.delete(quote.id);
-                          else nextSelection.add(quote.id);
-                          setSelectedQuotes(nextSelection);
-                        }}
-                        primaryLabel="View"
-                        secondaryLabel="Delete"
-                      >
-                        <MobileQuoteCard
-                          quote={quote}
-                          isSelected={isSelected}
-                          onTap={() => { setCurrentQuote(quote); setIsDetailOpen(true); }}
-                          onQuickAction={() => handleMobileQuickAction(quote)}
-                        />
-                      </SwipeActionCard>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="flex items-center justify-between rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3 text-sm text-[#475569] shadow-sm">
-                <span>
-                  Showing {filteredQuotes.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}-
-                  {Math.min(currentPage * itemsPerPage, filteredQuotes.length)} of {filteredQuotes.length}
-                </span>
-                {totalPages > 1 && (
-                  <div className="flex items-center gap-2">
-                    <Button size="sm" variant="outline" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1} className="h-9 rounded-xl border-[rgba(15,23,42,0.06)] px-3">
-                      <ChevronLeft size={16} />
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={currentPage === totalPages} className="h-9 rounded-xl border-[rgba(15,23,42,0.06)] px-3">
-                      <ChevronRight size={16} />
-                    </Button>
+                {selectedQuotes.size > 0 && (
+                  <div className="bulkbar">
+                    <span className="grow">{selectedQuotes.size} selected</span>
+                    <TplButton size="sm" onClick={handleBulkSend}>
+                      <Icon name="send" size={14} />Send
+                    </TplButton>
+                    <TplButton size="sm" variant="destructive" onClick={handleBulkDelete}>
+                      <Icon name="trash" size={14} />Delete
+                    </TplButton>
                   </div>
                 )}
-              </div>
 
-              <Button
+                {loading ? (
+                  <FinLoading label="Loading quotes..." />
+                ) : filteredQuotes.length === 0 ? (
+                  emptyState
+                ) : (
+                  <div className="fin-m-list">
+                    {paginatedQuotes.map((quote) => {
+                      const isSelected = selectedQuotes.has(quote.id);
+                      return (
+                        <SwipeActionCard
+                          key={quote.id}
+                          onView={() => { setCurrentQuote(quote); setIsDetailOpen(true); }}
+                          onDelete={() => setDeleteQuoteId(quote.id)}
+                          onLongPress={() => {
+                            const nextSelection = new Set(selectedQuotes);
+                            if (isSelected) nextSelection.delete(quote.id);
+                            else nextSelection.add(quote.id);
+                            setSelectedQuotes(nextSelection);
+                          }}
+                          primaryLabel="View"
+                          secondaryLabel="Delete"
+                        >
+                          <MobileQuoteCard
+                            quote={quote}
+                            isSelected={isSelected}
+                            onTap={() => { setCurrentQuote(quote); setIsDetailOpen(true); }}
+                            onQuickAction={() => handleMobileQuickAction(quote)}
+                          />
+                        </SwipeActionCard>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {pager}
+              </FinCard>
+
+              <TplButton
                 type="button"
-                onClick={() => { setCurrentQuote(null); setIsFormOpen(true); }}
-                className="mobile-create-fab fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full bg-[#6c5ce7] p-0 text-white shadow-lg hover:bg-[#6c5ce7]/90"
+                size="icon"
+                onClick={openCreate}
+                aria-label="Create quote"
+                className="mobile-create-fab fin-fab"
               >
-                <Plus size={22} />
-              </Button>
-            </div>
+                <Icon name="plus" size={22} stroke={2.4} />
+              </TplButton>
+            </>
           ) : (
-          <>
-          {/* Toolbar */}
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 mb-6">
-            <div className="flex items-center gap-3 flex-wrap">
-              {/* Search */}
-              <div className="relative flex-1 min-w-[240px]">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
-                <Input value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                  placeholder="Search quotes..." className="pl-10 rounded-md border-[rgba(15,23,42,0.06)] h-10" />
-                {searchQuery && (
-                  <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A]">
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-              {/* Status Filter */}
+          <FinCard className="ct-table-card">
+            <FinToolbar>
+              <FinSearch value={searchQuery} onChange={(value) => { setSearchQuery(value); setCurrentPage(1); }} placeholder="Search quotes..." />
+              <span className="grow" />
               <Select value={statusFilter} onValueChange={v => { setStatusFilter(v); setCurrentPage(1); }}>
-                <SelectTrigger className="w-[160px] rounded-md border-[rgba(15,23,42,0.06)] h-10"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[160px]" aria-label="Filter by status"><SelectValue /></SelectTrigger>
                 <SelectContent>{quoteStatusOptions.map(opt => (
                   <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
                 ))}</SelectContent>
               </Select>
-              {/* Date Filter */}
               <Select value={dateFilter} onValueChange={v => { setDateFilter(v); setCurrentPage(1); }}>
-                <SelectTrigger className="w-[140px] rounded-md border-[rgba(15,23,42,0.06)] h-10"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[140px]" aria-label="Filter by date"><SelectValue /></SelectTrigger>
                 <SelectContent>{dateFilterOptions.map(opt => (
                   <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
                 ))}</SelectContent>
               </Select>
-              {/* View Toggle */}
-              <div className="flex border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
-                <button onClick={() => setViewMode("list")} className={cn("p-2.5 transition-colors", viewMode === "list" ? "bg-[#6c5ce7] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}><List size={16} /></button>
-                <button onClick={() => setViewMode("grid")} className={cn("p-2.5 transition-colors", viewMode === "grid" ? "bg-[#6c5ce7] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}><LayoutGrid size={16} /></button>
-              </div>
-            </div>
-            {/* Bulk Actions */}
-            <AnimatePresence>
-              {selectedQuotes.size > 0 && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
-                  className="flex items-center gap-3 mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                  <span className="text-sm text-[#475569]">{selectedQuotes.size} selected</span>
-                  <Button size="sm" variant="outline" className="rounded-md h-8 text-xs" onClick={handleBulkSend}>
-                    <Send size={14} className="mr-1" />Send for Signature
-                  </Button>
-                  <Button size="sm" variant="outline" className="rounded-md h-8 text-xs text-red-600 border-red-200 hover:bg-red-50" onClick={handleBulkDelete}>
-                    <Trash2 size={14} className="mr-1" />Delete Selected
-                  </Button>
-                  <Button size="sm" variant="ghost" className="rounded-md h-8 text-xs" onClick={() => setSelectedQuotes(new Set())}>
-                    Clear Selection
-                  </Button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+              <Segmented
+                size="sm"
+                iconOnly
+                label="View"
+                value={viewMode}
+                onChange={(value: "list" | "grid") => setViewMode(value)}
+                items={[
+                  { value: "list", label: "List view", icon: "list" },
+                  { value: "grid", label: "Grid view", icon: "grid" },
+                ]}
+              />
+            </FinToolbar>
 
-          {/* Content */}
-          {loading ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-16 text-center">
-              <RefreshCw size={32} className="text-[#6c5ce7] animate-spin mx-auto mb-4" />
-              <p className="text-[#94A3B8]">Loading quotes...</p>
-            </motion.div>
-          ) : filteredQuotes.length === 0 ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-16 text-center">
-              <div className="w-16 h-16 rounded-full bg-[#F1F5F9] flex items-center justify-center mx-auto mb-4">
-                <FileStack size={32} className="text-[#94A3B8]" />
+            {selectedQuotes.size > 0 && (
+              <div className="bulkbar">
+                <span className="grow">{selectedQuotes.size} selected</span>
+                <TplButton size="sm" variant="outline" onClick={handleBulkSend}>
+                  <Icon name="send" size={14} />Send for Signature
+                </TplButton>
+                <TplButton size="sm" variant="destructive" onClick={handleBulkDelete}>
+                  <Icon name="trash" size={14} />Delete Selected
+                </TplButton>
+                <TplButton size="sm" variant="ghost" onClick={() => setSelectedQuotes(new Set())}>
+                  Clear Selection
+                </TplButton>
               </div>
-              <h3 className="text-lg font-semibold text-[#0F172A] mb-2">No quotes found</h3>
-              <p className="text-[#94A3B8] mb-6">Create your first quote to get started</p>
-              <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
-                onClick={() => { setCurrentQuote(null); setIsFormOpen(true); }}>
-                <Plus size={16} className="mr-2" />Create Quote
-              </Button>
-            </motion.div>
-          ) : viewMode === "list" ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
-              <div className="responsive-table">
-                <table className="w-full">
-                  <thead>
-                    <tr className="bg-[#F8FAFC] border-b border-[rgba(15,23,42,0.06)]">
-                      <th className="py-3 px-4 text-left">
-                        <Checkbox checked={selectedQuotes.size === paginatedQuotes.length && paginatedQuotes.length > 0}
-                          onCheckedChange={toggleSelectAll}
-                          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
-                      </th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Quote</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Client / Lead</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Valid Until</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Status</th>
-                      <th className="py-3 px-4 text-right text-xs font-semibold text-[#475569] uppercase tracking-wider">Amount</th>
-                      <th className="py-3 px-4 text-right text-xs font-semibold text-[#475569] uppercase tracking-wider">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <AnimatePresence>
-                      {paginatedQuotes.map(q => (
-                        <QuoteRow key={q.id} quote={q}
-                          isSelected={selectedQuotes.has(q.id)}
-                          onSelect={(checked) => {
-                            const nextIds = new Set(selectedQuotes);
-                            if (checked) nextIds.add(q.id);
-                            else nextIds.delete(q.id);
-                            setSelectedQuotes(nextIds);
-                          }}
-                          onView={() => { setCurrentQuote(q); setIsDetailOpen(true); }}
-                          onEdit={() => { setCurrentQuote(q); setIsFormOpen(true); }}
-                          onDelete={() => setDeleteQuoteId(q.id)}
-                          onSend={() => handleSendQuote(q.id)}
-                          onDuplicate={() => handleDuplicate(q.id)}
-                          onConvert={() => handleConvertToJob(q.id)} />
-                      ))}
-                    </AnimatePresence>
-                  </tbody>
-                </table>
-              </div>
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between p-4 border-t border-[rgba(15,23,42,0.06)]">
-                  <p className="text-sm text-[#94A3B8]">
-                    Showing {(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, filteredQuotes.length)} of {filteredQuotes.length}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}
-                      className="rounded-md h-8"><ChevronLeft size={16} /></Button>
-                    {Array.from({ length: totalPages }, (_, i) => (
-                      <Button key={i} variant={currentPage === i + 1 ? "default" : "outline"} size="sm"
-                        onClick={() => setCurrentPage(i + 1)}
-                        className={cn("rounded-md h-8 w-8", currentPage === i + 1 && "bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white")}>
-                        {i + 1}
-                      </Button>
-                    ))}
-                    <Button variant="outline" size="sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}
-                      className="rounded-md h-8"><ChevronRight size={16} /></Button>
-                  </div>
+            )}
+
+            {loading ? (
+              <FinLoading label="Loading quotes..." />
+            ) : filteredQuotes.length === 0 ? (
+              emptyState
+            ) : viewMode === "list" ? (
+              <>
+                <div className="table-wrap">
+                  <table className="table qt-table">
+                    <thead>
+                      <tr>
+                        <th className="td-menu">
+                          <Checkbox checked={selectedQuotes.size === paginatedQuotes.length && paginatedQuotes.length > 0}
+                            onCheckedChange={toggleSelectAll}
+                            aria-label="Select all quotes on this page" />
+                        </th>
+                        <th>Quote</th>
+                        <th>Client / Lead</th>
+                        <th>Job &amp; Roof</th>
+                        <th>Valid Until</th>
+                        <th>Status</th>
+                        <th className="num">Amount</th>
+                        <th className="num">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <AnimatePresence>
+                        {paginatedQuotes.map(q => (
+                          <QuoteRow key={q.id} quote={q}
+                            estimate={estimateFor(q)}
+                            isSelected={selectedQuotes.has(q.id)}
+                            onSelect={(checked) => {
+                              const nextIds = new Set(selectedQuotes);
+                              if (checked) nextIds.add(q.id);
+                              else nextIds.delete(q.id);
+                              setSelectedQuotes(nextIds);
+                            }}
+                            onView={() => { setCurrentQuote(q); setIsDetailOpen(true); }}
+                            onEdit={() => { setCurrentQuote(q); setIsFormOpen(true); }}
+                            onDelete={() => setDeleteQuoteId(q.id)}
+                            onSend={() => handleSendQuote(q.id)}
+                            onDuplicate={() => handleDuplicate(q.id)}
+                            onConvert={() => handleConvertToJob(q.id)} />
+                        ))}
+                      </AnimatePresence>
+                    </tbody>
+                  </table>
                 </div>
-              )}
-            </motion.div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              <AnimatePresence>
-                {paginatedQuotes.map(q => (
-                  <QuoteCard key={q.id} quote={q}
-                    isSelected={selectedQuotes.has(q.id)}
-                    onSelect={(checked) => {
-                      const nextIds = new Set(selectedQuotes);
-                      if (checked) nextIds.add(q.id);
-                      else nextIds.delete(q.id);
-                      setSelectedQuotes(nextIds);
-                    }}
-                    onView={() => { setCurrentQuote(q); setIsDetailOpen(true); }}
-                    onEdit={() => { setCurrentQuote(q); setIsFormOpen(true); }}
-                    onDelete={() => setDeleteQuoteId(q.id)}
-                    onSend={() => handleSendQuote(q.id)}
-                    onConvert={() => handleConvertToJob(q.id)} />
-                ))}
-              </AnimatePresence>
-            </div>
-          )}
-          </>
+                {pager}
+              </>
+            ) : (
+              <>
+                <div className="co-grid qt-grid">
+                  {paginatedQuotes.map((q, index) => (
+                    <QuoteCard key={q.id} quote={q} index={index}
+                      estimate={estimateFor(q)}
+                      isSelected={selectedQuotes.has(q.id)}
+                      onSelect={(checked) => {
+                        const nextIds = new Set(selectedQuotes);
+                        if (checked) nextIds.add(q.id);
+                        else nextIds.delete(q.id);
+                        setSelectedQuotes(nextIds);
+                      }}
+                      onView={() => { setCurrentQuote(q); setIsDetailOpen(true); }}
+                      onEdit={() => { setCurrentQuote(q); setIsFormOpen(true); }}
+                      onDelete={() => setDeleteQuoteId(q.id)}
+                      onSend={() => handleSendQuote(q.id)}
+                      onConvert={() => handleConvertToJob(q.id)} />
+                  ))}
+                </div>
+                {pager}
+              </>
+            )}
+          </FinCard>
           )}
 
           <Drawer open={isMobile && filtersOpen} onOpenChange={setFiltersOpen}>
-            <DrawerContent className="max-h-[85dvh] rounded-t-[24px] border-none bg-white px-0">
+            <DrawerContent className="max-h-[85dvh] rounded-t-[24px] border-none bg-card px-0">
               <DrawerHeader className="px-5 pb-2 text-left">
-                <DrawerTitle className="text-[#0F172A]">Filter Quotes</DrawerTitle>
+                <DrawerTitle className="text-foreground">Filter Quotes</DrawerTitle>
                 <DrawerDescription>
                   Refine the mobile quotes list by date range or export the current results.
                 </DrawerDescription>
               </DrawerHeader>
               <div className="space-y-5 px-5 pb-6 pt-2">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-[#475569]">Date range</label>
+                  <label className="text-sm font-medium text-ink-2">Date range</label>
                   <Select value={dateFilter} onValueChange={setDateFilter}>
-                    <SelectTrigger className="h-11 rounded-xl border-[rgba(15,23,42,0.06)]">
+                    <SelectTrigger className="h-11 rounded-xl border-border">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
@@ -1857,35 +1826,44 @@ const QuotesPage = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-[#475569]">Export</label>
-                  <Button type="button" variant="outline" onClick={handleExport} className="h-11 w-full rounded-xl border-[rgba(15,23,42,0.06)]">
+                  <label className="text-sm font-medium text-ink-2">Export</label>
+                  <Button type="button" variant="outline" onClick={handleExport} className="h-11 w-full rounded-xl border-border">
                     <Download size={16} className="mr-2" />
                     Export current results
                   </Button>
                 </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-ink-2">Roof measurements</label>
+                  <Button type="button" variant="outline" onClick={() => openEstimator(null)} className="h-11 w-full rounded-xl border-border">
+                    <Ruler size={16} className="mr-2" />
+                    Open AI Roof Estimator
+                  </Button>
+                </div>
               </div>
-              <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] bg-white px-5 pb-6 pt-4">
+              <DrawerFooter className="border-t border-border bg-card px-5 pb-6 pt-4">
                 <Button type="button" variant="outline" className="h-11 rounded-xl" onClick={() => { setDateFilter("all"); setFiltersOpen(false); }}>
                   Clear filters
                 </Button>
-                <Button type="button" className="h-11 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90" onClick={() => setFiltersOpen(false)}>
+                <Button type="button" className="h-11 rounded-xl" onClick={() => setFiltersOpen(false)}>
                   Apply
                 </Button>
               </DrawerFooter>
             </DrawerContent>
           </Drawer>
-        </div>
-      </div>
+      </FinPage>
 
       {/* Dialogs */}
       <QuoteFormDialog isOpen={isFormOpen} onClose={closeQuoteForm}
         quote={currentQuote} onSubmit={currentQuote ? handleEditQuote : handleCreateQuote} />
 
       <QuoteDetailDialog isOpen={isDetailOpen} onClose={closeQuoteDetail} quote={currentQuote}
+        estimate={estimateFor(currentQuote)}
         onEdit={() => { setIsDetailOpen(false); setIsFormOpen(true); }}
         onDelete={() => { setIsDetailOpen(false); if (currentQuote) setDeleteQuoteId(currentQuote.id); }}
         onSend={() => { if (currentQuote) handleSendQuote(currentQuote.id); setIsDetailOpen(false); }}
-        onConvert={() => { if (currentQuote) handleConvertToJob(currentQuote.id); }} />
+        onConvert={() => { if (currentQuote) handleConvertToJob(currentQuote.id); }}
+        onOpenEstimator={() => { const target = currentQuote; closeQuoteDetail(); openEstimator(target); }} />
 
       <AlertDialog open={!!deleteQuoteId} onOpenChange={() => setDeleteQuoteId(null)}>
         <AlertDialogContent className="rounded-md">
@@ -1895,7 +1873,7 @@ const QuotesPage = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteQuote} className="bg-red-600 hover:bg-red-700 rounded-md">Delete</AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteQuote} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

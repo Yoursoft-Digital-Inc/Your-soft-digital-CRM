@@ -47,8 +47,8 @@ const STAGE_META: Record<RoofingStageKey, RoofingStageMeta> = {
     label: "Inspection",
     shortLabel: "Inspect",
     description: "Initial site review and roof condition capture",
-    accent: "bg-[#E0F2FE]",
-    accentText: "text-[#0369A1]",
+    accent: "bg-info-soft",
+    accentText: "text-info-ink",
     softBg: "bg-[#F0F9FF]",
     border: "border-[#BAE6FD]",
     dot: "bg-[#0EA5E9]",
@@ -58,9 +58,9 @@ const STAGE_META: Record<RoofingStageKey, RoofingStageMeta> = {
     label: "Estimate",
     shortLabel: "Estimate",
     description: "Scope confirmation, proposal, and contract alignment",
-    accent: "bg-[#E0F2FE]",
+    accent: "bg-info-soft",
     accentText: "text-[#075985]",
-    softBg: "bg-[#F8FAFC]",
+    softBg: "bg-soft",
     border: "border-[#BFDBFE]",
     dot: "bg-[#3B82F6]",
   },
@@ -80,22 +80,22 @@ const STAGE_META: Record<RoofingStageKey, RoofingStageMeta> = {
     label: "Permit",
     shortLabel: "Permit",
     description: "Permit submission, approval, and municipality coordination",
-    accent: "bg-[#FEF3C7]",
-    accentText: "text-[#B45309]",
-    softBg: "bg-[#FFFBEB]",
+    accent: "bg-warning-soft",
+    accentText: "text-warning-ink",
+    softBg: "bg-warning-soft",
     border: "border-[#FDE68A]",
-    dot: "bg-[#F59E0B]",
+    dot: "bg-warning",
   },
   production: {
     key: "production",
     label: "Production",
     shortLabel: "Build",
     description: "Crew deployment, materials, and field execution",
-    accent: "bg-[#DCFCE7]",
-    accentText: "text-[#15803D]",
-    softBg: "bg-[#F0FDF4]",
-    border: "border-[#BBF7D0]",
-    dot: "bg-[#22C55E]",
+    accent: "bg-success-soft",
+    accentText: "text-success-ink",
+    softBg: "bg-success-soft",
+    border: "border-success/40",
+    dot: "bg-success",
   },
   "quality-check": {
     key: "quality-check",
@@ -113,22 +113,22 @@ const STAGE_META: Record<RoofingStageKey, RoofingStageMeta> = {
     label: "Completed",
     shortLabel: "Done",
     description: "Roofing work finished and ready for billing",
-    accent: "bg-[#DCFCE7]",
-    accentText: "text-[#166534]",
-    softBg: "bg-[#F0FDF4]",
-    border: "border-[#86EFAC]",
-    dot: "bg-[#16A34A]",
+    accent: "bg-success-soft",
+    accentText: "text-success-ink",
+    softBg: "bg-success-soft",
+    border: "border-success/40",
+    dot: "bg-success",
   },
   invoiced: {
     key: "invoiced",
     label: "Invoiced",
     shortLabel: "Invoice",
     description: "Final invoice out and payment collection underway",
-    accent: "bg-[#DBEAFE]",
-    accentText: "text-[#1D4ED8]",
-    softBg: "bg-[#EFF6FF]",
+    accent: "bg-info-soft",
+    accentText: "text-info-ink",
+    softBg: "bg-info-soft",
     border: "border-[#93C5FD]",
-    dot: "bg-[#2563EB]",
+    dot: "bg-info",
   },
 };
 
@@ -567,15 +567,15 @@ export function getInsuranceIndicator(project: ProjectEntity): MiniStatusIndicat
 export function getIndicatorToneClasses(tone: MiniStatusIndicator["tone"]): string {
   switch (tone) {
     case "success":
-      return "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]";
+      return "border-success/40 bg-success-soft text-success-ink";
     case "warning":
-      return "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]";
+      return "border-[#FDE68A] bg-warning-soft text-warning-ink";
     case "danger":
-      return "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]";
+      return "border-destructive/40 bg-destructive-soft text-destructive-ink";
     case "info":
-      return "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]";
+      return "border-[#BFDBFE] bg-info-soft text-info-ink";
     default:
-      return "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]";
+      return "border-border bg-soft text-ink-2";
   }
 }
 

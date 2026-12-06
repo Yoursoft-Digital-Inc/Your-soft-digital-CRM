@@ -90,7 +90,7 @@ export function Step2ClientSite({
     <div className="space-y-4">
       <Card className="border-[rgba(15,23,42,0.08)]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-[#0F172A]">Step 1: Client & Job Site</CardTitle>
+          <CardTitle className="text-sm font-semibold text-foreground">Step 1: Client & Job Site</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="space-y-3">
@@ -102,11 +102,11 @@ export function Step2ClientSite({
             >
               <label className="flex cursor-pointer items-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] p-3">
                 <RadioGroupItem value="existing" id="client-existing" />
-                <span className="text-sm text-[#0F172A]">Use Existing Client</span>
+                <span className="text-sm text-foreground">Use Existing Client</span>
               </label>
               <label className="flex cursor-pointer items-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] p-3">
                 <RadioGroupItem value="new" id="client-new" />
-                <span className="text-sm text-[#0F172A]">Create New Client</span>
+                <span className="text-sm text-foreground">Create New Client</span>
               </label>
             </RadioGroup>
           </div>
@@ -115,7 +115,7 @@ export function Step2ClientSite({
             <div className="space-y-3 rounded-md border border-[rgba(15,23,42,0.08)] p-3">
               <Label>Find Client *</Label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={clientSearch}
                   onChange={(event) => setClientSearch(event.target.value)}
@@ -139,8 +139,8 @@ export function Step2ClientSite({
               <FieldError message={errors.clientId?.message} />
 
               {selectedClient && (
-                <div className="rounded-md bg-slate-50 p-3 text-xs text-[#475569]">
-                  <p className="font-medium text-[#0F172A]">{selectedClient.name}</p>
+                <div className="rounded-md bg-slate-50 p-3 text-xs text-ink-2">
+                  <p className="font-medium text-foreground">{selectedClient.name}</p>
                   {selectedClient.email ? <p>{selectedClient.email}</p> : null}
                   {selectedClient.phone ? <p>{selectedClient.phone}</p> : null}
                   {[selectedClient.address, selectedClient.city, selectedClient.state, selectedClient.zip]
@@ -265,14 +265,14 @@ export function Step2ClientSite({
 
           <div className="space-y-2">
             <Label className="inline-flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-[#6c5ce7]" />
+              <MapPin className="h-4 w-4 text-primary" />
               Job Site Map Preview
             </Label>
 
             {mapsQuery ? (
               <ConsentMapPreview query={mapsQuery} />
             ) : (
-              <p className="rounded-md border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[#64748B]">
+              <p className="rounded-md border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-muted-foreground">
                 Enter a valid site address to preview map.
               </p>
             )}

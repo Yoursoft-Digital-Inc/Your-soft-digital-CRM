@@ -25,7 +25,7 @@ export function AiSummaryCard({
     return (
         <div
             className={cn(
-                "rounded-lg bg-white border-l-[3px] border-l-[#6c5ce7] p-4 ai-insight-enter",
+                "rounded-lg bg-card border-l-[3px] border-l-[#6c5ce7] p-4 ai-insight-enter",
                 className
             )}
             style={{
@@ -34,17 +34,17 @@ export function AiSummaryCard({
         >
             {/* Header */}
             <div className="flex items-center gap-2 mb-3">
-                <div className="w-6 h-6 rounded-md bg-[#6c5ce7]/8 flex items-center justify-center">
-                    <Sparkles size={13} className="text-[#6c5ce7]" />
+                <div className="w-6 h-6 rounded-md bg-primary/8 flex items-center justify-center">
+                    <Sparkles size={13} className="text-primary" />
                 </div>
-                <span className="text-xs font-semibold text-[#0F172A] tracking-tight">
+                <span className="text-xs font-semibold text-foreground tracking-tight">
                     {title}
                 </span>
                 <span className="ai-tag ml-auto">AI</span>
             </div>
 
             {/* Summary */}
-            <p className="text-[12px] text-[#475569] leading-relaxed mb-3">
+            <p className="text-[12px] text-ink-2 leading-relaxed mb-3">
                 {summary}
             </p>
 
@@ -53,8 +53,8 @@ export function AiSummaryCard({
                 <div className="space-y-1.5 mb-3">
                     {insights.map((insight, i) => (
                         <div key={i} className="flex items-start gap-2">
-                            <div className="w-1 h-1 rounded-full bg-[#6c5ce7] mt-1.5 flex-shrink-0" />
-                            <span className="text-[11px] text-[#475569] leading-relaxed">
+                            <div className="w-1 h-1 rounded-full bg-primary mt-1.5 flex-shrink-0" />
+                            <span className="text-[11px] text-ink-2 leading-relaxed">
                                 {insight}
                             </span>
                         </div>
@@ -65,20 +65,20 @@ export function AiSummaryCard({
             {/* Suggested Actions */}
             {suggestedActions && suggestedActions.length > 0 && (
                 <div className="pt-2 border-t border-[rgba(15,23,42,0.06)] space-y-1">
-                    <span className="text-[10px] text-[#94A3B8] font-medium uppercase tracking-wider">
+                    <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
                         Suggested Actions
                     </span>
                     {suggestedActions.map((action, i) => (
                         <button
                             key={i}
                             onClick={action.onClick}
-                            className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-md hover:bg-[#F1F5F9] transition-colors group"
+                            className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-md hover:bg-soft transition-colors group"
                         >
                             <ArrowRight
                                 size={10}
-                                className="text-[#6c5ce7] group-hover:translate-x-0.5 transition-transform"
+                                className="text-primary group-hover:translate-x-0.5 transition-transform"
                             />
-                            <span className="text-[11px] text-[#6c5ce7] font-medium">
+                            <span className="text-[11px] text-primary font-medium">
                                 {action.label}
                             </span>
                         </button>

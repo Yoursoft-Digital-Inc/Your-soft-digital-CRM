@@ -101,7 +101,7 @@ const Button = ({
     text: "text-red-600 hover:text-red-800 hover:bg-red-50 p-0 min-h-0 px-2",
     ghost: "text-gray-600 hover:text-gray-900 hover:bg-gray-100",
     gradient: "bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5",
-    white: "bg-white text-red-600 hover:bg-gray-100 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+    white: "bg-card text-red-600 hover:bg-gray-100 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
   };
 
   return (
@@ -161,7 +161,7 @@ const Section = ({
     id={id} 
     className={`
       py-20 md:py-32 px-6 relative overflow-hidden
-      ${dark ? 'bg-gray-900 text-white' : 'bg-white'}
+      ${dark ? 'bg-gray-900 text-white' : 'bg-card'}
       ${className}
     `}
   >
@@ -359,7 +359,7 @@ export default function CRMPage() {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden absolute top-full left-0 right-0 bg-white border-t shadow-xl p-6 space-y-4">
+          <div className="md:hidden absolute top-full left-0 right-0 bg-card border-t shadow-xl p-6 space-y-4">
             <a href="#features" className="block py-2 text-gray-600 hover:text-red-600 font-medium">Features</a>
             <a href="#pricing" className="block py-2 text-gray-600 hover:text-red-600 font-medium">Pricing</a>
             <a href="#testimonials" className="block py-2 text-gray-600 hover:text-red-600 font-medium">Reviews</a>
@@ -525,7 +525,7 @@ export default function CRMPage() {
               </div>
               
               {/* Floating Stats Card */}
-              <div className="absolute -bottom-6 -left-6 bg-white rounded-2xl shadow-2xl p-4 border border-gray-100">
+              <div className="absolute -bottom-6 -left-6 bg-card rounded-2xl shadow-2xl p-4 border border-gray-100">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
                     <TrendingUp size={24} className="text-green-600" />
@@ -637,7 +637,7 @@ export default function CRMPage() {
           {features.map((feature, i) => (
             <div 
               key={i}
-              className="group bg-white p-6 rounded-2xl border border-gray-100 hover:border-red-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+              className="group bg-card p-6 rounded-2xl border border-gray-100 hover:border-red-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
             >
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-all duration-300 ${colorClasses[feature.color]}`}>
                 <feature.icon size={24} />
@@ -877,7 +877,7 @@ export default function CRMPage() {
                 relative p-8 rounded-3xl transition-all duration-300 hover:-translate-y-2
                 ${plan.popular 
                   ? 'bg-gradient-to-b from-red-600 to-red-700 text-white shadow-2xl shadow-red-500/30 scale-105' 
-                  : 'bg-white border border-gray-200 hover:border-red-200 hover:shadow-xl'
+                  : 'bg-card border border-gray-200 hover:border-red-200 hover:shadow-xl'
                 }
               `}
             >
@@ -1033,7 +1033,7 @@ export default function CRMPage() {
           {integrations.map((integration, i) => (
             <div 
               key={i}
-              className="bg-white p-6 rounded-2xl border border-gray-100 hover:border-red-200 hover:shadow-lg transition-all duration-300 group text-center"
+              className="bg-card p-6 rounded-2xl border border-gray-100 hover:border-red-200 hover:shadow-lg transition-all duration-300 group text-center"
             >
               <div className="text-4xl mb-3">{integration.icon}</div>
               <div className="font-semibold text-gray-900 group-hover:text-red-600 transition-colors">
@@ -1093,7 +1093,7 @@ export default function CRMPage() {
           subtitle="Find answers to common questions about Yoursoft CRM."
         />
         
-        <div className="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+        <div className="max-w-3xl mx-auto bg-card rounded-3xl shadow-xl border border-gray-100 p-8">
           {faqs.map((faq, i) => (
             <FAQItem 
               key={i}
@@ -1219,7 +1219,7 @@ export default function CRMPage() {
   // RENDER
   // ==========================================
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-card">
       <Navbar />
       <Hero />
       <TrustedBy />

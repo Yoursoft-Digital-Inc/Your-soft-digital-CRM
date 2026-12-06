@@ -16,6 +16,7 @@ const ui = components([
   'DialogFooter', 'DialogHeader', 'DialogTitle', 'AlertDialog', 'AlertDialogAction',
   'AlertDialogCancel', 'AlertDialogContent', 'AlertDialogDescription', 'AlertDialogFooter',
   'AlertDialogHeader', 'AlertDialogTitle',
+  'DropdownMenu', 'DropdownMenuContent', 'DropdownMenuItem', 'DropdownMenuTrigger',
 ]) + `
   export const Button = props => React.createElement('button', props, props.children);
   export const Input = props => React.createElement('input', props);
@@ -26,8 +27,14 @@ const mocks = {
     [method, (...args) => globalThis.employeeHeaderTest.request(method, ...args)]));`,
   '@/hooks/useIsMobile': 'export const useIsMobile = () => ({ isMobile: globalThis.employeeHeaderTest.mobile });',
   '@/features/demo/DemoContext': 'export const isDemoPath = path => /^\\/demo(?:\\/|$)/.test(path);',
-  '@/components/WorkspaceThemeToggle': 'export const WorkspaceThemeToggle = () => null;',
   '@/components/NotificationBell': 'export const NotificationBell = () => null;',
+  // WorkspaceTopBar (the Planora shell top bar) dependencies that need a browser or app providers.
+  'next-themes': `export const useTheme = () => ({ theme: 'light', resolvedTheme: 'light', setTheme() {} });`,
+  '@/lib/workspace-theme': 'export const setDeviceFollowsSystemTheme = () => {}; export const syncLegacyThemeStorage = () => {};',
+  '@/lib/route-prefetch': 'export const prefetchProps = () => ({});',
+  './DemoNotificationBell': 'export const DemoNotificationBell = () => null;',
+  './WorkspaceNavigation': 'export const useWorkspaceNavigation = () => ({ activeGroup: undefined, activeItem: undefined, hrefFor: path => path });',
+  './navigation': `export const fromDemoPath = path => path === '/demo' || path === '/demo/' ? '/dashboard' : path.startsWith('/demo/') ? path.slice(5) : path;`,
   '@/services/api/config': 'export const API_ORIGIN = "https://example.test";',
   '@/components/employees': components([
     'EmployeeStats', 'EmployeeCard', 'EmployeeTable', 'EmployeeFilters', 'AddEmployeeDialog',
@@ -47,6 +54,7 @@ const mocks = {
     export const motion = new Proxy({}, { get: (_, tag) => tag });`,
   'react-router-dom': `import React from 'react';
     export const useLocation = () => ({ pathname: globalThis.employeeHeaderTest.path });
+    export const useInRouterContext = () => true;
     export const useNavigate = () => globalThis.employeeHeaderTest.navigate;
     export const useSearchParams = () => [globalThis.employeeHeaderTest.searchParams];
     export const Link = ({ to, ...props }) => React.createElement('a', { href: to, ...props });
@@ -56,7 +64,7 @@ async function compile(entry) {
   const result = await build({
     absWorkingDir: fileURLToPath(new URL('../', import.meta.url)), entryPoints: [entry],
     bundle: true, write: false, format: 'cjs', platform: 'node', target: 'node20',
-    tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime'],
+    tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' }, external: ['react', 'react/jsx-runtime'],
     plugins: [{ name: 'employee-header-mocks', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) =>
         path in mocks || path.startsWith('@/components/ui/') ? { path, namespace: 'mock' } : undefined);
@@ -69,7 +77,8 @@ async function compile(entry) {
   new Function('require', 'module', 'exports', result.outputFiles[0].text)(require, module, module.exports);
   return module.exports;
 }
-const { WorkspaceCommandBar } = await compile('src/components/WorkspaceCommandBar.tsx');
+const { WorkspaceTopBar } = await compile('src/components/shell/WorkspaceTopBar.tsx');
+const { routeCopy } = await compile('src/components/shell/route-actions.ts');
 const Departments = (await compile('src/pages/employees/Departments.tsx')).default;
 const LeaveRequests = (await compile('src/pages/employees/LeaveRequests.tsx')).default;
 const Attendance = (await compile('src/pages/employees/Attendance.tsx')).default;
@@ -89,6 +98,8 @@ beforeEach(() => {
   };
   globalThis.window = new EventTarget();
   window.localStorage = localStorage;
+  window.setTimeout = () => 0;
+  window.clearTimeout = () => {};
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
   localStorage.setItem('employee', JSON.stringify({ id: 'employee-test', role: { name: 'admin' } }));
   localStorage.setItem('permissions', JSON.stringify(['employees.view', 'employees.create']));
@@ -120,7 +131,7 @@ const dialog = name => renderer.root.findByType(`mock-${name}`);
 async function render(Page) {
   await act(async () => {
     renderer = TestRenderer.create(React.createElement(React.Fragment, null,
-      React.createElement(WorkspaceCommandBar, {
+      React.createElement(WorkspaceTopBar, {
         onCreate: () => employeeHeaderTest.genericCreates++,
         onSave() {}, onExport() {}, onOpenSearch() {},
       }), Page ? React.createElement(Page) : null));
@@ -263,5 +274,15 @@ for (const role of ['admin', 'employee']) {
     employeeHeaderTest.calls.length = 0;
     window.dispatchEvent(new Event('zodo:attendance-refresh'));
     assert.equal(employeeHeaderTest.calls.length, 0);
+  });
+}
+for (const [path, label, event] of [...creationRoutes, ['/employees/attendance', 'Refresh', 'zodo:attendance-refresh']]) {
+  test(`${path} route actions give the top bar ${label} wired to ${event}`, () => {
+    for (const route of [path, `/demo${path}`]) {
+      const copy = routeCopy(route);
+      assert.equal(copy.action, label);
+      assert.equal(copy.primaryEvent, event);
+      assert.equal(copy.showPriority, false);
+    }
   });
 }

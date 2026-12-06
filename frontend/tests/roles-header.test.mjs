@@ -13,11 +13,23 @@ const mocks = {
   '@/hooks/use-toast': 'export const useToast = () => ({ toast: globalThis.rolesTest.toast });',
   '@/hooks/useIsMobile': 'export const useIsMobile = () => ({ isMobile: false });',
   '@/features/demo/DemoContext': 'export const isDemoPath = path => path.startsWith("/demo");',
-  '@/components/WorkspaceThemeToggle': 'export const WorkspaceThemeToggle = () => null;',
   '@/components/NotificationBell': 'export const NotificationBell = () => null;',
+  // Planora shell (WorkspaceTopBar, AppRail) dependencies that need a browser or app providers.
+  'next-themes': `export const useTheme = () => ({ theme: 'light', resolvedTheme: 'light', setTheme() {} });`,
+  '@/components/ui/dropdown-menu': `import React from 'react'; const Pass = ({children}) => React.createElement(React.Fragment, null, children); export const DropdownMenu = Pass, DropdownMenuTrigger = Pass, DropdownMenuContent = Pass, DropdownMenuItem = ({asChild, onSelect, ...props}) => asChild ? props.children : React.createElement('button', { ...props, onClick: onSelect });`,
+  '@/lib/workspace-theme': 'export const setDeviceFollowsSystemTheme = () => {}; export const syncLegacyThemeStorage = () => {};',
+  '@/lib/route-prefetch': 'export const prefetchProps = () => ({});',
+  '@/features/settings/context/workspace-branding': 'export const useWorkspaceBranding = () => ({ branding: null });',
+  '@/features/auth/services/auth-service': 'export const logout = () => {};',
+  './useDockMagnify': 'export const useDockMagnify = () => {};',
+  './DemoNotificationBell': 'export const DemoNotificationBell = () => null;',
+  './WorkspaceNavigation': `export const useWorkspaceNavigation = () => ({ groups: [], activeGroup: undefined, activeItem: undefined,
+    demoMode: globalThis.rolesTest.path.startsWith('/demo'), hrefFor: path => path, groupEntryPath: group => group.path });`,
+  './navigation': `export const fromDemoPath = path => path === '/demo' || path === '/demo/' ? '/dashboard' : path.startsWith('/demo/') ? path.slice(5) : path;`,
   'react-router-dom': `
     import React from 'react';
     export const useLocation = () => ({ pathname: globalThis.rolesTest.path });
+    export const useInRouterContext = () => true;
     export const Link = ({to, ...props}) => React.createElement('a', {href: to, ...props});
   `,
 };
@@ -25,7 +37,7 @@ async function compile(entry) {
   const result = await build({
     absWorkingDir: fileURLToPath(new URL('../', import.meta.url)), entryPoints: [entry],
     bundle: true, write: false, format: 'cjs', platform: 'node', target: 'node20',
-    tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime'],
+    tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' }, external: ['react', 'react/jsx-runtime'],
     plugins: [{ name: 'roles-mocks', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) => path in mocks ? { path, namespace: 'mock' } : undefined);
       builder.onLoad({ filter: /.*/, namespace: 'mock' }, ({ path }) => ({ contents: mocks[path], loader: 'js' }));
@@ -37,7 +49,9 @@ async function compile(entry) {
 }
 const api = await compile('src/pages/roles/roles-api.ts');
 const RolesPage = (await compile('src/pages/roles/RolesPage.tsx')).default;
-const { WorkspaceCommandBar } = await compile('src/components/WorkspaceCommandBar.tsx');
+const { WorkspaceTopBar } = await compile('src/components/shell/WorkspaceTopBar.tsx');
+const { AppRail } = await compile('src/components/shell/AppRail.tsx');
+const { routeCopy } = await compile('src/components/shell/route-actions.ts');
 let renderer;
 const originals = Object.fromEntries(['window', 'localStorage', 'rolesTest'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
 const role = (i) => ({ id: `role-${i}`, name: `Role ${i}`, description: null, isSystemRole: i < 5,
@@ -59,6 +73,8 @@ beforeEach(() => {
   globalThis.localStorage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, String(value)) };
   globalThis.window = new EventTarget();
   window.localStorage = localStorage;
+  window.setTimeout = () => 0;
+  window.clearTimeout = () => {};
   localStorage.setItem('tenant', JSON.stringify({ id: 'tenant-a' }));
   localStorage.setItem('accessToken', 'token-a');
   globalThis.rolesTest = {
@@ -238,80 +254,128 @@ test('New Role event does not grant creation to a read-only member', async () =>
   assert.doesNotMatch(text(renderer.toJSON()), /Create New Role/);
   assert.equal(rolesTest.errors.at(-1).title, 'Permission denied');
 });
+// The Planora shell has no profile chip in its top bar: the signed-in identity lives in the
+// side band's account menu (AppRail). These tests check that menu shows the real member.
+const profileCard = () => renderer.root.find(node => hasClass(node, 'pl-menu-user'));
+const profileName = () => text(profileCard().findByType('strong'));
+const profileDetail = () => text(profileCard().findByType('small'));
+const topBarActions = () => renderer.root.findAll(node => node.type === 'button' && /\bpl-btn\b/.test(node.props.className ?? ''));
 for (const roleName of ['Staff', 'Admin', 'Administrator']) {
-  test(`header displays the actual ${roleName} role and name`, async () => {
+  test(`account menu displays the actual ${roleName} role and name`, async () => {
     localStorage.setItem('user', JSON.stringify({ firstName: ' Jamie ', lastName: ' Doe ' }));
     localStorage.setItem('employee', JSON.stringify({ role: { name: roleName } }));
-    await render(WorkspaceCommandBar);
-    const profile = renderer.root.findByProps({ 'aria-label': 'Open profile' });
-    assert.equal(text(profile.findByType('strong')), 'Jamie Doe');
-    assert.equal(text(profile.findByType('small')), roleName);
-    assert.equal(text(profile.find(node => hasClass(node, 'workspace-command-avatar'))), 'JD');
+    await render(AppRail);
+    assert.ok(renderer.root.findByProps({ 'aria-label': 'Account menu' }));
+    assert.equal(profileName(), 'Jamie Doe');
+    assert.equal(profileDetail(), roleName);
+    assert.equal(text(profileCard().find(node => hasClass(node, 'pl-avatar'))), 'JD');
   });
 }
 for (const value of ['{broken', 'null', '[]', '123', '{"firstName":{},"lastName":true,"email":42}', '{"firstName":"   "}']) {
-  test(`header handles malformed user storage: ${value}`, async () => {
+  test(`account menu handles malformed user storage: ${value}`, async () => {
     localStorage.setItem('user', value);
     localStorage.setItem('employee', '{"role":{"name":"Staff"}}');
-    await render(WorkspaceCommandBar);
-    const profile = renderer.root.findByProps({ 'aria-label': 'Open profile' });
-    assert.equal(text(profile.findByType('strong')), 'My account');
-    assert.equal(text(profile.findByType('small')), 'Staff');
-    assert.match(text(profile), /ME/);
+    await render(AppRail);
+    assert.equal(profileName(), 'My account');
+    assert.equal(profileDetail(), 'Staff');
+    assert.equal(text(profileCard().find(node => hasClass(node, 'pl-avatar'))), 'ME');
   });
 }
-test('header falls back to email and Member for invalid employee storage', async () => {
+test('account menu falls back to the email for invalid user names and employee storage', async () => {
   localStorage.setItem('user', '{"firstName":{},"email":"staff@example.test"}');
   localStorage.setItem('employee', '{broken');
-  await render(WorkspaceCommandBar);
-  const profile = renderer.root.findByProps({ 'aria-label': 'Open profile' });
-  assert.equal(text(profile.findByType('strong')), 'staff@example.test');
-  assert.equal(text(profile.findByType('small')), 'Member');
+  await render(AppRail);
+  assert.equal(profileName(), 'staff@example.test');
+  // The menu shows the email (when there is one) in place of the role label.
+  assert.equal(profileDetail(), 'staff@example.test');
+  assert.doesNotMatch(text(renderer.toJSON()), /Admin|Owner/);
 });
-test('header bounds long names and role labels and responds to both storage/access events', async () => {
-  await render(WorkspaceCommandBar);
+test('account menu responds to both storage and access events', async () => {
+  await render(AppRail);
   const name = 'Alex'.repeat(80), roleName = 'Field Manager '.repeat(20).trim();
   localStorage.setItem('user', JSON.stringify({ firstName: name }));
   localStorage.setItem('employee', JSON.stringify({ roleName }));
   await act(async () => window.dispatchEvent(new Event('storage')));
-  const profile = renderer.root.findByProps({ 'aria-label': 'Open profile' });
-  for (const node of [profile.findByType('strong'), profile.findByType('small')]) {
-    assert.match(node.props.className, /max-w-40 truncate/);
-    assert.equal(node.props.title, text(node));
-  }
-  assert.equal(text(profile.findByType('strong')), name);
+  assert.equal(profileName(), name);
+  assert.equal(profileDetail(), roleName);
   localStorage.setItem('employee', '{"role":{"name":"Staff"}}');
   await act(async () => window.dispatchEvent(new Event('zodo:auth-access-updated')));
-  assert.equal(text(profile.findByType('small')), 'Staff');
+  assert.equal(profileDetail(), 'Staff');
 });
-test('demo header keeps its explicit demo identity', async () => {
+test('demo account menu keeps its explicit demo identity', async () => {
   rolesTest.path = '/demo/roles';
-  await render(WorkspaceCommandBar);
-  assert.equal(text(renderer.root.findByProps({ 'aria-label': 'Open profile' }).findByType('strong')), 'Demo Admin');
+  await render(AppRail);
+  assert.equal(profileName(), 'Demo Admin');
 });
 test('a legacy user-level admin label cannot override the current staff membership', async () => {
   localStorage.setItem('user', '{"firstName":"Staff","role":"Administrator","roleName":"Owner"}');
   localStorage.setItem('employee', '{"role":{"name":"Staff"}}');
-  await render(WorkspaceCommandBar);
-  assert.equal(text(renderer.root.findByProps({ 'aria-label': 'Open profile' }).findByType('small')), 'Staff');
+  await render(AppRail);
+  assert.equal(profileDetail(), 'Staff');
   localStorage.setItem('employee', 'null');
   await act(async () => window.dispatchEvent(new Event('zodo:auth-access-updated')));
-  assert.equal(text(renderer.root.findByProps({ 'aria-label': 'Open profile' }).findByType('small')), 'Member');
+  assert.equal(profileDetail(), 'Member');
 });
-test('storage access failure keeps a neutral usable header', async () => {
+test('storage access failure keeps a neutral usable account menu', async () => {
   localStorage.getItem = () => { throw new Error('storage unavailable'); };
-  await render(WorkspaceCommandBar);
-  const profile = renderer.root.findByProps({ 'aria-label': 'Open profile' });
-  assert.equal(text(profile.findByType('strong')), 'My account');
-  assert.equal(text(profile.findByType('small')), 'Member');
+  await render(AppRail);
+  assert.equal(profileName(), 'My account');
+  assert.equal(profileDetail(), 'Member');
 });
-for (const file of ['components/SettingsDropdown.tsx', 'components/WorkspaceCommandBar.tsx',
-  'pages/LetterBoxPage.tsx', 'pages/Index.tsx', 'pages/Ecommerce.tsx', 'pages/FileManager.tsx',
-  'pages/Users.tsx', 'pages/ClientList.tsx', 'pages/ClientContactList.tsx', 'pages/Kanban.tsx']) {
+for (const path of ['/roles', '/demo/roles']) {
+  test(`${path} top bar offers Export and New Role, and New Role opens the role form`, async () => {
+    rolesTest.path = path;
+    const copy = routeCopy(path);
+    assert.equal(copy.primaryEvent, 'zodo:roles-create');
+    assert.equal(copy.secondaryEvent, 'zodo:roles-export');
+    localStorage.setItem('permissions', JSON.stringify(['roles.view', 'roles.create']));
+    let generic = 0;
+    await act(async () => {
+      renderer = TestRenderer.create(React.createElement(React.Fragment, null,
+        React.createElement(WorkspaceTopBar, { onOpenSearch() {}, onCreate() { generic++; }, onSave() {}, onExport() {} }),
+        React.createElement(RolesPage)));
+    });
+    const header = renderer.root.findByType('header');
+    assert.deepEqual(topBarActions().filter(node => header.findAll(child => child === node).length)
+      .map(node => text(node).trim()), ['Export', 'New Role']);
+    assert.equal(header.findAllByProps({ 'aria-label': 'Priority filter' }).length, 0);
+    assert.doesNotMatch(text(header), /Create New Role/);
+    const exports = [];
+    window.addEventListener('zodo:roles-export', () => exports.push(path));
+    await act(async () => topBarActions().find(node => text(node).trim() === 'Export').props.onClick());
+    assert.deepEqual(exports, [path]);
+    await act(async () => topBarActions().find(node => text(node).trim() === 'New Role').props.onClick());
+    assert.match([].concat(renderer.toJSON()).map(text).join(''), /Create New Role/);
+    assert.equal(generic, 0);
+  });
+}
+test('top bar carries no profile chip or placeholder administrator identity', async () => {
+  localStorage.setItem('user', '{"firstName":"Staff","role":"Administrator"}');
+  await render(WorkspaceTopBar);
+  assert.equal(renderer.root.findAllByProps({ 'aria-label': 'Open profile' }).length, 0);
+  assert.doesNotMatch(text(renderer.toJSON()), /SAdmin|Administrator|Admin|R2/);
+});
+for (const file of ['components/SettingsDropdown.tsx',
+  'pages/LetterBoxPage.tsx', 'pages/Ecommerce.tsx', 'pages/FileManager.tsx',
+  'pages/Users.tsx', 'pages/ClientList.tsx', 'pages/ClientContactList.tsx']) {
   test(`${file} profile labels use the display hook, not administrator placeholders`, () => {
     const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
     assert.match(source, /const profile = useWorkspaceProfile\(\)/);
     assert.doesNotMatch(source, /SAdmin|Administrator|["'>]R2["'<]/);
     assert.match(source, /title=\{(?:profile\.role|roleName|user\.role)\}/);
+  });
+}
+test('components/shell/AppRail.tsx account menu uses the display hook, not administrator placeholders', () => {
+  const source = readFileSync(new URL('../src/components/shell/AppRail.tsx', import.meta.url), 'utf8');
+  assert.match(source, /const profile = useWorkspaceProfile\(\)/);
+  assert.doesNotMatch(source, /SAdmin|Administrator|["'>]R2["'<]/);
+});
+
+// The Planora dashboard, Kanban board and shell top bar have no profile chip (the shell's side
+// band account menu shows the signed-in user), so they only have to stay free of placeholder identities.
+for (const file of ['pages/Index.tsx', 'pages/Kanban.tsx', 'components/shell/WorkspaceTopBar.tsx']) {
+  test(`${file} shows no administrator placeholder identity`, () => {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /SAdmin|Administrator|["'>]R2["'<]/);
   });
 }

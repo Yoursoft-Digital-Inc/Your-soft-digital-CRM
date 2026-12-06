@@ -706,8 +706,8 @@ export default function OnboardingPage() {
   const countryFlag = /canada/i.test(countryLabel) ? "🇨🇦" : "🌐";
 
   return (
-    <div className="min-h-screen bg-white text-[#10172A]">
-      <div className="grid min-h-screen overflow-hidden bg-white lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="min-h-screen bg-card text-foreground">
+      <div className="grid min-h-screen overflow-hidden bg-card lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="relative hidden min-h-screen overflow-hidden border-r border-slate-100 bg-[linear-gradient(180deg,#ffffff_0%,#f8fffd_56%,#edf9f6_100%)] lg:px-6 lg:py-5 lg:flex lg:flex-col">
           <div className="flex items-center gap-2">
             <img src={logo} alt="Zodo CRM" className="h-7 w-auto" />
@@ -715,7 +715,7 @@ export default function OnboardingPage() {
           </div>
 
           <div className="mt-5">
-            <h1 className="text-[23px] font-semibold leading-[1.08] tracking-[-0.01em] text-[#111827]">
+            <h1 className="text-[23px] font-semibold leading-[1.08] tracking-[-0.01em] text-foreground">
               Configure your workspace
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -726,7 +726,7 @@ export default function OnboardingPage() {
             </div>
           </div>
 
-          <p className="mt-5 text-sm font-medium text-[#111827]">{stepCountLabel}</p>
+          <p className="mt-5 text-sm font-medium text-foreground">{stepCountLabel}</p>
 
           <div className="relative mt-3 flex-1">
             <div className="absolute left-[15px] top-6 bottom-6 w-px bg-slate-200" />
@@ -744,7 +744,7 @@ export default function OnboardingPage() {
                         isActive
                           ? "bg-emerald-50 shadow-[0_14px_35px_rgba(16,185,129,0.10)] ring-1 ring-emerald-100"
                           : isPast
-                            ? "bg-white"
+                            ? "bg-card"
                             : "bg-transparent"
                       )}
                     >
@@ -755,7 +755,7 @@ export default function OnboardingPage() {
                             ? "border-emerald-200 bg-emerald-500 text-white"
                             : isActive
                               ? "border-emerald-500 bg-emerald-500 text-white"
-                              : "border-slate-200 bg-white text-slate-400"
+                              : "border-slate-200 bg-card text-slate-400"
                         )}
                       >
                         {isPast ? <Check className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
@@ -786,7 +786,7 @@ export default function OnboardingPage() {
           </div>
         </aside>
 
-        <section className="flex min-w-0 flex-col bg-white">
+        <section className="flex min-w-0 flex-col bg-card">
           <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-3 sm:px-6">
             <div className="flex flex-wrap items-center gap-4">
               <button type="button" className="flex items-center gap-2 text-sm font-medium text-slate-900">
@@ -805,7 +805,7 @@ export default function OnboardingPage() {
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
-            <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
+            <div className="rounded-xl border border-slate-200/80 bg-card px-4 py-3 shadow-[0_12px_40px_rgba(15,23,42,0.04)]">
               <div className="grid gap-3 lg:grid-cols-[1fr_1.35fr_0.55fr_0.55fr] lg:items-center">
                 <div className="space-y-2 border-slate-100 lg:border-r lg:pr-10">
                   <p className="text-sm font-medium text-slate-700">Progress</p>
@@ -855,7 +855,7 @@ export default function OnboardingPage() {
                     <div className="md:col-span-2">
                       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
+                          <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-card">
                             {logoPreviewUrl ? (
                               <img src={logoPreviewUrl} alt="Company logo preview" className="h-full w-full object-contain p-2" />
                             ) : (
@@ -964,7 +964,7 @@ export default function OnboardingPage() {
                             key={option.value}
                             className={cn(
                               "flex items-center gap-3 rounded-xl border px-4 py-3",
-                              selected ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white text-slate-700"
+                              selected ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-card text-slate-700"
                             )}
                           >
                             <Checkbox
@@ -1096,7 +1096,7 @@ export default function OnboardingPage() {
                               )
                             }
                             className={cn(
-                              "group relative min-h-[108px] rounded-xl border bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]",
+                              "group relative min-h-[108px] rounded-xl border bg-card p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]",
                               enabled ? "border-emerald-200 shadow-[0_12px_34px_rgba(15,23,42,0.05)]" : "border-slate-200"
                             )}
                           >
@@ -1243,7 +1243,7 @@ export default function OnboardingPage() {
                               "border transition-all",
                               enabled
                                 ? "border-slate-950 bg-slate-950 text-white shadow-lg shadow-slate-950/10"
-                                : "border-slate-200 bg-white hover:border-slate-300",
+                                : "border-slate-200 bg-card hover:border-slate-300",
                               "highlight" in module && module.highlight && enabled
                                 ? "bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_35%),linear-gradient(145deg,#0f172a,#111827)]"
                                 : ""
@@ -1568,7 +1568,7 @@ export default function OnboardingPage() {
                                 "rounded-3xl border px-4 py-4 text-left transition-all",
                                 selected
                                   ? "border-slate-950 bg-slate-950 text-white"
-                                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                                  : "border-slate-200 bg-card text-slate-700 hover:border-slate-300"
                               )}
                             >
                               <p className="font-semibold">{option.label}</p>
@@ -1717,7 +1717,7 @@ export default function OnboardingPage() {
                             "flex items-center gap-3 rounded-3xl border px-4 py-4 transition-all",
                             selected
                               ? "border-slate-950 bg-slate-950 text-white"
-                              : "border-slate-200 bg-white text-slate-700"
+                              : "border-slate-200 bg-card text-slate-700"
                           )}
                         >
                           <Checkbox
@@ -1758,12 +1758,12 @@ export default function OnboardingPage() {
                         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_180px_140px_120px_auto]">
                           <div className="space-y-2">
                             <Label>Template Name</Label>
-                            <Input aria-label="Template Name" value={template.name} onChange={(event) => updateTemplate(templateIndex, { name: event.target.value })} className="h-10 rounded-xl bg-white" />
+                            <Input aria-label="Template Name" value={template.name} onChange={(event) => updateTemplate(templateIndex, { name: event.target.value })} className="h-10 rounded-xl bg-card" />
                           </div>
                           <div className="space-y-2">
                             <Label>Job Type</Label>
                             <Select value={template.jobType} onValueChange={(value) => updateTemplate(templateIndex, { jobType: value })}>
-                              <SelectTrigger className="h-10 rounded-xl bg-white"><SelectValue /></SelectTrigger>
+                              <SelectTrigger className="h-10 rounded-xl bg-card"><SelectValue /></SelectTrigger>
                               <SelectContent>
                                 {["REPLACEMENT", "REPAIR", "INSPECTION", "MAINTENANCE", "INSURANCE_CLAIM", "OTHER"].map((value) => (
                                   <SelectItem key={value} value={value}>{value.replace(/_/g, " ")}</SelectItem>
@@ -1773,11 +1773,11 @@ export default function OnboardingPage() {
                           </div>
                           <div className="space-y-2">
                             <Label>Days</Label>
-                            <OnboardingNumberInput aria-label="Template days" min={1} max={30} value={template.defaultTimeline} onValueChange={(defaultTimeline) => updateTemplate(templateIndex, { defaultTimeline })} className="h-10 rounded-xl bg-white" />
+                            <OnboardingNumberInput aria-label="Template days" min={1} max={30} value={template.defaultTimeline} onValueChange={(defaultTimeline) => updateTemplate(templateIndex, { defaultTimeline })} className="h-10 rounded-xl bg-card" />
                           </div>
                           <div className="space-y-2">
                             <Label>Crew</Label>
-                            <OnboardingNumberInput aria-label="Crew size" min={1} max={20} value={template.crewSize} onValueChange={(crewSize) => updateTemplate(templateIndex, { crewSize })} className="h-10 rounded-xl bg-white" />
+                            <OnboardingNumberInput aria-label="Crew size" min={1} max={20} value={template.crewSize} onValueChange={(crewSize) => updateTemplate(templateIndex, { crewSize })} className="h-10 rounded-xl bg-card" />
                           </div>
                           <div className="flex items-end">
                             <Button
@@ -1811,9 +1811,9 @@ export default function OnboardingPage() {
                           </div>
                           {template.tasks.map((task, taskIndex) => (
                             <div key={taskIndex} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_110px_140px_auto]">
-                              <Input value={task.title} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { title: event.target.value })} placeholder="Task title" className="h-11 rounded-xl bg-white" />
-                              <OnboardingNumberInput aria-label="Days after job start" min={0} max={30} value={task.offsetDays} onValueChange={(offsetDays) => updateTemplateTask(templateIndex, taskIndex, { offsetDays })} className="h-11 rounded-xl bg-white" />
-                              <OnboardingNumberInput aria-label="Estimated minutes" min={0} max={1440} value={task.estimatedMinutes} onValueChange={(estimatedMinutes) => updateTemplateTask(templateIndex, taskIndex, { estimatedMinutes })} placeholder="Minutes" className="h-11 rounded-xl bg-white" />
+                              <Input value={task.title} onChange={(event) => updateTemplateTask(templateIndex, taskIndex, { title: event.target.value })} placeholder="Task title" className="h-11 rounded-xl bg-card" />
+                              <OnboardingNumberInput aria-label="Days after job start" min={0} max={30} value={task.offsetDays} onValueChange={(offsetDays) => updateTemplateTask(templateIndex, taskIndex, { offsetDays })} className="h-11 rounded-xl bg-card" />
+                              <OnboardingNumberInput aria-label="Estimated minutes" min={0} max={1440} value={task.estimatedMinutes} onValueChange={(estimatedMinutes) => updateTemplateTask(templateIndex, taskIndex, { estimatedMinutes })} placeholder="Minutes" className="h-11 rounded-xl bg-card" />
                               <Button
                                 type="button"
                                 variant="ghost"

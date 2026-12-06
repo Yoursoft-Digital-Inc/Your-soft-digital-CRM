@@ -40,14 +40,14 @@ const StatCard: React.FC<StatCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay }}
       whileHover={{ y: -2 }}
-      className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-colors hover:border-[#8b5cf6]/30 hover:shadow-lg"
+      className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-6 shadow-sm transition-colors hover:border-primary/30 hover:shadow-lg"
     >
       <div className="flex items-start justify-between">
         <div className="space-y-2">
-          <p className="text-sm font-medium text-[#475569]">{title}</p>
-          <p className="text-3xl font-bold text-[#0F172A]">{value}</p>
+          <p className="text-sm font-medium text-ink-2">{title}</p>
+          <p className="text-3xl font-bold text-foreground">{value}</p>
           {subtitle && (
-            <p className="text-sm text-[#475569]">{subtitle}</p>
+            <p className="text-sm text-ink-2">{subtitle}</p>
           )}
           {trend && (
             <div className={`flex items-center gap-1 text-sm ${
@@ -156,14 +156,14 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
   const dayUnit = isTeamSummary ? 'employee-days' : 'days';
 
   return (
-    <div className="h-full rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-colors hover:border-[#8b5cf6]/30">
-      <h3 className="text-lg font-semibold text-[#0F172A] mb-6">Month-to-Date Summary</h3>
+    <div className="h-full rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-6 shadow-sm transition-colors hover:border-primary/30">
+      <h3 className="text-lg font-semibold text-foreground mb-6">Month-to-Date Summary</h3>
 
       {/* Attendance Rate */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-[#475569]">Recorded Attendance</span>
-          <span className={`${attendanceRate === null ? 'text-sm' : 'text-2xl'} font-bold text-[#6c5ce7]`}>{attendanceRate === null ? 'No records' : `${attendanceRate}%`}</span>
+          <span className="text-sm text-ink-2">Recorded Attendance</span>
+          <span className={`${attendanceRate === null ? 'text-sm' : 'text-2xl'} font-bold text-primary`}>{attendanceRate === null ? 'No records' : `${attendanceRate}%`}</span>
         </div>
         <Progress value={attendanceRate ?? 0} className="h-3" />
       </div>
@@ -173,60 +173,60 @@ export const AttendanceSummaryCard: React.FC<AttendanceSummaryCardProps> = ({
         <div className="rounded-md border border-emerald-100 bg-emerald-50 p-4">
           <div className="flex items-center gap-2 mb-1">
             <UserCheck className="w-4 h-4 text-emerald-600" />
-            <span className="text-xs text-[#475569]">Present</span>
+            <span className="text-xs text-ink-2">Present</span>
           </div>
-          <p className="text-xl font-bold text-[#0F172A]">{presentDays} <span className="text-sm font-medium">{dayUnit}</span></p>
+          <p className="text-xl font-bold text-foreground">{presentDays} <span className="text-sm font-medium">{dayUnit}</span></p>
         </div>
 
         <div className="rounded-md border border-red-100 bg-red-50 p-4">
           <div className="flex items-center gap-2 mb-1">
             <UserX className="w-4 h-4 text-red-600" />
-            <span className="text-xs text-[#475569]">Recorded Absences</span>
+            <span className="text-xs text-ink-2">Recorded Absences</span>
           </div>
-          <p className="text-xl font-bold text-[#0F172A]">{absentDays} <span className="text-sm font-medium">{dayUnit}</span></p>
+          <p className="text-xl font-bold text-foreground">{absentDays} <span className="text-sm font-medium">{dayUnit}</span></p>
         </div>
 
         <div className="rounded-md border border-amber-100 bg-amber-50 p-4">
           <div className="flex items-center gap-2 mb-1">
             <Clock className="w-4 h-4 text-amber-600" />
-            <span className="text-xs text-[#475569]">Late</span>
+            <span className="text-xs text-ink-2">Late</span>
           </div>
-          <p className="text-xl font-bold text-[#0F172A]">{lateDays} <span className="text-sm font-medium">{dayUnit}</span></p>
+          <p className="text-xl font-bold text-foreground">{lateDays} <span className="text-sm font-medium">{dayUnit}</span></p>
         </div>
 
         <div className="rounded-md border border-orange-100 bg-orange-50 p-4">
           <div className="flex items-center gap-2 mb-1">
             <Timer className="w-4 h-4 text-orange-600" />
-            <span className="text-xs text-[#475569]">Half Days</span>
+            <span className="text-xs text-ink-2">Half Days</span>
           </div>
-          <p className="text-xl font-bold text-[#0F172A]">{halfDays} <span className="text-sm font-medium">{dayUnit}</span></p>
+          <p className="text-xl font-bold text-foreground">{halfDays} <span className="text-sm font-medium">{dayUnit}</span></p>
         </div>
       </div>
 
       {/* Additional Stats */}
       <div className="mt-6 pt-6 border-t border-[rgba(15,23,42,0.06)] space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[#475569]">
+          <div className="flex items-center gap-2 text-ink-2">
             <Clock className="w-4 h-4" />
             <span className="text-sm">Average Work Hours</span>
           </div>
-          <span className="font-semibold text-[#0F172A]">{Number(averageWorkHours ?? 0).toFixed(1)}h / day</span>
+          <span className="font-semibold text-foreground">{Number(averageWorkHours ?? 0).toFixed(1)}h / day</span>
         </div>
 
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[#475569]">
+          <div className="flex items-center gap-2 text-ink-2">
             <TrendingUp className="w-4 h-4" />
             <span className="text-sm">Total Overtime</span>
           </div>
-          <span className="font-semibold text-[#6c5ce7]">+{Number(totalOvertime ?? 0).toFixed(1)}h</span>
+          <span className="font-semibold text-primary">+{Number(totalOvertime ?? 0).toFixed(1)}h</span>
         </div>
 
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[#475569]">
+          <div className="flex items-center gap-2 text-ink-2">
             <Calendar className="w-4 h-4" />
             <span className="text-sm">Recorded Days</span>
           </div>
-          <span className="font-semibold text-[#0F172A]">{totalWorkingDays} {dayUnit}</span>
+          <span className="font-semibold text-foreground">{totalWorkingDays} {dayUnit}</span>
         </div>
       </div>
     </div>

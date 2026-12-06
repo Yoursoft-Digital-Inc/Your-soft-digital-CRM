@@ -79,6 +79,7 @@ import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS, getAccessToken } from "@/
 import { DEMO_COMPANY, DEMO_ROLE } from "@/features/demo/demo-data";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { useTheme } from "next-themes";
+import { SidebarFlyout, SidebarTip } from "@/components/shell/SidebarFlyout";
 
 // ============================================
 // TYPES
@@ -561,8 +562,8 @@ const Badge = ({
   size?: "xs" | "sm";
 }) => {
   const colorClasses = {
-    teal: "bg-[#6637F4] text-white",
-    gold: "bg-[#FBBF23] text-[#0F172A]",
+    teal: "bg-primary text-primary-foreground",
+    gold: "bg-[#FBBF23] text-foreground",
     red: "bg-red-500 text-white",
     blue: "bg-blue-500 text-white",
   };
@@ -590,13 +591,13 @@ const Badge = ({
 const Tag = ({ type }: { type: "new" | "pro" }) => {
   if (type === "new") {
     return (
-      <span className="px-1.5 py-0.5 text-[9px] font-bold bg-[#F1F5F9]/80 text-[#0F172A] rounded-md uppercase tracking-wider">
+      <span className="px-1.5 py-0.5 text-[9px] font-bold bg-soft/80 text-foreground rounded-md uppercase tracking-wider">
         New
       </span>
     );
   }
   return (
-    <span className="px-1.5 py-0.5 text-[9px] font-bold bg-[#F1F5F9]/80 text-[#0F172A] rounded-md uppercase tracking-wider flex items-center gap-0.5">
+    <span className="px-1.5 py-0.5 text-[9px] font-bold bg-soft/80 text-foreground rounded-md uppercase tracking-wider flex items-center gap-0.5">
       <Star size={8} className="fill-current" />
       Pro
     </span>
@@ -979,7 +980,7 @@ export function Sidebar({
         aria-hidden={!sidebarVisible || undefined}
         {...(!sidebarVisible ? { inert: "" } : {})}
         className={cn(
-          "fixed top-0 left-0 h-screen z-[46] transition-all duration-300 flex flex-col bg-white border-r border-[rgba(15,23,42,0.06)]",
+          "fixed top-0 left-0 h-screen z-[46] transition-all duration-300 flex flex-col bg-card border-r border-[rgba(15,23,42,0.06)]",
           collapsed ? "w-20" : referenceWorkspaceShell ? "w-[240px]" : "w-72",
           referenceWorkspaceShell && "zodo-reference-sidebar",
           referenceWorkspaceShell && (darkReferenceSidebar ? "zodo-reference-sidebar-dark" : "zodo-reference-sidebar-light"),
@@ -1076,7 +1077,7 @@ export function Sidebar({
                   animate={{ opacity: 1 }}
                   className="pt-6 pb-2 first:pt-0"
                 >
-                  <p className="px-3 text-[10px] font-semibold text-[#475569] uppercase tracking-[0.15em]">
+                  <p className="px-3 text-[10px] font-semibold text-ink-2 uppercase tracking-[0.15em]">
                     {item.title}
                   </p>
                 </motion.div>
@@ -1095,6 +1096,18 @@ export function Sidebar({
 
               return (
                 <div key={index}>
+                  <SidebarFlyout
+                    enabled={collapsed}
+                    title={item.title}
+                    onNavigate={closeMobileDrawer}
+                    links={item.submenu.map((subItem) => ({
+                      title: subItem.title,
+                      href: demoMode ? toDemoPath(subItem.path) : subItem.path,
+                      active: isActive(subItem.path),
+                      disabled: subItem.disabled,
+                      badge: subItem.badge ? <Badge color={subItem.badgeColor} size="xs">{subItem.badge}</Badge> : undefined,
+                    }))}
+                  >
                   <motion.button
                     whileHover={{ x: collapsed ? 0 : 4 }}
                     onClick={() => !collapsed && toggleSubmenu(item.title)}
@@ -1102,23 +1115,25 @@ export function Sidebar({
                     className={cn(
                       "flex items-center justify-between w-full gap-3 px-3 py-2 rounded-lg transition-all group relative",
                       hasActiveChild
-                        ? "bg-[#F0EEFF] text-[#6637F4]"
-                        : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
+                        ? "bg-primary-soft text-primary"
+                        : "text-ink-2 hover:bg-soft hover:text-foreground",
                       collapsed && "justify-center px-3"
                     )}
                   >
                     {/* Left accent bar for active parent */}
                     {hasActiveChild && !collapsed && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-[#6637F4] rounded-r-full" />
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-primary rounded-r-full" />
                     )}
                     <div className="flex items-center gap-3">
                       <div className={cn(
                         "transition-colors",
-                        hasActiveChild ? "text-[#6637F4]" : "text-[#94A3B8] group-hover:text-[#475569]"
+                        hasActiveChild ? "text-primary" : "text-muted-foreground group-hover:text-ink-2"
                       )}>
                         {Icon && <Icon size={18} strokeWidth={1.75} />}
                       </div>
-                      {!collapsed && (
+                      {collapsed ? (
+                        <span className="sr-only">{item.title}</span>
+                      ) : (
                         <span className="font-medium text-sm">{item.title}</span>
                       )}
                     </div>
@@ -1138,17 +1153,8 @@ export function Sidebar({
                       </div>
                     )}
 
-                    {/* Tooltip for collapsed state */}
-                    {collapsed && (
-                      <div className="absolute left-full ml-2 px-3 py-2 bg-white border border-[rgba(15,23,42,0.06)] rounded-md text-[#0F172A] text-sm font-medium opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 card-shadow">
-                        <div className="flex items-center gap-2">
-                          {item.title}
-                          {totalBadge && <Badge color="red" size="xs">{totalBadge}</Badge>}
-                        </div>
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-white border-l border-b border-[rgba(15,23,42,0.06)] rotate-45" />
-                      </div>
-                    )}
                   </motion.button>
+                  </SidebarFlyout>
 
                   <AnimatePresence>
                     {!collapsed && isOpen && (
@@ -1173,7 +1179,7 @@ export function Sidebar({
                                   disabled
                                   className={cn(
                                     "flex w-full items-center justify-between gap-2 px-3 py-2 rounded-md text-left text-sm transition-all group/sub cursor-not-allowed opacity-60",
-                                    "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                                    "text-ink-2 hover:bg-soft hover:text-foreground"
                                   )}
                                   title="Coming Soon"
                                 >
@@ -1182,7 +1188,7 @@ export function Sidebar({
                                     <span>{subItem.title}</span>
                                   </div>
                                   <div className="flex items-center gap-1.5">
-                                    <span className="px-1.5 py-0.5 text-[8px] font-bold bg-[#F1F5F9] text-[#94A3B8] rounded uppercase tracking-wider">Soon</span>
+                                    <span className="px-1.5 py-0.5 text-[8px] font-bold bg-soft text-muted-foreground rounded uppercase tracking-wider">Soon</span>
                                     {subItem.isNew && <Tag type="new" />}
                                   </div>
                                 </button>
@@ -1193,8 +1199,8 @@ export function Sidebar({
                                   className={cn(
                                     "flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-all group/sub",
                                     isActive(subItem.path)
-                                      ? "bg-[#6637F4]/10 text-[#6637F4] font-medium"
-                                      : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                                      ? "bg-primary/10 text-primary font-medium"
+                                      : "text-ink-2 hover:bg-soft hover:text-foreground"
                                   )}
                                 >
                                   <div className="flex items-center gap-2">
@@ -1202,8 +1208,8 @@ export function Sidebar({
                                       className={cn(
                                         "h-1.5 w-1.5 transition-all",
                                         isActive(subItem.path)
-                                          ? "fill-[#6637F4] scale-125"
-                                          : "fill-[#64748B] group-hover/sub:fill-[#6637F4]"
+                                          ? "fill-primary scale-125"
+                                          : "fill-[#64748B] group-hover/sub:fill-primary"
                                       )}
                                     />
                                     <span>{subItem.title}</span>
@@ -1237,13 +1243,13 @@ export function Sidebar({
                     disabled
                     className={cn(
                       "flex w-full items-center justify-between gap-3 px-3 py-2 rounded-md text-left transition-all group relative cursor-not-allowed opacity-60",
-                      "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
+                      "text-ink-2 hover:bg-soft hover:text-foreground",
                       collapsed && "justify-center px-3"
                     )}
                     title="Coming Soon"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="text-[#94A3B8] group-hover:text-[#475569] transition-colors">
+                      <div className="text-muted-foreground group-hover:text-ink-2 transition-colors">
                         {Icon && <Icon size={18} strokeWidth={1.75} />}
                       </div>
                       {!collapsed && (
@@ -1252,29 +1258,33 @@ export function Sidebar({
                     </div>
                     {!collapsed && (
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 text-[8px] font-bold bg-[#F1F5F9] text-[#94A3B8] rounded uppercase tracking-wider">Soon</span>
+                        <span className="px-1.5 py-0.5 text-[8px] font-bold bg-soft text-muted-foreground rounded uppercase tracking-wider">Soon</span>
                         {item.isNew && <Tag type="new" />}
                       </div>
                     )}
                     {collapsed && (
-                      <div className="absolute left-full ml-2 px-3 py-2 bg-white border border-[rgba(15,23,42,0.06)] rounded-md text-[#0F172A] text-sm font-medium opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 card-shadow">
+                      <div className="absolute left-full ml-2 px-3 py-2 bg-card border border-[rgba(15,23,42,0.06)] rounded-md text-foreground text-sm font-medium opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 card-shadow">
                         <div className="flex items-center gap-2">
                           {item.title}
-                          <span className="px-1.5 py-0.5 text-[8px] font-bold bg-[#F1F5F9] text-[#94A3B8] rounded uppercase">Soon</span>
+                          <span className="px-1.5 py-0.5 text-[8px] font-bold bg-soft text-muted-foreground rounded uppercase">Soon</span>
                         </div>
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-white border-l border-b border-[rgba(15,23,42,0.06)] rotate-45" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-card border-l border-b border-[rgba(15,23,42,0.06)] rotate-45" />
                       </div>
                     )}
                   </button>
                 ) : (
+                  <SidebarTip
+                    enabled={collapsed}
+                    label={<>{item.title}{item.badge && typeof item.badge === "number" ? <Badge color={item.badgeColor} size="xs">{item.badge}</Badge> : null}{item.isNew ? <Tag type="new" /> : null}</>}
+                  >
                   <Link
                     to={demoMode ? toDemoPath(item.path) : item.path || "/dashboard"}
                     aria-current={isActive(item.path!) ? "page" : undefined}
                     className={cn(
                       "flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all group relative",
                       isActive(item.path!)
-                        ? "bg-[#F0EEFF] text-[#6637F4]"
-                        : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
+                        ? "bg-primary-soft text-primary"
+                        : "text-ink-2 hover:bg-soft hover:text-foreground",
                       collapsed && "justify-center px-3"
                     )}
                   >
@@ -1282,21 +1292,23 @@ export function Sidebar({
                     {isActive(item.path!) && (
                       <motion.div
                         layoutId="activeIndicator"
-                        className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-[#6637F4] rounded-r-full"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-primary rounded-r-full"
                       />
                     )}
 
                     <div className="flex items-center gap-3">
                       <div className={cn(
                         "transition-colors",
-                        isActive(item.path!) ? "text-[#6637F4]" : "text-[#94A3B8] group-hover:text-[#475569]"
+                        isActive(item.path!) ? "text-primary" : "text-muted-foreground group-hover:text-ink-2"
                       )}>
                         {Icon && <Icon size={18} strokeWidth={1.75} />}
                         {collapsed && item.badge && (
                           <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
                         )}
                       </div>
-                      {!collapsed && (
+                      {collapsed ? (
+                        <span className="sr-only">{item.title}</span>
+                      ) : (
                         <span className="font-medium text-sm">{item.title}</span>
                       )}
                     </div>
@@ -1311,25 +1323,13 @@ export function Sidebar({
                       </div>
                     )}
 
-                    {/* Tooltip for collapsed state */}
-                    {collapsed && (
-                      <div className="absolute left-full ml-2 px-3 py-2 bg-white border border-[rgba(15,23,42,0.06)] rounded-md text-[#0F172A] text-sm font-medium opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 card-shadow">
-                        <div className="flex items-center gap-2">
-                          {item.title}
-                          {item.badge && typeof item.badge === "number" && (
-                            <Badge color={item.badgeColor} size="xs">{item.badge}</Badge>
-                          )}
-                          {item.isNew && <Tag type="new" />}
-                        </div>
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-white border-l border-b border-[rgba(15,23,42,0.06)] rotate-45" />
-                      </div>
-                    )}
                   </Link>
+                  </SidebarTip>
                 )}
               </motion.div>
             );
           })}
-          <button type="button" data-guidance="product-tour" aria-label="Product Tour" title="Product Tour" className="flex w-full items-center gap-3 rounded-md px-4 py-3 text-sm font-medium text-inherit hover:bg-[#6637F4]/10" onClick={() => { closeMobileDrawer(); openProductTour(); }}>
+          <button type="button" data-guidance="product-tour" aria-label="Product Tour" title="Product Tour" className="flex w-full items-center gap-3 rounded-md px-4 py-3 text-sm font-medium text-inherit hover:bg-primary/10" onClick={() => { closeMobileDrawer(); openProductTour(); }}>
             <HelpCircle size={18} aria-hidden="true" />{!collapsed && <span>Product Tour</span>}
           </button>
         </nav>
@@ -1358,11 +1358,11 @@ export function Sidebar({
                 <Link
                   to="/settings/billing"
                   aria-label={`Upgrade to ${upgradeTarget}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#6637F4] to-[#7C3AED] text-white shadow-[0_6px_16px_rgba(102,55,244,0.35)] transition-transform duration-200 hover:scale-105"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary text-white shadow-[0_6px_16px_rgba(1,172,226,0.35)] transition-transform duration-200 hover:scale-105"
                 >
                   <Crown size={18} aria-hidden="true" />
                 </Link>
-                <div className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible card-shadow dark:border-white/10 dark:bg-[#1B1530] dark:text-white">
+                <div className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-3 py-2 text-sm font-medium text-foreground opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible card-shadow dark:border-white/10 dark:bg-[#1B1530] dark:text-white">
                   Upgrade to {upgradeTarget}
                 </div>
               </div>
@@ -1375,28 +1375,28 @@ export function Sidebar({
               animate={{ opacity: 1, y: 0 }}
               className="mx-3 mb-4 flex-shrink-0"
             >
-              <div className="group relative overflow-hidden rounded-[20px] border border-[#E7E1FF] bg-gradient-to-br from-[#F4F1FF] via-white to-[#EFE8FF] p-4 shadow-[0_10px_28px_rgba(102,55,244,0.10)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(102,55,244,0.18)] dark:border-white/10 dark:bg-gradient-to-br dark:from-[#1C1631] dark:via-[#151226] dark:to-[#1C1631] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
+              <div className="group relative overflow-hidden rounded-[20px] border border-primary/20 bg-gradient-to-br from-[#F4F1FF] via-white to-[#EFE8FF] p-4 shadow-[0_10px_28px_rgba(1,172,226,0.10)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(1,172,226,0.18)] dark:border-white/10 dark:bg-gradient-to-br dark:from-[#1C1631] dark:via-[#151226] dark:to-[#1C1631] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
                 <button
                   onClick={() => setUpgradeDismissed(true)}
                   aria-label="Dismiss upgrade offer"
-                  className="absolute right-2 top-2 rounded-md p-1 text-[#94A3B8] transition-colors hover:bg-[#6637F4]/10 hover:text-[#0F172A] dark:hover:bg-white/10 dark:hover:text-white"
+                  className="absolute right-2 top-2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <X size={14} />
                 </button>
                 <div className="mb-1.5 flex items-center gap-2 pr-6">
-                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-[#6637F4]/10 text-[#6637F4] dark:bg-[#8B5CF6]/20 dark:text-[#A78BFA]">
+                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-primary/20 dark:text-[#A78BFA]">
                     <Crown size={15} aria-hidden="true" />
                   </span>
-                  <span className="text-sm font-bold text-[#0F172A] dark:text-white">Upgrade to {upgradeTarget}</span>
+                  <span className="text-sm font-bold text-foreground dark:text-white">Upgrade to {upgradeTarget}</span>
                 </div>
                 <div className="flex items-end justify-between gap-1">
                   <div className="min-w-0">
-                    <p className="mb-3 text-xs leading-relaxed text-[#475569] dark:text-[#A9A7BE]">
+                    <p className="mb-3 text-xs leading-relaxed text-ink-2 dark:text-muted-foreground">
                       Unlock advanced analytics, custom reports, and more.
                     </p>
                     <Link
                       to="/settings/billing"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6637F4] to-[#7C3AED] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(102,55,244,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_10px_22px_rgba(102,55,244,0.5)] active:scale-[0.98]"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-primary px-3.5 py-2 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(1,172,226,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_10px_22px_rgba(1,172,226,0.5)] active:scale-[0.98]"
                     >
                       Upgrade Now
                       <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -1406,7 +1406,7 @@ export function Sidebar({
                     <defs>
                       <linearGradient id="upBody" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0" stopColor="#8B74FF" />
-                        <stop offset="0.5" stopColor="#6637F4" />
+                        <stop offset="0.5" stopColor="#01ACE2" />
                         <stop offset="1" stopColor="#4C1FD0" />
                       </linearGradient>
                       <linearGradient id="upGloss" x1="0" y1="0" x2="1" y2="0">
@@ -1454,7 +1454,7 @@ export function Sidebar({
           <div className="zodo-sidebar-demo-cta flex-shrink-0 space-y-2 px-4 pb-3" data-testid="demo-sidebar-cta">
             <Link
               to="/signup"
-              className="flex min-h-9 items-center justify-center gap-2 rounded-md bg-[#6C5CE7] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#5B4BD5]"
+              className="flex min-h-9 items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-[11px] font-semibold text-primary-foreground hover:bg-primary"
             >
               <Sparkles size={14} aria-hidden />
               Start Free Trial
@@ -1482,7 +1482,7 @@ export function Sidebar({
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="w-full flex items-center gap-3 p-3 rounded-md bg-white hover:bg-[#F1F5F9] transition-colors group"
+                  className="w-full flex items-center gap-3 p-3 rounded-md bg-card hover:bg-soft transition-colors group"
                 >
                   <div className="relative">
                     {getAvatar() ? (
@@ -1492,27 +1492,27 @@ export function Sidebar({
                         className="h-9 w-9 rounded-md object-cover"
                       />
                     ) : (
-                      <div className="h-9 w-9 rounded-md bg-[#6637F4] flex items-center justify-center text-white font-bold text-sm">
+                      <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
                         {getInitials()}
                       </div>
                     )}
                     <motion.div
                       animate={{ scale: [1, 1.2, 1] }}
                       transition={{ repeat: Infinity, duration: 2, delay: 1 }}
-                      className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#01C44A] rounded-full border-2 border-[#F7F7FB]"
+                      className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-success rounded-full border-2 border-border"
                     />
                   </div>
                   <div className="flex-1 min-w-0 text-left">
-                    <p className="text-sm font-medium text-[#0F172A] truncate">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {getFullName()}
                     </p>
-                    <p className="text-xs text-[#475569] truncate">{getEmail()}</p>
+                    <p className="text-xs text-ink-2 truncate">{getEmail()}</p>
                   </div>
                   <motion.div
                     animate={{ rotate: showUserMenu ? 180 : 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <ChevronDown size={16} className="text-[#475569]" />
+                    <ChevronDown size={16} className="text-ink-2" />
                   </motion.div>
                 </motion.button>
 
@@ -1523,31 +1523,31 @@ export function Sidebar({
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute bottom-full left-4 right-4 mb-2 bg-white border border-[rgba(15,23,42,0.06)] rounded-md card-shadow overflow-hidden"
+                      className="absolute bottom-full left-4 right-4 mb-2 bg-card border border-[rgba(15,23,42,0.06)] rounded-md card-shadow overflow-hidden"
                     >
                       <div className="p-3 border-b border-[rgba(15,23,42,0.06)]">
-                        <p className="text-xs text-[#475569]">Signed in as</p>
-                        <p className="text-sm font-medium text-[#0F172A] truncate">
+                        <p className="text-xs text-ink-2">Signed in as</p>
+                        <p className="text-sm font-medium text-foreground truncate">
                           {getEmail()}
                         </p>
                       </div>
                       <Link
                         to={demoMode ? "/demo/settings" : "/profile"}
-                        className="flex items-center gap-3 px-4 py-2.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
+                        className="flex items-center gap-3 px-4 py-2.5 text-ink-2 hover:bg-soft hover:text-foreground transition-colors"
                       >
                         <UserCog size={18} />
                         <span className="text-sm font-medium">My Profile</span>
                       </Link>
                       <Link
                         to={demoMode ? "/demo/settings" : "/settings"}
-                        className="flex items-center gap-3 px-4 py-2.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
+                        className="flex items-center gap-3 px-4 py-2.5 text-ink-2 hover:bg-soft hover:text-foreground transition-colors"
                       >
                         <Settings size={18} />
                         <span className="text-sm font-medium">Settings</span>
                       </Link>
                       <Link
                         to={demoMode ? "/demo/help" : "/help"}
-                        className="flex items-center gap-3 px-4 py-2.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
+                        className="flex items-center gap-3 px-4 py-2.5 text-ink-2 hover:bg-soft hover:text-foreground transition-colors"
                       >
                         <HelpCircle size={18} />
                         <span className="text-sm font-medium">Help & Support</span>
@@ -1583,16 +1583,16 @@ export function Sidebar({
                       className="h-9 w-9 rounded-md object-cover"
                     />
                   ) : (
-                    <div className="h-9 w-9 rounded-md bg-[#6637F4] flex items-center justify-center text-white font-bold text-sm">
+                    <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
                       {getInitials()}
                     </div>
                   )}
-                  <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#01C44A] rounded-full border-2 border-[#F7F7FB]" />
+                  <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-success rounded-full border-2 border-border" />
 
                   {/* Tooltip */}
-                  <div className="absolute left-full ml-2 px-3 py-2 bg-white border border-[rgba(15,23,42,0.06)] rounded-md text-[#0F172A] text-sm font-medium opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 card-shadow">
+                  <div className="absolute left-full ml-2 px-3 py-2 bg-card border border-[rgba(15,23,42,0.06)] rounded-md text-foreground text-sm font-medium opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 card-shadow">
                     {getFullName()}
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-white border-l border-b border-[rgba(15,23,42,0.06)] rotate-45" />
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-card border-l border-b border-[rgba(15,23,42,0.06)] rotate-45" />
                   </div>
                 </motion.div>
               </motion.div>
@@ -1603,12 +1603,12 @@ export function Sidebar({
         {/* Version Badge */}
         {!collapsed && (
           <div className="px-4 pb-4">
-            <div className="px-3 py-1.5 rounded-md bg-white border border-[rgba(15,23,42,0.06)]">
+            <div className="px-3 py-1.5 rounded-md bg-card border border-[rgba(15,23,42,0.06)]">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-[#94A3B8]">Version</span>
+                <span className="text-[10px] text-muted-foreground">Version</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-medium text-[#475569]">v2.1.0</span>
-                  <span className="w-1.5 h-1.5 bg-[#01C44A] rounded-full" />
+                  <span className="text-[10px] font-medium text-ink-2">v2.1.0</span>
+                  <span className="w-1.5 h-1.5 bg-success rounded-full" />
                 </div>
               </div>
             </div>

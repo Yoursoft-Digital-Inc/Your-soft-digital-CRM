@@ -33,6 +33,14 @@ const compiled = await build({
   absWorkingDir: frontend, entryPoints: ['src/pages/RoofEstimatorWizard.tsx'], bundle: true, write: false,
   format: 'cjs', platform: 'node', tsconfig: 'tsconfig.app.json',
   external: ['react', 'react/jsx-runtime', 'react-router-dom', 'axios', '@/*'],
+  loader: { '.css': 'empty' },
+  plugins: [{ name: 'planora-kit', setup(builder) {
+    // The Planora template kit only imports itself and @/lib/utils, so bundle it for real.
+    builder.onResolve({ filter: /^@\/components\/planora\// }, async ({ path: spec }) => {
+      const result = await builder.resolve(spec.replace(/^@\//, './src/'), { resolveDir: frontend, kind: 'import-statement' });
+      return { path: result.path };
+    });
+  } }],
 });
 const module = { exports: {} };
 new Function('require', 'module', 'exports', compiled.outputFiles[0].text)(mockedRequire, module, module.exports);

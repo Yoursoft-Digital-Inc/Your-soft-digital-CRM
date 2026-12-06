@@ -1,7 +1,17 @@
-import { Plus, Download, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { getInvoices, deleteInvoice, downloadInvoicePdf } from "@/services/invoiceService";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, Card, Chip, PageHead } from "@/components/planora/tpl/ui";
+import TplIcon from "@/components/planora/tpl/Icon";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import "../../pages/finance-tpl/finance-tpl.css";
+import "../../pages/invoices-planora.css";
 
 interface Invoice {
   id: string; // This is the GUID from backend
@@ -13,11 +23,20 @@ interface Invoice {
   items: any[];
 }
 
+const STATUS_TONE: Record<string, string> = {
+  DRAFT: "accent",
+  SENT: "blue",
+  VIEWED: "blue",
+  PAID: "green",
+  PARTIALLY_PAID: "amber",
+  PARTIAL: "amber",
+  OVERDUE: "red",
+  CANCELLED: "muted",
+};
+
 export default function InvoiceList() {
   const navigate = useNavigate();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
-  // State to track which dropdown is open (by Invoice ID)
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchInvoices();
@@ -31,6 +50,13 @@ export default function InvoiceList() {
       console.error("Failed to load invoices", err);
     }
   };
+
+  // Shell top bar "Sync" on /invoice/list.
+  useEffect(() => {
+    const refresh = () => void fetchInvoices();
+    window.addEventListener("zodo:workspace-refresh", refresh);
+    return () => window.removeEventListener("zodo:workspace-refresh", refresh);
+  }, []);
 
   // --- ACTIONS ---
 
@@ -47,111 +73,108 @@ export default function InvoiceList() {
       await deleteInvoice(id);
       // Remove from UI immediately
       setInvoices(prev => prev.filter(inv => inv.id !== id));
-      setOpenMenuId(null); // Close menu
     } catch (error) {
       console.error("Delete error", error);
     }
   };
 
   const handleEdit = (id: string) => {
-    // Navigate to the edit page (You need to create this route next!)
     navigate(`/invoice/${id}/edit`);
   };
 
   return (
-    <div className="p-6 min-h-screen" onClick={() => setOpenMenuId(null)}>
-      {/* ^^^ clicking anywhere else closes the menu */}
+    <div className="pl-tpl inv-planora">
+      <div className="main quick settled">
+        <div className="contacts fin-page inv-page">
+          <PageHead title="Invoices" eyebrow="Finance" sub="Manage your billing and payments">
+            <button type="button" className="btn accent" onClick={() => navigate('/invoice/create')}>
+              <TplIcon name="plus" size={16} stroke={2.4} /> Create New Invoice
+            </button>
+          </PageHead>
 
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h2 className="text-3xl font-bold text-[#0F172A]">Invoices</h2>
-          <p className="text-[#475569] mt-1">Manage your billing and payments</p>
-        </div>
-        <button
-          onClick={(e) => { e.stopPropagation(); navigate('/invoice/create'); }}
-          className="bg-red-600 text-[#0F172A] px-4 py-2 rounded-md flex items-center gap-2 hover:bg-red-700 shadow-sm transition-colors"
-        >
-          <Plus size={20} /> Create New Invoice
-        </button>
-      </div>
-
-      <div className="bg-white rounded-md shadow-sm border border-[rgba(15,23,42,0.06)] overflow-visible">
-        {/* overflow-visible is important for dropdowns to show! */}
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-white/5/50 text-[#475569] text-sm border-b border-[rgba(15,23,42,0.06)]">
-              <th className="p-4 font-semibold">Invoice #</th>
-              <th className="p-4 font-semibold">Client</th>
-              <th className="p-4 font-semibold">Date</th>
-              <th className="p-4 font-semibold">Status</th>
-              <th className="p-4 font-semibold text-right">Amount (CAD)</th>
-              <th className="p-4 font-semibold text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {invoices.map((inv) => (
-              <tr key={inv.id} className="border-b border-[rgba(15,23,42,0.06)] hover:bg-white/5 transition-colors">
-                <td className="p-4 font-medium text-[#6c5ce7]">{inv.invoiceNumber}</td>
-                <td className="p-4 text-[#0F172A]">{inv.clientName}</td>
-                <td className="p-4 text-[#475569] text-sm">{new Date(inv.invoiceDate).toLocaleDateString()}</td>
-                <td className="p-4">
-                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                    {inv.status || 'Saved'}
-                  </span>
-                </td>
-                <td className="p-4 text-right font-semibold text-[#0F172A]">
-                  {new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(inv.total)}
-                </td>
-
-                {/* --- ACTION COLUMN --- */}
-                <td className="p-4 text-right relative">
-                  <div className="flex items-center justify-end gap-2">
-                    {/* Download Icon */}
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handleDownload(inv); }}
-                      className="p-2 text-[#6c5ce7] hover:bg-[#6c5ce7]/10 rounded transition-colors"
-                    >
-                      <Download size={18} />
-                    </button>
-
-                    {/* 3-Dot Menu Button */}
-                    <div className="relative">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation(); // Prevent closing immediately
-                          setOpenMenuId(openMenuId === inv.id ? null : inv.id);
-                        }}
-                        className="p-2 text-[#94A3B8] hover:text-[#475569] hover:bg-white/10 rounded transition-colors"
-                      >
-                        <MoreVertical size={18} />
-                      </button>
-
-                      {/* --- THE DROPDOWN MENU --- */}
-                      {openMenuId === inv.id && (
-                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-md card-shadow z-50 border border-[rgba(15,23,42,0.06)] animate-in fade-in zoom-in-95 duration-100 origin-top-right">
-                          <div className="py-1">
-                            <button
-                              onClick={(e) => { e.stopPropagation(); handleEdit(inv.id); }}
-                              className="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-white/5 flex items-center"
-                            >
-                              <Edit size={16} className="mr-2 text-blue-500" /> Update
-                            </button>
-                            <button
-                              onClick={(e) => { e.stopPropagation(); handleDelete(inv.id); }}
-                              className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center"
-                            >
-                              <Trash2 size={16} className="mr-2" /> Delete
-                            </button>
+          <Card className="ct-table-card fin-card" d={300}>
+            {invoices.length === 0 ? (
+              <div className="empty inv-empty">
+                <Illustration name="estimateSheet" />
+                <strong>No invoices yet</strong>
+                <p>Invoices you create for your roofing jobs will be listed here.</p>
+                <button type="button" className="btn accent sm" onClick={() => navigate('/invoice/create')}>
+                  <TplIcon name="plus" size={15} stroke={2.4} /> Create New Invoice
+                </button>
+              </div>
+            ) : (
+              <div className="table-wrap">
+                <table className="table ct-table inv-table">
+                  <thead>
+                    <tr>
+                      <th>Invoice #</th>
+                      <th>Client</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th className="num">Amount (CAD)</th>
+                      <th className="num">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invoices.map((inv) => (
+                      <tr key={inv.id}>
+                        <td>
+                          <div className="person">
+                            <span className="ct-kpi-ic fin-row-ic" style={{ "--kc": "var(--accent)" } as CSSProperties}>
+                              <TplIcon name="receipt" size={18} />
+                            </span>
+                            <div className="person-text">
+                              <strong>{inv.invoiceNumber}</strong>
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                        </td>
+                        <td>
+                          <div className="person">
+                            <Avatar name={inv.clientName || "?"} size={30} />
+                            <div className="person-text">
+                              <strong>{inv.clientName}</strong>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="nowrap muted">{new Date(inv.invoiceDate).toLocaleDateString()}</td>
+                        <td>
+                          <Chip tone={STATUS_TONE[String(inv.status || "").toUpperCase()] || "blue"} dot>
+                            {inv.status || 'Saved'}
+                          </Chip>
+                        </td>
+                        <td className="num">
+                          <strong>{new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(inv.total)}</strong>
+                        </td>
+                        <td className="td-menu">
+                          <div className="fin-row-actions">
+                            <button type="button" className="icon-btn" onClick={() => handleDownload(inv)} aria-label={`Download ${inv.invoiceNumber}`} title="Download PDF">
+                              <TplIcon name="download" size={16} />
+                            </button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button type="button" className="icon-btn" aria-label={`Actions for ${inv.invoiceNumber}`}>
+                                  <TplIcon name="dotsV" size={16} />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-48 rounded-md">
+                                <DropdownMenuItem onClick={() => handleEdit(inv.id)} className="rounded-md">
+                                  <TplIcon name="pencil" size={15} className="mr-2" /> Update
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleDelete(inv.id)} className="rounded-md text-destructive focus:text-destructive">
+                                  <TplIcon name="trash" size={15} className="mr-2" /> Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
       </div>
     </div>
   );

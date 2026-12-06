@@ -1,0 +1,307 @@
+/* ============================================================
+   Planora raw tokens (Dashboard 26 template, src/styles/tokens.css),
+   coloured with the Zodo brand scales from styles/brand.css.
+   Prefixed --pl-* so they never collide with legacy CRM styles.
+   Light is the reference; `.dark` (next-themes) swaps the dark set.
+   shadcn/Tailwind HSL variables in index.css map onto these values.
+   ============================================================ */
+:root {
+  --pl-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+
+  /* surfaces — cool greys from the Zodo neutral scale (styles/brand.css) */
+  --pl-page: var(--neutral-200);
+  --pl-shell: var(--neutral-50);
+  --pl-card: #ffffff;
+  --pl-card-2: #fbfdfe;
+  --pl-soft: var(--neutral-100);
+  --pl-soft-2: color-mix(in srgb, var(--neutral-100) 50%, var(--neutral-200));
+  --pl-soft-3: var(--neutral-200);
+  --pl-line: color-mix(in srgb, var(--neutral-100) 40%, var(--neutral-200));
+  --pl-line-2: var(--neutral-200);
+
+  /* text */
+  --pl-ink: var(--neutral-900);
+  --pl-ink-2: var(--neutral-700);
+  --pl-muted: var(--neutral-500);
+  --pl-faint: var(--neutral-300);
+
+  /* the dark primary button flips to light in dark mode */
+  --pl-solid: var(--neutral-900);
+  --pl-on-solid: #ffffff;
+
+  /* accent — Zodo blue by default. --pl-accent is for fills and marks,
+     --pl-accent-text is the same hue dark enough to read as text, and
+     --pl-on-accent is the ink that sits on an accent fill (logo colours
+     are bright, so white text on them fails contrast). */
+  --pl-accent: var(--blue-500);
+  --pl-accent-2: var(--blue-400);
+  --pl-accent-deep: var(--blue-700);
+  --pl-accent-ink: var(--blue-900);
+  --pl-accent-text: var(--blue-700);
+  --pl-on-accent: var(--blue-950);
+  --pl-accent-soft: color-mix(in srgb, var(--pl-accent) 11%, var(--pl-card));
+  --pl-accent-line: color-mix(in srgb, var(--pl-accent) 30%, transparent);
+
+  /* status — one step darker than the template's, so chip and delta text
+     on the light tints still reads (AA) */
+  --pl-green: var(--green-700);
+  --pl-green-bg: var(--green-50);
+  --pl-red: var(--red-600);
+  --pl-red-bg: var(--red-50);
+  --pl-amber: var(--yellow-700);
+  --pl-amber-bg: var(--yellow-50);
+  --pl-blue: var(--blue-700);
+  --pl-blue-bg: var(--blue-50);
+  --pl-pink: var(--orange-500);
+  --pl-pink-bg: var(--orange-50);
+  --pl-teal: color-mix(in srgb, var(--blue-700) 55%, var(--green-700));
+  --pl-teal-bg: color-mix(in srgb, var(--blue-50) 50%, var(--green-50));
+
+  /* chart series (template --c1..--c6) — the four logo colours first */
+  --pl-c1: var(--pl-accent);
+  --pl-c2: var(--orange-500);
+  --pl-c3: var(--green-500);
+  --pl-c4: var(--yellow-500);
+  --pl-c5: var(--blue-800);
+  --pl-c6: var(--neutral-300);
+
+  --pl-shadow-card: 0 1px 2px rgba(16, 26, 33, 0.03), 0 14px 34px -22px rgba(0, 74, 100, 0.24);
+  --pl-shadow-lift: 0 2px 4px rgba(16, 26, 33, 0.035), 0 22px 44px -18px rgba(0, 74, 100, 0.32);
+  --pl-shadow-pop: 0 30px 70px -24px rgba(16, 26, 33, 0.34), 0 6px 18px -8px rgba(16, 26, 33, 0.1);
+  --pl-shadow-accent: 0 12px 26px -12px color-mix(in srgb, var(--pl-accent) 70%, transparent);
+
+  --pl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --pl-r-xl: 44px;
+  --pl-r-lg: 28px;
+  --pl-r-md: 20px;
+  --pl-r-sm: 14px;
+  --pl-r-xs: 10px;
+
+  /* The template draws its chrome at 0.82 of design size on desktop
+     (0.9 from 1920px). We apply it to the rail and top bar only, so
+     page content keeps its own sizing until Phase 2 tunes it. */
+  --pl-z: 1;
+  /* zoom applied to pages copied from the template (.pl-tpl) */
+  --pl-zoom: 1;
+}
+
+/* Component sizes: the template's design px × --pl-z, so controls match the
+   template at every breakpoint without zooming legacy page content.
+   Re-declared on .pl-tpl, where --pl-z is 1 because the page is zoomed. */
+:root,
+.pl-tpl {
+  /* control heights */
+  --pl-h-sm: calc(36px * var(--pl-z));
+  --pl-h: calc(44px * var(--pl-z));
+  --pl-h-lg: calc(50px * var(--pl-z));
+  --pl-h-field: calc(46px * var(--pl-z));
+  --pl-h-select: calc(42px * var(--pl-z));
+  --pl-h-seg: calc(34px * var(--pl-z));
+  --pl-h-chip: calc(26px * var(--pl-z));
+  --pl-h-menu-item: calc(40px * var(--pl-z));
+
+  /* type */
+  --pl-fs-2xs: calc(10.5px * var(--pl-z));
+  --pl-fs-xs: calc(11.5px * var(--pl-z));
+  --pl-fs-sm: calc(12.5px * var(--pl-z));
+  --pl-fs: calc(13.5px * var(--pl-z));
+  --pl-fs-md: calc(14.5px * var(--pl-z));
+  --pl-fs-title: calc(19px * var(--pl-z));
+  --pl-fs-h1: calc(clamp(28px, 2.6vw, 38px) * var(--pl-z));
+  --pl-fs-kpi: calc(30px * var(--pl-z));
+
+  /* radii */
+  --pl-rz-check: calc(7px * var(--pl-z));
+  --pl-rz-chip: calc(8px * var(--pl-z));
+  --pl-rz-seg-item: calc(10px * var(--pl-z));
+  --pl-rz-btn-sm: calc(11px * var(--pl-z));
+  --pl-rz-btn: calc(13px * var(--pl-z));
+  --pl-rz-seg: calc(14px * var(--pl-z));
+  --pl-rz-btn-lg: calc(15px * var(--pl-z));
+  --pl-rz-menu: calc(18px * var(--pl-z));
+  --pl-rz-tile: calc(20px * var(--pl-z));
+  --pl-rz-card: calc(28px * var(--pl-z));
+
+  /* spacing */
+  --pl-pad-card-y: calc(26px * var(--pl-z));
+  --pl-pad-card-x: calc(28px * var(--pl-z));
+  --pl-pad-modal: calc(24px * var(--pl-z));
+  --pl-pad-drawer: calc(22px * var(--pl-z));
+  --pl-icon: calc(17px * var(--pl-z));
+}
+
+@media (min-width: 981px) {
+  :root {
+    --pl-z: 0.82;
+    --pl-zoom: 0.82;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --pl-z: 0.9;
+    --pl-zoom: 0.9;
+  }
+}
+
+.dark {
+  --pl-page: var(--neutral-950);
+  --pl-shell: color-mix(in srgb, var(--neutral-950) 55%, var(--neutral-900));
+  --pl-card: var(--neutral-900);
+  --pl-card-2: color-mix(in srgb, var(--neutral-900) 85%, var(--neutral-800));
+  --pl-soft: color-mix(in srgb, var(--neutral-900) 60%, var(--neutral-800));
+  --pl-soft-2: var(--neutral-800);
+  --pl-soft-3: color-mix(in srgb, var(--neutral-800) 55%, var(--neutral-700));
+  --pl-line: color-mix(in srgb, var(--neutral-900) 55%, var(--neutral-800));
+  --pl-line-2: var(--neutral-800);
+
+  --pl-ink: var(--neutral-50);
+  --pl-ink-2: var(--neutral-300);
+  --pl-muted: var(--neutral-400);
+  --pl-faint: color-mix(in srgb, var(--neutral-700) 70%, var(--neutral-600));
+
+  --pl-solid: var(--neutral-50);
+  --pl-on-solid: var(--neutral-900);
+
+  --pl-accent: var(--blue-400);
+  --pl-accent-2: var(--blue-300);
+  --pl-accent-deep: var(--blue-600);
+  --pl-accent-ink: var(--blue-800);
+  --pl-accent-text: var(--blue-300);
+  --pl-accent-soft: color-mix(in srgb, var(--pl-accent) 18%, var(--pl-card));
+
+  --pl-green: var(--green-400);
+  --pl-green-bg: color-mix(in srgb, var(--green-500) 16%, transparent);
+  --pl-red: var(--red-400);
+  --pl-red-bg: color-mix(in srgb, var(--red-500) 16%, transparent);
+  --pl-amber: var(--yellow-400);
+  --pl-amber-bg: color-mix(in srgb, var(--yellow-500) 14%, transparent);
+  --pl-blue: var(--blue-300);
+  --pl-blue-bg: color-mix(in srgb, var(--blue-500) 16%, transparent);
+  --pl-pink: var(--orange-400);
+  --pl-pink-bg: color-mix(in srgb, var(--orange-500) 16%, transparent);
+  --pl-teal: color-mix(in srgb, var(--blue-400) 55%, var(--green-400));
+  --pl-teal-bg: color-mix(in srgb, var(--pl-teal) 15%, transparent);
+
+  --pl-c5: var(--blue-200);
+  --pl-c6: var(--neutral-600);
+
+  --pl-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+  --pl-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 26px 50px -20px rgba(0, 0, 0, 0.8);
+  --pl-shadow-pop: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* ---------------- shared motion (template tokens.css) ---------------- */
+@keyframes pl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes pl-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes pl-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes pl-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pc, var(--pl-accent)) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-app *,
+  .pl-app *::before,
+  .pl-app *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes pl-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%) rotate(3deg);
+    filter: blur(10px);
+  }
+}
+
+/* ============================================================
+   Appearance preferences (Settings › Appearance), copied from the
+   template's tokens.css. The CRM sets these attributes on <html>.
+   ============================================================ */
+/* Accent choices: the other logo colours. Each keeps the same contract:
+   bright fill, dark ink on it, a darker shade for text. Zodo blue is the
+   default (no attribute needed). */
+[data-accent="green"] {
+  --pl-accent: var(--green-500);
+  --pl-accent-2: var(--green-400);
+  --pl-accent-deep: var(--green-700);
+  --pl-accent-ink: var(--green-900);
+  --pl-accent-text: var(--green-800);
+  --pl-on-accent: var(--green-950);
+}
+[data-accent="orange"] {
+  --pl-accent: var(--orange-500);
+  --pl-accent-2: var(--orange-400);
+  --pl-accent-deep: var(--orange-700);
+  --pl-accent-ink: var(--orange-900);
+  --pl-accent-text: var(--orange-700);
+  --pl-on-accent: var(--orange-950);
+}
+[data-accent="yellow"] {
+  --pl-accent: var(--yellow-500);
+  --pl-accent-2: var(--yellow-400);
+  --pl-accent-deep: var(--yellow-700);
+  --pl-accent-ink: var(--yellow-900);
+  --pl-accent-text: var(--yellow-800);
+  --pl-on-accent: var(--yellow-950);
+}
+.dark[data-accent="green"] {
+  --pl-accent: var(--green-400);
+  --pl-accent-2: var(--green-300);
+  --pl-accent-deep: var(--green-600);
+  --pl-accent-text: var(--green-300);
+}
+.dark[data-accent="orange"] {
+  --pl-accent: var(--orange-400);
+  --pl-accent-2: var(--orange-300);
+  --pl-accent-deep: var(--orange-600);
+  --pl-accent-text: var(--orange-300);
+}
+.dark[data-accent="yellow"] {
+  --pl-accent: var(--yellow-400);
+  --pl-accent-2: var(--yellow-300);
+  --pl-accent-deep: var(--yellow-600);
+  --pl-accent-text: var(--yellow-300);
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

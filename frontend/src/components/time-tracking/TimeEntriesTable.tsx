@@ -108,17 +108,17 @@ export function TimeEntriesTable({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)]"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)]"
     >
       {/* Header */}
       <div className="p-4 border-b border-[rgba(15,23,42,0.06)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h3 className="text-lg font-semibold text-[#0F172A]">Time Entries</h3>
+          <h3 className="text-lg font-semibold text-foreground">Time Entries</h3>
 
           <div className="flex items-center gap-3">
             {/* Search */}
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Search entries..."
@@ -177,9 +177,9 @@ export function TimeEntriesTable({
                     onCheckedChange={() => toggleSelectAll(dateEntries)}
                   />
                   <span className="font-medium text-slate-200">{date}</span>
-                  <span className="text-sm text-[#475569]">({dateEntries.length} entries)</span>
+                  <span className="text-sm text-ink-2">({dateEntries.length} entries)</span>
                 </div>
-                <span className="font-semibold text-[#0F172A]">{formatDuration(totalDuration)}</span>
+                <span className="font-semibold text-foreground">{formatDuration(totalDuration)}</span>
               </div>
 
               {/* Entries */}
@@ -212,7 +212,7 @@ export function TimeEntriesTable({
 
                           <TableCell className="min-w-[300px]">
                             <div>
-                              <p className="font-medium text-[#0F172A]">
+                              <p className="font-medium text-foreground">
                                 {entry.description || "No description"}
                               </p>
                               <div className="flex items-center gap-2 mt-1">
@@ -235,38 +235,38 @@ export function TimeEntriesTable({
                                   </span>
                                 )}
                                 {task && (
-                                  <span className="text-xs text-[#475569]">• {task.name}</span>
+                                  <span className="text-xs text-ink-2">• {task.name}</span>
                                 )}
                               </div>
                             </div>
                           </TableCell>
 
                           <TableCell>
-                            <div className="flex items-center gap-1 text-sm text-[#475569]">
-                              <Clock size={14} className="text-[#94A3B8]" />
+                            <div className="flex items-center gap-1 text-sm text-ink-2">
+                              <Clock size={14} className="text-muted-foreground" />
                               {formatTime(entry.startTime)}
-                              <span className="text-[#94A3B8]">-</span>
+                              <span className="text-muted-foreground">-</span>
                               {entry.endTime ? formatTime(entry.endTime) : "Running"}
                             </div>
                           </TableCell>
 
                           <TableCell>
                             {entry.isBillable ? (
-                              <div className="flex items-center gap-1 text-[#6c5ce7]">
+                              <div className="flex items-center gap-1 text-primary">
                                 <DollarSign size={14} />
                                 <span className="text-sm font-medium">Billable</span>
                               </div>
                             ) : (
-                              <span className="text-sm text-[#475569]">Non-billable</span>
+                              <span className="text-sm text-ink-2">Non-billable</span>
                             )}
                           </TableCell>
 
                           <TableCell className="text-right">
-                            <p className="font-semibold text-[#0F172A]">
+                            <p className="font-semibold text-foreground">
                               {formatDuration(entry.duration)}
                             </p>
                             {earnings > 0 && (
-                              <p className="text-xs text-[#6c5ce7]">{formatCurrency(earnings)}</p>
+                              <p className="text-xs text-primary">{formatCurrency(earnings)}</p>
                             )}
                           </TableCell>
 
@@ -274,7 +274,7 @@ export function TimeEntriesTable({
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <button className="p-1.5 opacity-0 group-hover:opacity-100 hover:bg-gray-200 rounded-md transition-all">
-                                  <MoreHorizontal size={16} className="text-[#475569]" />
+                                  <MoreHorizontal size={16} className="text-ink-2" />
                                 </button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
@@ -316,10 +316,10 @@ export function TimeEntriesTable({
       {Object.keys(groupedEntries).length === 0 && (
         <div className="p-12 text-center">
           <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Clock size={24} className="text-[#94A3B8]" />
+            <Clock size={24} className="text-muted-foreground" />
           </div>
-          <p className="text-[#475569] font-medium">No time entries found</p>
-          <p className="text-sm text-[#94A3B8] mt-1">Start tracking your time to see entries here</p>
+          <p className="text-ink-2 font-medium">No time entries found</p>
+          <p className="text-sm text-muted-foreground mt-1">Start tracking your time to see entries here</p>
         </div>
       )}
     </motion.div>

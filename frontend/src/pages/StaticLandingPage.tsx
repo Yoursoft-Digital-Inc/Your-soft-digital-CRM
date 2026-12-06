@@ -986,14 +986,14 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
 
   if (loadError?.fileName === fileName) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#F7F7FB] px-5 py-12">
-        <section className="w-full max-w-lg rounded-md border border-[#E4E4EE] bg-white p-7 text-center shadow-sm">
+      <main className="grid min-h-screen place-items-center bg-background px-5 py-12">
+        <section className="w-full max-w-lg rounded-md border border-border bg-card p-7 text-center shadow-sm">
           <img src="/assets/zodo-logo.png" alt="ZODO" className="mx-auto h-9 w-auto" />
-          <h1 className="mt-6 text-2xl font-bold text-[#17172F]">We could not load this page</h1>
-          <p className="mt-2 text-sm leading-6 text-[#62627A]">{loadError.message}</p>
+          <h1 className="mt-6 text-2xl font-bold text-foreground">We could not load this page</h1>
+          <p className="mt-2 text-sm leading-6 text-ink-2">{loadError.message}</p>
           <button
             type="button"
-            className="mt-6 rounded-md bg-[#6637F4] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5528DC]"
+            className="mt-6 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[#5528DC]"
             onClick={() => window.location.reload()}
           >
             Try again

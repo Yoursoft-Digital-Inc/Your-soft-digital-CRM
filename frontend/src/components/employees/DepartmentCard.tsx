@@ -100,7 +100,7 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.1 }}
       whileHover={isMobile ? undefined : { y: -4 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm overflow-hidden group"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm overflow-hidden group"
     >
       {/* Color Strip */}
       <div 
@@ -124,12 +124,12 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
               </span>
             </div>
             <div>
-              <h3 className="font-semibold text-[#0F172A]">{department.name}</h3>
+              <h3 className="font-semibold text-foreground">{department.name}</h3>
               <Badge 
                 variant={department.isActive ? 'default' : 'secondary'}
                 className={department.isActive 
                   ? 'bg-emerald-100 text-emerald-700 border-0' 
-                  : 'bg-white/5 text-[#475569]'
+                  : 'bg-white/5 text-ink-2'
                 }
               >
                 {department.isActive ? 'Active' : 'Inactive'}
@@ -183,27 +183,27 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
         </div>
 
         {/* Description */}
-        <p className="text-sm text-[#475569] mb-4 line-clamp-2">
+        <p className="text-sm text-ink-2 mb-4 line-clamp-2">
           {department.description}
         </p>
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 mb-4">
           <div className="bg-white/5 rounded-md p-3">
-            <div className="flex items-center gap-2 text-[#475569] text-xs mb-1">
+            <div className="flex items-center gap-2 text-ink-2 text-xs mb-1">
               <Users className="w-3.5 h-3.5" />
               <span>Employees</span>
             </div>
-            <p className="text-xl font-bold text-[#0F172A]">
+            <p className="text-xl font-bold text-foreground">
               {department.employeeCount}
             </p>
           </div>
           <div className="bg-white/5 rounded-md p-3">
-            <div className="flex items-center gap-2 text-[#475569] text-xs mb-1">
+            <div className="flex items-center gap-2 text-ink-2 text-xs mb-1">
               <DollarSign className="w-3.5 h-3.5" />
               <span>Budget</span>
             </div>
-            <p className="text-xl font-bold text-[#0F172A]">
+            <p className="text-xl font-bold text-foreground">
               {formatCurrency(department.budget / 1000)}k
             </p>
           </div>
@@ -212,8 +212,8 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
         {/* Employee Distribution */}
         <div className="mb-4">
           <div className="flex items-center justify-between text-sm mb-2">
-            <span className="text-[#475569]">Employee Distribution</span>
-            <span className="font-medium text-[#0F172A]">{employeePercentage}%</span>
+            <span className="text-ink-2">Employee Distribution</span>
+            <span className="font-medium text-foreground">{employeePercentage}%</span>
           </div>
           <Progress 
             value={employeePercentage} 
@@ -243,10 +243,10 @@ export const DepartmentCard: React.FC<DepartmentCardProps> = ({
               </AvatarFallback>
             </Avatar>
             <div>
-              <p className="text-sm font-medium text-[#0F172A]">
+              <p className="text-sm font-medium text-foreground">
                 {department.headName}
               </p>
-              <p className="text-xs text-[#475569]">Department Head</p>
+              <p className="text-xs text-ink-2">Department Head</p>
             </div>
           </div>
         )}

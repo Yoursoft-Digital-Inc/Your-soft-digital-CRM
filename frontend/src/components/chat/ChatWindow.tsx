@@ -81,18 +81,18 @@ export function ChatWindow({
     return (
       <div className="flex-1 flex items-center justify-center bg-white/5">
         <div className="text-center">
-          <div className="w-24 h-24 bg-[#6c5ce7]/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <MessageSquare size={40} className="text-[#6c5ce7]" />
+          <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <MessageSquare size={40} className="text-primary" />
           </div>
-          <h3 className="text-xl font-semibold text-[#0F172A] mb-2">Welcome to Messages</h3>
-          <p className="text-[#475569] max-w-sm">
+          <h3 className="text-xl font-semibold text-foreground mb-2">Welcome to Messages</h3>
+          <p className="text-ink-2 max-w-sm">
             Select a conversation from the left or start a new chat to begin messaging.
           </p>
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={onNewChat}
-            className="mt-6 px-6 py-3 bg-[#6c5ce7] text-white rounded-md font-medium hover:bg-[#6c5ce7]/90 transition-all "
+            className="mt-6 px-6 py-3 bg-primary text-primary-foreground rounded-md font-medium hover:bg-primary/90 transition-all "
           >
             <Plus size={18} className="inline mr-2" />
             Start New Chat
@@ -135,7 +135,7 @@ export function ChatWindow({
         <div className={cn("mx-auto space-y-4", isMobile ? "max-w-full" : "max-w-3xl")}>
           {/* Date Separator */}
           <div className="flex items-center justify-center my-4">
-            <div className="bg-white px-4 py-1.5 rounded-full text-xs text-[#475569] shadow-sm border border-[rgba(15,23,42,0.06)]">
+            <div className="bg-card px-4 py-1.5 rounded-full text-xs text-ink-2 shadow-sm border border-[rgba(15,23,42,0.06)]">
               Today
             </div>
           </div>
@@ -175,11 +175,11 @@ export function ChatWindow({
               className="flex gap-3"
             >
               <Avatar className="w-8 h-8 rounded-md">
-                <AvatarFallback className="bg-[#F1F5F9] text-[#0F172A] text-xs rounded-md">
+                <AvatarFallback className="bg-soft text-foreground text-xs rounded-md">
                   {getInitials(otherParticipant.name)}
                 </AvatarFallback>
               </Avatar>
-              <div className="bg-white rounded-md rounded-bl-md px-4 py-3 shadow-sm border border-[rgba(15,23,42,0.06)]">
+              <div className="bg-card rounded-md rounded-bl-md px-4 py-3 shadow-sm border border-[rgba(15,23,42,0.06)]">
                 <TypingIndicator />
               </div>
             </motion.div>

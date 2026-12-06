@@ -38,8 +38,14 @@ const mocks = {
   '@/components/ui/use-toast': 'export const useToast = () => ({ toast: globalThis.usersActionTest.toast });',
   '@/hooks/useIsMobile': 'export const useIsMobile = () => ({ isMobile: globalThis.usersActionTest.mobile });',
   '@/features/demo/DemoContext': 'export const isDemoPath = path => /^\\/demo(?:\\/|$)/.test(path);',
-  '@/components/WorkspaceThemeToggle': 'export const WorkspaceThemeToggle = () => null;',
   '@/components/NotificationBell': 'export const NotificationBell = () => null;',
+  // WorkspaceTopBar (the Planora shell top bar) dependencies that need a browser or app providers.
+  'next-themes': `export const useTheme = () => ({ theme: 'light', resolvedTheme: 'light', setTheme() {} });`,
+  '@/lib/workspace-theme': 'export const setDeviceFollowsSystemTheme = () => {}; export const syncLegacyThemeStorage = () => {};',
+  '@/lib/route-prefetch': 'export const prefetchProps = () => ({});',
+  './DemoNotificationBell': 'export const DemoNotificationBell = () => null;',
+  './WorkspaceNavigation': 'export const useWorkspaceNavigation = () => ({ activeGroup: undefined, activeItem: undefined, hrefFor: path => path });',
+  './navigation': `export const fromDemoPath = path => path === '/demo' || path === '/demo/' ? '/dashboard' : path.startsWith('/demo/') ? path.slice(5) : path;`,
   '@/components/useWorkspaceProfile': 'export const useWorkspaceProfile = () => ({ name: "QA Admin", initials: "QA" });',
   '@/components/employees/AddDepartmentDialog': 'export const AddDepartmentDialog = () => null;',
   '@/features/users/components/SuspendUsersDialog': 'export const SuspendUsersDialog = () => null;',
@@ -47,13 +53,14 @@ const mocks = {
     export const motion = new Proxy({}, { get: (_, tag) => tag });`,
   'react-router-dom': `import React from 'react';
     export const useLocation = () => ({ pathname: globalThis.usersActionTest.path });
+    export const useInRouterContext = () => true;
     export const Link = ({ to, ...props }) => React.createElement('a', { href: to, ...props });`,
 };
 async function compile(entry) {
   const result = await build({
     absWorkingDir: fileURLToPath(new URL('../', import.meta.url)), entryPoints: [entry],
     bundle: true, write: false, format: 'cjs', platform: 'node', target: 'node20',
-    tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime'],
+    tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' }, external: ['react', 'react/jsx-runtime'],
     plugins: [{ name: 'users-action-mocks', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) =>
         path in mocks || path.startsWith('@/components/ui/') ? { path, namespace: 'mock' } : undefined);
@@ -67,7 +74,8 @@ async function compile(entry) {
   return module.exports;
 }
 const UsersPage = (await compile('src/pages/Users.tsx')).default;
-const { WorkspaceCommandBar } = await compile('src/components/WorkspaceCommandBar.tsx');
+const { WorkspaceTopBar } = await compile('src/components/shell/WorkspaceTopBar.tsx');
+const { routeCopy } = await compile('src/components/shell/route-actions.ts');
 const { triggerCreateUiAction } = await compile('src/lib/app-shortcuts.ts');
 const originals = Object.fromEntries(['window', 'document', 'localStorage', 'usersActionTest'].map(key =>
   [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -81,6 +89,8 @@ beforeEach(() => {
     setItem: (key, value) => memory.set(key, String(value)) };
   globalThis.window = new EventTarget();
   window.localStorage = localStorage;
+  window.setTimeout = () => 0;
+  window.clearTimeout = () => {};
   localStorage.setItem('employee', JSON.stringify({ id: 'qa-admin', role: { name: 'admin' } }));
   globalThis.usersActionTest = {
     path: '/users', mobile: false, calls: [], toasts: [], genericCreates: 0, failure: false, sent: true,
@@ -114,7 +124,7 @@ const writes = () => usersActionTest.calls.filter(call => /^(create|invite|updat
 async function render() {
   await act(async () => {
     renderer = TestRenderer.create(React.createElement(React.Fragment, null,
-      React.createElement(WorkspaceCommandBar, { onCreate: () => usersActionTest.genericCreates++,
+      React.createElement(WorkspaceTopBar, { onCreate: () => usersActionTest.genericCreates++,
         onSave() {}, onExport() {}, onOpenSearch() {} }), React.createElement(UsersPage)));
   });
 }
@@ -254,3 +264,17 @@ test('email transport failure does not claim invitation delivery or offer duplic
   assert.equal(usersActionTest.toasts.at(-1).title, 'User Created - Email Not Sent');
   assert.equal(writes().length, 1);
 });
+for (const path of ['/users', '/demo/users']) {
+  test(`${path}: route actions map the top bar to the Users page's scoped events`, async () => {
+    const copy = routeCopy(path);
+    assert.equal(copy.action, 'Add User');
+    assert.equal(copy.primaryEvent, 'zodo:users-create');
+    assert.equal(copy.secondaryAction, 'Invite Users');
+    assert.equal(copy.secondaryEvent, 'zodo:users-invite');
+    usersActionTest.path = path;
+    await render();
+    const actions = header().findAll(node => node.type === 'button' && /\bpl-btn\b/.test(node.props.className ?? ''))
+      .map(node => text(node).trim());
+    assert.deepEqual(actions, ['Invite Users', 'Add User']);
+  });
+}

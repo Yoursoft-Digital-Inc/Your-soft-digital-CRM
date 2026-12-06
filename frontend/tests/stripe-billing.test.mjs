@@ -45,7 +45,8 @@ function mockedRequire(name) {
   if (name === 'lucide-react') return icons;
   if (name === '@/lib/utils') return { cn: (...parts) => parts.filter(Boolean).join(' ') };
   if (name === '@/lib/user-localization') return { getUserLocalizationSnapshot: () => ({ timezone: 'UTC', locale: 'en-CA' }) };
-  if (name === '@/lib/workspace-theme') return { syncLegacyThemeStorage: () => undefined };
+  if (name === '@/lib/workspace-theme') return { syncLegacyThemeStorage: () => undefined, setDeviceFollowsSystemTheme: () => undefined };
+  if (name === '@/lib/appearance-prefs') return { ACCENTS: [], readAppearancePrefs: () => ({ accent: 'blue', reduced: false, compact: false, live: true, quiet: 'off' }), updateAppearancePrefs: (patch) => ({ accent: 'blue', reduced: false, compact: false, live: true, quiet: 'off', ...patch }) };
   if (name === '@/features/settings/context/workspace-branding') return { useWorkspaceBranding: () => ({ updateBranding: () => undefined }) };
   if (name === '@/features/settings/lib/notification-preferences') return { writeStoredNotificationPreferences: () => undefined };
   if (name === '@/features/settings/components/useSettingsConfirmation') return { useSettingsConfirmation: () => ({ confirm: async () => true, confirmationDialog: null }) };
@@ -71,7 +72,16 @@ function mockedRequire(name) {
   return require(name);
 }
 async function compile(entry) {
-  const result = await build({ absWorkingDir: frontend, entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'cjs', tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime', 'axios', 'react-router-dom', 'framer-motion', 'lucide-react', 'next-themes', '@/*'] });
+  const result = await build({ absWorkingDir: frontend, entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'cjs', tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime', 'axios', 'react-router-dom', 'framer-motion', 'lucide-react', 'next-themes', '@/*'],
+    loader: { '.css': 'empty' },
+    plugins: [{ name: 'planora-kit', setup(builder) {
+      // The Planora kit only imports itself, so bundle it for real instead of mocking it.
+      builder.onResolve({ filter: /^@\/components\/planora\// }, async ({ path: spec }) => {
+        const result = await builder.resolve(spec.replace(/^@\//, './src/'), { resolveDir: frontend, kind: 'import-statement' });
+        return { path: result.path };
+      });
+    } }],
+  });
   const module = { exports: {} };
   new Function('require', 'module', 'exports', result.outputFiles[0].text)(mockedRequire, module, module.exports);
   return module.exports;

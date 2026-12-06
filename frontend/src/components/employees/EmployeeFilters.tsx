@@ -112,13 +112,13 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
   const filterPanel = (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="font-medium text-[#0F172A]">Filters</h4>
+        <h4 className="font-medium text-foreground">Filters</h4>
         {activeFiltersCount > 0 && (
           <Button
             variant="ghost"
             size="sm"
             onClick={clearFilters}
-            className="h-8 text-[#475569] hover:text-[#0F172A]"
+            className="h-8 text-ink-2 hover:text-foreground"
           >
             Clear all
           </Button>
@@ -139,7 +139,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
               />
               <label
                 htmlFor={`dept-${dept.id}`}
-                className="cursor-pointer text-sm text-[#475569]"
+                className="cursor-pointer text-sm text-ink-2"
               >
                 {dept.name}
               </label>
@@ -162,7 +162,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
               />
               <label
                 htmlFor={`status-${option.value}`}
-                className="cursor-pointer text-sm text-[#475569]"
+                className="cursor-pointer text-sm text-ink-2"
               >
                 {option.label}
               </label>
@@ -185,7 +185,7 @@ export const EmployeeFilters: React.FC<EmployeeFiltersProps> = ({
               />
               <label
                 htmlFor={`type-${option.value}`}
-                className="cursor-pointer text-sm text-[#475569]"
+                className="cursor-pointer text-sm text-ink-2"
               >
                 {option.label}
               </label>

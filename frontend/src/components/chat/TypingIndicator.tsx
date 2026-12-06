@@ -104,14 +104,14 @@ export function TypingIndicator({
                 delay: index * 0.15,
                 ease: "easeInOut",
               }}
-              className={cn(config.dot, "bg-[#6c5ce7] rounded-full")}
+              className={cn(config.dot, "bg-primary rounded-full")}
             />
           ))}
         </div>
         <motion.span
           animate={{ opacity: [0.5, 1, 0.5] }}
           transition={{ duration: 2, repeat: Infinity }}
-          className={cn(config.text, "text-[#475569] font-medium")}
+          className={cn(config.text, "text-ink-2 font-medium")}
         >
           {userName ? `${userName} is typing...` : "typing..."}
         </motion.span>
@@ -147,7 +147,7 @@ export function TypingIndicator({
         ))}
       </div>
       {userName && (
-        <span className={cn(config.text, "text-[#475569] ml-2")}>
+        <span className={cn(config.text, "text-ink-2 ml-2")}>
           {userName} is typing...
         </span>
       )}
@@ -174,7 +174,7 @@ export function PulseTypingIndicator({ className }: PulseTypingIndicatorProps) {
       {[0, 1, 2].map((index) => (
         <motion.div
           key={index}
-          className="w-2 h-2 bg-[#6c5ce7] rounded-full"
+          className="w-2 h-2 bg-primary rounded-full"
           animate={{
             scale: [1, 1.3, 1],
             opacity: [0.5, 1, 0.5],
@@ -268,7 +268,7 @@ export function BounceTypingIndicator({
         ))}
       </div>
       {userName && (
-        <span className="text-xs text-[#475569] font-medium">
+        <span className="text-xs text-ink-2 font-medium">
           {userName} is typing
         </span>
       )}

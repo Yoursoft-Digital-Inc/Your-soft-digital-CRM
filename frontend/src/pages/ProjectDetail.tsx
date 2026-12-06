@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+// Roofing job detail (/projects/:id) on the Planora template: the template
+// page head with Back/Edit actions, a header card with the house artwork as
+// the property image, a stat strip and template cards for finance, invoice,
+// production, tasks, files and activity. Data loading, stage automation and
+// the task dialog are unchanged.
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
+import Icon from "@/components/planora/tpl/Icon";
+import { Card, CardHead, PageHead, Progress as TProgress, Segmented } from "@/components/planora/tpl/ui";
 import { getFiles, type FileResponse } from "@/features/files/services/files-service";
 import { RoofingStageRail } from "@/features/projects/components/RoofingStageRail";
 import {
@@ -44,7 +49,10 @@ import {
 import { createTask, getTasks, type TaskEntity } from "@/features/tasks/services/tasks-service";
 import { getEmployees } from "@/features/users/services/users-service";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import "./project-detail-reference.css";
+import { TplLoading, TplPage } from "./Leads/tpl-kit";
+import { houseFor } from "./dashboard/Roofing";
+import "./projects-planora.css";
+
 
 function readText(value: unknown): string {
   if (typeof value === "string") return value.trim();
@@ -74,38 +82,42 @@ function getTaskStatusLabel(status: unknown): string {
     .join(" ");
 }
 
+/* Template chip tones (`.chip <tone>`). */
 function getTaskStatusTone(status: unknown): string {
   const text = readText(status).toUpperCase();
   if (text === "DONE" || text === "COMPLETED") return "green";
   if (text === "IN_PROGRESS") return "blue";
-  return "grey";
+  return "muted";
 }
 
 function getTaskPriorityTone(priority: unknown): string {
   const text = readText(priority).toUpperCase();
   if (text === "HIGH" || text === "URGENT" || text === "CRITICAL") return "red";
-  if (text === "MEDIUM" || text === "NORMAL") return "orange";
+  if (text === "MEDIUM" || text === "NORMAL") return "amber";
   return "green";
 }
 
-function getStageTagTone(stageKey: string): string {
-  switch (stageKey) {
-    case "inspection":
-      return "blue";
-    case "estimate":
-      return "orange";
-    case "insurance":
-      return "purple";
-    case "permit":
-      return "green";
-    case "production":
-      return "purple";
-    case "quality-check":
-      return "orange";
-    default:
-      return "green";
-  }
-}
+const STAGE_TONE: Record<string, string> = {
+  inspection: "blue",
+  estimate: "teal",
+  insurance: "pink",
+  permit: "amber",
+  production: "accent",
+  "quality-check": "pink",
+  completed: "green",
+  invoiced: "blue",
+};
+
+const STAGE_COLOR: Record<string, string> = {
+  inspection: "var(--blue)",
+  estimate: "var(--teal)",
+  insurance: "var(--pink)",
+  permit: "var(--amber)",
+  production: "var(--accent)",
+  "quality-check": "var(--pink)",
+  completed: "var(--green)",
+  invoiced: "var(--blue)",
+};
 
 function getToneTag(tone: string): string {
   switch (tone) {
@@ -114,11 +126,11 @@ function getToneTag(tone: string): string {
     case "info":
       return "blue";
     case "warning":
-      return "orange";
+      return "amber";
     case "danger":
       return "red";
     default:
-      return "grey";
+      return "muted";
   }
 }
 
@@ -137,63 +149,74 @@ function getMemberName(member: Record<string, unknown>): string {
   return fullName || readText(member.name) || readText(employee.department) || "Team Member";
 }
 
+const TONE_COLOR: Record<string, string> = {
+  blue: "var(--blue)",
+  orange: "var(--amber)",
+  green: "var(--green)",
+  purple: "var(--accent)",
+  red: "var(--red)",
+};
+
+/** Template stat tile (icon, label, value, note). */
 function StatCard({
   label,
   value,
   supporting,
   icon,
   tone,
+  d = 0,
 }: {
   label: string;
   value: string;
   supporting?: string;
   icon: string;
   tone: "blue" | "orange" | "green" | "purple" | "red";
+  d?: number;
 }) {
   return (
-    <div className="rp-stat-card">
-      <div className="rp-card-header">
-        <div className="rp-card-info">
-          <span className="rp-card-title">{label}</span>
-          <h2 className="rp-card-value">{value}</h2>
-          {supporting ? <span className="rp-card-subtitle">{supporting}</span> : null}
-        </div>
-        <div className={`rp-card-icon-box ${tone}`}>
-          <i className={icon} />
-        </div>
-      </div>
-    </div>
+    <Card className="jd-stat" d={d} style={{ "--kc": TONE_COLOR[tone] }}>
+      <span className="jd-stat-ic rv" style={{ "--i": 0 } as CSSProperties}>
+        <Icon name={icon} size={18} stroke={2} />
+      </span>
+      <span className="rv" style={{ "--i": 1 } as CSSProperties}>
+        <small>{label}</small>
+        <strong title={value}>{value}</strong>
+        {supporting ? <em>{supporting}</em> : null}
+      </span>
+    </Card>
   );
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-[#f1f0f8] py-2 last:border-b-0">
-      <span className="text-xs text-[#6a6a8a]">{label}</span>
-      <span className="max-w-[62%] break-words text-right text-xs font-semibold text-[#141428]">{value}</span>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
 
-function PanelHead({
-  icon,
+/** Template card with a `.card-head`. */
+function PanelCard({
   title,
   description,
+  actions,
+  children,
+  d = 0,
 }: {
-  icon: string;
   title: string;
-  description: string;
+  description?: string;
+  actions?: ReactNode;
+  children?: ReactNode;
+  d?: number;
 }) {
   return (
-    <div className="ci-card-head">
-      <div className="ci-card-icon">
-        <i className={icon} />
-      </div>
-      <div className="ci-card-titles">
-        <h2>{title}</h2>
-        <p>{description}</p>
-      </div>
-    </div>
+    <Card d={d}>
+      <CardHead title={title} sub={description}>
+        {actions}
+      </CardHead>
+      {children}
+    </Card>
   );
 }
 
@@ -437,37 +460,32 @@ export default function ProjectDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="content-area pd-page">
-        <div className="space-y-4">
-          <Skeleton className="h-14 w-full rounded-[16px]" />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <Skeleton key={index} className="h-[104px] w-full rounded-[14px]" />
-            ))}
-          </div>
-          <Skeleton className="h-64 w-full rounded-[16px]" />
-        </div>
-      </div>
+      <TplPage root="jd-page" testId="project-detail-page">
+        <PageHead title="Roofing Job" eyebrow="Jobs" sub="Loading the job record…" />
+        <Card d={80}>
+          <TplLoading rows={4} />
+        </Card>
+      </TplPage>
     );
   }
 
   if (!project) {
     return (
-      <div className="content-area pd-page">
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <div className="ir-form-card w-full max-w-lg text-center">
-            <div className="ir-stat-icon red mx-auto">
-              <i className="fa-solid fa-circle-exclamation" />
-            </div>
-            <h2 className="ir-title mt-4 text-[22px]">Roofing job not found</h2>
-            <p className="ir-subtitle">The project may have been deleted or the link is no longer valid.</p>
-            <button type="button" className="ir-btn-ghost mt-5" onClick={() => navigate("/projects")}>
-              <i className="fa-solid fa-arrow-left" />
-              Back to Operations Board
+      <TplPage root="jd-page" testId="project-detail-page">
+        <PageHead title="Roofing job not found" eyebrow="Jobs" />
+        <Card d={80}>
+          <div className="empty">
+            <span className="empty-ic" style={{ background: "var(--red-bg)", color: "var(--red)" }}>
+              <Icon name="info" size={22} />
+            </span>
+            <strong>Roofing job not found</strong>
+            <p>The project may have been deleted or the link is no longer valid.</p>
+            <button type="button" className="btn outline" onClick={() => navigate("/projects")}>
+              <Icon name="arrowLeft" size={16} /> Back to Operations Board
             </button>
           </div>
-        </div>
-      </div>
+        </Card>
+      </TplPage>
     );
   }
 
@@ -556,259 +574,242 @@ export default function ProjectDetailPage() {
   })();
 
   const taskSuggestionChip =
-    "inline-flex items-center gap-1.5 rounded-[10px] border border-[#e4e1f3] bg-white px-3 py-1.5 text-xs font-semibold text-[#1a1a2e] transition-colors hover:border-[#c9c0f5] hover:text-[#4413f6]";
-  const softTile = "rounded-[12px] border border-[#eceafb] bg-white p-4 shadow-[0_1px_3px_rgba(30,20,90,0.04)]";
+    "inline-flex items-center gap-1.5 rounded-[10px] border border-primary/20 bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-line-2 hover:text-primary";
+
+  const stageColor = STAGE_COLOR[stageKey] ?? "var(--accent)";
+  const completionPct = displayTasks.length ? Math.round((doneTasks / displayTasks.length) * 100) : 0;
+  const goToFiles = () => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`);
 
   return (
-    <div className="content-area pd-page">
-      {/* ===== HERO ===== */}
-      <section className="ir-hero">
-        <div className="ir-hero-copy">
-          <div className="ir-hero-art" aria-hidden="true">
-            <img
-              src="/assets/zodo-reference/roofing-project/bluehouse-roofingp.svg"
-              alt=""
-              className="h-full w-full object-contain"
-            />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`rp-tag ${getStageTagTone(stageKey)}`}>{stageMeta.label}</span>
-              <span className="rp-tag blue">{getProjectJobType(project)}</span>
-              <span className="rp-tag orange">Priority: {getProjectPriorityLabel(project)}</span>
-              {stageKey === "production" ? (
-                <span className="rp-tag green">
-                  <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" /> Production Live
-                </span>
-              ) : null}
-            </div>
-            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8aa8]">{getProjectCode(project)}</p>
-            <h1 className="ir-title">{project.name}</h1>
-            <p className="ir-subtitle">
-              {getProjectClientName(project)}
-              {project.description ? ` • ${project.description}` : ""}
-            </p>
-          </div>
-        </div>
-        <div className="ir-hero-actions">
-          <button type="button" className="ir-btn-ghost" onClick={() => navigate("/projects")}>
-            <i className="fa-solid fa-arrow-left" aria-hidden="true" />
-            Back to Board
-          </button>
-          <button type="button" className="ir-btn-primary" onClick={() => navigate(`/projects/${id}/edit`)}>
-            <i className="fa-solid fa-pen" aria-hidden="true" />
-            Edit Job
-          </button>
-        </div>
-      </section>
+    <TplPage root={isMobile ? "jd-page has-bar" : "jd-page"} testId="project-detail-page">
+      <PageHead
+        title={project.name || "Roofing Job"}
+        eyebrow={`Jobs · ${getProjectCode(project)}`}
+        sub={`${getProjectClientName(project)}${project.description ? ` • ${project.description}` : ""}`}
+      >
+        <button type="button" className="btn outline" onClick={() => navigate("/projects")}>
+          <Icon name="arrowLeft" size={17} /> Back to Board
+        </button>
+        <button type="button" className="btn accent" onClick={() => navigate(`/projects/${id}/edit`)}>
+          <Icon name="pencil" size={17} /> Edit Job
+        </button>
+      </PageHead>
 
-      {/* ===== KPI GRID ===== */}
-      <div ref={overviewRef} className="rp-kpi-grid">
+      {/* ===== HEADER CARD: property image + job facts ===== */}
+      <Card className="jd-hero" d={60}>
+        <div className="jd-hero-art rv" style={{ "--i": 0 } as CSSProperties}>
+          <img src={houseFor(0)} alt={`${project.name} property`} />
+          <span className={`chip sm ${STAGE_TONE[stageKey] ?? "muted"}`}>
+            <span className="chip-dot" />
+            {stageMeta.label}
+          </span>
+        </div>
+        <div className="jd-hero-body">
+          <div className="jd-tags rv" style={{ "--i": 1 } as CSSProperties}>
+            <span className="chip sm blue">{getProjectJobType(project)}</span>
+            <span className="chip sm amber">Priority: {getProjectPriorityLabel(project)}</span>
+            <span className="chip sm muted">{workStatus}</span>
+            {stageKey === "production" ? (
+              <span className="chip sm green">
+                <Icon name="sparkle" size={13} /> Production Live
+              </span>
+            ) : null}
+          </div>
+          <dl className="jd-facts rv" style={{ "--i": 2 } as CSSProperties}>
+            <div>
+              <dt><Icon name="building" size={13} /> Client</dt>
+              <dd title={getProjectClientName(project)}>{getProjectClientName(project)}</dd>
+            </div>
+            <div>
+              <dt><Icon name="pin" size={13} /> Job Site</dt>
+              <dd title={getProjectSite(project)}>{getProjectSite(project)}</dd>
+            </div>
+            <div>
+              <dt><Icon name="calendar" size={13} /> Target Finish</dt>
+              <dd title={formatRelativeTimeline(dueDate)}>{formatTimelineDate(dueDate)}</dd>
+            </div>
+            <div>
+              <dt><Icon name="users" size={13} /> Crew</dt>
+              <dd title={crewSummary}>{crewSummary}</dd>
+            </div>
+          </dl>
+          <div className="jd-progress rv" style={{ "--i": 3 } as CSSProperties}>
+            <TProgress value={Math.min(Math.max(progress, 0), 100)} color={progress >= 100 ? "var(--green)" : stageColor} />
+            <b>{progress}% complete</b>
+          </div>
+          <p className="jd-muted rv" style={{ "--i": 4, margin: 0 } as CSSProperties}>
+            Next: <b>{getNextAction(project)}</b> · {formatRelativeTimeline(dueDate)}
+          </p>
+        </div>
+      </Card>
+
+      {/* ===== STAT STRIP ===== */}
+      <div ref={overviewRef} className="jd-stats">
         <StatCard
           label="Contract Value"
           value={formatCurrency(contractValue, currencyCode)}
           supporting="Booked revenue for this job"
-          icon="fa-solid fa-file-invoice-dollar"
+          icon="receipt"
           tone="purple"
+          d={120}
         />
         <StatCard
           label="Estimated Cost"
           value={formatCurrency(toNumber(project.estimatedCost), currencyCode)}
           supporting="Expected production spend"
-          icon="fa-solid fa-calculator"
+          icon="layers"
           tone="blue"
+          d={170}
         />
         <StatCard
           label="Actual Cost"
           value={formatCurrency(actualCost, currencyCode)}
           supporting="Materials, labor, and expenses"
-          icon="fa-solid fa-money-bill-trend-up"
+          icon="dollar"
           tone="red"
+          d={220}
         />
         <StatCard
           label="Gross Profit"
           value={formatCurrency(grossProfit, currencyCode)}
           supporting="Revenue minus actual cost"
-          icon="fa-solid fa-arrow-trend-up"
+          icon="trend"
           tone="green"
+          d={270}
         />
         <StatCard
           label="Profit Margin"
           value={`${profitMargin.toFixed(1)}%`}
           supporting="Margin on contract value"
-          icon="fa-solid fa-percent"
+          icon="percent"
           tone="green"
+          d={320}
         />
         <StatCard
           label="Progress"
           value={`${progress}%`}
           supporting="Job completion"
-          icon="fa-solid fa-gauge-high"
+          icon="chart"
           tone="orange"
+          d={370}
         />
       </div>
 
-      {isMobile && (
-        <div className="sticky top-3 z-20 mb-4 overflow-x-auto rounded-2xl bg-white p-2 shadow-[0_2px_10px_rgba(30,30,63,0.06)]">
-          <Tabs value={mobileSection} onValueChange={(value) => scrollToSection(value as "overview" | "tasks" | "files" | "timeline")}>
-            <TabsList className="inline-flex w-max rounded-2xl bg-[#f7f7fb]">
-              <TabsTrigger value="overview" className="rounded-xl px-4">Overview</TabsTrigger>
-              <TabsTrigger value="tasks" className="rounded-xl px-4">Tasks</TabsTrigger>
-              <TabsTrigger value="files" className="rounded-xl px-4">Files</TabsTrigger>
-              <TabsTrigger value="timeline" className="rounded-xl px-4">Timeline</TabsTrigger>
-            </TabsList>
-          </Tabs>
+      {isMobile ? (
+        <div className="jd-mobile-tabs">
+          <Segmented
+            size="sm"
+            label="Job sections"
+            value={mobileSection}
+            onChange={(value: "overview" | "tasks" | "files" | "timeline") => scrollToSection(value)}
+            items={[
+              { value: "overview", label: "Overview" },
+              { value: "tasks", label: "Tasks" },
+              { value: "files", label: "Files" },
+              { value: "timeline", label: "Timeline" },
+            ]}
+          />
         </div>
-      )}
+      ) : null}
 
-      <div className="ir-workspace">
+      <div className="jd-split">
         {/* ===== MAIN COLUMN ===== */}
-        <div className="ir-form-col">
-          {/* Financial breakdown */}
-          <article className="ir-form-card">
-            <PanelHead
-              icon="fa-solid fa-chart-pie"
-              title="Financial Visibility"
-              description="Contract value, actual spend, and profitability while the job moves through the board."
-            />
-            <dl className="ir-summary-list mt-4">
-              <div>
-                <dt>Material Cost</dt>
-                <dd>{formatCurrency(materialCost, currencyCode)}</dd>
-              </div>
-              <div>
-                <dt>Labor Cost</dt>
-                <dd>{formatCurrency(laborCost, currencyCode)}</dd>
-              </div>
-              <div>
-                <dt>Other Expenses</dt>
-                <dd>{formatCurrency(expenseCost, currencyCode)}</dd>
-              </div>
-              <div>
-                <dt>Estimated Cost</dt>
-                <dd>{formatCurrency(toNumber(project.estimatedCost), currencyCode)}</dd>
-              </div>
-              <div>
-                <dt>Gross Profit</dt>
-                <dd>{formatCurrency(grossProfit, currencyCode)}</dd>
-              </div>
-              <div>
-                <dt>Profit Margin</dt>
-                <dd>{profitMargin.toFixed(1)}%</dd>
-              </div>
+        <div className="jd-col">
+          <PanelCard
+            d={300}
+            title="Financial Visibility"
+            description="Contract value, actual spend, and profitability while the job moves through the board."
+          >
+            <dl className="jd-kv cols">
+              <DetailRow label="Material Cost" value={formatCurrency(materialCost, currencyCode)} />
+              <DetailRow label="Labor Cost" value={formatCurrency(laborCost, currencyCode)} />
+              <DetailRow label="Other Expenses" value={formatCurrency(expenseCost, currencyCode)} />
+              <DetailRow label="Estimated Cost" value={formatCurrency(toNumber(project.estimatedCost), currencyCode)} />
+              <DetailRow label="Gross Profit" value={formatCurrency(grossProfit, currencyCode)} />
+              <DetailRow label="Profit Margin" value={`${profitMargin.toFixed(1)}%`} />
             </dl>
-          </article>
+          </PanelCard>
 
-          {/* Invoice preview */}
-          <article className="ir-form-card">
-            <div className="ci-card-head">
-              <div className="ci-card-icon">
-                <i className="fa-solid fa-file-invoice" />
-              </div>
-              <div className="ci-card-titles">
-                <h2>Invoice Preview</h2>
-                <p>This job continuously builds the invoice draft so billing is ready when the roof is done.</p>
-              </div>
-              {liveInvoice ? (
-                <div className="ci-due-card">
-                  <div className="ci-due-text">
-                    <span className="ci-due-label">Draft total</span>
-                    <span className="ci-due-value">{formatCurrency(liveInvoiceTotal, currencyCode)}</span>
+          <PanelCard
+            d={360}
+            title="Invoice Preview"
+            description="This job continuously builds the invoice draft so billing is ready when the roof is done."
+            actions={liveInvoice ? <span className="chip accent">Draft total {formatCurrency(liveInvoiceTotal, currencyCode)}</span> : null}
+          >
+            <div className="jd-invoice">
+              <div>
+                <div className="jd-tile">
+                  <small>Draft Status</small>
+                  <div className="jd-chips">
+                    <span className="chip sm blue">{liveInvoice ? liveInvoiceStatus.replace(/_/g, " ") : "Draft pending"}</span>
+                    <span className="chip sm green">{isCompletedJob ? "Ready for review" : "Auto-sync active"}</span>
                   </div>
-                </div>
-              ) : null}
-            </div>
-
-            <div className="mt-5 grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
-              <div className="space-y-4">
-                <div className={softTile}>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Draft Status</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="rp-tag blue">{liveInvoice ? liveInvoiceStatus.replace(/_/g, " ") : "Draft pending"}</span>
-                    <span className="rp-tag green">{isCompletedJob ? "Ready for review" : "Auto-sync active"}</span>
-                  </div>
-
-                  <div className="mt-3">
+                  <div>
                     {isCompletedJob && liveInvoice ? (
                       <button
                         type="button"
-                        className="ci-primary-btn"
+                        className="btn sm accent"
                         onClick={() =>
                           navigate(
                             `/invoice/create?projectId=${encodeURIComponent(project.id)}&invoiceId=${encodeURIComponent(readText(liveInvoice.id))}&mode=review`,
                           )
                         }
                       >
-                        <i className="fa-solid fa-file-lines" aria-hidden="true" />
+                        <Icon name="file" size={15} />
                         Review &amp; Send Invoice
                       </button>
                     ) : (
-                      <button type="button" className="ci-ghost-btn" onClick={() => navigate(`/projects/${id}/edit`)}>
-                        <i className="fa-solid fa-pen" aria-hidden="true" />
+                      <button type="button" className="btn sm outline" onClick={() => navigate(`/projects/${id}/edit`)}>
+                        <Icon name="pencil" size={15} />
                         Update Job Costs
                       </button>
                     )}
                   </div>
-
-                  <div className="mt-4">
+                  <dl className="jd-kv">
                     <DetailRow label="Client" value={getProjectClientName(project)} />
                     <DetailRow label="Job Site" value={getProjectSite(project)} />
                     <DetailRow label="Linked Quote" value={readText(project.quote?.quoteNumber) || "No estimate linked"} />
                     <DetailRow label="Sync Mode" value={isCompletedJob ? "Locked on completion" : "Live with every job update"} />
-                  </div>
+                  </dl>
                 </div>
 
                 {missedBillingAmount > 0 ? (
-                  <div className="rounded-[14px] border border-[#fde9c8] bg-[#fffaf2] p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="ir-stat-icon orange">
-                        <i className="fa-solid fa-circle-exclamation" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#141428]">
-                          You forgot to bill {formatCurrency(missedBillingAmount, currencyCode)}
-                        </p>
-                        <p className="mt-1 text-xs text-[#8a8aa8]">
-                          Some labor or add-ons are still outside the live invoice draft.
-                        </p>
-                        <div className="mt-3 space-y-2">
-                          {missedBillingRows.map((row) => (
-                            <div
-                              key={row.label}
-                              className="flex items-center justify-between rounded-[10px] border border-[#f3ead9] bg-white px-3 py-2 text-xs"
-                            >
-                              <span className="text-[#6a6a8a]">{row.label}</span>
-                              <span className="font-semibold text-[#141428]">{formatCurrency(row.value, currencyCode)}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                  <div className="jd-alert">
+                    <span>
+                      <Icon name="info" size={17} />
+                    </span>
+                    <div>
+                      <strong>You forgot to bill {formatCurrency(missedBillingAmount, currencyCode)}</strong>
+                      <p>Some labor or add-ons are still outside the live invoice draft.</p>
+                      <ul>
+                        {missedBillingRows.map((row) => (
+                          <li key={row.label}>
+                            <span>{row.label}</span>
+                            <b>{formatCurrency(row.value, currencyCode)}</b>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   </div>
                 ) : (
-                  <div className="ir-status-card">
-                    <div className="ir-status-icon">
-                      <i className="fa-solid fa-circle-check" />
-                    </div>
+                  <div className="jd-alert ok">
+                    <span>
+                      <Icon name="checkCircle" size={17} />
+                    </span>
                     <div>
-                      <h3>Billing coverage looks clean</h3>
+                      <strong>Billing coverage looks clean</strong>
                       <p>Materials, billable labor, and selected add-ons are flowing into the invoice draft automatically.</p>
                     </div>
                   </div>
                 )}
 
                 {invoiceSuggestions.length > 0 ? (
-                  <div className={softTile}>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Smart Suggestions</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="jd-tile">
+                    <small>Smart Suggestions</small>
+                    <div className="jd-chips">
                       {invoiceSuggestions.map((suggestion) => (
-                        <button
-                          key={suggestion}
-                          type="button"
-                          className={taskSuggestionChip}
-                          onClick={() => navigate(`/projects/${id}/edit`)}
-                        >
-                          <i className="fa-solid fa-wand-magic-sparkles text-[#4413f6]" aria-hidden="true" />
+                        <button key={suggestion} type="button" className="chip accent" onClick={() => navigate(`/projects/${id}/edit`)}>
+                          <Icon name="sparkle" size={13} />
                           {suggestion}
                         </button>
                       ))}
@@ -819,39 +820,34 @@ export default function ProjectDetailPage() {
 
               <div>
                 {!liveInvoice ? (
-                  <div className="flex h-full flex-col items-center justify-center rounded-[14px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-6 py-12 text-center">
-                    <i className="fa-regular fa-file-lines text-3xl text-[#a0a0b8]" aria-hidden="true" />
-                    <h3 className="mt-4 text-base font-bold text-[#141428]">Invoice draft is being prepared</h3>
-                    <p className="mt-2 max-w-sm text-xs text-[#8a8aa8]">
-                      Link this job to a client estimate and the invoice preview will appear here automatically.
-                    </p>
+                  <div className="jd-empty-box">
+                    <Icon name="file" size={26} />
+                    <strong>Invoice draft is being prepared</strong>
+                    <span>Link this job to a client estimate and the invoice preview will appear here automatically.</span>
                   </div>
                 ) : (
-                  <div className="ci-preview">
-                    <div className="ci-preview-top">
-                      <div className="ci-preview-brand">
-                        <i className="fa-solid fa-house-chimney text-xl text-[#4413f6]" aria-hidden="true" />
-                        <div>
-                          <strong>{readText(liveInvoice.invoiceNumber) || "Draft invoice"}</strong>
-                          <span>{isCompletedJob ? "Final values locked" : "Live draft"}</span>
-                        </div>
+                  <div className="jd-preview">
+                    <div className="jd-preview-top">
+                      <div>
+                        <strong>{readText(liveInvoice.invoiceNumber) || "Draft invoice"}</strong>
+                        <small>{isCompletedJob ? "Final values locked" : "Live draft"}</small>
                       </div>
-                      <div className="ci-preview-meta">
-                        <h3>INVOICE</h3>
-                        <p>{formatCurrency(liveInvoiceTotal, currencyCode)}</p>
+                      <div>
+                        <h4>INVOICE</h4>
+                        <b>{formatCurrency(liveInvoiceTotal, currencyCode)}</b>
                       </div>
                     </div>
 
-                    <div className="ci-preview-cols">
-                      <div className="ci-preview-col">
-                        <h4>Billed To</h4>
+                    <div className="jd-preview-cols">
+                      <div>
+                        <h5>Billed To</h5>
                         <p>
                           {getProjectClientName(project)}
                           <span>{getProjectSite(project)}</span>
                         </p>
                       </div>
-                      <div className="ci-preview-col">
-                        <h4>Sync</h4>
+                      <div>
+                        <h5>Sync</h5>
                         <p>
                           {isCompletedJob ? "Locked on completion" : "Live with every update"}
                           <span>{liveInvoiceStatus.replace(/_/g, " ")}</span>
@@ -859,28 +855,30 @@ export default function ProjectDetailPage() {
                       </div>
                     </div>
 
-                    <table className="ci-preview-table">
-                      <thead>
-                        <tr>
-                          <th>Line Item</th>
-                          <th style={{ textAlign: "right" }}>Qty</th>
-                          <th style={{ textAlign: "right" }}>Rate</th>
-                          <th style={{ textAlign: "right" }}>Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {liveInvoiceItems.map((item, index) => (
-                          <tr key={`${readText(item.description)}-${index}`}>
-                            <td>{readText(item.description) || "Line item"}</td>
-                            <td style={{ textAlign: "right" }}>{toNumber(item.quantity).toFixed(2)}</td>
-                            <td style={{ textAlign: "right" }}>{formatCurrency(toNumber(item.unitPrice), currencyCode)}</td>
-                            <td style={{ textAlign: "right" }}>{formatCurrency(toNumber(item.amount), currencyCode)}</td>
+                    <div className="table-wrap">
+                      <table className="table">
+                        <thead>
+                          <tr>
+                            <th>Line Item</th>
+                            <th style={{ textAlign: "right" }}>Qty</th>
+                            <th style={{ textAlign: "right" }}>Rate</th>
+                            <th style={{ textAlign: "right" }}>Amount</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {liveInvoiceItems.map((item, index) => (
+                            <tr key={`${readText(item.description)}-${index}`} style={{ "--i": index } as CSSProperties}>
+                              <td>{readText(item.description) || "Line item"}</td>
+                              <td style={{ textAlign: "right" }}>{toNumber(item.quantity).toFixed(2)}</td>
+                              <td style={{ textAlign: "right" }}>{formatCurrency(toNumber(item.unitPrice), currencyCode)}</td>
+                              <td style={{ textAlign: "right", fontWeight: 700 }}>{formatCurrency(toNumber(item.amount), currencyCode)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
 
-                    <div className="ci-preview-totals">
+                    <div className="jd-totals">
                       <div>
                         <span>Subtotal</span>
                         <strong>{formatCurrency(liveInvoiceSubtotal, currencyCode)}</strong>
@@ -893,7 +891,7 @@ export default function ProjectDetailPage() {
                         <span>Paid</span>
                         <strong>{formatCurrency(liveInvoiceAmountPaid, currencyCode)}</strong>
                       </div>
-                      <div className="ci-preview-grand">
+                      <div>
                         <span>Amount Due</span>
                         <strong>{formatCurrency(liveInvoiceAmountDue || liveInvoiceTotal, currencyCode)}</strong>
                       </div>
@@ -902,86 +900,74 @@ export default function ProjectDetailPage() {
                 )}
               </div>
             </div>
-          </article>
+          </PanelCard>
 
-          {/* Production */}
-          <article className="ir-form-card">
-            <PanelHead
-              icon="fa-solid fa-helmet-safety"
-              title="Production"
-              description="Crew readiness, permit and insurance checkpoints, and field execution details for this roofing job."
-            />
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className={softTile}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Crew Assigned</p>
-                <p className="mt-2 text-base font-bold text-[#141428]">{crewSummary}</p>
-                <p className="mt-1 text-xs text-[#8a8aa8]">
-                  {hasCrewAssignment ? "Crew assignment captured for this job" : "Assign a crew when production is ready"}
-                </p>
+          <PanelCard
+            d={420}
+            title="Production"
+            description="Crew readiness, permit and insurance checkpoints, and field execution details for this roofing job."
+          >
+            <div className="jd-tiles">
+              <div className="jd-tile">
+                <small>Crew Assigned</small>
+                <strong>{crewSummary}</strong>
+                <p>{hasCrewAssignment ? "Crew assignment captured for this job" : "Assign a crew when production is ready"}</p>
               </div>
 
-              <div className={softTile}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Work Status</p>
-                <p className="mt-2 text-base font-bold text-[#141428]">{workStatus}</p>
-                <p className="mt-1 text-xs text-[#8a8aa8]">
-                  {stageKey === "production" ? "This job is currently in field operations." : "Move the job to Production when crews are scheduled."}
-                </p>
+              <div className="jd-tile">
+                <small>Work Status</small>
+                <strong>{workStatus}</strong>
+                <p>{stageKey === "production" ? "This job is currently in field operations." : "Move the job to Production when crews are scheduled."}</p>
               </div>
 
-              <div className={softTile}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Permit</p>
-                <div className="mt-2">
-                  <span className={`rp-tag ${getToneTag(permit.tone)}`}>{permit.label}</span>
+              <div className="jd-tile">
+                <small>Permit</small>
+                <div>
+                  <span className={`chip sm ${getToneTag(permit.tone)}`}>{permit.label}</span>
                 </div>
-                <div className="mt-3">
+                <dl className="jd-kv">
                   <DetailRow label="Permit Number" value={readText(project.permitNumber) || "Not captured"} />
                   <DetailRow label="Submitted" value={formatTimelineDate(project.permitPulledDate)} />
                   <DetailRow label="Approved" value={formatTimelineDate(project.permitApprovedDate)} />
-                </div>
+                </dl>
               </div>
 
-              <div className={softTile}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Insurance</p>
-                <div className="mt-2">
-                  <span className={`rp-tag ${getToneTag(insurance.tone)}`}>{insurance.label}</span>
+              <div className="jd-tile">
+                <small>Insurance</small>
+                <div>
+                  <span className={`chip sm ${getToneTag(insurance.tone)}`}>{insurance.label}</span>
                 </div>
-                <div className="mt-3">
+                <dl className="jd-kv">
                   <DetailRow label="Carrier" value={readText(project.insuranceCompany) || "Not needed"} />
                   <DetailRow label="Claim #" value={readText(project.claimNumber) || "Not captured"} />
                   <DetailRow label="Policy #" value={readText(project.policyNumber) || "Not captured"} />
-                </div>
+                </dl>
               </div>
-            </div>
 
-            <div className="mt-4 grid gap-4 xl:grid-cols-2">
-              <div className={softTile}>
-                <h3 className="text-sm font-bold text-[#141428]">Field Snapshot</h3>
-                <div className="mt-3">
+              <div className="jd-tile">
+                <small>Field Snapshot</small>
+                <dl className="jd-kv">
                   <DetailRow label="Start Date" value={formatTimelineDate(startDate)} />
                   <DetailRow label="Target Finish" value={formatTimelineDate(dueDate)} />
                   <DetailRow label="Job Site" value={getProjectSite(project)} />
                   <DetailRow label="Roof Type" value={readText(project.roofType) || "Not captured"} />
                   <DetailRow label="Manufacturer" value={readText(project.shingleManufacturer) || "Not captured"} />
                   <DetailRow label="Color" value={readText(project.shingleColor) || "Not captured"} />
-                </div>
+                </dl>
               </div>
 
-              <div className="flex flex-col gap-4">
-                <div className="rounded-[14px] border border-[#eceafb] bg-[#fbfaff] p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4413f6]">Overview</p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#3a3a3a]">
-                    {stageMeta.description}. Current next step:{" "}
-                    <span className="font-bold text-[#141428]">{getNextAction(project)}</span>.
-                  </p>
+              <div className="jd-col" style={{ gap: 14, alignContent: "start" }}>
+                <div className="jd-note">
+                  <small>Overview</small>
+                  {stageMeta.description}. Current next step: <b>{getNextAction(project)}</b>.
                 </div>
 
                 {members.length > 0 ? (
-                  <div className={softTile}>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Assigned Team</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="jd-tile">
+                    <small>Assigned Team</small>
+                    <div className="jd-chips">
                       {members.slice(0, 8).map((member) => (
-                        <span key={readText(member.id) || getMemberName(member)} className="rp-tag purple">
+                        <span key={readText(member.id) || getMemberName(member)} className="chip sm accent">
                           {getMemberName(member)}
                         </span>
                       ))}
@@ -990,285 +976,185 @@ export default function ProjectDetailPage() {
                 ) : null}
               </div>
             </div>
-          </article>
+          </PanelCard>
 
-          {/* Tasks */}
-          <article ref={tasksRef} className="ir-form-card">
-            <div className="ci-card-head">
-              <div className="ci-card-icon">
-                <i className="fa-regular fa-square-check" />
-              </div>
-              <div className="ci-card-titles">
-                <h2>Tasks</h2>
-                <p>Roofing-specific work items for inspection, permit coordination, installation, and closeout.</p>
-              </div>
-              <div className="ml-auto">
-                <button type="button" className="ci-primary-btn" onClick={() => setShowAddTask(true)}>
-                  <i className="fa-solid fa-plus" aria-hidden="true" />
-                  Add Roofing Task
+          <div ref={tasksRef}>
+            <PanelCard
+              d={480}
+              title="Tasks"
+              description="Roofing-specific work items for inspection, permit coordination, installation, and closeout."
+              actions={
+                <button type="button" className="btn sm accent" onClick={() => setShowAddTask(true)}>
+                  <Icon name="plus" size={15} /> Add Roofing Task
                 </button>
+              }
+            >
+              <div className="jd-chips" style={{ marginBottom: 16 }}>
+                {ROOFING_TASK_SUGGESTIONS.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    className="chip"
+                    onClick={() => setNewTask((current) => ({ ...current, title: suggestion }))}
+                  >
+                    {suggestion}
+                  </button>
+                ))}
               </div>
-            </div>
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              {ROOFING_TASK_SUGGESTIONS.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  onClick={() => setNewTask((current) => ({ ...current, title: suggestion }))}
-                  className={taskSuggestionChip}
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
+              <div className="jd-stats three" style={{ marginBottom: 16 }}>
+                <StatCard label="Open Tasks" value={String(displayTasks.length - doneTasks)} icon="clock" tone="orange" />
+                <StatCard label="Completed" value={String(doneTasks)} icon="checkCircle" tone="green" />
+                <StatCard label="Completion" value={`${completionPct}%`} icon="chart" tone="purple" />
+              </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="ir-stat-card">
-                <div className="ir-stat-icon orange">
-                  <i className="fa-regular fa-clock" />
-                </div>
-                <div>
-                  <strong>{displayTasks.length - doneTasks}</strong>
-                  <span>Open Tasks</span>
-                </div>
-              </div>
-              <div className="ir-stat-card">
-                <div className="ir-stat-icon green">
-                  <i className="fa-solid fa-circle-check" />
-                </div>
-                <div>
-                  <strong>{doneTasks}</strong>
-                  <span>Completed</span>
-                </div>
-              </div>
-              <div className="ir-stat-card">
-                <div className="ir-stat-icon purple">
-                  <i className="fa-solid fa-gauge-high" />
-                </div>
-                <div>
-                  <strong>{displayTasks.length ? Math.round((doneTasks / displayTasks.length) * 100) : 0}%</strong>
-                  <span>Completion</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4">
               {loadingTasks ? (
-                <div className="flex items-center justify-center py-10 text-sm text-[#8a8aa8]">
-                  <i className="fa-solid fa-circle-notch fa-spin mr-2 text-[#4413f6]" aria-hidden="true" />
-                  Loading roofing tasks...
-                </div>
+                <TplLoading rows={3} />
               ) : displayTasks.length === 0 ? (
-                <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-6 py-12 text-center">
-                  <i className="fa-regular fa-square-check text-3xl text-[#a0a0b8]" aria-hidden="true" />
-                  <h3 className="mt-3 text-base font-bold text-[#141428]">No tasks on this job yet</h3>
-                  <p className="mt-2 max-w-md text-xs text-[#8a8aa8]">
-                    Start with inspection, permit submission, or material ordering so the crew has a clear next step.
-                  </p>
+                <div className="jd-empty-box">
+                  <Icon name="checkCircle" size={26} />
+                  <strong>No tasks on this job yet</strong>
+                  <span>Start with inspection, permit submission, or material ordering so the crew has a clear next step.</span>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="jd-tasks">
                   {displayTasks.map((task, index) => (
-                    <div
-                      key={readText(task.id) || `${task.normalizedTitle}-${index}`}
-                      className="rounded-[14px] border border-[#ececf4] bg-white p-4 shadow-[0_2px_8px_rgba(30,30,63,0.03)] transition-shadow hover:border-[#d9d4f8] hover:shadow-[0_8px_18px_rgba(108,92,231,0.08)]"
-                    >
-                      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className={`rp-tag ${getTaskStatusTone(task.status)}`}>{task.statusLabel}</span>
-                            <span className={`rp-tag ${getTaskPriorityTone(task.priority)}`}>{readText(task.priority) || "Medium"}</span>
-                          </div>
-                          <h3 className="mt-2 text-sm font-bold text-[#141428]">{task.normalizedTitle}</h3>
-                          {readText(task.description) ? (
-                            <p className="mt-1 text-xs text-[#6a6a8a]">{readText(task.description)}</p>
-                          ) : null}
+                    <div key={readText(task.id) || `${task.normalizedTitle}-${index}`} className="jd-task">
+                      <div style={{ minWidth: 0 }}>
+                        <div className="jd-chips">
+                          <span className={`chip sm ${getTaskStatusTone(task.status)}`}>{task.statusLabel}</span>
+                          <span className={`chip sm ${getTaskPriorityTone(task.priority)}`}>{readText(task.priority) || "Medium"}</span>
                         </div>
-
-                        <div className="grid gap-2 sm:grid-cols-3 lg:min-w-[360px]">
-                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Due</p>
-                            <p className="mt-1 text-xs font-semibold text-[#141428]">{formatTimelineDate(readText(task.dueDate))}</p>
-                          </div>
-                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Assignee</p>
-                            <p className="mt-1 truncate text-xs font-semibold text-[#141428]">{getAssigneeLabel(task)}</p>
-                          </div>
-                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Relative</p>
-                            <p className="mt-1 text-xs font-semibold text-[#141428]">{formatRelativeTimeline(readText(task.dueDate))}</p>
-                          </div>
-                        </div>
+                        <h3>{task.normalizedTitle}</h3>
+                        {readText(task.description) ? <p>{readText(task.description)}</p> : null}
                       </div>
+
+                      <dl>
+                        <div>
+                          <dt>Due</dt>
+                          <dd>{formatTimelineDate(readText(task.dueDate))}</dd>
+                        </div>
+                        <div>
+                          <dt>Assignee</dt>
+                          <dd title={getAssigneeLabel(task)}>{getAssigneeLabel(task)}</dd>
+                        </div>
+                        <div>
+                          <dt>Relative</dt>
+                          <dd>{formatRelativeTimeline(readText(task.dueDate))}</dd>
+                        </div>
+                      </dl>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
-          </article>
+            </PanelCard>
+          </div>
 
-          {/* Files */}
-          <article ref={filesRef} className="ir-form-card">
-            <div className="ci-card-head">
-              <div className="ci-card-icon">
-                <i className="fa-regular fa-folder-open" />
-              </div>
-              <div className="ci-card-titles">
-                <h2>Files</h2>
-                <p>Documents are grouped the way a roofing team expects: inspection, contract, permit, insurance, and operations.</p>
-              </div>
-              <div className="ml-auto">
-                <button
-                  type="button"
-                  className="ci-ghost-btn"
-                  onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
-                >
-                  <i className="fa-solid fa-upload" aria-hidden="true" />
-                  Manage Files
+          <div ref={filesRef}>
+            <PanelCard
+              d={540}
+              title="Files"
+              description="Documents are grouped the way a roofing team expects: inspection, contract, permit, insurance, and operations."
+              actions={
+                <button type="button" className="btn sm outline" onClick={goToFiles}>
+                  <Icon name="upload" size={15} /> Manage Files
                 </button>
-              </div>
-            </div>
-
-            <div className="mt-4">
+              }
+            >
               {loadingFiles ? (
-                <div className="flex items-center justify-center py-10 text-sm text-[#8a8aa8]">
-                  <i className="fa-solid fa-circle-notch fa-spin mr-2 text-[#4413f6]" aria-hidden="true" />
-                  Loading job files...
-                </div>
+                <TplLoading rows={3} />
               ) : (
-                <div className="grid gap-4 xl:grid-cols-2">
+                <div className="jd-files">
                   {groupedFiles.map((group) => (
-                    <div key={group.key} className="rounded-[14px] border border-[#ececf4] bg-white p-4">
-                      <div className="flex items-center justify-between gap-3">
+                    <div key={group.key}>
+                      <header>
                         <div>
-                          <h3 className="text-sm font-bold text-[#141428]">{getCategoryGroupLabel(group.key)}</h3>
-                          <p className="mt-1 text-xs text-[#8a8aa8]">
+                          <h3>{getCategoryGroupLabel(group.key)}</h3>
+                          <p>
                             {group.items.length} file{group.items.length === 1 ? "" : "s"}
                           </p>
                         </div>
-                        <span className="rp-tag purple">{group.label}</span>
-                      </div>
+                        <span className="chip sm accent">{group.label}</span>
+                      </header>
 
-                      <div className="mt-3 space-y-3">
-                        {group.items.length === 0 ? (
-                          <div className="rounded-[10px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-3 py-4 text-center text-xs text-[#a0a0b8]">
-                            No {group.label.toLowerCase()} files yet
-                          </div>
-                        ) : (
-                          group.items.map((item) => (
-                            <div
-                              key={item.id}
-                              className="flex items-start justify-between gap-3 rounded-[10px] border border-[#f1f0f8] bg-[#fbfaff] p-3"
-                            >
-                              <div className="flex min-w-0 items-center gap-2">
-                                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] bg-white text-[#4413f6] shadow-[0_1px_3px_rgba(30,20,90,0.06)]">
-                                  <i className="fa-regular fa-file-lines" aria-hidden="true" />
-                                </div>
-                                <div className="min-w-0">
-                                  <p className="truncate text-xs font-bold text-[#141428]">{item.title}</p>
-                                  <p className="text-[11px] text-[#8a8aa8]">
-                                    {item.sourceLabel} • {item.dateLabel}
-                                  </p>
-                                </div>
+                      {group.items.length === 0 ? (
+                        <div className="jd-file-empty">No {group.label.toLowerCase()} files yet</div>
+                      ) : (
+                        group.items.map((item) => (
+                          <div key={item.id} className="jd-file">
+                            <div>
+                              <span>
+                                <Icon name="file" size={16} />
+                              </span>
+                              <div style={{ minWidth: 0 }}>
+                                <p title={item.title}>{item.title}</p>
+                                <small>
+                                  {item.sourceLabel} • {item.dateLabel}
+                                </small>
                               </div>
-
-                              {item.href ? (
-                                <a
-                                  href={item.href}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="rounded-[8px] border border-[#e4e1f3] bg-white p-2 text-[#4413f6] transition-colors hover:border-[#c9c0f5]"
-                                >
-                                  <i className="fa-solid fa-download" aria-hidden="true" />
-                                </a>
-                              ) : null}
                             </div>
-                          ))
-                        )}
-                      </div>
+
+                            {item.href ? (
+                              <a
+                                href={item.href}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="icon-btn sm"
+                                aria-label={`Download ${item.title}`}
+                              >
+                                <Icon name="download" size={15} />
+                              </a>
+                            ) : null}
+                          </div>
+                        ))
+                      )}
                     </div>
                   ))}
                 </div>
               )}
-            </div>
-          </article>
+            </PanelCard>
+          </div>
 
-          {/* Timeline */}
-          <article ref={timelineRef} className="ir-form-card">
-            <PanelHead
-              icon="fa-solid fa-clock-rotate-left"
+          <div ref={timelineRef}>
+            <PanelCard
+              d={600}
               title="Activity Timeline"
               description="A running history of updates, task changes, and activity around this roofing job."
-            />
-            <div className="mt-4">
+            >
               <ActivityTimeline entityType="Project" entityId={id!} />
-            </div>
-          </article>
+            </PanelCard>
+          </div>
         </div>
 
         {/* ===== ASIDE ===== */}
-        <aside className="ir-aside">
-          <article className="ir-summary-card">
-            <h3>Job Summary</h3>
-            <dl className="ir-summary-list">
-              <div>
-                <dt>Job Code</dt>
-                <dd>{getProjectCode(project)}</dd>
-              </div>
-              <div>
-                <dt>Stage</dt>
-                <dd>{stageMeta.label}</dd>
-              </div>
-              <div>
-                <dt>Job Type</dt>
-                <dd>{getProjectJobType(project)}</dd>
-              </div>
-              <div>
-                <dt>Client</dt>
-                <dd>{getProjectClientName(project)}</dd>
-              </div>
-              <div>
-                <dt>Job Site</dt>
-                <dd>{getProjectSite(project)}</dd>
-              </div>
-              <div>
-                <dt>Start</dt>
-                <dd>{formatTimelineDate(startDate)}</dd>
-              </div>
-              <div>
-                <dt>Target Finish</dt>
-                <dd>{formatTimelineDate(dueDate)}</dd>
-              </div>
-              <div>
-                <dt>Crew</dt>
-                <dd>{crewSummary}</dd>
-              </div>
-              <div>
-                <dt>Next Action</dt>
-                <dd>{getNextAction(project)}</dd>
-              </div>
-              <div>
-                <dt>Work Status</dt>
-                <dd>{workStatus}</dd>
-              </div>
+        <aside className="jd-col">
+          <PanelCard d={320} title="Job Summary">
+            <dl className="jd-kv">
+              <DetailRow label="Job Code" value={getProjectCode(project)} />
+              <DetailRow label="Stage" value={stageMeta.label} />
+              <DetailRow label="Job Type" value={getProjectJobType(project)} />
+              <DetailRow label="Client" value={getProjectClientName(project)} />
+              <DetailRow label="Job Site" value={getProjectSite(project)} />
+              <DetailRow label="Start" value={formatTimelineDate(startDate)} />
+              <DetailRow label="Target Finish" value={formatTimelineDate(dueDate)} />
+              <DetailRow label="Crew" value={crewSummary} />
+              <DetailRow label="Next Action" value={getNextAction(project)} />
+              <DetailRow label="Work Status" value={workStatus} />
             </dl>
-
-            <div className="ir-progress-row mt-4">{progress}% Complete</div>
-            <div className="ir-progress-track">
-              <span style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }} />
+            <div className="jd-progress" style={{ marginTop: 14 }}>
+              <TProgress value={Math.min(Math.max(progress, 0), 100)} color={progress >= 100 ? "var(--green)" : stageColor} thin />
+              <b>{progress}% Complete</b>
             </div>
-            <p className="mt-2 text-[11px] text-[#8a8aa8]">{formatRelativeTimeline(dueDate)}</p>
-          </article>
+            <p className="jd-muted">{formatRelativeTimeline(dueDate)}</p>
+          </PanelCard>
 
           {stageOptions.length > 0 ? (
-            <article className="ir-summary-card">
-              <h3>Automated Stage</h3>
-              <div className="ci-field">
+            <PanelCard d={380} title="Automated Stage">
+              <div className="jd-field">
                 <label htmlFor="project-stage">Pipeline stage</label>
                 <select
                   id="project-stage"
-                  className="ci-select"
+                  className="jd-select"
                   value={readText(project.stage?.id)}
                   onChange={(event) => handleStageChange(event.target.value)}
                   disabled={updatingStage}
@@ -1280,69 +1166,61 @@ export default function ProjectDetailPage() {
                   ))}
                 </select>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-[#8a8aa8]">
+              <p className="jd-muted">
                 {updatingStage
                   ? "Running stage workflow..."
                   : "Changing this stage triggers project tasks, billing, and follow-up automation."}
               </p>
-            </article>
+            </PanelCard>
           ) : null}
 
-          <article className="ir-summary-card">
-            <h3>Stage Progress</h3>
+          <PanelCard d={440} title="Stage Progress">
             <RoofingStageRail currentStage={stageKey} />
-          </article>
+          </PanelCard>
 
-          <article className="ir-status-card">
-            <div className="ir-status-icon">
-              <i className={isCompletedJob ? "fa-solid fa-circle-check" : "fa-solid fa-helmet-safety"} />
+          <Card d={500}>
+            <div className="jd-alert ok" style={{ background: "transparent", padding: 0 }}>
+              <span style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>
+                <Icon name={isCompletedJob ? "checkCircle" : "shield"} size={17} />
+              </span>
+              <div>
+                <strong>{isCompletedJob ? "Job completed" : stageMeta.label}</strong>
+                <p>{stageMeta.description}</p>
+              </div>
             </div>
-            <div>
-              <h3>{isCompletedJob ? "Job completed" : stageMeta.label}</h3>
-              <p>{stageMeta.description}</p>
-            </div>
-          </article>
+          </Card>
 
-          <article className="ir-summary-card">
-            <h3>Quick Actions</h3>
-            <div className="ir-quick-actions">
-              <button type="button" className="ir-quick purple" onClick={() => navigate(`/projects/${id}/edit`)}>
-                <i className="fa-solid fa-pen" aria-hidden="true" /> Update Job Costs
+          <PanelCard d={560} title="Quick Actions">
+            <div className="jd-quick">
+              <button type="button" className="btn soft" onClick={() => navigate(`/projects/${id}/edit`)}>
+                <Icon name="pencil" size={16} /> Update Job Costs
               </button>
-              <button type="button" className="ir-quick orange" onClick={() => setShowAddTask(true)}>
-                <i className="fa-solid fa-plus" aria-hidden="true" /> Add Roofing Task
+              <button type="button" className="btn soft" onClick={() => setShowAddTask(true)}>
+                <Icon name="plus" size={16} /> Add Roofing Task
               </button>
-              <button
-                type="button"
-                className="ir-quick blue"
-                onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
-              >
-                <i className="fa-solid fa-upload" aria-hidden="true" /> Manage Files
+              <button type="button" className="btn soft" onClick={goToFiles}>
+                <Icon name="upload" size={16} /> Manage Files
               </button>
-              <button type="button" className="ir-quick green" onClick={() => navigate("/projects")}>
-                <i className="fa-solid fa-briefcase" aria-hidden="true" /> Operations Board
+              <button type="button" className="btn soft" onClick={() => navigate("/projects")}>
+                <Icon name="briefcase" size={16} /> Operations Board
               </button>
             </div>
-          </article>
+          </PanelCard>
         </aside>
       </div>
 
       {isMobile ? (
-        <div className="fixed inset-x-4 bottom-4 z-40 grid grid-cols-3 gap-2 rounded-2xl border border-[#ececf4] bg-white/95 p-2 shadow-2xl backdrop-blur">
-          <button type="button" className="ir-btn-ghost justify-center" onClick={() => navigate(`/projects/${id}/edit`)}>
-            <i className="fa-solid fa-pen" aria-hidden="true" />
+        <div className="jd-mobile-bar">
+          <button type="button" className="btn outline" onClick={() => navigate(`/projects/${id}/edit`)}>
+            <Icon name="pencil" size={16} />
             Update
           </button>
-          <button type="button" className="ir-btn-ghost justify-center" onClick={() => setShowAddTask(true)}>
-            <i className="fa-solid fa-plus" aria-hidden="true" />
+          <button type="button" className="btn outline" onClick={() => setShowAddTask(true)}>
+            <Icon name="plus" size={16} />
             Task
           </button>
-          <button
-            type="button"
-            className="ir-btn-primary justify-center"
-            onClick={() => navigate(`/filemanager?projectId=${encodeURIComponent(id || "")}`)}
-          >
-            <i className="fa-solid fa-download" aria-hidden="true" />
+          <button type="button" className="btn accent" onClick={goToFiles}>
+            <Icon name="download" size={16} />
             File
           </button>
         </div>
@@ -1494,6 +1372,6 @@ export default function ProjectDetailPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </TplPage>
   );
 }

@@ -61,9 +61,9 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
 
   if (records.length === 0) {
     return (
-      <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-10 text-center">
-        <h3 className="text-base font-semibold text-[#0F172A]">No attendance records found</h3>
-        <p className="mt-2 text-sm text-[#475569]">
+      <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-10 text-center">
+        <h3 className="text-base font-semibold text-foreground">No attendance records found</h3>
+        <p className="mt-2 text-sm text-ink-2">
           Try a different employee or date filter to see attendance data from the database.
         </p>
       </div>
@@ -71,10 +71,10 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
   }
 
   return (
-    <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm">
+    <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-card shadow-sm">
       <Table>
         <TableHeader>
-          <TableRow className="bg-[#F8FAFC] hover:bg-[#F8FAFC]">
+          <TableRow className="bg-soft hover:bg-soft">
             <TableHead>Employee</TableHead>
             <TableHead>Date</TableHead>
             <TableHead>Check In</TableHead>
@@ -102,63 +102,63 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
             const dayTotals = dailyTotals.get(getAttendanceDayKey(record.employeeId, record.date, timeZone));
 
             return (
-              <TableRow key={record.id} className="hover:bg-[#F8FAFC]/80">
+              <TableRow key={record.id} className="hover:bg-soft/80">
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar className="h-9 w-9">
                       <AvatarImage src={record.employeeAvatar} />
-                      <AvatarFallback className="bg-[#6c5ce7]/10 text-[#6c5ce7] text-sm">
+                      <AvatarFallback className="bg-primary/10 text-primary text-sm">
                         {getInitials(nameParts[0], nameParts[1] || '')}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="font-medium text-[#0F172A]">
+                    <span className="font-medium text-foreground">
                       {record.employeeName}
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className="text-[#475569]">
+                <TableCell className="text-ink-2">
                   {format(record.date, 'MMM d, yyyy')}
                 </TableCell>
                 <TableCell>
                   {record.checkIn ? (
-                    <div className="flex items-center gap-1.5 text-[#0F172A]">
+                    <div className="flex items-center gap-1.5 text-foreground">
                       <Clock className="w-4 h-4 text-emerald-500" />
                       {format(record.checkIn, 'h:mm a')}
                     </div>
                   ) : (
-                    <span className="text-[#94A3B8]">—</span>
+                    <span className="text-muted-foreground">—</span>
                   )}
                 </TableCell>
                 <TableCell>
                   {record.checkOut ? (
-                    <div className="flex items-center gap-1.5 text-[#0F172A]">
+                    <div className="flex items-center gap-1.5 text-foreground">
                       <Clock className="w-4 h-4 text-red-500" />
                       {format(record.checkOut, 'h:mm a')}
                     </div>
                   ) : (
-                    <span className="text-[#94A3B8]">—</span>
+                    <span className="text-muted-foreground">—</span>
                   )}
                 </TableCell>
                 <TableCell>
                   {sessionMinutes > 0 || (!isLeaveRecord && Boolean(record.checkIn)) ? (
                     <div className="space-y-1">
-                      <p className="font-medium text-[#0F172A]">
+                      <p className="font-medium text-foreground">
                         Session: {formatMinutesAsDuration(sessionMinutes)}
                       </p>
                       {dayTotals && (
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-muted-foreground">
                           Day total: {formatMinutesAsDuration(dayTotals.workMinutes)}
                         </p>
                       )}
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-xs text-muted-foreground">
                         Break: {formatMinutesAsDuration(record.breakMinutes || 0)}
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <span className="text-[#94A3B8]">—</span>
+                      <span className="text-muted-foreground">—</span>
                       {!isLeaveRecord && (
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-muted-foreground">
                           Break: {formatMinutesAsDuration(record.breakMinutes || 0)}
                         </p>
                       )}
@@ -171,7 +171,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                       +{formatMinutesAsDuration(overtimeMinutes)}
                     </Badge>
                   ) : (
-                    <span className="text-[#94A3B8]">—</span>
+                    <span className="text-muted-foreground">—</span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -194,7 +194,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                             <span className="text-sm">Remote</span>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-1.5 text-[#475569]">
+                          <div className="flex items-center gap-1.5 text-ink-2">
                             <Building2 className="w-4 h-4" />
                             <span className="text-sm">Office</span>
                           </div>
@@ -224,11 +224,11 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                   </TooltipProvider>
                   {!isLeaveRecord && (
                     <div className="mt-1 space-y-1">
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-xs text-muted-foreground">
                         {typeof gpsAccuracy === 'number' ? `GPS ${Math.round(gpsAccuracy)}m` : 'GPS not available'}
                       </p>
                       {gpsUpdatedAt && (
-                        <p className="text-xs text-[#94A3B8]">
+                        <p className="text-xs text-muted-foreground">
                           Updated {formatDistanceToNow(gpsUpdatedAt, { addSuffix: true })}
                         </p>
                       )}

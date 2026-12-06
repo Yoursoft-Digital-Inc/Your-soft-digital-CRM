@@ -1,15 +1,17 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
-// import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
-import { cn } from "@/lib/utils";
+// /analytics — the Planora template's Analytics page (pages/Analytics.jsx)
+// fed by the roofing CRM's analytics service. The template's single page is
+// the "Overview" section; the CRM's other sections (sales, pipeline, team,
+// forecasting) are built from the same template parts (./parts) and reached
+// through the section switcher. Every figure comes from the API (or, under
+// /demo, from the demo sample below).
+import { useState, useMemo, useEffect, useCallback, type CSSProperties, type ReactNode } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
-import {
-    Download, Filter, CalendarDays, RefreshCw, ChevronDown,
-    ArrowUpRight, ArrowDownRight, TrendingUp, BarChart3,
-    Info, Maximize2, Share2, Printer, Loader2, ShieldCheck,
-    Clock, Zap, Eye, MousePointerClick,
-    type LucideIcon,
-} from "lucide-react";
+import { Clock, Zap, Eye, MousePointerClick, type LucideIcon } from "lucide-react";
+import Icon from "@/components/planora/tpl/Icon";
+import { AreaChart, Bars } from "@/components/planora/tpl/Charts";
+import { Avatar, Card, CardHead, Empty, PageHead, Progress, Ring, Segmented, Select } from "@/components/planora/tpl/ui";
+import { compact, cx, hueOf } from "@/components/planora/tpl/format";
 import {
     analyticsTabs,
     kpiCards as defaultKpiCards,
@@ -34,9 +36,7 @@ import {
     getRevenueReport,
     getPipelineHealth,
     getLeadSourcesReport,
-    getLeadsReport,
     getRevenueTrend,
-    getBookingStats,
     getDashboardKPIs,
     getOverviewKPIs,
     getRevenueVsTarget,
@@ -45,15 +45,47 @@ import {
 } from "@/features/analytics";
 import { Link, useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
-import {
-    Area,
-    AreaChart,
-    CartesianGrid,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from "recharts";
+import { AnKpi, AnNote, DonutLegend, Leaderboard, SafeFunnel, TableCard, TrendChip, ringColor, toNumber } from "./parts";
+import "./analytics-page.css";
+
+// ─── Template icon names for the CRM's tabs, KPI tiles and activity rows ──────
+
+const TAB_ICONS: Record<AnalyticsTab, string> = {
+    overview: "grid",
+    sales: "dollar",
+    pipeline: "board",
+    team: "users",
+    forecasting: "trend",
+};
+const KPI_LOOK = [
+    { icon: "dollar", color: "var(--accent)", note: "Completed job revenue" },
+    { icon: "briefcase", color: "var(--green)", note: "Jobs won" },
+    { icon: "target", color: "var(--pink)", note: "Leads that became jobs" },
+    { icon: "trend", color: "var(--amber)", note: "Average job value" },
+];
+const activityIcon = (label: string) => {
+    const l = label.toLowerCase();
+    if (l.includes("call")) return "phone";
+    if (l.includes("email") || l.includes("mail")) return "mail";
+    if (l.includes("inspection")) return "home";
+    if (l.includes("meeting") || l.includes("appointment")) return "calendar";
+    if (l.includes("task")) return "checkCircle";
+    if (l.includes("note") || l.includes("estimate") || l.includes("quote")) return "file";
+    return "zap";
+};
+
+const DATE_RANGES = [
+    { value: "last_7_days", label: "Last 7 Days" },
+    { value: "last_30_days", label: "Last 30 Days" },
+    { value: "last_90_days", label: "Last 90 Days" },
+    { value: "last_12_months", label: "Last 12 Months" },
+    { value: "ytd", label: "Year to Date" },
+    { value: "custom", label: "Custom Range" },
+];
+
+/** Chart labels are React keys: make repeats unique without changing the first one. */
+const uniqueKeys = (labels: string[]) => labels.map((label, i) => (labels.indexOf(label) === i ? label : `${label} ${i + 1}`));
+const k$ = (v: number) => compact(toNumber(v));
 
 export default function AnalyticsPage() {
     const location = useLocation();
@@ -63,6 +95,8 @@ export default function AnalyticsPage() {
     const [dateRange, setDateRange] = useState("last_12_months");
     const { toast } = useToast();
     const [loading, setLoading] = useState(true);
+    const [hideTarget, setHideTarget] = useState(false);
+    const [activeSource, setActiveSource] = useState<number | null>(null);
 
     // Sample values belong to the demo only. Live pages start with empty data.
     const emptyKpiCards = useMemo(() => defaultKpiCards.map((card) => ({ ...card, value: "—", change: "" })), []);
@@ -93,16 +127,16 @@ export default function AnalyticsPage() {
                 { month: "Jul", revenue: 14800, target: 17600, deals: 3 }, { month: "Aug", revenue: 16900, target: 17600, deals: 3 },
             ]);
             setPipelineStages([
-                { name: "New Leads", count: 42, value: "$84.5K", conversion: 100, color: "#6c5ce7", avgDays: 2 },
-                { name: "Inspection", count: 18, value: "$62.4K", conversion: 43, color: "#448bd6", avgDays: 4 },
-                { name: "Estimate Sent", count: 11, value: "$54K", conversion: 26, color: "#d89b36", avgDays: 5 },
-                { name: "Approved", count: 7, value: "$39K", conversion: 17, color: "#49ad73", avgDays: 3 },
+                { name: "New Leads", count: 42, value: "$84.5K", conversion: 100, color: "hsl(var(--primary))", avgDays: 2 },
+                { name: "Inspection", count: 18, value: "$62.4K", conversion: 43, color: "hsl(var(--info-ink))", avgDays: 4 },
+                { name: "Estimate Sent", count: 11, value: "$54K", conversion: 26, color: "hsl(var(--warning-ink))", avgDays: 5 },
+                { name: "Approved", count: 7, value: "$39K", conversion: 17, color: "hsl(var(--success-ink))", avgDays: 3 },
             ]);
             setLeadSources([
-                { name: "Google Local Services", leads: 18, converted: 7, revenue: "$34K", color: "#6c5ce7" },
-                { name: "Customer Referral", leads: 12, converted: 5, revenue: "$26K", color: "#4d91d8" },
-                { name: "Storm Campaign", leads: 8, converted: 3, revenue: "$18K", color: "#e0a23d" },
-                { name: "Website", leads: 4, converted: 2, revenue: "$9K", color: "#4caf78" },
+                { name: "Google Local Services", leads: 18, converted: 7, revenue: "$34K", color: "hsl(var(--primary))" },
+                { name: "Customer Referral", leads: 12, converted: 5, revenue: "$26K", color: "hsl(var(--info-ink))" },
+                { name: "Storm Campaign", leads: 8, converted: 3, revenue: "$18K", color: "hsl(var(--warning-ink))" },
+                { name: "Website", leads: 4, converted: 2, revenue: "$9K", color: "hsl(var(--success-ink))" },
             ]);
             setActivityMetrics([
                 { label: "Calls", today: 14, thisWeek: 52, thisMonth: 186, icon: MousePointerClick },
@@ -122,7 +156,7 @@ export default function AnalyticsPage() {
             setLeadSources([]);
             setActivityMetrics([]);
             setForecastData([]);
-            const [kpis, revenue, pipeline, leads, revTrend, overviewKpis, revTarget, actMetrics, teamPerf] = await Promise.allSettled([
+            const [kpis, , pipeline, leads, revTrend, overviewKpis, revTarget, actMetrics, teamPerf] = await Promise.allSettled([
                 getDashboardKPIs(),       // 0: object { leads, clients, revenue, ... }
                 getRevenueReport(),       // 1: object { total, thisMonth, lastMonth, outstanding, growth }
                 getPipelineHealth(),      // 2: object { total, stages: [...] }
@@ -185,9 +219,9 @@ export default function AnalyticsPage() {
                 const stages = Array.isArray(pData) ? pData : pData?.stages;
                 if (Array.isArray(stages) && stages.length) {
                     const stageColors: Record<string, string> = {
-                        NEW: '#94A3B8', CONTACTED: '#6c5ce7', QUALIFIED: '#6c5ce7',
-                        PROPOSAL: '#7C3AED', NEGOTIATION: '#D97706',
-                        WON: '#16A34A', LOST: '#DC2626',
+                        NEW: 'var(--muted)', CONTACTED: 'var(--accent)', QUALIFIED: 'var(--accent)',
+                        PROPOSAL: 'var(--pink)', NEGOTIATION: 'var(--amber)',
+                        WON: 'var(--green)', LOST: 'var(--red)',
                     };
                     const stageNames: Record<string, string> = {
                         NEW: 'Leads', CONTACTED: 'Contacted', QUALIFIED: 'Qualified',
@@ -200,7 +234,7 @@ export default function AnalyticsPage() {
                         count: s.count || 0,
                         value: fmt(s.value || 0),
                         conversion: s.percentage ?? (total > 0 ? Math.round((s.count / total) * 100) : 0),
-                        color: stageColors[s.status] || s.color || '#94A3B8',
+                        color: stageColors[s.status] || s.color || 'var(--muted)',
                         avgDays: s.avgDays || 0,
                     })));
                 }
@@ -211,13 +245,12 @@ export default function AnalyticsPage() {
                 const srcData = leads.value as any;
                 const srcArr = Array.isArray(srcData) ? srcData : srcData?.bySource || [];
                 if (srcArr.length) {
-                    const srcColors = ['#6c5ce7', '#7C3AED', '#16A34A', '#D97706', '#DC2626', '#EC4899', '#6366F1', '#5b4bd5'];
                     setLeadSources(srcArr.map((s: any, i: number) => ({
                         name: s.sourceName || s.source || s.name || 'Unknown',
                         leads: s.count || s.leads || 0,
                         converted: s.converted || 0,
                         revenue: s.revenue || '$0',
-                        color: srcColors[i % srcColors.length],
+                        color: `var(--c${(i % 6) + 1})`,
                     })));
                 }
             }
@@ -279,13 +312,6 @@ export default function AnalyticsPage() {
     }, [dateRange, demoMode, emptyKpiCards]);
 
     useEffect(() => { fetchAnalytics(); }, [fetchAnalytics]);
-
-    // Chart helpers
-    const maxRevenue = revenueData.length > 0 ? Math.max(...revenueData.map((d) => Math.max(d.revenue, d.target))) : 1;
-    const totalLeads = leadSources.reduce((s, l) => s + l.leads, 0);
-    const totalPipelineDeals = pipelineStages.reduce((sum, stage) => sum + stage.count, 0);
-
-    const barHeight = (val: number, max: number, maxPx: number) => (val / max) * maxPx;
 
     const handleExport = (type: string) => {
         if (!canExportAnalytics) {
@@ -357,675 +383,500 @@ export default function AnalyticsPage() {
     };
 
     // ============================================
+    // DERIVED (only from the loaded data)
+    // ============================================
+
+    const monthLabels = uniqueKeys(revenueData.map((d) => d.month || "—"));
+    const revenueValues = revenueData.map((d) => toNumber(d.revenue));
+    const targetValues = revenueData.map((d) => toNumber(d.target));
+    const hasTarget = targetValues.some((v) => v > 0);
+    const revenueTotal = revenueValues.reduce((s, v) => s + v, 0);
+    const targetTotal = targetValues.reduce((s, v) => s + v, 0);
+    const jobsTotal = revenueData.reduce((s, d) => s + toNumber(d.deals), 0);
+    const bestMonth = revenueData.length ? revenueData.reduce((best, d) => (d.revenue > best.revenue ? d : best)).month : "—";
+    const revSeries = [
+        { name: "Revenue", values: revenueValues, color: "var(--accent)", fill: true },
+        ...(hasTarget && !hideTarget ? [{ name: "Target", values: targetValues, color: "var(--green)", dashed: true }] : []),
+    ];
+    const totalLeads = leadSources.reduce((s, l) => s + l.leads, 0);
+    const totalConverted = leadSources.reduce((s, l) => s + l.converted, 0);
+
+    const funnelData = pipelineStages.map((stage) => ({ label: stage.name, v: toNumber(stage.count), rate: toNumber(stage.conversion), note: stage.value }));
+    // The biggest step-to-step drop between consecutive stages (open stages only).
+    const drop = useMemo(() => {
+        const open = pipelineStages.filter((s) => !/lost/i.test(s.name));
+        let worst: { from: string; to: string; rate: number } | null = null;
+        for (let i = 1; i < open.length; i++) {
+            const prev = toNumber(open[i - 1].count);
+            if (prev <= 0) continue;
+            const rate = toNumber(open[i].count) / prev;
+            if (rate < 1 && (!worst || rate < worst.rate)) worst = { from: open[i - 1].name, to: open[i].name, rate };
+        }
+        return worst;
+    }, [pipelineStages]);
+
+    const winLoss = useMemo(() => {
+        const totalPipeline = pipelineStages.reduce((s, st) => s + st.count, 0) || 1;
+        const wonCount = pipelineStages.find(s => s.name === 'Closed Won')?.count || 0;
+        const lostCount = pipelineStages.find(s => s.name === 'Closed Lost')?.count || 0;
+        const openCount = totalPipeline - wonCount - lostCount;
+        const winPct = Math.round((wonCount / totalPipeline) * 1000) / 10;
+        const lossPct = Math.round((lostCount / totalPipeline) * 1000) / 10;
+        const openPct = Math.round((openCount / totalPipeline) * 1000) / 10;
+        return { totalPipeline, wonCount, lostCount, openCount, winPct, lossPct, openPct };
+    }, [pipelineStages]);
+
+    const forecastInsights = forecastData
+        .filter((q) => q.target > 0)
+        .map((q) => {
+            const attainment = Math.round((q.committed / q.target) * 100);
+            const gap = q.target - q.committed;
+            return {
+                key: q.quarter,
+                tone: attainment < 60 ? ("warn" as const) : undefined,
+                text: gap > 0
+                    ? `${q.quarter} is at ${attainment}% of target — ${k$(q.committed)} committed against ${k$(q.target)}, a ${k$(gap)} gap.`
+                    : `${q.quarter} reached ${attainment}% of target with ${k$(q.committed)} committed.`,
+            };
+        });
+
+    const exportBtn = (type: string) => (
+        <button type="button" className="link-btn" onClick={() => handleExport(type)} disabled={!canExportAnalytics}>
+            <Icon name="download" size={15} /> Export
+        </button>
+    );
+
+    // ============================================
+    // SECTION BODIES
+    // ============================================
+
+    const revenueCard = (
+        <Card className="an-rev" d={320}>
+            <CardHead title="Revenue vs Target" sub="Monthly revenue performance against targets">
+                <div className="legend">
+                    <span><i className="sw" style={{ background: "var(--accent)" }} /> Revenue</span>
+                    {hasTarget ? (
+                        <button type="button" className={hideTarget ? "off" : ""} onClick={() => setHideTarget((h) => !h)} aria-pressed={!hideTarget}>
+                            <i className="sw dash" style={{ color: "var(--green)" }} /> Target
+                        </button>
+                    ) : null}
+                </div>
+                {exportBtn("revenue")}
+            </CardHead>
+            {revenueData.length ? (
+                <>
+                    <div className="an-rev-sum rv" style={{ "--i": 1 } as CSSProperties}>
+                        <div><small>Total</small><strong>{k$(revenueTotal)}</strong></div>
+                        <div>
+                            <small>Target hit</small>
+                            <strong className={targetTotal > 0 && revenueTotal >= targetTotal ? "good" : ""}>
+                                {targetTotal > 0 ? `${Math.round((revenueTotal / targetTotal) * 100)}%` : "—"}
+                            </strong>
+                        </div>
+                        <div><small>Best month</small><strong>{bestMonth}</strong></div>
+                        <div><small>Jobs closed</small><strong>{jobsTotal.toLocaleString("en-US")}</strong></div>
+                    </div>
+                    <div className="rv" style={{ "--i": 2 } as CSSProperties}>
+                        {revenueData.length > 1 ? (
+                            <AreaChart key={`rev-${hideTarget}`} labels={monthLabels} series={revSeries} height={260} format={k$} />
+                        ) : (
+                            <Bars data={revenueData.map((d, i) => ({ label: monthLabels[i], v: toNumber(d.revenue) }))} height={260} format={k$} />
+                        )}
+                    </div>
+                </>
+            ) : (
+                <div className="an-chart-empty">
+                    <Empty icon="dollar" title={loading ? "Loading revenue…" : "No revenue yet"} body={loading ? undefined : "Completed roofing jobs chart here month by month."} />
+                </div>
+            )}
+        </Card>
+    );
+
+    const funnelCard = (title: string, sub: string, d: number, action: ReactNode) => (
+        <Card className="an-funnel" d={d}>
+            <CardHead title={title} sub={sub}>{action}</CardHead>
+            {funnelData.length ? (
+                <SafeFunnel data={funnelData} />
+            ) : (
+                <div className="an-chart-empty">
+                    <Empty icon="board" title="No pipeline data yet" body="Leads move through inspection, estimate and approval stages here." />
+                </div>
+            )}
+            {drop ? (
+                <AnNote>
+                    Biggest drop-off: <b>{drop.from} → {drop.to}</b> ({Math.round(drop.rate * 1000) / 10}% carry through).
+                </AnNote>
+            ) : null}
+        </Card>
+    );
+
+    const overviewSection = (
+        <>
+            <div className="an-kpis">
+                {kpiCards.map((kpi, i) => (
+                    <AnKpi
+                        key={kpi.label}
+                        label={kpi.label}
+                        display={kpi.value}
+                        icon={KPI_LOOK[i % KPI_LOOK.length].icon}
+                        color={KPI_LOOK[i % KPI_LOOK.length].color}
+                        badge={<TrendChip change={kpi.change} trend={kpi.trend} />}
+                        note={kpi.change ? `${KPI_LOOK[i % KPI_LOOK.length].note} · vs last period` : KPI_LOOK[i % KPI_LOOK.length].note}
+                        d={140 + i * 80}
+                    />
+                ))}
+            </div>
+
+            <div className="an-row r1">
+                {revenueCard}
+                {funnelCard(
+                    "Sales Pipeline Overview",
+                    "Jobs across pipeline stages",
+                    400,
+                    <button type="button" className="link-btn" onClick={() => setActiveTab("pipeline")}>
+                        View Pipeline Details <Icon name="arrowRight" size={14} />
+                    </button>,
+                )}
+            </div>
+
+            <div className="an-row r2">
+                <Card className="an-ind" d={480}>
+                    <CardHead title="Lead Sources" sub={`${totalLeads.toLocaleString("en-US")} leads · ${totalConverted.toLocaleString("en-US")} converted`}>
+                        {exportBtn("lead-sources")}
+                    </CardHead>
+                    {leadSources.length ? (
+                        <DonutLegend
+                            items={leadSources.map((src) => ({ name: src.name, v: toNumber(src.leads) }))}
+                            active={activeSource}
+                            onActive={setActiveSource}
+                            centerLabel="Leads"
+                            centerNote={`${totalConverted.toLocaleString("en-US")} converted`}
+                            format={(v) => Math.round(v).toLocaleString("en-US")}
+                        />
+                    ) : (
+                        <div className="an-chart-empty">
+                            <Empty icon="target" title="No lead sources yet" body="Referrals, storm campaigns and local ads appear here once leads come in." />
+                        </div>
+                    )}
+                </Card>
+                <TableCard
+                    title="Close Rate by Lead Source"
+                    sub="Converted leads ÷ leads from each source"
+                    d={560}
+                    columns={[{ label: "Source" }, { label: "Leads", num: true }, { label: "Converted", num: true }, { label: "Close rate" }, { label: "Revenue", num: true, hide: true }]}
+                    rows={leadSources.map((src) => {
+                        const rate = src.leads > 0 ? (src.converted / src.leads) * 100 : 0;
+                        return {
+                            key: src.name,
+                            cells: [
+                                src.name,
+                                src.leads.toLocaleString("en-US"),
+                                src.converted.toLocaleString("en-US"),
+                                <span className="lb-att"><Progress value={rate} color={ringColor(rate / 100)} thin /><b>{src.leads > 0 ? `${Math.round(rate)}%` : "—"}</b></span>,
+                                src.revenue,
+                            ],
+                        };
+                    })}
+                    empty="No lead sources yet."
+                />
+            </div>
+
+            <div className="an-row half">
+                <Card className="an-lb" d={640}>
+                    <CardHead title="Top Performing Reps" sub="Ranked by revenue generated">
+                        <button type="button" className="link-btn" onClick={() => setActiveTab("team")}>
+                            View All <Icon name="arrowRight" size={14} />
+                        </button>
+                    </CardHead>
+                    <Leaderboard
+                        rows={teamPerformance.slice(0, 4).map((member) => ({ id: member.id, name: member.name, value: member.revenue, rate: toNumber(member.winRate) }))}
+                    />
+                </Card>
+                <TableCard
+                    title="Activity Metrics"
+                    sub="Calls, emails and inspections logged by the team"
+                    d={720}
+                    head={
+                        <button type="button" className="link-btn" onClick={handleRefresh}>
+                            <Icon name="refresh" size={15} /> Refresh
+                        </button>
+                    }
+                    columns={[{ label: "Activity" }, { label: "Today", num: true }, { label: "This Week", num: true }, { label: "This Month", num: true }]}
+                    rows={activityMetrics.map((m) => ({
+                        key: m.label,
+                        cells: [
+                            <span className="an-act"><Icon name={activityIcon(m.label)} size={15} /> {m.label}</span>,
+                            m.today.toLocaleString("en-US"),
+                            m.thisWeek.toLocaleString("en-US"),
+                            m.thisMonth.toLocaleString("en-US"),
+                        ],
+                    }))}
+                    empty="Logged calls, emails and inspections appear here."
+                />
+            </div>
+        </>
+    );
+
+    const salesSection = (
+        <>
+            <Card d={140}>
+                <CardHead title="Monthly Revenue Trend" sub="Revenue growth over the past 12 months">
+                    {exportBtn("revenue-trend")}
+                </CardHead>
+                {revenueData.length ? (
+                    <div className="rv" style={{ "--i": 1 } as CSSProperties}>
+                        <Bars data={revenueData.map((d, i) => ({ label: monthLabels[i], v: toNumber(d.revenue) }))} height={240} format={k$} />
+                    </div>
+                ) : (
+                    <div className="an-chart-empty"><Empty icon="chart" title="No revenue yet" /></div>
+                )}
+            </Card>
+
+            <div className="an-row half">
+                <Card d={220}>
+                    <CardHead title="Deals Closed by Month" sub="Roofing jobs closed each month" />
+                    {revenueData.some((d) => d.deals > 0) ? (
+                        <div className="rv" style={{ "--i": 1 } as CSSProperties}>
+                            <Bars data={revenueData.map((d, i) => ({ label: monthLabels[i], v: toNumber(d.deals) }))} height={240} color="var(--green)" format={(v: number) => `${Math.round(v)} jobs`} />
+                        </div>
+                    ) : (
+                        <div className="an-chart-empty"><Empty icon="briefcase" title="No closed jobs yet" /></div>
+                    )}
+                </Card>
+                <Card d={300}>
+                    <CardHead title="Win/Loss Analysis" sub={`${winLoss.wonCount} won · ${winLoss.lostCount} lost of ${pipelineStages.length ? winLoss.totalPipeline : 0}`} />
+                    <div className="an-split">
+                        {[
+                            { label: "Win Rate", value: winLoss.winPct, desc: "Deals won vs total", color: "var(--green)" },
+                            { label: "Loss Rate", value: winLoss.lossPct, desc: "Deals lost vs total", color: "var(--red)" },
+                            { label: "Still Open", value: winLoss.openPct, desc: "Deals in progress", color: "var(--amber)" },
+                        ].map((item, i) => (
+                            <div key={item.label} className="an-split-row rv" style={{ "--i": i + 1, "--sc": item.color } as CSSProperties}>
+                                <div>
+                                    <span>{item.label}<small>{item.desc}</small></span>
+                                    <b>{pipelineStages.length ? `${item.value}%` : "—"}</b>
+                                </div>
+                                <Progress value={pipelineStages.length ? item.value : 0} color={item.color} />
+                            </div>
+                        ))}
+                    </div>
+                    <AnNote>
+                        <strong>AI Insight:</strong>
+                        {winLoss.wonCount > 0
+                            ? ` Win rate is ${winLoss.winPct}% with ${winLoss.wonCount} deal${winLoss.wonCount !== 1 ? 's' : ''} won out of ${winLoss.totalPipeline} total. ${winLoss.openCount > 0 ? `${winLoss.openCount} deal${winLoss.openCount !== 1 ? 's' : ''} still in progress.` : ''}`
+                            : ' No completed deals yet. Focus on moving leads through the pipeline to close your first deal.'}
+                    </AnNote>
+                </Card>
+            </div>
+
+            <TableCard
+                title="Top Deals in Pipeline"
+                sub="Largest open roofing jobs"
+                d={380}
+                head={exportBtn("top-deals")}
+                columns={[{ label: "Deal" }, { label: "Company", hide: true }, { label: "Value", num: true }, { label: "Stage" }, { label: "Probability" }, { label: "Owner", hide: true }, { label: "Close Date" }]}
+                rows={topDeals.map((deal) => ({
+                    key: deal.id,
+                    cells: [
+                        deal.name,
+                        <span className="muted">{deal.company}</span>,
+                        deal.value,
+                        <span className={cx("chip sm", deal.stage === "Negotiation" ? "amber" : "accent")}>{deal.stage}</span>,
+                        <span className="lb-att"><Progress value={deal.probability} color="var(--green)" thin /><b>{deal.probability}%</b></span>,
+                        <span className="muted">{deal.owner}</span>,
+                        <span className="muted">{deal.closeDate}</span>,
+                    ],
+                }))}
+                empty="Open jobs with a value appear here."
+            />
+        </>
+    );
+
+    const pipelineSection = (
+        <>
+            {funnelCard("Pipeline Funnel", "Deal progression through pipeline stages", 140, exportBtn("pipeline"))}
+            {pipelineStages.length ? (
+                <div className="an-tiles">
+                    {pipelineStages.map((stage, i) => (
+                        <Card key={stage.name} className="an-tile" d={220 + i * 60} style={{ "--tc": stage.color } as CSSProperties}>
+                            <div className="an-tile-head">
+                                <i className="an-tile-dot" />
+                                <strong>{stage.name}</strong>
+                            </div>
+                            <div className="an-tile-stats">
+                                <div><small>Deals</small><b>{stage.count}</b></div>
+                                <div><small>Value</small><b>{stage.value}</b></div>
+                                <div><small>Conversion</small><b>{stage.conversion}%</b></div>
+                                <div><small>Avg Days</small><b>{stage.avgDays}d</b></div>
+                            </div>
+                        </Card>
+                    ))}
+                </div>
+            ) : null}
+        </>
+    );
+
+    const teamSection = (
+        <>
+            <Card className="an-lb" d={140}>
+                <CardHead title="Team Leaderboard" sub="Performance ranking by revenue generated">
+                    {exportBtn("team-performance")}
+                </CardHead>
+                <Leaderboard
+                    rows={teamPerformance.map((member) => ({
+                        id: member.id,
+                        name: member.name,
+                        value: member.revenue,
+                        rate: toNumber(member.winRate),
+                        cells: [`${member.dealsWon}/${member.dealsClosed}`, `${member.quota}%`, member.activities.toLocaleString("en-US")],
+                    }))}
+                    extra={[{ label: "Deals Won" }, { label: "Quota %", hide: true }, { label: "Activities", hide: true }]}
+                />
+            </Card>
+            {teamPerformance.length ? (
+                <div className="an-tiles">
+                    {teamPerformance.map((member, i) => {
+                        const quota = toNumber(member.quota);
+                        const color = quota >= 100 ? "var(--green)" : quota >= 75 ? "var(--amber)" : "var(--red)";
+                        return (
+                            <Card key={member.id || member.name} className="an-tile" d={220 + i * 60}>
+                                <div className="an-tile-head">
+                                    <Avatar name={member.name} hue={hueOf(member.name)} size={40} />
+                                    <div style={{ minWidth: 0, flex: 1 }}>
+                                        <strong>{member.name}</strong>
+                                        <small>{member.revenue} revenue</small>
+                                    </div>
+                                    <Ring value={Math.min(quota, 100) / 100} size={44} stroke={5} color={color} delay={i * 60}>
+                                        <b style={{ fontSize: 11 }}>{quota}%</b>
+                                    </Ring>
+                                </div>
+                                <div className="an-split-row" style={{ "--sc": color } as CSSProperties}>
+                                    <div><span>Quota Attainment</span><b>{quota}%</b></div>
+                                    <Progress value={Math.min(quota, 100)} color={color} thin />
+                                </div>
+                                <div className="an-tile-foot">
+                                    <span>Win Rate: <b>{member.winRate}%</b></span>
+                                    <span>Activities: <b>{member.activities}</b></span>
+                                </div>
+                            </Card>
+                        );
+                    })}
+                </div>
+            ) : null}
+        </>
+    );
+
+    const forecastSection = (
+        <>
+            <TableCard
+                title="Revenue Forecast"
+                sub="Quarterly revenue projections by confidence level"
+                d={140}
+                head={exportBtn("forecast")}
+                columns={[{ label: "Quarter" }, { label: "Target", num: true }, { label: "Committed", num: true }, { label: "Best Case", num: true, hide: true }, { label: "Pipeline", num: true, hide: true }, { label: "Attainment" }]}
+                rows={forecastData.map((q) => {
+                    const attainment = q.target > 0 ? Math.round((q.committed / q.target) * 100) : null;
+                    const color = attainment == null ? "var(--muted)" : attainment >= 90 ? "var(--green)" : attainment >= 60 ? "var(--amber)" : "var(--red)";
+                    return {
+                        key: q.quarter,
+                        cells: [
+                            q.quarter,
+                            k$(q.target),
+                            <span style={{ color: "var(--green)" }}>{k$(q.committed)}</span>,
+                            k$(q.bestCase),
+                            k$(q.pipeline),
+                            <span className="lb-att"><Progress value={Math.min(attainment ?? 0, 100)} color={color} thin /><b>{attainment == null ? "—" : `${attainment}%`}</b></span>,
+                        ],
+                    };
+                })}
+                empty="Forecasts appear once monthly revenue and targets are recorded."
+            />
+
+            <Card d={220}>
+                <CardHead title="Quarterly Forecast Breakdown" sub="Committed, best case, pipeline and target by quarter">
+                    <div className="legend">
+                        <span><i className="sw" style={{ background: "var(--green)" }} /> Committed</span>
+                        <span><i className="sw" style={{ background: "var(--amber)" }} /> Best Case</span>
+                        <span><i className="sw" style={{ background: "var(--accent)" }} /> Pipeline</span>
+                        <span><i className="sw dash" style={{ color: "var(--muted)" }} /> Target</span>
+                    </div>
+                </CardHead>
+                {forecastData.length > 1 ? (
+                    <AreaChart
+                        labels={forecastData.map((q) => q.quarter)}
+                        series={[
+                            { name: "Committed", values: forecastData.map((q) => q.committed), color: "var(--green)", fill: true },
+                            { name: "Best Case", values: forecastData.map((q) => q.bestCase), color: "var(--amber)" },
+                            { name: "Pipeline", values: forecastData.map((q) => q.pipeline), color: "var(--accent)" },
+                            { name: "Target", values: forecastData.map((q) => q.target), color: "var(--muted)", dashed: true },
+                        ]}
+                        height={240}
+                        format={k$}
+                    />
+                ) : (
+                    <div className="an-chart-empty"><Empty icon="trend" title="No forecast data yet" /></div>
+                )}
+            </Card>
+
+            <Card d={300}>
+                <CardHead title="AI Forecast Insights" sub="Read from the quarterly figures above" />
+                <div className="an-notes">
+                    {forecastInsights.length ? (
+                        forecastInsights.map((item) => (
+                            <AnNote key={item.key} tone={item.tone} icon={item.tone === "warn" ? "flag" : "sparkle"}>{item.text}</AnNote>
+                        ))
+                    ) : (
+                        <AnNote>Forecast insights appear once monthly revenue targets are recorded.</AnNote>
+                    )}
+                </div>
+            </Card>
+        </>
+    );
+
+    const bodies: Record<AnalyticsTab, ReactNode> = {
+        overview: overviewSection,
+        sales: salesSection,
+        pipeline: pipelineSection,
+        team: teamSection,
+        forecasting: forecastSection,
+    };
+
+    // ============================================
     // RENDER
     // ============================================
 
     return (
-        <div className="analytics-reference-page flex h-screen bg-[#F8FAFC]">
+        <div className="pl-tpl" data-testid="analytics-page">
+            <div className="analytics">
+                <PageHead title="Analytics" eyebrow="Insights" sub="Trends across leads, jobs, estimates and revenue.">
+                    <Select value={dateRange} options={DATE_RANGES} onChange={setDateRange} icon="calendar" label="Date range" align="end" />
+                    <button type="button" className="icon-btn" onClick={handleRefresh} aria-label="Refresh" data-tip="Refresh" title="Refresh">
+                        <Icon name="refresh" size={18} className={loading ? "spin" : ""} />
+                    </button>
+                    <button type="button" className="icon-btn" onClick={handleShare} aria-label="Share" data-tip="Share" title="Share">
+                        <Icon name="share" size={18} />
+                    </button>
+                    <button type="button" className="icon-btn" onClick={handlePrint} aria-label="Print" data-tip="Print" title="Print">
+                        <Icon name="file" size={18} />
+                    </button>
+                    <button type="button" className="btn outline" onClick={() => handleExport("analytics")} disabled={!canExportAnalytics}>
+                        <Icon name="download" size={17} /> Export
+                    </button>
+                </PageHead>
 
-            <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
-                {/* Header */}
-                <header className="crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-[#6c5ce7]/10 flex items-center justify-center">
-                                <BarChart3 size={20} className="text-[#6c5ce7]" />
-                            </div>
-                            <div>
-                                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Analytics</h1>
-                                <p className="text-sm text-[#475569] mt-0.5">AI-powered insights and performance metrics</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <select
-                                className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#475569] focus:outline-none"
-                                value={dateRange}
-                                onChange={(e) => setDateRange(e.target.value)}
-                            >
-                                <option value="last_7_days">Last 7 Days</option>
-                                <option value="last_30_days">Last 30 Days</option>
-                                <option value="last_90_days">Last 90 Days</option>
-                                <option value="last_12_months">Last 12 Months</option>
-                                <option value="ytd">Year to Date</option>
-                                <option value="custom">Custom Range</option>
-                            </select>
-                            <button onClick={handleRefresh} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white hover:bg-[#F8FAFC] text-[#475569]" title="Refresh">
-                                <RefreshCw size={14} />
-                            </button>
-                            <button onClick={handleShare} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white hover:bg-[#F8FAFC] text-[#475569]" title="Share">
-                                <Share2 size={14} />
-                            </button>
-                            <button onClick={handlePrint} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white hover:bg-[#F8FAFC] text-[#475569]" title="Print">
-                                <Printer size={14} />
-                            </button>
-                            <button onClick={() => handleExport("analytics")} disabled={!canExportAnalytics} className="flex items-center gap-2 h-9 px-4 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90 disabled:cursor-not-allowed disabled:opacity-50">
-                                <Download size={14} /> Export
-                            </button>
-                        </div>
-                    </div>
+                <div className="toolbar an-tabs rv" style={{ "--i": 0 } as CSSProperties}>
+                    <Segmented
+                        items={analyticsTabs.map((tab) => ({ value: tab.id, label: tab.label, icon: TAB_ICONS[tab.id] }))}
+                        value={activeTab}
+                        onChange={(value: AnalyticsTab) => setActiveTab(value)}
+                        label="Analytics section"
+                    />
+                    <Link to={demoMode ? "/demo/analytics/sales-permissions" : "/analytics/sales-permissions"} className="link-btn">
+                        <Icon name="shield" size={15} /> Sales &amp; Permissions
+                    </Link>
+                </div>
 
-                    {/* Tabs */}
-                    <div className="flex items-center gap-1 mt-4 border-b border-[rgba(15,23,42,0.06)] -mb-4 -mx-6 px-6 overflow-x-auto whitespace-nowrap">
-                        {analyticsTabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={cn(
-                                    "flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors",
-                                    activeTab === tab.id
-                                        ? "border-[#6c5ce7] text-[#6c5ce7]"
-                                        : "border-transparent text-[#475569] hover:text-[#0F172A]"
-                                )}
-                            >
-                                <tab.icon size={16} />
-                                {tab.label}
-                            </button>
-                        ))}
-                        <Link
-                            to={demoMode ? "/demo/analytics/sales-permissions" : "/analytics/sales-permissions"}
-                            className="flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-[#475569] transition-colors hover:text-[#0F172A]"
-                        >
-                            <ShieldCheck size={16} /> Sales &amp; Permissions
-                        </Link>
-                    </div>
-                </header>
-
-                {/* Content */}
-                <main className="flex-1 p-6 overflow-auto">
-                    <div className="max-w-7xl mx-auto space-y-6 page-enter">
-
-                        {/* ====================== OVERVIEW ====================== */}
-                        {activeTab === "overview" && (
-                            <>
-                                {/* KPI Cards */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                                    {kpiCards.map((kpi, index) => (
-                                        <div key={kpi.label} className="analytics-reference-kpi bg-white rounded-lg card-shadow p-5">
-                                            <div className="flex items-center justify-between mb-3">
-                                                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${kpi.color}15` }}>
-                                                    <kpi.icon size={20} style={{ color: kpi.color }} />
-                                                </div>
-                                                {kpi.change && <span className={cn("flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full",
-                                                    kpi.trend === "up" ? "bg-[#16A34A]/10 text-[#16A34A]" : "bg-[#DC2626]/10 text-[#DC2626]"
-                                                )}>
-                                                    {kpi.trend === "up" ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-                                                    {kpi.change}
-                                                </span>}
-                                            </div>
-                                            <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{kpi.value}</p>
-                                            <p className="text-xs text-[#94A3B8] mt-1">{kpi.label}</p>
-                                            <span className="analytics-reference-kpi-period">vs last 12 months</span>
-                                            <svg className="analytics-reference-kpi-spark" viewBox="0 0 112 40" preserveAspectRatio="none" aria-hidden="true">
-                                                <polyline
-                                                    points={[
-                                                        "2,33 18,24 34,28 50,17 66,22 82,11 98,16 110,8",
-                                                        "2,31 22,31 42,31 62,31 82,31 100,31 110,9",
-                                                        "2,31 18,22 34,27 50,14 66,24 82,10 98,18 110,12",
-                                                        "2,29 18,21 34,25 50,16 66,21 82,12 98,17 110,8",
-                                                    ][index % 4]}
-                                                    fill="none"
-                                                    vectorEffect="non-scaling-stroke"
-                                                />
-                                            </svg>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* Revenue Chart */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <div className="flex items-center justify-between mb-5">
-                                        <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Revenue vs Target</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Monthly revenue performance against targets</p>
-                                        </div>
-                                        <button onClick={() => handleExport("revenue")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
-                                    </div>
-                                    <div className="analytics-reference-chart-legend">
-                                        <span><i className="revenue" />Revenue</span>
-                                        <span><i className="target" />Target</span>
-                                    </div>
-                                    <div className="analytics-reference-revenue-chart">
-                                        <ResponsiveContainer width="100%" height="100%">
-                                            <AreaChart data={revenueData} margin={{ top: 14, right: 10, left: 2, bottom: 0 }}>
-                                                <defs>
-                                                    <linearGradient id="analyticsRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                                                        <stop offset="0%" stopColor="#6c5ce7" stopOpacity={0.28} />
-                                                        <stop offset="100%" stopColor="#6c5ce7" stopOpacity={0.02} />
-                                                    </linearGradient>
-                                                </defs>
-                                                <CartesianGrid vertical={false} stroke="#eceaf6" />
-                                                <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#8a90a8" }} tickLine={false} axisLine={false} />
-                                                <YAxis
-                                                    domain={[0, Math.ceil(maxRevenue / 5000) * 5000]}
-                                                    tickFormatter={(value: number) => `$${Math.round(value / 1000)}K`}
-                                                    tick={{ fontSize: 10, fill: "#8a90a8" }}
-                                                    tickLine={false}
-                                                    axisLine={false}
-                                                    width={44}
-                                                />
-                                                <Tooltip
-                                                    formatter={(value: number) => [`$${value.toLocaleString()}`, ""]}
-                                                    contentStyle={{ border: "1px solid #e7e5f4", borderRadius: 10, fontSize: 11 }}
-                                                />
-                                                <Area type="monotone" dataKey="target" stroke="#9b87e8" strokeWidth={2.5} strokeDasharray="8 7" fillOpacity={0} dot={false} />
-                                                <Area type="monotone" dataKey="revenue" stroke="#6c5ce7" strokeWidth={3} fill="url(#analyticsRevenueFill)" dot={{ r: 4, fill: "#fff", stroke: "#6c5ce7", strokeWidth: 2.5 }} activeDot={{ r: 6 }} />
-                                            </AreaChart>
-                                        </ResponsiveContainer>
-                                    </div>
-                                </div>
-
-                                {/* Pipeline and lead sources */}
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <h3 className="font-semibold text-[#0F172A]">Sales Pipeline Overview</h3>
-                                        <p className="text-xs text-[#94A3B8] mt-0.5">Distribution of deals across pipeline stages</p>
-                                        <div className="space-y-3 mt-5">
-                                            {pipelineStages.slice(0, 4).map((stage) => (
-                                                <div key={stage.name} className="flex items-center gap-3 text-xs">
-                                                    <span className="w-24 truncate text-[#475569]" title={stage.name}>{stage.name}</span>
-                                                    <div className="flex-1 h-2 rounded-full bg-[#F1F5F9] overflow-hidden">
-                                                        <div className="h-full rounded-full" style={{ width: `${totalPipelineDeals > 0 ? (stage.count / totalPipelineDeals) * 100 : 0}%`, backgroundColor: stage.color }} />
-                                                    </div>
-                                                    <strong className="w-7 text-right text-[#0F172A]">{stage.count}</strong>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <button onClick={() => setActiveTab("pipeline")} className="mt-5 text-xs text-[#6c5ce7] font-semibold hover:underline">View Pipeline Details →</button>
-                                    </div>
-                                    {/* Lead Sources */}
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <h3 className="font-semibold text-[#0F172A]">Lead Sources</h3>
-                                            <button onClick={() => handleExport("lead-sources")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
-                                        </div>
-                                        <div className="space-y-3">
-                                            {leadSources.map((src) => (
-                                                <div key={src.name}>
-                                                    <div className="flex justify-between text-xs mb-1">
-                                                        <span className="text-[#0F172A] font-medium">{src.name}</span>
-                                                        <span className="text-[#94A3B8]">{src.leads} leads · {src.converted} converted</span>
-                                                    </div>
-                                                    <div className="w-full h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
-                                                        <div className="h-full rounded-full transition-all" style={{ width: `${(src.leads / totalLeads) * 100}%`, backgroundColor: src.color }} />
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                {/* Reps and activity */}
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <div>
-                                                <h3 className="font-semibold text-[#0F172A]">Top Performing Reps</h3>
-                                                <p className="text-xs text-[#94A3B8] mt-0.5">Ranked by revenue generated</p>
-                                            </div>
-                                            <button onClick={() => setActiveTab("team")} className="text-xs text-[#6c5ce7] font-medium hover:underline">View All →</button>
-                                        </div>
-                                        <div className="space-y-3">
-                                            {teamPerformance.slice(0, 4).map((member, index) => (
-                                                <div key={member.id || member.name} className="flex items-center gap-3 text-xs">
-                                                    <span className="w-5 text-[#94A3B8]">{index + 1}</span>
-                                                    <span className="flex-1 truncate font-medium text-[#0F172A]">{member.name}</span>
-                                                    <strong className="text-[#0F172A]">{member.revenue}</strong>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Activity Metrics */}
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <h3 className="font-semibold text-[#0F172A]">Activity Metrics</h3>
-                                            <button onClick={handleRefresh} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80">Refresh →</button>
-                                        </div>
-                                        <div className="responsive-table">
-                                            <table className="w-full text-xs">
-                                                <thead>
-                                                    <tr className="border-b border-[rgba(15,23,42,0.06)]">
-                                                        <th className="text-left py-2 text-[#94A3B8] font-medium">Activity</th>
-                                                        <th className="text-right py-2 text-[#94A3B8] font-medium">Today</th>
-                                                        <th className="text-right py-2 text-[#94A3B8] font-medium">This Week</th>
-                                                        <th className="text-right py-2 text-[#94A3B8] font-medium">This Month</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {activityMetrics.map((m) => (
-                                                        <tr key={m.label} className="border-b border-[rgba(15,23,42,0.04)]">
-                                                            <td className="py-2.5 text-[#0F172A] font-medium">{m.label}</td>
-                                                            <td className="text-right py-2.5 text-[#475569]">{m.today}</td>
-                                                            <td className="text-right py-2.5 text-[#475569]">{m.thisWeek}</td>
-                                                            <td className="text-right py-2.5 font-semibold text-[#0F172A]">{m.thisMonth.toLocaleString()}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </>
-                        )}
-
-                        {/* ====================== SALES ANALYTICS ====================== */}
-                        {activeTab === "sales" && (
-                            <>
-                                {/* Revenue Trend */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <div className="flex items-center justify-between mb-5">
-                                        <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Monthly Revenue Trend</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Revenue growth over the past 12 months</p>
-                                        </div>
-                                        <div className="flex gap-2">
-                                            <button onClick={() => handleExport("revenue-trend")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
-                                        </div>
-                                    </div>
-                                    {/* Area-like chart using bars */}
-                                    <div className="flex items-end gap-1.5 h-48">
-                                        {revenueData.map((d) => (
-                                            <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
-                                                <span className="text-[9px] text-[#94A3B8] font-medium">${(d.revenue / 1000).toFixed(0)}K</span>
-                                                <div className="w-full rounded-t-md bg-gradient-to-t from-[#6c5ce7] to-[#6c5ce7]/60 transition-all hover:from-[#6c5ce7] hover:to-[#6c5ce7]/80" style={{ height: barHeight(d.revenue, maxRevenue, 150) }} />
-                                                <span className="text-[10px] text-[#94A3B8]">{d.month}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Deals by Month */}
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <h3 className="font-semibold text-[#0F172A] mb-4">Deals Closed by Month</h3>
-                                        <div className="space-y-2">
-                                            {revenueData.map((d) => (
-                                                <div key={d.month} className="flex items-center gap-3">
-                                                    <span className="text-xs text-[#94A3B8] w-8">{d.month}</span>
-                                                    <div className="flex-1 h-6 bg-[#F1F5F9] rounded-md overflow-hidden">
-                                                        <div className="h-full bg-[#16A34A]/80 rounded-md flex items-center pl-2" style={{ width: `${(d.deals / 30) * 100}%` }}>
-                                                            <span className="text-[10px] text-white font-bold">{d.deals}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Win/Loss */}
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <h3 className="font-semibold text-[#0F172A] mb-4">Win/Loss Analysis</h3>
-                                        {(() => {
-                                            const totalPipeline = pipelineStages.reduce((s, st) => s + st.count, 0) || 1;
-                                            const wonCount = pipelineStages.find(s => s.name === 'Closed Won')?.count || 0;
-                                            const lostCount = pipelineStages.find(s => s.name === 'Closed Lost')?.count || 0;
-                                            const openCount = totalPipeline - wonCount - lostCount;
-                                            const winPct = Math.round((wonCount / totalPipeline) * 1000) / 10;
-                                            const lossPct = Math.round((lostCount / totalPipeline) * 1000) / 10;
-                                            const openPct = Math.round((openCount / totalPipeline) * 1000) / 10;
-                                            const items = [
-                                                { label: "Win Rate", value: `${winPct}%`, desc: "Deals won vs total", color: "#16A34A", pct: winPct },
-                                                { label: "Loss Rate", value: `${lossPct}%`, desc: "Deals lost vs total", color: "#DC2626", pct: lossPct },
-                                                { label: "Still Open", value: `${openPct}%`, desc: "Deals in progress", color: "#D97706", pct: openPct },
-                                            ];
-                                            return (
-                                                <>
-                                                    <div className="space-y-4">
-                                                        {items.map((item) => (
-                                                            <div key={item.label}>
-                                                                <div className="flex justify-between items-baseline mb-1">
-                                                                    <div>
-                                                                        <span className="text-sm font-medium text-[#0F172A]">{item.label}</span>
-                                                                        <span className="text-xs text-[#94A3B8] ml-2">{item.desc}</span>
-                                                                    </div>
-                                                                    <span className="text-lg font-bold" style={{ color: item.color }}>{item.value}</span>
-                                                                </div>
-                                                                <div className="w-full h-3 bg-[#F1F5F9] rounded-full overflow-hidden">
-                                                                    <div className="h-full rounded-full transition-all" style={{ width: `${item.pct}%`, backgroundColor: item.color }} />
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                    <div className="mt-4 p-3 bg-[#6c5ce7]/5 rounded-lg border border-[#6c5ce7]/10">
-                                                        <p className="text-xs text-[#6c5ce7] flex items-center gap-2">
-                                                            <Info size={14} />
-                                                            <strong>AI Insight:</strong>
-                                                            {wonCount > 0
-                                                                ? ` Win rate is ${winPct}% with ${wonCount} deal${wonCount !== 1 ? 's' : ''} won out of ${totalPipeline} total. ${openCount > 0 ? `${openCount} deal${openCount !== 1 ? 's' : ''} still in progress.` : ''}`
-                                                                : ' No completed deals yet. Focus on moving leads through the pipeline to close your first deal.'
-                                                            }
-                                                        </p>
-                                                    </div>
-                                                </>
-                                            );
-                                        })()}
-                                    </div>
-                                </div>
-
-                                {/* Top Deals */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <h3 className="font-semibold text-[#0F172A]">Top Deals in Pipeline</h3>
-                                        <button onClick={() => handleExport("top-deals")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
-                                    </div>
-                                    <div className="responsive-table">
-                                        <table className="w-full text-xs">
-                                            <thead>
-                                                <tr className="border-b border-[rgba(15,23,42,0.08)]">
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Deal</th>
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Company</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Value</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Stage</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Probability</th>
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Owner</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Close Date</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {topDeals.map((deal) => (
-                                                    <tr key={deal.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
-                                                        <td className="py-3 text-[#0F172A] font-medium">{deal.name}</td>
-                                                        <td className="py-3 text-[#475569]">{deal.company}</td>
-                                                        <td className="py-3 text-right font-semibold text-[#0F172A]">{deal.value}</td>
-                                                        <td className="py-3 text-center">
-                                                            <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-semibold",
-                                                                deal.stage === "Negotiation" ? "bg-[#D97706]/10 text-[#D97706]" :
-                                                                    deal.stage === "Proposal" ? "bg-[#7C3AED]/10 text-[#7C3AED]" : "bg-[#6c5ce7]/10 text-[#6c5ce7]"
-                                                            )}>{deal.stage}</span>
-                                                        </td>
-                                                        <td className="py-3 text-center">
-                                                            <div className="inline-flex items-center gap-1.5">
-                                                                <div className="w-12 h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
-                                                                    <div className="h-full bg-[#16A34A] rounded-full" style={{ width: `${deal.probability}%` }} />
-                                                                </div>
-                                                                <span className="text-[#475569]">{deal.probability}%</span>
-                                                            </div>
-                                                        </td>
-                                                        <td className="py-3 text-[#475569]">{deal.owner}</td>
-                                                        <td className="py-3 text-right text-[#94A3B8]">{deal.closeDate}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </>
-                        )}
-
-                        {/* ====================== PIPELINE ====================== */}
-                        {activeTab === "pipeline" && (
-                            <>
-                                {/* Funnel Visualization */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <div className="flex items-center justify-between mb-5">
-                                        <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Pipeline Funnel</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Deal progression through pipeline stages</p>
-                                        </div>
-                                        <button onClick={() => handleExport("pipeline")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
-                                    </div>
-                                    <div className="space-y-3">
-                                        {pipelineStages.map((stage, i) => (
-                                            <div key={stage.name} className="flex items-center gap-4">
-                                                <span className="text-xs font-medium text-[#0F172A] w-24">{stage.name}</span>
-                                                <div className="flex-1 relative">
-                                                    <div className="h-10 rounded-lg overflow-hidden bg-[#F1F5F9]">
-                                                        <div
-                                                            className="h-full rounded-lg flex items-center px-3 transition-all"
-                                                            style={{
-                                                                width: `${Math.max(stage.conversion, 8)}%`,
-                                                                backgroundColor: stage.color,
-                                                            }}
-                                                        >
-                                                            <span className="text-[11px] font-bold text-white whitespace-nowrap">{stage.count} deals · {stage.value}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <span className="text-xs text-[#94A3B8] w-16 text-right">{stage.conversion}%</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="mt-4 p-3 bg-[#6c5ce7]/5 rounded-lg border border-[#6c5ce7]/10">
-                                        <p className="text-xs text-[#6c5ce7] flex items-center gap-2"><Info size={14} /> <strong>AI Insight:</strong> Proposal-to-Negotiation is the biggest drop-off (27.5% → 15.2%). Consider improving proposal quality or follow-up cadence.</p>
-                                    </div>
-                                </div>
-
-                                {/* Stage Details */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {pipelineStages.map((stage) => (
-                                        <div key={stage.name} className="bg-white rounded-lg card-shadow p-5">
-                                            <div className="flex items-center gap-2 mb-3">
-                                                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: stage.color }} />
-                                                <h4 className="font-semibold text-sm text-[#0F172A]">{stage.name}</h4>
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-4 text-xs">
-                                                <div>
-                                                    <p className="text-[#94A3B8]">Deals</p>
-                                                    <p className="text-lg font-bold text-[#0F172A]">{stage.count}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-[#94A3B8]">Value</p>
-                                                    <p className="text-lg font-bold text-[#0F172A]">{stage.value}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-[#94A3B8]">Conversion</p>
-                                                    <p className="text-lg font-bold" style={{ color: stage.color }}>{stage.conversion}%</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-[#94A3B8]">Avg Days</p>
-                                                    <p className="text-lg font-bold text-[#0F172A]">{stage.avgDays}d</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </>
-                        )}
-
-                        {/* ====================== TEAM PERFORMANCE ====================== */}
-                        {activeTab === "team" && (
-                            <>
-                                {/* Leaderboard */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Team Leaderboard</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Performance ranking by revenue generated</p>
-                                        </div>
-                                        <button onClick={() => handleExport("team-performance")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
-                                    </div>
-                                    <div className="responsive-table">
-                                        <table className="w-full text-xs">
-                                            <thead>
-                                                <tr className="border-b border-[rgba(15,23,42,0.08)]">
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Rank</th>
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Rep</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Revenue</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Deals Won</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Win Rate</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Quota %</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Activities</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {teamPerformance.map((member, i) => (
-                                                    <tr key={member.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
-                                                        <td className="py-3">
-                                                            <span className={cn("w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-bold",
-                                                                i === 0 ? "bg-[#F59E0B] text-white" : i === 1 ? "bg-[#94A3B8] text-white" : i === 2 ? "bg-[#B45309] text-white" : "bg-[#F1F5F9] text-[#475569]"
-                                                            )}>{i + 1}</span>
-                                                        </td>
-                                                        <td className="py-3">
-                                                            <div className="flex items-center gap-2">
-                                                                <div className="w-8 h-8 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center text-[10px] font-bold text-[#6c5ce7]">{member.avatar}</div>
-                                                                <span className="text-[#0F172A] font-medium">{member.name}</span>
-                                                            </div>
-                                                        </td>
-                                                        <td className="py-3 text-right font-semibold text-[#0F172A]">{member.revenue}</td>
-                                                        <td className="py-3 text-center text-[#475569]">{member.dealsWon}/{member.dealsClosed}</td>
-                                                        <td className="py-3 text-center">
-                                                            <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-semibold",
-                                                                member.winRate >= 70 ? "bg-[#16A34A]/10 text-[#16A34A]" : member.winRate >= 60 ? "bg-[#D97706]/10 text-[#D97706]" : "bg-[#DC2626]/10 text-[#DC2626]"
-                                                            )}>{member.winRate}%</span>
-                                                        </td>
-                                                        <td className="py-3 text-center">
-                                                            <div className="inline-flex items-center gap-1.5">
-                                                                <div className="w-14 h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
-                                                                    <div className="h-full rounded-full" style={{ width: `${Math.min(member.quota, 100)}%`, backgroundColor: member.quota >= 100 ? "#16A34A" : member.quota >= 75 ? "#D97706" : "#DC2626" }} />
-                                                                </div>
-                                                                <span className={cn("text-[10px] font-semibold", member.quota >= 100 ? "text-[#16A34A]" : "text-[#475569]")}>{member.quota}%</span>
-                                                            </div>
-                                                        </td>
-                                                        <td className="py-3 text-center text-[#475569]">{member.activities}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                                {/* Quota Progress */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {teamPerformance.map((member) => (
-                                        <div key={member.id} className="bg-white rounded-lg card-shadow p-5">
-                                            <div className="flex items-center gap-3 mb-3">
-                                                <div className="w-10 h-10 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center text-xs font-bold text-[#6c5ce7]">{member.avatar}</div>
-                                                <div>
-                                                    <p className="text-sm font-medium text-[#0F172A]">{member.name}</p>
-                                                    <p className="text-[10px] text-[#94A3B8]">{member.revenue} revenue</p>
-                                                </div>
-                                            </div>
-                                            <div className="space-y-2">
-                                                <div>
-                                                    <div className="flex justify-between text-[10px] mb-0.5">
-                                                        <span className="text-[#94A3B8]">Quota Attainment</span>
-                                                        <span className="font-bold" style={{ color: member.quota >= 100 ? "#16A34A" : "#0F172A" }}>{member.quota}%</span>
-                                                    </div>
-                                                    <div className="w-full h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
-                                                        <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(member.quota, 100)}%`, backgroundColor: member.quota >= 100 ? "#16A34A" : member.quota >= 75 ? "#D97706" : "#DC2626" }} />
-                                                    </div>
-                                                </div>
-                                                <div className="flex justify-between text-[10px] pt-1">
-                                                    <span className="text-[#94A3B8]">Win Rate: <span className="text-[#0F172A] font-medium">{member.winRate}%</span></span>
-                                                    <span className="text-[#94A3B8]">Activities: <span className="text-[#0F172A] font-medium">{member.activities}</span></span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </>
-                        )}
-
-                        {/* ====================== FORECASTING ====================== */}
-                        {activeTab === "forecasting" && (
-                            <>
-                                {/* Forecast Summary */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <div className="flex items-center justify-between mb-5">
-                                        <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Revenue Forecast</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Quarterly revenue projections by confidence level</p>
-                                        </div>
-                                        <button onClick={() => handleExport("forecast")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
-                                    </div>
-
-                                    <div className="responsive-table">
-                                        <table className="w-full text-xs">
-                                            <thead>
-                                                <tr className="border-b border-[rgba(15,23,42,0.08)]">
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Quarter</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Target</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Committed</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Best Case</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Pipeline</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Attainment</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {forecastData.map((q) => {
-                                                    const attainment = Math.round((q.committed / q.target) * 100);
-                                                    return (
-                                                        <tr key={q.quarter} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
-                                                            <td className="py-3 font-medium text-[#0F172A]">{q.quarter}</td>
-                                                            <td className="py-3 text-right text-[#475569]">${(q.target / 1000).toFixed(0)}K</td>
-                                                            <td className="py-3 text-right font-semibold text-[#16A34A]">${(q.committed / 1000).toFixed(0)}K</td>
-                                                            <td className="py-3 text-right text-[#D97706]">${(q.bestCase / 1000).toFixed(0)}K</td>
-                                                            <td className="py-3 text-right text-[#7C3AED]">${(q.pipeline / 1000).toFixed(0)}K</td>
-                                                            <td className="py-3 text-center">
-                                                                <div className="inline-flex items-center gap-1.5">
-                                                                    <div className="w-14 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
-                                                                        <div className="h-full rounded-full" style={{ width: `${Math.min(attainment, 100)}%`, backgroundColor: attainment >= 90 ? "#16A34A" : attainment >= 60 ? "#D97706" : "#DC2626" }} />
-                                                                    </div>
-                                                                    <span className={cn("font-semibold", attainment >= 90 ? "text-[#16A34A]" : attainment >= 60 ? "text-[#D97706]" : "text-[#DC2626]")}>{attainment}%</span>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                                {/* Forecast Bars */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <h3 className="font-semibold text-[#0F172A] mb-4">Quarterly Forecast Breakdown</h3>
-                                    <div className="space-y-6">
-                                        {forecastData.map((q) => {
-                                            const maxVal = Math.max(q.pipeline, q.target);
-                                            return (
-                                                <div key={q.quarter}>
-                                                    <p className="text-sm font-medium text-[#0F172A] mb-2">{q.quarter}</p>
-                                                    <div className="space-y-1.5">
-                                                        {[
-                                                            { label: "Committed", val: q.committed, color: "#16A34A" },
-                                                            { label: "Best Case", val: q.bestCase, color: "#D97706" },
-                                                            { label: "Pipeline", val: q.pipeline, color: "#7C3AED" },
-                                                            { label: "Target", val: q.target, color: "#6c5ce7" },
-                                                        ].map((row) => (
-                                                            <div key={row.label} className="flex items-center gap-3">
-                                                                <span className="text-[10px] text-[#94A3B8] w-16">{row.label}</span>
-                                                                <div className="flex-1 h-5 bg-[#F1F5F9] rounded overflow-hidden">
-                                                                    <div className="h-full rounded flex items-center pl-2" style={{ width: `${(row.val / maxVal) * 100}%`, backgroundColor: row.color }}>
-                                                                        <span className="text-[9px] text-white font-bold">${(row.val / 1000).toFixed(0)}K</span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* AI Insights */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <h3 className="font-semibold text-[#0F172A] mb-4">AI Forecast Insights</h3>
-                                    <div className="space-y-3">
-                                        {[
-                                            { type: "success" as const, text: "Q1 is trending 91% to target — on track to exceed. Committed deals worth $820K provide a strong floor." },
-                                            { type: "warning" as const, text: "Q2 gap analysis: $410K shortfall between committed ($540K) and target ($950K). Accelerate 12 deals currently in Proposal stage." },
-                                            { type: "info" as const, text: "Pipeline coverage ratio: 2.4x for Q2, 1.9x for Q3. Industry benchmark is 3x — consider increasing lead generation efforts for Q3." },
-                                            { type: "success" as const, text: "Best-case scenario for Q1-Q2 combined: $1.93M, which is 5% above the combined target of $1.85M." },
-                                        ].map((insight, i) => (
-                                            <div key={i} className={cn("p-3 rounded-lg border text-xs flex items-start gap-2",
-                                                insight.type === "success" ? "bg-[#16A34A]/5 border-[#16A34A]/10 text-[#16A34A]" :
-                                                    insight.type === "warning" ? "bg-[#D97706]/5 border-[#D97706]/10 text-[#D97706]" :
-                                                        "bg-[#6c5ce7]/5 border-[#6c5ce7]/10 text-[#6c5ce7]"
-                                            )}>
-                                                {insight.type === "success" ? <TrendingUp size={14} className="flex-shrink-0 mt-0.5" /> : <Info size={14} className="flex-shrink-0 mt-0.5" />}
-                                                <span>{insight.text}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </>
-                        )}
-
-                    </div>
-                </main>
+                {bodies[activeTab]}
             </div>
         </div>
     );

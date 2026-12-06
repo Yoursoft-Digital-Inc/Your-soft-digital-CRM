@@ -137,7 +137,7 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
                     <FormLabel>Department Name</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                        <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input {...field} className="pl-10" placeholder="Roofing Operations" />
                       </div>
                     </FormControl>
@@ -198,7 +198,7 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <User className="w-4 h-4 text-[#94A3B8] mr-2" />
+                        <User className="w-4 h-4 text-muted-foreground mr-2" />
                         <SelectValue placeholder="Select operations manager or crew lead" />
                       </SelectTrigger>
                     </FormControl>
@@ -227,7 +227,7 @@ export const AddDepartmentDialog: React.FC<AddDepartmentDialogProps> = ({
                   <FormLabel>Annual Budget</FormLabel>
                   <FormControl>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input {...field} type="number" className="pl-10" placeholder="1200000" />
                     </div>
                   </FormControl>

@@ -5,7 +5,7 @@ import { ErrorCodes } from '../errors/errorCodes';
 import { prisma } from '../../config/database';
 import { logger } from '../utils/logger';
 import { authManager } from '../../modules/auth/auth.manager';
-import { getSecurityPolicy, hasMfaProof, sessionDeadline } from '../../modules/settings/security-policy';
+import { getRequestSecurityPolicy, hasMfaProof, sessionDeadline } from '../../modules/settings/security-policy';
 
 /**
  * Authentication middleware
@@ -66,7 +66,7 @@ export async function authenticate(
       );
     }
 
-    const policy = decoded.tenantId ? await getSecurityPolicy(decoded.tenantId) : null;
+    const policy = decoded.tenantId ? await getRequestSecurityPolicy(decoded.tenantId) : null;
     if (policy && !hasMfaProof(policy, decoded)) {
       throw new UnauthorizedError('Two-step verification is required. Please sign in again.', 'TWO_STEP_REQUIRED');
     }

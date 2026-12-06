@@ -89,13 +89,13 @@ export function ChatSidebar({
     });
 
   return (
-    <div className={cn("chat-reference-sidebar w-80 bg-white border-r border-[rgba(15,23,42,0.06)] flex flex-col", className)}>
+    <div className={cn("chat-reference-sidebar w-80 bg-card border-r border-[rgba(15,23,42,0.06)] flex flex-col", className)}>
       {/* Header */}
       <div className="p-4 border-b border-[rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between mb-4">
           <div className="chat-reference-sidebar-title">
             <MessageSquare size={18} />
-            <div><h1 className="text-xl font-bold text-[#0F172A]">Chats</h1><p>Stay connected with your team & clients</p></div>
+            <div><h1 className="text-xl font-bold text-foreground">Chats</h1><p>Stay connected with your team & clients</p></div>
           </div>
           <div className="flex items-center gap-2">
             <Tooltip>
@@ -104,7 +104,7 @@ export function ChatSidebar({
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={onNewChat}
-                  className="p-2 bg-[#6c5ce7] text-white rounded-md hover:bg-[#6c5ce7]/90 transition-all "
+                  className="p-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-all "
                 >
                   <Plus size={18} />
                 </motion.button>
@@ -118,7 +118,7 @@ export function ChatSidebar({
                   whileTap={{ scale: 0.95 }}
                   className="p-2 hover:bg-white/10 rounded-md transition-all"
                 >
-                  <MoreVertical size={18} className="text-[#475569]" />
+                  <MoreVertical size={18} className="text-ink-2" />
                 </motion.button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
@@ -146,13 +146,13 @@ export function ChatSidebar({
 
         {/* Search */}
         <div className="relative">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
             placeholder="Search conversations..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-white/5 border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-[#8b5cf6]/20"
+            className="pl-10 bg-white/5 border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-primary/20"
           />
         </div>
 
@@ -167,8 +167,8 @@ export function ChatSidebar({
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize",
                 filterType === filter
-                  ? "bg-[#6c5ce7] text-white "
-                  : "bg-white/5 text-[#475569] hover:bg-gray-200"
+                  ? "bg-primary text-primary-foreground "
+                  : "bg-white/5 text-ink-2 hover:bg-gray-200"
               )}
             >
               {filter}
@@ -183,10 +183,10 @@ export function ChatSidebar({
           {filteredConversations.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-4">
-                <MessageSquare size={24} className="text-[#94A3B8]" />
+                <MessageSquare size={24} className="text-muted-foreground" />
               </div>
-              <p className="text-[#475569] font-medium">No conversations found</p>
-              <p className="text-[#94A3B8] text-sm mt-1">Start a new chat to get going</p>
+              <p className="text-ink-2 font-medium">No conversations found</p>
+              <p className="text-muted-foreground text-sm mt-1">Start a new chat to get going</p>
             </div>
           ) : (
             <AnimatePresence>
@@ -210,28 +210,28 @@ export function ChatSidebar({
                           className={cn(
                             "w-full flex items-start gap-3 p-3 rounded-md transition-all text-left group relative",
                             isSelected
-                              ? "bg-[#6c5ce7]/10 border border-[#8b5cf6]/20"
+                              ? "bg-primary/10 border border-primary/20"
                               : "hover:bg-white/5"
                           )}
                         >
                           {/* Pin indicator */}
                           {conversation.isPinned && (
                             <div className="absolute top-2 right-2">
-                              <Pin size={12} className="text-[#6c5ce7]" />
+                              <Pin size={12} className="text-primary" />
                             </div>
                           )}
 
                           {/* Avatar */}
                           <div className="relative flex-shrink-0">
                             {conversation.type === "group" ? (
-                              <div className="w-12 h-12 bg-[#F1F5F9]/70 rounded-md flex items-center justify-center">
-                                <Users size={20} className="text-[#0F172A]" />
+                              <div className="w-12 h-12 bg-soft/70 rounded-md flex items-center justify-center">
+                                <Users size={20} className="text-foreground" />
                               </div>
                             ) : (
                               <div className="relative">
                                 <Avatar className="w-12 h-12 rounded-md">
                                   <AvatarImage src={otherParticipant.avatar} />
-                                  <AvatarFallback className="bg-[#F1F5F9] text-[#0F172A] rounded-md">
+                                  <AvatarFallback className="bg-soft text-foreground rounded-md">
                                     {getInitials(otherParticipant.name)}
                                   </AvatarFallback>
                                 </Avatar>
@@ -246,21 +246,21 @@ export function ChatSidebar({
                               <span
                                 className={cn(
                                   "font-semibold truncate",
-                                  isSelected ? "text-[#6c5ce7]" : "text-[#0F172A]"
+                                  isSelected ? "text-primary" : "text-foreground"
                                 )}
                               >
                                 {displayName}
                               </span>
-                              <span className="text-xs text-[#94A3B8] flex-shrink-0 ml-2">
+                              <span className="text-xs text-muted-foreground flex-shrink-0 ml-2">
                                 {conversation.lastMessage &&
                                   formatMessageTime(conversation.lastMessage.timestamp)}
                               </span>
                             </div>
 
                             <div className="flex items-center justify-between">
-                              <p className="text-sm text-[#475569] truncate pr-2">
+                              <p className="text-sm text-ink-2 truncate pr-2">
                                 {conversation.lastMessage?.senderId === currentUser.id && (
-                                  <span className="text-[#94A3B8]">You: </span>
+                                  <span className="text-muted-foreground">You: </span>
                                 )}
                                 {conversation.lastMessage?.attachments?.length ? (
                                   <span className="flex items-center gap-1">
@@ -273,9 +273,9 @@ export function ChatSidebar({
                               </p>
 
                               <div className="flex items-center gap-2 flex-shrink-0">
-                                {conversation.isMuted && <BellOff size={14} className="text-[#94A3B8]" />}
+                                {conversation.isMuted && <BellOff size={14} className="text-muted-foreground" />}
                                 {conversation.unreadCount > 0 && (
-                                  <span className="min-w-[20px] h-5 bg-[#6c5ce7] text-white text-xs font-bold rounded-full flex items-center justify-center px-1.5">
+                                  <span className="min-w-[20px] h-5 bg-primary text-primary-foreground text-xs font-bold rounded-full flex items-center justify-center px-1.5">
                                     {conversation.unreadCount}
                                   </span>
                                 )}
@@ -287,7 +287,7 @@ export function ChatSidebar({
                         {/* Context Menu Trigger */}
                         <DropdownMenuTrigger asChild>
                           <button className="absolute top-3 right-3 p-1 opacity-0 group-hover:opacity-100 hover:bg-gray-200 rounded transition-all">
-                            <MoreVertical size={14} className="text-[#475569]" />
+                            <MoreVertical size={14} className="text-ink-2" />
                           </button>
                         </DropdownMenuTrigger>
                       </motion.div>

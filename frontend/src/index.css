@@ -5,7 +5,7 @@
 /* Reference dashboard shell: scoped so the rest of the CRM keeps its current theme. */
 .zodo-reference-sidebar {
   border-right-color: rgba(255, 255, 255, 0.08) !important;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-ref);
 }
 
 .zodo-reference-sidebar-dark {
@@ -53,10 +53,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: #6c5ce7;
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
   border-radius: 10px;
-  box-shadow: 0 7px 16px rgba(108,92,231,.24);
+  box-shadow: 0 7px 16px rgba(1, 172, 226, .24);
 }
 
 .zodo-reference-sidebar .zodo-sidebar-apps:hover {
@@ -144,7 +144,7 @@
 
 .zodo-reference-sidebar-light nav a:hover,
 .zodo-reference-sidebar-light nav button:hover {
-  color: #6c5ce7 !important;
+  color: hsl(var(--primary)) !important;
   background: #f6f5ff !important;
 }
 
@@ -195,140 +195,333 @@
   background: #fff;
 }
 
+/* ---------- Planora sidebar skin (sprint 2). Legacy keeps the rules above. ---------- */
+html:not([data-ui="legacy"]) aside.zodo-reference-sidebar {
+  background: hsl(var(--sidebar-background)) !important;
+  border-right-color: hsl(var(--sidebar-border)) !important;
+  font-family: var(--font-sans);
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-brand-name { color: hsl(var(--foreground)) !important; font-weight: 800; letter-spacing: -0.02em; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-brand-sub,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav p { color: hsl(var(--muted-foreground)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav > div > p { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-collapse { color: hsl(var(--muted-foreground)) !important; border-radius: 999px; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-collapse:hover { color: hsl(var(--foreground)) !important; background: hsl(var(--soft)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-apps { background: hsl(var(--primary)); box-shadow: var(--shadow-accent); border-radius: var(--r-xs); }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-apps:hover { background: hsl(var(--primary) / 0.9) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav a,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav button {
+  color: hsl(var(--ink-2)) !important;
+  border-radius: var(--r-control) !important;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav a svg,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav button svg { color: hsl(var(--muted-foreground)); }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav a:hover,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav button:hover {
+  color: hsl(var(--foreground)) !important;
+  background: hsl(var(--soft)) !important;
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav a:hover svg,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav button:hover svg { color: hsl(var(--foreground)); }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav [aria-current="page"] {
+  color: hsl(var(--primary)) !important;
+  background: hsl(var(--primary-soft)) !important;
+  font-weight: 600;
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav [aria-current="page"] svg { color: hsl(var(--primary)) !important; }
+/* Collapsed sidebar = icon band: the active page becomes a filled primary tile */
+html:not([data-ui="legacy"]) .zodo-reference-sidebar.w-20 nav [aria-current="page"] {
+  color: hsl(var(--primary-foreground)) !important;
+  background: hsl(var(--primary)) !important;
+  box-shadow: var(--shadow-accent);
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar.w-20 nav [aria-current="page"] svg { color: hsl(var(--primary-foreground)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar.w-20 nav a,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar.w-20 nav button { width: 48px; min-height: 44px; margin-inline: auto; justify-content: center; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav [aria-current="page"] > div.absolute.left-0 { background: hsl(var(--primary)) !important; }
+/* Footer: user card, version pill, upgrade card, demo CTA */
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) { border-color: hsl(var(--sidebar-border)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) button,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:last-of-type > div {
+  color: hsl(var(--ink-2)) !important;
+  background: hsl(var(--soft)) !important;
+  border-color: hsl(var(--border)) !important;
+  border-radius: var(--r-sm) !important;
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) button:hover { background: hsl(var(--soft-2)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) p,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) span { color: hsl(var(--ink-2)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) p.font-medium { color: hsl(var(--foreground)) !important; font-weight: 700; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta { border-top-color: hsl(var(--sidebar-border)); }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:last-child { color: hsl(var(--ink-2)); border-color: hsl(var(--line-2)); background: hsl(var(--card)); }
+
 /* =============================================
-   ZODO CRM — Modern SaaS Dashboard Theme
-   Urbanist · Purple Primary · Light & Rounded
+   ZODO CRM — Planora theme (sprint 1)
+   Plus Jakarta Sans · hsl(var(--primary)) primary · soft lavender surfaces
+   Opt out per browser: ?ui=legacy  (sets html[data-ui="legacy"])
    ============================================= */
 
 @layer base {
   :root {
-    /* === Surface Hierarchy === */
-    --background: 240 33% 97%;
-    /* #F7F7FB — App canvas */
-    --foreground: 0 0% 0%;
-    /* #000000 — Primary text */
+    /* === Fonts === */
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    /* Used by the older *-reference.css files that were written for Inter */
+    --font-ref: var(--font-sans);
 
-    --card: 0 0% 100%;
-    /* #FFFFFF — Elevated cards */
-    --card-foreground: 0 0% 0%;
+    /* === Surface hierarchy === */
+    --page: 207 22% 90%; /* neutral-200 */
+    --background: 200 60% 98%; /* neutral-50 */
+    --foreground: 205 35% 10%; /* neutral-900 */
+    --ink-2: 205 13% 25%; /* neutral-700 */
+    --faint: 204 18% 83%; /* neutral-300 */
+    --solid: 205 35% 10%; /* neutral-900 */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
+    --card: 0 0% 100%;  /* #ffffff */
+    --card-foreground: 205 35% 10%; /* neutral-900 */
+    --popover: 0 0% 100%; /* #ffffff */
+    --popover-foreground: 205 35% 10%; /* neutral-900 */
 
-    /* === Brand Primary === */
-    --primary: 256 89% 58%;
-    /* #6637F4 */
-    --primary-foreground: 0 0% 100%;
+    --soft: 207 39% 95%; /* neutral-100 */
+    --soft-2: 204 28% 93%; /* #e8eef2 */
 
-    --secondary: 240 33% 97%;
-    /* #F7F7FB — Section container */
-    --secondary-foreground: 0 0% 0%;
+    /* === Brand primary: Zodo blue (styles/brand.css; dark ink on the bright fill) === */
+    --primary: 194 99% 45%; /* blue-500 */
+    --primary-foreground: 196 97% 15%; /* blue-950 */
+    --primary-soft: 201 91% 96%; /* blue-50 */
+    --primary-ink: 195 89% 33%; /* blue-700: the primary hue as readable text */
 
-    --muted: 240 33% 97%;
-    --muted-foreground: 264 3% 42%;
-    /* #6B6972 */
+    --secondary: 207 39% 95%; /* neutral-100 */
+    --secondary-foreground: 205 35% 10%; /* neutral-900 */
+    --muted: 207 39% 95%; /* neutral-100 */
+    --muted-foreground: 205 7% 45%; /* neutral-500 */
 
-    /* === Semantic === */
-    --success: 142 100% 39%;
-    /* #01C44A */
-    --warning: 43 96% 56%;
-    --accent: 256 89% 96%;
-    /* #EDE9FE — soft purple hover/selected tint (matches brand + sidebar accent) */
-    --destructive: 1 100% 59%;
-    /* #FF2E2D */
-    --success-foreground: 0 0% 100%;
-    --warning-foreground: 0 0% 10%;
-    --accent-foreground: 0 0% 0%;
-    --destructive-foreground: 0 0% 100%;
+    --accent: 201 91% 96%; /* blue-50 */
+    --accent-foreground: 205 35% 10%; /* neutral-900 */
 
-    /* === Borders === */
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 256 89% 58%;
-    --radius: 1rem;
+    /* === Status === */
+    --success: 95 71% 36%; /* green-600 */
+    --success-soft: 100 52% 94%; /* green-50 */
+    --success-ink: 100 79% 23%; /* green-800 */
+    --success-foreground: 107 66% 14%; /* green-950 */
+    --warning: 43 94% 44%; /* yellow-600 */
+    --warning-soft: 40 84% 95%; /* yellow-50 */
+    --warning-ink: 39 97% 29%; /* yellow-800 */
+    --warning-foreground: 205 35% 10%; /* neutral-900 */
+    --destructive: 358 63% 50%; /* red-600 */
+    --destructive-soft: 7 100% 96%; /* red-50 */
+    --destructive-ink: 358 67% 41%; /* red-700 */
+    --destructive-foreground: 0 0% 100%; /* #ffffff */
+    --info: 195 94% 39%; /* blue-600 */
+    --info-soft: 201 91% 96%; /* blue-50 */
+    --info-ink: 195 89% 33%; /* blue-700 */
+    --pink: 30 99% 49%; /* orange-500 */
+    --pink-soft: 23 100% 96%; /* orange-50 */
+    --teal: 166 58% 44%; /* #2fb091 */
+    --teal-soft: 160 46% 95%; /* #ecf8f4 */
 
-    /* === ZODO brand (logo 4 colors) === */
-    --brand-green: 125 44% 49%;
-    /* Green #4CAF50 */
-    --brand-cyan: 199 76% 52%;
-    /* Cyan #29ABE2 */
-    --brand-yellow: 46 90% 53%;
-    /* Yellow #F5C518 */
-    --brand-orange: 20 88% 54%;
-    /* Orange #F26522 */
+    /* === Lines === */
+    --border: 210 26% 93%; /* #e7ecf1 */
+    --line-2: 207 22% 90%; /* neutral-200 */
+    --input: 207 22% 90%; /* neutral-200 */
+    --ring: 194 99% 45%; /* blue-500 */
+
+    /* === Radii === */
+    --radius: 0.875rem;             /* 14px → rounded-lg; md 12px; sm 10px */
+    --r-xl: 44px;
+    --r-lg: 28px;
+    --r-md: 20px;
+    --r-sm: 14px;
+    --r-xs: 10px;
+    --r-control: 13px;
+
+    /* === Elevation === */
+    --shadow-card: 0 1px 2px rgba(16, 26, 33, 0.03), 0 14px 34px -22px rgba(0, 74, 100, 0.24);
+    --shadow-lift: 0 2px 4px rgba(16, 26, 33, 0.035), 0 22px 44px -18px rgba(0, 74, 100, 0.32);
+    --shadow-pop: 0 30px 70px -24px rgba(16, 26, 33, 0.34), 0 6px 18px -8px rgba(16, 26, 33, 0.1);
+    --shadow-accent: 0 12px 26px -12px hsl(var(--primary) / 0.7);
+
+    /* === Motion === */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-fast: 140ms;
+    --dur: 220ms;
+    --dur-slow: 420ms;
+
+    /* === ZODO brand (logo 4 colours) === */
+    --brand-green: 95 59% 45%; /* green-500 */
+    --brand-cyan: 194 99% 45%; /* blue-500 */
+    --brand-yellow: 45 98% 50%; /* yellow-500 */
+    --brand-orange: 30 99% 49%; /* orange-500 */
 
     /* === Sidebar === */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 264 3% 42%;
-    --sidebar-primary: 256 89% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 256 89% 96%;
-    --sidebar-accent-foreground: 0 0% 0%;
-    --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 256 89% 58%;
+    --sidebar-background: 0 0% 100%; /* #ffffff */
+    --sidebar-foreground: 205 7% 45%; /* neutral-500 */
+    --sidebar-primary: 194 99% 45%; /* blue-500 */
+    --sidebar-primary-foreground: 196 97% 15%; /* blue-950 */
+    --sidebar-accent: 201 91% 96%; /* blue-50 */
+    --sidebar-accent-foreground: 205 35% 10%; /* neutral-900 */
+    --sidebar-border: 210 26% 93%; /* #e7ecf1 */
+    --sidebar-ring: 194 99% 45%; /* blue-500 */
 
     /* === Chart === */
-    --chart-1: 256 89% 58%;
-    /* Purple #6637F4 */
-    --chart-2: 142 100% 39%;
-    /* Green #01C44A */
-    --chart-3: 20 100% 61%;
-    /* Orange #FF7B36 */
-    --chart-4: 1 100% 59%;
-    /* Red #FF2E2D */
-    --chart-5: 43 96% 56%;
-    /* Yellow/Warning */
+    --chart-1: 194 99% 45%; /* blue-500 */
+    --chart-2: 30 99% 49%; /* orange-500 */
+    --chart-3: 95 59% 45%; /* green-500 */
+    --chart-4: 45 98% 50%; /* yellow-500 */
+    --chart-5: 195 97% 25%; /* blue-800 */
+
     --mobile-browser-bottom-offset: 0px;
   }
 
   .dark {
+    --page: 206 62% 5%; /* neutral-950 */
+    --background: 206 44% 7%; /* #0a131a */
+    --foreground: 200 60% 98%; /* neutral-50 */
+    --ink-2: 204 18% 83%; /* neutral-300 */
+    --faint: 205 12% 27%; /* #3d474e */
+    --solid: 200 60% 98%; /* neutral-50 */
+
+    --card: 205 35% 10%; /* neutral-900 */
+    --card-foreground: 200 60% 98%; /* neutral-50 */
+    --popover: 205 35% 10%; /* neutral-900 */
+    --popover-foreground: 200 60% 98%; /* neutral-50 */
+
+    --soft: 206 26% 12%; /* #172027 */
+    --soft-2: 206 20% 16%; /* neutral-800 */
+
+    --primary: 198 89% 62%; /* blue-400 */
+    --primary-foreground: 196 97% 15%; /* blue-950 */
+    --primary-soft: 197 68% 16%; /* #0d3444 */
+    --primary-ink: 199 100% 74%; /* blue-300 */
+
+    --secondary: 206 26% 12%; /* #172027 */
+    --secondary-foreground: 200 60% 98%; /* neutral-50 */
+    --muted: 206 26% 12%; /* #172027 */
+    --muted-foreground: 206 9% 64%; /* neutral-400 */
+
+    --accent: 197 68% 16%; /* #0d3444 */
+    --accent-foreground: 200 60% 98%; /* neutral-50 */
+
+    --success: 97 52% 56%; /* green-400 */
+    --success-soft: 134 26% 16%; /* #1e3323 */
+    --success-ink: 98 57% 68%; /* green-300 */
+    --success-foreground: 206 62% 5%; /* neutral-950 */
+    --warning: 41 99% 69%; /* yellow-400 */
+    --warning-soft: 60 26% 15%; /* #31311d */
+    --warning-ink: 41 98% 79%; /* yellow-300 */
+    --warning-foreground: 206 62% 5%; /* neutral-950 */
+    --destructive: 3 97% 70%; /* red-400 */
+    --destructive-soft: 340 21% 16%; /* #332127 */
+    --destructive-ink: 5 96% 80%; /* red-300 */
+    --destructive-foreground: 359 64% 20%; /* red-950 */
+    --info: 198 89% 62%; /* blue-400 */
+    --info-soft: 198 64% 15%; /* #0e3140 */
+    --info-ink: 199 100% 74%; /* blue-300 */
+    --pink-soft: 34 31% 16%; /* #352a1c */
+    --teal-soft: 185 32% 16%; /* #1c3436 */
+
+    --border: 206 25% 13%; /* #182128 */
+    --line-2: 206 20% 16%; /* neutral-800 */
+    --input: 206 20% 16%; /* neutral-800 */
+    --ring: 198 89% 62%; /* blue-400 */
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -22px rgba(0, 0, 0, 0.6);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 22px 44px -18px rgba(0, 0, 0, 0.7);
+    --shadow-pop: 0 30px 70px -24px rgba(0, 0, 0, 0.8), 0 6px 18px -8px rgba(0, 0, 0, 0.4);
+
+    --brand-green: 97 52% 56%; /* green-400 */
+    --brand-cyan: 198 89% 62%; /* blue-400 */
+    --brand-yellow: 41 99% 69%; /* yellow-400 */
+    --brand-orange: 24 99% 67%; /* orange-400 */
+
+    --sidebar-background: 206 44% 7%; /* #0a131a */
+    --sidebar-foreground: 204 18% 83%; /* neutral-300 */
+    --sidebar-primary: 198 89% 62%; /* blue-400 */
+    --sidebar-primary-foreground: 196 97% 15%; /* blue-950 */
+    --sidebar-accent: 206 26% 12%; /* #172027 */
+    --sidebar-accent-foreground: 200 60% 98%; /* neutral-50 */
+    --sidebar-border: 206 25% 13%; /* #182128 */
+    --sidebar-ring: 198 89% 62%; /* blue-400 */
+
+    --chart-1: 198 89% 62%; /* blue-400 */
+    --chart-2: 24 99% 67%; /* orange-400 */
+    --chart-3: 97 52% 56%; /* green-400 */
+    --chart-4: 41 99% 69%; /* yellow-400 */
+    --chart-5: 200 97% 85%; /* blue-200 */
+  }
+
+  /* === Accent presets (html[data-accent]) — the other logo colours; Zodo blue is the default === */
+  html[data-accent="green"] { --primary-ink: 100 79% 23%; --primary: 95 59% 45%; --primary-foreground: 107 66% 14%; --ring: 95 59% 45%; --primary-soft: 100 52% 94%; --accent: 100 52% 94%; --chart-1: 95 59% 45%; --sidebar-primary: 95 59% 45%; --sidebar-primary-foreground: 107 66% 14%; --sidebar-ring: 95 59% 45%; }
+  html.dark[data-accent="green"] { --primary-ink: 98 57% 68%; --primary: 97 52% 56%; --ring: 97 52% 56%; --primary-soft: 131 26% 17%; --accent: 131 26% 17%; --chart-1: 97 52% 56%; --sidebar-primary: 97 52% 56%; --sidebar-ring: 97 52% 56%; }
+  html[data-accent="orange"] { --primary-ink: 27 87% 37%; --primary: 30 99% 49%; --primary-foreground: 25 100% 16%; --ring: 30 99% 49%; --primary-soft: 23 100% 96%; --accent: 23 100% 96%; --chart-1: 30 99% 49%; --sidebar-primary: 30 99% 49%; --sidebar-primary-foreground: 25 100% 16%; --sidebar-ring: 30 99% 49%; }
+  html.dark[data-accent="orange"] { --primary-ink: 22 98% 78%; --primary: 24 99% 67%; --ring: 24 99% 67%; --primary-soft: 31 36% 17%; --accent: 31 36% 17%; --chart-1: 24 99% 67%; --sidebar-primary: 24 99% 67%; --sidebar-ring: 24 99% 67%; }
+  html[data-accent="yellow"] { --primary-ink: 39 97% 29%; --primary: 45 98% 50%; --primary-foreground: 35 100% 16%; --ring: 45 98% 50%; --primary-soft: 40 84% 95%; --accent: 40 84% 95%; --chart-1: 45 98% 50%; --sidebar-primary: 45 98% 50%; --sidebar-primary-foreground: 35 100% 16%; --sidebar-ring: 45 98% 50%; }
+  html.dark[data-accent="yellow"] { --primary-ink: 41 98% 79%; --primary: 41 99% 69%; --ring: 41 99% 69%; --primary-soft: 54 37% 17%; --accent: 54 37% 17%; --chart-1: 41 99% 69%; --sidebar-primary: 41 99% 69%; --sidebar-ring: 41 99% 69%; }
+
+  /* === Legacy theme (D9 flag): previous token values, kept for one release === */
+  html[data-ui="legacy"] {
+    --font-sans: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-ref: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --page: 240 33% 97%;
+    --background: 240 33% 97%;
+    --foreground: 0 0% 0%;
+    --card-foreground: 0 0% 0%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 256 89% 58%;
+    --secondary: 240 33% 97%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 240 33% 97%;
+    --muted-foreground: 264 3% 42%;
+    --success: 142 100% 39%;
+    --warning: 43 96% 56%;
+    --warning-foreground: 0 0% 10%;
+    --accent: 256 89% 96%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 1 100% 59%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 256 89% 58%;
+    --radius: 1rem;
+    --sidebar-foreground: 264 3% 42%;
+    --sidebar-primary: 256 89% 58%;
+    --sidebar-accent: 256 89% 96%;
+    --sidebar-accent-foreground: 0 0% 0%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 256 89% 58%;
+    --chart-1: 256 89% 58%;
+    --chart-2: 142 100% 39%;
+    --chart-3: 20 100% 61%;
+    --chart-4: 1 100% 59%;
+    --chart-5: 43 96% 56%;
+  }
+
+  html.dark[data-ui="legacy"] {
+    --page: 222 47% 8%;
     --background: 222 47% 8%;
     --foreground: 210 40% 96%;
-
     --card: 222 47% 11%;
     --card-foreground: 210 40% 96%;
-
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 96%;
-
     --primary: 191 91% 42%;
-    --primary-foreground: 0 0% 100%;
-
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 96%;
-
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-
     --success: 142 76% 45%;
     --warning: 38 92% 50%;
     --accent: 256 60% 30%;
-    /* deep purple hover/selected tint (brand-consistent) */
     --destructive: 0 84% 60%;
-    --success-foreground: 210 40% 98%;
-    --warning-foreground: 222 47% 11%;
-    --accent-foreground: 210 40% 98%;
-    --destructive-foreground: 210 40% 98%;
-
     --border: 217 33% 22%;
     --input: 217 33% 22%;
     --ring: 256 89% 66%;
-
-    /* === ZODO brand (logo 4 colors, brightened for dark) === */
-    --brand-green: 125 50% 55%;
-    --brand-cyan: 199 80% 58%;
-    --brand-yellow: 46 92% 60%;
-    --brand-orange: 20 90% 60%;
-
     --sidebar-background: 222 47% 9%;
     --sidebar-foreground: 213 31% 91%;
     --sidebar-primary: 191 91% 42%;
-    --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 217 33% 17%;
-    --sidebar-accent-foreground: 210 40% 96%;
     --sidebar-border: 217 33% 22%;
-    --sidebar-ring: 256 89% 66%;
-
     --chart-1: 191 91% 42%;
     --chart-2: 142 76% 45%;
     --chart-3: 38 92% 50%;
@@ -339,6 +532,81 @@
   html.dark {
     color-scheme: dark;
   }
+}
+
+/* === Legacy palette aliases: older per-module CSS now follows the Planora tokens === */
+html:not([data-ui="legacy"]) .zodo-crm-reference-workspace,
+html:not([data-ui="legacy"]) .zodo-crm-v2 {
+  --zcrm-primary: hsl(var(--primary));
+  --zcrm-primary-hover: hsl(var(--primary) / 0.88);
+  --zcrm-primary-soft: hsl(var(--primary-soft));
+  --zcrm-text: hsl(var(--foreground));
+  --zcrm-muted: hsl(var(--muted-foreground));
+  --zcrm-border: hsl(var(--border));
+  --zcrm-border-strong: hsl(var(--line-2));
+  --zcrm-surface: hsl(var(--card));
+  --zcrm-surface-muted: hsl(var(--soft));
+  --zcrm-canvas: hsl(var(--background));
+  --zcrm-success: hsl(var(--success));
+  --zcrm-warning: hsl(var(--warning));
+  --zcrm-danger: hsl(var(--destructive));
+}
+
+html:not([data-ui="legacy"]) .zf-scope,
+html:not([data-ui="legacy"]) .zf-dialog {
+  --zf-blue: hsl(var(--primary));
+  --zf-violet: hsl(var(--primary));
+  --zf-gradient: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.82));
+  --zf-focus-ring: 0 0 0 3px hsl(var(--ring) / 0.16);
+  --zf-chip: hsl(var(--primary-soft));
+  --zf-ink: hsl(var(--foreground));
+  --zf-ink-soft: hsl(var(--ink-2));
+  --zf-muted: hsl(var(--muted-foreground));
+  --zf-line: hsl(var(--line-2));
+  --zf-line-soft: hsl(var(--border));
+  --zf-bg: hsl(var(--card));
+  --zf-bg-tint: hsl(var(--soft));
+}
+
+/* Toasts: both systems (Radix use-toast → .zodo-toast, Sonner → .zodo-notice) share one look */
+html:not([data-ui="legacy"]) .zodo-toast,
+html:not([data-ui="legacy"]) [data-sonner-toast].zodo-notice {
+  --notice-accent: hsl(var(--primary));
+  border-color: hsl(var(--border));
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-sans);
+}
+html:not([data-ui="legacy"]) .zodo-toast--error,
+html:not([data-ui="legacy"]) [data-sonner-toast].zodo-notice[data-type="error"] { --notice-accent: hsl(var(--destructive-ink)); }
+html:not([data-ui="legacy"]) .zodo-toast--success,
+html:not([data-ui="legacy"]) [data-sonner-toast].zodo-notice[data-type="success"] { --notice-accent: hsl(var(--success-ink)); }
+html:not([data-ui="legacy"]) [data-sonner-toast].zodo-notice[data-type="warning"] { --notice-accent: hsl(var(--warning-ink)); }
+
+/* === Theme motion === */
+@keyframes ds-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ds-pop-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes ds-shimmer { to { background-position-x: -200%; } }
+
+.ds-enter { animation: ds-fade-up var(--dur-slow) var(--ease) both; }
+.ds-stagger > * { animation: ds-fade-up var(--dur-slow) var(--ease) both; }
+.ds-stagger > *:nth-child(2) { animation-delay: 40ms; }
+.ds-stagger > *:nth-child(3) { animation-delay: 80ms; }
+.ds-stagger > *:nth-child(4) { animation-delay: 120ms; }
+.ds-stagger > *:nth-child(5) { animation-delay: 160ms; }
+.ds-stagger > *:nth-child(n + 6) { animation-delay: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
 }
 
 @layer base {
@@ -354,7 +622,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-family: var(--font-sans);
     letter-spacing: -0.01em;
     min-height: 100vh;
     font-weight: 400;
@@ -362,7 +630,7 @@
   }
 }
 
-html.dark body {
+html.dark[data-ui="legacy"] body {
   background: #020617;
   color: #e2e8f0;
 }
@@ -391,8 +659,8 @@ html.dark body {
    AI ACCENT SYSTEM
    ============================================= */
 .ai-highlight {
-  border-left: 2px solid #6637F4;
-  background: rgba(102, 55, 244, 0.03);
+  border-left: 2px solid hsl(var(--primary));
+  background: rgba(1, 172, 226, 0.03);
 }
 
 .ai-tag {
@@ -405,9 +673,9 @@ html.dark body {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: rgba(102, 55, 244, 0.06);
-  color: #6637F4;
-  border: 1px solid rgba(102, 55, 244, 0.1);
+  background: rgba(1, 172, 226, 0.06);
+  color: hsl(var(--primary-ink));
+  border: 1px solid rgba(1, 172, 226, 0.1);
 }
 
 /* =============================================
@@ -419,7 +687,7 @@ html.dark body {
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.2;
-  color: #000000;
+  color: hsl(var(--foreground));
   font-variant-numeric: tabular-nums;
 }
 
@@ -428,7 +696,7 @@ html.dark body {
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #6B6972;
+  color: hsl(var(--muted-foreground));
 }
 
 .section-title {
@@ -437,7 +705,7 @@ html.dark body {
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.3;
-  color: #000000;
+  color: hsl(var(--foreground));
 }
 
 /* =============================================
@@ -499,45 +767,44 @@ html.dark .mobile-navbar {
   backdrop-filter: blur(16px);
 }
 
+/* Dark-mode fallbacks for utility classes that are not theme tokens yet.
+   The hex-class patches that used to live here were retired in sprint 3:
+   those classes are now tokens (bg-card, text-foreground, …) and follow dark mode on their own. */
 html.dark [class~="bg-white"] {
-  background-color: #0f172a !important;
+  background-color: hsl(var(--card)) !important;
 }
 
 html.dark [class*="bg-white/80"] {
-  background-color: rgba(15, 23, 42, 0.82) !important;
+  background-color: hsl(var(--card) / 0.82) !important;
 }
 
 html.dark [class*="bg-white/5"] {
-  background-color: rgba(51, 65, 85, 0.32) !important;
+  background-color: hsl(var(--soft-2) / 0.32) !important;
 }
 
-html.dark [class*="bg-[#F8FAFC]"],
-html.dark [class*="bg-[#F7F7FB]"] {
-  background-color: #020617 !important;
-}
-
-html.dark [class*="bg-[#F1F5F9]"],
 html.dark [class*="bg-slate-50"],
 html.dark [class*="bg-gray-50"] {
-  background-color: #111827 !important;
+  background-color: hsl(var(--soft)) !important;
 }
 
-html.dark [class*="text-[#0F172A]"],
-html.dark [class*="text-black"] {
-  color: #e2e8f0 !important;
+html.dark [class*="text-black"],
+html.dark [class*="text-slate-900"],
+html.dark [class*="text-gray-900"] {
+  color: hsl(var(--foreground)) !important;
 }
 
-html.dark [class*="text-[#475569]"],
-html.dark [class*="text-[#64748B]"],
 html.dark [class*="text-slate-600"],
-html.dark [class*="text-slate-700"] {
-  color: #cbd5e1 !important;
+html.dark [class*="text-slate-700"],
+html.dark [class*="text-gray-600"],
+html.dark [class*="text-gray-700"] {
+  color: hsl(var(--ink-2)) !important;
 }
 
-html.dark [class*="text-[#94A3B8]"],
 html.dark [class*="text-slate-400"],
-html.dark [class*="text-slate-500"] {
-  color: #94a3b8 !important;
+html.dark [class*="text-slate-500"],
+html.dark [class*="text-gray-400"],
+html.dark [class*="text-gray-500"] {
+  color: hsl(var(--muted-foreground)) !important;
 }
 
 html.dark [class*="border-[rgba(15,23,42,0.06)]"],
@@ -545,20 +812,20 @@ html.dark [class*="border-[rgba(15,23,42,0.08)]"],
 html.dark [class*="border-slate-200"],
 html.dark [class*="border-gray-200"],
 html.dark [class*="border-gray-100"] {
-  border-color: rgba(148, 163, 184, 0.16) !important;
+  border-color: hsl(var(--border)) !important;
 }
 
 html.dark input,
 html.dark select,
 html.dark textarea {
-  background-color: #0f172a;
-  border-color: rgba(148, 163, 184, 0.16);
-  color: #e2e8f0;
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+  color: hsl(var(--foreground));
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #94a3b8;
+  color: hsl(var(--muted-foreground));
 }
 
 /* The workspace theme owns the sidebar appearance on every CRM route. */
@@ -576,14 +843,14 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.04),
       0 8px 20px rgba(0, 0, 0, 0.05),
-      0 0 0 0 rgba(102, 55, 244, 0);
+      0 0 0 0 rgba(1, 172, 226, 0);
   }
 
   50% {
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.04),
       0 8px 20px rgba(0, 0, 0, 0.05),
-      0 0 0 1px rgba(102, 55, 244, 0.03);
+      0 0 0 1px rgba(1, 172, 226, 0.03);
   }
 }
 
@@ -682,9 +949,9 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
 }
 
 .ai-badge-cyan {
-  background: rgba(102, 55, 244, 0.08);
-  color: #6637F4;
-  border: 1px solid rgba(102, 55, 244, 0.12);
+  background: rgba(1, 172, 226, 0.08);
+  color: hsl(var(--primary-ink));
+  border: 1px solid rgba(1, 172, 226, 0.12);
 }
 
 .ai-badge-amber {
@@ -749,7 +1016,7 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #6637F4;
+  background: hsl(var(--primary));
   animation: ai-live-dot 2s ease-in-out infinite;
 }
 
@@ -792,12 +1059,12 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
 .ai-sparkline-bar {
   width: 3px;
   border-radius: 1px;
-  background: rgba(102, 55, 244, 0.3);
+  background: rgba(1, 172, 226, 0.3);
   transition: height 600ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ai-sparkline-bar:last-child {
-  background: #6637F4;
+  background: hsl(var(--primary));
 }
 
 /* =============================================
@@ -809,7 +1076,7 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
   }
 
   50% {
-    color: #6637F4;
+    color: hsl(var(--primary-ink));
   }
 
   100% {
@@ -901,8 +1168,8 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
   line-height: 1.15;
 }
 
-.crm-module-header p {
-  color: #475569;
+:where(.crm-module-header p) {
+  color: hsl(var(--muted-foreground));
 }
 
 .crm-toolbar-row {
@@ -1015,14 +1282,14 @@ html.dark .crm-title-accent {
 
 .crm-toolbar-button-primary {
   border: 1px solid rgba(8, 145, 178, 0.16);
-  background: #6c5ce7;
-  color: #FFFFFF;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
   box-shadow: 0 8px 20px rgba(8, 145, 178, 0.16);
 }
 
 .crm-toolbar-button-primary:hover {
-  background: #5b4bd5;
-  color: #FFFFFF;
+  background: hsl(var(--primary) / 0.88);
+  color: hsl(var(--primary-foreground));
 }
 
 .crm-toolbar-button-secondary {
@@ -1035,7 +1302,7 @@ html.dark .crm-title-accent {
 .crm-toolbar-button-secondary:hover {
   border-color: rgba(8, 145, 178, 0.22);
   background: #F8FAFC;
-  color: #6c5ce7;
+  color: hsl(var(--primary));
 }
 
 .crm-toolbar-icon-button {
@@ -1069,7 +1336,7 @@ html.dark .crm-title-accent {
 
 .crm-toolbar-segment-button[data-active="true"] {
   background: #FFFFFF;
-  color: #6c5ce7;
+  color: hsl(var(--primary));
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
@@ -1090,11 +1357,11 @@ html.dark .crm-title-accent {
 
 .crm-toolbar-breadcrumb a:hover,
 .crm-toolbar-breadcrumb button:hover {
-  color: #6c5ce7;
+  color: hsl(var(--primary));
 }
 
 .crm-toolbar-breadcrumb-current {
-  color: #6c5ce7;
+  color: hsl(var(--primary));
   font-weight: 600;
 }
 
@@ -1109,7 +1376,7 @@ html.dark .crm-title-accent {
   padding: 0 0.8rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #5b4bd5;
+  color: hsl(var(--primary-ink));
 }
 
 .crm-toolbar-avatar {
@@ -1299,4 +1566,184 @@ html.dark .crm-title-accent {
   .responsive-grid {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+
+/* Sprint 4: Tailwind palette status tints (bg-red-100, text-green-700, …) follow the
+   Planora status tokens in dark mode. Light mode keeps the palette, which already matches.
+   Elements with their own dark: variant are left alone. */
+html.dark:not([data-ui="legacy"]) [class~="bg-red-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-red-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-rose-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-rose-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--destructive-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-red-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-red-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-red-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-rose-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-rose-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-rose-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--destructive-ink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-red-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-red-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-red-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-rose-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-rose-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-rose-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--destructive) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-green-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-green-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-emerald-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-emerald-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-lime-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-lime-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--success-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-green-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-green-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-green-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-emerald-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-emerald-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-emerald-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-lime-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-lime-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-lime-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--success-ink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-green-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-green-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-green-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-emerald-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-emerald-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-emerald-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-lime-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-lime-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-lime-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--success) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-amber-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-amber-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-yellow-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-yellow-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-orange-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-orange-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--warning-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-amber-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-amber-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-amber-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-yellow-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-yellow-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-yellow-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-orange-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-orange-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-orange-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--warning-ink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-amber-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-amber-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-amber-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-yellow-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-yellow-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-yellow-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-orange-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-orange-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-orange-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--warning) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-blue-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-blue-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-sky-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-sky-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-cyan-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-cyan-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-indigo-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-indigo-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--info-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-blue-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-blue-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-blue-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-sky-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-sky-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-sky-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-cyan-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-cyan-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-cyan-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-indigo-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-indigo-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-indigo-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--info-ink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-blue-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-blue-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-blue-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-sky-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-sky-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-sky-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-cyan-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-cyan-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-cyan-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-indigo-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-indigo-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-indigo-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--info) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-violet-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-violet-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-purple-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-purple-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--primary-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-violet-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-violet-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-violet-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-purple-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-purple-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-purple-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--primary));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-violet-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-violet-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-violet-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-purple-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-purple-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-purple-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--primary) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-pink-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-pink-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--pink-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-pink-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-pink-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-pink-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--pink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-pink-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-pink-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-pink-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--pink) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-teal-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-teal-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--teal-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-teal-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-teal-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-teal-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--teal));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-teal-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-teal-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-teal-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--teal) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-slate-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-gray-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-slate-200"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-gray-200"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--soft-2));
 }

@@ -13,7 +13,7 @@ export default function AddressBlock({ title, prefix, register }: AddressBlockPr
         {title}
       </h3>
       <div className="space-y-3">
-        <select {...register(`${prefix}.country`)} className="w-full p-2 border rounded text-sm bg-white">
+        <select {...register(`${prefix}.country`)} className="w-full p-2 border rounded text-sm bg-card">
           <option value="India">India</option>
           <option value="Canada">Canada</option>
           <option value="USA">USA</option>
@@ -26,7 +26,7 @@ export default function AddressBlock({ title, prefix, register }: AddressBlockPr
         />
         
         <div className="flex gap-2">
-          <select className="w-20 p-2 border rounded text-sm bg-white">
+          <select className="w-20 p-2 border rounded text-sm bg-card">
             <option>+91</option>
             <option>+1</option>
           </select>

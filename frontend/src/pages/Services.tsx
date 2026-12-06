@@ -68,18 +68,18 @@ export default function Services() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-background">
       <main className="flex-1 ml-64 p-8">
 
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Services Menu</h1>
-            <p className="text-[#475569]">Manage what your company provides</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground">Services Menu</h1>
+            <p className="text-ink-2">Manage what your company provides</p>
           </div>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="bg-black text-[#0F172A] px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition"
+            className="bg-black text-foreground px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition"
           >
             <Plus size={18} className="mr-2" /> Add Service
           </button>
@@ -88,18 +88,18 @@ export default function Services() {
         {/* Services Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service) => (
-            <div key={service.id} className="bg-white p-6 rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm hover:shadow-md transition">
+            <div key={service.id} className="bg-card p-6 rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm hover:shadow-md transition">
               <div className="flex justify-between items-start mb-4">
-                <div className="bg-[#6c5ce7]/10 p-3 rounded-md">
-                  <Scissors className="text-[#6c5ce7]" size={24} />
+                <div className="bg-primary/10 p-3 rounded-md">
+                  <Scissors className="text-primary" size={24} />
                 </div>
-                <button onClick={() => handleDelete(service.id)} className="text-[#94A3B8] hover:text-red-500">
+                <button onClick={() => handleDelete(service.id)} className="text-muted-foreground hover:text-red-500">
                   <X size={18} />
                 </button>
               </div>
 
-              <h3 className="text-lg font-bold text-[#0F172A] mb-1">{service.name}</h3>
-              <div className="flex items-center gap-4 text-sm text-[#475569] mt-4">
+              <h3 className="text-lg font-bold text-foreground mb-1">{service.name}</h3>
+              <div className="flex items-center gap-4 text-sm text-ink-2 mt-4">
                 <span className="flex items-center"><DollarSign size={14} className="mr-1" /> {service.basePrice == null ? "Not set" : `$${service.basePrice.toFixed(2)}`}</span>
                 <span className="flex items-center"><Clock size={14} className="mr-1" /> {service.durationMinutes} mins</span>
               </div>
@@ -112,10 +112,10 @@ export default function Services() {
       {/* Add Service Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 backdrop-blur-sm">
-          <div className="bg-white p-8 rounded-md card-shadow w-96 animate-in zoom-in duration-200">
+          <div className="bg-card p-8 rounded-md card-shadow w-96 animate-in zoom-in duration-200">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-bold">Add Service</h2>
-              <button onClick={() => setIsModalOpen(false)}><X size={20} className="text-[#94A3B8] hover:text-red-500" /></button>
+              <button onClick={() => setIsModalOpen(false)}><X size={20} className="text-muted-foreground hover:text-red-500" /></button>
             </div>
 
             <div className="space-y-4">
@@ -159,7 +159,7 @@ export default function Services() {
 
               <button
                 onClick={handleSave}
-                className="w-full bg-[#6c5ce7] text-white py-3 rounded-md font-semibold mt-4 hover:bg-[#6c5ce7]/80"
+                className="w-full bg-primary text-primary-foreground py-3 rounded-md font-semibold mt-4 hover:bg-primary/80"
               >
                 Save Service
               </button>

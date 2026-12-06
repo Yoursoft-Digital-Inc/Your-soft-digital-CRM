@@ -72,7 +72,7 @@ import {
 const money = (value: number) => `$${value.toLocaleString()}`;
 const trialPath = "/signup";
 const bookDemoPath = "/book-demo";
-const panelClass = "rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm";
+const panelClass = "rounded-md border border-[rgba(15,23,42,0.06)] bg-card shadow-sm";
 
 function ExperienceModal() {
   const demo = useDemo();
@@ -96,22 +96,22 @@ function ExperienceModal() {
               data-testid={`demo-experience-${experience.id}`}
               onClick={() => demo.selectExperience(experience.id)}
               className={cn(
-                "flex min-h-[260px] flex-col rounded-lg border bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-[#6637F4] hover:shadow-lg",
-                experience.recommended && "border-[#6637F4] ring-2 ring-[#6637F4]/15"
+                "flex min-h-[260px] flex-col rounded-lg border bg-card p-4 text-left transition hover:-translate-y-0.5 hover:border-primary hover:shadow-lg",
+                experience.recommended && "border-primary ring-2 ring-primary/15"
               )}
             >
               <div className="mb-3 flex items-center justify-between gap-2">
-                <h3 className="text-base font-semibold text-[#0F172A]">{experience.title}</h3>
+                <h3 className="text-base font-semibold text-foreground">{experience.title}</h3>
                 {experience.recommended && (
-                  <span className="rounded-full bg-[#6637F4] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">Recommended</span>
+                  <span className="rounded-full bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">Recommended</span>
                 )}
               </div>
               <div className="mb-4 flex flex-wrap gap-1.5">
                 {experience.includes.map((item) => (
-                  <span key={item} className="rounded-md bg-[#F1F5F9] px-2 py-1 text-[11px] font-medium text-[#475569]">{item}</span>
+                  <span key={item} className="rounded-md bg-soft px-2 py-1 text-[11px] font-medium text-ink-2">{item}</span>
                 ))}
               </div>
-              <p className="mt-auto text-xs leading-5 text-[#475569]">{experience.flow}</p>
+              <p className="mt-auto text-xs leading-5 text-ink-2">{experience.flow}</p>
             </button>
           ))}
         </div>
@@ -122,7 +122,7 @@ function ExperienceModal() {
 
 function DemoModePill() {
   return (
-    <div className="mb-1 text-center text-[11px] font-semibold text-[#6637F4] md:fixed md:bottom-4 md:left-[260px] md:z-40 md:mb-0 md:rounded-full md:border md:border-[#6637F4]/20 md:bg-white/95 md:px-3 md:py-1.5 md:text-xs md:shadow-sm md:backdrop-blur" data-testid="demo-mode-badge">
+    <div className="mb-1 text-center text-[11px] font-semibold text-primary md:fixed md:bottom-4 md:left-[260px] md:z-40 md:mb-0 md:rounded-full md:border md:border-primary/20 md:bg-white/95 md:px-3 md:py-1.5 md:text-xs md:shadow-sm md:backdrop-blur" data-testid="demo-mode-badge">
       {DEMO_BADGE}
     </div>
   );
@@ -142,9 +142,9 @@ function Shell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-28 lg:pb-0" onClickCapture={containDemoNavigation}>
+    <div className="min-h-screen bg-background pb-28 lg:pb-0" onClickCapture={containDemoNavigation}>
       <main className="w-full">{children}</main>
-      <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--mobile-browser-bottom-offset,0px))] z-40 border-t border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 shadow-lg md:bottom-4 md:left-auto md:right-6 md:w-auto md:rounded-md md:border" data-testid="demo-persistent-cta">
+      <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--mobile-browser-bottom-offset,0px))] z-40 border-t border-[rgba(15,23,42,0.06)] bg-card px-3 py-2 shadow-lg md:bottom-4 md:left-auto md:right-6 md:w-auto md:rounded-md md:border" data-testid="demo-persistent-cta">
         <DemoModePill />
         <div className="flex items-center justify-center gap-2">
           <Button asChild variant="outline" size="sm"><Link to={bookDemoPath}>Book Live Demo</Link></Button>
@@ -162,15 +162,15 @@ function Dashboard() {
 function DataTable({ title, icon: Icon, children, action }: { title: string; icon: typeof Users; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="space-y-4">
-      <div className="relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-6 md:p-8">
-        <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-[#6c5ce7]/10 blur-3xl" />
+      <div className="relative overflow-hidden rounded-3xl bg-soft p-6 md:p-8">
+        <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white text-[#6c5ce7] shadow-sm"><Icon className="h-5 w-5" /></div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-md bg-card text-primary shadow-sm"><Icon className="h-5 w-5" /></div>
             <div>
-              <p className="text-sm font-medium text-[#D97706]">Sample data only</p>
-              <h2 className="text-3xl font-bold text-[#0F172A] md:text-4xl">{title}</h2>
-              <p className="mt-1 text-sm text-[#475569]">Local demo interactions do not call production APIs.</p>
+              <p className="text-sm font-medium text-warning-ink">Sample data only</p>
+              <h2 className="text-3xl font-bold text-foreground md:text-4xl">{title}</h2>
+              <p className="mt-1 text-sm text-ink-2">Local demo interactions do not call production APIs.</p>
             </div>
           </div>
           {action}
@@ -188,11 +188,11 @@ function Leads() {
   return (
     <DataTable title="Leads" icon={Users} action={<Button onClick={demo.createLead} data-testid="demo-create-lead"><Plus className="mr-2 h-4 w-4" />Create fake lead</Button>}>
       <table className="w-full min-w-[760px] text-left text-sm" data-testid="demo-leads-table">
-        <thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]"><tr><th className="px-4 py-3">Lead</th><th>Request</th><th>Location</th><th>Priority</th><th>Value</th><th>Action</th></tr></thead>
+        <thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Lead</th><th>Request</th><th>Location</th><th>Priority</th><th>Value</th><th>Action</th></tr></thead>
         <tbody>
           {demo.leads.map((lead) => (
-            <tr key={lead.id} className="border-t border-[#E2E8F0]">
-              <td className="px-4 py-3 font-medium text-[#0F172A]">{lead.name}</td><td>{lead.request}</td><td>{lead.location}</td><td>{lead.priority}</td><td>{money(lead.value)}</td>
+            <tr key={lead.id} className="border-t border-border">
+              <td className="px-4 py-3 font-medium text-foreground">{lead.name}</td><td>{lead.request}</td><td>{lead.location}</td><td>{lead.priority}</td><td>{money(lead.value)}</td>
               <td><Button variant="outline" size="sm" onClick={() => demo.convertLead(lead.id)} disabled={demo.convertedLeadIds.includes(lead.id)}>{demo.convertedLeadIds.includes(lead.id) ? "Converted" : "Convert locally"}</Button></td>
             </tr>
           ))}
@@ -206,7 +206,7 @@ function Clients() {
   const demo = useDemo();
   return (
     <DataTable title="Clients" icon={Users}>
-      <table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]"><tr><th className="px-4 py-3">Client</th><th>Contact</th><th>Location</th><th>Open jobs</th><th>Balance</th></tr></thead><tbody>{demo.clients.map((client) => <tr key={client.id} className="border-t border-[#E2E8F0]"><td className="px-4 py-3 font-medium">{client.name}</td><td>{client.contact}</td><td>{client.location}</td><td>{client.openJobs}</td><td>{money(client.balance)}</td></tr>)}</tbody></table>
+      <table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Client</th><th>Contact</th><th>Location</th><th>Open jobs</th><th>Balance</th></tr></thead><tbody>{demo.clients.map((client) => <tr key={client.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{client.name}</td><td>{client.contact}</td><td>{client.location}</td><td>{client.openJobs}</td><td>{money(client.balance)}</td></tr>)}</tbody></table>
     </DataTable>
   );
 }
@@ -215,7 +215,7 @@ function Tasks() {
   const demo = useDemo();
   return (
     <DataTable title="Tasks" icon={CheckCircle2} action={<Button onClick={demo.addTask} data-testid="demo-add-task"><Plus className="mr-2 h-4 w-4" />Add fake task</Button>}>
-      <table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]"><tr><th className="px-4 py-3">Task</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>{demo.tasks.map((task) => <tr key={task.id} className="border-t border-[#E2E8F0]"><td className="px-4 py-3 font-medium">{task.title}</td><td>{task.owner}</td><td>{task.due}</td><td>{task.status}</td></tr>)}</tbody></table>
+      <table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Task</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>{demo.tasks.map((task) => <tr key={task.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{task.title}</td><td>{task.owner}</td><td>{task.due}</td><td>{task.status}</td></tr>)}</tbody></table>
     </DataTable>
   );
 }
@@ -224,7 +224,7 @@ function Jobs() {
   const demo = useDemo();
   return (
     <DataTable title="All Jobs" icon={FileText}>
-      <table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]"><tr><th className="px-4 py-3">Job</th><th>Client</th><th>Stage</th><th>Crew</th><th>Due</th><th>Value</th></tr></thead><tbody>{demo.jobs.map((job) => <tr key={job.id} className="border-t border-[#E2E8F0]"><td className="px-4 py-3 font-medium">{job.title}</td><td>{job.client}</td><td>{job.stage}</td><td>{job.crew}</td><td>{job.due}</td><td>{money(job.value)}</td></tr>)}</tbody></table>
+      <table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Job</th><th>Client</th><th>Stage</th><th>Crew</th><th>Due</th><th>Value</th></tr></thead><tbody>{demo.jobs.map((job) => <tr key={job.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{job.title}</td><td>{job.client}</td><td>{job.stage}</td><td>{job.crew}</td><td>{job.due}</td><td>{money(job.value)}</td></tr>)}</tbody></table>
     </DataTable>
   );
 }
@@ -233,18 +233,18 @@ function Kanban() {
   const demo = useDemo();
   return (
     <div className="space-y-4" data-testid="demo-kanban">
-      <div><h2 className="text-2xl font-semibold text-[#0F172A]">Kanban Board</h2><p className="text-sm text-[#64748B]">Move cards locally across the roofing lifecycle.</p></div>
+      <div><h2 className="text-2xl font-semibold text-foreground">Kanban Board</h2><p className="text-sm text-muted-foreground">Move cards locally across the roofing lifecycle.</p></div>
       <div className="overflow-x-auto pb-3">
         <div className="grid min-w-[1200px] grid-cols-8 gap-3">
           {demo.stages.map((stage) => (
-            <div key={stage} className="rounded-lg border border-[#E2E8F0] bg-white p-3">
-              <h3 className="mb-3 text-sm font-semibold text-[#0F172A]">{stage}</h3>
+            <div key={stage} className="rounded-lg border border-border bg-card p-3">
+              <h3 className="mb-3 text-sm font-semibold text-foreground">{stage}</h3>
               <div className="space-y-2">
                 {demo.jobs.filter((job) => job.stage === stage).map((job) => (
-                  <div key={job.id} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3" data-testid={`demo-kanban-card-${job.id}`}>
-                    <p className="text-sm font-semibold text-[#0F172A]">{job.title}</p>
-                    <p className="mt-1 text-xs text-[#64748B]">{job.client} · {money(job.value)}</p>
-                    <select className="mt-3 w-full rounded-md border border-[#CBD5E1] bg-white p-2 text-xs" value={job.stage} onChange={(event) => demo.moveJob(job.id, event.target.value as DemoStatus)} data-testid={`demo-move-job-${job.id}`}>
+                  <div key={job.id} className="rounded-lg border border-border bg-soft p-3" data-testid={`demo-kanban-card-${job.id}`}>
+                    <p className="text-sm font-semibold text-foreground">{job.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{job.client} · {money(job.value)}</p>
+                    <select className="mt-3 w-full rounded-md border border-line-2 bg-card p-2 text-xs" value={job.stage} onChange={(event) => demo.moveJob(job.id, event.target.value as DemoStatus)} data-testid={`demo-move-job-${job.id}`}>
                       {demo.stages.map((nextStage) => <option key={nextStage} value={nextStage}>{nextStage}</option>)}
                     </select>
                   </div>
@@ -264,7 +264,7 @@ function Finance({ type }: { type: "estimates" | "invoices" | "payments" }) {
     type === "estimates" ? demoEstimates : type === "invoices" ? demoInvoices : demoPayments;
   return (
     <DataTable title={type === "estimates" ? "Estimates" : type === "invoices" ? "Invoices" : "Payments"} icon={DollarSign}>
-      <table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]"><tr><th className="px-4 py-3">Record</th><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>{data.map((item) => <tr key={item.id} className="border-t border-[#E2E8F0]"><td className="px-4 py-3 font-medium">{item.id} · {item.title}</td><td>{"client" in item ? item.client : "Sample customer"}</td><td>{money(item.amount)}</td><td>{item.status}</td><td><Button variant="outline" size="sm" onClick={() => type === "payments" ? demo.guardAction("Payment blocked") : undefined} data-testid={type === "invoices" ? "demo-preview-invoice" : type === "estimates" ? "demo-preview-estimate" : "demo-block-payment"}><Eye className="mr-2 h-4 w-4" />{type === "payments" ? "Process" : "Preview"}</Button></td></tr>)}</tbody></table>
+      <table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Record</th><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>{data.map((item) => <tr key={item.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{item.id} · {item.title}</td><td>{"client" in item ? item.client : "Sample customer"}</td><td>{money(item.amount)}</td><td>{item.status}</td><td><Button variant="outline" size="sm" onClick={() => type === "payments" ? demo.guardAction("Payment blocked") : undefined} data-testid={type === "invoices" ? "demo-preview-invoice" : type === "estimates" ? "demo-preview-estimate" : "demo-block-payment"}><Eye className="mr-2 h-4 w-4" />{type === "payments" ? "Process" : "Preview"}</Button></td></tr>)}</tbody></table>
     </DataTable>
   );
 }
@@ -281,19 +281,19 @@ function RoofEstimator() {
   };
   return (
     <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]" data-testid="demo-roof-estimator">
-      <div className="rounded-lg border border-[#E2E8F0] bg-white p-5">
-        <div className="flex items-center gap-3"><Bot className="h-6 w-6 text-[#6637F4]" /><h2 className="text-2xl font-semibold">AI Roof Estimator</h2></div>
-        <p className="mt-2 text-sm text-[#64748B]">Sample property: Johnson Residence. This demo simulates analysis and does not call a paid AI service.</p>
+      <div className="rounded-lg border border-border bg-card p-5">
+        <div className="flex items-center gap-3"><Bot className="h-6 w-6 text-primary" /><h2 className="text-2xl font-semibold">AI Roof Estimator</h2></div>
+        <p className="mt-2 text-sm text-muted-foreground">Sample property: Johnson Residence. This demo simulates analysis and does not call a paid AI service.</p>
         <Button className="mt-5" onClick={run} disabled={loading} data-testid="demo-generate-roof-estimate"><Sparkles className="mr-2 h-4 w-4" />{loading ? "Analyzing..." : "Generate fake roof estimate"}</Button>
-        {loading && <div className="mt-5 space-y-2 text-sm text-[#475569]"><p>Preparing property data...</p><p>Analyzing roof...</p><p>Calculating area...</p><p>Generating estimate...</p></div>}
+        {loading && <div className="mt-5 space-y-2 text-sm text-ink-2"><p>Preparing property data...</p><p>Analyzing roof...</p><p>Calculating area...</p><p>Generating estimate...</p></div>}
       </div>
-      <div className="rounded-lg border border-[#E2E8F0] bg-white p-5">
-        <h3 className="font-semibold text-[#0F172A]">Sample/demo output</h3>
+      <div className="rounded-lg border border-border bg-card p-5">
+        <h3 className="font-semibold text-foreground">Sample/demo output</h3>
         {demo.roofEstimateGenerated ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {Object.entries(demo.roofResult).map(([key, value]) => <div key={key} className="rounded-lg bg-[#F8FAFC] p-3"><p className="text-xs capitalize text-[#64748B]">{key.replace(/([A-Z])/g, " $1")}</p><p className="font-semibold text-[#0F172A]">{value}</p></div>)}
+            {Object.entries(demo.roofResult).map(([key, value]) => <div key={key} className="rounded-lg bg-soft p-3"><p className="text-xs capitalize text-muted-foreground">{key.replace(/([A-Z])/g, " $1")}</p><p className="font-semibold text-foreground">{value}</p></div>)}
           </div>
-        ) : <p className="mt-4 text-sm text-[#64748B]">Run the analysis to view the Johnson Residence sample estimate.</p>}
+        ) : <p className="mt-4 text-sm text-muted-foreground">Run the analysis to view the Johnson Residence sample estimate.</p>}
       </div>
     </div>
   );
@@ -307,13 +307,13 @@ function CalendarAndMail({ type }: { type: "calendar" | "mail" | "chat" }) {
     <DataTable title={isChat ? "Chats" : isMail ? "Zodo Mail" : "Calendar"} icon={isChat ? MessageSquare : isMail ? Mail : CalendarDays}>
       <div className="grid gap-3 p-4 md:grid-cols-3">
         {(isMail || isChat ? demo.mail : demo.calendarEvents).map((item) => (
-          <button key={item.id} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-left hover:border-[#6637F4]" data-testid={isMail ? "demo-open-mail" : "demo-open-calendar"}>
-            <p className="font-semibold text-[#0F172A]">{"subject" in item ? item.subject : item.title}</p>
-            <p className="mt-1 text-sm text-[#64748B]">{"preview" in item ? `${item.from}: ${item.preview}` : `${item.time} · ${item.location}`}</p>
+          <button key={item.id} className="rounded-lg border border-border bg-soft p-4 text-left hover:border-primary" data-testid={isMail ? "demo-open-mail" : "demo-open-calendar"}>
+            <p className="font-semibold text-foreground">{"subject" in item ? item.subject : item.title}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{"preview" in item ? `${item.from}: ${item.preview}` : `${item.time} · ${item.location}`}</p>
           </button>
         ))}
       </div>
-      <div className="border-t border-[#E2E8F0] p-4"><Button variant="outline" onClick={() => demo.guardAction(isMail ? "Email blocked" : "Message blocked")} data-testid={isMail ? "demo-block-email" : "demo-block-message"}>{isMail ? "Send email" : "Send message"}</Button></div>
+      <div className="border-t border-border p-4"><Button variant="outline" onClick={() => demo.guardAction(isMail ? "Email blocked" : "Message blocked")} data-testid={isMail ? "demo-block-email" : "demo-block-message"}>{isMail ? "Send email" : "Send message"}</Button></div>
     </DataTable>
   );
 }
@@ -325,7 +325,7 @@ function Preview({ kind }: { kind: string }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-2xl font-semibold text-[#0F172A]">{title}</h2><p className="text-sm text-[#64748B]">Sample preview state for the public demo workspace.</p></div>
+        <div><h2 className="text-2xl font-semibold text-foreground">{title}</h2><p className="text-sm text-muted-foreground">Sample preview state for the public demo workspace.</p></div>
         {["integrations", "settings", "users", "roles", "filemanager", "insurance-claims"].includes(kind) && <Button variant="outline" onClick={() => demo.guardAction(`${title} action blocked`)} data-testid={`demo-block-${kind}`}><AlertTriangle className="mr-2 h-4 w-4" />Try protected action</Button>}
       </div>
       <div className="grid gap-3 md:grid-cols-3">
@@ -334,22 +334,22 @@ function Preview({ kind }: { kind: string }) {
           { id: "preview-2", name: "Johnson Residence", role: "Connected sample record", status: "In review" },
           { id: "preview-3", name: "Northview Plaza", role: "Supporting sample data", status: "Active" },
         ]).map((item) => (
-          <div key={item.id} className="rounded-lg border border-[#E2E8F0] bg-white p-4">
-            <p className="font-semibold text-[#0F172A]">{item.name}</p><p className="mt-1 text-sm text-[#64748B]">{item.role}</p><p className="mt-3 text-xs font-semibold text-[#6637F4]">{item.status}</p>
+          <div key={item.id} className="rounded-lg border border-border bg-card p-4">
+            <p className="font-semibold text-foreground">{item.name}</p><p className="mt-1 text-sm text-muted-foreground">{item.role}</p><p className="mt-3 text-xs font-semibold text-primary">{item.status}</p>
           </div>
         ))}
       </div>
-      {isAdmin && <div className="rounded-lg border border-[#E2E8F0] bg-white p-4"><ShieldCheck className="mb-2 h-5 w-5 text-[#6637F4]" /><p className="text-sm text-[#475569]">Invites, role changes, and permission updates are blocked in demo mode.</p></div>}
+      {isAdmin && <div className="rounded-lg border border-border bg-card p-4"><ShieldCheck className="mb-2 h-5 w-5 text-primary" /><p className="text-sm text-ink-2">Invites, role changes, and permission updates are blocked in demo mode.</p></div>}
     </div>
   );
 }
 
 function Complete() {
   return (
-    <div className="mx-auto max-w-3xl rounded-lg border border-[#E2E8F0] bg-white p-8 text-center" data-testid="demo-complete">
-      <Sparkles className="mx-auto h-10 w-10 text-[#6637F4]" />
-      <h2 className="mt-4 text-3xl font-semibold text-[#0F172A]">Ready to run this with your own customers?</h2>
-      <p className="mt-3 text-[#64748B]">Move from sample roofing data to your real leads, jobs, estimates, invoices, payments, and team workflows.</p>
+    <div className="mx-auto max-w-3xl rounded-lg border border-border bg-card p-8 text-center" data-testid="demo-complete">
+      <Sparkles className="mx-auto h-10 w-10 text-primary" />
+      <h2 className="mt-4 text-3xl font-semibold text-foreground">Ready to run this with your own customers?</h2>
+      <p className="mt-3 text-muted-foreground">Move from sample roofing data to your real leads, jobs, estimates, invoices, payments, and team workflows.</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button asChild><Link to={trialPath}>Start Free Trial</Link></Button>
         <Button asChild variant="outline"><Link to={bookDemoPath}>Book Live Demo</Link></Button>

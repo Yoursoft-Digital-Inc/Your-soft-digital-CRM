@@ -686,7 +686,7 @@ const getStatusColor = (status: string) => {
       return { bg: "bg-green-50", text: "text-green-600", dot: "bg-green-500" };
     case "processing":
     case "shipped":
-      return { bg: "bg-blue-50", text: "text-[#6c5ce7]", dot: "bg-[#6c5ce7]" };
+      return { bg: "bg-blue-50", text: "text-primary", dot: "bg-primary" };
     case "pending":
       return { bg: "bg-yellow-50", text: "text-yellow-600", dot: "bg-yellow-500" };
     case "cancelled":
@@ -696,12 +696,12 @@ const getStatusColor = (status: string) => {
     case "refunded":
       return { bg: "bg-purple-50", text: "text-purple-600", dot: "bg-purple-500" };
     case "draft":
-      return { bg: "bg-[#F8FAFC]", text: "text-[#475569]", dot: "bg-[#F8FAFC]0" };
+      return { bg: "bg-soft", text: "text-ink-2", dot: "bg-soft0" };
     case "expired":
     case "disabled":
-      return { bg: "bg-white/5", text: "text-[#94A3B8]", dot: "bg-slate-400" };
+      return { bg: "bg-white/5", text: "text-muted-foreground", dot: "bg-slate-400" };
     default:
-      return { bg: "bg-[#F8FAFC]", text: "text-[#475569]", dot: "bg-[#F8FAFC]0" };
+      return { bg: "bg-soft", text: "text-ink-2", dot: "bg-soft0" };
   }
 };
 
@@ -750,12 +750,12 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
-    navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
+    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
+    navy: { bg: "bg-soft", light: "bg-soft/10", text: "text-foreground" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
-    blue: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-blue-500" },
+    blue: { bg: "bg-primary", light: "bg-primary/10", text: "text-blue-500" },
     red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
   };
 
@@ -767,14 +767,14 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="relative bg-card rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg  transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+          <p className="text-sm text-muted-foreground mb-1">{title}</p>
+          <p className="text-xl sm:text-2xl font-bold text-foreground">
             {prefix}{typeof value === 'number' ? formatNumber(value) : value}
           </p>
           {change !== undefined && (
@@ -787,7 +787,7 @@ const StatCard = ({
               <span className={cn("text-xs font-semibold", change >= 0 ? "text-green-600" : "text-red-600")}>
                 {Math.abs(change)}%
               </span>
-              {changeLabel && <span className="text-xs text-[#475569]">{changeLabel}</span>}
+              {changeLabel && <span className="text-xs text-ink-2">{changeLabel}</span>}
             </div>
           )}
         </div>
@@ -829,7 +829,7 @@ const ProductCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all group"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-primary/30 hover:shadow-lg  transition-all group"
     >
       {/* Image */}
       <div className="relative h-48 bg-white/5">
@@ -841,24 +841,24 @@ const ProductCard = ({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <Package size={48} className="text-[#475569]" />
+            <Package size={48} className="text-ink-2" />
           </div>
         )}
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-2">
           {discount > 0 && (
-            <span className="px-2 py-1 rounded-md bg-red-500 text-[#0F172A] text-xs font-bold">
+            <span className="px-2 py-1 rounded-md bg-red-500 text-foreground text-xs font-bold">
               -{discount}%
             </span>
           )}
           {product.tags.includes("bestseller") && (
-            <span className="px-2 py-1 rounded-md bg-[#D97706] text-[#0F172A] text-xs font-bold">
+            <span className="px-2 py-1 rounded-md bg-warning text-foreground text-xs font-bold">
               Bestseller
             </span>
           )}
           {product.tags.includes("new") && (
-            <span className="px-2 py-1 rounded-md bg-[#6c5ce7] text-white text-xs font-bold">
+            <span className="px-2 py-1 rounded-md bg-primary text-primary-foreground text-xs font-bold">
               New
             </span>
           )}
@@ -867,7 +867,7 @@ const ProductCard = ({
         {/* Stock Warning */}
         {isOutOfStock && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="px-4 py-2 bg-red-500 text-[#0F172A] font-bold rounded-md">
+            <span className="px-4 py-2 bg-red-500 text-foreground font-bold rounded-md">
               Out of Stock
             </span>
           </div>
@@ -880,7 +880,7 @@ const ProductCard = ({
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 rounded-md bg-white/90 backdrop-blur-sm hover:bg-white"
+                className="h-8 w-8 rounded-md bg-white/90 backdrop-blur-sm hover:bg-card"
               >
                 <MoreHorizontal size={16} />
               </Button>
@@ -908,8 +908,8 @@ const ProductCard = ({
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-2">
           <div>
-            <p className="text-xs text-[#475569] mb-1">{product.category}</p>
-            <h3 className="font-semibold text-[#0F172A] line-clamp-1 group-hover:text-[#6c5ce7] transition-colors">
+            <p className="text-xs text-ink-2 mb-1">{product.category}</p>
+            <h3 className="font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
               {product.name}
             </h3>
           </div>
@@ -919,26 +919,26 @@ const ProductCard = ({
         </div>
 
         {/* SKU */}
-        <p className="text-xs text-[#475569] mb-3">SKU: {product.sku}</p>
+        <p className="text-xs text-ink-2 mb-3">SKU: {product.sku}</p>
 
         {/* Price */}
         <div className="flex items-baseline gap-2 mb-3">
-          <span className="text-lg font-bold text-[#0F172A]">{formatCurrency(product.price)}</span>
+          <span className="text-lg font-bold text-foreground">{formatCurrency(product.price)}</span>
           {product.comparePrice && (
-            <span className="text-sm text-[#475569] line-through">{formatCurrency(product.comparePrice)}</span>
+            <span className="text-sm text-ink-2 line-through">{formatCurrency(product.comparePrice)}</span>
           )}
         </div>
 
         {/* Stats Row */}
         <div className="flex items-center justify-between pt-3 border-t border-[rgba(15,23,42,0.06)]">
           <div className="flex items-center gap-1">
-            <Star size={14} className="text-[#D97706] fill-[#FBBF24]" />
-            <span className="text-sm font-medium text-[#0F172A]">{product.rating}</span>
-            <span className="text-xs text-[#475569]">({product.reviews})</span>
+            <Star size={14} className="text-warning-ink fill-[#FBBF24]" />
+            <span className="text-sm font-medium text-foreground">{product.rating}</span>
+            <span className="text-xs text-ink-2">({product.reviews})</span>
           </div>
           <div className={cn(
             "flex items-center gap-1 text-xs font-medium",
-            isOutOfStock ? "text-red-500" : isLowStock ? "text-yellow-600" : "text-[#94A3B8]"
+            isOutOfStock ? "text-red-500" : isLowStock ? "text-yellow-600" : "text-muted-foreground"
           )}>
             <Box size={14} />
             {isOutOfStock ? "Out of stock" : `${product.stock} in stock`}
@@ -974,13 +974,13 @@ const OrderRow = ({
   const paymentColors = getStatusColor(order.paymentStatus);
 
   return (
-    <TableRow className="group hover:bg-[#F8FAFC]">
+    <TableRow className="group hover:bg-soft">
       <TableCell>
         <div className="flex items-center gap-3">
-          <Checkbox className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
+          <Checkbox className="data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
           <div>
-            <p className="font-semibold text-[#0F172A]">{order.orderNumber}</p>
-            <p className="text-xs text-[#475569]">{getRelativeTime(order.createdAt)}</p>
+            <p className="font-semibold text-foreground">{order.orderNumber}</p>
+            <p className="text-xs text-ink-2">{getRelativeTime(order.createdAt)}</p>
           </div>
         </div>
       </TableCell>
@@ -993,13 +993,13 @@ const OrderRow = ({
               className="w-8 h-8 rounded-md object-cover"
             />
           ) : (
-            <div className="w-8 h-8 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] text-xs font-bold">
+            <div className="w-8 h-8 rounded-md bg-soft flex items-center justify-center text-foreground text-xs font-bold">
               {getInitials(order.customer.name)}
             </div>
           )}
           <div>
-            <p className="font-medium text-[#0F172A]">{order.customer.name}</p>
-            <p className="text-xs text-[#475569]">{order.customer.email}</p>
+            <p className="font-medium text-foreground">{order.customer.name}</p>
+            <p className="text-xs text-ink-2">{order.customer.email}</p>
           </div>
         </div>
       </TableCell>
@@ -1015,13 +1015,13 @@ const OrderRow = ({
               />
             ))}
           </div>
-          <span className="text-sm text-[#94A3B8]">
+          <span className="text-sm text-muted-foreground">
             {order.items.length} item{order.items.length > 1 ? "s" : ""}
           </span>
         </div>
       </TableCell>
       <TableCell>
-        <span className="font-semibold text-[#0F172A]">{formatCurrency(order.total)}</span>
+        <span className="font-semibold text-foreground">{formatCurrency(order.total)}</span>
       </TableCell>
       <TableCell>
         <span className={cn(
@@ -1046,12 +1046,12 @@ const OrderRow = ({
       <TableCell>
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onView}>
-            <Eye size={16} className="text-[#475569]" />
+            <Eye size={16} className="text-ink-2" />
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
+                <MoreVertical size={16} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -1095,15 +1095,15 @@ const TopProductsTable = ({ products }: { products: Product[] }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
     >
       <div className="p-5 border-b border-[rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-[#0F172A]">Top Selling Products</h3>
-            <p className="text-sm text-[#94A3B8]">Best performers this month</p>
+            <h3 className="font-semibold text-foreground">Top Selling Products</h3>
+            <p className="text-sm text-muted-foreground">Best performers this month</p>
           </div>
-          <Button variant="ghost" size="sm" className="rounded-md text-[#6c5ce7]">
+          <Button variant="ghost" size="sm" className="rounded-md text-primary">
             View All <ChevronRight size={14} className="ml-1" />
           </Button>
         </div>
@@ -1111,8 +1111,8 @@ const TopProductsTable = ({ products }: { products: Product[] }) => {
 
       <div className="divide-y divide-[rgba(15,23,42,0.06)]">
         {topProducts.map((product, index) => (
-          <div key={product.id} className="flex items-center gap-4 p-4 hover:bg-[#F8FAFC] transition-colors">
-            <span className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-xs font-bold text-[#94A3B8]">
+          <div key={product.id} className="flex items-center gap-4 p-4 hover:bg-soft transition-colors">
+            <span className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-xs font-bold text-muted-foreground">
               {index + 1}
             </span>
             <img
@@ -1121,12 +1121,12 @@ const TopProductsTable = ({ products }: { products: Product[] }) => {
               className="w-12 h-12 rounded-md object-cover"
             />
             <div className="flex-1 min-w-0">
-              <p className="font-medium text-[#0F172A] truncate">{product.name}</p>
-              <p className="text-sm text-[#94A3B8]">{product.sales} sales</p>
+              <p className="font-medium text-foreground truncate">{product.name}</p>
+              <p className="text-sm text-muted-foreground">{product.sales} sales</p>
             </div>
             <div className="text-right">
-              <p className="font-semibold text-[#0F172A]">{formatCurrency(product.revenue)}</p>
-              <p className="text-xs text-[#475569]">Revenue</p>
+              <p className="font-semibold text-foreground">{formatCurrency(product.revenue)}</p>
+              <p className="text-xs text-ink-2">Revenue</p>
             </div>
           </div>
         ))}
@@ -1147,15 +1147,15 @@ const RecentOrdersTable = ({ orders }: { orders: Order[] }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
     >
       <div className="p-5 border-b border-[rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-[#0F172A]">Recent Orders</h3>
-            <p className="text-sm text-[#94A3B8]">Latest transactions</p>
+            <h3 className="font-semibold text-foreground">Recent Orders</h3>
+            <p className="text-sm text-muted-foreground">Latest transactions</p>
           </div>
-          <Button variant="ghost" size="sm" className="rounded-md text-[#6c5ce7]">
+          <Button variant="ghost" size="sm" className="rounded-md text-primary">
             View All <ChevronRight size={14} className="ml-1" />
           </Button>
         </div>
@@ -1165,7 +1165,7 @@ const RecentOrdersTable = ({ orders }: { orders: Order[] }) => {
         {recentOrders.map((order) => {
           const statusColors = getStatusColor(order.status);
           return (
-            <div key={order.id} className="flex items-center gap-4 p-4 hover:bg-[#F8FAFC] transition-colors">
+            <div key={order.id} className="flex items-center gap-4 p-4 hover:bg-soft transition-colors">
               <div className="flex items-center gap-3 flex-1">
                 {order.customer.avatar ? (
                   <img
@@ -1174,17 +1174,17 @@ const RecentOrdersTable = ({ orders }: { orders: Order[] }) => {
                     className="w-10 h-10 rounded-md object-cover"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] text-sm font-bold">
+                  <div className="w-10 h-10 rounded-md bg-soft flex items-center justify-center text-foreground text-sm font-bold">
                     {getInitials(order.customer.name)}
                   </div>
                 )}
                 <div>
-                  <p className="font-medium text-[#0F172A]">{order.customer.name}</p>
-                  <p className="text-sm text-[#94A3B8]">{order.orderNumber}</p>
+                  <p className="font-medium text-foreground">{order.customer.name}</p>
+                  <p className="text-sm text-muted-foreground">{order.orderNumber}</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="font-semibold text-[#0F172A]">{formatCurrency(order.total)}</p>
+                <p className="font-semibold text-foreground">{formatCurrency(order.total)}</p>
                 <span className={cn(
                   "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium",
                   statusColors.bg, statusColors.text
@@ -1216,7 +1216,7 @@ const LowStockAlert = ({ products }: { products: Product[] }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
     >
       <div className="p-5 border-b border-[rgba(15,23,42,0.06)] bg-red-50">
         <div className="flex items-center gap-3">
@@ -1224,8 +1224,8 @@ const LowStockAlert = ({ products }: { products: Product[] }) => {
             <AlertTriangle size={20} className="text-red-500" />
           </div>
           <div>
-            <h3 className="font-semibold text-[#0F172A]">Inventory Alerts</h3>
-            <p className="text-sm text-[#94A3B8]">
+            <h3 className="font-semibold text-foreground">Inventory Alerts</h3>
+            <p className="text-sm text-muted-foreground">
               {outOfStockProducts.length} out of stock, {lowStockProducts.length} low stock
             </p>
           </div>
@@ -1241,7 +1241,7 @@ const LowStockAlert = ({ products }: { products: Product[] }) => {
               className="w-10 h-10 rounded-md object-cover"
             />
             <div className="flex-1 min-w-0">
-              <p className="font-medium text-[#0F172A] truncate">{product.name}</p>
+              <p className="font-medium text-foreground truncate">{product.name}</p>
               <p className="text-xs text-red-500 font-semibold">Out of Stock</p>
             </div>
             <Button size="sm" variant="outline" className="rounded-md text-red-500 border-red-200 hover:bg-red-50">
@@ -1257,7 +1257,7 @@ const LowStockAlert = ({ products }: { products: Product[] }) => {
               className="w-10 h-10 rounded-md object-cover"
             />
             <div className="flex-1 min-w-0">
-              <p className="font-medium text-[#0F172A] truncate">{product.name}</p>
+              <p className="font-medium text-foreground truncate">{product.name}</p>
               <p className="text-xs text-yellow-600 font-semibold">{product.stock} left in stock</p>
             </div>
             <Button size="sm" variant="outline" className="rounded-md">
@@ -1282,12 +1282,12 @@ const RevenueChart = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-5"
     >
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="font-semibold text-[#0F172A]">Revenue Overview</h3>
-          <p className="text-sm text-[#94A3B8]">Monthly revenue performance</p>
+          <h3 className="font-semibold text-foreground">Revenue Overview</h3>
+          <p className="text-sm text-muted-foreground">Monthly revenue performance</p>
         </div>
         <Select defaultValue="7months">
           <SelectTrigger className="w-40 h-9 rounded-md border-[rgba(15,23,42,0.06)]">
@@ -1310,13 +1310,13 @@ const RevenueChart = () => {
               initial={{ height: 0 }}
               animate={{ height: `${(data.revenue / maxRevenue) * 100}%` }}
               transition={{ delay: 0.1 * index, duration: 0.5 }}
-              className="w-full bg-[#6c5ce7] rounded-t-lg relative group cursor-pointer"
+              className="w-full bg-primary rounded-t-lg relative group cursor-pointer"
             >
-              <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[#F8FAFC] text-[#0F172A] px-2 py-1 rounded-md text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+              <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-soft text-foreground px-2 py-1 rounded-md text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                 {formatCurrency(data.revenue)}
               </div>
             </motion.div>
-            <span className="text-xs text-[#94A3B8]">{data.month}</span>
+            <span className="text-xs text-muted-foreground">{data.month}</span>
           </div>
         ))}
       </div>
@@ -1325,12 +1325,12 @@ const RevenueChart = () => {
       <div className="flex items-center justify-between mt-6 pt-4 border-t border-[rgba(15,23,42,0.06)]">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-[#6c5ce7]" />
-            <span className="text-sm text-[#475569]">Revenue</span>
+            <div className="w-3 h-3 rounded-full bg-primary" />
+            <span className="text-sm text-ink-2">Revenue</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-[#D97706]" />
-            <span className="text-sm text-[#475569]">Orders</span>
+            <div className="w-3 h-3 rounded-full bg-warning" />
+            <span className="text-sm text-ink-2">Orders</span>
           </div>
         </div>
         <div className="flex items-center gap-1 text-green-600 text-sm font-semibold">
@@ -1359,7 +1359,7 @@ const CategoryCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all cursor-pointer group"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-primary/30 hover:shadow-lg  transition-all cursor-pointer group"
     >
       <div className="relative h-32">
         {category.image ? (
@@ -1369,14 +1369,14 @@ const CategoryCard = ({
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full bg-[#F1F5F9] flex items-center justify-center">
-            <Grid3X3 size={32} className="text-[#475569]" />
+          <div className="w-full h-full bg-soft flex items-center justify-center">
+            <Grid3X3 size={32} className="text-ink-2" />
           </div>
         )}
         <div className="absolute inset-0 bg-black/20" />
         <div className="absolute bottom-3 left-3 right-3">
-          <h3 className="font-semibold text-[#0F172A]">{category.name}</h3>
-          <p className="text-xs text-[#0F172A]/80">{category.productCount} products</p>
+          <h3 className="font-semibold text-foreground">{category.name}</h3>
+          <p className="text-xs text-foreground/80">{category.productCount} products</p>
         </div>
       </div>
     </motion.div>
@@ -1438,19 +1438,19 @@ const AddProductDialog = ({
         <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Product Images */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Product Images</Label>
-            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-8 text-center hover:border-[#8b5cf6] transition-colors cursor-pointer">
+            <Label className="text-sm font-medium text-ink-2">Product Images</Label>
+            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-8 text-center hover:border-primary transition-colors cursor-pointer">
               <div className="w-12 h-12 mx-auto mb-3 rounded-md bg-white/5 flex items-center justify-center">
-                <ImageIcon size={24} className="text-[#475569]" />
+                <ImageIcon size={24} className="text-ink-2" />
               </div>
-              <p className="text-sm text-[#475569] mb-1">Click to upload or drag and drop</p>
-              <p className="text-xs text-[#475569]">PNG, JPG up to 10MB</p>
+              <p className="text-sm text-ink-2 mb-1">Click to upload or drag and drop</p>
+              <p className="text-xs text-ink-2">PNG, JPG up to 10MB</p>
             </div>
           </div>
 
           {/* Product Name */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
+            <Label className="text-sm font-medium text-ink-2">
               Product Name <span className="text-red-500">*</span>
             </Label>
             <Input
@@ -1458,35 +1458,35 @@ const AddProductDialog = ({
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="Enter product name"
               required
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Description</Label>
+            <Label className="text-sm font-medium text-ink-2">Description</Label>
             <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Enter product description"
               rows={3}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
             />
           </div>
 
           {/* SKU & Category */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">SKU</Label>
+              <Label className="text-sm font-medium text-ink-2">SKU</Label>
               <Input
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
                 placeholder="e.g., PROD-001"
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Category</Label>
+              <Label className="text-sm font-medium text-ink-2">Category</Label>
               <Select
                 value={formData.category}
                 onValueChange={(val) => setFormData({ ...formData, category: val })}
@@ -1507,14 +1507,14 @@ const AddProductDialog = ({
 
           {/* Pricing */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-[#475569]">Pricing</Label>
+            <Label className="text-sm font-medium text-ink-2">Pricing</Label>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               <div className="space-y-2">
-                <Label className="text-xs text-[#94A3B8]">
+                <Label className="text-xs text-muted-foreground">
                   Price <span className="text-red-500">*</span>
                 </Label>
                 <div className="relative">
-                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                   <Input
                     type="number"
                     step="0.01"
@@ -1522,35 +1522,35 @@ const AddProductDialog = ({
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     placeholder="0.00"
                     required
-                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs text-[#94A3B8]">Compare Price</Label>
+                <Label className="text-xs text-muted-foreground">Compare Price</Label>
                 <div className="relative">
-                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                   <Input
                     type="number"
                     step="0.01"
                     value={formData.comparePrice}
                     onChange={(e) => setFormData({ ...formData, comparePrice: e.target.value })}
                     placeholder="0.00"
-                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs text-[#94A3B8]">Cost</Label>
+                <Label className="text-xs text-muted-foreground">Cost</Label>
                 <div className="relative">
-                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                   <Input
                     type="number"
                     step="0.01"
                     value={formData.cost}
                     onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
                     placeholder="0.00"
-                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
               </div>
@@ -1560,20 +1560,20 @@ const AddProductDialog = ({
           {/* Inventory */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Stock Quantity</Label>
+              <Label className="text-sm font-medium text-ink-2">Stock Quantity</Label>
               <div className="relative">
-                <Box size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Box size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   type="number"
                   value={formData.stock}
                   onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
                   placeholder="0"
-                  className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                  className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Status</Label>
+              <Label className="text-sm font-medium text-ink-2">Status</Label>
               <Select
                 value={formData.status}
                 onValueChange={(val) => setFormData({ ...formData, status: val as Product["status"] })}
@@ -1686,7 +1686,7 @@ const OrderDetailsDialog = ({
               {/* Order Status Timeline */}
               {order.status !== "cancelled" && order.status !== "refunded" && (
                 <div className="zf-detail-rec">
-                  <h4 className="font-semibold text-[#0F172A] mb-4">Order Progress</h4>
+                  <h4 className="font-semibold text-foreground mb-4">Order Progress</h4>
                   <div className="flex items-center justify-between">
                     {statusSteps.map((step, index) => {
                       const StepIcon = step.icon;
@@ -1698,14 +1698,14 @@ const OrderDetailsDialog = ({
                             <div className={cn(
                               "w-12 h-12 rounded-md flex items-center justify-center mb-2 transition-all",
                               isCompleted
-                                ? "bg-[#6c5ce7] text-white"
-                                : "bg-slate-200 text-[#475569]"
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-slate-200 text-ink-2"
                             )}>
                               <StepIcon size={20} />
                             </div>
                             <span className={cn(
                               "text-xs font-medium",
-                              isCompleted ? "text-[#6c5ce7]" : "text-[#475569]"
+                              isCompleted ? "text-primary" : "text-ink-2"
                             )}>
                               {step.label}
                             </span>
@@ -1713,7 +1713,7 @@ const OrderDetailsDialog = ({
                           {index < statusSteps.length - 1 && (
                             <div className={cn(
                               "flex-1 h-1 rounded-full mx-2",
-                              index < currentStepIndex ? "bg-[#6c5ce7]" : "bg-slate-200"
+                              index < currentStepIndex ? "bg-primary" : "bg-slate-200"
                             )} />
                           )}
                         </React.Fragment>
@@ -1806,7 +1806,7 @@ const OrderDetailsDialog = ({
                   <div className="zf-table-wrap mt-2">
                     <Table>
                       <TableHeader>
-                        <TableRow className="bg-[#F8FAFC]">
+                        <TableRow className="bg-soft">
                           <TableHead>Product</TableHead>
                           <TableHead className="text-center">Quantity</TableHead>
                           <TableHead className="text-right">Price</TableHead>
@@ -1824,9 +1824,9 @@ const OrderDetailsDialog = ({
                                   className="w-12 h-12 rounded-md object-cover"
                                 />
                                 <div>
-                                  <p className="font-medium text-[#0F172A]">{item.productName}</p>
+                                  <p className="font-medium text-foreground">{item.productName}</p>
                                   {item.variant && (
-                                    <p className="text-xs text-[#94A3B8]">{item.variant}</p>
+                                    <p className="text-xs text-muted-foreground">{item.variant}</p>
                                   )}
                                 </div>
                               </div>
@@ -2103,7 +2103,7 @@ const EcommercePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-background">
 
       <main
         className={cn(
@@ -2116,19 +2116,19 @@ const EcommercePage = () => {
             <div className="flex items-center justify-between">
               {/* Title & Breadcrumb */}
               <div>
-                <div className="hidden sm:flex items-center gap-2 text-sm text-[#94A3B8] mb-1">
+                <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground mb-1">
                   <span>Dashboard</span>
                   <ChevronRight size={14} />
-                  <span className="text-[#6c5ce7] font-medium">Ecommerce</span>
+                  <span className="text-primary font-medium">Ecommerce</span>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Ecommerce</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">Ecommerce</h1>
               </div>
 
               {/* Header Actions */}
               <div className="flex items-center gap-3">
                 <Button
                   onClick={() => setShowAddProduct(true)}
-                  className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                 >
                   <Plus size={18} className="mr-2" />
                   Add Product
@@ -2136,19 +2136,19 @@ const EcommercePage = () => {
 
                 <NotificationBell
                   buttonClassName="border-0 bg-white/5 p-2.5 hover:bg-slate-200"
-                  iconClassName="text-[#475569]"
+                  iconClassName="text-ink-2"
                   iconSize={20}
                 />
 
                 <div className="flex items-center gap-3 pl-3 border-l border-[rgba(15,23,42,0.06)]">
-                  <div className="h-10 w-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold ">
+                  <div className="h-10 w-10 rounded-md bg-soft flex items-center justify-center text-foreground font-bold ">
                     {profile.initials}
                   </div>
                   <div className="hidden sm:block">
-                    <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>{profile.name}</p>
-                    <p className="max-w-40 truncate text-xs text-[#94A3B8]" title={profile.role}>{profile.role}</p>
+                    <p className="max-w-40 truncate text-sm font-semibold text-foreground" title={profile.name}>{profile.name}</p>
+                    <p className="max-w-40 truncate text-xs text-muted-foreground" title={profile.role}>{profile.role}</p>
                   </div>
-                  <ChevronDown size={16} className="text-[#475569]" />
+                  <ChevronDown size={16} className="text-ink-2" />
                 </div>
               </div>
             </div>
@@ -2170,8 +2170,8 @@ const EcommercePage = () => {
                   className={cn(
                     "flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all",
                     activeTab === tab.id
-                      ? "text-[#6c5ce7] border-[#8b5cf6]"
-                      : "text-[#94A3B8] border-transparent hover:text-slate-200"
+                      ? "text-primary border-primary"
+                      : "text-muted-foreground border-transparent hover:text-slate-200"
                   )}
                 >
                   <tab.icon size={16} />
@@ -2245,14 +2245,14 @@ const EcommercePage = () => {
           {activeTab === "products" && (
             <div className="space-y-6">
               {/* Toolbar */}
-              <div className="flex items-center justify-between gap-4 bg-white p-4 rounded-md border border-[rgba(15,23,42,0.06)]">
+              <div className="flex items-center justify-between gap-4 bg-card p-4 rounded-md border border-[rgba(15,23,42,0.06)]">
                 <div className="relative flex-1 max-w-md">
-                  <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569]" />
+                  <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-2" />
                   <Input
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search products..."
-                    className="h-11 pl-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                    className="h-11 pl-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -2289,8 +2289,8 @@ const EcommercePage = () => {
                       className={cn(
                         "p-2 rounded-md transition-all",
                         viewMode === "grid"
-                          ? "bg-white text-[#6c5ce7] shadow-sm"
-                          : "text-[#94A3B8]"
+                          ? "bg-card text-primary shadow-sm"
+                          : "text-muted-foreground"
                       )}
                     >
                       <LayoutGrid size={18} />
@@ -2300,8 +2300,8 @@ const EcommercePage = () => {
                       className={cn(
                         "p-2 rounded-md transition-all",
                         viewMode === "list"
-                          ? "bg-white text-[#6c5ce7] shadow-sm"
-                          : "text-[#94A3B8]"
+                          ? "bg-card text-primary shadow-sm"
+                          : "text-muted-foreground"
                       )}
                     >
                       <List size={18} />
@@ -2331,18 +2331,18 @@ const EcommercePage = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col items-center justify-center py-20 bg-white rounded-md border border-[rgba(15,23,42,0.06)]"
+                  className="flex flex-col items-center justify-center py-20 bg-card rounded-md border border-[rgba(15,23,42,0.06)]"
                 >
                   <div className="w-20 h-20 rounded-md bg-white/5 flex items-center justify-center mb-4">
-                    <Package size={40} className="text-[#475569]" />
+                    <Package size={40} className="text-ink-2" />
                   </div>
-                  <h3 className="text-lg font-semibold text-[#0F172A] mb-2">No products found</h3>
-                  <p className="text-[#94A3B8] text-center mb-6">
+                  <h3 className="text-lg font-semibold text-foreground mb-2">No products found</h3>
+                  <p className="text-muted-foreground text-center mb-6">
                     {searchTerm ? `No products match "${searchTerm}"` : "Add your first product to get started"}
                   </p>
                   <Button
                     onClick={() => setShowAddProduct(true)}
-                    className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                   >
                     <Plus size={16} className="mr-2" />
                     Add Product
@@ -2358,9 +2358,9 @@ const EcommercePage = () => {
               {/* Order Stats */}
               <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                 {[
-                  { label: "All Orders", count: orderList.length, color: "bg-white/5 text-[#475569]" },
+                  { label: "All Orders", count: orderList.length, color: "bg-white/5 text-ink-2" },
                   { label: "Pending", count: orderList.filter((o) => o.status === "pending").length, color: "bg-yellow-100 text-yellow-600" },
-                  { label: "Processing", count: orderList.filter((o) => o.status === "processing").length, color: "bg-blue-100 text-[#6c5ce7]" },
+                  { label: "Processing", count: orderList.filter((o) => o.status === "processing").length, color: "bg-blue-100 text-primary" },
                   { label: "Shipped", count: orderList.filter((o) => o.status === "shipped").length, color: "bg-purple-100 text-purple-600" },
                   { label: "Delivered", count: orderList.filter((o) => o.status === "delivered").length, color: "bg-green-100 text-green-600" },
                 ].map((stat) => (
@@ -2379,11 +2379,11 @@ const EcommercePage = () => {
               </div>
 
               {/* Orders Table */}
-              <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
+              <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
                 <div className="p-5 border-b border-[rgba(15,23,42,0.06)] flex items-center justify-between">
                   <div>
-                    <h3 className="font-semibold text-[#0F172A]">All Orders</h3>
-                    <p className="text-sm text-[#94A3B8]">{orderList.length} total orders</p>
+                    <h3 className="font-semibold text-foreground">All Orders</h3>
+                    <p className="text-sm text-muted-foreground">{orderList.length} total orders</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Button variant="outline" className="rounded-md">
@@ -2399,7 +2399,7 @@ const EcommercePage = () => {
 
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-[#F8FAFC]">
+                    <TableRow className="bg-soft">
                       <TableHead>Order</TableHead>
                       <TableHead>Customer</TableHead>
                       <TableHead>Items</TableHead>
@@ -2429,10 +2429,10 @@ const EcommercePage = () => {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#0F172A]">Product Categories</h2>
-                  <p className="text-sm text-[#94A3B8]">{categories.length} categories</p>
+                  <h2 className="text-lg font-semibold text-foreground">Product Categories</h2>
+                  <p className="text-sm text-muted-foreground">{categories.length} categories</p>
                 </div>
-                <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md">
                   <Plus size={16} className="mr-2" />
                   Add Category
                 </Button>
@@ -2451,10 +2451,10 @@ const EcommercePage = () => {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#0F172A]">Discount Coupons</h2>
-                  <p className="text-sm text-[#94A3B8]">{coupons.length} active coupons</p>
+                  <h2 className="text-lg font-semibold text-foreground">Discount Coupons</h2>
+                  <p className="text-sm text-muted-foreground">{coupons.length} active coupons</p>
                 </div>
-                <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md">
                   <Plus size={16} className="mr-2" />
                   Create Coupon
                 </Button>
@@ -2474,18 +2474,18 @@ const EcommercePage = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
                       whileHover={{ y: -4 }}
-                      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all"
+                      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-primary/30 hover:shadow-lg  transition-all"
                     >
                       <div className="p-5">
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-md bg-[#F1F5F9] flex items-center justify-center">
-                              {coupon.type === "percentage" && <Percent size={24} className="text-[#6c5ce7]" />}
-                              {coupon.type === "fixed" && <DollarSign size={24} className="text-[#6c5ce7]" />}
-                              {coupon.type === "free_shipping" && <Truck size={24} className="text-[#6c5ce7]" />}
+                            <div className="w-12 h-12 rounded-md bg-soft flex items-center justify-center">
+                              {coupon.type === "percentage" && <Percent size={24} className="text-primary" />}
+                              {coupon.type === "fixed" && <DollarSign size={24} className="text-primary" />}
+                              {coupon.type === "free_shipping" && <Truck size={24} className="text-primary" />}
                             </div>
                             <div>
-                              <h3 className="font-bold text-[#0F172A] font-mono">{coupon.code}</h3>
+                              <h3 className="font-bold text-foreground font-mono">{coupon.code}</h3>
                               <span className={cn(
                                 "inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium",
                                 statusColors.bg, statusColors.text
@@ -2517,8 +2517,8 @@ const EcommercePage = () => {
 
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm text-[#94A3B8]">Discount</span>
-                            <span className="font-bold text-[#0F172A]">
+                            <span className="text-sm text-muted-foreground">Discount</span>
+                            <span className="font-bold text-foreground">
                               {coupon.type === "percentage" && `${coupon.value}% OFF`}
                               {coupon.type === "fixed" && `${formatCurrency(coupon.value)} OFF`}
                               {coupon.type === "free_shipping" && "Free Shipping"}
@@ -2527,14 +2527,14 @@ const EcommercePage = () => {
 
                           {coupon.minPurchase && (
                             <div className="flex items-center justify-between">
-                              <span className="text-sm text-[#94A3B8]">Min. Purchase</span>
-                              <span className="text-sm text-[#0F172A]">{formatCurrency(coupon.minPurchase)}</span>
+                              <span className="text-sm text-muted-foreground">Min. Purchase</span>
+                              <span className="text-sm text-foreground">{formatCurrency(coupon.minPurchase)}</span>
                             </div>
                           )}
 
                           <div className="flex items-center justify-between">
-                            <span className="text-sm text-[#94A3B8]">Valid Until</span>
-                            <span className="text-sm text-[#0F172A]">
+                            <span className="text-sm text-muted-foreground">Valid Until</span>
+                            <span className="text-sm text-foreground">
                               {new Date(coupon.endDate).toLocaleDateString()}
                             </span>
                           </div>
@@ -2542,8 +2542,8 @@ const EcommercePage = () => {
                           {coupon.maxUses && (
                             <div className="pt-3 border-t border-[rgba(15,23,42,0.06)]">
                               <div className="flex items-center justify-between mb-2">
-                                <span className="text-xs text-[#94A3B8]">Usage</span>
-                                <span className="text-xs text-[#94A3B8]">
+                                <span className="text-xs text-muted-foreground">Usage</span>
+                                <span className="text-xs text-muted-foreground">
                                   {coupon.usedCount} / {coupon.maxUses}
                                 </span>
                               </div>

@@ -4,7 +4,6 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import "@/styles/notifications.css";
 
 const ToastProvider = ToastPrimitives.Provider;
 
@@ -16,7 +15,7 @@ const ToastViewport = React.forwardRef<
     asChild
     ref={ref}
     className={cn(
-      "zodo-toast-viewport",
+      "pl-toasts",
       className,
     )}
     {...props}
@@ -24,14 +23,16 @@ const ToastViewport = React.forwardRef<
 ));
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
+// Template toast (shell.css .toast): a dark pill, bottom right, springing in.
+// Roofing keeps its success variant and swipe-to-dismiss.
 const toastVariants = cva(
-  "zodo-toast group pointer-events-auto data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-right-2 motion-reduce:animate-none",
+  "pl-toast group pointer-events-auto data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
   {
     variants: {
       variant: {
-        default: "zodo-toast--info",
-        destructive: "zodo-toast--error",
-        success: "zodo-toast--success",
+        default: "",
+        destructive: "destructive danger",
+        success: "success",
       },
     },
     defaultVariants: {
@@ -55,7 +56,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
-      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium ring-offset-background transition-colors group-[.destructive]:border-muted/40 hover:bg-secondary group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 group-[.destructive]:focus:ring-destructive disabled:pointer-events-none disabled:opacity-50",
+      "pl-toast-action",
       className,
     )}
     {...props}
@@ -70,14 +71,14 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "zodo-toast-close",
+      "pl-toast-x",
       className,
     )}
     toast-close=""
     aria-label="Dismiss notification"
     {...props}
   >
-    <X className="h-4 w-4" />
+    <X />
   </ToastPrimitives.Close>
 ));
 ToastClose.displayName = ToastPrimitives.Close.displayName;
@@ -86,7 +87,7 @@ const ToastTitle = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Title>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Title>
 >(({ className, ...props }, ref) => (
-  <ToastPrimitives.Title ref={ref} className={cn("text-sm font-semibold", className)} {...props} />
+  <ToastPrimitives.Title ref={ref} className={cn("pl-toast-title", className)} {...props} />
 ));
 ToastTitle.displayName = ToastPrimitives.Title.displayName;
 
@@ -94,7 +95,7 @@ const ToastDescription = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Description>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Description>
 >(({ className, ...props }, ref) => (
-  <ToastPrimitives.Description ref={ref} className={cn("zodo-toast-description text-sm", className)} {...props} />
+  <ToastPrimitives.Description ref={ref} className={cn("pl-toast-desc", className)} {...props} />
 ));
 ToastDescription.displayName = ToastPrimitives.Description.displayName;
 

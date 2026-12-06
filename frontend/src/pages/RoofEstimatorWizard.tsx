@@ -35,6 +35,10 @@ import {
 } from "@/features/quotes/services/quotes-service";
 import useIsMobile from "@/hooks/useIsMobile";
 import AddressAutocompleteInput from "@/components/address/AddressAutocompleteInput";
+import { Card, CardHead, Chip, PageHead } from "@/components/planora/tpl/ui";
+import Icon from "@/components/planora/tpl/Icon";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import "./roof-estimator-wizard-planora.css";
 
 interface OtherMaterial { name: string; qty: number; cost: number; }
 
@@ -369,8 +373,8 @@ const MOBILE_PAGE_BOTTOM_PADDING = "calc(132px + var(--mobile-browser-bottom-off
 
 const inputBaseStyle: React.CSSProperties = {
   width: "100%", borderRadius: 8,
-  border: "1px solid #CBD5E1", fontSize: 13, outline: "none",
-  background: "#fff", color: "#0F172A", transition: "border-color .15s",
+  border: "1px solid var(--line-2)", fontSize: 13, outline: "none",
+  background: "var(--card)", color: "var(--ink)", transition: "border-color .15s",
   boxSizing: "border-box",
 };
 
@@ -418,9 +422,9 @@ const responsiveInlineBetween = (isCompact: boolean): React.CSSProperties => ({
 function Field({ label, children, hint, compact }: { label: string; children: React.ReactNode; hint?: string; compact?: boolean }) {
   return (
     <div style={{ marginBottom: compact ? 10 : 16 }}>
-      <label style={{ display: "block", fontSize: compact ? 11 : 12, fontWeight: 600, color: "#475569", marginBottom: compact ? 3 : 5 }}>{label}</label>
+      <label style={{ display: "block", fontSize: compact ? 11 : 12, fontWeight: 600, color: "var(--ink-2)", marginBottom: compact ? 3 : 5 }}>{label}</label>
       {children}
-      {hint && <div style={{ fontSize: 11, color: "#94A3B8", marginTop: 3 }}>{hint}</div>}
+      {hint && <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 3 }}>{hint}</div>}
     </div>
   );
 }
@@ -430,7 +434,7 @@ function NumberInput({ value, onChange, prefix, suffix, ...rest }: {
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
   return (
     <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-      {prefix && <span style={{ position: "absolute", left: 12, color: "#94A3B8", fontSize: 13, pointerEvents: "none" }}>{prefix}</span>}
+      {prefix && <span style={{ position: "absolute", left: 12, color: "var(--muted)", fontSize: 13, pointerEvents: "none" }}>{prefix}</span>}
       <input
         type="number"
         value={value || ""}
@@ -438,7 +442,7 @@ function NumberInput({ value, onChange, prefix, suffix, ...rest }: {
         style={{ ...inputStyle, paddingLeft: prefix ? 28 : 14, paddingRight: suffix ? 36 : 14 }}
         {...rest}
       />
-      {suffix && <span style={{ position: "absolute", right: 12, color: "#94A3B8", fontSize: 12, pointerEvents: "none" }}>{suffix}</span>}
+      {suffix && <span style={{ position: "absolute", right: 12, color: "var(--muted)", fontSize: 12, pointerEvents: "none" }}>{suffix}</span>}
     </div>
   );
 }
@@ -457,8 +461,8 @@ function StepIndicator({ current }: { current: number }) {
               <div style={{
                 width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
                 fontWeight: 700, fontSize: 14,
-                background: done ? "#10B981" : active ? "linear-gradient(135deg,#6637F4,#5429D9)" : "#F1F5F9",
-                color: done || active ? "#fff" : "#94A3B8",
+                background: done ? "var(--green)" : active ? "var(--accent)" : "var(--line)",
+                color: done || active ? "#fff" : "var(--muted)",
                 boxShadow: active ? "0 2px 12px rgba(102,55,244,.3)" : "none",
                 transition: "all .3s ease",
               }}>
@@ -468,13 +472,13 @@ function StepIndicator({ current }: { current: number }) {
               </div>
               <span style={{
                 fontSize: 10, fontWeight: 600,
-                color: active ? "#6637F4" : done ? "#10B981" : "#94A3B8",
+                color: active ? "var(--accent)" : done ? "var(--green)" : "var(--muted)",
               }}>{s.label}</span>
             </div>
             {i < STEPS.length - 1 && (
               <div style={{
                 width: 40, height: 3, borderRadius: 2, margin: "0 4px", marginBottom: 18,
-                background: done ? "#10B981" : "#E2E8F0",
+                background: done ? "var(--green)" : "var(--line)",
                 transition: "background .3s ease",
               }} />
             )}
@@ -485,19 +489,56 @@ function StepIndicator({ current }: { current: number }) {
   );
 }
 
+/* ─── Planora template frame ─────────────────────────────── */
+
+const SECTION_ICONS: Record<SectionId, string> = {
+  client: "user",
+  address: "pin",
+  materials: "layers",
+  labor: "users",
+  extras: "briefcase",
+  profit: "percent",
+  summary: "receipt",
+};
+
+type KpiTile = {
+  id: string;
+  label: string;
+  value: number | string;
+  icon: string;
+  tone?: string;
+  note?: React.ReactNode;
+};
+
+/** Template KPI strip (Contacts `.ct-kpis`). */
+function KpiStrip({ tiles }: { tiles: KpiTile[] }) {
+  return (
+    <div className="ct-kpis re-kpis">
+      {tiles.map((t, i) => (
+        <Card key={t.id} className="ct-kpi" d={160 + i * 80} style={{ "--kc": t.tone ?? "var(--accent)" } as React.CSSProperties}>
+          <span className="ct-kpi-ic rv" style={{ "--i": 0 } as React.CSSProperties}>
+            <Icon name={t.icon} size={19} stroke={2} />
+          </span>
+          <div>
+            <small className="rv" style={{ "--i": 1 } as React.CSSProperties}>{t.label}</small>
+            <strong className="rv" style={{ "--i": 2 } as React.CSSProperties}>{t.value}</strong>
+            {t.note ? <em className="rv" style={{ "--i": 3 } as React.CSSProperties}>{t.note}</em> : null}
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+
 /* ─── Main Wizard ────────────────────────────────────────── */
 
 export default function RoofEstimatorWizard() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
-  const { isMobile, isTablet, width } = useIsMobile();
+  const { isMobile, isTablet } = useIsMobile();
   const isCompact = isMobile || isTablet;
-  const summaryChipColumns = isCompact
-    ? width < 480
-      ? "1fr"
-      : "repeat(2, minmax(0, 1fr))"
-    : "repeat(auto-fit, minmax(160px, 1fr))";
 
   const [data, setData] = useState<WizardData>(DEFAULT_DATA);
   const [saving, setSaving] = useState(false);
@@ -1515,561 +1556,246 @@ export default function RoofEstimatorWizard() {
     }
   };
 
+  const walletReady = walletBalance !== null && walletBalance >= ESTIMATE_COST;
+  const kpiTiles: KpiTile[] = [
+    { id: "client", label: "Client", value: data.clientName || "Not selected", icon: "user" },
+    { id: "property", label: "Property", value: data.address || "Waiting for address", icon: "pin", tone: "var(--amber)" },
+    {
+      id: "area",
+      label: "Roof Area",
+      value: hasValidEagleViewMeasurement ? `${data.roofAreaSqft.toLocaleString()} sq ft` : "No measurement yet",
+      icon: "layers",
+      tone: "var(--teal)",
+      note: hasValidEagleViewMeasurement ? `${roofSquares.toFixed(1)} squares · ${data.pitch || "pitch —"}` : undefined,
+    },
+    { id: "total", label: "Live Total", value: fmt(finalPrice), icon: "dollar", tone: "var(--green)" },
+    {
+      id: "wallet",
+      label: "Wallet Check",
+      value: walletBalance === null ? (walletError ? "Balance unavailable" : "Checking wallet...") : fmt(walletBalance),
+      icon: "receipt",
+      tone: walletReady ? "var(--green)" : "var(--red)",
+      note: walletError || (walletReady ? "A $20.00 wallet charge must be confirmed before generation." : TOP_UP_UNAVAILABLE),
+    },
+  ];
+
   return (
-    <div style={{
-      padding: isMobile ? `12px 10px ${MOBILE_PAGE_BOTTOM_PADDING}` : isTablet ? "20px 20px 40px" : "24px 24px 40px",
-      width: "100%",
-      maxWidth: "min(1440px, 100%)",
-      margin: "0 auto",
-      fontFamily: "'Inter',sans-serif",
-      boxSizing: "border-box",
-      overflowX: "hidden",
-    }}>
-      <style>{`
-        .roof-estimator-shell,
-        .roof-estimator-nav,
-        .roof-estimator-main,
-        .roof-estimator-preview {
-          min-width: 0;
-          max-width: 100%;
-        }
-
-        .roof-estimator-shell {
-          display: grid;
-          grid-template-columns: minmax(210px, 230px) minmax(0, 1fr) minmax(300px, 340px);
-          gap: 20px;
-          align-items: start;
-          width: 100%;
-          overflow-x: hidden;
-        }
-
-        .roof-estimator-nav {
-          position: sticky;
-          top: 24px;
-          width: 100%;
-          overflow-x: hidden;
-        }
-
-        .roof-estimator-nav-list {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-
-        .roof-estimator-main {
-          min-width: 0;
-          width: 100%;
-          overflow-x: hidden;
-        }
-
-        .roof-estimator-preview {
-          position: sticky;
-          top: 24px;
-          width: 100%;
-          overflow-x: hidden;
-        }
-
-        .roof-estimator-main > *,
-        .roof-estimator-preview > * {
-          min-width: 0;
-          max-width: 100%;
-        }
-
-        .roof-estimator-preview img {
-          max-width: 100%;
-        }
-
-        .roof-estimator-action-bar {
-          display: flex;
-          justify-content: flex-end;
-          align-items: center;
-          gap: 10px;
-          width: 100%;
-          max-width: 100%;
-          overflow-x: hidden;
-          box-sizing: border-box;
-        }
-
-        @media (max-width: 1280px) {
-          .roof-estimator-shell {
-            grid-template-columns: minmax(200px, 220px) minmax(0, 1fr);
-          }
-
-          .roof-estimator-preview {
-            grid-column: 1 / -1;
-            position: static;
-          }
-        }
-
-        @media (max-width: 980px) {
-          .roof-estimator-shell {
-            grid-template-columns: 1fr;
-            gap: 16px;
-          }
-
-          .roof-estimator-nav {
-            position: static;
-          }
-
-          .roof-estimator-nav-list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-          }
-
-          .roof-estimator-nav-list > button {
-            min-width: 0;
-            width: 100%;
-          }
-
-          .roof-estimator-action-bar {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: stretch;
-          }
-        }
-
-        @media (max-width: 560px) {
-          .roof-estimator-nav-list {
-            grid-template-columns: 1fr;
-          }
-
-          .roof-estimator-action-bar {
-            grid-template-columns: 1fr;
-          }
-        }
-
-        @media (max-width: 768px) {
-          .roof-estimator-main input[type="number"],
-          .roof-estimator-main input[type="text"],
-          .roof-estimator-main input[type="email"],
-          .roof-estimator-main input[type="tel"],
-          .roof-estimator-main select,
-          .roof-estimator-main textarea {
-            padding: 8px 10px !important;
-            font-size: 12px !important;
-          }
-        }
-
-        @media (max-width: 390px) {
-          .roof-estimator-main input[type="number"],
-          .roof-estimator-main input[type="text"],
-          .roof-estimator-main input[type="email"],
-          .roof-estimator-main input[type="tel"],
-          .roof-estimator-main select,
-          .roof-estimator-main textarea {
-            padding: 7px 8px !important;
-            font-size: 11px !important;
-          }
-        }
-      `}</style>
-      {/* Back to list */}
-      <button onClick={() => navigate("/roof-estimator")} style={{
-        display: "flex", alignItems: "center", gap: 6, background: "none", border: "none",
-        color: "#64748B", fontSize: isMobile ? 12 : 13, fontWeight: 500, cursor: "pointer", marginBottom: isMobile ? 10 : 16,
-        padding: 0,
-      }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
-        Back to Estimates
-      </button>
-
-      <div style={{ display: "flex", justifyContent: "space-between", gap: isMobile ? 12 : 20, alignItems: "flex-start", flexWrap: "wrap", marginBottom: isMobile ? 14 : 24, width: "100%", minWidth: 0 }}>
-        <div style={{ flex: 1, minWidth: 0, width: isCompact ? "100%" : undefined }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
-            <span style={{
-              display: "inline-flex", alignItems: "center", gap: 6,
-              padding: "6px 12px", borderRadius: 999, background: "rgba(15,23,42,.04)",
-              border: "1px solid #E2E8F0", color: "#334155", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em",
-            }}>
-              {estimateId ? "Editing Estimate" : "EagleView Sandbox Workspace"}
-            </span>
+    <div className="pl-tpl">
+      <div
+        className="main quick settled"
+        style={{ "--base": "0ms", "--stagger": 0.32, paddingBottom: isMobile ? MOBILE_PAGE_BOTTOM_PADDING : 34 } as React.CSSProperties}
+      >
+        <div className="contacts re-wiz">
+          <PageHead
+            eyebrow="Estimating"
+            title={estimateId ? "Edit Estimate" : "Create Estimate"}
+            sub={isMobile ? undefined : "Capture contact details, pull EagleView roof measurements, price the job, and generate the estimate from one cleaner workspace."}
+          >
+            <Chip tone="muted">{estimateId ? "Editing Estimate" : "EagleView Sandbox Workspace"}</Chip>
             {data.measurementSource === "eagleview" && (
-              <span style={{
-                display: "inline-flex", alignItems: "center", gap: 6,
-                padding: "6px 12px", borderRadius: 999, background: "rgba(16,185,129,.08)",
-                border: "1px solid rgba(16,185,129,.15)", color: "#047857", fontSize: 11, fontWeight: 700,
-              }}>
-                EagleView Connected
-              </span>
+              <Chip tone="green" dot>EagleView Connected</Chip>
             )}
-          </div>
+            <button type="button" className="btn outline" onClick={() => navigate("/roof-estimator")}>
+              <Icon name="arrowLeft" size={17} />
+              Back to Estimates
+            </button>
+          </PageHead>
 
-          <h1 style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: "#0F172A", marginBottom: isMobile ? 4 : 6, letterSpacing: "-0.03em" }}>
-            {estimateId ? "Edit Estimate" : "Create Estimate"}
-          </h1>
-          {!isMobile && (
-          <p style={{ color: "#64748B", fontSize: 14, maxWidth: 760, lineHeight: 1.6, marginBottom: 14 }}>
-            Capture contact details, pull EagleView roof measurements, price the job, and generate the estimate from one cleaner workspace.
-          </p>
-          )}
+          <KpiStrip tiles={kpiTiles} />
 
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: summaryChipColumns,
-            gap: isMobile ? 8 : 10,
-            width: "100%",
-          }}>
-            {[
-              { label: "Client", value: data.clientName || "Not selected" },
-              { label: "Property", value: data.address || "Waiting for address" },
-              { label: "Roof Area", value: hasValidEagleViewMeasurement ? `${data.roofAreaSqft.toLocaleString()} sq ft` : "No measurement yet" },
-              { label: "Live Total", value: fmt(finalPrice) },
-            ].map((chip) => (
-              <div key={chip.label} style={{
-                padding: isMobile ? "7px 10px" : "10px 12px", borderRadius: isMobile ? 10 : 12, background: "#fff",
-                border: "1px solid #E2E8F0", boxShadow: "0 1px 3px rgba(15,23,42,.04)",
-                minWidth: 0,
-              }}>
-                <div style={{ fontSize: isMobile ? 9 : 10, color: "#94A3B8", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", marginBottom: isMobile ? 2 : 4 }}>
-                  {chip.label}
-                </div>
-                <div style={{ fontSize: isMobile ? 12 : 13, color: "#0F172A", fontWeight: 700, overflowWrap: "anywhere" }}>{chip.value}</div>
+          <div className="roof-estimator-shell">
+            {/* ── Stepper ── */}
+            <Card as="aside" className="roof-estimator-nav re-steps" d={260}>
+              <CardHead title="Estimator Sections" sub={`Section ${activeSectionIndex + 1} of ${ESTIMATE_SECTIONS.length}`} />
+              <div className="roof-estimator-nav-list">
+                {ESTIMATE_SECTIONS.map((section, index) => {
+                  const isActive = section.id === activeSection;
+                  const ready = sectionReady[section.id];
+                  return (
+                    <button
+                      key={section.id}
+                      type="button"
+                      disabled={saving}
+                      onClick={() => moveToSection(section.id)}
+                      className={`re-step${isActive ? " on" : ""}${ready ? " done" : ""}`}
+                      aria-current={isActive ? "step" : undefined}
+                    >
+                      <span className="re-step-ic">
+                        <Icon name={SECTION_ICONS[section.id]} size={isMobile ? 15 : 17} />
+                      </span>
+                      <span className="re-step-copy">
+                        <strong>{section.shortLabel}</strong>
+                        <small>{sectionSummaries[section.id]}</small>
+                      </span>
+                      <span className="re-step-state" aria-hidden="true">
+                        {ready ? <Icon name="check" size={12} stroke={3} /> : index + 1}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        </div>
+            </Card>
 
-          <div style={{
-            minWidth: 0, width: isCompact ? "100%" : 280, maxWidth: isCompact ? "100%" : 280, background: "#fff", borderRadius: 16,
-            border: "1px solid #E2E8F0", boxShadow: "0 8px 28px rgba(15,23,42,.06)",
-            padding: "16px 18px",
-          }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "#94A3B8", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 6 }}>
-              Wallet Check
-            </div>
-            <div style={{ fontSize: 20, fontWeight: 900, color: walletBalance !== null && walletBalance >= ESTIMATE_COST ? "#047857" : "#B91C1C", marginBottom: 4 }}>
-              {walletBalance === null ? (walletError ? "Balance unavailable" : "Checking wallet...") : fmt(walletBalance)}
-            </div>
-            <div style={{ fontSize: 12, color: "#64748B", lineHeight: 1.5 }}>
-              {walletError || (walletBalance !== null && walletBalance >= ESTIMATE_COST ? "A $20.00 wallet charge must be confirmed before generation." : TOP_UP_UNAVAILABLE)}
-            </div>
-          </div>
-      </div>
-
-      <div className="roof-estimator-shell">
-        <aside className="roof-estimator-nav" style={{
-          background: "#fff",
-          borderRadius: isMobile ? 14 : 18,
-          border: "1px solid #E2E8F0",
-          boxShadow: "0 10px 30px rgba(15,23,42,.05)",
-          padding: isMobile ? 10 : 16,
-        }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#94A3B8", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 12 }}>
-            Estimator Sections
-          </div>
-          <div className="roof-estimator-nav-list">
-            {ESTIMATE_SECTIONS.map((section) => {
-              const isActive = section.id === activeSection;
-              return (
-                <button
-                  key={section.id}
-                  disabled={saving}
-                  onClick={() => moveToSection(section.id)}
-                  style={{
-                    border: isActive ? "1px solid rgba(102,55,244,.32)" : "1px solid #E2E8F0",
-                    background: isActive ? "linear-gradient(135deg, rgba(102,55,244,.10), rgba(102,55,244,.03))" : "#fff",
-                    color: isActive ? "#4C1D95" : "#334155",
-                    borderRadius: 16,
-                    padding: isMobile ? "8px 10px" : "12px 14px",
-                    cursor: "pointer",
-                    display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
-                    textAlign: "left",
-                    boxShadow: isActive ? "0 8px 24px rgba(102,55,244,.10)" : "none",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-                    <div style={{
-                      width: isMobile ? 30 : 38, height: isMobile ? 30 : 38, borderRadius: isMobile ? 8 : 12,
-                      background: isActive ? "#6637F4" : "#F8FAFC",
-                      color: isActive ? "#fff" : "#64748B",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: isMobile ? 14 : 18, flexShrink: 0,
-                    }}>
-                      {section.icon}
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: isMobile ? 11 : 13, fontWeight: 800, color: isActive ? "#4C1D95" : "#0F172A" }}>{section.shortLabel}</div>
-                      <div style={{ fontSize: 11, color: "#64748B", marginTop: 3, whiteSpace: "normal", overflowWrap: "anywhere", lineHeight: 1.35 }}>
-                        {sectionSummaries[section.id]}
-                      </div>
+            {/* ── Active section ── */}
+            <div className="roof-estimator-main">
+              <Card className="re-main-card" d={320}>
+                <header className="card-head re-main-head">
+                  <div className="re-main-title">
+                    <span className="re-main-ic">
+                      <Icon name={SECTION_ICONS[activeSectionConfig.id]} size={isMobile ? 18 : 22} />
+                    </span>
+                    <div>
+                      <h3>{activeSectionConfig.title}</h3>
+                      <p>{activeSectionConfig.description}</p>
                     </div>
                   </div>
-                  <div style={{
-                    width: 18, height: 18, borderRadius: "50%",
-                    background: sectionReady[section.id] ? "#10B981" : isActive ? "#E9D5FF" : "#E2E8F0",
-                    color: "#fff", fontSize: 11, fontWeight: 800,
-                    display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                  }}>
-                    {sectionReady[section.id] ? "✓" : activeSectionIndex >= 0 && ESTIMATE_SECTIONS[activeSectionIndex].id === section.id ? "•" : ""}
+                  <Chip tone="accent" className="sm">
+                    Section {activeSectionIndex + 1} of {ESTIMATE_SECTIONS.length}
+                  </Chip>
+                </header>
+                <div className="re-progress" aria-hidden="true">
+                  <i style={{ transform: `scaleX(${(activeSectionIndex + 1) / ESTIMATE_SECTIONS.length})` }} />
+                </div>
+                <fieldset disabled={saving} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+                  {renderActiveSection()}
+                </fieldset>
+              </Card>
+
+              {completionError && (
+                <div role="alert" className="re-alert">
+                  {completionError}
+                </div>
+              )}
+              <div
+                className="roof-estimator-action-bar"
+                style={{
+                  position: isMobile ? "sticky" : "static",
+                  bottom: isMobile ? MOBILE_ACTION_BAR_OFFSET : "auto",
+                }}
+              >
+                {!currentSectionValidation.valid && (
+                  <div className={`re-action-msg${activeSection === "address" || activeSection === "summary" ? " warn" : ""}`}>
+                    {currentSectionValidation.message}
                   </div>
-                </button>
-              );
-            })}
-          </div>
-        </aside>
-
-        <div className="roof-estimator-main">
-          <div style={{
-            background: "#fff",
-            borderRadius: isMobile ? 14 : 20,
-            border: "1px solid #E2E8F0",
-            boxShadow: "0 16px 36px rgba(15,23,42,.05)",
-            overflow: "hidden",
-          }}>
-            <div style={{
-              padding: isMobile ? "14px 12px 12px" : "22px 24px 18px",
-              borderBottom: "1px solid #E2E8F0",
-              background: "linear-gradient(180deg, rgba(248,250,252,1) 0%, rgba(255,255,255,1) 100%)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-              gap: isMobile ? 10 : 16,
-              flexWrap: "wrap",
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 14, minWidth: 0, flex: 1 }}>
-                <div style={{
-                  width: isMobile ? 36 : 48, height: isMobile ? 36 : 48, borderRadius: isMobile ? 10 : 16,
-                  background: "linear-gradient(135deg,#6637F4,#4F46E5)",
-                  color: "#fff",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: isMobile ? 16 : 22,
-                  boxShadow: "0 10px 24px rgba(102,55,244,.22)",
-                }}>
-                  {activeSectionConfig.icon}
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: isMobile ? 15 : 20, fontWeight: 900, color: "#0F172A", letterSpacing: "-0.02em" }}>
-                    {activeSectionConfig.title}
-                  </div>
-                  <div style={{ fontSize: isMobile ? 11 : 13, color: "#64748B", marginTop: isMobile ? 2 : 4, lineHeight: 1.5 }}>
-                    {activeSectionConfig.description}
-                  </div>
-                </div>
-              </div>
-              <div style={{
-                padding: isMobile ? "7px 10px" : "10px 12px", borderRadius: isMobile ? 8 : 12,
-                background: "#fff", border: "1px solid #E2E8F0",
-                minWidth: 0,
-                width: isCompact ? "100%" : "auto",
-              }}>
-                <div style={{ fontSize: isMobile ? 9 : 10, fontWeight: 800, color: "#94A3B8", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: isMobile ? 2 : 4 }}>
-                  Current Focus
-                </div>
-                <div style={{ fontSize: isMobile ? 12 : 14, fontWeight: 800, color: "#0F172A" }}>
-                  Section {activeSectionIndex + 1} of {ESTIMATE_SECTIONS.length}
-                </div>
-              </div>
-            </div>
-
-            <div style={{ padding: isMobile ? "14px 12px" : "24px" }}>
-              <fieldset disabled={saving} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-                {renderActiveSection()}
-              </fieldset>
-            </div>
-          </div>
-
-          {completionError && (
-            <div role="alert" style={{ marginTop: 12, color: "#B91C1C", fontSize: 13, overflowWrap: "anywhere" }}>
-              {completionError}
-            </div>
-          )}
-          <div className="roof-estimator-action-bar" style={{
-            marginTop: isMobile ? 12 : 18,
-            paddingTop: isMobile ? 12 : 18,
-            borderTop: "1px solid #E2E8F0",
-            position: isMobile ? "sticky" : "static",
-            bottom: isMobile ? MOBILE_ACTION_BAR_OFFSET : "auto",
-            background: isMobile ? "rgba(255,255,255,.96)" : "transparent",
-            padding: isMobile ? "10px 10px 10px" : undefined,
-            borderRadius: isMobile ? 14 : undefined,
-            boxShadow: isMobile ? "0 -8px 20px rgba(15,23,42,.08)" : "none",
-            zIndex: isMobile ? 20 : "auto",
-            width: "100%",
-            maxWidth: "100%",
-            boxSizing: "border-box",
-            overflowX: "hidden",
-          }}>
-            {!currentSectionValidation.valid && (
-              <div style={{
-                marginRight: isMobile ? 0 : "auto",
-                gridColumn: isMobile ? "1 / -1" : undefined,
-                fontSize: 12,
-                color: activeSection === "address" || activeSection === "summary" ? "#DC2626" : "#64748B",
-              }}>
-                {currentSectionValidation.message}
-              </div>
-            )}
-            {activeSection !== "client" && (
-              <button onClick={handlePreviousSection} disabled={saving} style={{
-                padding: isMobile ? "8px 14px" : "10px 18px", borderRadius: 8, border: "1px solid #CBD5E1",
-                background: "#fff", color: "#475569", fontSize: isMobile ? 12 : 13, fontWeight: 600,
-                cursor: "pointer", opacity: saving ? 0.7 : 1,
-                width: isMobile ? "100%" : undefined,
-              }}>
-                Previous
-              </button>
-            )}
-            {activeSection === "summary" ? (
-              <>
-                <button onClick={handleComplete} disabled={!canGenerateEstimate} style={{
-                  padding: isMobile ? "8px 16px" : "10px 22px", borderRadius: 8, border: "none",
-                  background: "linear-gradient(135deg,#10B981,#059669)", color: "#fff",
-                  fontSize: isMobile ? 12 : 13, fontWeight: 700, cursor: canGenerateEstimate ? "pointer" : "not-allowed",
-                  display: "flex", alignItems: "center", gap: 6,
-                  boxShadow: "0 2px 8px rgba(16,185,129,.25)", opacity: canGenerateEstimate ? 1 : 0.55,
-                  justifyContent: "center",
-                  width: isMobile ? "100%" : undefined,
-                  gridColumn: isMobile ? "1 / -1" : undefined,
-                }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  {saving ? "Processing..." : "Generate Estimate"}
-                </button>
-              </>
-            ) : (
-              <button onClick={handleNextSection} disabled={saving} style={{
-                padding: isMobile ? "8px 16px" : "10px 22px", borderRadius: 8, border: "none",
-                background: "linear-gradient(135deg,#6637F4,#4F46E5)", color: "#fff",
-                fontSize: isMobile ? 12 : 13, fontWeight: 700, cursor: "pointer",
-                display: "flex", alignItems: "center", gap: 6,
-                boxShadow: "0 2px 8px rgba(102,55,244,.25)", opacity: saving ? 0.7 : 1,
-                justifyContent: "center",
-                width: isMobile ? "100%" : undefined,
-                gridColumn: activeSection === "client" && isMobile ? "1 / -1" : undefined,
-              }}>
-                Next
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-              </button>
-            )}
-          </div>
-        </div>
-
-        <aside className="roof-estimator-preview" style={{
-          background: "#fff", borderRadius: 20,
-          border: "1px solid #E2E8F0", boxShadow: "0 16px 36px rgba(15,23,42,.05)",
-          overflow: "hidden",
-        }}>
-          <div style={{
-            padding: "16px 18px", borderBottom: "1px solid #E2E8F0",
-            fontSize: 14, fontWeight: 800, color: "#0F172A",
-            ...responsiveInlineBetween(isCompact),
-          }}>
-            <span>📊 Live Estimate Preview</span>
-            <span style={{ fontSize: 11, color: hasValidEagleViewMeasurement ? "#047857" : "#94A3B8", fontWeight: 700 }}>
-              {hasValidEagleViewMeasurement ? "Roof data ready" : "Awaiting roof data"}
-            </span>
-          </div>
-          <div style={{
-            padding: 14, background: "#F8FAFC", display: "grid", gap: 12,
-            borderBottom: "1px solid #E2E8F0",
-          }}>
-            {previewImageUrl || obliquePreviewImages.length > 0 ? (
-              <>
-                {previewImageUrl && (
-                  <PreviewImageCard
-                    label="Ortho View"
-                    imageUrl={previewImageUrl}
-                    minHeight={210}
-                  />
                 )}
-                {obliquePreviewImages.length > 0 && (
-                  <div style={{ ...responsiveGrid(isCompact, "1fr 1fr") }}>
-                    {obliquePreviewImages.map((photo) => (
+                {activeSection !== "client" && (
+                  <button type="button" className="btn outline" onClick={handlePreviousSection} disabled={saving}>
+                    <Icon name="arrowLeft" size={16} />
+                    Previous
+                  </button>
+                )}
+                {activeSection === "summary" ? (
+                  <button type="button" className="btn accent re-generate" onClick={handleComplete} disabled={!canGenerateEstimate}>
+                    <Icon name={saving ? "refresh" : "check"} size={16} className={saving ? "tpl-spin" : undefined} />
+                    {saving ? "Processing..." : "Generate Estimate"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={`btn accent${activeSection === "client" ? " re-wide" : ""}`}
+                    onClick={handleNextSection}
+                    disabled={saving}
+                  >
+                    Next
+                    <Icon name="arrowRight" size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* ── Live preview with the satellite / EagleView imagery ── */}
+            <Card as="aside" className="roof-estimator-preview re-preview" d={380}>
+              <CardHead title="Live Estimate Preview">
+                <Chip tone={hasValidEagleViewMeasurement ? "green" : "muted"} dot className="sm">
+                  {hasValidEagleViewMeasurement ? "Roof data ready" : "Awaiting roof data"}
+                </Chip>
+              </CardHead>
+              <div className="re-map">
+                {previewImageUrl || obliquePreviewImages.length > 0 ? (
+                  <>
+                    {previewImageUrl && (
                       <PreviewImageCard
-                        key={`${photo.label}-${photo.url.slice(0, 24)}`}
-                        label={photo.label}
-                        imageUrl={photo.url}
-                        minHeight={108}
+                        label="Ortho View"
+                        imageUrl={previewImageUrl}
+                        minHeight={210}
                       />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div style={{
-                minHeight: 240, display: "flex", alignItems: "center", justifyContent: "center",
-                textAlign: "center", color: "#94A3B8", borderRadius: 16, background: "#F1F5F9", border: "1px dashed #CBD5E1",
-              }}>
-                <div>
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  <div style={{ fontSize: 12, marginTop: 6 }}>Enter an Omaha, Nebraska address to load EagleView ortho and directional views</div>
-                </div>
-              </div>
-            )}
-          </div>
-          <div style={{ padding: "16px 18px" }}>
-            <div style={{ ...responsiveGrid(isCompact, "1fr 1fr"), marginBottom: 14 }}>
-              <div style={{
-                padding: "10px 12px", borderRadius: 12, background: "#F8FAFC", border: "1px solid #E2E8F0",
-              }}>
-                <div style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", fontWeight: 800, marginBottom: 4 }}>Client</div>
-                <div style={{ fontSize: 13, color: "#0F172A", fontWeight: 700, overflowWrap: "anywhere" }}>{data.clientName || "Not selected"}</div>
-              </div>
-              <div style={{
-                padding: "10px 12px", borderRadius: 12, background: "#F8FAFC", border: "1px solid #E2E8F0",
-              }}>
-                <div style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", fontWeight: 800, marginBottom: 4 }}>Company</div>
-                <div style={{ fontSize: 13, color: "#0F172A", fontWeight: 700, overflowWrap: "anywhere" }}>{data.clientCompany || "—"}</div>
-              </div>
-            </div>
-            {data.address && (
-              <div style={{ fontSize: 13, color: "#0F172A", fontWeight: 600, marginBottom: 10, overflowWrap: "anywhere" }}>{data.address}</div>
-            )}
-            <div style={{ ...responsiveGrid(isCompact, "1fr 1fr", "1fr 1fr", 8) }}>
-              <MiniStat label="Roof Area" value={`${data.roofAreaSqft.toLocaleString()} sq ft`} />
-              <MiniStat label="Squares" value={roofSquares.toFixed(1)} />
-              <MiniStat label="Pitch" value={data.pitch || "—"} />
-              <MiniStat label="Roof Type" value={data.roofType ? data.roofType.charAt(0).toUpperCase() + data.roofType.slice(1) : "—"} />
-            </div>
-            {/* Running totals */}
-            <div style={{ marginTop: 14, borderTop: "1px solid #E2E8F0", paddingTop: 14 }}>
-              {[
-                { label: "Materials", value: totalMaterialCost },
-                { label: "Labor", value: totalLaborCost },
-                { label: "Equipment", value: totalEquipmentCost },
-              ].map((r) => (
-                <div key={r.label} style={{ ...responsiveInlineBetween(isCompact), fontSize: 12, marginBottom: 4 }}>
-                  <span style={{ color: "#64748B" }}>{r.label}</span>
-                  <span style={{ color: "#0F172A", fontWeight: 600 }}>{fmt(r.value)}</span>
-                </div>
-              ))}
-              <div style={{ height: 1, background: "#E2E8F0", margin: "6px 0" }} />
-              {[
-                { label: `Overhead (${data.overheadPercent}%)`, value: overheadAmount },
-                { label: `Profit (${data.profitMarginPercent}%)`, value: profitAmount },
-                { label: `Tax (${data.taxPercent}%)`, value: taxAmount },
-              ].map((r) => (
-                <div key={r.label} style={{ ...responsiveInlineBetween(isCompact), fontSize: 11, marginBottom: 3 }}>
-                  <span style={{ color: "#94A3B8" }}>{r.label}</span>
-                  <span style={{ color: "#475569", fontWeight: 500 }}>{fmt(r.value)}</span>
-                </div>
-              ))}
-              <div style={{
-                ...responsiveSplitRow(isCompact), fontSize: 16,
-                fontWeight: 800, color: "#6637F4", paddingTop: 10, marginTop: 6, borderTop: "2px solid #6637F4",
-              }}>
-                <span>TOTAL</span>
-                <span>{fmt(finalPrice)}</span>
-              </div>
-            </div>
-            {/* Wallet info */}
-            <div style={{
-              marginTop: 14, padding: "10px 14px", borderRadius: 10,
-              background: "rgba(102,55,244,.06)", border: "1px solid rgba(102,55,244,.12)",
-              display: "flex", alignItems: isCompact ? "flex-start" : "center", gap: 8, fontSize: 12,
-              flexDirection: isCompact ? "column" : "row",
-            }}>
-              <span>💳</span>
-              <div>
-                <div style={{ color: "#475569", fontWeight: 500 }}>Each estimate costs <strong style={{ color: "#6637F4" }}>$20.00</strong></div>
-                {walletBalance !== null && (
-                  <div style={{ color: walletBalance >= 20 ? "#059669" : "#DC2626", fontWeight: 600, marginTop: 2 }}>
-                    Balance: ${walletBalance.toFixed(2)} {walletBalance >= 20 ? "✔" : "— Insufficient"}
+                    )}
+                    {obliquePreviewImages.length > 0 && (
+                      <div style={{ ...responsiveGrid(isCompact, "1fr 1fr"), gap: 10 }}>
+                        {obliquePreviewImages.map((photo) => (
+                          <PreviewImageCard
+                            key={`${photo.label}-${photo.url.slice(0, 24)}`}
+                            label={photo.label}
+                            imageUrl={photo.url}
+                            minHeight={108}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="re-map-empty">
+                    <Illustration name="roofMeasure" />
+                    <p>Enter an Omaha, Nebraska address to load EagleView ortho and directional views</p>
                   </div>
                 )}
               </div>
-            </div>
+              <div className="re-preview-body">
+                <div className="re-mini-grid">
+                  <MiniStat label="Client" value={data.clientName || "Not selected"} />
+                  <MiniStat label="Company" value={data.clientCompany || "—"} />
+                </div>
+                {data.address && <div className="re-preview-addr">{data.address}</div>}
+                <div className="re-mini-grid">
+                  <MiniStat label="Roof Area" value={`${data.roofAreaSqft.toLocaleString()} sq ft`} />
+                  <MiniStat label="Squares" value={roofSquares.toFixed(1)} />
+                  <MiniStat label="Pitch" value={data.pitch || "—"} />
+                  <MiniStat label="Roof Type" value={data.roofType ? data.roofType.charAt(0).toUpperCase() + data.roofType.slice(1) : "—"} />
+                </div>
+                {/* Running totals */}
+                <div className="re-totals">
+                  {[
+                    { label: "Materials", value: totalMaterialCost },
+                    { label: "Labor", value: totalLaborCost },
+                    { label: "Equipment", value: totalEquipmentCost },
+                  ].map((r) => (
+                    <div key={r.label} className="re-total-row">
+                      <span>{r.label}</span>
+                      <b>{fmt(r.value)}</b>
+                    </div>
+                  ))}
+                  <div className="re-total-sep" />
+                  {[
+                    { label: `Overhead (${data.overheadPercent}%)`, value: overheadAmount },
+                    { label: `Profit (${data.profitMarginPercent}%)`, value: profitAmount },
+                    { label: `Tax (${data.taxPercent}%)`, value: taxAmount },
+                  ].map((r) => (
+                    <div key={r.label} className="re-total-row sm">
+                      <span>{r.label}</span>
+                      <b>{fmt(r.value)}</b>
+                    </div>
+                  ))}
+                  <div className="re-grand">
+                    <span>TOTAL</span>
+                    <span>{fmt(finalPrice)}</span>
+                  </div>
+                </div>
+                {/* Wallet info */}
+                <div className="re-wallet">
+                  <span className="re-wallet-ic"><Icon name="receipt" size={16} /></span>
+                  <div>
+                    <div>Each estimate costs <strong>$20.00</strong></div>
+                    {walletBalance !== null && (
+                      <div className={walletBalance >= 20 ? "re-ok" : "re-bad"}>
+                        Balance: ${walletBalance.toFixed(2)} {walletBalance >= 20 ? "✔" : "— Insufficient"}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Card>
           </div>
-        </aside>
+        </div>
       </div>
     </div>
   );
@@ -2081,19 +1807,19 @@ function PreviewImageCard({ label, imageUrl, minHeight }: { label: string; image
   return (
     <div style={{
       borderRadius: 16,
-      background: "#FFFFFF",
-      border: "1px solid #E2E8F0",
+      background: "var(--card)",
+      border: "1px solid var(--line)",
       overflow: "hidden",
-      boxShadow: "0 6px 18px rgba(15,23,42,.06)",
+      boxShadow: "none",
     }}>
       <div style={{
         padding: "10px 12px",
-        borderBottom: "1px solid #E2E8F0",
+        borderBottom: "1px solid var(--line)",
         fontSize: 11,
         fontWeight: 800,
         letterSpacing: ".04em",
         textTransform: "uppercase",
-        color: "#475569",
+        color: "var(--ink-2)",
       }}>
         {label}
       </div>
@@ -2102,7 +1828,7 @@ function PreviewImageCard({ label, imageUrl, minHeight }: { label: string; image
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#F8FAFC",
+        background: "var(--soft)",
         padding: 10,
       }}>
         <img
@@ -2124,10 +1850,10 @@ function PreviewImageCard({ label, imageUrl, minHeight }: { label: string; image
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <div style={{
-      background: "#F8FAFC", borderRadius: 8, padding: "8px 10px",
+      background: "var(--soft)", borderRadius: 8, padding: "8px 10px",
     }}>
-      <div style={{ fontSize: 10, color: "#94A3B8", marginBottom: 2 }}>{label}</div>
-      <div style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>{value}</div>
+      <div style={{ fontSize: 10, color: "var(--muted)", marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>{value}</div>
     </div>
   );
 }
@@ -2196,8 +1922,8 @@ function Step1ClientInfo({
     <div>
       {!hideHeader && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0F172A", marginBottom: 4 }}>👤 Client / Lead Information</h2>
-          <p style={{ fontSize: 13, color: "#64748B", marginBottom: 20 }}>Choose whether this estimate is for a client or lead, then auto-fill the form from the selected record.</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>👤 Client / Lead Information</h2>
+          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Choose whether this estimate is for a client or lead, then auto-fill the form from the selected record.</p>
         </>
       )}
 
@@ -2217,9 +1943,9 @@ function Step1ClientInfo({
                 style={{
                   padding: isCompact ? "8px 8px" : "10px 12px",
                   borderRadius: isCompact ? 8 : 10,
-                  border: isActive ? "1px solid #6c5ce7" : "1px solid #CBD5E1",
-                  background: isActive ? "rgba(108, 92, 231,.10)" : "#FFFFFF",
-                  color: isActive ? "#0F172A" : "#475569",
+                  border: isActive ? "1px solid var(--accent)" : "1px solid var(--line-2)",
+                  background: isActive ? "var(--accent-soft)" : "var(--card)",
+                  color: isActive ? "var(--ink)" : "var(--ink-2)",
                   fontSize: isCompact ? 12 : 13,
                   fontWeight: 700,
                   cursor: "pointer",
@@ -2308,10 +2034,10 @@ function Step1ClientInfo({
           marginBottom: isCompact ? 10 : 14,
           padding: isCompact ? "8px 10px" : "12px 14px",
           borderRadius: isCompact ? 8 : 10,
-          border: "1px dashed #CBD5E1",
-          background: "#F8FAFC",
+          border: "1px dashed var(--line-2)",
+          background: "var(--soft)",
           fontSize: isCompact ? 11 : 12,
-          color: "#64748B",
+          color: "var(--muted)",
           lineHeight: 1.6,
           whiteSpace: "normal",
           overflowWrap: "anywhere",
@@ -2324,13 +2050,13 @@ function Step1ClientInfo({
         <div style={{ marginBottom: 14, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
           <span style={{
             padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600,
-            background: data.sourceType === "client" ? "rgba(102,55,244,.1)" : "rgba(234,88,12,.1)",
-            color: data.sourceType === "client" ? "#6637F4" : "#EA580C",
+            background: data.sourceType === "client" ? "var(--accent-soft)" : "var(--amber-bg)",
+            color: data.sourceType === "client" ? "var(--accent)" : "var(--amber)",
           }}>
             {data.sourceType === "client" ? "✓ Client Selected" : "✓ Lead Selected"}
           </span>
           <button onClick={onClearSelection} style={{
-            fontSize: 11, color: "#94A3B8", background: "none", border: "none", cursor: "pointer", textDecoration: "underline",
+            fontSize: 11, color: "var(--muted)", background: "none", border: "none", cursor: "pointer", textDecoration: "underline",
           }}>Clear</button>
         </div>
       )}
@@ -2370,8 +2096,8 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
     <div>
       {!hideHeader && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0F172A", marginBottom: 4 }}>📍 Address & Roof Measurement</h2>
-          <p style={{ fontSize: 13, color: "#64748B", marginBottom: 20 }}>Enter an Omaha, Nebraska property address and EagleView sandbox will provide the roof measurements.</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>📍 Address & Roof Measurement</h2>
+          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Enter an Omaha, Nebraska property address and EagleView sandbox will provide the roof measurements.</p>
         </>
       )}
 
@@ -2383,8 +2109,9 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
           value={data.address}
           onValueChange={onAddressInput}
           onSelectAddress={(details) => void onSelectAddress(details)}
-          className={isCompact ? "h-10 rounded-md border-[rgba(15,23,42,0.06)] text-[12px] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20" : "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"}
-          iconClassName="text-[#475569]"
+          className={isCompact ? "h-10 rounded-md text-[12px]" : "h-11 rounded-md"}
+          iconClassName="text-[color:var(--muted)]"
+          suggestionListClassName="re-suggest"
         />
       </Field>
 
@@ -2392,11 +2119,11 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
       {eagleViewLoading && (
         <div style={{
           display: "flex", alignItems: "center", gap: 10, padding: "12px 16px",
-          background: "rgba(102,55,244,.06)", borderRadius: 10, marginBottom: 16,
-          border: "1px solid rgba(102,55,244,.15)",
+          background: "var(--accent-soft)", borderRadius: 10, marginBottom: 16,
+          border: "1px solid var(--accent-line)",
         }}>
-          <div style={{ width: 16, height: 16, border: "2px solid #CBD5E1", borderTopColor: "#6637F4", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
-          <div style={{ fontSize: 13, color: "#6637F4", fontWeight: 500 }}>
+          <div style={{ width: 16, height: 16, border: "2px solid var(--line-2)", borderTopColor: "var(--accent)", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
+          <div style={{ fontSize: 13, color: "var(--accent)", fontWeight: 500 }}>
             {eagleViewStatus || "Loading EagleView sandbox data…"}
           </div>
         </div>
@@ -2405,12 +2132,12 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
       {eagleViewError && (
         <div style={{
           padding: "12px 16px",
-          background: "rgba(220,38,38,.06)",
+          background: "var(--red-bg)",
           borderRadius: 10,
           marginBottom: 16,
-          border: "1px solid rgba(220,38,38,.18)",
+          border: "1px solid transparent",
           fontSize: 13,
-          color: "#B91C1C",
+          color: "var(--red)",
           fontWeight: 500,
         }}>
           {eagleViewError}
@@ -2422,8 +2149,8 @@ function Step2Address({ data, up, onAddressInput, onSelectAddress, eagleViewLoad
         <div style={{ marginBottom: 14, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
           <span style={{
             padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600,
-            background: "rgba(59,130,246,.12)",
-            color: "#1D4ED8",
+            background: "var(--blue-bg)",
+            color: "var(--blue)",
           }}>
             📡 EagleView Sandbox Measurement
           </span>
@@ -2512,8 +2239,8 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
     <div>
       {!hideHeader && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0F172A", marginBottom: 4 }}>🧱 Material Pricing</h2>
-          <p style={{ fontSize: 13, color: "#64748B", marginBottom: 20 }}>Enter quantity and unit price for each material. Line totals auto-calculate.</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>🧱 Material Pricing</h2>
+          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Enter quantity and unit price for each material. Line totals auto-calculate.</p>
         </>
       )}
 
@@ -2527,13 +2254,13 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
             <div
               key={mat.label}
               style={{
-                border: "1px solid #E2E8F0",
+                border: "1px solid var(--line)",
                 borderRadius: 12,
                 padding: 12,
-                background: "#F8FAFC",
+                background: "var(--soft)",
               }}
             >
-              <div style={{ fontSize: 13, color: "#0F172A", fontWeight: 700, marginBottom: 10 }}>{mat.label}</div>
+              <div style={{ fontSize: 13, color: "var(--ink)", fontWeight: 700, marginBottom: 10 }}>{mat.label}</div>
               <div style={responsiveGrid(true, "1fr 80px 120px", "repeat(auto-fit, minmax(150px, 1fr))", 10)}>
                 <Field label="Qty">
                   <NumberInput value={data[mat.qtyKey] as number} onChange={(v) => up(mat.qtyKey, v as any)} />
@@ -2542,8 +2269,8 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
                   <NumberInput value={data[mat.priceKey] as number} onChange={(v) => up(mat.priceKey, v as any)} prefix="$" />
                 </Field>
               </div>
-              <div style={{ fontSize: 12, color: "#64748B" }}>
-                Line total: <strong style={{ color: "#0F172A" }}>{fmtLine(data[mat.qtyKey] as number, data[mat.priceKey] as number)}</strong>
+              <div style={{ fontSize: 12, color: "var(--muted)" }}>
+                Line total: <strong style={{ color: "var(--ink)" }}>{fmtLine(data[mat.qtyKey] as number, data[mat.priceKey] as number)}</strong>
               </div>
             </div>
           ))}
@@ -2551,22 +2278,22 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
       ) : (
         <>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 80px 120px 100px", gap: 8, marginBottom: 6, padding: "0 2px" }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Material</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Qty</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Unit Price</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", textAlign: "right" }}>Line Total</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Material</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Qty</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Unit Price</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", textAlign: "right" }}>Line Total</span>
           </div>
 
           {materials.map((mat) => (
             <div key={mat.label} style={{
               display: "grid", gridTemplateColumns: "1fr 80px 120px 100px", gap: 8,
               alignItems: "center", padding: "6px 2px",
-              borderBottom: "1px solid #F1F5F9",
+              borderBottom: "1px solid var(--line)",
             }}>
-              <span style={{ fontSize: 13, color: "#0F172A", fontWeight: 500 }}>{mat.label}</span>
+              <span style={{ fontSize: 13, color: "var(--ink)", fontWeight: 500 }}>{mat.label}</span>
               <NumberInput value={data[mat.qtyKey] as number} onChange={(v) => up(mat.qtyKey, v as any)} />
               <NumberInput value={data[mat.priceKey] as number} onChange={(v) => up(mat.priceKey, v as any)} prefix="$" />
-              <span style={{ fontSize: 13, fontWeight: 600, color: "#475569", textAlign: "right" }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-2)", textAlign: "right" }}>
                 {fmtLine(data[mat.qtyKey] as number, data[mat.priceKey] as number)}
               </span>
             </div>
@@ -2575,12 +2302,12 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
       )}
 
       {/* Other Materials — dynamic rows */}
-      <div style={{ marginTop: 20, borderTop: "1px solid #E2E8F0", paddingTop: 16 }}>
+      <div style={{ marginTop: 20, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
         <div style={{ ...responsiveInlineBetween(isCompact), marginBottom: 10 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "#0F172A" }}>Other Materials</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>Other Materials</span>
           <button onClick={addMaterial} style={{
-            padding: "6px 14px", borderRadius: 6, border: "1px solid #6637F4",
-            background: "rgba(102,55,244,.06)", color: "#6637F4", fontSize: 12,
+            padding: "6px 14px", borderRadius: 6, border: "1px solid var(--accent)",
+            background: "var(--accent-soft)", color: "var(--accent)", fontSize: 12,
             fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 4,
           }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2588,20 +2315,20 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
           </button>
         </div>
         {otherMaterials.length === 0 && (
-          <div style={{ fontSize: 12, color: "#94A3B8", padding: "10px 0" }}>No additional materials added yet.</div>
+          <div style={{ fontSize: 12, color: "var(--muted)", padding: "10px 0" }}>No additional materials added yet.</div>
         )}
         {!isCompact && otherMaterials.length > 0 && (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 80px 120px 100px 36px", gap: 8, marginBottom: 6 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Name</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Qty</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Unit Price</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", textAlign: "right" }}>Total</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Name</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Qty</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Unit Price</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", textAlign: "right" }}>Total</span>
             <span />
           </div>
         )}
         {otherMaterials.map((m, idx) => (
           isCompact ? (
-            <div key={idx} style={{ border: "1px solid #E2E8F0", borderRadius: 12, padding: 12, background: "#FFFFFF", marginBottom: 8 }}>
+            <div key={idx} style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 12, background: "var(--card)", marginBottom: 8 }}>
               <Field label="Name">
                 <input value={m.name} onChange={(e) => updateMaterial(idx, "name", e.target.value)}
                   placeholder="e.g. Drip Edge" style={inputStyle} />
@@ -2615,12 +2342,12 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
                 </Field>
               </div>
               <div style={{ ...responsiveInlineBetween(true) }}>
-                <span style={{ fontSize: 12, color: "#64748B" }}>Total: <strong style={{ color: "#0F172A" }}>{fmtLine(m.qty || 1, m.cost || 0)}</strong></span>
+                <span style={{ fontSize: 12, color: "var(--muted)" }}>Total: <strong style={{ color: "var(--ink)" }}>{fmtLine(m.qty || 1, m.cost || 0)}</strong></span>
                 <button onClick={() => removeMaterial(idx)} title="Remove" style={{
                   padding: "8px 10px",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  borderRadius: 8, border: "1px solid #FEE2E2", background: "#FFF5F5",
-                  color: "#EF4444", cursor: "pointer", flexShrink: 0,
+                  borderRadius: 8, border: "1px solid var(--red-bg)", background: "var(--soft)",
+                  color: "var(--red)", cursor: "pointer", flexShrink: 0,
                 }}>
                   Remove
                 </button>
@@ -2632,13 +2359,13 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
                 placeholder="e.g. Drip Edge" style={inputStyle} />
               <NumberInput value={m.qty} onChange={(v) => updateMaterial(idx, "qty", v)} />
               <NumberInput value={m.cost} onChange={(v) => updateMaterial(idx, "cost", v)} prefix="$" />
-              <span style={{ fontSize: 13, fontWeight: 600, color: "#475569", textAlign: "right" }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-2)", textAlign: "right" }}>
                 {fmtLine(m.qty || 1, m.cost || 0)}
               </span>
               <button onClick={() => removeMaterial(idx)} title="Remove" style={{
                 width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center",
-                borderRadius: 6, border: "1px solid #FEE2E2", background: "#FFF5F5",
-                color: "#EF4444", cursor: "pointer", flexShrink: 0,
+                borderRadius: 6, border: "1px solid var(--red-bg)", background: "var(--soft)",
+                color: "var(--red)", cursor: "pointer", flexShrink: 0,
               }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -2651,11 +2378,11 @@ function Step3Materials({ data, up, total, otherMaterials, onOtherMaterialsChang
 
       <div style={{
         ...responsiveSplitRow(isCompact),
-        padding: "14px 18px", background: "rgba(102,55,244,.06)", borderRadius: 10,
+        padding: "14px 18px", background: "var(--accent-soft)", borderRadius: 10,
         marginTop: 12,
       }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#475569" }}>Total Material Cost</span>
-        <span style={{ fontSize: 20, fontWeight: 800, color: "#6637F4" }}>{fmt(total)}</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-2)" }}>Total Material Cost</span>
+        <span style={{ fontSize: 20, fontWeight: 800, color: "var(--accent)" }}>{fmt(total)}</span>
       </div>
     </div>
   );
@@ -2674,8 +2401,8 @@ function Step4Labor({ data, up, total, isCompact = false, hideHeader = false }: 
     <div>
       {!hideHeader && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0F172A", marginBottom: 4 }}>👷 Labor Inputs</h2>
-          <p style={{ fontSize: 13, color: "#64748B", marginBottom: 20 }}>Enter labor details. Total = Workers × Days × Rate.</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>👷 Labor Inputs</h2>
+          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Enter labor details. Total = Workers × Days × Rate.</p>
         </>
       )}
 
@@ -2686,17 +2413,17 @@ function Step4Labor({ data, up, total, isCompact = false, hideHeader = false }: 
         <Field label="Rate per Worker / Day" compact={isCompact}><NumberInput value={data.laborRatePerWorker} onChange={(v) => up("laborRatePerWorker", v)} prefix="$" /></Field>
       </div>
 
-      <div style={{ fontSize: 13, color: "#64748B", padding: "12px 0", borderBottom: "1px solid #E2E8F0", overflowWrap: "anywhere" }}>
+      <div style={{ fontSize: 13, color: "var(--muted)", padding: "12px 0", borderBottom: "1px solid var(--line)", overflowWrap: "anywhere" }}>
         <strong>{data.numberOfLaborers}</strong> workers × <strong>{data.daysRequired}</strong> days × <strong>${data.laborRatePerWorker.toLocaleString()}</strong>/day
       </div>
 
       <div style={{
         ...responsiveSplitRow(isCompact),
-        padding: "14px 18px", background: "rgba(102,55,244,.06)", borderRadius: 10,
+        padding: "14px 18px", background: "var(--accent-soft)", borderRadius: 10,
         marginTop: 12,
       }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#475569" }}>Total Labor Cost</span>
-        <span style={{ fontSize: 20, fontWeight: 800, color: "#6637F4" }}>{fmt(total)}</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-2)" }}>Total Labor Cost</span>
+        <span style={{ fontSize: 20, fontWeight: 800, color: "var(--accent)" }}>{fmt(total)}</span>
       </div>
     </div>
   );
@@ -2715,8 +2442,8 @@ function Step5Extras({ data, up, total, isCompact = false, hideHeader = false }:
     <div>
       {!hideHeader && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0F172A", marginBottom: 4 }}>🔧 Equipment & Extra Costs</h2>
-          <p style={{ fontSize: 13, color: "#64748B", marginBottom: 20 }}>Add any additional costs for equipment, permits, and disposal.</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>🔧 Equipment & Extra Costs</h2>
+          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Add any additional costs for equipment, permits, and disposal.</p>
         </>
       )}
 
@@ -2730,11 +2457,11 @@ function Step5Extras({ data, up, total, isCompact = false, hideHeader = false }:
 
       <div style={{
         ...responsiveSplitRow(isCompact),
-        padding: "14px 18px", background: "rgba(102,55,244,.06)", borderRadius: 10,
+        padding: "14px 18px", background: "var(--accent-soft)", borderRadius: 10,
         marginTop: 8,
       }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#475569" }}>Total Equipment & Extras</span>
-        <span style={{ fontSize: 20, fontWeight: 800, color: "#6637F4" }}>{fmt(total)}</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-2)" }}>Total Equipment & Extras</span>
+        <span style={{ fontSize: 20, fontWeight: 800, color: "var(--accent)" }}>{fmt(total)}</span>
       </div>
     </div>
   );
@@ -2753,8 +2480,8 @@ function Step6Profit({ data, up, subtotal, overheadAmount, profitAmount, taxAmou
     <div>
       {!hideHeader && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0F172A", marginBottom: 4 }}>💰 Profit & Overhead</h2>
-          <p style={{ fontSize: 13, color: "#64748B", marginBottom: 20 }}>Set your overhead, profit margin, and tax percentages.</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>💰 Profit & Overhead</h2>
+          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Set your overhead, profit margin, and tax percentages.</p>
         </>
       )}
 
@@ -2766,10 +2493,10 @@ function Step6Profit({ data, up, subtotal, overheadAmount, profitAmount, taxAmou
 
       {/* Breakdown */}
       <div style={{
-        background: "#F8FAFC", borderRadius: 12, padding: "18px 20px", marginTop: 16,
-        border: "1px solid #E2E8F0",
+        background: "var(--soft)", borderRadius: 12, padding: "18px 20px", marginTop: 16,
+        border: "1px solid var(--line)",
       }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", marginBottom: 12 }}>Cost Breakdown</div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: "var(--ink)", marginBottom: 12 }}>Cost Breakdown</div>
         {[
           { label: "Subtotal (Materials + Labor + Extras)", value: subtotal },
           { label: `Overhead (${data.overheadPercent}%)`, value: overheadAmount },
@@ -2778,15 +2505,15 @@ function Step6Profit({ data, up, subtotal, overheadAmount, profitAmount, taxAmou
         ].map((r) => (
           <div key={r.label} style={{
             ...responsiveInlineBetween(isCompact), padding: "6px 0",
-            fontSize: 13, borderBottom: "1px solid #E2E8F0",
+            fontSize: 13, borderBottom: "1px solid var(--line)",
           }}>
-            <span style={{ color: "#64748B" }}>{r.label}</span>
-            <span style={{ color: "#0F172A", fontWeight: 600 }}>{fmt(r.value)}</span>
+            <span style={{ color: "var(--muted)" }}>{r.label}</span>
+            <span style={{ color: "var(--ink)", fontWeight: 600 }}>{fmt(r.value)}</span>
           </div>
         ))}
         <div style={{
           ...responsiveSplitRow(isCompact, "baseline"), paddingTop: 12,
-          fontSize: 18, fontWeight: 800, color: "#6637F4",
+          fontSize: 18, fontWeight: 800, color: "var(--accent)",
         }}>
           <span>Final Estimate</span>
           <span>{fmt(finalPrice)}</span>
@@ -2813,65 +2540,65 @@ function Step7Final({ data, totalMaterialCost, totalLaborCost, totalEquipmentCos
     <div>
       {!hideHeader && (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0F172A", marginBottom: 4 }}>📋 Estimate Summary</h2>
-          <p style={{ fontSize: 13, color: "#64748B", marginBottom: 20 }}>Review your complete estimate before finalizing.</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>📋 Estimate Summary</h2>
+          <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 20 }}>Review your complete estimate before finalizing.</p>
         </>
       )}
 
       {/* Client Info */}
       <div style={{
-        background: "#F8FAFC", borderRadius: 12, padding: "16px 20px", marginBottom: 16,
-        border: "1px solid #E2E8F0",
+        background: "var(--soft)", borderRadius: 12, padding: "16px 20px", marginBottom: 16,
+        border: "1px solid var(--line)",
       }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#0F172A", marginBottom: 8 }}>👤 Client Information</div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>👤 Client Information</div>
         <div style={{ ...responsiveGrid(isCompact, "1fr 1fr"), fontSize: 12 }}>
-          <div><span style={{ color: "#94A3B8" }}>Name</span><div style={{ color: "#0F172A", fontWeight: 500, overflowWrap: "anywhere" }}>{data.clientName || "—"}</div></div>
-          <div><span style={{ color: "#94A3B8" }}>Email</span><div style={{ color: "#0F172A", fontWeight: 500, overflowWrap: "anywhere" }}>{data.clientEmail || "—"}</div></div>
-          <div><span style={{ color: "#94A3B8" }}>Phone</span><div style={{ color: "#0F172A", fontWeight: 500, overflowWrap: "anywhere" }}>{data.clientPhone || "—"}</div></div>
-          <div><span style={{ color: "#94A3B8" }}>Company</span><div style={{ color: "#0F172A", fontWeight: 500, overflowWrap: "anywhere" }}>{data.clientCompany || "—"}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Name</span><div style={{ color: "var(--ink)", fontWeight: 500, overflowWrap: "anywhere" }}>{data.clientName || "—"}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Email</span><div style={{ color: "var(--ink)", fontWeight: 500, overflowWrap: "anywhere" }}>{data.clientEmail || "—"}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Phone</span><div style={{ color: "var(--ink)", fontWeight: 500, overflowWrap: "anywhere" }}>{data.clientPhone || "—"}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Company</span><div style={{ color: "var(--ink)", fontWeight: 500, overflowWrap: "anywhere" }}>{data.clientCompany || "—"}</div></div>
         </div>
       </div>
 
       {/* Property Info */}
       <div style={{
-        background: "#F8FAFC", borderRadius: 12, padding: "16px 20px", marginBottom: 16,
-        border: "1px solid #E2E8F0",
+        background: "var(--soft)", borderRadius: 12, padding: "16px 20px", marginBottom: 16,
+        border: "1px solid var(--line)",
       }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#0F172A", marginBottom: 8 }}>🏠 Property Details</div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>🏠 Property Details</div>
         <div style={{ ...responsiveGrid(isCompact, "1fr 1fr 1fr"), fontSize: 12 }}>
-          <div><span style={{ color: "#94A3B8" }}>Address</span><div style={{ color: "#0F172A", fontWeight: 500, overflowWrap: "anywhere" }}>{data.address || "—"}</div></div>
-          <div><span style={{ color: "#94A3B8" }}>Roof Area</span><div style={{ color: "#0F172A", fontWeight: 500 }}>{data.roofAreaSqft.toLocaleString()} sq ft</div></div>
-          <div><span style={{ color: "#94A3B8" }}>Roof Squares</span><div style={{ color: "#0F172A", fontWeight: 500 }}>{roofSquares.toFixed(1)}</div></div>
-          <div><span style={{ color: "#94A3B8" }}>Pitch</span><div style={{ color: "#0F172A", fontWeight: 500 }}>{data.pitch}</div></div>
-          <div><span style={{ color: "#94A3B8" }}>Type</span><div style={{ color: "#0F172A", fontWeight: 500, textTransform: "capitalize" }}>{data.roofType}</div></div>
-          <div><span style={{ color: "#94A3B8" }}>Shingle</span><div style={{ color: "#0F172A", fontWeight: 500, overflowWrap: "anywhere" }}>{data.shingleType || "—"}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Address</span><div style={{ color: "var(--ink)", fontWeight: 500, overflowWrap: "anywhere" }}>{data.address || "—"}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Roof Area</span><div style={{ color: "var(--ink)", fontWeight: 500 }}>{data.roofAreaSqft.toLocaleString()} sq ft</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Roof Squares</span><div style={{ color: "var(--ink)", fontWeight: 500 }}>{roofSquares.toFixed(1)}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Pitch</span><div style={{ color: "var(--ink)", fontWeight: 500 }}>{data.pitch}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Type</span><div style={{ color: "var(--ink)", fontWeight: 500, textTransform: "capitalize" }}>{data.roofType}</div></div>
+          <div><span style={{ color: "var(--muted)" }}>Shingle</span><div style={{ color: "var(--ink)", fontWeight: 500, overflowWrap: "anywhere" }}>{data.shingleType || "—"}</div></div>
         </div>
       </div>
 
       {/* Full Breakdown */}
       <div style={{
-        background: "#fff", borderRadius: 12, padding: "20px 22px",
-        border: "1px solid #E2E8F0",
+        background: "var(--card)", borderRadius: 12, padding: "20px 22px",
+        border: "1px solid var(--line)",
       }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", marginBottom: 14 }}>Complete Cost Breakdown</div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: "var(--ink)", marginBottom: 14 }}>Complete Cost Breakdown</div>
         {[
-          { label: "Materials", value: totalMaterialCost, color: "#3B82F6" },
-          { label: "Labor", value: totalLaborCost, color: "#8B5CF6" },
-          { label: "Equipment & Extras", value: totalEquipmentCost, color: "#F59E0B" },
+          { label: "Materials", value: totalMaterialCost, color: "var(--blue)" },
+          { label: "Labor", value: totalLaborCost, color: "var(--accent)" },
+          { label: "Equipment & Extras", value: totalEquipmentCost, color: "var(--amber)" },
         ].map((r) => (
           <div key={r.label} style={{
             ...responsiveInlineBetween(isCompact),
-            padding: "8px 0", borderBottom: "1px solid #F1F5F9",
+            padding: "8px 0", borderBottom: "1px solid var(--line)",
           }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: r.color }} />
-              <span style={{ fontSize: 13, color: "#475569" }}>{r.label}</span>
+              <span style={{ fontSize: 13, color: "var(--ink-2)" }}>{r.label}</span>
             </div>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>{fmt(r.value)}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>{fmt(r.value)}</span>
           </div>
         ))}
 
-        <div style={{ height: 1, background: "#E2E8F0", margin: "8px 0" }} />
+        <div style={{ height: 1, background: "var(--soft-2)", margin: "8px 0" }} />
 
         {[
           { label: `Overhead (${data.overheadPercent}%)`, value: overheadAmount },
@@ -2881,26 +2608,26 @@ function Step7Final({ data, totalMaterialCost, totalLaborCost, totalEquipmentCos
           <div key={r.label} style={{
             ...responsiveInlineBetween(isCompact), padding: "6px 0", fontSize: 13,
           }}>
-            <span style={{ color: "#64748B" }}>{r.label}</span>
-            <span style={{ color: "#0F172A", fontWeight: 600 }}>{fmt(r.value)}</span>
+            <span style={{ color: "var(--muted)" }}>{r.label}</span>
+            <span style={{ color: "var(--ink)", fontWeight: 600 }}>{fmt(r.value)}</span>
           </div>
         ))}
 
         {/* Final price */}
         <div style={{
           ...responsiveSplitRow(isCompact),
-          marginTop: 12, paddingTop: 16, borderTop: "2px solid #6637F4",
+          marginTop: 12, paddingTop: 16, borderTop: "2px solid var(--accent)",
         }}>
           <div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#6637F4" }}>{fmt(finalPrice)}</div>
-            <div style={{ fontSize: 11, color: "#64748B" }}>Price per square: {fmt(pricePerSquare)}</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--accent)" }}>{fmt(finalPrice)}</div>
+            <div style={{ fontSize: 11, color: "var(--muted)" }}>Price per square: {fmt(pricePerSquare)}</div>
           </div>
           <div style={{
-            background: "rgba(102,55,244,.08)", borderRadius: 10, padding: "10px 16px", textAlign: "center",
+            background: "var(--accent-soft)", borderRadius: 10, padding: "10px 16px", textAlign: "center",
             width: isCompact ? "100%" : "auto",
           }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#6637F4" }}>{roofSquares.toFixed(1)}</div>
-            <div style={{ fontSize: 10, color: "#64748B" }}>Roof Squares</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--accent)" }}>{roofSquares.toFixed(1)}</div>
+            <div style={{ fontSize: 10, color: "var(--muted)" }}>Roof Squares</div>
           </div>
         </div>
       </div>
@@ -2908,8 +2635,8 @@ function Step7Final({ data, totalMaterialCost, totalLaborCost, totalEquipmentCos
       {/* Wallet charge info */}
       <div style={{
         marginTop: 16, padding: "14px 18px", borderRadius: 12,
-        background: "linear-gradient(135deg, rgba(102,55,244,.06), rgba(102,55,244,.02))",
-        border: "1px solid rgba(102,55,244,.15)",
+        background: "var(--accent-soft)",
+        border: "1px solid var(--accent-line)",
         display: "flex", alignItems: isCompact ? "stretch" : "center", justifyContent: "space-between",
         flexDirection: isCompact ? "column" : "row",
         gap: 12,
@@ -2917,18 +2644,18 @@ function Step7Final({ data, totalMaterialCost, totalLaborCost, totalEquipmentCos
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{
             width: 36, height: 36, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center",
-            background: "linear-gradient(135deg,#6637F4,#5429D9)", color: "#fff", fontSize: 16,
+            background: "var(--accent)", color: "#fff", fontSize: 16,
           }}>💳</div>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>Generate Estimate — $20.00</div>
-            <div style={{ fontSize: 11, color: "#64748B" }}>This amount will be deducted from your wallet</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>Generate Estimate — $20.00</div>
+            <div style={{ fontSize: 11, color: "var(--muted)" }}>This amount will be deducted from your wallet</div>
           </div>
         </div>
         {walletBalance !== null && (
           <div style={{
             padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 700,
-            background: walletBalance >= 20 ? "rgba(16,185,129,.1)" : "rgba(239,68,68,.1)",
-            color: walletBalance >= 20 ? "#059669" : "#DC2626",
+            background: walletBalance >= 20 ? "var(--green-bg)" : "var(--red-bg)",
+            color: walletBalance >= 20 ? "var(--green)" : "var(--red)",
           }}>
             Balance: ${walletBalance.toFixed(2)} {walletBalance >= 20 ? "✔" : "✖"}
           </div>

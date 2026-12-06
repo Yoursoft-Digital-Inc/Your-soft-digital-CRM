@@ -1,35 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { format } from "date-fns";
 import {
-  ArrowRight,
-  BarChart3,
   Banknote,
+  BarChart3,
   Building2,
-  CalendarCheck2,
   CalendarDays,
-  Check,
-  CheckCircle2,
-  CloudUpload,
-  Copy,
   CreditCard,
-  Eye,
   FileText,
   Hash,
   Landmark,
   Loader2,
-  Mail,
   MoreHorizontal,
   Pencil,
-  Plus,
   RefreshCw,
-  Receipt,
-  Save,
-  Search,
-  Send,
   ShieldCheck,
-  Trash2,
   Wallet,
-  WalletCards,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -67,15 +52,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
@@ -92,6 +68,10 @@ import {
   updatePayment,
 } from "@/features/payments/services/payment-service";
 import { BLOCKED_MESSAGE, isDemoPath } from "@/features/demo/DemoContext";
+import { PageHead } from "@/components/planora/tpl/ui";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import { Button as TplButton, FinCard, FinChip, FinKpis, FinLoading, FinPage, FinSearch, FinToolbar, Icon } from "./finance-tpl/kit";
+import "./payments-planora.css";
 
 type PaymentActivity = PaymentRecord & { status?: string | null };
 
@@ -223,9 +203,9 @@ function PaymentForm({
           <div className="space-y-2 sm:col-span-2">
             <Label className="zf-label-row"><FileText size={14} /> Invoice</Label>
             {payment ? (
-              <div className="flex min-h-11 items-center justify-between rounded-md border bg-slate-50 px-3 text-sm">
+              <div className="flex min-h-11 items-center justify-between rounded-md border border-border bg-soft px-3 text-sm">
                 <span>{payment.invoice?.invoiceNumber || "Standalone payment"}</span>
-                <span className="text-slate-500">{payment.client.clientName}</span>
+                <span className="text-muted-foreground">{payment.client.clientName}</span>
               </div>
             ) : (
               <Select value={invoiceId} onValueChange={(value) => { setInvoiceId(value); setAmount(""); }}>
@@ -242,9 +222,9 @@ function PaymentForm({
           </div>
 
           {!payment && selectedInvoice && (
-            <div className="sm:col-span-2 flex items-center justify-between rounded-md border border-cyan-100 bg-cyan-50 px-4 py-3 text-sm">
-              <span className="text-slate-600">Outstanding balance</span>
-              <button type="button" className="font-semibold text-cyan-800" onClick={() => setAmount(String(outstanding))}>
+            <div className="sm:col-span-2 flex items-center justify-between rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+              <span className="text-muted-foreground">Outstanding balance</span>
+              <button type="button" className="font-semibold text-primary" onClick={() => setAmount(String(outstanding))}>
                 {currency(outstanding, selectedInvoice.currency)} · Use full amount
               </button>
             </div>
@@ -297,24 +277,9 @@ function PaymentForm({
     </Dialog>
   );
 }
-
-function PaymentHeroArt() {
-  return (
-    <svg viewBox="0 0 140 90" className="cp-hero-svg" aria-hidden="true">
-      <defs><linearGradient id="payment-card-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#6c5ce7" /><stop offset="100%" stopColor="#a78bfa" /></linearGradient></defs>
-      <rect x="55" y="8" width="56" height="70" rx="6" fill="#fff" stroke="#c4b5fd" strokeWidth="2" /><text x="83" y="28" fontSize="14" fill="#6c5ce7" fontWeight="700" textAnchor="middle">$</text>
-      <path d="M65 38h36M65 48h36M65 58h25" stroke="#e0d7fe" strokeWidth="2" />
-      <rect x="14" y="18" width="78" height="52" rx="8" fill="url(#payment-card-gradient)" /><rect x="24" y="34" width="14" height="10" rx="2" fill="#c4b5fd" opacity=".7" /><text x="31" y="42" fontSize="7" fill="#fff" fontWeight="600" textAnchor="middle">1234</text><text x="31" y="58" fontSize="6" fill="#fff">5678 9012 3456</text>
-      <circle cx="107" cy="62" r="14" fill="#28c76f" /><path d="m101 62 4 4 8-10" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /><ellipse cx="112" cy="74" rx="10" ry="5" fill="#ffb86c" /><ellipse cx="122" cy="72" rx="10" ry="5" fill="#ff9f43" /><ellipse cx="117" cy="78" rx="10" ry="5" fill="#ffd699" />
-    </svg>
-  );
-}
-
-function PaymentDocumentArt() {
-  return (
-    <svg viewBox="0 0 80 70" aria-hidden="true"><rect x="10" y="8" width="46" height="54" rx="5" fill="#fff" stroke="#c4b5fd" strokeWidth="2" /><text x="33" y="28" fontSize="14" fill="#6c5ce7" fontWeight="700" textAnchor="middle">$</text><path d="M18 36h30M18 44h30M18 52h20" stroke="#e0d7fe" strokeWidth="2" /><rect x="44" y="32" width="28" height="34" rx="5" fill="#6c5ce7" /><rect x="50" y="40" width="16" height="4" rx="1" fill="#a78bfa" /><rect x="50" y="48" width="10" height="4" rx="1" fill="#fff" opacity=".9" /><rect x="50" y="56" width="12" height="4" rx="1" fill="#28c76f" /></svg>
-  );
-}
+const StepTitle = ({ n, children }: { n: number; children: string }) => (
+  <span className="pay-step-title"><span className="pay-step">{n}</span>{children}</span>
+);
 
 function PaymentCreateWorkspace({
   invoices,
@@ -409,82 +374,76 @@ function PaymentCreateWorkspace({
   ];
 
   return (
-    <div className="cp-page" data-testid="payment-create-workspace">
-      <section className="cp-hero">
-        <div className="cp-hero-copy"><div className="cp-hero-art"><PaymentHeroArt /></div><div><h1 className="cp-title">Create <span>Payment</span></h1><p className="cp-subtitle">Record a new payment and update invoice balance</p></div></div>
-        <div className="cp-hero-actions">
-          <button type="button" className="cp-btn-ghost" onClick={saveDraft}><Save size={15} /> Save Draft</button>
-          <button type="button" className="cp-btn-primary" data-testid="demo-block-payment" disabled={saving} onClick={() => void recordPayment()}><Wallet size={15} /> Record Payment</button>
-          <button type="button" className="cp-btn-gradient" data-testid="demo-block-payment-receipt" disabled title="Email receipt delivery is unavailable"><Send size={15} /> Email Receipt Unavailable</button>
-        </div>
-      </section>
+    <div className="pay-create" data-testid="payment-create-workspace">
+      <PageHead title="Create Payment" eyebrow="Finance" sub="Record a new payment and update invoice balance">
+        <TplButton variant="outline" onClick={onShowHistory}><Icon name="list" size={16} />Payment History</TplButton>
+        <TplButton variant="outline" onClick={saveDraft}><Icon name="archive" size={16} />Save Draft</TplButton>
+        <TplButton data-testid="demo-block-payment" disabled={saving} onClick={() => void recordPayment()}><Icon name="dollar" size={16} /> Record Payment</TplButton>
+        <TplButton variant="secondary" data-testid="demo-block-payment-receipt" disabled title="Email receipt delivery is unavailable"><Icon name="send" size={16} /> Email Receipt Unavailable</TplButton>
+      </PageHead>
 
-      <div className="cp-workspace">
-        <div className="cp-form-col">
-          <article className="cp-form-card">
-            <header className="cp-section-head"><span className="cp-step">1</span><div><h2>Payment Information</h2><p>Enter payment details</p></div></header>
-            <div className="cp-field-grid">
-              <label className="cp-field"><span>Invoice <em>*</em></span><span className="cp-control"><FileText size={14} /><select value={selectedInvoice?.id || ""} onChange={event => { setInvoiceId(event.target.value); setAmount(""); }}>{invoices.length === 0 && <option value="">No outstanding invoices</option>}{invoices.map(invoice => <option key={invoice.id} value={invoice.id}>{invoice.invoiceNumber} - {invoice.client?.clientName || invoice.clientName || "Client"}</option>)}</select></span></label>
-              <label className="cp-field"><span>Payment Date <em>*</em></span><span className="cp-control"><CalendarDays size={14} /><input type="date" value={paymentDate} onChange={event => setPaymentDate(event.target.value)} /></span></label>
-              <div className="cp-field cp-field-wide"><span>Payment Method <em>*</em></span><div className="cp-method-options" role="group" aria-label="Payment method">{paymentMethods.map(method => <button type="button" key={method.value} className={cn("cp-method-card", paymentMethod === method.value && "selected")} onClick={() => setPaymentMethod(method.value)}><method.icon size={15} />{method.label}</button>)}</div></div>
-              <label className="cp-field"><span>Reference / Transaction ID</span><span className="cp-control"><Hash size={14} /><input value={reference} onChange={event => setReference(event.target.value)} /><button type="button" className="cp-copy" aria-label="Copy reference" disabled={!reference} onClick={async () => { try { if (!navigator.clipboard) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(reference); toast({ title: "Reference copied" }); } catch { toast({ title: "Unable to copy reference", variant: "destructive" }); } }}><Copy size={14} /></button></span></label>
-              <label className="cp-field"><span>Payment Amount <em>*</em></span><span className="cp-control cp-amount-control"><span className="cp-currency-symbol">$</span><input inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} /><span className="cp-currency">{selectedInvoice?.currency || "CAD"}</span></span></label>
+      <div className="pay-grid">
+        <div className="pay-col">
+          <FinCard title={<StepTitle n={1}>Payment Information</StepTitle>} sub="Enter payment details" d={200}>
+            <div className="pay-fields">
+              <label className="pay-field"><span>Invoice <em>*</em></span><span className="pay-control"><Icon name="file" size={15} /><select value={selectedInvoice?.id || ""} onChange={event => { setInvoiceId(event.target.value); setAmount(""); }}>{invoices.length === 0 && <option value="">No outstanding invoices</option>}{invoices.map(invoice => <option key={invoice.id} value={invoice.id}>{invoice.invoiceNumber} - {invoice.client?.clientName || invoice.clientName || "Client"}</option>)}</select></span></label>
+              <label className="pay-field"><span>Payment Date <em>*</em></span><span className="pay-control"><Icon name="calendar" size={15} /><input type="date" value={paymentDate} onChange={event => setPaymentDate(event.target.value)} /></span></label>
+              <div className="pay-field pay-wide"><span>Payment Method <em>*</em></span><div className="pay-methods" role="group" aria-label="Payment method">{paymentMethods.map(method => <button type="button" key={method.value} className={cn("pay-method", paymentMethod === method.value && "on")} onClick={() => setPaymentMethod(method.value)}><method.icon size={15} />{method.label}</button>)}</div></div>
+              <label className="pay-field"><span>Reference / Transaction ID</span><span className="pay-control"><Hash size={15} /><input value={reference} onChange={event => setReference(event.target.value)} /><button type="button" className="pay-copy" aria-label="Copy reference" disabled={!reference} onClick={async () => { try { if (!navigator.clipboard) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(reference); toast({ title: "Reference copied" }); } catch { toast({ title: "Unable to copy reference", variant: "destructive" }); } }}><Icon name="copy" size={14} /></button></span></label>
+              <label className="pay-field"><span>Payment Amount <em>*</em></span><span className="pay-control pay-amount"><b>$</b><input inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} /><small>{selectedInvoice?.currency || "CAD"}</small></span></label>
+              <label className="pay-field pay-wide"><span>Notes (Optional)</span><textarea className="pay-notes" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Add a note about this payment..." /></label>
+              <div className="pay-field pay-wide"><span>Attachments</span><div className="pay-upload" aria-disabled="true"><Icon name="upload" size={22} /><p>Payment attachments unavailable</p><button type="button" className="btn soft sm" disabled>Upload Unavailable</button></div></div>
             </div>
-            <div className="cp-two-col">
-              <label className="cp-field cp-notes"><span>Notes (Optional)</span><span className="cp-textarea-wrap"><textarea value={notes} onChange={event => setNotes(event.target.value)} placeholder="Add a note about this payment..." /><div className="cp-notes-art"><FileText /></div></span></label>
-              <div className="cp-field cp-attachments"><span>Attachments</span><div className="cp-upload" aria-disabled="true"><CloudUpload size={34} /><p>Payment attachments unavailable</p><button type="button" className="cp-browse" disabled>Upload Unavailable</button></div></div>
-            </div>
-          </article>
+          </FinCard>
 
-          <article className="cp-form-card">
-            <header className="cp-section-head"><span className="cp-step">2</span><div><h2>Apply Payment</h2><p>Choose how this payment should be applied</p></div></header>
-            <div className="cp-apply-options">
-              <div className="cp-apply-card selected"><span className="cp-apply-check"><Check size={11} /></span><span className="cp-apply-body"><strong>Apply to Invoice Balance</strong><p>Apply this payment to the outstanding balance.</p><span className="cp-apply-balance"><span>Remaining Balance</span><strong>{currency(outstanding, selectedInvoice?.currency)}</strong></span></span></div>
-              <button type="button" className="cp-apply-card" disabled><span className="cp-apply-body"><strong>Custom Allocation Unavailable</strong></span></button>
+          <FinCard title={<StepTitle n={2}>Apply Payment</StepTitle>} sub="Choose how this payment should be applied" d={280}>
+            <div className="pay-options">
+              <div className="pay-option on"><span className="pay-option-check"><Icon name="check" size={12} stroke={2.6} /></span><span className="pay-option-body"><strong>Apply to Invoice Balance</strong><p>Apply this payment to the outstanding balance.</p><span className="pay-option-balance"><span>Remaining Balance</span><strong>{currency(outstanding, selectedInvoice?.currency)}</strong></span></span></div>
+              <button type="button" className="pay-option" disabled><span className="pay-option-body"><strong>Custom Allocation Unavailable</strong></span></button>
             </div>
-            <div className="cp-info-banner"><CheckCircle2 size={17} /><p>This payment will be applied to invoice <strong>{selectedInvoice?.invoiceNumber || "Select an invoice"}</strong>. The remaining balance will be updated automatically.</p><div className="cp-banner-art"><PaymentDocumentArt /></div></div>
-          </article>
+            <div className="fin-alert info pay-note"><Icon name="checkCircle" size={16} /><p>This payment will be applied to invoice <strong>{selectedInvoice?.invoiceNumber || "Select an invoice"}</strong>. The remaining balance will be updated automatically.</p></div>
+          </FinCard>
 
-          <article className="cp-form-card">
-            <header className="cp-section-head"><span className="cp-step">3</span><div><h2>Receipt &amp; Communication</h2><p>Choose how to prepare the receipt</p></div></header>
-            <div className="cp-receipt-options">
-              <button type="button" className="cp-receipt-card" disabled><span className="cp-receipt-body"><strong>Email Receipts Unavailable</strong><span className="cp-receipt-email"><span>Email:</span><span className="cp-email-chip">{selectedEmail}</span></span></span></button>
-              <button type="button" className="cp-receipt-card" disabled><span className="cp-receipt-body"><strong>PDF Receipts Unavailable</strong></span></button>
+          <FinCard title={<StepTitle n={3}>Receipt &amp; Communication</StepTitle>} sub="Choose how to prepare the receipt" d={360}>
+            <div className="pay-options">
+              <button type="button" className="pay-option" disabled><span className="pay-option-body"><strong>Email Receipts Unavailable</strong><span className="pay-option-email"><span>Email:</span><span className="chip">{selectedEmail}</span></span></span></button>
+              <button type="button" className="pay-option" disabled><span className="pay-option-body"><strong>PDF Receipts Unavailable</strong></span></button>
             </div>
-          </article>
+          </FinCard>
         </div>
 
-        <aside className="cp-aside">
-          <article className="cp-summary-card">
-            <div className="cp-summary-head"><h3><Receipt size={16} /> Payment Summary</h3><div className="cp-summary-art"><PaymentDocumentArt /></div></div>
-            <dl className="cp-summary-list"><div><dt>Invoice Number</dt><dd>{selectedInvoice?.invoiceNumber || "-"}</dd></div><div><dt>Client</dt><dd>{selectedClient}</dd></div><div><dt>Invoice Balance</dt><dd className="cp-balance-due">{currency(outstanding, selectedInvoice?.currency)}</dd></div><div><dt>Payment Amount</dt><dd className="cp-balance-pay">{currency(numericAmount, selectedInvoice?.currency)}</dd></div></dl>
-            <div className="cp-summary-divider" /><div className="cp-summary-total"><span>Remaining Balance</span><strong>{currency(remaining, selectedInvoice?.currency)}</strong></div>
-            {numericAmount > 0 && remaining === 0 && <div className="cp-success-notice"><CheckCircle2 size={20} /><div><strong>This payment will fully pay the invoice.</strong><p>No outstanding balance remaining.</p></div></div>}
-          </article>
-          <article className="cp-summary-card">
-            <div className="cp-recent-head"><h3><CreditCard size={16} /> Recent Payments</h3><button type="button" className="cp-view-all" onClick={onShowHistory}>View All</button></div>
-            <div className="cp-recent-list">{payments.slice(0, 3).map(payment => {
+        <aside className="pay-col">
+          <FinCard title="Payment Summary" className="pay-summary" d={240}>
+            <div className="pay-summary-art" aria-hidden="true"><Illustration name="estimateSheet" /></div>
+            <dl className="pay-dl"><div><dt>Invoice Number</dt><dd>{selectedInvoice?.invoiceNumber || "-"}</dd></div><div><dt>Client</dt><dd>{selectedClient}</dd></div><div><dt>Invoice Balance</dt><dd className="fin-text-red">{currency(outstanding, selectedInvoice?.currency)}</dd></div><div><dt>Payment Amount</dt><dd className="fin-text-green">{currency(numericAmount, selectedInvoice?.currency)}</dd></div></dl>
+            <div className="pay-total"><span>Remaining Balance</span><strong>{currency(remaining, selectedInvoice?.currency)}</strong></div>
+            {numericAmount > 0 && remaining === 0 && <div className="fin-alert ok"><Icon name="checkCircle" size={18} /><div><strong>This payment will fully pay the invoice.</strong><p>No outstanding balance remaining.</p></div></div>}
+          </FinCard>
+          <FinCard title="Recent Payments" actions={<button type="button" className="link-btn" onClick={onShowHistory}>View All</button>} d={320}>
+            <div className="pay-recent">{payments.slice(0, 3).map(payment => {
               // Recorded backend payments omit status; explicit pending states must not imply receipt.
               const status = payment.status?.trim().toLowerCase() || "completed";
               const received = status === "completed" || status === "paid";
               const statusText = status.replace(/_/g, " ");
               const statusLabel = received ? "Paid" : statusText.replace(/\b\w/g, letter => letter.toUpperCase());
-              const StatusIcon = received ? CalendarCheck2 : Receipt;
               return (
                 <button type="button" className="cp-recent-item" key={payment.id} onClick={onShowHistory}>
-                  <span className="cp-recent-icon" style={received ? undefined : { backgroundColor: "#f1f5f9", color: "#475569" }}><StatusIcon size={16} /></span>
+                  <span className={cn("cp-recent-icon", !received && "muted")}><Icon name={received ? "checkCircle" : "receipt"} size={16} /></span>
                   <span className="cp-recent-info"><span className="cp-recent-title"><strong>{payment.invoice?.invoiceNumber || "Payment"}</strong><span>{received ? "Payment received" : `Payment ${statusText}`}</span></span><small>{format(new Date(payment.paymentDate), "MMM dd, yyyy")}</small></span>
-                  <span className="cp-recent-meta"><strong>{currency(payment.amount, payment.invoice?.currency)}</strong><span className={cn("cp-status", received ? "paid" : "bg-slate-100 text-slate-600")}>{statusLabel}</span></span>
+                  <span className="cp-recent-meta"><strong>{currency(payment.amount, payment.invoice?.currency)}</strong><span className={cn("cp-status", received ? "paid" : "pending")}>{statusLabel}</span></span>
                 </button>
               );
             })}</div>
-          </article>
-          <article className="cp-help-card"><div className="cp-help-copy"><h3>Need Help?</h3><p>We're here to help you record payments.</p><button type="button" className="cp-help-btn" onClick={() => window.location.assign(`${demoMode ? "/demo" : ""}/support/faq`)}>Contact Support <ArrowRight size={13} /></button></div><div className="cp-help-art"><WalletCards /></div></article>
+          </FinCard>
+          <FinCard className="pay-help" d={400}>
+            <div className="pay-help-copy"><strong>Need Help?</strong><p>We're here to help you record payments.</p><button type="button" className="link-btn" onClick={() => window.location.assign(`${demoMode ? "/demo" : ""}/support/faq`)}>Contact Support <Icon name="arrowRight" size={13} /></button></div>
+            <Illustration name="cards" />
+          </FinCard>
         </aside>
       </div>
 
-      <section className="cp-features">
-        {[{ icon: ShieldCheck, title: "Secure & Trusted", copy: "Permission-protected payment records" }, { icon: RefreshCw, title: "Automated Updates", copy: "Balances and status update automatically" }, { icon: FileText, title: "Accurate Records", copy: "Every payment remains traceable" }, { icon: BarChart3, title: "Smart Analytics", copy: "Track payments in reports" }].map(feature => <article className="cp-feature-card" key={feature.title}><span className="cp-feature-icon"><feature.icon size={18} /></span><span><strong>{feature.title}</strong><small>{feature.copy}</small></span></article>)}
+      <section className="pay-features">
+        {[{ icon: ShieldCheck, title: "Secure & Trusted", copy: "Permission-protected payment records" }, { icon: RefreshCw, title: "Automated Updates", copy: "Balances and status update automatically" }, { icon: FileText, title: "Accurate Records", copy: "Every payment remains traceable" }, { icon: BarChart3, title: "Smart Analytics", copy: "Track payments in reports" }].map(feature => <article className="card pay-feature" key={feature.title}><span className="ct-kpi-ic"><feature.icon size={17} /></span><span><strong>{feature.title}</strong><small>{feature.copy}</small></span></article>)}
       </section>
     </div>
   );
@@ -588,9 +547,31 @@ export default function PaymentsPage() {
     }
   };
 
+  const rowMenu = (payment: PaymentRecord) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild onClick={(event) => event.stopPropagation()}>
+        <TplButton variant="ghost" size="icon" aria-label={`Actions for payment ${payment.reference || payment.invoice?.invoiceNumber || payment.id}`}><Icon name="dotsV" size={16} /></TplButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => setViewing(payment)}>View</DropdownMenuItem>
+        {canUpdate && <DropdownMenuItem onClick={() => void openEdit(payment)}>Edit</DropdownMenuItem>}
+        {canDelete && <DropdownMenuItem className="text-destructive" onClick={() => setDeleting(payment)}>Delete</DropdownMenuItem>}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  const emptyState = (
+    <div className="empty pay-empty">
+      <Illustration name="estimateSheet" />
+      <strong>No payments found</strong>
+      <p>Record a payment or adjust the current filters.</p>
+      {canCreate ? <TplButton size="sm" onClick={() => setViewMode("create")}><Icon name="plus" size={15} />Create Payment</TplButton> : null}
+    </div>
+  );
+
   return (
-    <div className="payment-reference-page min-h-full bg-[#F8FAFC] p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-[1500px] space-y-6">
+    <div className="pay-root">
+      <FinPage className="pay-page" testId="payments-page">
         {viewMode === "create" ? (
           <PaymentCreateWorkspace
             invoices={invoices}
@@ -602,131 +583,119 @@ export default function PaymentsPage() {
           />
         ) : (
         <>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-[#0F172A] sm:text-3xl">Payment History</h1>
-            <p className="mt-1 text-sm text-[#64748B]">Record, review, update, and reconcile customer payments.</p>
-          </div>
+        <PageHead title="Payment History" eyebrow="Finance" sub="Record, review, update, and reconcile customer payments.">
           {canCreate && (
-            <Button
-              onClick={() => setViewMode("create")}
-              className="w-full sm:w-auto"
-            >
-              <Plus className="mr-2 h-4 w-4" /> Create Payment
-            </Button>
+            <TplButton onClick={() => setViewMode("create")}>
+              <Icon name="plus" size={16} stroke={2.4} />Create Payment
+            </TplButton>
           )}
-        </div>
+        </PageHead>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[
-            { label: "Filtered Payments", value: String(meta.total), icon: Receipt },
-            { label: "Filtered Volume", value: currency(meta.totalAmount), icon: WalletCards },
-            { label: "Visible This Month", value: currency(thisMonth), icon: Banknote },
-          ].map((item) => (
-            <div key={item.label} className="rounded-md border border-black/5 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-[#64748B]">{item.label}</p>
-                  <p className="mt-2 text-2xl font-semibold text-[#0F172A]">{item.value}</p>
-                </div>
-                <div className="rounded-md bg-cyan-50 p-3 text-cyan-700"><item.icon className="h-5 w-5" /></div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <FinKpis
+          tiles={[
+            { id: "count", label: "Filtered Payments", value: meta.total, icon: "receipt", note: "on the current filters" },
+            { id: "volume", label: "Filtered Volume", value: meta.totalAmount, format: (n) => currency(n), icon: "dollar", tone: "var(--green)", note: "received on these filters" },
+            { id: "month", label: "Visible This Month", value: thisMonth, format: (n) => currency(n), icon: "calendar", tone: "var(--blue)", note: "in the loaded page" },
+          ]}
+        />
 
-        <div className="rounded-md border border-black/5 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-black/5 p-4 sm:flex-row">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
-              <Input
-                value={search}
-                onChange={(event) => { setSearch(event.target.value); setPage(1); }}
-                className="pl-9"
-                placeholder="Search client, invoice, reference, or notes"
-              />
-            </div>
+        <FinCard className="ct-table-card">
+          <FinToolbar>
+            <FinSearch
+              value={search}
+              onChange={(value) => { setSearch(value); setPage(1); }}
+              placeholder="Search client, invoice, reference, or notes"
+            />
+            <span className="grow" />
             <Select value={method} onValueChange={(value) => { setMethod(value); setPage(1); }}>
-              <SelectTrigger className="w-full sm:w-52"><SelectValue placeholder="All methods" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-52" aria-label="Filter by method"><SelectValue placeholder="All methods" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All methods</SelectItem>
                 {methods.map((entry) => <SelectItem key={entry.value} value={entry.value}>{entry.label}</SelectItem>)}
               </SelectContent>
             </Select>
-          </div>
+          </FinToolbar>
 
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Invoice</TableHead>
-                  <TableHead>Method</TableHead>
-                  <TableHead>Reference</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="w-12" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading ? (
-                  <TableRow><TableCell colSpan={7} className="h-44 text-center"><Loader2 className="mx-auto h-6 w-6 animate-spin text-cyan-700" /></TableCell></TableRow>
-                ) : payments.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="h-52 text-center">
-                      <CreditCard className="mx-auto mb-3 h-9 w-9 text-[#CBD5E1]" />
-                      <p className="font-medium text-[#334155]">No payments found</p>
-                      <p className="mt-1 text-sm text-[#94A3B8]">Record a payment or adjust the current filters.</p>
-                    </TableCell>
-                  </TableRow>
-                ) : payments.map((payment) => (
-                  <TableRow key={payment.id} className="cursor-pointer" onClick={() => setViewing(payment)}>
-                    <TableCell className="whitespace-nowrap">{format(new Date(payment.paymentDate), "MMM d, yyyy")}</TableCell>
-                    <TableCell>
-                      <p className="font-medium text-[#0F172A]">{payment.client.clientName}</p>
-                      <p className="text-xs text-[#94A3B8]">{payment.client.companyName || payment.client.primaryEmail || ""}</p>
-                    </TableCell>
-                    <TableCell>
-                      {payment.invoice ? (
-                        <button className="font-medium text-cyan-700 hover:underline" onClick={(event) => { event.stopPropagation(); navigate(`/invoice/${payment.invoice!.id}`); }}>
-                          {payment.invoice.invoiceNumber}
-                        </button>
-                      ) : <span className="text-[#94A3B8]">Standalone</span>}
-                    </TableCell>
-                    <TableCell><Badge variant="secondary">{methodLabel(payment.paymentMethod)}</Badge></TableCell>
-                    <TableCell className="max-w-44 truncate text-[#64748B]">{payment.reference || "—"}</TableCell>
-                    <TableCell className="text-right font-semibold text-emerald-700">{currency(payment.amount, payment.invoice?.currency)}</TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild onClick={(event) => event.stopPropagation()}>
-                          <Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => setViewing(payment)}><Eye className="mr-2 h-4 w-4" /> View</DropdownMenuItem>
-                          {canUpdate && <DropdownMenuItem onClick={() => void openEdit(payment)}><Pencil className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>}
-                          {canDelete && <DropdownMenuItem className="text-red-600" onClick={() => setDeleting(payment)}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
+          {loading ? (
+            <FinLoading label="Loading payments..." />
+          ) : payments.length === 0 ? (
+            emptyState
+          ) : (
+            <>
+              <div className="table-wrap pay-table-wrap">
+                <table className="table pay-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Client</th>
+                      <th>Invoice</th>
+                      <th>Method</th>
+                      <th>Reference</th>
+                      <th className="num">Amount</th>
+                      <th className="td-menu" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payments.map((payment) => (
+                      <tr key={payment.id} className="fin-click" onClick={() => setViewing(payment)}>
+                        <td className="nowrap">{format(new Date(payment.paymentDate), "MMM d, yyyy")}</td>
+                        <td>
+                          <div className="person-text">
+                            <strong>{payment.client.clientName}</strong>
+                            <small>{payment.client.companyName || payment.client.primaryEmail || ""}</small>
+                          </div>
+                        </td>
+                        <td>
+                          {payment.invoice ? (
+                            <button type="button" className="link-btn" onClick={(event) => { event.stopPropagation(); navigate(`/invoice/${payment.invoice!.id}`); }}>
+                              {payment.invoice.invoiceNumber}
+                            </button>
+                          ) : <span className="muted">Standalone</span>}
+                        </td>
+                        <td><FinChip tone="blue" dot={false}>{methodLabel(payment.paymentMethod)}</FinChip></td>
+                        <td className="muted"><span className="fin-clip pay-ref">{payment.reference || "—"}</span></td>
+                        <td className="num"><strong className="fin-text-green">{currency(payment.amount, payment.invoice?.currency)}</strong></td>
+                        <td className="td-menu" onClick={(event) => event.stopPropagation()}>{rowMenu(payment)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="pay-m-list">
+                {payments.map((payment) => (
+                  <article key={payment.id} className="card pay-m-card">
+                    <button type="button" className="pay-m-tap" onClick={() => setViewing(payment)}>
+                      <span className="ct-kpi-ic" style={{ "--kc": "var(--green)" } as CSSProperties}><Icon name="dollar" size={17} /></span>
+                      <span className="pay-m-main">
+                        <strong>{payment.client.clientName}</strong>
+                        <small>{payment.invoice?.invoiceNumber || "Standalone"} · {format(new Date(payment.paymentDate), "MMM d, yyyy")}</small>
+                      </span>
+                      <span className="pay-m-amt">
+                        <strong>{currency(payment.amount, payment.invoice?.currency)}</strong>
+                        <FinChip tone="blue" dot={false}>{methodLabel(payment.paymentMethod)}</FinChip>
+                      </span>
+                    </button>
+                    <span className="pay-m-menu">{rowMenu(payment)}</span>
+                  </article>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
+              </div>
+            </>
+          )}
 
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-black/5 p-4 text-sm">
-              <span className="text-[#64748B]">Page {page} of {meta.totalPages}</span>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
-                <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage((current) => current + 1)}>Next</Button>
+            <div className="pager">
+              <span>Page <b>{page}</b> of <b>{meta.totalPages}</b></span>
+              <div className="pager-btns">
+                <TplButton variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((current) => current - 1)}>Previous</TplButton>
+                <TplButton variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage((current) => current + 1)}>Next</TplButton>
               </div>
             </div>
           )}
-        </div>
+        </FinCard>
         </>
         )}
-      </div>
+      </FinPage>
 
       <PaymentForm
         open={formOpen}
@@ -744,17 +713,17 @@ export default function PaymentsPage() {
           </DialogHeader>
           {viewing && (
             <div className="space-y-4">
-              <div className="rounded-md bg-emerald-50 p-5">
-                <p className="text-sm text-emerald-700">Amount received</p>
-                <p className="mt-1 text-3xl font-semibold text-emerald-800">{currency(viewing.amount, viewing.invoice?.currency)}</p>
+              <div className="rounded-md bg-success-soft p-5">
+                <p className="text-sm text-success-ink">Amount received</p>
+                <p className="mt-1 text-3xl font-semibold text-success-ink">{currency(viewing.amount, viewing.invoice?.currency)}</p>
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
-                <div><p className="text-[#94A3B8]">Client</p><p className="mt-1 font-medium">{viewing.client.clientName}</p></div>
-                <div><p className="text-[#94A3B8]">Invoice</p><p className="mt-1 font-medium">{viewing.invoice?.invoiceNumber || "Standalone"}</p></div>
-                <div><p className="text-[#94A3B8]">Method</p><p className="mt-1 font-medium">{methodLabel(viewing.paymentMethod)}</p></div>
-                <div><p className="text-[#94A3B8]">Date</p><p className="mt-1 font-medium">{format(new Date(viewing.paymentDate), "MMM d, yyyy")}</p></div>
-                <div className="col-span-2"><p className="text-[#94A3B8]">Reference</p><p className="mt-1 font-medium">{viewing.reference || "Not provided"}</p></div>
-                <div className="col-span-2"><p className="text-[#94A3B8]">Notes</p><p className="mt-1 whitespace-pre-wrap">{viewing.notes || "No notes"}</p></div>
+                <div><p className="text-muted-foreground">Client</p><p className="mt-1 font-medium">{viewing.client.clientName}</p></div>
+                <div><p className="text-muted-foreground">Invoice</p><p className="mt-1 font-medium">{viewing.invoice?.invoiceNumber || "Standalone"}</p></div>
+                <div><p className="text-muted-foreground">Method</p><p className="mt-1 font-medium">{methodLabel(viewing.paymentMethod)}</p></div>
+                <div><p className="text-muted-foreground">Date</p><p className="mt-1 font-medium">{format(new Date(viewing.paymentDate), "MMM d, yyyy")}</p></div>
+                <div className="col-span-2"><p className="text-muted-foreground">Reference</p><p className="mt-1 font-medium break-all">{viewing.reference || "Not provided"}</p></div>
+                <div className="col-span-2"><p className="text-muted-foreground">Notes</p><p className="mt-1 whitespace-pre-wrap">{viewing.notes || "No notes"}</p></div>
               </div>
               <DialogFooter>
                 {viewing.invoice && <Button variant="outline" onClick={() => navigate(`/invoice/${viewing.invoice!.id}`)}><FileText className="mr-2 h-4 w-4" /> View Invoice</Button>}
@@ -775,7 +744,7 @@ export default function PaymentsPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={(event) => { event.preventDefault(); void remove(); }} disabled={deletingNow} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogAction onClick={(event) => { event.preventDefault(); void remove(); }} disabled={deletingNow} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               {deletingNow && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Delete Payment
             </AlertDialogAction>
           </AlertDialogFooter>

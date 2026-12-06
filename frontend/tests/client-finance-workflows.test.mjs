@@ -81,6 +81,13 @@ function mockedRequire(name) {
   if (name === '@/lib/utils') return { cn: (...parts) => parts.filter(Boolean).join(' ') };
   // All services are intercepted, including mutation functions. No HTTP client is loaded.
   if (name.startsWith('@/features/') || name.startsWith('@/services/')) return moduleProxy((key) => (...args) => api(key, ...args));
+  // Planora template kit (the dashboard's cards): presentational only, never rendered here.
+  // Page headings: the finance and Planora page frames fall back to their own titles.
+  if (name === '@/config/crm-pages') return { resolveCrmPage: () => undefined, CRM_PAGE_META: [] };
+  // esbuild hands a default import over as the module itself, so the stub module is also a component.
+  if (name.startsWith('@/components/planora/')) return new Proxy(component('PlanoraDefault'), {
+    get: (target, key) => key === '__esModule' ? false : key in target ? target[key] : component(String(key)),
+  });
   if (name.startsWith('@/')) throw new Error(`Unmocked module: ${name}`);
   return require(name);
 }
@@ -1187,7 +1194,7 @@ for (const view of ['ProjectCard', 'ProjectRow']) {
     const project = { id: 'project-a', name: 'Roof A', stage: { id: 'stage-production', name: 'Production' }, status: 'ON_HOLD', priority: 'URGENT' };
     await mount(projects[view], { project });
     const dot = () => mounted.root.findAllByType('div').find((node) => node.props.className?.includes('absolute -bottom-0.5'));
-    assert.match(dot().props.className, /bg-\[#D97706\]/);
+    assert.match(dot().props.className, /bg-warning\b/);
     const priority = mounted.root.findAllByType('span').find((node) => text(node) === 'High');
     assert.match(priority.props.className, /bg-red-100/);
     await update(projects[view], { project: { ...project, status: 'IN_PROGRESS', priority: 'EMERGENCY' } });

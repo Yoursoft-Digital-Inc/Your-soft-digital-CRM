@@ -410,7 +410,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                   <div className="relative">
                     <Avatar className="w-24 h-24 border-4 border-[rgba(15,23,42,0.06)]">
                       <AvatarImage src={avatarPreview || editingEmployee?.avatar || ''} />
-                      <AvatarFallback className="bg-[#1264ff]/10 text-[#1264ff] text-2xl">
+                      <AvatarFallback className="bg-primary/10 text-primary text-2xl">
                         {form.getValues('firstName') || form.getValues('lastName')
                           ? `${(form.getValues('firstName') || '').charAt(0)}${(form.getValues('lastName') || '').charAt(0)}`.toUpperCase()
                           : <User className="w-10 h-10" />}
@@ -436,7 +436,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                     </Button>
                   </div>
                 </div>
-                <p className="text-center text-xs text-[#64748B]">
+                <p className="text-center text-xs text-muted-foreground">
                   {editingEmployee ? 'PNG, JPG, WEBP, or SVG. Maximum 2MB.' : 'Employee photo can be uploaded after the employee record is created.'}
                 </p>
 
@@ -448,7 +448,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>First Name</FormLabel>
                         <div className="relative">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                           <FormControl>
                             <Input {...field} className="pl-10" placeholder="Mike" />
                           </FormControl>
@@ -480,7 +480,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <div className="relative">
-                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <FormControl>
                           <Input {...field} className="pl-10" placeholder="mike.foreman@roofingteam.ca" />
                         </FormControl>
@@ -497,7 +497,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                     <FormItem>
                       <FormLabel>Phone</FormLabel>
                       <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <FormControl>
                           <Input {...field} className="pl-10" placeholder="+1 (555) 123-4567" />
                         </FormControl>
@@ -535,7 +535,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                     <FormItem>
                       <FormLabel>Position</FormLabel>
                       <div className="relative">
-                          <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                          <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <FormControl>
                           <Input {...field} className="pl-10" placeholder="Roofing Crew Lead" />
                         </FormControl>
@@ -554,7 +554,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger>
-                            <Building2 className="w-4 h-4 text-[#94A3B8] mr-2" />
+                            <Building2 className="w-4 h-4 text-muted-foreground mr-2" />
                             <SelectValue placeholder="Select department" />
                           </SelectTrigger>
                         </FormControl>
@@ -629,7 +629,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>Join Date</FormLabel>
                         <div className="relative">
-                            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                           <FormControl>
                             <Input {...field} type="date" className="pl-10" />
                           </FormControl>
@@ -646,7 +646,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>Annual Salary</FormLabel>
                         <div className="relative">
-                            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                           <FormControl>
                             <Input {...field} type="number" className="pl-10" placeholder="75000" />
                           </FormControl>
@@ -791,7 +791,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                     <FormItem>
                       <FormLabel>Phone Number</FormLabel>
                       <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <FormControl>
                           <Input {...field} className="pl-10" placeholder="+1 (555) 987-6543" />
                         </FormControl>
@@ -822,7 +822,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>Portal Email</FormLabel>
                         <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                           <FormControl>
                             <Input
                               {...field}
@@ -849,7 +849,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                         <FormItem>
                           <FormLabel>Portal Password</FormLabel>
                           <div className="relative">
-                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                             <FormControl>
                               <Input
                                 {...field}
@@ -865,7 +865,7 @@ export const AddEmployeeDialog: React.FC<AddEmployeeDialogProps> = ({
                               <button
                                 type="button"
                                 aria-label={showPortalPassword ? 'Hide portal password' : 'Show portal password'}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A]"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                                 onClick={() => setShowPortalPassword((current) => !current)}
                               >
                                 {showPortalPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

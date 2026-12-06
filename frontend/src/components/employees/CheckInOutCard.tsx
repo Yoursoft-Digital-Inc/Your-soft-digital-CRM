@@ -78,7 +78,7 @@ const getLocationSummary = (locationState?: LocationState) => {
   if (!locationState) {
     return {
       title: 'Location not loaded yet',
-      tone: 'text-[#64748B]',
+      tone: 'text-muted-foreground',
       badge: null as React.ReactNode,
     };
   }
@@ -86,15 +86,15 @@ const getLocationSummary = (locationState?: LocationState) => {
   if (locationState.status === 'locating') {
     return {
       title: 'Finding your current location',
-      tone: 'text-[#475569]',
-      badge: <Badge className="border-0 bg-[#E2E8F0] text-[#334155]">Locating</Badge>,
+      tone: 'text-ink-2',
+      badge: <Badge className="border-0 bg-soft-2 text-ink-2">Locating</Badge>,
     };
   }
 
   if (locationState.status === 'error') {
     return {
       title: locationState.errorMessage || 'Location is unavailable',
-      tone: 'text-[#B45309]',
+      tone: 'text-warning-ink',
       badge: <Badge className="border-0 bg-amber-100 text-amber-700">Needs Attention</Badge>,
     };
   }
@@ -102,7 +102,7 @@ const getLocationSummary = (locationState?: LocationState) => {
   if (locationState.status === 'ready') {
     return {
       title: locationState.isAccurate ? 'Precise location ready' : 'Location found, but accuracy is weak',
-      tone: locationState.isAccurate ? 'text-emerald-700' : 'text-[#B45309]',
+      tone: locationState.isAccurate ? 'text-emerald-700' : 'text-warning-ink',
       badge: locationState.isAccurate
         ? <Badge className="border-0 bg-emerald-100 text-emerald-700">Verified</Badge>
         : <Badge className="border-0 bg-amber-100 text-amber-700">Low Precision</Badge>,
@@ -111,7 +111,7 @@ const getLocationSummary = (locationState?: LocationState) => {
 
   return {
     title: 'Location not loaded yet',
-    tone: 'text-[#64748B]',
+    tone: 'text-muted-foreground',
     badge: null as React.ReactNode,
   };
 };
@@ -182,22 +182,22 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm transition-colors hover:border-[#8b5cf6]/30"
+      className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-card shadow-sm transition-colors hover:border-primary/30"
     >
-      <div className="border-b border-[rgba(15,23,42,0.06)] bg-[#FCFEFF] px-6 py-5">
+      <div className="border-b border-[rgba(15,23,42,0.06)] bg-card px-6 py-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${
-              isCheckedIn ? 'bg-emerald-100 text-emerald-700' : 'bg-[#E0F2FE] text-[#6c5ce7]'
+              isCheckedIn ? 'bg-emerald-100 text-emerald-700' : 'bg-info-soft text-primary'
             }`}>
               {isCheckedIn ? <Clock className="h-5 w-5" /> : <LogIn className="h-5 w-5" />}
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#64748B]">Attendance</p>
-              <h3 className="mt-2 text-xl font-semibold text-[#0F172A]">
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Attendance</p>
+              <h3 className="mt-2 text-xl font-semibold text-foreground">
                 {isCheckedIn ? 'Currently Working' : 'Ready to Start'}
               </h3>
-              <p className="mt-1 text-sm text-[#475569]">
+              <p className="mt-1 text-sm text-ink-2">
                 {isCheckedIn
                   ? 'Your workday stays visible here with the latest timing and location details.'
                   : 'Use your live device location to start a trusted attendance entry.'}
@@ -214,28 +214,28 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
         </div>
 
         <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(0,0.85fr)]">
-          <div className="min-w-0 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-4">
-            <p className="text-xs uppercase tracking-[0.18em] text-[#94A3B8]">
+          <div className="min-w-0 rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-4 py-4">
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
               {isCheckedIn ? 'Live Timer' : 'Current Time'}
             </p>
-            <div className="mt-2 overflow-hidden text-ellipsis font-mono text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
+            <div className="mt-2 overflow-hidden text-ellipsis font-mono text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               {isCheckedIn ? elapsedTime : format(currentTime, 'HH:mm:ss')}
             </div>
-            <p className="mt-2 break-words text-sm text-[#475569]">
+            <p className="mt-2 break-words text-sm text-ink-2">
               {isCheckedIn ? `Net worked time for ${workdayLabel === 'Today' ? 'today' : workdayLabel}` : format(currentTime, 'EEEE, MMMM d, yyyy')}
             </p>
           </div>
-          <div className="min-w-0 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-4">
-            <p className="text-xs uppercase tracking-[0.18em] text-[#94A3B8]">Worked {workdayLabel}</p>
-            <p className="mt-2 overflow-hidden text-ellipsis font-mono text-lg font-semibold text-[#0F172A]">{elapsedTime}</p>
-            <p className="mt-2 break-words text-sm text-[#475569]">
+          <div className="min-w-0 rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-4 py-4">
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Worked {workdayLabel}</p>
+            <p className="mt-2 overflow-hidden text-ellipsis font-mono text-lg font-semibold text-foreground">{elapsedTime}</p>
+            <p className="mt-2 break-words text-sm text-ink-2">
               {checkInTime ? `Checked in at ${format(checkInTime, 'h:mm a')}` : 'No check-in recorded yet'}
             </p>
           </div>
-          <div className="min-w-0 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-4">
-            <p className="text-xs uppercase tracking-[0.18em] text-[#94A3B8]">Break Time</p>
-            <p className="mt-2 text-lg font-semibold text-[#0F172A]">{breakDuration}</p>
-            <p className="mt-2 break-words text-sm leading-6 text-[#475569]">
+          <div className="min-w-0 rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-4 py-4">
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Break Time</p>
+            <p className="mt-2 text-lg font-semibold text-foreground">{breakDuration}</p>
+            <p className="mt-2 break-words text-sm leading-6 text-ink-2">
               {isOnBreak ? 'Break is running right now' : 'Break time is excluded from total work hours'}
             </p>
           </div>
@@ -243,14 +243,14 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
       </div>
 
       <div className="space-y-5 p-6">
-        <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#FCFEFF] p-4">
+        <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="rounded-md bg-[#E0F2FE] p-2 text-[#0369A1]">
+              <div className="rounded-md bg-info-soft p-2 text-info-ink">
                 <Crosshair className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#0F172A]">Location Capture</p>
+                <p className="text-sm font-semibold text-foreground">Location Capture</p>
                 <p className={`mt-1 text-sm ${locationSummary.tone}`}>{locationSummary.title}</p>
               </div>
             </div>
@@ -262,7 +262,7 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
                 size="sm"
                 onClick={onRefreshLocation}
                 disabled={isLoading}
-                className="h-8 rounded-md border-[rgba(15,23,42,0.08)] bg-white px-3 text-[#475569] hover:bg-[#F8FAFC]"
+                className="h-8 rounded-md border-[rgba(15,23,42,0.08)] bg-card px-3 text-ink-2 hover:bg-soft"
               >
                 <RefreshCw className="mr-2 h-3.5 w-3.5" />
                 Refresh
@@ -272,20 +272,20 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
 
           <div className="mt-4 space-y-3">
             {locationState?.coordinatesLabel && (
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3">
-                <p className="text-xs uppercase tracking-[0.18em] text-[#64748B]">Current Coordinates</p>
-                <p className="mt-1 font-medium text-[#0F172A]">{locationState.coordinatesLabel}</p>
+              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-4 py-3">
+                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Current Coordinates</p>
+                <p className="mt-1 font-medium text-foreground">{locationState.coordinatesLabel}</p>
               </div>
             )}
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3">
-                <p className="text-xs uppercase tracking-[0.18em] text-[#64748B]">GPS Accuracy</p>
-                <p className="mt-1 font-medium text-[#0F172A]">{locationState?.accuracyLabel || 'Waiting for device fix'}</p>
+              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-4 py-3">
+                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">GPS Accuracy</p>
+                <p className="mt-1 font-medium text-foreground">{locationState?.accuracyLabel || 'Waiting for device fix'}</p>
               </div>
-              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3">
-                <p className="text-xs uppercase tracking-[0.18em] text-[#64748B]">Captured</p>
-                <p className="mt-1 font-medium text-[#0F172A]">
+              <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-4 py-3">
+                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Captured</p>
+                <p className="mt-1 font-medium text-foreground">
                   {locationState?.capturedAt
                     ? `${format(locationState.capturedAt, 'h:mm a')} · ${formatDistanceToNow(locationState.capturedAt, { addSuffix: true })}`
                     : 'No live fix yet'}
@@ -322,8 +322,8 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
                 onClick={() => setIsRemote(false)}
                 className={`rounded-md border px-4 py-4 text-left transition-all ${
                   !isRemote
-                    ? 'border-[#8b5cf6] bg-[#6c5ce7]/5 text-[#0C4A6E] shadow-sm'
-                    : 'border-[rgba(15,23,42,0.08)] bg-white text-[#475569] hover:border-[#8b5cf6]/30'
+                    ? 'border-primary bg-primary/5 text-[#0C4A6E] shadow-sm'
+                    : 'border-[rgba(15,23,42,0.08)] bg-card text-ink-2 hover:border-primary/30'
                 }`}
               >
                 <Building2 className="mb-3 h-5 w-5" />
@@ -335,8 +335,8 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
                 onClick={() => setIsRemote(true)}
                 className={`rounded-md border px-4 py-4 text-left transition-all ${
                   isRemote
-                    ? 'border-[#8b5cf6] bg-[#6c5ce7]/5 text-[#0C4A6E] shadow-sm'
-                    : 'border-[rgba(15,23,42,0.08)] bg-white text-[#475569] hover:border-[#8b5cf6]/30'
+                    ? 'border-primary bg-primary/5 text-[#0C4A6E] shadow-sm'
+                    : 'border-[rgba(15,23,42,0.08)] bg-card text-ink-2 hover:border-primary/30'
                 }`}
               >
                 <Home className="mb-3 h-5 w-5" />
@@ -348,7 +348,7 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
             <Button
               onClick={() => onCheckIn(isRemote)}
               disabled={!canCheckIn}
-              className="h-12 w-full rounded-md bg-[#6c5ce7] text-base text-white hover:bg-[#6c5ce7]/92"
+              className="h-12 w-full rounded-md bg-primary text-base text-primary-foreground hover:bg-primary/92"
             >
               <LogIn className="mr-2 h-5 w-5" />
               {isLoading ? 'Saving Attendance...' : `Check In ${isRemote ? 'Remotely' : 'From Office'}`}
@@ -371,13 +371,13 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#FCFEFF] px-4 py-3">
+            <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-4 py-3">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-[#475569]">
+                <div className="flex items-center gap-2 text-ink-2">
                   <Clock className="h-4 w-4" />
                   <span className="text-sm">Checked in at</span>
                 </div>
-                <span className="font-medium text-[#0F172A]">
+                <span className="font-medium text-foreground">
                   {checkInTime ? format(checkInTime, 'h:mm a') : '—'}
                 </span>
               </div>
@@ -388,7 +388,7 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
               onClick={isOnBreak ? onBreakEnd : onBreakStart}
               disabled={isLoading}
               className={`h-12 w-full rounded-md ${
-                isOnBreak ? 'border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-50' : 'bg-white'
+                isOnBreak ? 'border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-50' : 'bg-card'
               }`}
             >
               {isOnBreak ? (
@@ -414,7 +414,7 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
               {isLoading ? 'Saving Attendance...' : 'Check Out'}
             </Button>
 
-            <p className="text-sm text-[#64748B]">
+            <p className="text-sm text-muted-foreground">
               Check out will capture your latest device location before saving the final attendance record.
             </p>
           </div>

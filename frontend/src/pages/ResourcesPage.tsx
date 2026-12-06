@@ -102,7 +102,7 @@ export default function ResourcesPage() {
             initial={{ opacity: 0, scale: 0.98, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.08 }}
-            className="relative overflow-hidden rounded-[2rem] border border-brand-cyan/15 bg-white p-3 shadow-[0_24px_70px_rgba(6,182,212,0.13)]"
+            className="relative overflow-hidden rounded-[2rem] border border-brand-cyan/15 bg-card p-3 shadow-[0_24px_70px_rgba(6,182,212,0.13)]"
           >
             <img
               src={aiRoofEstimatorPreview}
@@ -143,7 +143,7 @@ export default function ResourcesPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.45, delay: index * 0.05 }}
-                  className="group rounded-[1.8rem] border border-border/60 bg-white p-7 shadow-[0_18px_46px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:shadow-[0_24px_58px_rgba(15,23,42,0.08)]"
+                  className="group rounded-[1.8rem] border border-border/60 bg-card p-7 shadow-[0_18px_46px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:shadow-[0_24px_58px_rgba(15,23,42,0.08)]"
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-brand-cyan/15 bg-brand-cyan/[0.06]">
                     <Icon className="h-5 w-5 text-brand-cyan" />
@@ -186,7 +186,7 @@ export default function ResourcesPage() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.4, delay: index * 0.05 }}
-                  className="flex gap-4 rounded-[1.3rem] border border-border/60 bg-white p-5"
+                  className="flex gap-4 rounded-[1.3rem] border border-border/60 bg-card p-5"
                 >
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-cyan text-sm font-bold text-white">
                     {index + 1}
@@ -211,7 +211,7 @@ export default function ResourcesPage() {
               source of truth.
             </p>
           </div>
-          <div className="rounded-[2rem] border border-border/60 bg-white p-8 shadow-[0_18px_50px_rgba(15,23,42,0.06)] md:p-10">
+          <div className="rounded-[2rem] border border-border/60 bg-card p-8 shadow-[0_18px_50px_rgba(15,23,42,0.06)] md:p-10">
             {["Sales scripts and follow-up notes", "Estimate and quote checklist", "Production and permit handoff", "Invoice and payment reminder workflow"].map((item) => (
               <div key={item} className="flex items-start gap-3 border-b border-border/60 py-4 last:border-b-0">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand-green" />

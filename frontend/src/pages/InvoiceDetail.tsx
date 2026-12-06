@@ -1,5 +1,5 @@
 // src/pages/InvoiceDetail.tsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,11 @@ import {
 import { cn } from "@/lib/utils";
 import type { InvoiceEntity } from "@/features/invoices/services/invoice-service";
 import { InvoicePaymentLink } from "@/features/billing/components/InvoicePaymentLink";
+import { Card, Chip, PageHead } from "@/components/planora/tpl/ui";
+import TplIcon from "@/components/planora/tpl/Icon";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import "./finance-tpl/finance-tpl.css";
+import "./invoices-planora.css";
 
 // ============================================
 // TYPES
@@ -112,33 +117,55 @@ const isOverdue = (dueDate?: string, status?: string) => {
 // SUB-COMPONENTS
 // ============================================
 
-const InfoRow = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value?: string | null }) => {
+const InfoRow = ({ icon: RowIcon, label, value }: { icon: LucideIcon; label: string; value?: string | null }) => {
   if (!value) return null;
   return (
-    <div className="flex items-start gap-3 py-2">
-      <Icon size={15} className="text-[#94A3B8] mt-0.5 shrink-0" />
+    <div className="fin-info-row">
+      <RowIcon size={15} />
       <div>
-        <p className="text-xs text-[#94A3B8]">{label}</p>
-        <p className="text-sm text-[#0F172A]">{value}</p>
+        <small>{label}</small>
+        <strong>{value}</strong>
       </div>
     </div>
   );
 };
 
-const SectionCard = ({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 16 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
-  >
-    <div className="px-6 py-4 border-b border-[rgba(15,23,42,0.06)] flex items-center gap-2">
-      <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
-        <Icon size={16} className="text-[#6c5ce7]" />
+/** Template `.card` with a `.card-head` (icon tile + title). */
+const SectionCard = ({ title, icon: SectionIcon, className, children }: { title: string; icon: LucideIcon; className?: string; children: React.ReactNode }) => (
+  <Card className={cn("fin-card", className)} d={460}>
+    <header className="card-head rv" style={{ "--i": 0 } as CSSProperties}>
+      <div>
+        <h3>
+          <span className="fin-sec-title">
+            <span className="ct-kpi-ic fin-sec-ic" style={{ "--kc": "var(--accent)" } as CSSProperties}>
+              <SectionIcon size={16} />
+            </span>
+            {title}
+          </span>
+        </h3>
       </div>
-      <h3 className="font-semibold text-[#0F172A]">{title}</h3>
+    </header>
+    <div className="fin-sec-body">{children}</div>
+  </Card>
+);
+
+const STATUS_TONE: Record<string, string> = {
+  DRAFT: "accent",
+  SENT: "blue",
+  VIEWED: "blue",
+  PAID: "green",
+  PARTIALLY_PAID: "amber",
+  OVERDUE: "red",
+  CANCELLED: "muted",
+};
+
+/** `.pl-tpl` page frame (template `<main>` reveal timings + Contacts page grid). */
+const DetailFrame = ({ className, children }: { className?: string; children: React.ReactNode }) => (
+  <div className="pl-tpl inv-planora">
+    <div className="main quick settled">
+      <div className={cn("contacts fin-page inv-page inv-detail", className)}>{children}</div>
     </div>
-    <div className="p-6">{children}</div>
-  </motion.div>
+  </div>
 );
 
 // ============================================
@@ -309,29 +336,40 @@ const InvoiceDetailPage = () => {
   // Loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-        <Loader2 size={32} className="animate-spin text-[#6c5ce7]" />
-      </div>
+      <DetailFrame>
+        <Card className="fin-card" d={0}>
+          <div className="empty fin-loading" role="status" aria-live="polite">
+            <span className="empty-ic">
+              <TplIcon name="refresh" size={22} className="fin-spin" />
+            </span>
+            <strong>Loading invoice...</strong>
+          </div>
+        </Card>
+      </DetailFrame>
     );
   }
 
   if (!invoice) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-4">
-        <Receipt size={48} className="text-[#94A3B8]" />
-        <h2 className="text-xl font-bold text-[#0F172A]">Invoice Not Found</h2>
-        <p className="text-[#475569]">The invoice you're looking for doesn't exist or has been deleted.</p>
-        <Button onClick={() => navigate("/invoice")} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
-          Back to Invoices
-        </Button>
-      </div>
+      <DetailFrame>
+        <Card className="fin-card" d={0}>
+          <div className="empty inv-empty">
+            <Illustration name="estimateSheet" />
+            <strong>Invoice Not Found</strong>
+            <p>The invoice you're looking for doesn't exist or has been deleted.</p>
+            <button type="button" className="btn accent sm" onClick={() => navigate("/invoice")}>
+              Back to Invoices
+            </button>
+          </div>
+        </Card>
+      </DetailFrame>
     );
   }
 
   const overdue = isOverdue(invoice.dueDate, invoice.status);
   const effectiveStatus = overdue && invoice.status?.toUpperCase() !== "PAID" ? "OVERDUE" : invoice.status?.toUpperCase();
   const statusConfig = getStatusConfig(effectiveStatus || "DRAFT");
-  const StatusIcon = statusConfig.icon;
+  const statusTone = STATUS_TONE[effectiveStatus || "DRAFT"] || "muted";
 
   const clientName = invoice.client?.clientName || invoice.clientBusinessName || "Client";
   const clientEmail = invoice.clientEmail || invoice.client?.primaryEmail;
@@ -346,298 +384,286 @@ const InvoiceDetailPage = () => {
     ? [invoice.businessAddress.address, invoice.businessAddress.city, invoice.businessAddress.province, invoice.businessAddress.postalCode].filter(Boolean).join(", ")
     : "";
 
+  // Roofing job the invoice bills (project / title, when the API returns one) and its job site.
+  const linked = invoice as InvoiceData & { project?: { name?: string | null; address?: string | null } | null; title?: string | null };
+  const jobName = linked.project?.name || linked.title || "";
+  const jobSite = linked.project?.address || clientAddr;
+
+  const canCollect = invoice.status?.toUpperCase() !== "PAID" && invoice.status?.toUpperCase() !== "CANCELLED";
+  const busyIcon = (key: string, name: string) =>
+    actionLoading === key ? <Loader2 size={15} className="fin-spin" /> : <TplIcon name={name} size={15} />;
+
+  const tiles = [
+    { label: "Total Amount", value: formatCurrency(invoice.total, invoice.currency), icon: "dollar", tone: "var(--accent)" },
+    { label: "Amount Paid", value: formatCurrency(invoice.amountPaid, invoice.currency), icon: "checkCircle", tone: "var(--green)" },
+    { label: "Amount Due", value: formatCurrency(invoice.amountDue, invoice.currency), icon: overdue ? "info" : "clock", tone: overdue ? "var(--red)" : "var(--amber)" },
+    { label: "Due Date", value: formatDate(invoice.dueDate), icon: "calendar", tone: overdue ? "var(--red)" : "var(--muted)" },
+  ];
+
   return (
-    <div data-guidance="invoice-details" className="min-h-screen bg-[#F8FAFC]">
-      {/* Header */}
-      <header className="sticky top-0 z-30 backdrop-blur-xl bg-white/80 border-b border-[rgba(15,23,42,0.06)]">
-        <div className="flex h-16 items-center justify-between px-6">
-          <div className="flex items-center gap-4">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => navigate("/invoice")}
-              className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#475569] transition-colors"
+    <>
+      <div data-guidance="invoice-details" className="pl-tpl inv-planora">
+        <div className="main quick settled">
+          <div className={cn("contacts fin-page inv-page inv-detail", isMobile && "fin-has-mbar")}>
+            <PageHead
+              eyebrow="Invoices"
+              title={invoice.invoiceNumber || "Invoice"}
+              sub={
+                <span className="fin-head-sub">
+                  <Chip tone={statusTone} dot>{statusConfig.label}</Chip>
+                  <span>Billed to {clientName}</span>
+                </span>
+              }
             >
-              <ArrowLeft size={20} />
-            </motion.button>
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-[#475569]">Invoices</span>
-              <span className="text-[#94A3B8]">/</span>
-              <span className="font-medium text-[#0F172A]">{invoice.invoiceNumber}</span>
-            </div>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold",
-                statusConfig.bg,
-                statusConfig.text
+              <button type="button" className="icon-btn fin-icon-outline" onClick={() => navigate("/invoice")} aria-label="Back to invoices" title="Back to invoices">
+                <TplIcon name="arrowLeft" size={17} />
+              </button>
+              {!isMobile && (
+                <>
+                  {canCollect && (
+                    <>
+                      <button type="button" className="btn outline" onClick={handleSend} disabled={!!actionLoading}>
+                        {busyIcon("send", "send")}
+                        Send
+                      </button>
+                      <button type="button" className="btn outline" onClick={() => setPaymentSheetOpen(true)} disabled={!!actionLoading}>
+                        {busyIcon("paid", "dollar")}
+                        Record Payment
+                      </button>
+                    </>
+                  )}
+                  <button type="button" className="btn outline" onClick={handleDownload} disabled={!!actionLoading}>
+                    {busyIcon("download", "download")}
+                    PDF
+                  </button>
+                  <button type="button" className="btn accent" onClick={handleDuplicate} disabled={!!actionLoading}>
+                    {busyIcon("duplicate", "copy")}
+                    Duplicate
+                  </button>
+                </>
               )}
-            >
-              <StatusIcon size={12} />
-              {statusConfig.label}
-            </span>
-          </div>
+            </PageHead>
 
-          <div className="flex items-center gap-2">
-            {invoice.status?.toUpperCase() !== "PAID" && invoice.status?.toUpperCase() !== "CANCELLED" && (
-              <>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleSend}
-                  disabled={!!actionLoading}
-                  className={cn("rounded-md border-[rgba(15,23,42,0.06)]", isMobile && "hidden")}
-                >
-                  {actionLoading === "send" ? <Loader2 size={14} className="animate-spin mr-1.5" /> : <Send size={14} className="mr-1.5" />}
-                  Send
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setPaymentSheetOpen(true)}
-                  disabled={!!actionLoading}
-                  className={cn("rounded-md border-green-200 text-green-600 hover:bg-green-50", isMobile && "hidden")}
-                >
-                  {actionLoading === "paid" ? <Loader2 size={14} className="animate-spin mr-1.5" /> : <CreditCard size={14} className="mr-1.5" />}
-                  Record Payment
-                </Button>
-              </>
-            )}
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleDownload}
-              disabled={!!actionLoading}
-              className={cn("rounded-md border-[rgba(15,23,42,0.06)]", isMobile && "hidden")}
-            >
-              {actionLoading === "download" ? <Loader2 size={14} className="animate-spin mr-1.5" /> : <Download size={14} className="mr-1.5" />}
-              PDF
-            </Button>
-            {!isMobile && (
-              <Button
-                size="sm"
-                onClick={handleDuplicate}
-                disabled={!!actionLoading}
-                className="rounded-md bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
-              >
-                {actionLoading === "duplicate" ? <Loader2 size={14} className="animate-spin mr-1.5" /> : <Copy size={14} className="mr-1.5" />}
-                Duplicate
-              </Button>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Content */}
-      <div className={cn("max-w-5xl mx-auto space-y-6 p-6", isMobile && "pb-28 px-4 pt-4")}>
-        <InvoicePaymentLink key={invoice.id} invoice={invoice} onRefresh={async () => {
-          const updated = await getInvoiceById(invoice.id);
-          if (currentInvoiceId.current === invoice.id) setInvoice(updated);
-        }} />
-        {/* Summary Cards */}
-        <div
-          className={cn(
-            isMobile
-              ? "flex gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              : "grid grid-cols-1 gap-4 md:grid-cols-4"
-          )}
-        >
-          {[
-            { label: "Total Amount", value: formatCurrency(invoice.total, invoice.currency), icon: DollarSign, color: "bg-[#6c5ce7]/10 text-[#6c5ce7]" },
-            { label: "Amount Paid", value: formatCurrency(invoice.amountPaid, invoice.currency), icon: CheckCircle2, color: "bg-green-100 text-green-600" },
-            { label: "Amount Due", value: formatCurrency(invoice.amountDue, invoice.currency), icon: overdue ? AlertTriangle : Clock3, color: overdue ? "bg-red-100 text-red-600" : "bg-amber-100 text-amber-600" },
-            { label: "Due Date", value: formatDate(invoice.dueDate), icon: CalendarDays, color: overdue ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-600" },
-          ].map((card, i) => (
-            <motion.div
-              key={card.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className={cn("bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5", isMobile && "min-w-[220px]")}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs text-[#94A3B8] uppercase tracking-wider">{card.label}</p>
-                <div className={cn("w-8 h-8 rounded-md flex items-center justify-center", card.color.split(" ")[0])}>
-                  <card.icon size={16} className={card.color.split(" ")[1]} />
-                </div>
-              </div>
-              <p className="text-xl font-bold text-[#0F172A]">{card.value}</p>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Two-column layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Billed By */}
-          <SectionCard title="Billed By" icon={Building2}>
-            <div className="space-y-1">
-              <p className="font-semibold text-[#0F172A] text-lg">{invoice.businessName || "Your Business"}</p>
-              <InfoRow icon={Mail} label="Email" value={invoice.businessEmail} />
-              <InfoRow icon={Phone} label="Phone" value={invoice.businessPhone} />
-              <InfoRow icon={MapPin} label="Address" value={bizAddr} />
-              <InfoRow icon={Hash} label="GST/HST #" value={invoice.businessGstHstNumber} />
-            </div>
-          </SectionCard>
-
-          {/* Billed To */}
-          <SectionCard title="Billed To" icon={Users}>
-            <div className="space-y-1">
-              <p className="font-semibold text-[#0F172A] text-lg">{clientName}</p>
-              <InfoRow icon={Mail} label="Email" value={clientEmail} />
-              <InfoRow icon={Phone} label="Phone" value={clientPhone} />
-              <InfoRow icon={MapPin} label="Address" value={clientAddr} />
-              <InfoRow icon={Hash} label="GST/HST #" value={invoice.clientGstHstNumber || invoice.client?.clientName ? undefined : undefined} />
-            </div>
-          </SectionCard>
-        </div>
-
-        {/* Line Items */}
-        <SectionCard title="Invoice Items" icon={Receipt}>
-          {isMobile ? (
-            <div className="space-y-3">
-              {(invoice.items || []).map((item, index) => (
-                <div
-                  key={item.id || index}
-                  className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-xs uppercase tracking-wide text-[#94A3B8]">Item {index + 1}</p>
-                      <p className="mt-1 text-sm font-semibold text-[#0F172A]">{item.description || "-"}</p>
-                    </div>
-                    <p className="text-sm font-semibold text-[#6c5ce7]">{formatCurrency(item.amount, invoice.currency)}</p>
+            {/* Summary (template Contacts `.ct-kpis`) */}
+            <div className="ct-kpis" style={{ "--n": 4 } as CSSProperties}>
+              {tiles.map((tile, index) => (
+                <Card key={tile.label} className="ct-kpi" d={160 + index * 80} style={{ "--kc": tile.tone } as CSSProperties}>
+                  <span className="ct-kpi-ic rv" style={{ "--i": 0 } as CSSProperties}>
+                    <TplIcon name={tile.icon} size={19} stroke={2} />
+                  </span>
+                  <div>
+                    <small className="rv" style={{ "--i": 1 } as CSSProperties}>{tile.label}</small>
+                    <strong className="rv" style={{ "--i": 2 } as CSSProperties}>{tile.value}</strong>
                   </div>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-xl bg-white px-3 py-2">
-                      <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Qty</p>
-                      <p className="mt-1 text-sm font-medium text-[#0F172A]">{Number(item.quantity || 0).toFixed(2)}</p>
-                    </div>
-                    <div className="rounded-xl bg-white px-3 py-2">
-                      <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Rate</p>
-                      <p className="mt-1 text-sm font-medium text-[#0F172A]">{formatCurrency(item.unitPrice, invoice.currency)}</p>
-                    </div>
-                  </div>
-                </div>
+                </Card>
               ))}
             </div>
-          ) : (
-            <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)]">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-[#F8FAFC]">
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">#</th>
-                    <th className="text-left py-3 px-4 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Description</th>
-                    <th className="text-right py-3 px-4 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Qty</th>
-                    <th className="text-right py-3 px-4 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Rate</th>
-                    <th className="text-right py-3 px-4 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(invoice.items || []).map((item, index) => (
-                    <tr key={item.id || index} className="border-t border-[rgba(15,23,42,0.06)] hover:bg-[#F8FAFC]/50">
-                      <td className="py-3 px-4 text-[#94A3B8]">{index + 1}</td>
-                      <td className="py-3 px-4 text-[#0F172A] font-medium">{item.description || "-"}</td>
-                      <td className="py-3 px-4 text-right text-[#475569]">{Number(item.quantity || 0).toFixed(2)}</td>
-                      <td className="py-3 px-4 text-right text-[#475569]">{formatCurrency(item.unitPrice, invoice.currency)}</td>
-                      <td className="py-3 px-4 text-right font-semibold text-[#0F172A]">{formatCurrency(item.amount, invoice.currency)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
 
-          {/* Totals */}
-          <div className={cn("mt-4 space-y-2 text-sm", isMobile ? "w-full" : "ml-auto max-w-xs")}>
-            <div className="flex justify-between py-1">
-              <span className="text-[#94A3B8]">Subtotal</span>
-              <span className="text-[#0F172A] font-medium">{formatCurrency(invoice.subtotal, invoice.currency)}</span>
-            </div>
-            {(invoice.taxAmount || 0) > 0 && (
-              <div className="flex justify-between py-1">
-                <span className="text-[#94A3B8]">Tax{invoice.taxRate ? ` (${invoice.taxRate}%)` : ""}</span>
-                <span className="text-[#0F172A]">{formatCurrency(invoice.taxAmount, invoice.currency)}</span>
-              </div>
-            )}
-            {(invoice.discountAmount || 0) > 0 && (
-              <div className="flex justify-between py-1">
-                <span className="text-[#94A3B8]">Discount</span>
-                <span className="text-green-600">-{formatCurrency(invoice.discountAmount, invoice.currency)}</span>
-              </div>
-            )}
-            <div className="flex justify-between py-2 border-t border-[rgba(15,23,42,0.06)]">
-              <span className="font-bold text-[#0F172A]">Total</span>
-              <span className="font-bold text-xl text-[#6c5ce7]">{formatCurrency(invoice.total, invoice.currency)}</span>
-            </div>
-            {(invoice.amountPaid || 0) > 0 && (
-              <>
-                <div className="flex justify-between py-1">
-                  <span className="text-[#94A3B8]">Paid</span>
-                  <span className="text-green-600">{formatCurrency(invoice.amountPaid, invoice.currency)}</span>
-                </div>
-                <div className="flex justify-between py-2 border-t border-[rgba(15,23,42,0.06)]">
-                  <span className="font-bold text-[#0F172A]">Balance Due</span>
-                  <span className={cn("font-bold text-lg", overdue ? "text-red-600" : "text-[#0F172A]")}>{formatCurrency(invoice.amountDue, invoice.currency)}</span>
-                </div>
-              </>
-            )}
-          </div>
-        </SectionCard>
+            <div className="fin-split inv-detail-split">
+              {/* Invoice preview (the document the client receives) */}
+              <Card className="fin-card inv-doc" d={460}>
+                <header className="inv-doc-head rv" style={{ "--i": 0 } as CSSProperties}>
+                  <div className="inv-doc-brand">
+                    <span className="ct-kpi-ic fin-sec-ic" style={{ "--kc": "var(--accent)" } as CSSProperties}>
+                      <Receipt size={18} />
+                    </span>
+                    <div className="person-text">
+                      <strong>{invoice.businessName || "Your Business"}</strong>
+                      {bizAddr ? <small>{bizAddr}</small> : null}
+                    </div>
+                  </div>
+                  <div className="inv-doc-title">
+                    <span>Invoice</span>
+                    <strong>{invoice.invoiceNumber}</strong>
+                    <small>
+                      Issued {formatDate(invoice.issueDate || invoice.createdAt)} · Due {formatDate(invoice.dueDate)}
+                    </small>
+                  </div>
+                </header>
 
-        {/* Notes & Terms */}
-        {(invoice.notes || invoice.terms) && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {invoice.notes && (
-              <SectionCard title="Notes" icon={FileText}>
-                <p className="text-sm text-[#475569] whitespace-pre-wrap">{invoice.notes}</p>
-              </SectionCard>
-            )}
-            {invoice.terms && (
-              <SectionCard title="Terms & Conditions" icon={FileText}>
-                <p className="text-sm text-[#475569] whitespace-pre-wrap">{invoice.terms}</p>
-              </SectionCard>
-            )}
-          </div>
-        )}
-
-        {(invoice.payments?.length || invoice.sentAt || invoice.paidAt) && (
-          <SectionCard title="Activity" icon={CreditCard}>
-            <div className="space-y-3">
-              {invoice.sentAt ? (
-                <div className="flex items-center justify-between rounded-md bg-[#F8FAFC] px-4 py-3">
-                  <span className="text-sm text-[#475569]">Invoice sent</span>
-                  <span className="text-sm font-medium text-[#0F172A]">{formatDate(invoice.sentAt)}</span>
+                <div className="fin-grid-2 inv-doc-parties">
+                  <section>
+                    <h4 className="inv-doc-label">Billed By</h4>
+                    <p className="fin-party">{invoice.businessName || "Your Business"}</p>
+                    <InfoRow icon={Mail} label="Email" value={invoice.businessEmail} />
+                    <InfoRow icon={Phone} label="Phone" value={invoice.businessPhone} />
+                    <InfoRow icon={MapPin} label="Address" value={bizAddr} />
+                    <InfoRow icon={Hash} label="GST/HST #" value={invoice.businessGstHstNumber} />
+                  </section>
+                  <section>
+                    <h4 className="inv-doc-label">Billed To</h4>
+                    <p className="fin-party">{clientName}</p>
+                    <InfoRow icon={Mail} label="Email" value={clientEmail} />
+                    <InfoRow icon={Phone} label="Phone" value={clientPhone} />
+                    <InfoRow icon={MapPin} label="Address" value={clientAddr} />
+                  </section>
                 </div>
-              ) : null}
-              {invoice.payments?.map((payment) => (
-                <div key={payment.id} className="rounded-md border border-[rgba(15,23,42,0.06)] px-4 py-3">
-                  <div className="flex items-center justify-between gap-4">
+
+                {jobName || jobSite ? (
+                  <div className="inv-doc-job">
+                    <TplIcon name="home" size={16} />
+                    <div className="person-text">
+                      <small>Roofing job</small>
+                      <strong>{[jobName, jobSite].filter(Boolean).join(" · ")}</strong>
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* Line Items */}
+                <h4 className="inv-doc-label">Invoice Items</h4>
+                {isMobile ? (
+                  <div className="fin-m-list">
+                    {(invoice.items || []).map((item, index) => (
+                      <div key={item.id || index} className="fin-inset">
+                        <div className="fin-item-head">
+                          <div className="person-text">
+                            <small>Item {index + 1}</small>
+                            <strong>{item.description || "-"}</strong>
+                          </div>
+                          <strong className="fin-text-accent">{formatCurrency(item.amount, invoice.currency)}</strong>
+                        </div>
+                        <div className="fin-dl">
+                          <div>
+                            <small>Qty</small>
+                            <strong>{Number(item.quantity || 0).toFixed(2)}</strong>
+                          </div>
+                          <div>
+                            <small>Rate</small>
+                            <strong>{formatCurrency(item.unitPrice, invoice.currency)}</strong>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="table-wrap">
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Description</th>
+                          <th className="num">Qty</th>
+                          <th className="num">Rate</th>
+                          <th className="num">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(invoice.items || []).map((item, index) => (
+                          <tr key={item.id || index}>
+                            <td className="muted">{index + 1}</td>
+                            <td><strong>{item.description || "-"}</strong></td>
+                            <td className="num muted">{Number(item.quantity || 0).toFixed(2)}</td>
+                            <td className="num muted">{formatCurrency(item.unitPrice, invoice.currency)}</td>
+                            <td className="num"><strong>{formatCurrency(item.amount, invoice.currency)}</strong></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {/* Totals */}
+                <div className={cn("fin-totals", isMobile && "full")}>
+                  <div>
+                    <span>Subtotal</span>
+                    <strong>{formatCurrency(invoice.subtotal, invoice.currency)}</strong>
+                  </div>
+                  {(invoice.taxAmount || 0) > 0 && (
                     <div>
-                      <p className="text-sm font-medium text-[#0F172A]">{payment.paymentMethod.replace(/_/g, " ")}</p>
-                      <p className="text-xs text-[#94A3B8]">{formatDate(payment.paymentDate)}</p>
+                      <span>Tax{invoice.taxRate ? ` (${invoice.taxRate}%)` : ""}</span>
+                      <strong>{formatCurrency(invoice.taxAmount, invoice.currency)}</strong>
                     </div>
-                    <span className="text-sm font-semibold text-green-600">{formatCurrency(payment.amount, invoice.currency)}</span>
+                  )}
+                  {(invoice.discountAmount || 0) > 0 && (
+                    <div>
+                      <span>Discount</span>
+                      <strong className="fin-text-green">-{formatCurrency(invoice.discountAmount, invoice.currency)}</strong>
+                    </div>
+                  )}
+                  <div className="grand">
+                    <span>Total</span>
+                    <strong>{formatCurrency(invoice.total, invoice.currency)}</strong>
                   </div>
-                  {payment.reference || payment.notes ? (
-                    <p className="mt-2 text-xs text-[#475569]">
-                      {[payment.reference, payment.notes].filter(Boolean).join(" · ")}
-                    </p>
-                  ) : null}
+                  {(invoice.amountPaid || 0) > 0 && (
+                    <>
+                      <div>
+                        <span>Paid</span>
+                        <strong className="fin-text-green">{formatCurrency(invoice.amountPaid, invoice.currency)}</strong>
+                      </div>
+                      <div className="grand">
+                        <span>Balance Due</span>
+                        <strong className={cn(overdue && "fin-text-red")}>{formatCurrency(invoice.amountDue, invoice.currency)}</strong>
+                      </div>
+                    </>
+                  )}
                 </div>
-              ))}
+
+                {/* Notes & Terms */}
+                {(invoice.notes || invoice.terms) && (
+                  <div className="fin-grid-2 inv-doc-notes">
+                    {invoice.notes && (
+                      <section>
+                        <h4 className="inv-doc-label">Notes</h4>
+                        <p className="fin-prose">{invoice.notes}</p>
+                      </section>
+                    )}
+                    {invoice.terms && (
+                      <section>
+                        <h4 className="inv-doc-label">Terms & Conditions</h4>
+                        <p className="fin-prose">{invoice.terms}</p>
+                      </section>
+                    )}
+                  </div>
+                )}
+              </Card>
+
+              {/* Right rail */}
+              <div className="fin-rail">
+                <Card className="fin-card inv-paylink" d={520}>
+                  <InvoicePaymentLink key={invoice.id} invoice={invoice} onRefresh={async () => {
+                    const updated = await getInvoiceById(invoice.id);
+                    if (currentInvoiceId.current === invoice.id) setInvoice(updated);
+                  }} />
+                </Card>
+
+                {(invoice.payments?.length || invoice.sentAt || invoice.paidAt) && (
+                  <SectionCard title="Activity" icon={CreditCard}>
+                    <div className="fin-m-list">
+                      {invoice.sentAt ? (
+                        <div className="fin-inset fin-item-head">
+                          <span className="muted">Invoice sent</span>
+                          <strong>{formatDate(invoice.sentAt)}</strong>
+                        </div>
+                      ) : null}
+                      {invoice.payments?.map((payment) => (
+                        <div key={payment.id} className="fin-inset">
+                          <div className="fin-item-head">
+                            <div className="person-text">
+                              <strong>{payment.paymentMethod.replace(/_/g, " ")}</strong>
+                              <small>{formatDate(payment.paymentDate)}</small>
+                            </div>
+                            <strong className="fin-text-green">{formatCurrency(payment.amount, invoice.currency)}</strong>
+                          </div>
+                          {payment.reference || payment.notes ? (
+                            <p className="fin-hint muted">
+                              {[payment.reference, payment.notes].filter(Boolean).join(" · ")}
+                            </p>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  </SectionCard>
+                )}
+
+                {/* Invoice Meta */}
+                <p className="muted fin-meta">
+                  Invoice #{invoice.invoiceNumber} · Created {formatDate(invoice.createdAt)} · {invoice.currency}
+                </p>
+              </div>
             </div>
-          </SectionCard>
-        )}
-
-        {/* Invoice Meta */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center py-6 text-xs text-[#94A3B8]"
-        >
-          Invoice #{invoice.invoiceNumber} · Created {formatDate(invoice.createdAt)} · {invoice.currency}
-        </motion.div>
+          </div>
+        </div>
       </div>
-
       <Drawer open={paymentSheetOpen} onOpenChange={setPaymentSheetOpen}>
         <DrawerContent className="max-h-[88dvh]">
           <DrawerHeader>
@@ -647,15 +673,15 @@ const InvoiceDetailPage = () => {
             </DrawerDescription>
           </DrawerHeader>
           <div className="space-y-5 px-5 pb-6">
-            <div className="rounded-2xl bg-[#F8FAFC] p-4">
+            <div className="rounded-2xl bg-soft p-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#94A3B8]">Outstanding</span>
-                <span className="font-semibold text-[#0F172A]">{formatCurrency(invoice.amountDue, invoice.currency)}</span>
+                <span className="text-muted-foreground">Outstanding</span>
+                <span className="font-semibold text-foreground">{formatCurrency(invoice.amountDue, invoice.currency)}</span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[#475569]">Amount</label>
+              <label className="text-sm font-medium text-ink-2">Amount</label>
               <Input
                 inputMode="decimal"
                 value={paymentAmount}
@@ -665,7 +691,7 @@ const InvoiceDetailPage = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[#475569]">Method</label>
+              <label className="text-sm font-medium text-ink-2">Method</label>
               <Select value={paymentMethod} onValueChange={setPaymentMethod}>
                 <SelectTrigger className="h-11 rounded-xl border-[rgba(15,23,42,0.06)]">
                   <SelectValue />
@@ -681,7 +707,7 @@ const InvoiceDetailPage = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[#475569]">Notes</label>
+              <label className="text-sm font-medium text-ink-2">Notes</label>
               <Textarea
                 value={paymentNotes}
                 onChange={(event) => setPaymentNotes(event.target.value)}
@@ -690,7 +716,7 @@ const InvoiceDetailPage = () => {
               />
             </div>
           </div>
-          <DrawerFooter className="border-t bg-white">
+          <DrawerFooter className="border-t bg-card">
             <Button
               type="button"
               variant="outline"
@@ -701,7 +727,7 @@ const InvoiceDetailPage = () => {
             </Button>
             <Button
               type="button"
-              className="h-11 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90"
+              className="h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={handleRecordPayment}
               disabled={!!actionLoading || !paymentAmount}
             >
@@ -713,55 +739,38 @@ const InvoiceDetailPage = () => {
       </Drawer>
 
       {isMobile && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(15,23,42,0.06)] bg-white/95 px-3 py-3 backdrop-blur">
-          <div className="grid grid-cols-4 gap-2">
-            <Button
+        <div className="pl-tpl fin-mbar">
+          <div className="fin-mbar-grid">
+            <button
               type="button"
-              size="sm"
-              variant="outline"
+              className="btn outline sm"
               onClick={handleSend}
               disabled={!!actionLoading || invoice.status?.toUpperCase() === "PAID" || invoice.status?.toUpperCase() === "CANCELLED"}
-              className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] px-2 text-xs"
             >
-              <Send size={14} className="mr-1.5" />
+              <TplIcon name="send" size={15} />
               Send
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              size="sm"
-              variant="outline"
+              className="btn outline sm"
               onClick={() => setPaymentSheetOpen(true)}
               disabled={invoice.status?.toUpperCase() === "PAID" || invoice.status?.toUpperCase() === "CANCELLED"}
-              className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] px-2 text-xs"
             >
-              <CreditCard size={14} className="mr-1.5" />
+              <TplIcon name="dollar" size={15} />
               Payment
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={handleDownload}
-              disabled={!!actionLoading}
-              className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] px-2 text-xs"
-            >
-              <Download size={14} className="mr-1.5" />
+            </button>
+            <button type="button" className="btn outline sm" onClick={handleDownload} disabled={!!actionLoading}>
+              <TplIcon name="download" size={15} />
               PDF
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleDuplicate}
-              disabled={!!actionLoading}
-              className="h-11 rounded-xl bg-[#6c5ce7] px-2 text-xs text-white hover:bg-[#6c5ce7]/90"
-            >
-              <Copy size={14} className="mr-1.5" />
+            </button>
+            <button type="button" className="btn accent sm" onClick={handleDuplicate} disabled={!!actionLoading}>
+              <TplIcon name="copy" size={15} />
               Duplicate
-            </Button>
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

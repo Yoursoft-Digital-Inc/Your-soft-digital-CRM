@@ -200,9 +200,9 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#1264ff]", light: "bg-[#1264ff]/10", text: "text-[#1264ff]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
-    navy: { bg: "bg-[#0F172A]", light: "bg-[#0F172A]/10", text: "text-[#0F172A]" },
+    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
+    navy: { bg: "bg-[#0F172A]", light: "bg-[#0F172A]/10", text: "text-foreground" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
     blue: { bg: "bg-[#3B82F6]", light: "bg-[#3B82F6]/10", text: "text-[#3B82F6]" },
@@ -216,18 +216,18 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg transition-all overflow-hidden group"
+      className="relative bg-card rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+          <p className="text-sm text-muted-foreground mb-1">{title}</p>
+          <p className="text-xl sm:text-2xl font-bold text-foreground">
             {typeof value === "number" ? value.toLocaleString() : value}
           </p>
           {subtitle && (
-            <p className="text-xs text-[#94A3B8] mt-1">{subtitle}</p>
+            <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>
           )}
         </div>
         <div className={cn("w-12 h-12 rounded-md flex items-center justify-center", colors.light)}>
@@ -263,12 +263,12 @@ const ServiceRow = ({
   const CategoryIcon = categoryInfo.icon;
 
   return (
-    <TableRow className="group hover:bg-[#F8FAFC]">
+    <TableRow className="group hover:bg-soft">
       <TableCell>
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff]"
+          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
         />
       </TableCell>
       <TableCell>
@@ -280,11 +280,11 @@ const ServiceRow = ({
             <CategoryIcon size={18} style={{ color: categoryInfo.color }} />
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] group-hover:text-[#1264ff] transition-colors">
+            <p className="font-medium text-foreground group-hover:text-primary transition-colors">
               {service.name}
             </p>
             {service.description && (
-              <p className="text-sm text-[#94A3B8] truncate max-w-[250px]">
+              <p className="text-sm text-muted-foreground truncate max-w-[250px]">
                 {service.description}
               </p>
             )}
@@ -300,12 +300,12 @@ const ServiceRow = ({
         </span>
       </TableCell>
       <TableCell>
-        <span className="font-semibold text-[#0F172A]">
+        <span className="font-semibold text-foreground">
           {formatCurrency(service.basePrice)}
         </span>
       </TableCell>
       <TableCell>
-        <span className="text-sm text-[#475569]">{formatDuration(service.durationMinutes)}</span>
+        <span className="text-sm text-ink-2">{formatDuration(service.durationMinutes)}</span>
       </TableCell>
       <TableCell>
         <span className={cn(
@@ -319,7 +319,7 @@ const ServiceRow = ({
         </span>
       </TableCell>
       <TableCell>
-        <span className="text-sm text-[#94A3B8]">{formatDate(service.createdAt)}</span>
+        <span className="text-sm text-muted-foreground">{formatDate(service.createdAt)}</span>
       </TableCell>
       <TableCell>
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -327,7 +327,7 @@ const ServiceRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onView}>
-                  <Eye size={16} className="text-[#475569]" />
+                  <Eye size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>View Details</TooltipContent>
@@ -335,7 +335,7 @@ const ServiceRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
-                  <Pencil size={16} className="text-[#475569]" />
+                  <Pencil size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Edit</TooltipContent>
@@ -344,7 +344,7 @@ const ServiceRow = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
+                <MoreVertical size={16} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -407,10 +407,10 @@ const ServiceCard = ({
       transition={{ delay }}
       whileHover={{ y: -4 }}
       className={cn(
-        "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
+        "relative bg-card rounded-md border overflow-hidden transition-all group cursor-pointer",
         isSelected
-          ? "border-[#1264ff] ring-2 ring-[#1264ff]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg"
+          ? "border-primary ring-2 ring-primary/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg"
       )}
       onClick={onView}
     >
@@ -422,7 +422,7 @@ const ServiceCard = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff] bg-white"
+          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary bg-card"
         />
       </div>
 
@@ -436,7 +436,7 @@ const ServiceCard = ({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm hover:bg-white"
+              className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm hover:bg-card"
             >
               <MoreHorizontal size={16} />
             </Button>
@@ -475,22 +475,22 @@ const ServiceCard = ({
             <CategoryIcon size={24} style={{ color: categoryInfo.color }} />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#1264ff] transition-colors">
+            <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
               {service.name}
             </h3>
             {service.description && (
-              <p className="text-sm text-[#94A3B8] truncate">{service.description}</p>
+              <p className="text-sm text-muted-foreground truncate">{service.description}</p>
             )}
           </div>
         </div>
 
         {/* Price */}
         <div className="mb-4">
-          <span className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+          <span className="text-xl sm:text-2xl font-bold text-foreground">
             {formatCurrency(service.basePrice)}
           </span>
           {service.durationMinutes > 0 && (
-            <span className="text-sm text-[#94A3B8] ml-2">/ {formatDuration(service.durationMinutes)}</span>
+            <span className="text-sm text-muted-foreground ml-2">/ {formatDuration(service.durationMinutes)}</span>
           )}
         </div>
 
@@ -505,7 +505,7 @@ const ServiceCard = ({
             <span className={cn("w-1.5 h-1.5 rounded-full", service.isActive ? "bg-green-500" : "bg-red-500")} />
             {service.isActive ? "Active" : "Inactive"}
           </span>
-          <span className="text-xs text-[#475569] flex items-center gap-1">
+          <span className="text-xs text-ink-2 flex items-center gap-1">
             <Clock size={12} />
             {formatDuration(service.durationMinutes)}
           </span>
@@ -519,7 +519,7 @@ const ServiceCard = ({
           >
             {categoryInfo.name}
           </span>
-          <span className="text-xs text-[#475569]">{formatDate(service.createdAt)}</span>
+          <span className="text-xs text-ink-2">{formatDate(service.createdAt)}</span>
         </div>
       </div>
     </motion.div>
@@ -609,41 +609,41 @@ const ServiceFormDialog = ({
         <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Service Name */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
+            <Label className="text-sm font-medium text-ink-2">
               Service Name <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
-              <Package size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <Package size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
               <Input
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g., Website Development, SEO Audit"
                 required
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Description</Label>
+            <Label className="text-sm font-medium text-ink-2">Description</Label>
             <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the service..."
               rows={3}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
             />
           </div>
 
           {/* Category */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Category</Label>
+            <Label className="text-sm font-medium text-ink-2">Category</Label>
             <Select
               value={formData.category}
               onValueChange={(val) => setFormData({ ...formData, category: val })}
             >
-              <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20">
+              <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="rounded-md">
@@ -665,9 +665,9 @@ const ServiceFormDialog = ({
           {/* Price & Duration row */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Base Price (CAD)</Label>
+              <Label className="text-sm font-medium text-ink-2">Base Price (CAD)</Label>
               <div className="relative">
-                <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   type="number"
                   step="0.01"
@@ -675,21 +675,21 @@ const ServiceFormDialog = ({
                   value={formData.basePrice}
                   onChange={(e) => setFormData({ ...formData, basePrice: e.target.value })}
                   placeholder="0.00"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Duration (minutes)</Label>
+              <Label className="text-sm font-medium text-ink-2">Duration (minutes)</Label>
               <div className="relative">
-                <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   type="number"
                   min="0"
                   value={formData.durationMinutes}
                   onChange={(e) => setFormData({ ...formData, durationMinutes: e.target.value })}
                   placeholder="60"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
@@ -748,7 +748,7 @@ const ServiceDetailDialog = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px] p-0 rounded-md overflow-hidden">
         {/* Header */}
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
+        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-teal-soft">
           <div className="flex items-start gap-4">
             <div
               className="w-14 h-14 rounded-md flex items-center justify-center flex-shrink-0"
@@ -758,7 +758,7 @@ const ServiceDetailDialog = ({
             </div>
             <div className="flex-1 min-w-0">
               <DialogHeader>
-                <DialogTitle className="text-xl font-bold text-[#0F172A]">
+                <DialogTitle className="text-xl font-bold text-foreground">
                   {service.name}
                 </DialogTitle>
               </DialogHeader>
@@ -785,28 +785,28 @@ const ServiceDetailDialog = ({
         <div className="p-6 space-y-5">
           {service.description && (
             <div>
-              <p className="text-xs text-[#94A3B8] uppercase tracking-wider mb-1">Description</p>
-              <p className="text-sm text-[#475569]">{service.description}</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Description</p>
+              <p className="text-sm text-ink-2">{service.description}</p>
             </div>
           )}
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-[#F8FAFC] rounded-md p-4">
-              <p className="text-xs text-[#94A3B8] uppercase tracking-wider mb-1">Base Price</p>
-              <p className="text-lg font-bold text-[#0F172A]">{formatCurrency(service.basePrice)}</p>
+            <div className="bg-soft rounded-md p-4">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Base Price</p>
+              <p className="text-lg font-bold text-foreground">{formatCurrency(service.basePrice)}</p>
             </div>
-            <div className="bg-[#F8FAFC] rounded-md p-4">
-              <p className="text-xs text-[#94A3B8] uppercase tracking-wider mb-1">Duration</p>
-              <p className="text-lg font-bold text-[#0F172A]">{formatDuration(service.durationMinutes)}</p>
+            <div className="bg-soft rounded-md p-4">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Duration</p>
+              <p className="text-lg font-bold text-foreground">{formatDuration(service.durationMinutes)}</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-[#94A3B8] uppercase tracking-wider mb-1">Created</p>
-              <p className="text-sm text-[#475569]">{formatDate(service.createdAt)}</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Created</p>
+              <p className="text-sm text-ink-2">{formatDate(service.createdAt)}</p>
             </div>
             <div>
-              <p className="text-xs text-[#94A3B8] uppercase tracking-wider mb-1">Last Updated</p>
-              <p className="text-sm text-[#475569]">{formatDate(service.updatedAt)}</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Last Updated</p>
+              <p className="text-sm text-ink-2">{formatDate(service.updatedAt)}</p>
             </div>
           </div>
         </div>
@@ -990,22 +990,22 @@ export default function ServicesPage() {
   // ============================================
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-background">
       <main className="flex-1">
         <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-6">
 
           {/* ── HEADER ── */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Services</h1>
-              <p className="text-sm text-[#94A3B8] mt-1">Manage your service catalog and offerings</p>
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground">Services</h1>
+              <p className="text-sm text-muted-foreground mt-1">Manage your service catalog and offerings</p>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" className="rounded-md border-[rgba(15,23,42,0.06)] text-[#475569]" onClick={fetchServices}>
+              <Button variant="outline" className="rounded-md border-[rgba(15,23,42,0.06)] text-ink-2" onClick={fetchServices}>
                 <RefreshCw size={16} className="mr-2" /> Refresh
               </Button>
               <Button
-                className="bg-[#1264ff] hover:bg-[#1264ff]/90 text-white rounded-md"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                 onClick={() => setShowCreateDialog(true)}
               >
                 <Plus size={16} className="mr-2" /> Add Service
@@ -1022,21 +1022,21 @@ export default function ServicesPage() {
           </div>
 
           {/* ── TOOLBAR ── */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4">
             <div className="flex items-center gap-3 flex-1">
               {/* Search */}
               <div className="relative flex-1 max-w-sm">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search services..."
-                  className="h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                  className="h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-ink-2"
                   >
                     <X size={14} />
                   </button>
@@ -1078,13 +1078,13 @@ export default function ServicesPage() {
 
             {/* View Toggle */}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[#94A3B8]">{filteredServices.length} services</span>
-              <div className="flex bg-[#F1F5F9] rounded-md p-1">
+              <span className="text-xs text-muted-foreground">{filteredServices.length} services</span>
+              <div className="flex bg-soft rounded-md p-1">
                 <button
                   onClick={() => setViewMode("list")}
                   className={cn(
                     "p-2 rounded-md transition-all",
-                    viewMode === "list" ? "bg-white shadow-sm text-[#1264ff]" : "text-[#94A3B8] hover:text-[#475569]"
+                    viewMode === "list" ? "bg-card shadow-sm text-primary" : "text-muted-foreground hover:text-ink-2"
                   )}
                 >
                   <List size={16} />
@@ -1093,7 +1093,7 @@ export default function ServicesPage() {
                   onClick={() => setViewMode("grid")}
                   className={cn(
                     "p-2 rounded-md transition-all",
-                    viewMode === "grid" ? "bg-white shadow-sm text-[#1264ff]" : "text-[#94A3B8] hover:text-[#475569]"
+                    viewMode === "grid" ? "bg-card shadow-sm text-primary" : "text-muted-foreground hover:text-ink-2"
                   )}
                 >
                   <LayoutGrid size={16} />
@@ -1105,26 +1105,26 @@ export default function ServicesPage() {
           {/* ── CONTENT ── */}
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 size={32} className="animate-spin text-[#1264ff]" />
+              <Loader2 size={32} className="animate-spin text-primary" />
             </div>
           ) : filteredServices.length === 0 ? (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="flex flex-col items-center justify-center py-20 bg-white rounded-md border border-[rgba(15,23,42,0.06)]"
+              className="flex flex-col items-center justify-center py-20 bg-card rounded-md border border-[rgba(15,23,42,0.06)]"
             >
-              <div className="w-16 h-16 rounded-full bg-[#1264ff]/10 flex items-center justify-center mb-4">
-                <Package size={32} className="text-[#1264ff]" />
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                <Package size={32} className="text-primary" />
               </div>
-              <h3 className="text-lg font-semibold text-[#0F172A]">No services found</h3>
-              <p className="text-sm text-[#94A3B8] mt-1 mb-4">
+              <h3 className="text-lg font-semibold text-foreground">No services found</h3>
+              <p className="text-sm text-muted-foreground mt-1 mb-4">
                 {searchQuery || statusFilter !== "all" || categoryFilter !== "all"
                   ? "Try adjusting your filters"
                   : "Get started by creating your first service"}
               </p>
               {!searchQuery && statusFilter === "all" && categoryFilter === "all" && (
                 <Button
-                  className="bg-[#1264ff] hover:bg-[#1264ff]/90 text-white rounded-md"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                   onClick={() => setShowCreateDialog(true)}
                 >
                   <Plus size={16} className="mr-2" /> Create Service
@@ -1133,23 +1133,23 @@ export default function ServicesPage() {
             </motion.div>
           ) : viewMode === "list" ? (
             /* LIST VIEW */
-            <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
+            <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-[#F8FAFC]">
+                  <TableRow className="bg-soft">
                     <TableHead className="w-12">
                       <Checkbox
                         checked={selectedIds.size === paginatedServices.length && paginatedServices.length > 0}
                         onCheckedChange={toggleSelectAll}
-                        className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff]"
+                        className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
                     </TableHead>
-                    <TableHead className="text-[#475569] font-semibold text-xs uppercase tracking-wider">Service</TableHead>
-                    <TableHead className="text-[#475569] font-semibold text-xs uppercase tracking-wider">Category</TableHead>
-                    <TableHead className="text-[#475569] font-semibold text-xs uppercase tracking-wider">Price</TableHead>
-                    <TableHead className="text-[#475569] font-semibold text-xs uppercase tracking-wider">Duration</TableHead>
-                    <TableHead className="text-[#475569] font-semibold text-xs uppercase tracking-wider">Status</TableHead>
-                    <TableHead className="text-[#475569] font-semibold text-xs uppercase tracking-wider">Created</TableHead>
+                    <TableHead className="text-ink-2 font-semibold text-xs uppercase tracking-wider">Service</TableHead>
+                    <TableHead className="text-ink-2 font-semibold text-xs uppercase tracking-wider">Category</TableHead>
+                    <TableHead className="text-ink-2 font-semibold text-xs uppercase tracking-wider">Price</TableHead>
+                    <TableHead className="text-ink-2 font-semibold text-xs uppercase tracking-wider">Duration</TableHead>
+                    <TableHead className="text-ink-2 font-semibold text-xs uppercase tracking-wider">Status</TableHead>
+                    <TableHead className="text-ink-2 font-semibold text-xs uppercase tracking-wider">Created</TableHead>
                     <TableHead className="w-24"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -1194,8 +1194,8 @@ export default function ServicesPage() {
 
           {/* ── PAGINATION ── */}
           {filteredServices.length > pageSize && (
-            <div className="flex items-center justify-between bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4">
-              <p className="text-sm text-[#94A3B8]">
+            <div className="flex items-center justify-between bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4">
+              <p className="text-sm text-muted-foreground">
                 Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filteredServices.length)} of {filteredServices.length}
               </p>
               <div className="flex items-center gap-1">
@@ -1209,13 +1209,13 @@ export default function ServicesPage() {
                   .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
                   .map((p, i, arr) => (
                     <React.Fragment key={p}>
-                      {i > 0 && arr[i - 1] !== p - 1 && <span className="text-[#94A3B8] px-1">…</span>}
+                      {i > 0 && arr[i - 1] !== p - 1 && <span className="text-muted-foreground px-1">…</span>}
                       <Button
                         variant={p === page ? "default" : "outline"}
                         size="icon"
                         className={cn(
                           "h-8 w-8 rounded-md text-xs",
-                          p === page && "bg-[#1264ff] hover:bg-[#1264ff]/90 text-white"
+                          p === page && "bg-primary hover:bg-primary/90 text-primary-foreground"
                         )}
                         onClick={() => setPage(p)}
                       >
@@ -1259,8 +1259,8 @@ export default function ServicesPage() {
       <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
         <AlertDialogContent className="rounded-md">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-[#0F172A]">Delete Service</AlertDialogTitle>
-            <AlertDialogDescription className="text-[#475569]">
+            <AlertDialogTitle className="text-foreground">Delete Service</AlertDialogTitle>
+            <AlertDialogDescription className="text-ink-2">
               Are you sure you want to delete <strong>"{deleteTarget?.name}"</strong>? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

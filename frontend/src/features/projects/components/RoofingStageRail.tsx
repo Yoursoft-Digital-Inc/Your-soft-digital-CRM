@@ -33,20 +33,20 @@ export function RoofingStageRail({
                 isCurrent
                   ? `${meta.border} ${meta.softBg} ${meta.accentText}`
                   : isCompleted
-                    ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]"
-                    : "border-[#E2E8F0] bg-white text-[#64748B]",
+                    ? "border-success/40 bg-success-soft text-success-ink"
+                    : "border-border bg-card text-muted-foreground",
               )}
             >
               <span
                 className={cn(
                   "h-2 w-2 rounded-full",
-                  isCurrent ? meta.dot : isCompleted ? "bg-[#16A34A]" : "bg-[#CBD5E1]",
+                  isCurrent ? meta.dot : isCompleted ? "bg-success" : "bg-[#CBD5E1]",
                 )}
               />
               <span>{compact ? meta.shortLabel : meta.label}</span>
             </div>
             {index < ROOFING_STAGE_ORDER.length - 1 ? (
-              <div className={cn("h-px w-5", isCompleted ? "bg-[#86EFAC]" : "bg-[#E2E8F0]")} />
+              <div className={cn("h-px w-5", isCompleted ? "bg-[#86EFAC]" : "bg-soft-2")} />
             ) : null}
           </div>
         );

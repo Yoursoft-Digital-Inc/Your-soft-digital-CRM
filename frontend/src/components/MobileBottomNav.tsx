@@ -69,13 +69,13 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-[45] border-t border-[rgba(15,23,42,0.08)] bg-white/95 shadow-[0_-10px_30px_rgba(15,23,42,0.10)] backdrop-blur-xl md:hidden"
+      className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-[45] px-3 md:hidden"
       style={{ bottom: "var(--mobile-browser-bottom-offset, 0px)" }}
       aria-label="Primary mobile navigation"
     >
       <div
-        className="mx-auto flex max-w-xl items-stretch gap-1 px-2 pt-2"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.5rem)" }}
+        className="mx-auto mb-2 flex max-w-xl items-stretch gap-1 rounded-[26px] border border-border/70 bg-card/95 p-1.5 shadow-pop backdrop-blur-xl"
+        style={{ marginBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.5rem)" }}
       >
         {visibleItems.map((item) => {
           const Icon = item.icon;
@@ -85,14 +85,15 @@ export function MobileBottomNav() {
             <Link
               key={item.path}
               to={item.path}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-[62px] flex-1 flex-col items-center justify-center rounded-2xl px-2 py-2 text-[11px] font-semibold transition-all duration-200",
+                "flex min-h-[56px] flex-1 flex-col items-center justify-center rounded-[20px] px-2 py-1.5 text-[11px] font-semibold transition-[background-color,color,box-shadow] duration-200 ease-theme",
                 active
-                  ? "bg-[#1E40AF] text-white shadow-[0_10px_24px_rgba(30,64,175,0.24)]"
-                  : "text-[#64748B] hover:bg-[#EFF6FF] hover:text-[#1E40AF]",
+                  ? "bg-primary text-primary-foreground shadow-accent"
+                  : "text-muted-foreground hover:bg-soft hover:text-foreground",
               )}
             >
-              <Icon size={20} className={cn("mb-1.5", active ? "text-white" : "text-[#475569]")} />
+              <Icon size={20} className={cn("mb-1", active ? "text-primary-foreground" : "text-ink-2")} />
               <span className="text-center leading-tight">{item.label}</span>
             </Link>
           );

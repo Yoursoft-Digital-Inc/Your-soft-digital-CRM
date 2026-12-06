@@ -1,7 +1,7 @@
 import { GuidanceRoot } from "@/features/guidance/GuidanceRoot";
 // src/App.tsx
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,18 +9,18 @@ import { GlobalAiFloatingButton } from "@/components/ai/GlobalAiFloatingButton";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { PublicRouteMeta } from "@/components/PublicRouteMeta";
 import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
-import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { SessionTakeoverGuard } from "@/components/SessionTakeoverGuard";
-import { WorkspaceCommandBar } from "@/components/WorkspaceCommandBar";
 import { NotificationProvider } from "@/features/notifications/context/notification-provider";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/query-client";
 import { BrowserRouter, Navigate, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { ThemeProvider, useTheme } from "next-themes";
 import { CopilotContextProvider } from "@/contexts/CopilotContext";
-import { Sidebar, SidebarSuppressionContext } from "@/components/Sidebar";
+import { SidebarSuppressionContext } from "@/components/shell/WorkspaceNavigation";
+import { WorkspaceShell } from "@/components/shell/WorkspaceShell";
 import { getAccessToken, updateStoredAccessContext } from "@/features/auth/lib/auth-storage";
 import { getCurrentAccessContext } from "@/features/auth/services/access-context-service";
-import { WorkspaceBrandingProvider, useWorkspaceBranding } from "@/features/settings/context/workspace-branding";
+import { WorkspaceBrandingProvider } from "@/features/settings/context/workspace-branding";
 import { getGeneralSettings } from "@/features/settings/services/settings-service";
 import { canPerformAction } from "@/lib/access-control";
 import { isOnboardingRequired } from "@/lib/enabled-features";
@@ -36,6 +36,7 @@ import {
   triggerSaveUiAction,
 } from "@/lib/app-shortcuts";
 import {
+  isDeviceFollowingSystemTheme,
   normalizeWorkspaceTheme,
   readStoredWorkspaceTheme,
   syncLegacyThemeStorage,
@@ -48,6 +49,7 @@ import { FeatureGuard } from "@/components/FeatureGuard";
 import { AccessGuard } from "@/components/AccessGuard";
 
 const FeaturesPage = lazy(() => import("./pages/FeaturesPage"));
+const UiGallery = import.meta.env.DEV ? lazy(() => import("./pages/dev/UiGallery")) : null;
 const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
 const PublicIntegrationsPage = lazy(() => import("./pages/PublicIntegrationsPage"));
 const ProductAiRoofEstimatorPage = lazy(() => import("./pages/ProductAiRoofEstimatorPage"));
@@ -141,18 +143,21 @@ const RolesPage = lazy(() => import("./pages/roles/RolesPage"));
 const SalesPermissionsPage = lazy(() => import("./pages/sales-permissions/SalesPermissionsPage"));
 
 import { isDemoPath } from "@/features/demo/demo-safety";
-import { usesZodoReferenceDesign } from "@/lib/zodo-reference-route";
 import "@/styles/crm-reference-system.css";
 // Reference v2 design — scoped under `.zodo-crm-v2` so it never leaks to non-redesigned pages.
 import "@/styles/zodo-reference-scoped.css";
 
-const queryClient = new QueryClient();
 
 const WorkspaceThemeSync = () => {
   const { theme, setTheme } = useTheme();
   const accessToken = getAccessToken();
 
   useEffect(() => {
+    // Settings › Appearance › System: this device follows the OS colour scheme.
+    if (isDeviceFollowingSystemTheme()) {
+      setTheme("system");
+      return;
+    }
     const storedTheme = readStoredWorkspaceTheme();
     if (!storedTheme) {
       return;
@@ -174,7 +179,7 @@ const WorkspaceThemeSync = () => {
     // A choice made from the workspace header is authoritative on this device.
     // The backend setting remains the fallback for a first visit with no saved
     // browser preference.
-    if (!accessToken || readStoredWorkspaceTheme()) {
+    if (!accessToken || readStoredWorkspaceTheme() || isDeviceFollowingSystemTheme()) {
       return;
     }
 
@@ -202,6 +207,9 @@ const WorkspaceThemeSync = () => {
 
   return null;
 };
+
+const ACCESS_SYNC_INTERVAL_MS = 60_000;
+const ACCESS_SYNC_MIN_GAP_MS = 30_000;
 
 const SETTINGS_ROUTE_PERMISSIONS = [
   "settings.view",
@@ -325,7 +333,6 @@ const AppRoutes = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const { branding } = useWorkspaceBranding();
   const onboardingLocked =
     Boolean(getAccessToken()) &&
     isOnboardingRequired() &&
@@ -339,18 +346,6 @@ const AppRoutes = () => {
   const crmRoutePath = demoMode
     ? location.pathname.replace(/^\/demo(?=\/|$)/, "") || "/dashboard"
     : location.pathname;
-  // Pages excluded from the v2 redesign keep their existing reference design.
-  // Client Directory (/client-list) and Client Contract (/contacts) are now included in the redesign.
-  const excludedFromRedesign = !usesZodoReferenceDesign(crmRoutePath);
-  const usesDedicatedReferenceUi =
-    crmRoutePath === "/dashboard" ||
-    crmRoutePath === "/leads" ||
-    crmRoutePath === "/leads/pipeline" ||
-    crmRoutePath === "/analytics" ||
-    crmRoutePath === "/analytics/sales-permissions" ||
-    crmRoutePath === "/letterbox";
-  const companyName = demoMode ? "Your Soft Digital Demo Co." : branding?.companyName?.trim() || "ZODO CRM";
-  const companyLogoUrl = branding?.logoUrl || null;
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -421,10 +416,18 @@ const AppRoutes = () => {
     };
   }, []);
 
+  // Permissions are re-read on page changes, focus and a slow timer. The server
+  // enforces access on every request, so this only keeps menus current; at most
+  // one read per ACCESS_SYNC_MIN_GAP_MS.
+  const lastAccessSyncAt = useRef(0);
   const syncAccessContext = useCallback(async () => {
     if (!getAccessToken() || demoMode) {
       return;
     }
+    if (Date.now() - lastAccessSyncAt.current < ACCESS_SYNC_MIN_GAP_MS) {
+      return;
+    }
+    lastAccessSyncAt.current = Date.now();
 
     try {
       const currentAccessContext = await getCurrentAccessContext();
@@ -510,7 +513,7 @@ const AppRoutes = () => {
       if (document.visibilityState === "visible") {
         void syncAccessContext();
       }
-    }, 10000);
+    }, ACCESS_SYNC_INTERVAL_MS);
 
     window.addEventListener("focus", handleVisibilityOrFocus);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
@@ -701,6 +704,7 @@ const AppRoutes = () => {
         <Route path="/quote/:token" element={<PublicQuoteView />} />
         <Route path="/estimate/sign/:token" element={<PublicQuoteView />} />
         <Route path="/demo/*" element={<DemoWorkspace />} />
+        {UiGallery ? <Route path="/dev/ui" element={<UiGallery />} /> : null}
 
         {/* ========== DASHBOARD ========== */}
         <Route
@@ -1209,6 +1213,7 @@ const AppRoutes = () => {
         <Route path="/settings" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
         <Route path="/settings/profile" element={<Navigate to="/profile" replace />} />
         <Route path="/settings/general" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
+        <Route path="/settings/appearance" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
         <Route path="/settings/company" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
         <Route path="/settings/billing" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
         <Route path="/settings/email" element={<AccessGuard anyOf={SETTINGS_ROUTE_PERMISSIONS}><SettingsPage /></AccessGuard>} />
@@ -1360,57 +1365,15 @@ const AppRoutes = () => {
       <PublicRouteMeta />
       <GuidanceRoot enabled={showPersistentSidebar && (demoMode || Boolean(getAccessToken()))} />
       {showPersistentSidebar ? (
-        <div className={`${excludedFromRedesign ? "" : "zodo-crm-v2 "}flex min-h-screen overflow-x-clip bg-[#F8FAFC]`}>
-          {/* Mobile top navbar */}
-          <div className="mobile-navbar md:hidden">
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#475569] touch-exempt"
-              aria-label="Open menu"
-              data-guidance="mobile-menu"
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
-            </button>
-            <div className="flex min-w-0 items-center gap-2">
-              {companyLogoUrl ? (
-                <img src={companyLogoUrl} alt={companyName} className="h-8 w-8 rounded-md object-contain" />
-              ) : (
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#F0EEFF] text-[11px] font-bold uppercase text-[#6637F4]">
-                  {companyName.slice(0, 2).toUpperCase()}
-                </div>
-              )}
-              <span className="max-w-[180px] truncate text-sm font-bold text-[#0F172A] tracking-tight">{companyName}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button data-guidance="global-search" onClick={() => setCommandPaletteOpen(true)} className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#475569] touch-exempt" aria-label="Search">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-              </button>
-            </div>
-          </div>
-
-          <Sidebar
-            collapsed={sidebarCollapsed}
-            setCollapsed={setSidebarCollapsed}
-            forceRender
-            mobileOpen={mobileOpen}
-            setMobileOpen={setMobileOpen}
-          />
-          <div
-            className="min-w-0 flex-1 overflow-x-clip main-content md:pt-0 zodo-crm-v2"
-            data-crm-route={crmRoutePath}
-            data-testid="crm-reference-workspace"
-          >
-            <WorkspaceCommandBar
-              onOpenSearch={() => setCommandPaletteOpen(true)}
-              onCreate={() => void handleCreateShortcut()}
-              onSave={() => void handleSaveShortcut()}
-              onExport={() => void handleExportShortcut()}
-            />
-            <div data-guidance="dock-slot" />
-            {routesContent}
-          </div>
-          <MobileBottomNav />
-        </div>
+        <WorkspaceShell
+          routePath={crmRoutePath}
+          onOpenSearch={() => setCommandPaletteOpen(true)}
+          onCreate={() => void handleCreateShortcut()}
+          onSave={() => void handleSaveShortcut()}
+          onExport={() => void handleExportShortcut()}
+        >
+          {routesContent}
+        </WorkspaceShell>
       ) : (
         routesContent
       )}
@@ -1432,7 +1395,7 @@ const AppRoutes = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey={WORKSPACE_THEME_STORAGE_KEY}>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem storageKey={WORKSPACE_THEME_STORAGE_KEY}>
       <TooltipProvider>
         <Toaster />
         <Sonner />

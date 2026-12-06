@@ -177,13 +177,13 @@ export default function AIEstimatorPage() {
                 <div className="mt-2 grid gap-4">
                   <div className="grid gap-3 grid-cols-3">
                     {estimateCards.map((item) => (
-                      <div key={item.label} className="rounded-2xl border border-border/50 bg-white px-4 py-4 text-center">
+                      <div key={item.label} className="rounded-2xl border border-border/50 bg-card px-4 py-4 text-center">
                         <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{item.label}</p>
                         <p className="mt-2 text-base font-semibold text-foreground">{item.value}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="rounded-[1.5rem] border border-border/50 bg-white px-5 py-5">
+                  <div className="rounded-[1.5rem] border border-border/50 bg-card px-5 py-5">
                     <div className="flex items-center justify-between border-b border-border pb-3 text-sm">
                       <span className="text-muted-foreground">Materials</span>
                       <span className="font-medium text-foreground">$8,900 CAD</span>
@@ -287,7 +287,7 @@ export default function AIEstimatorPage() {
                 className="mt-4 w-full accent-cyan-500"
               />
             </div>
-            <div className="mt-8 rounded-[1.5rem] bg-white px-5 py-5">
+            <div className="mt-8 rounded-[1.5rem] bg-card px-5 py-5">
               <p className="text-sm uppercase tracking-[0.22em] text-brand-cyan">
                 Estimated hours saved monthly
               </p>

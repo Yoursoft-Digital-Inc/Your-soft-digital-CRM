@@ -1,0 +1,484 @@
+/* Inspections + Insurance Claims on the Planora template.
+   Only what the template has no class for; cards, tables, chips, toolbars,
+   lanes and buttons are the template's own (.card, .table, .chip, .lanes…).
+   Colours come from template tokens so light and dark both work. */
+
+/* page root: one column of cards (the Leads pages use .lp-page) */
+.pl-tpl .insp-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.pl-tpl .insp-page > * {
+  min-width: 0;
+}
+.pl-tpl .insp-show-sm {
+  display: none;
+}
+@media (max-width: 767px) {
+  .pl-tpl .insp-show-sm {
+    display: inline-flex;
+  }
+  .pl-tpl .insp-hide-sm {
+    display: none;
+  }
+}
+
+/* KPI strip: two per row on tablets, one on phones */
+@media (max-width: 1100px) {
+  .pl-tpl .insp-page .dk-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 560px) {
+  .pl-tpl .insp-page .dk-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* ---------- house thumbnails (roofing touch) ---------- */
+.pl-tpl .insp-house {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--accent-soft);
+}
+.pl-tpl .insp-house img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+.pl-tpl .insp-house.sm {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+
+/* ---------- table cells ---------- */
+.pl-tpl .insp-prop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 320px;
+}
+.pl-tpl .insp-prop > span:last-child {
+  min-width: 0;
+  display: grid;
+}
+.pl-tpl .insp-prop strong,
+.pl-tpl .insp-prop small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .insp-prop strong {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.pl-tpl .insp-prop small,
+.pl-tpl .insp-when small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.pl-tpl .insp-when {
+  display: grid;
+}
+.pl-tpl .insp-when strong {
+  font-weight: 600;
+}
+.pl-tpl .insp-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.pl-tpl .insp-damage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.pl-tpl .insp-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pl-tpl .insp-danger {
+  color: var(--red);
+}
+.pl-tpl .insp-addr {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .insp-addr svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.pl-tpl .insp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- phone / tablet cards ---------- */
+.pl-tpl .insp-mlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.pl-tpl .insp-mlist-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--soft);
+  font-size: 13px;
+  color: var(--muted);
+}
+.pl-tpl .insp-mlist-head b {
+  color: var(--ink);
+}
+.pl-tpl .insp-mcard {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  animation: tpl-rise 0.5s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.pl-tpl .insp-mcard.sel {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 5%, var(--card));
+}
+.pl-tpl .insp-mcard-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.pl-tpl .insp-mcard-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.pl-tpl .insp-mcard-name {
+  display: grid;
+  min-width: 0;
+}
+.pl-tpl .insp-mcard-name strong,
+.pl-tpl .insp-mcard-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .insp-mcard-name strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+.pl-tpl .insp-mcard-name small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pl-tpl .insp-kv {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.pl-tpl .insp-kv > div {
+  min-width: 0;
+}
+.pl-tpl .insp-kv dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.pl-tpl .insp-kv dd {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .insp-mcard-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.pl-tpl .insp-block {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ---------- empty state with roofing art ---------- */
+.pl-tpl .insp-empty {
+  padding: 30px 20px 40px;
+}
+.pl-tpl .insp-empty-art {
+  width: 150px;
+  height: auto;
+  margin-bottom: 4px;
+}
+
+/* ---------- inspection detail: header card with house art ---------- */
+.pl-tpl .insp-hero {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+}
+.pl-tpl .insp-hero-art {
+  width: 150px;
+  height: 120px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, var(--accent-soft), var(--soft));
+  overflow: hidden;
+}
+.pl-tpl .insp-hero-art img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.pl-tpl .insp-hero-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.pl-tpl .insp-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-text);
+  text-transform: capitalize;
+}
+.pl-tpl .insp-hero h2 {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .insp-hero-addr {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pl-tpl .insp-hero-addr svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.pl-tpl .insp-hero-facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  min-width: 170px;
+}
+.pl-tpl .insp-hero-facts > div {
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--soft);
+}
+.pl-tpl .insp-hero-facts dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.pl-tpl .insp-hero-facts dd {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+@media (max-width: 1017px) {
+  .pl-tpl .insp-hero {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .pl-tpl .insp-hero-art {
+    width: 120px;
+    height: 100px;
+  }
+  .pl-tpl .insp-hero-facts {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+  }
+}
+@media (max-width: 560px) {
+  .pl-tpl .insp-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .insp-hero-art {
+    width: 100%;
+    height: 120px;
+  }
+  .pl-tpl .insp-hero-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- new inspection form: editor card + summary column ---------- */
+.pl-tpl .insp-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  align-items: start;
+}
+.pl-tpl .insp-form-grid > *,
+.pl-tpl .insp-form-side > * {
+  min-width: 0;
+}
+.pl-tpl .insp-form-side {
+  display: grid;
+  gap: 22px;
+  position: sticky;
+  top: 18px;
+}
+@media (max-width: 1199px) {
+  .pl-tpl .insp-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .insp-form-side {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+}
+.pl-tpl .insp-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--soft-2);
+  overflow: hidden;
+}
+.pl-tpl .insp-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--teal));
+  transition: width 0.5s var(--ease);
+}
+.pl-tpl .insp-progress-pct {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.pl-tpl .insp-summary {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.pl-tpl .insp-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.pl-tpl .insp-summary > div:last-child {
+  border-bottom: 0;
+}
+.pl-tpl .insp-summary dt {
+  color: var(--muted);
+}
+.pl-tpl .insp-summary dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .insp-form-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pl-tpl .insp-form-status img {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  object-fit: contain;
+}
+.pl-tpl .insp-form-status h2 {
+  font-size: 14px;
+  font-weight: 700;
+}
+.pl-tpl .insp-form-status p {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ---------- insurance claims ---------- */
+.pl-tpl .claims-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pl-tpl .claims-no-ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.pl-tpl .claims-body.is-board {
+  min-width: 0;
+}
+.pl-tpl .claims-lanes .lane {
+  min-height: 320px;
+}
+.pl-tpl .claim-card {
+  cursor: pointer;
+  width: 100%;
+}
+.pl-tpl .claim-card .insp-addr span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .claim-card .dcard-mid {
+  align-items: center;
+  gap: 8px;
+}
+.pl-tpl .insp-progress-count {
+  display: block;
+  margin: -6px 0 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* Phones: the four filter selects wrap two per row under the search field. */
+@media (max-width: 640px) {
+  .pl-tpl .insp-toolbar { flex-wrap: wrap; }
+  .pl-tpl .insp-toolbar > .search,
+  .pl-tpl .insp-toolbar > :first-child { flex: 1 1 100%; min-width: 0; }
+  .pl-tpl .insp-toolbar > .grow { display: none; }
+  .pl-tpl .insp-toolbar > .select { flex: 1 1 calc(50% - 8px); min-width: 0; max-width: 100%; overflow: hidden; }
+}

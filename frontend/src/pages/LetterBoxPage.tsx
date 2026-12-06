@@ -1,14 +1,15 @@
-// src/pages/LetterBox.tsx
+// Zodo Mail (/letterbox). Layout follows the Planora template Inbox page
+// (folder rail, message list, reading pane: template `ib-*` classes in
+// src/styles/planora/tpl/pages-inbox.css, roofing extras in ./letterbox-planora.css).
+// Data, demo safety and every mailbox action come from the CRM mail service.
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import { useLocation } from "react-router-dom";
-import "@/styles/zodo-mail-reference.css";
+import { useLocation, useNavigate } from "react-router-dom";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -22,11 +23,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
   Dialog,
@@ -52,11 +49,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { NotificationBell } from "@/components/NotificationBell";
 import { useToast } from "@/components/ui/use-toast";
 import { zfPrompt, captureEditorRange, restoreEditorRange } from "@/components/forms/ZfPrompt";
-import { cn } from "@/lib/utils";
-import useIsMobile from "@/hooks/useIsMobile";
 import {
   sendEmail as apiSendEmail,
   saveDraft as apiSaveDraft,
@@ -84,30 +78,37 @@ import { API_ORIGIN } from "@/services/api";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { BLOCKED_MESSAGE } from "@/features/demo/demo-safety";
+import { sanitizeEmailHtmlForDisplay } from "@/features/emails/utils/email-html-sanitizer";
+import Icon from "@/components/planora/tpl/Icon";
+import Illustration from "@/components/planora/tpl/Illustrations";
 import {
-  Bell,
-  Search,
+  Avatar as TplAvatar,
+  Card,
+  Checkbox as TplCheckbox,
+  Chip,
+  Empty,
+  Kbd,
+  Menu,
+  MenuItem,
+  PageHead,
+  Popover as TplPopover,
+  Progress,
+  SearchInput,
+  Select as TplSelect,
+} from "@/components/planora/tpl/ui";
+import { cx, hueOf } from "@/components/planora/tpl/format";
+import { useMedia } from "@/components/planora/tpl/hooks";
+import "./letterbox-planora.css";
+import {
   Inbox,
   Send,
   FileText,
   Archive,
   Trash2,
   Edit,
-  ChevronLeft,
-  ChevronRight,
   ChevronDown,
   Star,
-  StarOff,
-  Mail,
-  MailOpen,
-  MailPlus,
-  Reply,
-  ReplyAll,
-  Forward,
-  MoreVertical,
-  MoreHorizontal,
   Paperclip,
-  Image as ImageIcon,
   Link2,
   Smile,
   Bold,
@@ -115,47 +116,15 @@ import {
   Underline,
   List,
   ListOrdered,
-  AlignLeft,
   X,
-  Check,
-  CheckCheck,
   Clock,
-  Calendar,
   Tag,
-  Tags,
   Flag,
   AlertCircle,
-  Circle,
-  CircleDot,
   Folder,
-  FolderPlus,
-  Settings,
-  RefreshCw,
-  Filter,
-  SlidersHorizontal,
-  Download,
-  Printer,
-  ExternalLink,
   Eye,
-  EyeOff,
-  Volume2,
-  VolumeX,
-  Users,
-  UserPlus,
-  AtSign,
-  Hash,
-  Sparkles,
-  Zap,
-  Bot,
-  Cloud,
-  CheckCircle2,
-  ArrowUpRight,
-  ArrowLeft,
-  CornerUpLeft,
-  CornerUpRight,
   Maximize2,
   Minimize2,
-  Move,
   type LucideIcon,
 } from "lucide-react";
 
@@ -200,6 +169,15 @@ interface Email {
   snoozedUntil?: string | null;
   threadId?: string;
   replyTo?: string;
+  /** CRM records the email is linked to (roofing job, client, lead, estimate). */
+  links?: CrmLink[];
+}
+
+interface CrmLink {
+  kind: "job" | "client" | "lead" | "estimate";
+  id: string;
+  label: string;
+  path: string;
 }
 
 interface Attachment {
@@ -242,12 +220,12 @@ const folders: Folder[] = [
 ];
 
 const DEFAULT_EMAIL_LABELS: EmailLabel[] = [
-  { id: "work", name: "Work", color: "#3B82F6" },
-  { id: "personal", name: "Personal", color: "#8B5CF6" },
-  { id: "clients", name: "Clients", color: "#8b5cf6" },
-  { id: "finance", name: "Finance", color: "#22C55E" },
-  { id: "urgent", name: "Urgent", color: "#EF4444" },
-  { id: "social", name: "Social", color: "#EC4899" },
+  { id: "work", name: "Work", color: "hsl(var(--info-ink))" },
+  { id: "personal", name: "Personal", color: "hsl(var(--primary))" },
+  { id: "clients", name: "Clients", color: "hsl(var(--primary))" },
+  { id: "finance", name: "Finance", color: "hsl(var(--success-ink))" },
+  { id: "urgent", name: "Urgent", color: "hsl(var(--destructive-ink))" },
+  { id: "social", name: "Social", color: "hsl(var(--pink))" },
 ];
 
 const NEW_LABEL_COLORS = ["#3B82F6", "#8B5CF6", "#8b5cf6", "#22C55E", "#EF4444", "#EC4899", "#F59E0B", "#5b4bd5"];
@@ -567,6 +545,23 @@ const getRequestErrorMessage = (error: unknown, fallback: string): string => {
   return requestError.response?.data?.message || requestError.message || fallback;
 };
 
+/* The API returns the email's optional CRM links as plain ids. */
+type LinkedEmailResponse = EmailResponse & {
+  projectId?: string | null;
+  clientId?: string | null;
+  leadId?: string | null;
+  quoteId?: string | null;
+};
+
+const crmLinksOf = (e: LinkedEmailResponse): CrmLink[] => {
+  const links: CrmLink[] = [];
+  if (e.projectId) links.push({ kind: "job", id: e.projectId, label: "Roofing job", path: `/projects/${encodeURIComponent(e.projectId)}` });
+  if (e.clientId) links.push({ kind: "client", id: e.clientId, label: "Client", path: `/client-list/${encodeURIComponent(e.clientId)}` });
+  if (e.leadId) links.push({ kind: "lead", id: e.leadId, label: "Lead", path: `/leads/${encodeURIComponent(e.leadId)}` });
+  if (e.quoteId) links.push({ kind: "estimate", id: e.quoteId, label: "Estimate", path: "/quotes" });
+  return links;
+};
+
 const mapEmailResponseToEmail = (e: EmailResponse): Email => {
   const toArr = e.toAddresses ?? [];
   const ccArr = e.ccAddresses ?? [];
@@ -608,6 +603,7 @@ const mapEmailResponseToEmail = (e: EmailResponse): Email => {
     labels: Array.isArray(e.labels) ? e.labels.map((label) => label.id) : [],
     folder: (e.folder || "INBOX").toLowerCase(),
     snoozedUntil: e.snoozedUntil ?? null,
+    links: crmLinksOf(e as LinkedEmailResponse),
   };
 };
 
@@ -911,10 +907,10 @@ const ComposeEmailDialog = ({
       <motion.div
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="fixed bottom-0 right-6 w-72 bg-white rounded-t-xl card-shadow border border-[rgba(15,23,42,0.06)] z-50"
+        className="fixed bottom-0 right-6 w-72 bg-card rounded-t-xl card-shadow border border-[rgba(15,23,42,0.06)] z-50"
       >
         <div
-          className="flex items-center justify-between p-3 bg-[#F8FAFC] text-[#0F172A] rounded-t-xl cursor-pointer"
+          className="flex items-center justify-between p-3 bg-soft text-foreground rounded-t-xl cursor-pointer"
           onClick={() => setIsMinimized(false)}
         >
           <div className="flex items-center gap-2">
@@ -954,7 +950,7 @@ const ComposeEmailDialog = ({
           <DialogDescription>Compose and send an email</DialogDescription>
         </DialogHeader>
         {/* Header */}
-        <div className="flex items-center justify-between p-4 pr-16 bg-[#F8FAFC] text-[#0F172A]">
+        <div className="flex items-center justify-between p-4 pr-16 bg-soft text-foreground">
           <h2 className="font-semibold">
             {replyTo ? "Reply" : forwardEmail ? "Forward" : "New Message"}
           </h2>
@@ -973,20 +969,20 @@ const ComposeEmailDialog = ({
         <div className="p-4 space-y-3">
           {/* To */}
           <div className="flex items-center gap-3">
-            <Label className="w-12 text-sm text-[#94A3B8]">To:</Label>
+            <Label className="w-12 text-sm text-muted-foreground">To:</Label>
             <div className="flex-1 flex items-center gap-2">
               <Input
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 placeholder="recipient@email.com"
-                className="flex-1 h-9 border-0 border-b border-[rgba(15,23,42,0.06)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"
+                className="flex-1 h-9 border-0 border-b border-[rgba(15,23,42,0.06)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary"
               />
               <div className="flex items-center gap-2">
                 {!showCc && (
                   <button
                     type="button"
                     onClick={() => setShowCc(true)}
-                    className="text-xs text-[#475569] hover:text-[#6c5ce7]"
+                    className="text-xs text-ink-2 hover:text-primary"
                   >
                     Cc
                   </button>
@@ -995,7 +991,7 @@ const ComposeEmailDialog = ({
                   <button
                     type="button"
                     onClick={() => setShowBcc(true)}
-                    className="text-xs text-[#475569] hover:text-[#6c5ce7]"
+                    className="text-xs text-ink-2 hover:text-primary"
                   >
                     Bcc
                   </button>
@@ -1007,13 +1003,13 @@ const ComposeEmailDialog = ({
           {/* Cc */}
           {showCc && (
             <div className="flex items-center gap-3">
-              <Label className="w-12 text-sm text-[#94A3B8]">Cc:</Label>
+              <Label className="w-12 text-sm text-muted-foreground">Cc:</Label>
               <div className="flex flex-1 items-center gap-2">
                 <Input
                   value={cc}
                   onChange={(e) => setCc(e.target.value)}
                   placeholder="cc@email.com"
-                  className="flex-1 h-9 border-0 border-b border-[rgba(15,23,42,0.06)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"
+                  className="flex-1 h-9 border-0 border-b border-[rgba(15,23,42,0.06)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary"
                 />
                 <button
                   type="button"
@@ -1021,7 +1017,7 @@ const ComposeEmailDialog = ({
                     setCc("");
                     setShowCc(false);
                   }}
-                  className="text-xs text-[#94A3B8] hover:text-[#475569]"
+                  className="text-xs text-muted-foreground hover:text-ink-2"
                   aria-label="Remove cc"
                 >
                   <X size={14} />
@@ -1033,13 +1029,13 @@ const ComposeEmailDialog = ({
           {/* Bcc */}
           {showBcc && (
             <div className="flex items-center gap-3">
-              <Label className="w-12 text-sm text-[#94A3B8]">Bcc:</Label>
+              <Label className="w-12 text-sm text-muted-foreground">Bcc:</Label>
               <div className="flex flex-1 items-center gap-2">
                 <Input
                   value={bcc}
                   onChange={(e) => setBcc(e.target.value)}
                   placeholder="bcc@email.com"
-                  className="flex-1 h-9 border-0 border-b border-[rgba(15,23,42,0.06)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"
+                  className="flex-1 h-9 border-0 border-b border-[rgba(15,23,42,0.06)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary"
                 />
                 <button
                   type="button"
@@ -1047,7 +1043,7 @@ const ComposeEmailDialog = ({
                     setBcc("");
                     setShowBcc(false);
                   }}
-                  className="text-xs text-[#94A3B8] hover:text-[#475569]"
+                  className="text-xs text-muted-foreground hover:text-ink-2"
                   aria-label="Remove bcc"
                 >
                   <X size={14} />
@@ -1058,19 +1054,19 @@ const ComposeEmailDialog = ({
 
           {/* Subject */}
           <div className="flex items-center gap-3">
-            <Label className="w-12 text-sm text-[#94A3B8]">Subject:</Label>
+            <Label className="w-12 text-sm text-muted-foreground">Subject:</Label>
             <Input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Email subject"
-              className="flex-1 h-9 border-0 border-b border-[rgba(15,23,42,0.06)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"
+              className="flex-1 h-9 border-0 border-b border-[rgba(15,23,42,0.06)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary"
             />
           </div>
 
           {/* Body */}
           <div className="pt-2 relative">
             {!isEditorFocused && !htmlToPlainText(bodyHtml).trim() && (
-              <span className="pointer-events-none absolute left-0 top-0 text-[#94A3B8]">
+              <span className="pointer-events-none absolute left-0 top-0 text-muted-foreground">
                 Write your message here...
               </span>
             )}
@@ -1084,7 +1080,7 @@ const ComposeEmailDialog = ({
                 setIsEditorFocused(false);
                 syncEditorState();
               }}
-              className="min-h-[288px] w-full border-0 p-0 outline-none text-[#475569] prose prose-sm max-w-none [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&_p]:my-0"
+              className="min-h-[288px] w-full border-0 p-0 outline-none text-ink-2 prose prose-sm max-w-none [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&_p]:my-0"
             />
           </div>
 
@@ -1094,15 +1090,15 @@ const ComposeEmailDialog = ({
               {attachments.map((file, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-[#F8FAFC] rounded-md text-sm"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-soft rounded-md text-sm"
                 >
-                  <Paperclip size={14} className="text-[#94A3B8]" />
-                  <span className="text-[#0F172A]">{file.name}</span>
+                  <Paperclip size={14} className="text-muted-foreground" />
+                  <span className="text-foreground">{file.name}</span>
                   <button
                     onClick={() =>
                       setAttachments((prev) => prev.filter((_, i) => i !== index))
                     }
-                    className="text-[#475569] hover:text-red-500"
+                    className="text-ink-2 hover:text-red-500"
                   >
                     <X size={14} />
                   </button>
@@ -1113,7 +1109,7 @@ const ComposeEmailDialog = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]">
+        <div className="flex items-center justify-between p-4 border-t border-[rgba(15,23,42,0.06)] bg-soft">
           {/* Formatting Toolbar */}
           <div className="flex items-center gap-1">
             <TooltipProvider>
@@ -1129,7 +1125,7 @@ const ComposeEmailDialog = ({
                     <button
                       type="button"
                       onClick={() => applyEditorCommand(tool.command)}
-                      className="p-2 rounded-md hover:bg-slate-200 text-[#94A3B8] transition-colors"
+                      className="p-2 rounded-md hover:bg-slate-200 text-muted-foreground transition-colors"
                     >
                       <tool.icon size={16} />
                     </button>
@@ -1142,7 +1138,7 @@ const ComposeEmailDialog = ({
               <Separator orientation="vertical" className="h-6 mx-1" />
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <label className="p-2 rounded-md hover:bg-slate-200 text-[#94A3B8] transition-colors cursor-pointer">
+                  <label className="p-2 rounded-md hover:bg-slate-200 text-muted-foreground transition-colors cursor-pointer">
                     <Paperclip size={16} />
                     <input
                       type="file"
@@ -1178,7 +1174,7 @@ const ComposeEmailDialog = ({
                       restoreEditorRange(savedRange);
                       applyEditorCommand("createLink", url);
                     }}
-                    className="p-2 rounded-md hover:bg-slate-200 text-[#94A3B8] transition-colors"
+                    className="p-2 rounded-md hover:bg-slate-200 text-muted-foreground transition-colors"
                   >
                     <Link2 size={16} />
                   </button>
@@ -1192,7 +1188,7 @@ const ComposeEmailDialog = ({
                   <button
                     type="button"
                     onClick={() => applyEditorCommand("insertText", "🙂")}
-                    className="p-2 rounded-md hover:bg-slate-200 text-[#94A3B8] transition-colors"
+                    className="p-2 rounded-md hover:bg-slate-200 text-muted-foreground transition-colors"
                   >
                     <Smile size={16} />
                   </button>
@@ -1205,7 +1201,7 @@ const ComposeEmailDialog = ({
           </div>
 
           {/* Action Buttons */}
-          <label className="inline-flex items-center gap-2 text-xs text-[#475569]" title="Detect when the recipient's mail app loads an image; this does not confirm that the message was read.">
+          <label className="inline-flex items-center gap-2 text-xs text-ink-2" title="Detect when the recipient's mail app loads an image; this does not confirm that the message was read.">
             <Checkbox checked={trackOpens} onCheckedChange={(checked) => setTrackOpens(checked === true)} />
             <Eye size={14} aria-hidden="true" />
             Track opens
@@ -1220,7 +1216,7 @@ const ComposeEmailDialog = ({
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md" onClick={handleSend} disabled={isSending}>
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md" onClick={handleSend} disabled={isSending}>
                   <Send size={16} className="mr-2" />
                   {isSending ? "Sending..." : "Send"}
                   <ChevronDown size={14} className="ml-2" />
@@ -1245,356 +1241,229 @@ const ComposeEmailDialog = ({
 };
 
 // ============================================
-// EMAIL LIST ITEM COMPONENT
+// LIST + READER (Planora template Inbox: ib-*)
 // ============================================
 
-const ZODO_MAIL_CATEGORY_STYLES: Record<string, { background: string; color: string }> = {
-  clients: { background: "#ecfdf5", color: "#059669" },
-  finance: { background: "#e0f2fe", color: "#0284c7" },
-  marketing: { background: "#ffedd5", color: "#ea580c" },
-  personal: { background: "#fce7f3", color: "#db2777" },
-  projects: { background: "#fef3c7", color: "#d97706" },
-  social: { background: "#fce7f3", color: "#db2777" },
-  urgent: { background: "#fee2e2", color: "#dc2626" },
-  work: { background: "#f3f0ff", color: "#6c5ce7" },
-  updates: { background: "#dcfce7", color: "#15803d" },
+/* Template icon for each roofing mail folder. */
+const FOLDER_ICON: Record<string, string> = {
+  inbox: "inbox",
+  starred: "star",
+  snoozed: "clock",
+  important: "flag",
+  sent: "send",
+  drafts: "file",
+  all: "layers",
+  archive: "archive",
+  spam: "shield",
+  trash: "trash",
 };
 
-const ZodoMailSidebarArtwork = () => (
-  <svg viewBox="0 0 160 90" fill="none" aria-hidden="true">
-    <g fill="#efeaff"><ellipse cx="30" cy="20" rx="20" ry="6" /><ellipse cx="140" cy="30" rx="18" ry="5" /></g>
-    <g transform="translate(10, 15) rotate(-15)">
-      <path d="M10 20 L40 5 L25 30 Z" fill="#b3a0fc" />
-      <path d="M25 30 L40 5 L15 35 Z" fill="#7c5cf0" />
-    </g>
-    <g transform="translate(45, 18)">
-      <rect x="0" y="16" width="70" height="46" rx="6" fill="#8a6cf6" />
-      <rect x="8" y="0" width="54" height="36" rx="4" fill="#fff" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.1))" />
-      <rect x="14" y="8" width="42" height="3" rx="1.5" fill="#d9d2f6" />
-      <rect x="14" y="15" width="42" height="3" rx="1.5" fill="#d9d2f6" />
-      <rect x="14" y="22" width="28" height="3" rx="1.5" fill="#d9d2f6" />
-      <path d="M0 22 L35 44 L70 22" stroke="#6c5ce7" strokeWidth="2.5" />
-    </g>
-    <path d="M135 15 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 Z" fill="#f5c542" />
-    <path d="M30 65 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 l3 -1.5 Z" fill="#f5c542" />
-  </svg>
-);
+/* Linked CRM records (job, client, lead, estimate) as chips. */
+const CRM_LINK_ICON: Record<CrmLink["kind"], string> = {
+  job: "home",
+  client: "user",
+  lead: "target",
+  estimate: "receipt",
+};
 
-const ZodoMailStorageArtwork = () => (
-  <svg viewBox="0 0 60 50" fill="none" aria-hidden="true">
-    <rect x="10" y="8" width="40" height="34" rx="6" fill="#8a6cf6" />
-    <ellipse cx="30" cy="8" rx="20" ry="5" fill="#b3a0fc" />
-    <rect x="14" y="16" width="32" height="4" rx="2" fill="#c3b4f9" />
-    <rect x="14" y="26" width="32" height="4" rx="2" fill="#c3b4f9" />
-    <circle cx="42" cy="34" r="3" fill="#f5c542" />
-  </svg>
-);
+const crmLinkHref = (link: CrmLink, demoMode: boolean) => `${demoMode ? "/demo" : ""}${link.path}`;
 
-const ZodoMailHeroArtwork = () => (
-  <svg viewBox="0 0 220 100" fill="none" aria-hidden="true">
-    <g fill="#efeaff"><ellipse cx="40" cy="20" rx="30" ry="8" /><ellipse cx="190" cy="30" rx="26" ry="7" /></g>
-    <g transform="translate(170, 15) rotate(-20)">
-      <path d="M0 15 L25 0 L15 22 Z" fill="#b3a0fc" />
-      <path d="M15 22 L25 0 L8 25 Z" fill="#7c5cf0" />
-    </g>
-    <g transform="translate(80, 20)">
-      <rect x="0" y="24" width="90" height="60" rx="8" fill="#7c5cf0" filter="drop-shadow(0 6px 14px rgba(108,92,231,0.3))" />
-      <rect x="10" y="4" width="70" height="46" rx="5" fill="#fff" />
-      <g fill="#d9d2f6"><rect x="18" y="14" width="54" height="4" rx="2" /><rect x="18" y="22" width="54" height="4" rx="2" /><rect x="18" y="30" width="36" height="4" rx="2" /></g>
-      <circle cx="72" cy="40" r="4" fill="#f5c542" />
-      <path d="M0 32 L45 58 L90 32" stroke="#5845eb" strokeWidth="3" />
-    </g>
-    <g transform="translate(20, 50)">
-      <path d="M12 25 q -2 -16 8 -24 q 4 14 -8 24 Z" fill="#4ecb8d" />
-      <path d="M15 25 q 8 -12 18 -14 q -4 12 -18 14 Z" fill="#2eb877" />
-      <path d="M8 25 h20 l-3 16 h-14 Z" fill="#8a6cf6" />
-    </g>
-  </svg>
-);
+const listStamp = (email: Email) => (email.date === "Today" ? email.time : email.date) || email.time;
 
-const ZodoMailEmptyArtwork = () => (
-  <svg viewBox="0 0 200 150" fill="none" aria-hidden="true">
-    <g fill="#efeaff"><ellipse cx="30" cy="20" rx="20" ry="6" /><ellipse cx="170" cy="30" rx="25" ry="7" /></g>
-    <g transform="translate(30, 25)">
-      <rect width="140" height="95" rx="10" fill="#fff" stroke="#e2e8f0" strokeWidth="2" filter="drop-shadow(0 10px 20px rgba(108,92,231,0.15))" />
-      <rect x="8" y="8" width="124" height="79" rx="6" fill="#f8f6ff" />
-      <g transform="translate(32, 18)">
-        <rect y="14" width="60" height="40" rx="5" fill="#7c5cf0" />
-        <path d="M0 14 L30 32 L60 14" stroke="#5845eb" strokeWidth="2.5" />
-        <circle cx="50" cy="10" r="8" fill="#6c5ce7" />
-        <text x="50" y="13" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="bold">@</text>
-      </g>
-      <path d="M60 95 h20 l4 14 h-28 Z" fill="#cbd5e1" />
-      <rect x="46" y="109" width="48" height="5" rx="2.5" fill="#94a3b8" />
-    </g>
-    <g transform="translate(10, 80)">
-      <path d="M12 30 q -2 -20 10 -30 q 4 18 -10 30 Z" fill="#4ecb8d" />
-      <path d="M15 30 q 10 -15 22 -18 q -4 15 -22 18 Z" fill="#2eb877" />
-      <path d="M8 30 h20 l-3 18 h-14 Z" fill="#8a6cf6" />
-    </g>
-    <path d="M175 60 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#f5c542" />
-  </svg>
-);
+const counterpart = (email: Email) =>
+  email.to.map((recipient) => recipient.name || recipient.email).filter(Boolean).join(", ") || "(no recipient)";
 
-const ZodoBotArtwork = () => (
-  <svg viewBox="0 0 120 100" fill="none" aria-hidden="true">
-    <path d="M10 20 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 Z" fill="#ffd700" />
-    <path d="M100 15 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 l3 -1.5 Z" fill="#6366f1" />
-    <g transform="translate(30, 20)">
-      <rect x="10" y="10" width="50" height="38" rx="16" fill="#fff" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.12))" />
-      <rect x="16" y="16" width="38" height="24" rx="10" fill="#1e1e38" />
-      <circle cx="28" cy="28" r="4.5" fill="#00cfe8" /><circle cx="42" cy="28" r="4.5" fill="#00cfe8" />
-      <path d="M30 34 Q35 38 40 34" stroke="#00cfe8" strokeWidth="2" strokeLinecap="round" />
-      <rect x="33" y="2" width="4" height="9" rx="2" fill="#6c5ce7" /><circle cx="35" cy="2" r="3.5" fill="#00cfe8" />
-      <path d="M18 50 C18 42 52 42 52 50 V70 H18 Z" fill="#fff" />
-      <rect x="24" y="52" width="22" height="12" rx="4" fill="#6c5ce7" />
-      <g transform="translate(50, 48) rotate(-30)"><rect width="10" height="22" rx="5" fill="#fff" stroke="#e2e8f0" /><circle cx="5" cy="22" r="5" fill="#6c5ce7" /></g>
-    </g>
-  </svg>
-);
+function Sender({ email, size = 40 }: { email: Email; size?: number }) {
+  if (email.from.avatar) {
+    return <img src={email.from.avatar} alt="" className="ib-photo" width={size} height={size} style={{ width: size, height: size }} />;
+  }
+  return <TplAvatar name={email.from.name} hue={hueOf(email.from.email || email.from.name)} size={size} />;
+}
 
-const EmailListItem = ({
+function CrmLinkChips({
+  links,
+  demoMode,
+  onOpen,
+  compact = false,
+}: {
+  links?: CrmLink[];
+  demoMode: boolean;
+  onOpen: (href: string) => void;
+  compact?: boolean;
+}) {
+  if (!links?.length) return null;
+  return (
+    <>
+      {links.map((link) => (
+        <button
+          key={`${link.kind}-${link.id}`}
+          type="button"
+          className={cx("chip sm lbx-job-chip", `lbx-job-${link.kind}`)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen(crmLinkHref(link, demoMode));
+          }}
+          title={`Open linked ${link.label.toLowerCase()}`}
+          data-testid="zodo-mail-job-chip"
+        >
+          <Icon name={CRM_LINK_ICON[link.kind]} size={compact ? 11 : 12} />
+          {link.label}
+        </button>
+      ))}
+    </>
+  );
+}
+
+const MailRow = ({
   email,
+  index,
   labels,
   isSelected,
   isActive,
-  isMobile = false,
+  selecting,
+  demoMode,
   onSelect,
   onClick,
   onStar,
   onMarkRead,
   onArchive,
   onDelete,
+  onOpenLink,
 }: {
   email: Email;
+  index: number;
   labels: EmailLabel[];
   isSelected: boolean;
   isActive: boolean;
-  isMobile?: boolean;
+  selecting: boolean;
+  demoMode: boolean;
   onSelect: () => void;
   onClick: () => void;
   onStar: () => void;
   onMarkRead: () => void;
   onArchive: () => void;
   onDelete: () => void;
+  onOpenLink: (href: string) => void;
 }) => {
-  const emailLabels = labels.filter((l) => email.labels.includes(l.id));
-
-  if (!isMobile) {
-    const category = emailLabels[0]?.name || (email.important ? "Urgent" : "Updates");
-    const categoryStyle =
-      ZODO_MAIL_CATEGORY_STYLES[category.toLowerCase()] ||
-      ZODO_MAIL_CATEGORY_STYLES.updates;
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 5 }}
-        animate={{ opacity: 1, y: 0 }}
-        className={cn("zm-email-row", isActive && "active", !email.read && "unread")}
+  const emailLabels = labels.filter((label) => email.labels.includes(label.id));
+  const outgoing = email.folder === "sent" || email.folder === "drafts";
+  return (
+    <li style={{ "--i": Math.min(index, 20) } as React.CSSProperties}>
+      <div
+        role="button"
+        tabIndex={0}
+        className={cx("ib-item", !email.read && "unread", isActive && "on", isSelected && "picked")}
         onClick={onClick}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onClick();
+          }
+        }}
         data-testid="zodo-mail-row"
         data-email-id={email.id}
+        aria-current={isActive ? "true" : undefined}
       >
-        <div className="zm-email-left" onClick={(event) => event.stopPropagation()}>
-          <input
-            type="checkbox"
-            className="email-check"
-            checked={isSelected}
-            onChange={onSelect}
-            aria-label={`Select email from ${email.from.name}`}
-          />
+        <span className="ib-av">
+          <Sender email={email} size={40} />
+          <span className={cx("ib-pick", selecting && "show")}>
+            <TplCheckbox checked={isSelected} onChange={onSelect} label={`Select email from ${email.from.name}`} />
+          </span>
+        </span>
+        <div className="ib-item-main">
+          <div className="ib-row1">
+            <strong title={email.from.name}>{outgoing ? `To: ${counterpart(email)}` : email.from.name}</strong>
+            <time>{listStamp(email)}</time>
+          </div>
+          <p className="ib-subj">{email.subject}</p>
+          <p className="ib-prev">{email.preview}</p>
+          <div className="ib-meta">
+            {email.important ? (
+              <Chip tone="red" className="sm">
+                Important
+              </Chip>
+            ) : null}
+            <CrmLinkChips links={email.links} demoMode={demoMode} onOpen={onOpenLink} compact />
+            {emailLabels.slice(0, 2).map((label) => (
+              <span key={label.id} className="chip sm ib-lchip" style={{ "--lt": label.color } as React.CSSProperties}>
+                {label.name}
+              </span>
+            ))}
+            {email.folder === "sent" && email.trackOpens ? (
+              <span
+                className={cx("ib-count ib-open", email.firstOpenedAt && "seen")}
+                title={email.firstOpenedAt ? `Open detected ${new Date(email.firstOpenedAt).toLocaleString()}` : "No open detected yet"}
+              >
+                <Icon name="eye" size={12} /> {email.firstOpenedAt ? "Open detected" : "Not detected"}
+              </span>
+            ) : null}
+            {email.hasAttachments ? (
+              <span className="ib-count" aria-label="Has attachments">
+                <Icon name="paperclip" size={12} /> {email.attachments?.length || ""}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className={cx("ib-star", email.starred && "on")}
+              onClick={(event) => {
+                event.stopPropagation();
+                onStar();
+              }}
+              aria-label={email.starred ? "Unstar email" : "Star email"}
+              aria-pressed={email.starred}
+            >
+              <Icon name="star" size={16} />
+            </button>
+          </div>
+        </div>
+        <span className="ib-quick-acts">
           <button
             type="button"
-            className={cn("zm-star-icon", email.starred && "starred")}
-            onClick={onStar}
-            aria-label={email.starred ? "Unstar email" : "Star email"}
+            onClick={(event) => {
+              event.stopPropagation();
+              onMarkRead();
+            }}
+            aria-label={email.read ? "Mark as unread" : "Mark as read"}
+            data-tip={email.read ? "Mark unread" : "Mark read"}
           >
-            <Star size={14} fill={email.starred ? "currentColor" : "none"} />
+            <Icon name={email.read ? "mail" : "checkCircle"} size={15} />
           </button>
-          {email.from.avatar ? (
-            <img
-              src={email.from.avatar}
-              alt=""
-              className="zm-sender-avatar object-cover"
-            />
-          ) : (
-            <div className="zm-sender-avatar">{getInitials(email.from.name)}</div>
-          )}
-        </div>
-        <div className="zm-sender-info" title={email.from.name}>
-          <span className="truncate">{email.from.name}</span>
-          <CheckCircle2 className="zm-verified-badge shrink-0" size={12} aria-label="Verified sender" />
-        </div>
-        <div className="zm-email-body-preview">
-          <span className="zm-email-subj">{email.subject}</span>
-          <span className="zm-email-snippet">- {email.preview}</span>
-        </div>
-        <div className="zm-email-right">
-          {email.folder === "sent" && email.trackOpens ? (
-            <span className="inline-flex items-center gap-1 text-[11px] text-[#475569]" title={email.firstOpenedAt ? `Open detected ${new Date(email.firstOpenedAt).toLocaleString()}` : "No open detected yet"}>
-              <Eye size={12} aria-hidden="true" />
-              {email.firstOpenedAt ? "Open detected" : "Not detected"}
-            </span>
+          {email.folder !== "archive" ? (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onArchive();
+              }}
+              aria-label="Archive"
+              data-tip="Archive"
+            >
+              <Icon name="archive" size={15} />
+            </button>
           ) : null}
-          {email.hasAttachments ? <Paperclip size={12} className="text-[#94a3b8]" aria-label="Has attachments" /> : null}
-          <span className="zm-cat-tag" style={categoryStyle}>{category}</span>
-          <span className="zm-email-time">{email.time || email.date}</span>
-        </div>
-      </motion.div>
-    );
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      className={cn(
-        "flex items-center gap-3 px-4 py-3 cursor-pointer border-b border-[rgba(15,23,42,0.06)] transition-all group",
-        isActive
-          ? "bg-[#6c5ce7]/10 border-l-4 border-l-[#8b5cf6]"
-          : "hover:bg-[#F8FAFC]",
-        !email.read && "bg-blue-50/50"
-      )}
-      onClick={onClick}
-    >
-      {/* Checkbox & Star */}
-      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        {!isMobile ? (
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={onSelect}
-            className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
-          />
-        ) : null}
-        <button
-          onClick={onStar}
-          className="p-1 rounded-md hover:bg-slate-200 transition-colors"
-        >
-          {email.starred ? (
-            <Star size={16} className="text-[#D97706] fill-[#FBBF24]" />
-          ) : (
-            <Star size={16} className="text-[#475569] group-hover:text-[#475569]" />
-          )}
-        </button>
-        {email.important && (
-          <Flag size={14} className="text-red-500 fill-red-500" />
-        )}
-      </div>
-
-      {/* Avatar */}
-      {email.from.avatar ? (
-        <img
-          src={email.from.avatar}
-          alt={email.from.name}
-          className="w-10 h-10 rounded-full object-cover flex-shrink-0"
-        />
-      ) : (
-        <div className="w-10 h-10 rounded-full bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] text-sm font-bold flex-shrink-0">
-          {getInitials(email.from.name)}
-        </div>
-      )}
-
-      {/* Content */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-0.5">
-          <span className={cn(
-            "font-medium truncate",
-            !email.read ? "text-[#0F172A] font-semibold" : "text-[#475569]"
-          )}>
-            {email.from.name}
-          </span>
-          {!email.read && (
-            <span className="w-2 h-2 rounded-full bg-[#6c5ce7] flex-shrink-0" />
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <span className={cn(
-            "truncate",
-            !email.read ? "text-[#0F172A] font-medium" : "text-[#94A3B8]"
-          )}>
-            {email.subject}
-          </span>
-        </div>
-        <p className="text-sm text-[#475569] truncate">{email.preview}</p>
-      </div>
-
-      {/* Meta */}
-      <div className="flex flex-col items-end gap-1 flex-shrink-0">
-        <span className={cn(
-          "text-xs whitespace-nowrap",
-          !email.read ? "text-[#6c5ce7] font-semibold" : "text-[#475569]"
-        )}>
-          {email.date}, {email.time}
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDelete();
+            }}
+            aria-label="Delete"
+            data-tip="Delete"
+          >
+            <Icon name="trash" size={15} />
+          </button>
         </span>
-        <div className="flex items-center gap-1">
-          {email.hasAttachments && (
-            <Paperclip size={12} className="text-[#475569]" />
-          )}
-          {emailLabels.slice(0, 2).map((label) => (
-            <span
-              key={label.id}
-              className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: label.color }}
-            />
-          ))}
-        </div>
       </div>
-
-      {/* Quick Actions (on hover) */}
-      {!isMobile ? (
-      <div
-        className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={onArchive}
-                className="p-1.5 rounded-md hover:bg-slate-200 text-[#475569] transition-colors"
-              >
-                <Archive size={14} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>Archive</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={onDelete}
-                className="p-1.5 rounded-md hover:bg-red-100 text-[#475569] hover:text-red-500 transition-colors"
-              >
-                <Trash2 size={14} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={onMarkRead}
-                className="p-1.5 rounded-md hover:bg-slate-200 text-[#475569] transition-colors"
-              >
-                {email.read ? <Mail size={14} /> : <MailOpen size={14} />}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>{email.read ? "Mark as Unread" : "Mark as Read"}</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
-      ) : null}
-    </motion.div>
+    </li>
   );
 };
 
-// ============================================
-// EMAIL DETAIL VIEW COMPONENT
-// ============================================
-
-const EmailDetailView = ({
+const MailReader = ({
   email,
   labels,
-  isMobile = false,
+  narrow,
+  demoMode,
   onClose,
   onReply,
   onReplyAll,
@@ -1610,10 +1479,12 @@ const EmailDetailView = ({
   onToggleLabel,
   onToggleImportant,
   onSnooze,
+  onOpenLink,
 }: {
   email: Email;
   labels: EmailLabel[];
-  isMobile?: boolean;
+  narrow: boolean;
+  demoMode: boolean;
   onClose: () => void;
   onReply: () => void;
   onReplyAll: () => void;
@@ -1629,449 +1500,192 @@ const EmailDetailView = ({
   onToggleLabel: (labelId: string) => void;
   onToggleImportant: () => void;
   onSnooze: () => void;
+  onOpenLink: (href: string) => void;
 }) => {
-  const emailLabels = labels.filter((l) => email.labels.includes(l.id));
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLButtonElement | null>(null);
+  const closeMore = useCallback(() => setMoreOpen(false), []);
+  const emailLabels = labels.filter((label) => email.labels.includes(label.id));
+  // Mail bodies come from outside the CRM: render them only after sanitising.
+  const safeBody = useMemo(() => sanitizeEmailHtmlForDisplay(email.body), [email.body]);
+  const runMore = (action: () => void) => () => {
+    closeMore();
+    action();
+  };
 
-  if (!isMobile) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, x: 12 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: 12 }}
-        className="zm-reader-content show"
-        data-testid="zodo-mail-reader"
-      >
-        <div className="zm-reader-top-actions">
-          <button type="button" className="zm-reader-btn" onClick={onClose} aria-label="Close reader">
-            <X size={14} />
+  return (
+    <div className="ib-reader" data-testid="zodo-mail-reader">
+      <header className="ib-rhead">
+        <button type="button" className="icon-btn sm" onClick={onClose} aria-label={narrow ? "Back to list" : "Close reader"} data-tip={narrow ? "Back" : "Close"}>
+          <Icon name={narrow ? "arrowLeft" : "close"} size={18} />
+        </button>
+        <div className="ib-rtools">
+          <button
+            type="button"
+            className={cx("icon-btn sm ib-star", email.starred && "on")}
+            onClick={onStar}
+            aria-label={email.starred ? "Unstar email" : "Star email"}
+            aria-pressed={email.starred}
+            data-tip={email.starred ? "Starred" : "Star"}
+          >
+            <Icon name="star" size={18} />
           </button>
-          <div className="zm-reader-btn-group">
-            <button
-              type="button"
-              className="zm-reader-btn"
-              onClick={() => window.dispatchEvent(new CustomEvent("zodo:shortcut-open-ai"))}
-              aria-label="Ask ZodoBot"
-              title="Ask ZodoBot"
-            >
-              <Bot size={13} />
-            </button>
-            <button type="button" className="zm-reader-btn" onClick={onArchive} aria-label="Archive email">
-              <Archive size={13} />
-            </button>
-            <button type="button" className="zm-reader-btn" onClick={onDelete} aria-label="Delete email">
-              <Trash2 size={13} />
-            </button>
-            <button type="button" className="zm-reader-btn" onClick={onMarkRead} aria-label={email.read ? "Mark unread" : "Mark read"}>
-              {email.read ? <Mail size={13} /> : <MailOpen size={13} />}
-            </button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button type="button" className="zm-reader-btn" aria-label="More email actions">
-                  <MoreHorizontal size={13} />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52 rounded-lg">
-                <DropdownMenuItem onClick={onPrint}>
-                  <Printer size={14} className="mr-2" /> Print
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onDownload}>
-                  <Download size={14} className="mr-2" /> Download
-                </DropdownMenuItem>
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <Tag size={14} className="mr-2" /> Labels
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    {labels.map((label) => (
-                      <DropdownMenuItem key={label.id} onClick={() => onToggleLabel(label.id)}>
-                        <span className="mr-2 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: label.color }} />
-                        {label.name}
-                        {email.labels.includes(label.id) ? <Check size={14} className="ml-auto" /> : null}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onToggleImportant}>
-                  <Flag size={14} className="mr-2" />
-                  {email.important ? "Remove Important" : "Mark Important"}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onSnooze}>
-                  <Clock size={14} className="mr-2" /> Snooze
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onMoveToSpam}>
-                  <AlertCircle size={14} className="mr-2" />
-                  {email.folder === "spam" ? "Move to Inbox" : "Move to Spam"}
-                </DropdownMenuItem>
-                {email.folder === "trash" ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={onDeletePermanently} className="text-red-600 focus:text-red-600">
-                      <Trash2 size={14} className="mr-2" /> Delete Permanently
-                    </DropdownMenuItem>
-                  </>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+          <button type="button" className="icon-btn sm" onClick={onArchive} aria-label="Archive email" data-tip="Archive">
+            <Icon name="archive" size={18} />
+          </button>
+          <button type="button" className="icon-btn sm" onClick={onMarkRead} aria-label={email.read ? "Mark unread" : "Mark read"} data-tip={email.read ? "Mark unread" : "Mark read"}>
+            <Icon name={email.read ? "mail" : "checkCircle"} size={18} />
+          </button>
+          <button type="button" className="icon-btn sm danger" onClick={onDelete} aria-label="Delete email" data-tip="Delete">
+            <Icon name="trash" size={18} />
+          </button>
         </div>
+        <button
+          type="button"
+          className="icon-btn sm lbx-bot-btn"
+          onClick={() => window.dispatchEvent(new CustomEvent("zodo:shortcut-open-ai"))}
+          aria-label="Ask ZodoBot about this email"
+          data-tip="Ask ZodoBot"
+        >
+          <Icon name="sparkle" size={18} />
+        </button>
+        <button
+          ref={moreRef}
+          type="button"
+          className={cx("dots-btn", moreOpen && "on")}
+          onClick={() => setMoreOpen((open) => !open)}
+          aria-label="More email actions"
+          aria-haspopup="menu"
+          aria-expanded={moreOpen}
+        >
+          <Icon name="dotsH" size={20} stroke={2.6} />
+        </button>
+        <TplPopover open={moreOpen} onClose={closeMore} anchor={moreRef} align="end" width={240}>
+          <MenuItem icon="file" onClick={runMore(onPrint)}>Print</MenuItem>
+          <MenuItem icon="download" onClick={runMore(onDownload)}>Download</MenuItem>
+          <hr />
+          <div className="pop-label">Labels</div>
+          {labels.map((label) => (
+            <MenuItem key={label.id} active={email.labels.includes(label.id)} onClick={runMore(() => onToggleLabel(label.id))}>
+              <span className="ib-dot" style={{ "--lt": label.color } as React.CSSProperties} />
+              {label.name}
+            </MenuItem>
+          ))}
+          <hr />
+          <MenuItem icon="flag" onClick={runMore(onToggleImportant)}>
+            {email.important ? "Remove Important" : "Mark Important"}
+          </MenuItem>
+          <MenuItem icon="clock" onClick={runMore(onSnooze)}>Snooze</MenuItem>
+          <MenuItem icon={email.folder === "spam" ? "inbox" : "shield"} onClick={runMore(onMoveToSpam)}>
+            {email.folder === "spam" ? "Move to Inbox" : "Move to Spam"}
+          </MenuItem>
+          {email.folder === "trash" ? (
+            <>
+              <hr />
+              <MenuItem icon="trash" tone="danger" onClick={runMore(onDeletePermanently)}>
+                Delete Permanently
+              </MenuItem>
+            </>
+          ) : null}
+        </TplPopover>
+      </header>
 
-        <h3 className="zm-reader-subject">{email.subject}</h3>
-        {email.folder === "sent" && email.trackOpens ? (
-          <p className="mb-2 inline-flex items-center gap-1 text-xs text-[#475569]" title="An image load can be automated or blocked; this does not confirm the message was read.">
-            <Eye size={13} aria-hidden="true" />
-            {email.firstOpenedAt ? `Open detected ${new Date(email.firstOpenedAt).toLocaleString()}` : "No open detected yet"}
-          </p>
-        ) : null}
-        <div className="zm-reader-sender-row">
-          {email.from.avatar ? (
-            <img src={email.from.avatar} alt="" className="zm-reader-avatar object-cover" />
-          ) : (
-            <div className="zm-reader-avatar">{getInitials(email.from.name)}</div>
-          )}
-          <div className="zm-reader-sender-meta">
-            <div className="zm-reader-name">
-              <span>{email.from.name}</span>
-              <CheckCircle2 className="zm-verified-badge" size={12} aria-label="Verified sender" />
-            </div>
-            <div className="zm-reader-email">{email.from.email}</div>
-          </div>
-          <span className="zm-reader-date">{email.time || email.date}</span>
-        </div>
-
-        <div className="zm-reader-body" dangerouslySetInnerHTML={{ __html: email.body }} />
-
-        {email.hasAttachments && email.attachments?.length ? (
-          <div className="space-y-2 border-t border-[#f1f5f9] pt-3">
-            <p className="text-[11px] font-bold text-[#64748b]">Attachments ({email.attachments.length})</p>
-            {email.attachments.map((attachment) => (
-              <button
-                key={attachment.id}
-                type="button"
-                onClick={() => attachment.url && window.open(attachment.url, "_blank", "noopener,noreferrer")}
-                className="flex w-full items-center gap-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-left"
-              >
-                <Paperclip size={13} className="text-[#6c5ce7]" />
-                <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[#334155]">{attachment.name}</span>
-                <span className="text-[10px] text-[#94a3b8]">{attachment.size}</span>
-              </button>
+      <div className="ib-rbody">
+        <h2 className="ib-subject">{email.subject}</h2>
+        {email.important || emailLabels.length || email.links?.length ? (
+          <div className="ib-rlabels">
+            {email.important ? (
+              <Chip tone="red" className="sm" dot>
+                Important
+              </Chip>
+            ) : null}
+            <CrmLinkChips links={email.links} demoMode={demoMode} onOpen={onOpenLink} />
+            {emailLabels.map((label) => (
+              <span key={label.id} className="chip sm ib-lchip" style={{ "--lt": label.color } as React.CSSProperties}>
+                <span className="ib-dot" style={{ "--lt": label.color } as React.CSSProperties} />
+                {label.name}
+              </span>
             ))}
           </div>
         ) : null}
-
-        <div className="zm-reader-bottom-actions">
-          <button type="button" className="zm-reply-btn" onClick={onReply}>
-            <Reply size={13} /> Reply
-          </button>
-          <button type="button" className="zm-outline-btn inline-flex items-center gap-1.5" onClick={onReplyAll}>
-            <ReplyAll size={13} /> Reply All
-          </button>
-          <button type="button" className="zm-outline-btn inline-flex items-center gap-1.5" onClick={onForward}>
-            <Forward size={13} /> Forward
-          </button>
-        </div>
-      </motion.div>
-    );
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 50 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 50 }}
-      className="h-full flex flex-col bg-white"
-    >
-      {/* Header */}
-      <div className={cn("flex items-center justify-between border-b border-[rgba(15,23,42,0.06)]", isMobile ? "p-3" : "p-4")}>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            className={cn("h-9 w-9 rounded-md", isMobile ? "inline-flex" : "lg:hidden")}
-          >
-            <ArrowLeft size={18} />
-          </Button>
-          <h2 className={cn("font-semibold text-[#0F172A] truncate", isMobile ? "max-w-[190px] text-base" : "max-w-[400px] text-lg")}>
-            {email.subject}
-          </h2>
-        </div>
-
         {email.folder === "sent" && email.trackOpens ? (
-          <p className="px-3 py-2 text-xs text-[#475569]" title="An image load does not confirm the message was read.">
+          <p className="lbx-open-note" title="An image load can be automated or blocked; this does not confirm the message was read.">
+            <Icon name="eye" size={14} />
             {email.firstOpenedAt ? `Open detected ${new Date(email.firstOpenedAt).toLocaleString()}` : "No open detected yet"}
           </p>
         ) : null}
 
-        <div className="flex items-center gap-1">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onArchive}
-                  className="h-9 w-9 rounded-md"
-                >
-                  <Archive size={18} />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Archive</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onDelete}
-                  className="h-9 w-9 rounded-md text-red-500 hover:text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 size={18} />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Delete</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onMarkRead}
-                  className="h-9 w-9 rounded-md"
-                >
-                  {email.read ? <Mail size={18} /> : <MailOpen size={18} />}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{email.read ? "Mark as Unread" : "Mark as Read"}</TooltipContent>
-            </Tooltip>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-md">
-                  <MoreVertical size={18} />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 rounded-md">
-                <DropdownMenuItem onClick={onPrint} className="rounded-md">
-                  <Printer size={14} className="mr-2" />
-                  Print
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onDownload} className="rounded-md">
-                  <Download size={14} className="mr-2" />
-                  Download
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="rounded-md">
-                    <Tag size={14} className="mr-2" />
-                    Labels
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="rounded-md">
-                    {labels.map((label) => (
-                      <DropdownMenuItem key={label.id} onClick={() => onToggleLabel(label.id)} className="rounded-md">
-                        <span
-                          className="w-3 h-3 rounded-full mr-2"
-                          style={{ backgroundColor: label.color }}
-                        />
-                        {label.name}
-                        {email.labels.includes(label.id) ? <Check size={14} className="ml-auto" /> : null}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onMoveToSpam} className="rounded-md">
-                  <AlertCircle size={14} className="mr-2" />
-                  {email.folder === "spam" ? "Move to Inbox" : "Move to Spam"}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onToggleImportant} className="rounded-md">
-                  <Flag size={14} className="mr-2" />
-                  {email.important ? "Remove Important" : "Mark as Important"}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onSnooze} className="rounded-md">
-                  <Clock size={14} className="mr-2" />
-                  Snooze
-                </DropdownMenuItem>
-                {email.folder === "trash" ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={onDeletePermanently} className="rounded-md text-red-600 focus:text-red-600">
-                      <Trash2 size={14} className="mr-2" />
-                      Delete Permanently
-                    </DropdownMenuItem>
-                  </>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </TooltipProvider>
-        </div>
-      </div>
-
-      {/* Email Content */}
-      <div className={cn("flex-1 overflow-y-auto", isMobile ? "p-4" : "p-6")}>
-        {/* Sender Info */}
-        <div className={cn("mb-6", isMobile ? "space-y-4" : "flex items-start justify-between")}>
-          <div className="flex items-start gap-4">
-            {email.from.avatar ? (
-              <img
-                src={email.from.avatar}
-                alt={email.from.name}
-                className="w-12 h-12 rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-full bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold">
-                {getInitials(email.from.name)}
-              </div>
-            )}
+        <article className="ib-msg">
+          <div className="ib-from">
+            <Sender email={email} size={42} />
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-[#0F172A]">{email.from.name}</span>
-                <button onClick={onStar}>
-                  {email.starred ? (
-                    <Star size={16} className="text-[#D97706] fill-[#FBBF24]" />
-                  ) : (
-                    <Star size={16} className="text-[#475569] hover:text-[#475569]" />
-                  )}
-                </button>
-              </div>
-              <p className="text-sm text-[#94A3B8]">{email.from.email}</p>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-xs text-[#475569]">to me</span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="text-xs text-[#475569] hover:text-[#475569]">
-                      <ChevronDown size={12} />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-64 rounded-md p-3">
-                    <div className="space-y-2 text-sm">
-                      <div>
-                        <span className="text-[#475569]">From:</span>{" "}
-                        <span className="text-[#475569]">{email.from.email}</span>
-                      </div>
-                      <div>
-                        <span className="text-[#475569]">To:</span>{" "}
-                        <span className="text-[#475569]">{email.to.map((t) => t.email).join(", ")}</span>
-                      </div>
-                      {email.cc && email.cc.length > 0 && (
-                        <div>
-                          <span className="text-[#475569]">Cc:</span>{" "}
-                          <span className="text-[#475569]">{email.cc.map((recipient) => recipient.email).join(", ")}</span>
-                        </div>
-                      )}
-                      {email.bcc && email.bcc.length > 0 && (
-                        <div>
-                          <span className="text-[#475569]">Bcc:</span>{" "}
-                          <span className="text-[#475569]">{email.bcc.map((recipient) => recipient.email).join(", ")}</span>
-                        </div>
-                      )}
-                      <div>
-                        <span className="text-[#475569]">Date:</span>{" "}
-                        <span className="text-[#475569]">{email.date} at {email.time}</span>
-                      </div>
-                    </div>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+              <strong>{email.from.name}</strong>
+              <small>{email.from.email}</small>
             </div>
+            <time>
+              {email.time}
+              <em>{email.date}</em>
+            </time>
           </div>
-          <div className={cn(isMobile ? "space-y-2" : "text-right")}>
-            <span className="text-sm text-[#94A3B8]">{email.date}, {email.time}</span>
-            <div className={cn("flex items-center gap-1 mt-2", isMobile ? "justify-start flex-wrap" : "justify-end")}>
-              {emailLabels.map((label) => (
-                <span
-                  key={label.id}
-                  className="px-2 py-0.5 rounded-md text-xs font-medium text-[#0F172A]"
-                  style={{ backgroundColor: label.color }}
-                >
-                  {label.name}
-                </span>
-              ))}
-            </div>
+          {email.to.length || email.cc?.length ? (
+            <dl className="ib-recips">
+              {email.to.length ? (
+                <div>
+                  <dt>To</dt>
+                  <dd>{email.to.map((recipient) => recipient.name && recipient.name !== recipient.email ? `${recipient.name} <${recipient.email}>` : recipient.email).join(", ")}</dd>
+                </div>
+              ) : null}
+              {email.cc?.length ? (
+                <div>
+                  <dt>Cc</dt>
+                  <dd>{email.cc.map((recipient) => recipient.email).join(", ")}</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null}
+          <div className="ib-text">
+            <div className="ib-html" dangerouslySetInnerHTML={{ __html: safeBody }} />
           </div>
-        </div>
+        </article>
 
-        {/* Email Body */}
-        <div
-          className="prose prose-sm max-w-none text-[#475569]"
-          dangerouslySetInnerHTML={{ __html: email.body }}
-        />
-
-        {/* Attachments */}
-        {email.hasAttachments && email.attachments && (
-          <div className="mt-8 pt-6 border-t border-[rgba(15,23,42,0.06)]">
-            <h4 className="text-sm font-semibold text-[#0F172A] mb-3">
-              Attachments ({email.attachments.length})
-            </h4>
-            <div className={cn("flex flex-wrap gap-3", isMobile && "flex-col")}>
+        {email.hasAttachments && email.attachments?.length ? (
+          <div className="ib-atts">
+            <p className="ib-sec">Attachments ({email.attachments.length})</p>
+            <div className="ib-att-list">
               {email.attachments.map((attachment) => (
-                <motion.div
+                <button
                   key={attachment.id}
-                  whileHover={{ y: -2 }}
-                  onClick={() => {
-                    if (attachment.url) {
-                      window.open(attachment.url, "_blank", "noopener,noreferrer");
-                    }
-                  }}
-                  className="flex items-center gap-3 px-4 py-3 bg-[#F8FAFC] rounded-md border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-md transition-all cursor-pointer group"
+                  type="button"
+                  className="ib-att"
+                  onClick={() => attachment.url && window.open(attachment.url, "_blank", "noopener,noreferrer")}
+                  disabled={!attachment.url}
                 >
-                  <span className="text-2xl">{getAttachmentIcon(attachment.type)}</span>
-                  <div>
-                    <p className="text-sm font-medium text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
-                      {attachment.name}
-                    </p>
-                    <p className="text-xs text-[#475569]">{attachment.size}</p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      if (attachment.url) {
-                        window.open(attachment.url, "_blank", "noopener,noreferrer");
-                      }
-                    }}
-                  >
-                    <Download size={14} />
-                  </Button>
-                </motion.div>
+                  <span aria-hidden="true">
+                    <Icon name={/image/i.test(attachment.type) ? "image" : "paperclip"} size={17} />
+                  </span>
+                  <span>
+                    <strong>{attachment.name}</strong>
+                    <small>{attachment.size}</small>
+                  </span>
+                </button>
               ))}
             </div>
           </div>
-        )}
+        ) : null}
       </div>
 
-      {/* Reply Actions */}
-      <div className="p-4 border-t border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]">
-        <div className={cn("flex items-center gap-3", isMobile && "grid grid-cols-1")}>
-          <Button
-            onClick={onReply}
-            variant="outline"
-            className="flex-1 rounded-md border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6] hover:text-[#6c5ce7]"
-          >
-            <CornerUpLeft size={16} className="mr-2" />
-            Reply
-          </Button>
-          <Button
-            onClick={onReplyAll}
-            variant="outline"
-            className="flex-1 rounded-md border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6] hover:text-[#6c5ce7]"
-          >
-            <ReplyAll size={16} className="mr-2" />
-            Reply All
-          </Button>
-          <Button
-            onClick={onForward}
-            variant="outline"
-            className="flex-1 rounded-md border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6] hover:text-[#6c5ce7]"
-          >
-            <CornerUpRight size={16} className="mr-2" />
-            Forward
-          </Button>
-        </div>
-      </div>
-    </motion.div>
+      <footer className="ib-compose lbx-reply-bar">
+        <button type="button" className="btn accent" onClick={onReply}>
+          <Icon name="reply" size={16} /> Reply
+        </button>
+        <button type="button" className="btn outline" onClick={onReplyAll}>
+          <Icon name="users" size={16} /> Reply All
+        </button>
+        <button type="button" className="btn outline" onClick={onForward}>
+          <Icon name="arrowUpRight" size={16} /> Forward
+        </button>
+      </footer>
+    </div>
   );
 };
 
@@ -2188,8 +1802,8 @@ const MailboxSettingsDialog = ({
       <div className="mailbox-settings-fields grid min-h-0 flex-1 gap-6 overflow-y-auto overscroll-contain px-6 py-2 sm:grid-cols-2">
         <div className="space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-[#0F172A]">SMTP</h3>
-            <p className="text-xs text-[#64748B]">Used for sending emails from your own mailbox.</p>
+            <h3 className="text-sm font-semibold text-foreground">SMTP</h3>
+            <p className="text-xs text-muted-foreground">Used for sending emails from your own mailbox.</p>
           </div>
           <div className="space-y-2">
             <Label>SMTP Host</Label>
@@ -2239,8 +1853,8 @@ const MailboxSettingsDialog = ({
         </div>
         <div className="space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-[#0F172A]">IMAP</h3>
-            <p className="text-xs text-[#64748B]">Used for fetching incoming mail for this employee only.</p>
+            <h3 className="text-sm font-semibold text-foreground">IMAP</h3>
+            <p className="text-xs text-muted-foreground">Used for fetching incoming mail for this employee only.</p>
           </div>
           <div className="space-y-2">
             <Label>IMAP Host</Label>
@@ -2293,11 +1907,15 @@ const MailboxSettingsDialog = ({
 
 const LetterBoxPage = () => {
   const profile = useWorkspaceProfile();
-  const { isMobile, width } = useIsMobile();
   const { toast } = useToast();
   const location = useLocation();
+  const navigate = useNavigate();
   const demoMode = isDemoPath(location.pathname);
-  const compactMailView = !isMobile && width <= 1200;
+  // Template breakpoint: one column below 860px (list, then the reader).
+  const narrowMail = useMedia("(max-width: 860px)");
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef<HTMLButtonElement | null>(null);
+  const closeSort = useCallback(() => setSortOpen(false), []);
 
   // State
   const [emails, setEmails] = useState<Email[]>([]);
@@ -3299,638 +2917,406 @@ const LetterBoxPage = () => {
     }
   };
 
+  const mailboxDialog = (
+    <MailboxSettingsDialog
+      open={showMailboxSettings}
+      onOpenChange={setShowMailboxSettings}
+      form={mailboxForm}
+      onFormChange={(updater) => setMailboxForm((current) => updater(current))}
+      onSave={() => void handleSaveMailboxSettings()}
+      saving={mailboxSaving}
+    />
+  );
+
+  const mailboxAddress = emailConfigured?.mailboxAddress || mailboxForm.senderEmail || "";
+  const canSendMail = Boolean(emailConfigured?.smtp);
+  const canReceiveMail = Boolean(emailConfigured?.imap);
+  const connectionLabel = !emailConfigured
+    ? "Checking mailbox…"
+    : canSendMail && canReceiveMail
+      ? "Connected"
+      : canSendMail
+        ? "Sending only"
+        : canReceiveMail
+          ? "Receiving only"
+          : "Not connected";
+  const connectionTone = !emailConfigured ? "muted" : canSendMail && canReceiveMail ? "green" : "amber";
+
   // Config guard: show setup prompt if email not configured
   if (emailConfigured && !emailConfigured.smtp && !emailConfigured.imap) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#F8FAFC]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="max-w-md w-full mx-4"
-        >
-          <div className="bg-white rounded-2xl card-shadow p-8 text-center">
-            <div className="w-16 h-16 bg-[#6c5ce7]/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Settings size={28} className="text-[#6c5ce7]" />
+      <div className="pl-tpl lbx zodo-mail-reference" data-testid="zodo-mail-workspace">
+        <div className="ib-page">
+          <PageHead eyebrow="Communication" title="Zodo Mail" sub="Connect your own mailbox to send and receive client email.">
+            <div className="lbx-head" data-testid="zodo-mail-header">
+              <Chip tone="amber" dot>
+                Not connected
+              </Chip>
             </div>
-            <h2 className="text-xl font-bold text-[#0F172A] mb-2">Set Up Your Mailbox</h2>
-            <p className="text-[#64748B] text-sm mb-6">
+          </PageHead>
+          <Card className="lbx-setup" d={0}>
+            <div className="lbx-setup-art rv" style={{ "--i": 0 } as React.CSSProperties}>
+              <Illustration name="house" />
+            </div>
+            <h2 className="rv" style={{ "--i": 1 } as React.CSSProperties}>Set Up Your Mailbox</h2>
+            <p className="rv" style={{ "--i": 2 } as React.CSSProperties}>
               Each employee uses their own mailbox in Zodo Mail. Connect your personal SMTP and IMAP settings here to send and receive only your own email.
             </p>
-            <div className="space-y-3 text-left mb-6">
-              <div className="flex items-center gap-3 px-4 py-3 bg-[#FF7B36]/5 rounded-lg border border-[#FF7B36]/20 text-sm text-[#FF7B36]">
-                <AlertCircle size={16} className="flex-shrink-0" />
-                <span>SMTP not configured — cannot send emails</span>
-              </div>
-              <div className="flex items-center gap-3 px-4 py-3 bg-[#FF7B36]/5 rounded-lg border border-[#FF7B36]/20 text-sm text-[#FF7B36]">
-                <AlertCircle size={16} className="flex-shrink-0" />
-                <span>IMAP not configured — cannot receive emails</span>
-              </div>
+            <div className="lbx-setup-notes rv" style={{ "--i": 3 } as React.CSSProperties}>
+              <Chip tone="amber" className="sm" dot>
+                SMTP not configured — cannot send emails
+              </Chip>
+              <Chip tone="amber" className="sm" dot>
+                IMAP not configured — cannot receive emails
+              </Chip>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowMailboxSettings(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#6c5ce7] text-white rounded-xl font-medium text-sm hover:bg-[#6c5ce7]/90 transition-colors"
-            >
-              <Settings size={16} />
-              Set Up My Mailbox
+            <button type="button" className="btn accent rv" style={{ "--i": 4 } as React.CSSProperties} onClick={() => setShowMailboxSettings(true)}>
+              <Icon name="gear" size={17} /> Set Up My Mailbox
             </button>
-          </div>
-        </motion.div>
-        <MailboxSettingsDialog
-          open={showMailboxSettings}
-          onOpenChange={setShowMailboxSettings}
-          form={mailboxForm}
-          onFormChange={(updater) => setMailboxForm((current) => updater(current))}
-          onSave={() => void handleSaveMailboxSettings()}
-          saving={mailboxSaving}
-        />
+          </Card>
+        </div>
+        {mailboxDialog}
       </div>
     );
   }
 
+  const inboxTotal = emails.filter((email) => email.folder === "inbox" && !isEmailSnoozed(email)).length;
+  const readPct = inboxTotal ? ((inboxTotal - unreadCount) / inboxTotal) * 100 : 100;
+  const importantCount = emails.filter((email) => email.important && !isEmailSnoozed(email)).length;
+  const folderLabel = folders.find((folder) => folder.id === selectedFolder)?.name ?? "Inbox";
+  const activeLabel = availableLabels.find((label) => label.id === selectedLabelId);
+  const selecting = selectedEmails.length > 0;
+  const allSelected = filteredEmails.length > 0 && selectedEmails.length === filteredEmails.length;
+  const showList = !narrowMail || !activeEmail;
+  const showReader = !narrowMail || Boolean(activeEmail);
+  const filtersOn = sortPreference !== "date" || unreadFirst || starredFirst || attachmentsOnly;
+  const openCompose = () => {
+    setComposePreset(undefined);
+    setReplyToEmail(undefined);
+    setForwardEmail(undefined);
+    setShowCompose(true);
+  };
+  const changeFolder = (folderId: string) => {
+    setSelectedFolder(folderId);
+    setSelectedEmails([]);
+    setActiveEmail(null);
+  };
+  const openLinkedRecord = (href: string) => navigate(href);
+  const sub = unreadCount
+    ? `${unreadCount} unread email${unreadCount === 1 ? "" : "s"} and ${importantCount} important from clients and crews.`
+    : "Inbox zero — every client email is handled.";
+
   return (
-    <div className="zodo-mail-reference flex h-screen overflow-hidden bg-[#f0f2f8]" data-testid="zodo-mail-workspace">
-
-      <main
-        className={cn(
-          "flex-1 flex flex-col overflow-hidden transition-all duration-300"
-        )}
-      >
-        {/* Header */}
-        <header className={cn("crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-[rgba(15,23,42,0.06)]", !isMobile && "hidden")}>
-          <div className={cn(isMobile ? "px-3 py-3" : "px-6 py-4")}>
-            <div className="crm-toolbar-row gap-3">
-              {/* Title & Breadcrumb */}
-              <div className="crm-toolbar-meta">
-                <div className="crm-toolbar-breadcrumb hidden sm:flex mb-1">
-                  <span>Dashboard</span>
-                  <ChevronRight size={14} />
-                  <span className="crm-toolbar-breadcrumb-current">Zodo Mail</span>
-                </div>
-                <h1 className="crm-toolbar-title">Zodo Mail</h1>
-              </div>
-
-              {/* Header Actions */}
-              <div className={cn("crm-toolbar-actions", isMobile && "gap-2")}>
-                {emailConfigured?.mailboxAddress ? (
-                  <Badge variant="outline" className="hidden md:inline-flex border-[rgba(15,23,42,0.08)] bg-white text-[#0F172A]">
-                    {emailConfigured.mailboxAddress}
-                  </Badge>
-                ) : null}
-
-                <Button
-                  variant="outline"
-                  onClick={() => setShowMailboxSettings(true)}
-                  className="crm-toolbar-button crm-toolbar-button-secondary hidden sm:inline-flex"
-                >
-                  <Settings size={16} className="mr-2" />
-                  My Mailbox
-                </Button>
-
-                <NotificationBell
-                  buttonClassName={cn("border-0 bg-white/5 hover:bg-slate-200", isMobile ? "p-2" : "p-2.5")}
-                  iconClassName="text-[#475569]"
-                  iconSize={isMobile ? 18 : 20}
-                />
-
-                <div className={cn("flex items-center gap-3 pl-3 border-l border-[rgba(15,23,42,0.06)]", isMobile && "gap-2 pl-2")}>
-                  <div className="h-10 w-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold ">
-                    {profile.initials}
-                  </div>
-                  <div className="hidden sm:block">
-                    <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>{profile.name}</p>
-                    <p className="max-w-40 truncate text-xs text-[#94A3B8]" title={profile.role}>{profile.role}</p>
-                  </div>
-                  <ChevronDown size={16} className="text-[#475569]" />
-                </div>
-              </div>
-            </div>
+    <div className="pl-tpl lbx zodo-mail-reference" data-testid="zodo-mail-workspace">
+      <div className="ib-page">
+        <PageHead eyebrow="Communication" title="Zodo Mail" sub={sub}>
+          <div className="lbx-head" data-testid="zodo-mail-header">
+            <span className="lbx-conn-pill" title={mailboxAddress || connectionLabel}>
+              <Chip tone={connectionTone} className="sm" dot>
+                {connectionLabel}
+              </Chip>
+              {mailboxAddress ? <span className="lbx-conn-addr">{mailboxAddress}</span> : null}
+            </span>
+            <button type="button" className="btn outline" onClick={() => void handleRefresh()} disabled={isRefreshing} aria-label="Refresh inbox">
+              <Icon name="refresh" size={17} className={isRefreshing ? "spin" : ""} />
+              <span className="lbx-hide-sm">Refresh</span>
+            </button>
+            <button type="button" className="fm-profile" onClick={() => setShowMailboxSettings(true)} aria-label="Open mailbox settings">
+              <span className="header-avatar fm-avatar">{profile.initials}</span>
+              <span className="fm-profile-info">
+                <span className="fm-profile-name max-w-40 truncate" title={profile.name}>{profile.name}</span>
+                <span className="fm-profile-role max-w-40 truncate" title={profile.role}>{profile.role}</span>
+              </span>
+            </button>
           </div>
-        </header>
+        </PageHead>
 
-        {!isMobile ? (
-          <header className="top-header zm-top-header" data-testid="zodo-mail-header">
-            <div className="zm-header-left">
-              <div className="zm-search-box">
-                <Search className="zm-search-icon" size={14} />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Search emails, contacts, files..."
-                  aria-label="Search emails, contacts, files"
-                />
-                <span className="zm-shortcut-tag">Ctrl + K</span>
+        <div className={cx("ib lbx-grid", narrowMail && activeEmail && "reading")}>
+          <Card className="ib-folders" d={0}>
+            <button type="button" className="btn accent block rv" style={{ "--i": 0 } as React.CSSProperties} onClick={openCompose}>
+              <Icon name="edit" size={17} /> New email
+            </button>
+            <nav className="ib-fnav" aria-label="Zodo Mail folders">
+              {folderCounts.map((folder, i) => (
+                <button
+                  key={folder.id}
+                  type="button"
+                  className={cx("ib-folder rv", selectedFolder === folder.id && "on")}
+                  style={{ "--i": i + 1 } as React.CSSProperties}
+                  onClick={() => changeFolder(folder.id)}
+                  aria-current={selectedFolder === folder.id ? "page" : undefined}
+                  data-testid={`zodo-mail-folder-${folder.id}`}
+                >
+                  <Icon name={FOLDER_ICON[folder.id] ?? "inbox"} size={18} />
+                  <span>{folder.name}</span>
+                  {folder.count > 0 ? <em className={cx(folder.id === "inbox" && "hot")}>{folder.count}</em> : null}
+                </button>
+              ))}
+            </nav>
+            <p className="ib-sec ib-sec-row rv" style={{ "--i": 12 } as React.CSSProperties}>
+              Labels
+              <button type="button" className="ib-sec-add" onClick={() => void handleCreateLabel()} aria-label="Add label" data-tip="New label">
+                <Icon name="plus" size={14} stroke={2.4} />
+              </button>
+            </p>
+            <div className="ib-labels">
+              {availableLabels.map((label, i) => (
+                <button
+                  key={label.id}
+                  type="button"
+                  className={cx("ib-label rv", selectedLabelId === label.id && "on")}
+                  style={{ "--i": 13 + i, "--lt": label.color } as React.CSSProperties}
+                  onClick={() => setSelectedLabelId((current) => (current === label.id ? null : label.id))}
+                  aria-pressed={selectedLabelId === label.id}
+                >
+                  <i />
+                  <span>{label.name}</span>
+                  <em>{emails.filter((email) => !isEmailSnoozed(email) && email.labels.includes(label.id)).length}</em>
+                </button>
+              ))}
+            </div>
+            <div className="ib-health rv" style={{ "--i": 20 } as React.CSSProperties}>
+              <div>
+                <small>Inbox zero</small>
+                <strong>{Math.round(readPct)}%</strong>
               </div>
+              <Progress value={readPct} color="var(--green)" />
             </div>
-            <div className="zm-header-right">
-              <button type="button" className="fm-sync-btn" onClick={() => void handleRefresh()} disabled={isRefreshing}>
-                <RefreshCw size={13} className={isRefreshing ? "animate-spin" : ""} /> Refresh
-              </button>
+            <div className="lbx-conn rv" style={{ "--i": 21 } as React.CSSProperties}>
+              <small>Mailbox</small>
+              <strong title={mailboxAddress}>{mailboxAddress || "Your mailbox"}</strong>
+              <span>
+                <Chip tone={canSendMail ? "green" : "amber"} className="sm" dot>
+                  {canSendMail ? "Sending on" : "Sending off"}
+                </Chip>
+                <Chip tone={canReceiveMail ? "green" : "amber"} className="sm" dot>
+                  {canReceiveMail ? "Receiving on" : "Receiving off"}
+                </Chip>
+              </span>
+            </div>
+            <button type="button" className="ib-folder ib-settings rv" style={{ "--i": 22 } as React.CSSProperties} onClick={() => setShowMailboxSettings(true)}>
+              <Icon name="gear" size={18} />
+              <span>Mailbox settings</span>
+              <Icon name="chevRight" size={15} />
+            </button>
+            <div className="lbx-bot rv" style={{ "--i": 23 } as React.CSSProperties} data-inline-ai-launcher>
               <button
                 type="button"
-                className="sp-live-btn active"
-                onClick={() => setShowMailboxSettings(true)}
-                title={emailConfigured?.mailboxAddress || "Open mailbox settings"}
+                className="lbx-bot-launch"
+                onClick={() => window.dispatchEvent(new CustomEvent("zodo:shortcut-open-ai"))}
+                aria-label="Ask ZodoBot"
+                title="Ask ZodoBot"
               >
-                <RefreshCw size={13} /> Live Sync
+                <Icon name="sparkle" size={18} />
               </button>
-              <button
-                type="button"
-                className="zm-top-compose-btn"
-                onClick={() => {
-                  setReplyToEmail(undefined);
-                  setForwardEmail(undefined);
-                  setShowCompose(true);
-                }}
-                data-testid="zodo-mail-compose"
-              >
-                <Edit size={14} /> Compose <ChevronDown size={11} />
-              </button>
-              <NotificationBell
-                buttonClassName="border-0 bg-transparent p-2 hover:bg-[#f8fafc]"
-                iconClassName="text-[#64748b]"
-                iconSize={18}
-              />
-              <button type="button" className="fm-profile" onClick={() => setShowMailboxSettings(true)} aria-label="Open mailbox settings">
-                <span className="header-avatar fm-avatar">{profile.initials}</span>
-                <span className="fm-profile-info">
-                  <span className="fm-profile-name max-w-40 truncate" title={profile.name}>{profile.name}</span>
-                  <span className="fm-profile-role max-w-40 truncate" title={profile.role}>{profile.role}</span>
-                </span>
-              </button>
+              <span>
+                <strong>Need help?</strong>
+                <small>Ask ZodoBot to draft a reply</small>
+              </span>
             </div>
-          </header>
-        ) : null}
+          </Card>
 
-        {/* Main Layout */}
-        {isMobile ? (
-          <div className="flex flex-1 min-h-0 overflow-hidden">
-            {activeEmail ? (
-              <div className="zodo-mail-mobile-reader flex-1 bg-white">
-                <EmailDetailView
+          {showList ? (
+            <Card className={cx("ib-list zm-inbox-card", selecting && "selecting")} d={80} data-testid="zodo-mail-list">
+              <header className="ib-lhead rv" style={{ "--i": 0 } as React.CSSProperties}>
+                <div>
+                  <h3>{activeLabel ? `${folderLabel} · ${activeLabel.name}` : folderLabel}</h3>
+                  <small>
+                    {filteredEmails.length} conversation{filteredEmails.length === 1 ? "" : "s"}
+                    {isRefreshing ? " · syncing…" : ""}
+                  </small>
+                </div>
+                <div className="ib-fsel">
+                  <TplSelect
+                    value={selectedFolder}
+                    onChange={changeFolder}
+                    options={folderCounts.map((folder) => ({
+                      value: folder.id,
+                      label: `${folder.name}${folder.count ? ` (${folder.count})` : ""}`,
+                      icon: FOLDER_ICON[folder.id] ?? "inbox",
+                    }))}
+                    align="end"
+                  />
+                </div>
+                <button
+                  ref={sortRef}
+                  type="button"
+                  className={cx("dots-btn", (sortOpen || filtersOn) && "on")}
+                  onClick={() => setSortOpen((open) => !open)}
+                  aria-label="Filter and sort emails"
+                  aria-haspopup="menu"
+                  aria-expanded={sortOpen}
+                >
+                  <Icon name="sliders" size={18} />
+                </button>
+                <TplPopover open={sortOpen} onClose={closeSort} anchor={sortRef} align="end" width={230}>
+                  <div className="pop-label">Sort by</div>
+                  <MenuItem icon="clock" active={sortPreference === "date"} onClick={() => setSortPreference("date")}>Date</MenuItem>
+                  <MenuItem icon="user" active={sortPreference === "sender"} onClick={() => setSortPreference("sender")}>Sender</MenuItem>
+                  <MenuItem icon="file" active={sortPreference === "subject"} onClick={() => setSortPreference("subject")}>Subject</MenuItem>
+                  <hr />
+                  <div className="pop-label">Show</div>
+                  <MenuItem icon="mail" active={unreadFirst} onClick={() => setUnreadFirst((current) => !current)}>Unread first</MenuItem>
+                  <MenuItem icon="star" active={starredFirst} onClick={() => setStarredFirst((current) => !current)}>Starred first</MenuItem>
+                  <MenuItem icon="paperclip" active={attachmentsOnly} onClick={() => setAttachmentsOnly((current) => !current)}>With attachments</MenuItem>
+                </TplPopover>
+                <Menu
+                  label="Mailbox actions"
+                  items={[
+                    { label: allSelected ? "Clear selection" : "Select all", icon: "checkCircle", run: handleSelectAll },
+                    { label: "Refresh", icon: "refresh", run: () => void handleRefresh() },
+                    { label: "Mailbox settings", icon: "gear", run: () => setShowMailboxSettings(true) },
+                  ]}
+                />
+              </header>
+              <SearchInput value={searchTerm} onChange={setSearchTerm} placeholder="Search in emails…" className="rv ib-search" />
+
+              {selecting ? (
+                <div className="bulkbar ib-bulk">
+                  <TplCheckbox checked={allSelected} mixed={!allSelected} onChange={handleSelectAll} label={allSelected ? "Clear selection" : "Select all emails"} />
+                  <span>{selectedEmails.length} selected</span>
+                  <span className="grow" />
+                  <button type="button" className="icon-btn sm" onClick={() => void handleBulkAction("archive")} aria-label="Archive selected emails" data-tip="Archive">
+                    <Icon name="archive" size={16} />
+                  </button>
+                  <button type="button" className="icon-btn sm danger" onClick={() => void handleBulkAction("delete")} aria-label="Delete selected emails" data-tip="Delete">
+                    <Icon name="trash" size={16} />
+                  </button>
+                  <Menu
+                    label="More bulk actions"
+                    items={[
+                      { label: "Mark as read", icon: "checkCircle", run: () => void handleBulkAction("read") },
+                      { label: "Mark as unread", icon: "mail", run: () => void handleBulkAction("unread") },
+                      "divider",
+                      { label: "Star selected", icon: "star", run: () => void handleBulkStarSelected() },
+                      { label: "Mark important", icon: "flag", run: () => void handleBulkMarkImportant() },
+                      "divider",
+                      selectedFolder === "spam"
+                        ? { label: "Move to Inbox", icon: "inbox", run: () => void handleBulkAction("inbox") }
+                        : { label: "Move to Spam", icon: "shield", run: () => void handleBulkAction("spam") },
+                      ...(selectedFolder === "trash"
+                        ? [{ label: "Delete permanently", icon: "trash", tone: "danger", run: () => void handleBulkAction("permanentDelete") }]
+                        : []),
+                    ]}
+                  />
+                  <button type="button" className="icon-btn sm" onClick={() => setSelectedEmails([])} aria-label="Clear selection">
+                    <Icon name="close" size={16} />
+                  </button>
+                </div>
+              ) : null}
+
+              {emailsLoading ? (
+                <Empty icon="refresh" title="Loading mailbox…" body="Fetching the latest client and crew email." />
+              ) : filteredEmails.length ? (
+                <ul className="ib-items">
+                  {filteredEmails.map((email, i) => (
+                    <MailRow
+                      key={email.id}
+                      email={email}
+                      index={i}
+                      labels={availableLabels}
+                      isSelected={selectedEmails.includes(email.id)}
+                      isActive={activeEmail?.id === email.id}
+                      selecting={selecting}
+                      demoMode={demoMode}
+                      onSelect={() => handleSelectEmail(email.id)}
+                      onClick={() => void handleOpenEmail(email)}
+                      onStar={() => void handleStarEmail(email.id)}
+                      onMarkRead={() => void handleReadStatus(email.id, !email.read)}
+                      onArchive={() => void handleArchiveEmail(email.id)}
+                      onDelete={() => void handleDeleteEmail(email.id)}
+                      onOpenLink={openLinkedRecord}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <div className="lbx-empty">
+                  <Illustration name={searchTerm ? "inspection" : "house"} />
+                  <strong>{searchTerm ? "No emails found" : "No emails here"}</strong>
+                  <p>{searchTerm ? `No emails match "${searchTerm}". Try a client name, address or subject.` : `Your ${folderLabel.toLowerCase()} is empty.`}</p>
+                </div>
+              )}
+            </Card>
+          ) : null}
+
+          {showReader ? (
+            <Card className="ib-read" d={160} aria-label="Email reader">
+              {activeEmail ? (
+                <MailReader
+                  key={activeEmail.id}
                   email={activeEmail}
                   labels={availableLabels}
-                  isMobile
+                  narrow={narrowMail}
+                  demoMode={demoMode}
                   onClose={() => setActiveEmail(null)}
                   onReply={handleReply}
                   onReplyAll={handleReplyAll}
                   onForward={handleForward}
-                  onStar={() => handleStarEmail(activeEmail.id)}
-                  onArchive={() => handleArchiveEmail(activeEmail.id)}
-                  onDelete={() => handleDeleteEmail(activeEmail.id)}
-                  onMoveToSpam={() => handleMoveToSpam(activeEmail.id)}
+                  onStar={() => void handleStarEmail(activeEmail.id)}
+                  onArchive={() => void handleArchiveEmail(activeEmail.id)}
+                  onDelete={() => void handleDeleteEmail(activeEmail.id)}
+                  onMoveToSpam={() => void handleMoveToSpam(activeEmail.id)}
                   onDeletePermanently={() => handlePermanentlyDeleteEmail(activeEmail.id)}
-                  onMarkRead={() => handleReadStatus(activeEmail.id, !activeEmail.read)}
+                  onMarkRead={() => void handleReadStatus(activeEmail.id, !activeEmail.read)}
                   onPrint={() => handlePrintEmail(activeEmail)}
                   onDownload={() => handleDownloadEmail(activeEmail)}
-                  onToggleLabel={(labelId) => handleToggleLabel(activeEmail.id, labelId)}
-                  onToggleImportant={() => handleToggleImportant(activeEmail.id)}
-                  onSnooze={() => handleSnoozeEmail(activeEmail.id)}
+                  onToggleLabel={(labelId) => void handleToggleLabel(activeEmail.id, labelId)}
+                  onToggleImportant={() => void handleToggleImportant(activeEmail.id)}
+                  onSnooze={() => void handleSnoozeEmail(activeEmail.id)}
+                  onOpenLink={openLinkedRecord}
                 />
-              </div>
-            ) : (
-              <div className="flex flex-1 flex-col bg-white">
-                <div className="space-y-3 border-b border-[rgba(15,23,42,0.06)] p-3">
-                  <div className="flex items-center gap-2">
-                    <Select
-                      value={selectedFolder}
-                      onValueChange={(value) => {
-                        setSelectedFolder(value);
-                        setSelectedEmails([]);
-                        setActiveEmail(null);
-                      }}
-                    >
-                      <SelectTrigger className="h-10 flex-1 rounded-md border-[rgba(15,23,42,0.06)]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {folderCounts.map((folder) => (
-                          <SelectItem key={folder.id} value={folder.id}>
-                            {folder.name} {folder.count > 0 ? `(${folder.count})` : ""}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={handleRefresh}
-                      disabled={isRefreshing}
-                      className="h-10 w-10 rounded-md border-[rgba(15,23,42,0.06)]"
-                    >
-                      <RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setShowMailboxSettings(true)}
-                      className="h-10 w-10 rounded-md border-[rgba(15,23,42,0.06)]"
-                    >
-                      <Settings size={16} />
-                    </Button>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1">
-                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
-                      <Input
-                        value={searchTerm}
-                        onChange={(event) => setSearchTerm(event.target.value)}
-                        placeholder="Search emails..."
-                        className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pl-9"
-                      />
-                    </div>
-                    <Button
-                      className="h-10 rounded-md bg-[#6c5ce7] px-4 text-white hover:bg-[#6c5ce7]/90"
-                      onClick={() => {
-                        setReplyToEmail(undefined);
-                        setForwardEmail(undefined);
-                        setShowCompose(true);
-                      }}
-                    >
-                      <MailPlus size={16} className="mr-2" />
-                      Compose
-                    </Button>
-                  </div>
-
-                  {selectedEmails.length > 0 ? (
-                    <div className="flex items-center gap-2 overflow-x-auto">
-                      <span className="text-xs font-medium text-[#475569]">{selectedEmails.length} selected</span>
-                      <Button variant="outline" size="sm" onClick={() => handleBulkAction("archive")} className="rounded-md">
-                        <Archive size={14} className="mr-1" />
-                        Archive
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => handleBulkAction("delete")} className="rounded-md text-red-600 border-red-200 hover:bg-red-50">
-                        <Trash2 size={14} className="mr-1" />
-                        Delete
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="zodo-mail-mobile-list flex-1 overflow-y-auto">
-                  {filteredEmails.length > 0 ? (
-                    <AnimatePresence>
-                      {filteredEmails.map((email) => (
-                        <EmailListItem
-                          key={email.id}
-                          email={email}
-                          labels={availableLabels}
-                          isSelected={selectedEmails.includes(email.id)}
-                          isActive={activeEmail?.id === email.id}
-                          isMobile
-                          onSelect={() => handleSelectEmail(email.id)}
-                          onClick={() => void handleOpenEmail(email)}
-                          onStar={() => handleStarEmail(email.id)}
-                          onMarkRead={() => handleReadStatus(email.id, !email.read)}
-                          onArchive={() => handleArchiveEmail(email.id)}
-                          onDelete={() => handleDeleteEmail(email.id)}
-                        />
-                      ))}
-                    </AnimatePresence>
-                  ) : (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex h-full flex-col items-center justify-center px-6 py-20 text-center"
-                    >
-                      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F1F5F9]">
-                        <Inbox size={30} className="text-[#475569]" />
-                      </div>
-                      <h3 className="text-lg font-semibold text-[#0F172A]">
-                        {searchTerm ? "No emails found" : "No emails here"}
-                      </h3>
-                      <p className="mt-2 max-w-xs text-sm text-[#94A3B8]">
-                        {searchTerm
-                          ? `No emails match "${searchTerm}". Try a different search.`
-                          : `Your ${selectedFolder} is empty.`}
-                      </p>
-                    </motion.div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="zm-workspace">
-            {compactMailView && activeEmail ? (
-              <div className="zm-tablet-reader-overlay">
-                <div className="zm-reader-card">
-                  <EmailDetailView
-                    email={activeEmail}
-                    labels={availableLabels}
-                    onClose={() => setActiveEmail(null)}
-                    onReply={handleReply}
-                    onReplyAll={handleReplyAll}
-                    onForward={handleForward}
-                    onStar={() => handleStarEmail(activeEmail.id)}
-                    onArchive={() => handleArchiveEmail(activeEmail.id)}
-                    onDelete={() => handleDeleteEmail(activeEmail.id)}
-                    onMoveToSpam={() => handleMoveToSpam(activeEmail.id)}
-                    onDeletePermanently={() => handlePermanentlyDeleteEmail(activeEmail.id)}
-                    onMarkRead={() => handleReadStatus(activeEmail.id, !activeEmail.read)}
-                    onPrint={() => handlePrintEmail(activeEmail)}
-                    onDownload={() => handleDownloadEmail(activeEmail)}
-                    onToggleLabel={(labelId) => handleToggleLabel(activeEmail.id, labelId)}
-                    onToggleImportant={() => handleToggleImportant(activeEmail.id)}
-                    onSnooze={() => handleSnoozeEmail(activeEmail.id)}
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            <aside className="zm-mail-sidebar" aria-label="Zodo Mail folders">
-              <button
-                type="button"
-                className="zm-compose-big-btn"
-                aria-label="New email"
-                onClick={() => {
-                  setReplyToEmail(undefined);
-                  setForwardEmail(undefined);
-                  setShowCompose(true);
-                }}
-              >
-                <Edit size={15} /> Compose
-              </button>
-
-              <div className="zm-sidebar-art"><ZodoMailSidebarArtwork /></div>
-
-              <nav className="zm-folder-nav">
-                {folderCounts.map((folder) => (
-                  <button
-                    key={folder.id}
-                    type="button"
-                    className={cn("zm-folder-item", selectedFolder === folder.id && "active")}
-                    onClick={() => {
-                      setSelectedFolder(folder.id);
-                      setSelectedEmails([]);
-                      setActiveEmail(null);
-                    }}
-                    data-testid={`zodo-mail-folder-${folder.id}`}
-                  >
-                    <span className="zm-folder-left">
-                      <folder.icon className="zm-folder-icon" size={15} />
-                      <span>{folder.name}</span>
-                    </span>
-                    {folder.count > 0 ? (
-                      <span className={cn("zm-folder-badge", selectedFolder === folder.id ? "zm-badge-purple" : "zm-badge-gray")}>
-                        {folder.count}
-                      </span>
+              ) : (
+                <div className="ib-none" data-testid="zodo-mail-empty-reader">
+                  <span className="lbx-none-art rv" style={{ "--i": 0 } as React.CSSProperties}>
+                    <Illustration name="house" />
+                  </span>
+                  <h3 className="rv" style={{ "--i": 1 } as React.CSSProperties}>Select an email to read</h3>
+                  <p className="rv" style={{ "--i": 2 } as React.CSSProperties}>
+                    {unreadCount
+                      ? `You have ${unreadCount} unread email${unreadCount === 1 ? "" : "s"} from clients and crews.`
+                      : "Choose an email from the list to view its contents here."}
+                  </p>
+                  <div className="ib-none-btns rv" style={{ "--i": 3 } as React.CSSProperties}>
+                    {unreadCount ? (
+                      <button
+                        type="button"
+                        className="btn accent"
+                        onClick={() => {
+                          const next = emails
+                            .filter((email) => email.folder === "inbox" && !email.read && !isEmailSnoozed(email))
+                            .sort((a, b) => (b.sortAt || 0) - (a.sortAt || 0))[0];
+                          if (!next) return;
+                          if (selectedFolder !== "inbox") changeFolder("inbox");
+                          void handleOpenEmail(next);
+                        }}
+                      >
+                        <Icon name="mail" size={17} /> Read latest unread
+                      </button>
                     ) : null}
-                  </button>
-                ))}
-              </nav>
-
-              <div className="zm-section-title-row">
-                <span>FOLDERS</span>
-                <button type="button" className="zm-add-btn" onClick={() => void handleCreateLabel()} aria-label="Add folder">
-                  <FolderPlus size={12} />
-                </button>
-              </div>
-              <div className="zm-folder-nav">
-                {availableLabels.slice(0, 4).map((label) => (
-                  <button
-                    key={`folder-${label.id}`}
-                    type="button"
-                    className={cn("zm-dot-item", selectedLabelId === label.id && "active")}
-                    onClick={() => setSelectedLabelId((current) => current === label.id ? null : label.id)}
-                  >
-                    <span className="zm-color-dot" style={{ backgroundColor: label.color }} />
-                    {label.name}
-                  </button>
-                ))}
-              </div>
-
-              <div className="zm-section-title-row">
-                <span>LABELS</span>
-                <button type="button" className="zm-add-btn" onClick={() => void handleCreateLabel()} aria-label="Add label">
-                  <FolderPlus size={12} />
-                </button>
-              </div>
-              <div className="zm-folder-nav">
-                {availableLabels.slice(4).map((label) => (
-                  <button
-                    key={`label-${label.id}`}
-                    type="button"
-                    className={cn("zm-dot-item", selectedLabelId === label.id && "active")}
-                    onClick={() => setSelectedLabelId((current) => current === label.id ? null : label.id)}
-                  >
-                    <span className="zm-color-dot" style={{ backgroundColor: label.color }} />
-                    {label.name}
-                  </button>
-                ))}
-              </div>
-
-              <div className="zm-storage-card">
-                <div className="zm-storage-art"><ZodoMailStorageArtwork /></div>
-                <span className="zm-storage-title">Storage Used</span>
-                <span className="zm-storage-sub">View mailbox settings</span>
-                <button type="button" className="zm-storage-btn" onClick={() => setShowMailboxSettings(true)}>
-                  Manage Storage
-                </button>
-              </div>
-            </aside>
-
-            <main className="zm-main-area">
-              <div className="zm-dashboard-banner">
-                <div className="zm-dash-left">
-                  <div className="zm-greeting-text">
-                    <h2 className="break-words">Good Morning, {profile.firstName || profile.name}! <span aria-hidden="true">👋</span></h2>
-                    <p>You have {unreadCount} unread emails and {emails.filter((email) => email.important).length} important messages today.</p>
+                    <button type="button" className="btn soft" onClick={openCompose}>
+                      <Icon name="edit" size={17} /> New email
+                    </button>
                   </div>
-                  <div className="zm-stats-grid">
-                    <div className="zm-stat-box">
-                      <div className="zm-stat-icon-box zm-ico-purple"><Mail size={14} /></div>
-                      <div className="zm-stat-info">
-                        <span className="zm-stat-title">Inbox</span>
-                        <span className="zm-stat-val-row"><span className="zm-stat-num">{unreadCount}</span></span>
-                      </div>
-                    </div>
-                    <div className="zm-stat-box">
-                      <div className="zm-stat-icon-box zm-ico-pink"><Star size={14} /></div>
-                      <div className="zm-stat-info">
-                        <span className="zm-stat-title">Important</span>
-                        <span className="zm-stat-val-row"><span className="zm-stat-num">{emails.filter((email) => email.important).length}</span></span>
-                      </div>
-                    </div>
-                    <div className="zm-stat-box">
-                      <div className="zm-stat-icon-box zm-ico-blue"><Send size={14} /></div>
-                      <div className="zm-stat-info">
-                        <span className="zm-stat-title">Sent</span>
-                        <span className="zm-stat-val-row"><span className="zm-stat-num">{emails.filter((email) => email.folder === "sent").length}</span></span>
-                      </div>
-                    </div>
-                    <div className="zm-stat-box">
-                      <div className="zm-stat-icon-box zm-ico-orange"><Cloud size={14} /></div>
-                      <div className="zm-stat-info">
-                        <span className="zm-stat-title">Storage</span>
-                        <span className="zm-stat-val-row"><span className="zm-stat-num text-[14px]">Settings</span></span>
-                      </div>
-                    </div>
-                  </div>
+                  <p className="ib-keys rv" style={{ "--i": 4 } as React.CSSProperties}>
+                    <span>
+                      <Kbd>↑</Kbd>
+                      <Kbd>↓</Kbd> Navigate
+                    </span>
+                    <span>
+                      <Kbd>R</Kbd> Reply
+                    </span>
+                    <span>
+                      <Kbd>E</Kbd> Archive
+                    </span>
+                  </p>
                 </div>
-                <div className="zm-dash-right-art"><ZodoMailHeroArtwork /></div>
-              </div>
+              )}
+            </Card>
+          ) : null}
+        </div>
+      </div>
 
-              <div className="zm-email-toolbar">
-                <div className="zm-tb-left">
-                  <div className="zm-tb-select-wrap">
-                    <input
-                      type="checkbox"
-                      checked={filteredEmails.length > 0 && selectedEmails.length === filteredEmails.length}
-                      onChange={handleSelectAll}
-                      aria-label="Select all emails"
-                    />
-                    <ChevronDown size={10} />
-                  </div>
-                  <button type="button" className="zm-tb-icon-btn" onClick={() => void handleRefresh()} disabled={isRefreshing} aria-label="Refresh email list">
-                    <RefreshCw size={12} className={isRefreshing ? "animate-spin" : ""} />
-                  </button>
-                  <span className="zm-toolbar-label">{selectedEmails.length > 0 ? `${selectedEmails.length} Selected` : "Select All"}</span>
-                  {selectedEmails.length > 0 ? (
-                    <>
-                      <button type="button" className="zm-tb-icon-btn" onClick={() => void handleBulkAction("archive")} aria-label="Archive selected emails">
-                        <Archive size={12} />
-                      </button>
-                      <button type="button" className="zm-tb-icon-btn" onClick={() => void handleBulkAction("delete")} aria-label="Delete selected emails">
-                        <Trash2 size={12} />
-                      </button>
-                    </>
-                  ) : null}
-                </div>
-
-                <div className="zm-tb-right">
-                  <div className="zm-list-search">
-                    <Search size={12} />
-                    <input
-                      type="search"
-                      value={searchTerm}
-                      onChange={(event) => setSearchTerm(event.target.value)}
-                      placeholder="Search in emails..."
-                      aria-label="Search in emails"
-                    />
-                  </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button type="button" className="zm-tb-icon-btn" aria-label="Filter and sort emails">
-                        <SlidersHorizontal size={12} />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-52 rounded-lg">
-                      <DropdownMenuItem onClick={() => setSortPreference("date")}><Clock size={14} className="mr-2" />Sort by Date {sortPreference === "date" ? "✓" : ""}</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setSortPreference("sender")}><AtSign size={14} className="mr-2" />Sort by Sender {sortPreference === "sender" ? "✓" : ""}</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setSortPreference("subject")}><FileText size={14} className="mr-2" />Sort by Subject {sortPreference === "subject" ? "✓" : ""}</DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => setUnreadFirst((current) => !current)}><Mail size={14} className="mr-2" />{unreadFirst ? "Disable Unread First" : "Unread First"}</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setStarredFirst((current) => !current)}><Star size={14} className="mr-2" />{starredFirst ? "Disable Starred First" : "Starred First"}</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setAttachmentsOnly((current) => !current)}><Paperclip size={14} className="mr-2" />{attachmentsOnly ? "Show All Emails" : "With Attachments"}</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
-
-              <div className="zm-inbox-card" data-testid="zodo-mail-list">
-                {emailsLoading ? (
-                  <div className="zm-mail-empty-list"><RefreshCw size={22} className="animate-spin text-[#6c5ce7]" /><span>Loading mailbox...</span></div>
-                ) : filteredEmails.length > 0 ? (
-                  <AnimatePresence>
-                    {filteredEmails.map((email) => (
-                      <EmailListItem
-                        key={email.id}
-                        email={email}
-                        labels={availableLabels}
-                        isSelected={selectedEmails.includes(email.id)}
-                        isActive={activeEmail?.id === email.id}
-                        onSelect={() => handleSelectEmail(email.id)}
-                        onClick={() => void handleOpenEmail(email)}
-                        onStar={() => void handleStarEmail(email.id)}
-                        onMarkRead={() => void handleReadStatus(email.id, !email.read)}
-                        onArchive={() => void handleArchiveEmail(email.id)}
-                        onDelete={() => void handleDeleteEmail(email.id)}
-                      />
-                    ))}
-                  </AnimatePresence>
-                ) : (
-                  <div className="zm-mail-empty-list">
-                    <Inbox size={28} className="text-[#94a3b8]" />
-                    <strong>{searchTerm ? "No emails found" : "No emails here"}</strong>
-                    <span>{searchTerm ? `No emails match "${searchTerm}".` : `Your ${selectedFolder} is empty.`}</span>
-                  </div>
-                )}
-              </div>
-            </main>
-
-            <aside className={cn("zm-right-panel", activeEmail && "zm-right-panel-reading")} aria-label="Email reader">
-              <div className="zm-reader-card">
-                <AnimatePresence mode="wait">
-                  {activeEmail ? (
-                    <EmailDetailView
-                      key={activeEmail.id}
-                      email={activeEmail}
-                      labels={availableLabels}
-                      onClose={() => setActiveEmail(null)}
-                      onReply={handleReply}
-                      onReplyAll={handleReplyAll}
-                      onForward={handleForward}
-                      onStar={() => void handleStarEmail(activeEmail.id)}
-                      onArchive={() => void handleArchiveEmail(activeEmail.id)}
-                      onDelete={() => void handleDeleteEmail(activeEmail.id)}
-                      onMoveToSpam={() => void handleMoveToSpam(activeEmail.id)}
-                      onDeletePermanently={() => handlePermanentlyDeleteEmail(activeEmail.id)}
-                      onMarkRead={() => void handleReadStatus(activeEmail.id, !activeEmail.read)}
-                      onPrint={() => handlePrintEmail(activeEmail)}
-                      onDownload={() => handleDownloadEmail(activeEmail)}
-                      onToggleLabel={(labelId) => void handleToggleLabel(activeEmail.id, labelId)}
-                      onToggleImportant={() => void handleToggleImportant(activeEmail.id)}
-                      onSnooze={() => void handleSnoozeEmail(activeEmail.id)}
-                    />
-                  ) : (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="zm-empty-state-wrap" data-testid="zodo-mail-empty-reader">
-                      <div className="zm-empty-art-box"><ZodoMailEmptyArtwork /></div>
-                      <h3 className="zm-empty-title">Select an email to read</h3>
-                      <p className="zm-empty-desc">Choose an email from the list to view its contents here.</p>
-                      <div className="zm-shortcuts-bar">
-                        <span className="zm-shortcut-item"><span>↑↓</span> Navigate</span>
-                        <span className="zm-shortcut-item"><span>R</span> Reply</span>
-                        <span className="zm-shortcut-item"><span>E</span> Archive</span>
-                        <span className="zm-shortcut-item"><span>S</span> Star</span>
-                        <span className="zm-shortcut-item"><span>U</span> Unread</span>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              <div className="zm-zodobot-card" data-inline-ai-launcher>
-                <button
-                  type="button"
-                  className="zm-bot-grid-btn"
-                  onClick={() => window.dispatchEvent(new CustomEvent("zodo:shortcut-open-ai"))}
-                  aria-label="Ask ZodoBot"
-                  title="Ask ZodoBot"
-                >
-                  <Bot size={18} />
-                </button>
-                <div className="zm-zodobot-left">
-                  <div className="zm-bot-speech-bubble"><Bot size={13} /> Need Help?</div>
-                  <div className="zm-bot-sub">Ask ZodoBot!</div>
-                </div>
-                <div className="zm-bot-robot-art"><ZodoBotArtwork /></div>
-              </div>
-            </aside>
-          </div>
-        )}
-      </main>
-
-      <MailboxSettingsDialog
-        open={showMailboxSettings}
-        onOpenChange={setShowMailboxSettings}
-        form={mailboxForm}
-        onFormChange={(updater) => setMailboxForm((current) => updater(current))}
-        onSave={() => void handleSaveMailboxSettings()}
-        saving={mailboxSaving}
-      />
+      {mailboxDialog}
 
       {/* Compose Email Dialog */}
       <ComposeEmailDialog
@@ -3965,7 +3351,7 @@ const LetterBoxPage = () => {
               onClick={() => {
                 void confirmDeleteEmails();
               }}
-              className="bg-[#DC2626] text-white hover:bg-[#B91C1C]"
+              className="bg-destructive text-white hover:bg-[#B91C1C]"
             >
               Yes, Delete
             </AlertDialogAction>

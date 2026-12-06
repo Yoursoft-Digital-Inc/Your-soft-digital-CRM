@@ -1,7 +1,17 @@
 import { settingsRepository } from './settings.repository';
 import { DEFAULT_SECURITY_SETTINGS } from './settings.constants';
+import { cachedSecurityPolicy } from './security-policy-cache';
 
-export async function getSecurityPolicy(tenantId: string) {
+export type SecurityPolicy = { enforce2FA: boolean; mfaVersion?: string; sessionTimeoutMinutes: number };
+
+/** The tenant's security policy as a request-time check sees it: shared for a few
+ * seconds across concurrent requests. Sign-in and policy changes use getSecurityPolicy. */
+export function getRequestSecurityPolicy(tenantId: string): Promise<SecurityPolicy> {
+  return cachedSecurityPolicy(tenantId, () => getSecurityPolicy(tenantId));
+}
+
+/** The tenant's stored security policy, read fresh. */
+export async function getSecurityPolicy(tenantId: string): Promise<SecurityPolicy> {
   const settings = await settingsRepository.ensure(tenantId);
   const integrations = settings.integrations as Record<string, unknown> | null;
   const raw = (integrations?.securitySettings || {}) as Record<string, unknown>;

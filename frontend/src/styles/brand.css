@@ -1,0 +1,92 @@
+/* ============================================================
+   Zodo brand palette (from Dashboard 26 src/styles/brand.css, see
+   ZODO_THEME.md). Generated from the logo's four colours in OKLCH;
+   each logo colour is step 500. Only the raw scales and the logo
+   colours are copied: the template's semantic names (--primary,
+   --border, --secondary…) are shadcn HSL variables in this app, so
+   the --pl-* tokens in planora/tokens.css carry the semantics.
+   ============================================================ */
+:root {
+  /* blue */
+  --blue-50: #eaf7fe;
+  --blue-100: #d8f1fe;
+  --blue-200: #b4e5fe;
+  --blue-300: #7cd5ff;
+  --blue-400: #49c1f4;
+  --blue-500: #01ace2;
+  --blue-600: #0693c1;
+  --blue-700: #0979a0;
+  --blue-800: #026080;
+  --blue-900: #004a64;
+  --blue-950: #013649;
+
+  /* green */
+  --green-50: #eef8e9;
+  --green-100: #dff5d5;
+  --green-200: #c3ebae;
+  --green-300: #a1dc80;
+  --green-400: #81ca55;
+  --green-500: #67b52f;
+  --green-600: #509c1a;
+  --green-700: #3c8210;
+  --green-800: #2b680c;
+  --green-900: #1f500d;
+  --green-950: #163a0c;
+
+  /* orange */
+  --orange-50: #fff2ea;
+  --orange-100: #ffe9db;
+  --orange-200: #ffd5bc;
+  --orange-300: #feba92;
+  --orange-400: #fe9b5a;
+  --orange-500: #f87b01;
+  --orange-600: #d46809;
+  --orange-700: #af550c;
+  --orange-800: #8d4206;
+  --orange-900: #6e3103;
+  --orange-950: #522200;
+
+  /* yellow */
+  --yellow-50: #fdf6e8;
+  --yellow-100: #fff2d7;
+  --yellow-200: #ffe8ba;
+  --yellow-300: #fedc95;
+  --yellow-400: #fece64;
+  --yellow-500: #fdbf02;
+  --yellow-600: #db9f07;
+  --yellow-700: #b6800a;
+  --yellow-800: #936102;
+  --yellow-900: #704806;
+  --yellow-950: #533000;
+
+  /* red */
+  --red-50: #ffefed;
+  --red-100: #fee2df;
+  --red-200: #ffc6c1;
+  --red-300: #fda199;
+  --red-400: #fd7069;
+  --red-500: #eb4344;
+  --red-600: #d02f34;
+  --red-700: #af2328;
+  --red-800: #8e1a1e;
+  --red-900: #6f1618;
+  --red-950: #521213;
+
+  /* neutral */
+  --neutral-50: #f7fbfd;
+  --neutral-100: #eff4f8;
+  --neutral-200: #e1e7ec;
+  --neutral-300: #cdd6dc;
+  --neutral-400: #9aa3aa;
+  --neutral-500: #6b757c;
+  --neutral-600: #4b555d;
+  --neutral-700: #374148;
+  --neutral-800: #212a31;
+  --neutral-900: #101a21;
+  --neutral-950: #050e15;
+
+  /* ---------- logo gradient (the logo colours themselves are --brand-*
+     HSL triplets in index.css) ---------- */
+  --brand-gradient: linear-gradient(135deg, var(--green-500) 0%, var(--blue-500) 38%, var(--orange-500) 72%, var(--yellow-500) 100%);
+  --brand-gradient-soft: linear-gradient(135deg, var(--green-50), var(--blue-50) 45%, var(--orange-50) 80%, var(--yellow-50));
+}

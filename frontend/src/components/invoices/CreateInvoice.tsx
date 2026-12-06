@@ -1,6 +1,5 @@
 // src/pages/CreateInvoice.tsx
 import React, { useState, useEffect, useMemo } from "react";
-import "./create-invoice-reference.css";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useForm, FormProvider, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -11,6 +10,10 @@ import { canadianProvinces, getInvoiceTaxDefaults, getRecordedInvoiceTaxRate } f
 import { motion, AnimatePresence } from "framer-motion";
 // // import { Sidebar } from "@/components/Sidebar"; // Removed // Removed: global sidebar in App.tsx
 import { Button } from "@/components/ui/button";
+import { Card, PageHead } from "@/components/planora/tpl/ui";
+import TplIcon from "@/components/planora/tpl/Icon";
+import "../../pages/finance-tpl/finance-tpl.css";
+import "../../pages/invoices-planora.css";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -670,29 +673,21 @@ const SectionCard = ({
   headerAction?: React.ReactNode;
 }) => {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={cn(
-        "bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden",
-        "hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all",
-        className
-      )}
-    >
-      <div className="create-invoice-section-head flex items-center justify-between p-5 border-b border-[rgba(15,23,42,0.06)]">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center">
-            <Icon size={20} className="text-[#6c5ce7]" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-[#0F172A]">{title}</h3>
-            {description ? <p className="mt-0.5 text-xs text-[#8a8aa8]">{description}</p> : null}
-          </div>
+    <Card className={cn("fin-card fin-form-card", className)} d={200}>
+      <header className="card-head create-invoice-section-head">
+        <div>
+          <h3 className="fin-sec-title">
+            <span className="ct-kpi-ic fin-sec-ic" style={{ "--kc": "var(--accent)" } as React.CSSProperties}>
+              <Icon size={16} />
+            </span>
+            {title}
+          </h3>
+          {description ? <p>{description}</p> : null}
         </div>
-        {headerAction}
-      </div>
-      <div className="p-5">{children}</div>
-    </motion.div>
+        {headerAction ? <div className="card-actions">{headerAction}</div> : null}
+      </header>
+      <div className="fin-form-body">{children}</div>
+    </Card>
   );
 };
 
@@ -738,8 +733,8 @@ const AddressBlock = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="font-medium text-[#0F172A] flex items-center gap-2">
-          {isBilledTo ? <Users size={16} className="text-[#D97706]" /> : <Building2 size={16} className="text-[#6c5ce7]" />}
+        <h4 className="font-medium text-foreground flex items-center gap-2">
+          {isBilledTo ? <Users size={16} className="text-warning-ink" /> : <Building2 size={16} className="text-primary" />}
           {title}
         </h4>
         {showClientSelector && (
@@ -752,7 +747,7 @@ const AddressBlock = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80 rounded-md p-2">
               <div className="relative mb-2">
-                <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -771,23 +766,23 @@ const AddressBlock = ({
                     className="rounded-md cursor-pointer"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] text-xs font-semibold">
+                      <div className="w-8 h-8 rounded-md bg-soft flex items-center justify-center text-foreground text-xs font-semibold">
                         {getInitials(client.businessName)}
                       </div>
                       <div>
                         <p className="text-sm font-medium">{client.businessName}</p>
-                        <p className="text-xs text-[#475569]">{client.email}</p>
+                        <p className="text-xs text-ink-2">{client.email}</p>
                       </div>
                     </div>
                   </DropdownMenuItem>
                 ))}
                 {filteredClients.length === 0 && (
-                  <p className="text-xs text-[#475569] text-center py-4">No clients found</p>
+                  <p className="text-xs text-ink-2 text-center py-4">No clients found</p>
                 )}
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="rounded-md text-[#6c5ce7]"
+                className="rounded-md text-primary"
                 onClick={() => {
                   setIsDropdownOpen(false);
                   onCreateClient?.();
@@ -805,7 +800,7 @@ const AddressBlock = ({
         <div className="col-span-2 space-y-1">
           <Label className="zf-label-row">Business Name *</Label>
           <div className="relative">
-            <Building2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+            <Building2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
             <Input
               {...register(`${prefix}.businessName`)}
               placeholder="Business Name"
@@ -824,7 +819,7 @@ const AddressBlock = ({
         <div className="space-y-1">
           <Label className="zf-label-row">Email</Label>
           <div className="relative">
-            <AtSign size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+            <AtSign size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
             <Input
               {...register(`${prefix}.email`)}
               type="email"
@@ -838,7 +833,7 @@ const AddressBlock = ({
         <div className="space-y-1">
           <Label className="zf-label-row">Phone</Label>
           <div className="relative">
-            <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+            <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
             <Input
               {...register(`${prefix}.phone`)}
               placeholder="+1 (000) 000-0000"
@@ -989,11 +984,11 @@ const LineItemRow = ({
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="group border-b border-[rgba(15,23,42,0.06)] last:border-0 hover:bg-white/5/50"
+      className="group"
     >
       {/* Drag Handle */}
       <td className="py-3 px-2 w-8">
-        <GripVertical size={16} className="text-[#475569] cursor-grab opacity-0 group-hover:opacity-100 transition-opacity" />
+        <GripVertical size={16} className="text-ink-2 cursor-grab opacity-0 group-hover:opacity-100 transition-opacity" />
       </td>
 
       {/* Item Name */}
@@ -1012,7 +1007,7 @@ const LineItemRow = ({
           <Input
             {...register(`items.${index}.description`)}
             placeholder="Description (optional)"
-            className="h-8 rounded-md border-[rgba(15,23,42,0.06)] text-xs text-[#94A3B8]"
+            className="h-8 rounded-md border-[rgba(15,23,42,0.06)] text-xs text-muted-foreground"
           />
         </div>
       </td>
@@ -1031,7 +1026,7 @@ const LineItemRow = ({
       {/* Rate */}
       <td className="py-3 px-2 w-32">
         <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569] text-sm">$</span>
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2 text-sm">$</span>
           <Input
             type="number"
             step="0.01"
@@ -1044,12 +1039,12 @@ const LineItemRow = ({
 
       {/* Amount */}
       <td className="py-3 px-2 w-28 text-right">
-        <span className="text-sm font-medium text-slate-200">{formatCurrency(amount)}</span>
+        <span className="text-sm font-medium">{formatCurrency(amount)}</span>
       </td>
 
       {/* Tax */}
       <td className="py-3 px-2 w-28 text-right">
-        <span className="text-sm text-[#94A3B8]">
+        <span className="text-sm text-muted-foreground">
           {taxRates.hst > 0
             ? formatCurrency(hst)
             : formatCurrency(gst + pst)
@@ -1059,20 +1054,14 @@ const LineItemRow = ({
 
       {/* Total */}
       <td className="py-3 px-2 w-32 text-right">
-        <span className="text-sm font-bold text-[#0F172A]">{formatCurrency(total)}</span>
+        <span className="text-sm font-bold text-foreground">{formatCurrency(total)}</span>
       </td>
 
       {/* Actions */}
       <td className="py-3 px-2 w-12">
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          onClick={remove}
-          className="p-1.5 rounded-md text-[#475569] hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all"
-        >
-          <Trash2 size={14} />
-        </motion.button>
+        <button type="button" onClick={remove} aria-label={`Remove line item ${index + 1}`} className="icon-btn fin-icon-danger-hover">
+          <TplIcon name="trash" size={15} />
+        </button>
       </td>
     </motion.tr>
   );
@@ -1130,13 +1119,11 @@ const LineItemsTable = ({
     <div className="space-y-4">
       {/* Quick Add Products */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-[#94A3B8]">Quick Add:</span>
+        <span className="muted fin-label">Quick Add:</span>
         {products.slice(0, 5).map((product) => (
-          <motion.button
+          <button
             key={product.id}
             type="button"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             onClick={() => {
               append({
                 id: crypto.randomUUID(),
@@ -1152,35 +1139,35 @@ const LineItemsTable = ({
                 total: 0,
               });
             }}
-            className="px-3 py-1.5 rounded-md bg-white/5 text-xs text-[#475569] hover:bg-[#6c5ce7]/10 hover:text-[#6c5ce7] transition-colors"
+            className="filter-chip fin-quick-add"
           >
             + {product.name}
-          </motion.button>
+          </button>
         ))}
       </div>
 
       {/* Table */}
-      <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
-        <table className="w-full">
+      <div className="table-wrap fin-items-table">
+        <table className="table">
           <thead>
-            <tr className="bg-white/5/80 border-b border-[rgba(15,23,42,0.06)]">
+            <tr>
               <th className="py-3 px-2 w-8"></th>
-              <th className="py-3 px-2 text-left text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">
+              <th className="py-3 px-2 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Item Description
               </th>
-              <th className="py-3 px-2 text-center text-xs font-semibold text-[#94A3B8] uppercase tracking-wider w-24">
+              <th className="py-3 px-2 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider w-24">
                 Qty
               </th>
-              <th className="py-3 px-2 text-left text-xs font-semibold text-[#94A3B8] uppercase tracking-wider w-32">
+              <th className="py-3 px-2 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-32">
                 Rate
               </th>
-              <th className="py-3 px-2 text-right text-xs font-semibold text-[#94A3B8] uppercase tracking-wider w-28">
+              <th className="py-3 px-2 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider w-28">
                 Amount
               </th>
-              <th className="py-3 px-2 text-right text-xs font-semibold text-[#94A3B8] uppercase tracking-wider w-28">
+              <th className="py-3 px-2 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider w-28">
                 {taxRates.taxType === "Tax" ? "Tax" : taxRates.hst > 0 ? "HST" : taxRates.pst > 0 ? "Tax" : "GST"}
               </th>
-              <th className="py-3 px-2 text-right text-xs font-semibold text-[#94A3B8] uppercase tracking-wider w-32">
+              <th className="py-3 px-2 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider w-32">
                 Total
               </th>
               <th className="py-3 px-2 w-12"></th>
@@ -1209,17 +1196,11 @@ const LineItemsTable = ({
         </table>
 
         {/* Add Item Button */}
-        <div className="p-3 border-t border-[rgba(15,23,42,0.06)]">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
-            onClick={handleAddItem}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-md border-2 border-dashed border-[rgba(15,23,42,0.06)] text-[#94A3B8] hover:border-[#8b5cf6] hover:text-[#6c5ce7] hover:bg-[#6c5ce7]/5 transition-all"
-          >
-            <PlusCircle size={18} />
-            <span className="font-medium">Add Line Item</span>
-          </motion.button>
+        <div className="fin-add-row">
+          <button type="button" onClick={handleAddItem} className="fin-add-line">
+            <TplIcon name="plus" size={16} stroke={2.4} />
+            <span>Add Line Item</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1246,15 +1227,15 @@ const InvoicePreview = ({
   const previewBrandName = brandName?.trim() || data.billedBy.businessName || "Your Business";
 
   return (
-    <div className="bg-white rounded-md card-shadow p-8 max-w-2xl mx-auto">
+    <div className="bg-card rounded-md card-shadow p-8 max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex justify-between items-start mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-[#0F172A]">INVOICE</h1>
-          <p className="text-[#94A3B8] mt-1">{data.invoiceNumber}</p>
+          <h1 className="text-3xl font-bold text-foreground">INVOICE</h1>
+          <p className="text-muted-foreground mt-1">{data.invoiceNumber}</p>
         </div>
         <div className="text-right">
-          <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] text-[#0F172A] font-bold text-xl">
+          <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-soft text-foreground font-bold text-xl">
             {brandLogoUrl ? (
               <img
                 src={brandLogoUrl}
@@ -1271,39 +1252,39 @@ const InvoicePreview = ({
       {/* Dates */}
       <div className="grid grid-cols-3 gap-4 mb-8 p-4 bg-white/5 rounded-md">
         <div>
-          <p className="text-xs text-[#94A3B8] uppercase">Invoice Date</p>
-          <p className="font-semibold text-[#0F172A]">{data.invoiceDate}</p>
+          <p className="text-xs text-muted-foreground uppercase">Invoice Date</p>
+          <p className="font-semibold text-foreground">{data.invoiceDate}</p>
         </div>
         <div>
-          <p className="text-xs text-[#94A3B8] uppercase">Due Date</p>
-          <p className="font-semibold text-[#0F172A]">{data.dueDate}</p>
+          <p className="text-xs text-muted-foreground uppercase">Due Date</p>
+          <p className="font-semibold text-foreground">{data.dueDate}</p>
         </div>
         <div>
-          <p className="text-xs text-[#94A3B8] uppercase">Amount Due</p>
-          <p className="font-bold text-[#6c5ce7] text-lg">{formatCurrency(totals.total, data.currency)}</p>
+          <p className="text-xs text-muted-foreground uppercase">Amount Due</p>
+          <p className="font-bold text-primary text-lg">{formatCurrency(totals.total, data.currency)}</p>
         </div>
       </div>
 
       {/* Addresses */}
       <div className="grid grid-cols-2 gap-8 mb-8">
         <div>
-          <p className="text-xs text-[#94A3B8] uppercase mb-2">From</p>
-          <p className="font-semibold text-[#0F172A]">{data.billedBy.businessName}</p>
-          <p className="text-sm text-[#475569]">{data.billedBy.address}</p>
-          <p className="text-sm text-[#475569]">{data.billedBy.city}, {data.billedBy.province} {data.billedBy.postalCode}</p>
-          <p className="text-sm text-[#475569]">{data.billedBy.email}</p>
+          <p className="text-xs text-muted-foreground uppercase mb-2">From</p>
+          <p className="font-semibold text-foreground">{data.billedBy.businessName}</p>
+          <p className="text-sm text-ink-2">{data.billedBy.address}</p>
+          <p className="text-sm text-ink-2">{data.billedBy.city}, {data.billedBy.province} {data.billedBy.postalCode}</p>
+          <p className="text-sm text-ink-2">{data.billedBy.email}</p>
           {data.billedBy.gstNumber && (
-            <p className="text-xs text-[#94A3B8] mt-1">GST/HST: {data.billedBy.gstNumber}</p>
+            <p className="text-xs text-muted-foreground mt-1">GST/HST: {data.billedBy.gstNumber}</p>
           )}
         </div>
         <div>
-          <p className="text-xs text-[#94A3B8] uppercase mb-2">Bill To</p>
-          <p className="font-semibold text-[#0F172A]">{data.billedTo.businessName}</p>
-          <p className="text-sm text-[#475569]">{data.billedTo.address}</p>
-          <p className="text-sm text-[#475569]">{data.billedTo.city}, {data.billedTo.province} {data.billedTo.postalCode}</p>
-          <p className="text-sm text-[#475569]">{data.billedTo.email}</p>
+          <p className="text-xs text-muted-foreground uppercase mb-2">Bill To</p>
+          <p className="font-semibold text-foreground">{data.billedTo.businessName}</p>
+          <p className="text-sm text-ink-2">{data.billedTo.address}</p>
+          <p className="text-sm text-ink-2">{data.billedTo.city}, {data.billedTo.province} {data.billedTo.postalCode}</p>
+          <p className="text-sm text-ink-2">{data.billedTo.email}</p>
           {data.billedTo.gstNumber && (
-            <p className="text-xs text-[#94A3B8] mt-1">GST/HST: {data.billedTo.gstNumber}</p>
+            <p className="text-xs text-muted-foreground mt-1">GST/HST: {data.billedTo.gstNumber}</p>
           )}
         </div>
       </div>
@@ -1311,23 +1292,23 @@ const InvoicePreview = ({
       {/* Items Table */}
       <table className="w-full mb-8">
         <thead>
-          <tr className="border-b-2 border-[#8b5cf6]">
-            <th className="py-3 text-left text-xs font-semibold text-[#94A3B8] uppercase">Description</th>
-            <th className="py-3 text-center text-xs font-semibold text-[#94A3B8] uppercase w-16">Qty</th>
-            <th className="py-3 text-right text-xs font-semibold text-[#94A3B8] uppercase w-24">Rate</th>
-            <th className="py-3 text-right text-xs font-semibold text-[#94A3B8] uppercase w-28">Amount</th>
+          <tr className="border-b-2 border-primary">
+            <th className="py-3 text-left text-xs font-semibold text-muted-foreground uppercase">Description</th>
+            <th className="py-3 text-center text-xs font-semibold text-muted-foreground uppercase w-16">Qty</th>
+            <th className="py-3 text-right text-xs font-semibold text-muted-foreground uppercase w-24">Rate</th>
+            <th className="py-3 text-right text-xs font-semibold text-muted-foreground uppercase w-28">Amount</th>
           </tr>
         </thead>
         <tbody>
           {data.items.map((item, index) => (
             <tr key={index} className="border-b border-[rgba(15,23,42,0.06)]">
               <td className="py-3">
-                <p className="font-medium text-[#0F172A]">{item.name}</p>
-                {item.description && <p className="text-xs text-[#94A3B8]">{item.description}</p>}
+                <p className="font-medium text-foreground">{item.name}</p>
+                {item.description && <p className="text-xs text-muted-foreground">{item.description}</p>}
               </td>
-              <td className="py-3 text-center text-[#475569]">{item.quantity}</td>
-              <td className="py-3 text-right text-[#475569]">{formatCurrency(item.rate)}</td>
-              <td className="py-3 text-right font-medium text-[#0F172A]">{formatCurrency(item.amount)}</td>
+              <td className="py-3 text-center text-ink-2">{item.quantity}</td>
+              <td className="py-3 text-right text-ink-2">{formatCurrency(item.rate)}</td>
+              <td className="py-3 text-right font-medium text-foreground">{formatCurrency(item.amount)}</td>
             </tr>
           ))}
         </tbody>
@@ -1337,7 +1318,7 @@ const InvoicePreview = ({
       <div className="flex justify-end">
         <div className="w-72 space-y-2">
           <div className="flex justify-between text-sm">
-            <span className="text-[#94A3B8]">Subtotal</span>
+            <span className="text-muted-foreground">Subtotal</span>
             <span className="text-slate-200">{formatCurrency(totals.subtotal)}</span>
           </div>
           {totals.discount > 0 && (
@@ -1348,20 +1329,20 @@ const InvoicePreview = ({
           )}
           {taxRates.hst > 0 ? (
             <div className="flex justify-between text-sm">
-              <span className="text-[#94A3B8]">HST ({taxRates.hst}%)</span>
+              <span className="text-muted-foreground">HST ({taxRates.hst}%)</span>
               <span className="text-slate-200">{formatCurrency(totals.hst)}</span>
             </div>
           ) : (
             <>
               {taxRates.gst > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-[#94A3B8]">{taxRates.taxType === "Tax" ? "Tax" : "GST"} ({taxRates.gst}%)</span>
+                  <span className="text-muted-foreground">{taxRates.taxType === "Tax" ? "Tax" : "GST"} ({taxRates.gst}%)</span>
                   <span className="text-slate-200">{formatCurrency(totals.gst)}</span>
                 </div>
               )}
               {taxRates.pst > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-[#94A3B8]">
+                  <span className="text-muted-foreground">
                     {data.clientProvince === "QC" ? "QST" : "PST"} ({taxRates.pst}%)
                   </span>
                   <span className="text-slate-200">{formatCurrency(totals.pst)}</span>
@@ -1370,15 +1351,15 @@ const InvoicePreview = ({
             </>
           )}
           <div className="flex justify-between pt-2 border-t border-[rgba(15,23,42,0.06)]">
-            <span className="font-bold text-[#0F172A]">Total ({data.currency})</span>
-            <span className="font-bold text-xl text-[#6c5ce7]">{formatCurrency(totals.total, data.currency)}</span>
+            <span className="font-bold text-foreground">Total ({data.currency})</span>
+            <span className="font-bold text-xl text-primary">{formatCurrency(totals.total, data.currency)}</span>
           </div>
         </div>
       </div>
 
       {/* Total in Words */}
       <div className="mt-6 p-4 bg-white/5 rounded-md">
-        <p className="text-xs text-[#94A3B8] uppercase mb-1">Amount in Words</p>
+        <p className="text-xs text-muted-foreground uppercase mb-1">Amount in Words</p>
         <p className="text-sm text-slate-200 italic">{numberToWords(totals.total)}</p>
       </div>
 
@@ -1387,14 +1368,14 @@ const InvoicePreview = ({
         <div className="mt-6 grid grid-cols-2 gap-6">
           {data.notes && (
             <div>
-              <p className="text-xs text-[#94A3B8] uppercase mb-1">Notes</p>
-              <p className="text-sm text-[#475569]">{data.notes}</p>
+              <p className="text-xs text-muted-foreground uppercase mb-1">Notes</p>
+              <p className="text-sm text-ink-2">{data.notes}</p>
             </div>
           )}
           {data.terms && (
             <div>
-              <p className="text-xs text-[#94A3B8] uppercase mb-1">Terms & Conditions</p>
-              <p className="text-sm text-[#475569]">{data.terms}</p>
+              <p className="text-xs text-muted-foreground uppercase mb-1">Terms & Conditions</p>
+              <p className="text-sm text-ink-2">{data.terms}</p>
             </div>
           )}
         </div>
@@ -1402,7 +1383,7 @@ const InvoicePreview = ({
 
       {/* Footer */}
       <div className="mt-8 pt-6 border-t border-[rgba(15,23,42,0.06)] text-center">
-        <p className="text-sm text-[#94A3B8]">Thank you for your business!</p>
+        <p className="text-sm text-muted-foreground">Thank you for your business!</p>
       </div>
     </div>
   );
@@ -1412,45 +1393,6 @@ const InvoicePreview = ({
 // MAIN COMPONENT
 // ============================================
 
-const CreateInvoiceHeroGraphic = () => (
-  <svg viewBox="0 0 560 190" className="create-invoice-reference-graphic hidden md:block" aria-hidden="true">
-    <ellipse cx="280" cy="172" rx="230" ry="16" fill="#ece8fc" opacity=".7" />
-    <g fill="#eeeaff">
-      <ellipse cx="96" cy="34" rx="30" ry="10" />
-      <ellipse cx="120" cy="28" rx="20" ry="8" />
-      <ellipse cx="452" cy="26" rx="30" ry="10" />
-      <ellipse cx="478" cy="20" rx="18" ry="7" />
-    </g>
-    <circle cx="112" cy="96" r="26" fill="none" stroke="#d9d3fa" strokeWidth="2.4" strokeDasharray=".5 8" strokeLinecap="round" />
-    <path d="M150 78c40-30 90-34 118-20" fill="none" stroke="#d9d3fa" strokeWidth="2.4" strokeDasharray=".5 8" strokeLinecap="round" />
-    <path d="M352 44c34-20 62-18 84-4" fill="none" stroke="#cfc6f9" strokeWidth="2.4" strokeDasharray=".5 8" strokeLinecap="round" />
-    <g transform="rotate(3 305 92)">
-      <rect x="250" y="14" width="112" height="142" rx="10" fill="#fff" stroke="#e6e3fb" />
-      <text x="306" y="40" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="14" fontWeight="700" fill="#8a5cf6" letterSpacing="2">INVOICE</text>
-      <rect x="266" y="56" width="7" height="7" rx="2" fill="#8f7bf7" /><rect x="280" y="57" width="62" height="5.5" rx="2.75" fill="#e3e0fa" />
-      <rect x="266" y="72" width="7" height="7" rx="2" fill="#b7a6fb" /><rect x="280" y="73" width="52" height="5.5" rx="2.75" fill="#eceafb" />
-      <rect x="266" y="88" width="7" height="7" rx="2" fill="#8f7bf7" /><rect x="280" y="89" width="62" height="5.5" rx="2.75" fill="#eceafb" />
-      <rect x="266" y="104" width="7" height="7" rx="2" fill="#d9d2fb" /><rect x="280" y="105" width="44" height="5.5" rx="2.75" fill="#eceafb" />
-      <rect x="266" y="126" width="36" height="11" rx="3.5" fill="#d9d2fb" /><rect x="308" y="126" width="34" height="11" rx="3.5" fill="#8f7bf7" />
-    </g>
-    <g transform="rotate(-8 212 128)">
-      <rect x="180" y="82" width="64" height="92" rx="10" fill="#7458f0" />
-      <rect x="188" y="92" width="48" height="18" rx="4" fill="#cfe6fb" />
-      <g fill="#b7a6fb">
-        <rect x="188" y="118" width="11" height="11" rx="3" /><rect x="205" y="118" width="11" height="11" rx="3" /><rect x="222" y="118" width="11" height="11" rx="3" />
-        <rect x="188" y="135" width="11" height="11" rx="3" /><rect x="205" y="135" width="11" height="11" rx="3" /><rect x="222" y="135" width="11" height="11" rx="3" />
-        <rect x="188" y="152" width="11" height="11" rx="3" /><rect x="205" y="152" width="11" height="11" rx="3" /><rect x="222" y="152" width="11" height="11" rx="3" fill="#f6a044" />
-      </g>
-    </g>
-    <circle cx="372" cy="150" r="17" fill="#f6b93b" /><circle cx="372" cy="150" r="12" fill="none" stroke="#e09a1f" strokeWidth="1.8" />
-    <text x="372" y="156" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="15" fontWeight="700" fill="#fff">$</text>
-    <g transform="translate(398 116)"><path d="M14 34Q0 30 0 10q10 2 14 10 0-12 9-14 4 9-4 16 8-4 12 2-5 10-17 10Z" fill="#8f7bf7" /><path d="M30 40q10-2 12-16-9 0-12 6 0-8-6-9-3 6 2 10-6-2-8 3 4 7 12 6Z" fill="#6c5ce7" /></g>
-    <g transform="translate(238 148)"><path d="M10 22Q0 19 0 5q7 1 10 7 0-9 7-10 3 7-3 12 6-3 9 1-4 8-13 7Z" fill="#7458f0" /></g>
-    <g transform="translate(438 34) rotate(12)"><path d="m0 14 38-14-14 30-8-10Z" fill="#7a5cf6" /><path d="m16 20 2 8 6 2Z" fill="#5b4df0" /></g>
-    <path d="m176 26 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#7db6f7" /><path d="m486 92 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#8f7bf7" />
-    <circle cx="216" cy="52" r="4" fill="#b7a6fb" /><circle cx="416" cy="70" r="3" fill="#f39ed0" />
-  </svg>
-);
 
 const CreateInvoicePage = () => {
   const navigate = useNavigate();
@@ -2241,153 +2183,84 @@ const CreateInvoicePage = () => {
   // RENDER
   // ============================================
 
+  const pageTitle = isProjectReviewMode ? "Review Job Invoice" : isEditMode ? "Edit Invoice" : "Create Invoice";
+
   return (
-    <div className="create-invoice-reference-page min-h-screen r from-slate-50 via-white to-slate-50">
-<main
-        className={cn(
-          "flex-1 transition-all duration-300"
-        )}
-      >
-        {/* ============================================ */}
-        {/* HEADER */}
-        {/* ============================================ */}
-        <header className="crm-module-header sticky top-0 z-30 backdrop-blur-xl bg-white/80 border-b border-[rgba(15,23,42,0.06)]/50">
-          <div className="flex h-16 items-center justify-between px-6">
-            <div className="flex items-center gap-4">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => navigate(linkedProjectId ? `/projects/${linkedProjectId}` : "/invoice")}
-                className="p-2 rounded-md hover:bg-white/10 text-[#475569] transition-colors"
-              >
-                <ArrowLeft size={20} />
-              </motion.button>
+    <div className="pl-tpl inv-planora">
+      <div className="main quick settled">
+        <div className="contacts fin-page inv-page inv-editor">
+          <PageHead
+            eyebrow="Invoices"
+            title={pageTitle}
+            sub={
+              isProjectReviewMode
+                ? "The job already built this invoice draft. Review it here and send when ready."
+                : isEditMode
+                  ? "Update the existing invoice details and keep the same billing pattern."
+                  : "Fill in the details below to generate a professional invoice"
+            }
+          >
+            <button
+              type="button"
+              className="icon-btn fin-icon-outline"
+              onClick={() => navigate(linkedProjectId ? `/projects/${linkedProjectId}` : "/invoice")}
+              aria-label="Back"
+              title="Back"
+            >
+              <TplIcon name="arrowLeft" size={17} />
+            </button>
+            <button
+              type="button"
+              className={cn("btn", showPreview ? "soft" : "outline")}
+              onClick={() => setShowPreview(!showPreview)}
+              disabled={isLoadingLinkedInvoice}
+              aria-pressed={showPreview}
+            >
+              <TplIcon name="eye" size={16} />
+              Preview
+            </button>
+            <button type="button" className="btn outline" onClick={handleDownloadPDF} disabled={isLoadingLinkedInvoice}>
+              <TplIcon name="download" size={16} />
+              PDF
+            </button>
+            <button
+              type="button"
+              className="btn outline"
+              onClick={handleSubmit(onSave)}
+              disabled={isSaving || isLoadingLinkedInvoice}
+            >
+              {isSaving ? <Loader2 size={16} className="fin-spin" /> : <TplIcon name="check" size={16} />}
+              {isProjectReviewMode ? "Save Changes" : isEditMode ? "Save Changes" : "Save Draft"}
+            </button>
+            <button
+              type="button"
+              className="btn accent"
+              onClick={handleSaveAndSend}
+              disabled={isSaving || isLoadingLinkedInvoice}
+            >
+              <TplIcon name="send" size={16} />
+              {isProjectReviewMode ? "Review & Send" : isEditMode ? "Update & Send" : "Save & Send"}
+            </button>
+          </PageHead>
 
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-[#475569]">Invoices</span>
-                <ChevronRight size={16} className="text-[#475569]" />
-                <span className="font-medium text-[#0F172A]">
-                  {isProjectReviewMode ? "Review Job Invoice" : isEditMode ? "Edit Invoice" : "Create Invoice"}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              {/* Preview Toggle */}
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setShowPreview(!showPreview)}
-                disabled={isLoadingLinkedInvoice}
-                className={cn(
-                  "flex items-center gap-2 px-4 py-2 rounded-md border transition-colors",
-                  showPreview
-                    ? "bg-[#6c5ce7]/10 border-[#8b5cf6] text-[#6c5ce7]"
-                    : "border-[rgba(15,23,42,0.06)] text-[#475569] hover:bg-white/5"
-                )}
-              >
-                <Eye size={18} />
-                <span className="font-medium">Preview</span>
-              </motion.button>
-
-              {/* Download PDF */}
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleDownloadPDF}
-                disabled={isLoadingLinkedInvoice}
-                className="flex items-center gap-2 px-4 py-2 rounded-md border border-[rgba(15,23,42,0.06)] text-[#475569] hover:bg-white/5 transition-colors"
-              >
-                <Download size={18} />
-                <span className="font-medium">PDF</span>
-              </motion.button>
-
-              {/* Save as Draft */}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleSubmit(onSave)}
-                disabled={isSaving || isLoadingLinkedInvoice}
-                className="rounded-md border-[rgba(15,23,42,0.06)]"
-              >
-                {isSaving ? (
-                  <Loader2 size={16} className="animate-spin mr-2" />
-                ) : (
-                  <Save size={16} className="mr-2" />
-                )}
-                  {isProjectReviewMode ? "Save Changes" : isEditMode ? "Save Changes" : "Save Draft"}
-              </Button>
-
-              {/* Save & Send */}
-              <Button
-                type="button"
-                onClick={handleSaveAndSend}
-                disabled={isSaving || isLoadingLinkedInvoice}
-                className="bg-[#F1F5F9]/90 hover:from-[#8b5cf6]/90 hover:to-[#8b5cf6] text-[#0F172A] rounded-md "
-              >
-                <Send size={16} className="mr-2" />
-                {isProjectReviewMode ? "Review & Send" : isEditMode ? "Update & Send" : "Save & Send"}
-              </Button>
-            </div>
-          </div>
-        </header>
-
-        {/* ============================================ */}
-        {/* CONTENT */}
-        {/* ============================================ */}
-        <div className="p-6">
+          <div className="fin-editor">
           <FormProvider {...methods}>
             <form onSubmit={handleSubmit(onSave)} className="zf-scope">
-              <div className={cn("grid gap-6", showPreview ? "grid-cols-2" : "grid-cols-1")}>
+              <div className={cn("inv-editor-grid", showPreview && "with-preview")}>
                 {/* Form Section */}
                 <div className="space-y-6">
                   {isProjectReviewMode ? (
-                    <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4 shadow-sm">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">Live Job Invoice</p>
-                      <p className="mt-2 text-sm font-semibold text-[#0F172A]">{linkedProjectName || "Linked roofing job"}</p>
-                      <p className="mt-1 text-sm text-[#64748B]">
+                    <div className="fin-alert fin-alert-block inv-job-alert">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em]">Live Job Invoice</p>
+                      <p className="mt-2 text-sm font-semibold inv-job-alert-name">
+                        <TplIcon name="home" size={15} />
+                        {linkedProjectName || "Linked roofing job"}
+                      </p>
+                      <p className="mt-1 text-sm inv-job-alert-body">
                         Core job values are locked here. You can review line items, adjust tax, add a discount, and update notes before sending.
                       </p>
                     </div>
                   ) : null}
-
-                  {/* Page Title */}
-                  <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="create-invoice-reference-top flex items-center gap-4"
-                  >
-                    <div className="w-12 h-12 rounded-md bg-[#F1F5F9] flex items-center justify-center ">
-                      <FilePlus size={24} className="text-[#0F172A]" />
-                    </div>
-                    <div>
-                      <h1 className="text-lg sm:text-2xl font-bold text-[#0F172A]">
-                        {isProjectReviewMode ? "Review Job Invoice" : isEditMode ? "Edit Invoice" : <>Create <span className="create-invoice-title-accent">Invoice</span></>}
-                      </h1>
-                      <p className="text-[#94A3B8]">
-                        {isProjectReviewMode
-                          ? "The job already built this invoice draft. Review it here and send when ready."
-                          : isEditMode
-                            ? "Update the existing invoice details and keep the same billing pattern."
-                            : "Fill in the details below to generate a professional invoice"}
-                      </p>
-                    </div>
-                    <CreateInvoiceHeroGraphic />
-                    <div className="create-invoice-reference-actions hidden md:flex">
-                      <Button type="button" variant="outline" onClick={() => setShowPreview(!showPreview)} disabled={isLoadingLinkedInvoice}>
-                        <Eye size={15} />Preview
-                      </Button>
-                      <Button type="button" variant="outline" onClick={handleDownloadPDF} disabled={isLoadingLinkedInvoice}>
-                        <Download size={15} />Download PDF
-                      </Button>
-                      <Button type="button" variant="outline" onClick={handleSubmit(onSave)} disabled={isSaving || isLoadingLinkedInvoice}>
-                        {isSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}Save Draft
-                      </Button>
-                      <Button type="button" onClick={handleSaveAndSend} disabled={isSaving || isLoadingLinkedInvoice}>
-                        <Send size={15} />Save &amp; Send
-                      </Button>
-                    </div>
-                  </motion.div>
 
                   {/* Invoice Details Card */}
                   <SectionCard
@@ -2395,19 +2268,10 @@ const CreateInvoicePage = () => {
                     description="Set the invoice information and payment preferences"
                     icon={FileText}
                     headerAction={(
-                      <div className="create-invoice-due-card hidden md:flex" aria-label={`Payment due in ${dueInDays} days`}>
-                        <div>
-                          <span>Due in</span>
-                          <strong>{dueInDays} Days</strong>
-                        </div>
-                        <svg viewBox="0 0 90 80" aria-hidden="true">
-                          <rect x="14" y="10" width="54" height="48" rx="8" fill="#fff" stroke="#d9d0fa" />
-                          <path d="M14 18a8 8 0 0 1 8-8h38a8 8 0 0 1 8 8v6H14Z" fill="#8f7bf7" />
-                          <rect x="24" y="4" width="5" height="10" rx="2.5" fill="#6c5ce7" /><rect x="52" y="4" width="5" height="10" rx="2.5" fill="#6c5ce7" />
-                          <g fill="#e3defa"><rect x="22" y="32" width="7" height="6" rx="1.5" /><rect x="33" y="32" width="7" height="6" rx="1.5" /><rect x="44" y="32" width="7" height="6" rx="1.5" /><rect x="22" y="43" width="7" height="6" rx="1.5" /><rect x="33" y="43" width="7" height="6" rx="1.5" fill="#8f7bf7" /><rect x="44" y="43" width="7" height="6" rx="1.5" /></g>
-                          <circle cx="64" cy="56" r="15" fill="#6c5ce7" /><circle cx="64" cy="56" r="11.5" fill="#fff" /><path d="M64 49v7l5.5 4" stroke="#6c5ce7" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </div>
+                      <span className="chip accent inv-due-chip" aria-label={`Payment due in ${dueInDays} days`}>
+                        <TplIcon name="calendar" size={14} />
+                        Due in {dueInDays} Days
+                      </span>
                     )}
                   >
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -2415,7 +2279,7 @@ const CreateInvoicePage = () => {
                       <div className="space-y-1">
                         <Label className="zf-label-row">Invoice Number *</Label>
                         <div className="relative">
-                          <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                          <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                           <Input
                             {...register("invoiceNumber")}
                             disabled={isProjectReviewMode}
@@ -2428,7 +2292,7 @@ const CreateInvoicePage = () => {
                       <div className="space-y-1">
                         <Label className="zf-label-row">Invoice Date *</Label>
                         <div className="relative">
-                          <CalendarDays size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                          <CalendarDays size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                           <Input
                             type="date"
                             {...register("invoiceDate")}
@@ -2465,7 +2329,7 @@ const CreateInvoicePage = () => {
                       <div className="space-y-1">
                         <Label className="zf-label-row">Due Date *</Label>
                         <div className="relative">
-                          <CalendarDays size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                          <CalendarDays size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                           <Input
                             type="date"
                             {...register("dueDate")}
@@ -2503,8 +2367,8 @@ const CreateInvoicePage = () => {
                         <Label className="zf-label-row">
                           Tax Province
                           <span className="relative group">
-                            <HelpCircle size={12} className="text-[#475569] cursor-help" />
-                            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 text-[#0F172A] text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                            <HelpCircle size={12} className="text-ink-2 cursor-help" tabIndex={0} />
+                            <span className="inv-tip">
                               Tax jurisdiction; rates remain unchanged
                             </span>
                           </span>
@@ -2522,7 +2386,7 @@ const CreateInvoicePage = () => {
                                   <SelectItem key={prov.code} value={prov.code} className="rounded-md">
                                     <div className="flex items-center justify-between w-full">
                                       <span>{prov.name}</span>
-                                      <span className="text-xs text-[#475569] ml-2">
+                                      <span className="text-xs text-ink-2 ml-2">
                                         {prov.taxType}
                                       </span>
                                     </div>
@@ -2535,15 +2399,15 @@ const CreateInvoicePage = () => {
                       </div>
 
                       {/* Tax Controls */}
-                      <div className="create-invoice-tax-controls col-span-2 md:col-span-4 rounded-md border border-[#8b5cf6]/20 bg-[#6c5ce7]/5 p-3">
+                      <div className="create-invoice-tax-controls col-span-2 md:col-span-4 rounded-md border border-primary/20 bg-primary/5 p-3">
                         <div className="mb-3 flex items-center gap-2">
-                          <Percent size={14} className="text-[#6c5ce7]" />
-                          <span className="text-xs font-medium text-[#6c5ce7]">Tax Controls</span>
+                          <Percent size={14} className="text-primary" />
+                          <span className="text-xs font-medium text-primary">Tax Controls</span>
                         </div>
                         <div className="grid gap-3 md:grid-cols-3">
-                          <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-3">
+                          <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-3">
                             <div className="mb-2 flex items-center justify-between">
-                              <Label className="text-xs font-medium text-[#0F172A]">{usesRecordedTax ? "Recorded Tax" : "GST"}</Label>
+                              <Label className="text-xs font-medium text-foreground">{usesRecordedTax ? "Recorded Tax" : "GST"}</Label>
                               <Controller
                                 name="gstEnabled"
                                 control={control}
@@ -2569,12 +2433,12 @@ const CreateInvoicePage = () => {
                                 disabled={!gstEnabled || hstEnabled}
                                 className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pr-8 text-sm"
                               />
-                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#64748B]">%</span>
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
                             </div>
                           </div>
-                          <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-3">
+                          <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-3">
                             <div className="mb-2 flex items-center justify-between">
-                              <Label className="text-xs font-medium text-[#0F172A]">{clientProvince === "QC" ? "QST" : "PST"}</Label>
+                              <Label className="text-xs font-medium text-foreground">{clientProvince === "QC" ? "QST" : "PST"}</Label>
                               <Controller
                                 name="pstEnabled"
                                 control={control}
@@ -2600,12 +2464,12 @@ const CreateInvoicePage = () => {
                                 disabled={!pstEnabled || hstEnabled}
                                 className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pr-8 text-sm"
                               />
-                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#64748B]">%</span>
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
                             </div>
                           </div>
-                          <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-3">
+                          <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-3">
                             <div className="mb-2 flex items-center justify-between">
-                              <Label className="text-xs font-medium text-[#0F172A]">HST</Label>
+                              <Label className="text-xs font-medium text-foreground">HST</Label>
                               <Controller
                                 name="hstEnabled"
                                 control={control}
@@ -2632,11 +2496,11 @@ const CreateInvoicePage = () => {
                                 disabled={!hstEnabled}
                                 className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pr-8 text-sm"
                               />
-                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#64748B]">%</span>
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
                             </div>
                           </div>
                         </div>
-                        <p className="mt-3 text-xs text-[#64748B]">
+                        <p className="mt-3 text-xs text-muted-foreground">
                           Tax rates are entered manually; changing the client or province does not change them.
                           {invoiceTaxNeedsReview ? <span role="alert" className="mt-2 block text-red-700">The recorded tax rate is unavailable. Saving is blocked to protect this invoice's existing tax amount.</span> : null}
                         </p>
@@ -2669,7 +2533,7 @@ const CreateInvoicePage = () => {
                           variant="ghost"
                           size="sm"
                           onClick={handleOpenNewClientDialog}
-                          className="text-[#6c5ce7] hover:text-[#6c5ce7]/80 hover:bg-[#6c5ce7]/5"
+                          className="text-primary hover:text-primary/80 hover:bg-primary/5"
                         >
                           <PlusCircle size={14} className="mr-1" />
                           New Client
@@ -2768,7 +2632,7 @@ const CreateInvoicePage = () => {
                         {/* Totals */}
                         <div className="p-4 bg-white/5 rounded-md space-y-3">
                           <div className="flex justify-between text-sm">
-                            <span className="text-[#94A3B8]">Subtotal</span>
+                            <span className="text-muted-foreground">Subtotal</span>
                             <span className="font-medium text-slate-200">{formatCurrency(totals.subtotal)}</span>
                           </div>
 
@@ -2781,20 +2645,20 @@ const CreateInvoicePage = () => {
 
                           {taxRates.hst > 0 ? (
                             <div className="flex justify-between text-sm">
-                              <span className="text-[#94A3B8]">HST ({taxRates.hst}%)</span>
+                              <span className="text-muted-foreground">HST ({taxRates.hst}%)</span>
                               <span className="font-medium text-slate-200">{formatCurrency(totals.hst)}</span>
                             </div>
                           ) : (
                             <>
                               {taxRates.gst > 0 && (
                                 <div className="flex justify-between text-sm">
-                                  <span className="text-[#94A3B8]">{taxRates.taxType === "Tax" ? "Tax" : "GST"} ({taxRates.gst}%)</span>
+                                  <span className="text-muted-foreground">{taxRates.taxType === "Tax" ? "Tax" : "GST"} ({taxRates.gst}%)</span>
                                   <span className="font-medium text-slate-200">{formatCurrency(totals.gst)}</span>
                                 </div>
                               )}
                               {taxRates.pst > 0 && (
                                 <div className="flex justify-between text-sm">
-                                  <span className="text-[#94A3B8]">
+                                  <span className="text-muted-foreground">
                                     {clientProvince === "QC" ? "QST" : "PST"} ({taxRates.pst}%)
                                   </span>
                                   <span className="font-medium text-slate-200">{formatCurrency(totals.pst)}</span>
@@ -2805,8 +2669,8 @@ const CreateInvoicePage = () => {
 
                           <div className="pt-3 border-t border-[rgba(15,23,42,0.06)]">
                             <div className="flex justify-between items-center">
-                              <span className="font-bold text-[#0F172A]">Total ({watch("currency")})</span>
-                              <span className="text-2xl font-bold text-[#6c5ce7]">
+                              <span className="font-bold text-foreground">Total ({watch("currency")})</span>
+                              <span className="text-2xl font-bold text-primary">
                                 {formatCurrency(totals.total, watch("currency"))}
                               </span>
                             </div>
@@ -2814,9 +2678,9 @@ const CreateInvoicePage = () => {
                         </div>
 
                         {/* Amount in Words */}
-                        <div className="p-3 bg-[#6c5ce7]/5 rounded-md border border-[#8b5cf6]/20">
-                          <p className="text-xs text-[#94A3B8] uppercase mb-1">Amount in Words</p>
-                          <p className="text-sm text-[#0F172A] font-medium italic">
+                        <div className="p-3 bg-primary/5 rounded-md border border-primary/20">
+                          <p className="text-xs text-muted-foreground uppercase mb-1">Amount in Words</p>
+                          <p className="text-sm text-foreground font-medium italic">
                             {numberToWords(totals.total)}
                           </p>
                         </div>
@@ -2832,12 +2696,12 @@ const CreateInvoicePage = () => {
                           {/* Send Reminder */}
                           <div className="flex items-center justify-between p-4 bg-white/5 rounded-md">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-md bg-[#D97706]/10 flex items-center justify-center">
-                                <Bell size={18} className="text-[#D97706]" />
+                              <div className="w-10 h-10 rounded-md bg-warning/10 flex items-center justify-center">
+                                <Bell size={18} className="text-warning-ink" />
                               </div>
                               <div>
-                                <p className="font-medium text-[#0F172A] text-sm">Payment Reminders</p>
-                                <p className="text-xs text-[#94A3B8]">Send automatic reminders before due date</p>
+                                <p className="font-medium text-foreground text-sm">Payment Reminders</p>
+                                <p className="text-xs text-muted-foreground">Send automatic reminders before due date</p>
                               </div>
                             </div>
                             <Controller
@@ -2847,7 +2711,7 @@ const CreateInvoicePage = () => {
                                 <Checkbox
                                   checked={field.value}
                                   onCheckedChange={field.onChange}
-                                  className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+                                  className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                                 />
                               )}
                             />
@@ -2861,8 +2725,8 @@ const CreateInvoicePage = () => {
                                   <Repeat size={18} className="text-purple-500" />
                                 </div>
                                 <div>
-                                  <p className="font-medium text-[#0F172A] text-sm">Recurring Invoice</p>
-                                  <p className="text-xs text-[#94A3B8]">Automatically generate this invoice</p>
+                                  <p className="font-medium text-foreground text-sm">Recurring Invoice</p>
+                                  <p className="text-xs text-muted-foreground">Automatically generate this invoice</p>
                                 </div>
                               </div>
                               <Controller
@@ -2872,7 +2736,7 @@ const CreateInvoicePage = () => {
                                   <Checkbox
                                     checked={field.value}
                                     onCheckedChange={field.onChange}
-                                    className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+                                    className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                                   />
                                 )}
                               />
@@ -2914,20 +2778,20 @@ const CreateInvoicePage = () => {
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-6"
+                        className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-6"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex-1">
-                            <h3 className="font-semibold text-[#0F172A] mb-1">Digital Signature</h3>
-                            <p className="text-xs text-[#94A3B8]">
+                            <h3 className="font-semibold text-foreground mb-1">Digital Signature</h3>
+                            <p className="text-xs text-muted-foreground">
                               Add your signature to make this invoice official
                             </p>
                           </div>
                           <div className="w-64">
                             <div className="h-20 border-b-2 border-dashed border-slate-300 mb-2 flex items-end justify-center pb-2">
-                              <span className="text-[#475569] text-sm italic">Sign here</span>
+                              <span className="text-ink-2 text-sm italic">Sign here</span>
                             </div>
-                            <p className="text-xs text-[#94A3B8] text-right">Authorized Signature</p>
+                            <p className="text-xs text-muted-foreground text-right">Authorized Signature</p>
                           </div>
                         </div>
                       </motion.div>
@@ -2947,7 +2811,7 @@ const CreateInvoicePage = () => {
                     <Button
                       type="submit"
                       disabled={isSaving || isLoadingLinkedInvoice}
-                      className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+                      className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                     >
                       {isSaving ? (
                         <Loader2 size={16} className="animate-spin mr-2" />
@@ -2965,20 +2829,20 @@ const CreateInvoicePage = () => {
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="sticky top-24"
+                    className="inv-editor-preview"
                   >
-                    <div className="bg-white/5 rounded-md p-4">
-                      <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-semibold text-[#0F172A]">Live Preview</h3>
-                        <div className="flex items-center gap-2">
-                          <button onClick={handlePrintPreview} className="p-2 rounded-md bg-white text-[#94A3B8] hover:text-[#6c5ce7]">
+                    <div className="card fin-card fin-live-preview">
+                      <header className="card-head">
+                        <div><h3>Live Preview</h3></div>
+                        <div className="card-actions">
+                          <button type="button" className="icon-btn" onClick={handlePrintPreview} aria-label="Print preview" title="Print">
                             <Printer size={16} />
                           </button>
-                          <button onClick={() => void handleDownloadPDF()} className="p-2 rounded-md bg-white text-[#94A3B8] hover:text-[#6c5ce7]">
-                            <Download size={16} />
+                          <button type="button" className="icon-btn" onClick={() => void handleDownloadPDF()} aria-label="Download PDF" title="Download PDF">
+                            <TplIcon name="download" size={16} />
                           </button>
                         </div>
-                      </div>
+                      </header>
                       <div className="max-h-[calc(100vh-200px)] overflow-y-auto rounded-md">
                           <InvoicePreview
                             data={getValues()}
@@ -2994,8 +2858,9 @@ const CreateInvoicePage = () => {
               </div>
             </form>
           </FormProvider>
+          </div>
         </div>
-      </main>
+      </div>
       <Dialog open={isNewClientOpen} onOpenChange={(open) => !isCreatingClient && setIsNewClientOpen(open)}>
         <DialogContent className="zf-dialog zf-scope zf-xl p-0 overflow-hidden">
           <div className="zf-split">

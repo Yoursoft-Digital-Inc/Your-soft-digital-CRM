@@ -1,6 +1,6 @@
 // src/pages/Expenses.tsx
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, type CSSProperties } from "react";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -66,6 +65,10 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import { getExpenses, createExpense, updateExpense, deleteExpense, approveExpense } from "@/features/expenses";
+import { Card, PageHead, Progress, Segmented } from "@/components/planora/tpl/ui";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import { Button as TplButton, FinCard, FinChip, FinEmpty, FinLoading, FinPage, FinSearch, FinToolbar, Icon, type FinTone } from "./finance-tpl/kit";
+import "./expenses-planora.css";
 import {
   Bell,
   Search,
@@ -168,8 +171,6 @@ interface ExpenseCategory {
   name: string;
   icon: LucideIcon;
   color: string;
-  budget?: number;
-  spent?: number;
 }
 
 interface ExpenseStats {
@@ -184,27 +185,19 @@ interface ExpenseStats {
   profitChange: number;
 }
 
-interface BudgetItem {
-  category: string;
-  budget: number;
-  spent: number;
-  remaining: number;
-  percentage: number;
-}
-
 // ============================================
 // CONSTANTS & DATA
 // ============================================
 
 const expenseCategories: ExpenseCategory[] = [
-  { id: "travel", name: "Travel & Transport", icon: Plane, color: "#3B82F6", budget: 5000, spent: 3200 },
-  { id: "meals", name: "Meals & Entertainment", icon: Utensils, color: "#F97316", budget: 2000, spent: 1450 },
-  { id: "office", name: "Office Supplies", icon: Briefcase, color: "#8B5CF6", budget: 1500, spent: 890 },
-  { id: "software", name: "Software & Tools", icon: Monitor, color: "#1264ff", budget: 3000, spent: 2100 },
-  { id: "utilities", name: "Utilities", icon: Zap, color: "#EAB308", budget: 1000, spent: 750 },
-  { id: "marketing", name: "Marketing", icon: TrendingUp, color: "#EC4899", budget: 4000, spent: 2800 },
-  { id: "rent", name: "Rent & Facilities", icon: Building2, color: "#6B7280", budget: 8000, spent: 8000 },
-  { id: "other", name: "Other", icon: Receipt, color: "#64748B", budget: 1500, spent: 600 },
+  { id: "travel", name: "Travel & Transport", icon: Plane, color: "#3B82F6" },
+  { id: "meals", name: "Meals & Entertainment", icon: Utensils, color: "#F97316" },
+  { id: "office", name: "Office Supplies", icon: Briefcase, color: "#8B5CF6" },
+  { id: "software", name: "Software & Tools", icon: Monitor, color: "#1264ff" },
+  { id: "utilities", name: "Utilities", icon: Zap, color: "#EAB308" },
+  { id: "marketing", name: "Marketing", icon: TrendingUp, color: "#EC4899" },
+  { id: "rent", name: "Rent & Facilities", icon: Building2, color: "#6B7280" },
+  { id: "other", name: "Other", icon: Receipt, color: "#64748B" },
 ];
 
 const paymentMethods = [
@@ -270,9 +263,9 @@ const getStatusColor = (status: string) => {
     case "rejected":
       return { bg: "bg-red-50", text: "text-red-600", dot: "bg-red-500" };
     case "reimbursed":
-      return { bg: "bg-blue-50", text: "text-[#1264ff]", dot: "bg-[#1264ff]" };
+      return { bg: "bg-blue-50", text: "text-primary", dot: "bg-primary" };
     default:
-      return { bg: "bg-[#F8FAFC]", text: "text-[#475569]", dot: "bg-[#F8FAFC]0" };
+      return { bg: "bg-soft", text: "text-ink-2", dot: "bg-soft0" };
   }
 };
 
@@ -284,16 +277,21 @@ const getPaymentMethodInfo = (methodId: string) => {
   return paymentMethods.find((m) => m.id === methodId) || paymentMethods[0];
 };
 
+
 // ============================================
-// STAT CARD COMPONENT
+// STAT CARD COMPONENT (template KPI tile)
 // ============================================
+
+const KPI_TONE: Record<string, string> = {
+  teal: "var(--teal)", gold: "var(--amber)", navy: "var(--ink-2)", purple: "var(--accent)", green: "var(--green)", blue: "var(--blue)", red: "var(--red)",
+};
 
 const StatCard = ({
   title,
   value,
   change,
   changeLabel,
-  icon: Icon,
+  icon,
   color,
   prefix = "",
   delay = 0,
@@ -303,62 +301,52 @@ const StatCard = ({
   value: string | number;
   change?: number;
   changeLabel?: string;
-  icon: LucideIcon;
+  icon: string;
   color: "teal" | "gold" | "navy" | "purple" | "green" | "blue" | "red";
   prefix?: string;
   delay?: number;
   trend?: "up" | "down";
 }) => {
-  const colorClasses = {
-    teal: { bg: "bg-[#1264ff]", light: "bg-[#1264ff]/10", text: "text-[#1264ff]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
-    navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
-    purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
-    green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
-    blue: { bg: "bg-[#1264ff]", light: "bg-[#1264ff]/10", text: "text-blue-500" },
-    red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
-  };
-
-  const colors = colorClasses[color];
-
+  const up = trend === "up" || (trend === undefined && (change ?? 0) >= 0);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg  transition-all overflow-hidden group"
-    >
-      <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
-
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-            {prefix}{typeof value === "number" ? value.toLocaleString() : value}
-          </p>
-          {change !== undefined && (
-            <div className="flex items-center gap-1 mt-2">
-              {(trend === "up" || (trend === undefined && change >= 0)) ? (
-                <ArrowUpRight size={14} className="text-green-500" />
-              ) : (
-                <ArrowDownRight size={14} className="text-red-500" />
-              )}
-              <span className={cn(
-                "text-xs font-semibold",
-                (trend === "up" || (trend === undefined && change >= 0)) ? "text-green-600" : "text-red-600"
-              )}>
-                {Math.abs(change)}%
-              </span>
-              {changeLabel && <span className="text-xs text-[#475569]">{changeLabel}</span>}
-            </div>
-          )}
-        </div>
-        <div className={cn("w-12 h-12 rounded-md flex items-center justify-center", colors.light)}>
-          <Icon size={22} className={colors.text} />
-        </div>
+    <Card className="ct-kpi" d={160 + delay * 1000} style={{ "--kc": KPI_TONE[color] } as CSSProperties}>
+      <span className="ct-kpi-ic rv" style={{ "--i": 0 } as CSSProperties}>
+        <Icon name={icon} size={19} stroke={2} />
+      </span>
+      <div>
+        <small className="rv" style={{ "--i": 1 } as CSSProperties}>{title}</small>
+        <strong className="rv" style={{ "--i": 2 } as CSSProperties}>
+          {prefix}{typeof value === "number" ? value.toLocaleString() : value}
+        </strong>
+        {change !== undefined ? (
+          <em className={cn("rv", up ? "fin-text-green" : "fin-text-red")} style={{ "--i": 3 } as CSSProperties}>
+            {up ? "+" : "-"}{Math.abs(change)}% {changeLabel}
+          </em>
+        ) : changeLabel ? (
+          <em className="rv" style={{ "--i": 3 } as CSSProperties}>{changeLabel}</em>
+        ) : null}
       </div>
-    </motion.div>
+    </Card>
+  );
+};
+
+const STATUS_TONE: Record<Expense["status"], FinTone> = {
+  approved: "green",
+  pending: "amber",
+  rejected: "red",
+  reimbursed: "blue",
+};
+
+const StatusChip = ({ status }: { status: Expense["status"] }) => (
+  <FinChip tone={STATUS_TONE[status] ?? "neutral"} className="exp-status">{status}</FinChip>
+);
+
+const CategoryIcon = ({ category, size = 18 }: { category: ExpenseCategory; size?: number }) => {
+  const CatIcon = category.icon;
+  return (
+    <span className="ct-kpi-ic fin-row-ic" style={{ "--kc": category.color } as CSSProperties}>
+      <CatIcon size={size} />
+    </span>
   );
 };
 
@@ -383,88 +371,42 @@ const ExpenseRow = ({
   onDelete: () => void;
   onStatusChange: (status: Expense["status"]) => void;
 }) => {
-  const statusColors = getStatusColor(expense.status);
   const categoryInfo = getCategoryInfo(expense.category);
-  const CategoryIcon = categoryInfo.icon;
 
   return (
-    <TableRow className="group hover:bg-[#F8FAFC]">
-      <TableCell>
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff]"
-        />
-      </TableCell>
-      <TableCell>
-        <div className="flex items-center gap-3 cursor-pointer" onClick={onView}>
-          <div
-            className="w-10 h-10 rounded-md flex items-center justify-center"
-            style={{ backgroundColor: `${categoryInfo.color}15` }}
-          >
-            <CategoryIcon size={18} style={{ color: categoryInfo.color }} />
-          </div>
-          <div>
-            <p className="font-medium text-[#0F172A] group-hover:text-[#1264ff] transition-colors">
-              {expense.item}
-            </p>
-            <p className="text-sm text-[#94A3B8]">{expense.vendor}</p>
+    <tr className="fin-click" data-state={isSelected ? "selected" : undefined} onClick={onView}>
+      <td onClick={(e) => e.stopPropagation()}>
+        <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${expense.item}`} />
+      </td>
+      <td>
+        <div className="person">
+          <CategoryIcon category={categoryInfo} />
+          <div className="person-text">
+            <strong className="fin-clip">{expense.item}</strong>
+            <small className="fin-clip">{[expense.vendor, expense.project].filter(Boolean).join(" · ") || "No vendor"}</small>
           </div>
         </div>
-      </TableCell>
-      <TableCell>
-        <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium"
-          style={{ backgroundColor: `${categoryInfo.color}15`, color: categoryInfo.color }}
-        >
-          {categoryInfo.name}
-        </span>
-      </TableCell>
-      <TableCell>
-        <span className="text-sm text-[#475569]">{formatDate(expense.date)}</span>
-      </TableCell>
-      <TableCell>
-        <span className="font-semibold text-[#0F172A]">
-          {formatCurrency(expense.amount, expense.currency)}
-        </span>
-      </TableCell>
-      <TableCell>
-        <span className={cn(
-          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium capitalize",
-          statusColors.bg, statusColors.text
-        )}>
-          <span className={cn("w-1.5 h-1.5 rounded-full", statusColors.dot)} />
-          {expense.status}
-        </span>
-      </TableCell>
-      <TableCell>
-        <span className="text-sm text-[#94A3B8]">{expense.submittedBy}</span>
-      </TableCell>
-      <TableCell>
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onView}>
-                  <Eye size={16} className="text-[#475569]" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>View Details</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
-                  <Pencil size={16} className="text-[#475569]" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Edit</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+      </td>
+      <td>
+        <span className="chip fin-cat-chip" style={{ "--cc": categoryInfo.color } as CSSProperties}>{categoryInfo.name}</span>
+      </td>
+      <td className="nowrap muted">{formatDate(expense.date)}</td>
+      <td className="num"><strong>{formatCurrency(expense.amount, expense.currency)}</strong></td>
+      <td><StatusChip status={expense.status} /></td>
+      <td className="muted">{expense.submittedBy}</td>
+      <td className="td-menu" onClick={(e) => e.stopPropagation()}>
+        <div className="fin-row-actions">
+          <TplButton variant="ghost" size="icon" onClick={onView} title="View Details" aria-label={`View ${expense.item}`}>
+            <Icon name="eye" size={16} />
+          </TplButton>
+          <TplButton variant="ghost" size="icon" onClick={onEdit} title="Edit" aria-label={`Edit ${expense.item}`}>
+            <Icon name="pencil" size={16} />
+          </TplButton>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
-              </Button>
+              <TplButton variant="ghost" size="icon" aria-label={`Actions for ${expense.item}`}>
+                <Icon name="dotsV" size={16} />
+              </TplButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
               <DropdownMenuItem onClick={onView} className="rounded-md">
@@ -482,34 +424,28 @@ const ExpenseRow = ({
               <DropdownMenuSeparator />
               {expense.status === "pending" && (
                 <>
-                  <DropdownMenuItem
-                    onClick={() => onStatusChange("approved")}
-                    className="rounded-md text-green-600"
-                  >
+                  <DropdownMenuItem onClick={() => onStatusChange("approved")} className="rounded-md text-success">
                     <CheckCircle2 size={14} className="mr-2" /> Approve
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => onStatusChange("rejected")}
-                    className="rounded-md text-red-600"
-                  >
+                  <DropdownMenuItem onClick={() => onStatusChange("rejected")} className="rounded-md text-destructive">
                     <X size={14} className="mr-2" /> Reject
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                 </>
               )}
-              <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
+              <DropdownMenuItem onClick={onDelete} className="rounded-md text-destructive focus:text-destructive">
                 <Trash2 size={14} className="mr-2" /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-      </TableCell>
-    </TableRow>
+      </td>
+    </tr>
   );
 };
 
 // ============================================
-// EXPENSE CARD COMPONENT (GRID VIEW)
+// EXPENSE CARD COMPONENT (GRID VIEW + PHONE LIST)
 // ============================================
 
 const ExpenseCard = ({
@@ -531,146 +467,94 @@ const ExpenseCard = ({
   onStatusChange: (status: Expense["status"]) => void;
   delay?: number;
 }) => {
-  const statusColors = getStatusColor(expense.status);
   const categoryInfo = getCategoryInfo(expense.category);
-  const CategoryIcon = categoryInfo.icon;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className={cn(
-        "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
-        isSelected
-          ? "border-[#1264ff] ring-2 ring-[#1264ff]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg "
-      )}
+    <Card
+      as="article"
+      className={cn("co-card fin-svc-card exp-card", isSelected && "hl")}
+      d={200 + delay * 1000}
+      style={{ "--lc": categoryInfo.color } as CSSProperties}
       onClick={onView}
     >
-      {/* Selection Checkbox */}
-      <div
-        className="absolute top-4 left-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff] bg-white"
-        />
+      <span className="co-band" aria-hidden="true" />
+      <div className="co-top">
+        <span className="ct-kpi-ic fin-svc-ic" style={{ "--kc": categoryInfo.color } as CSSProperties}>
+          <categoryInfo.icon size={22} />
+        </span>
+        <div className="co-name">
+          <h4>{expense.item}</h4>
+          <small>{expense.vendor || "No vendor"}</small>
+        </div>
+        <div className="fin-svc-menu" onClick={(e) => e.stopPropagation()}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <TplButton variant="ghost" size="icon" aria-label={`Actions for ${expense.item}`}>
+                <Icon name="dotsH" size={16} />
+              </TplButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-md">
+              <DropdownMenuItem onClick={onView} className="rounded-md">
+                <Eye size={14} className="mr-2" /> View Details
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={onEdit} className="rounded-md">
+                <Pencil size={14} className="mr-2" /> Edit
+              </DropdownMenuItem>
+              {expense.status === "pending" && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => onStatusChange("approved")} className="rounded-md text-success">
+                    <CheckCircle2 size={14} className="mr-2" /> Approve
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onStatusChange("rejected")} className="rounded-md text-destructive">
+                    <X size={14} className="mr-2" /> Reject
+                  </DropdownMenuItem>
+                </>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onDelete} className="rounded-md text-destructive focus:text-destructive">
+                <Trash2 size={14} className="mr-2" /> Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
-      {/* Actions Menu */}
-      <div
-        className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm hover:bg-white"
-            >
-              <MoreHorizontal size={16} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-md">
-            <DropdownMenuItem onClick={onView} className="rounded-md">
-              <Eye size={14} className="mr-2" /> View Details
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onEdit} className="rounded-md">
-              <Pencil size={14} className="mr-2" /> Edit
-            </DropdownMenuItem>
-            {expense.status === "pending" && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => onStatusChange("approved")}
-                  className="rounded-md text-green-600"
-                >
-                  <CheckCircle2 size={14} className="mr-2" /> Approve
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => onStatusChange("rejected")}
-                  className="rounded-md text-red-600"
-                >
-                  <X size={14} className="mr-2" /> Reject
-                </DropdownMenuItem>
-              </>
-            )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
-              <Trash2 size={14} className="mr-2" /> Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <p className="fin-svc-price">
+        <strong>{formatCurrency(expense.amount, expense.currency)}</strong>
+      </p>
+
+      <dl className="co-stats exp-stats">
+        <div>
+          <dt>Status</dt>
+          <dd><StatusChip status={expense.status} /></dd>
+        </div>
+        <div>
+          <dt>Date</dt>
+          <dd>{formatDate(expense.date)}</dd>
+        </div>
+        <div>
+          <dt>Job</dt>
+          <dd className="fin-clip">{expense.project || "—"}</dd>
+        </div>
+      </dl>
+
+      <div className="co-foot" onClick={(e) => e.stopPropagation()}>
+        <span className="co-owner">
+          <Checkbox checked={isSelected} onCheckedChange={onSelect} aria-label={`Select ${expense.item}`} />
+          <span className="chip fin-cat-chip" style={{ "--cc": categoryInfo.color } as CSSProperties}>{categoryInfo.name}</span>
+        </span>
+        <small className="muted fin-clip">{expense.submittedBy}</small>
       </div>
 
-      {/* Card Content */}
-      <div className="p-5">
-        {/* Header */}
-        <div className="flex items-start gap-4 mb-4">
-          <div
-            className="w-12 h-12 rounded-md flex items-center justify-center flex-shrink-0"
-            style={{ backgroundColor: `${categoryInfo.color}15` }}
-          >
-            <CategoryIcon size={24} style={{ color: categoryInfo.color }} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#1264ff] transition-colors">
-              {expense.item}
-            </h3>
-            <p className="text-sm text-[#94A3B8] truncate">{expense.vendor}</p>
-          </div>
+      {expense.tags && expense.tags.length > 0 && (
+        <div className="exp-tags">
+          {expense.tags.slice(0, 3).map((tag) => (
+            <span key={tag} className="chip">{tag}</span>
+          ))}
         </div>
-
-        {/* Amount */}
-        <div className="mb-4">
-          <span className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-            {formatCurrency(expense.amount, expense.currency)}
-          </span>
-        </div>
-
-        {/* Meta Info */}
-        <div className="flex items-center gap-3 mb-4">
-          <span className={cn(
-            "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium capitalize",
-            statusColors.bg, statusColors.text
-          )}>
-            <span className={cn("w-1.5 h-1.5 rounded-full", statusColors.dot)} />
-            {expense.status}
-          </span>
-          <span className="text-xs text-[#475569]">{formatDate(expense.date)}</span>
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between pt-4 border-t border-[rgba(15,23,42,0.06)]">
-          <span
-            className="text-xs font-medium px-2 py-1 rounded-md"
-            style={{ backgroundColor: `${categoryInfo.color}10`, color: categoryInfo.color }}
-          >
-            {categoryInfo.name}
-          </span>
-          <span className="text-xs text-[#475569]">{expense.submittedBy}</span>
-        </div>
-
-        {/* Tags */}
-        {expense.tags && expense.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-3">
-            {expense.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="px-2 py-0.5 bg-white/5 text-[#94A3B8] rounded-md text-xs"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    </motion.div>
+      )}
+    </Card>
   );
 };
 
@@ -783,41 +667,41 @@ const ExpenseFormDialog = ({
         <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Item Name */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
+            <Label className="text-sm font-medium text-ink-2">
               Expense Item <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
-              <Receipt size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <Receipt size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
               <Input
                 value={formData.item}
                 onChange={(e) => setFormData({ ...formData, item: e.target.value })}
                 placeholder="e.g., Office Supplies, Travel, Software"
                 required
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Description</Label>
+            <Label className="text-sm font-medium text-ink-2">Description</Label>
             <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Add details about this expense..."
               rows={2}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
             />
           </div>
 
           {/* Amount & Date */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">
+              <Label className="text-sm font-medium text-ink-2">
                 Amount <span className="text-red-500">*</span>
               </Label>
               <div className="relative">
-                <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   type="number"
                   step="0.01"
@@ -825,22 +709,22 @@ const ExpenseFormDialog = ({
                   onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                   placeholder="0.00"
                   required
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">
+              <Label className="text-sm font-medium text-ink-2">
                 Date <span className="text-red-500">*</span>
               </Label>
               <div className="relative">
-                <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                   required
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
@@ -849,22 +733,22 @@ const ExpenseFormDialog = ({
           {/* Vendor & Category */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">
+              <Label className="text-sm font-medium text-ink-2">
                 Vendor <span className="text-red-500">*</span>
               </Label>
               <div className="relative">
-                <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   value={formData.vendor}
                   onChange={(e) => setFormData({ ...formData, vendor: e.target.value })}
                   placeholder="Company or vendor name"
                   required
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Category</Label>
+              <Label className="text-sm font-medium text-ink-2">Category</Label>
               <Select
                 value={formData.category}
                 onValueChange={(val) => setFormData({ ...formData, category: val })}
@@ -889,7 +773,7 @@ const ExpenseFormDialog = ({
           {/* Payment Method & Currency */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Payment Method</Label>
+              <Label className="text-sm font-medium text-ink-2">Payment Method</Label>
               <Select
                 value={formData.paymentMethod}
                 onValueChange={(val) => setFormData({ ...formData, paymentMethod: val })}
@@ -901,7 +785,7 @@ const ExpenseFormDialog = ({
                   {paymentMethods.map((method) => (
                     <SelectItem key={method.id} value={method.id} className="rounded-md">
                       <div className="flex items-center gap-2">
-                        <method.icon size={14} className="text-[#94A3B8]" />
+                        <method.icon size={14} className="text-muted-foreground" />
                         {method.name}
                       </div>
                     </SelectItem>
@@ -910,7 +794,7 @@ const ExpenseFormDialog = ({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Currency</Label>
+              <Label className="text-sm font-medium text-ink-2">Currency</Label>
               <Select
                 value={formData.currency}
                 onValueChange={(val) => setFormData({ ...formData, currency: val })}
@@ -931,26 +815,26 @@ const ExpenseFormDialog = ({
           {/* Project & Client */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Project (Optional)</Label>
+              <Label className="text-sm font-medium text-ink-2">Project (Optional)</Label>
               <div className="relative">
-                <Briefcase size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Briefcase size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   value={formData.project}
                   onChange={(e) => setFormData({ ...formData, project: e.target.value })}
                   placeholder="Associated project"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Client (Optional)</Label>
+              <Label className="text-sm font-medium text-ink-2">Client (Optional)</Label>
               <div className="relative">
-                <Users size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Users size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   value={formData.client}
                   onChange={(e) => setFormData({ ...formData, client: e.target.value })}
                   placeholder="Associated client"
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
@@ -958,30 +842,30 @@ const ExpenseFormDialog = ({
 
           {/* Tags */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Tags</Label>
+            <Label className="text-sm font-medium text-ink-2">Tags</Label>
             <div className="relative">
-              <Tag size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <Tag size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
               <Input
                 value={formData.tags}
                 onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
                 placeholder="Add tags separated by commas"
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
 
           {/* Receipt Upload */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Receipt</Label>
-            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-6 text-center hover:border-[#1264ff] transition-colors cursor-pointer">
+            <Label className="text-sm font-medium text-ink-2">Receipt</Label>
+            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-6 text-center hover:border-primary transition-colors cursor-pointer">
               <label className="cursor-pointer">
                 <div className="w-12 h-12 mx-auto mb-3 rounded-md bg-white/5 flex items-center justify-center">
-                  <Paperclip size={24} className="text-[#475569]" />
+                  <Paperclip size={24} className="text-ink-2" />
                 </div>
-                <p className="text-sm text-[#475569] mb-1">
+                <p className="text-sm text-ink-2 mb-1">
                   {receiptFile ? receiptFile.name : "Click to upload receipt"}
                 </p>
-                <p className="text-xs text-[#475569]">PNG, JPG, PDF up to 10MB</p>
+                <p className="text-xs text-ink-2">PNG, JPG, PDF up to 10MB</p>
                 <input
                   type="file"
                   className="hidden"
@@ -994,13 +878,13 @@ const ExpenseFormDialog = ({
 
           {/* Notes */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Notes</Label>
+            <Label className="text-sm font-medium text-ink-2">Notes</Label>
             <Textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               placeholder="Additional notes..."
               rows={2}
-              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
             />
           </div>
 
@@ -1306,126 +1190,80 @@ const ExpenseDetailsDialog = ({
 // BUDGET OVERVIEW COMPONENT
 // ============================================
 
-const BudgetOverview = () => {
-  const budgetItems: BudgetItem[] = expenseCategories
-    .filter((c) => c.budget)
-    .map((c) => ({
-      category: c.name,
-      budget: c.budget!,
-      spent: c.spent!,
-      remaining: c.budget! - c.spent!,
-      percentage: Math.round((c.spent! / c.budget!) * 100),
-    }));
+// No budget is stored for this workspace, so the card shows the current
+// month's spending by category from the loaded expenses (rejected ones
+// excluded) instead of inventing budget limits.
+const currentMonthLabel = (now = new Date()) =>
+  now.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
 
-  const totalBudget = budgetItems.reduce((acc, b) => acc + b.budget, 0);
-  const totalSpent = budgetItems.reduce((acc, b) => acc + b.spent, 0);
-  const totalPercentage = Math.round((totalSpent / totalBudget) * 100);
+const getMonthlySpending = (expenses: Expense[], now = new Date()) => {
+  const inMonth = expenses.filter((e) => {
+    if (e.status === "rejected") return false;
+    const date = new Date(e.date);
+    return !Number.isNaN(date.getTime()) && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+  });
+  const totals = new Map<string, number>();
+  for (const e of inMonth) {
+    const id = getCategoryInfo(e.category).id;
+    totals.set(id, (totals.get(id) ?? 0) + (Number(e.amount) || 0));
+  }
+  const totalSpent = Array.from(totals.values()).reduce((acc, value) => acc + value, 0);
+  const items = Array.from(totals.entries())
+    .map(([id, spent]) => ({
+      category: getCategoryInfo(id),
+      spent,
+      share: totalSpent > 0 ? Math.round((spent / totalSpent) * 100) : 0,
+    }))
+    .sort((a, b) => b.spent - a.spent);
+  return { items, totalSpent, count: inMonth.length };
+};
+
+const BudgetOverview = ({ expenses, loading }: { expenses: Expense[]; loading: boolean }) => {
+  const monthLabel = currentMonthLabel();
+  const { items, totalSpent, count } = getMonthlySpending(expenses);
 
   return (
-    <div className="space-y-6">
-      {/* Overall Budget */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-6"
-      >
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="font-semibold text-[#0F172A]">Monthly Budget Overview</h3>
-            <p className="text-sm text-[#94A3B8]">January 2024</p>
+    <FinCard title="Monthly Spending" sub={monthLabel} className="exp-budget" d={320}>
+      {loading ? (
+        <FinLoading label="Loading spending..." />
+      ) : count === 0 ? (
+        <FinEmpty
+          icon="pie"
+          title={`No expenses logged for ${monthLabel}`}
+          body="No budget is set for this workspace. Spending by category appears here once expenses are recorded this month."
+        />
+      ) : (
+        <>
+          <div className="exp-budget-head">
+            <div className="exp-budget-total">
+              <strong>{formatCurrency(totalSpent)}</strong>
+              <small>{count} {count === 1 ? "expense" : "expenses"} this month, rejected excluded</small>
+              <small>No budget is set, so categories show their share of this month's spending.</small>
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{formatCurrency(totalSpent)}</p>
-            <p className="text-sm text-[#94A3B8]">of {formatCurrency(totalBudget)}</p>
-          </div>
-        </div>
 
-        <div className="relative mb-6">
-          <div className="w-full h-4 bg-white/5 rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${totalPercentage}%` }}
-              transition={{ duration: 1, ease: "easeOut" }}
-              className={cn(
-                "h-full rounded-full",
-                totalPercentage > 90
-                  ? " from-red-500 to-red-400"
-                  : totalPercentage > 75
-                    ? " from-yellow-500 to-yellow-400"
-                    : "bg-[#F1F5F9]/80"
-              )}
-            />
-          </div>
-          <div className="flex items-center justify-between mt-2 text-sm">
-            <span className="text-[#94A3B8]">{totalPercentage}% used</span>
-            <span className={cn(
-              "font-medium",
-              totalSpent > totalBudget ? "text-red-600" : "text-green-600"
-            )}>
-              {formatCurrency(totalBudget - totalSpent)} remaining
-            </span>
-          </div>
-        </div>
-
-        {/* Category Breakdown */}
-        <div className="space-y-4">
-          {budgetItems.map((item, index) => {
-            const category = expenseCategories.find((c) => c.name === item.category)!;
-            const isOverBudget = item.spent > item.budget;
-
-            return (
-              <motion.div
-                key={item.category}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-center gap-4"
-              >
-                <div
-                  className="w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: `${category.color}15` }}
-                >
-                  <category.icon size={18} style={{ color: category.color }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-medium text-[#0F172A] truncate">
-                      {item.category}
-                    </span>
-                    <span className="text-sm text-[#94A3B8]">
-                      {formatCurrency(item.spent)} / {formatCurrency(item.budget)}
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${Math.min(item.percentage, 100)}%` }}
-                      transition={{ duration: 0.8, delay: index * 0.1 }}
-                      className="h-full rounded-full"
-                      style={{
-                        backgroundColor: isOverBudget ? "#EF4444" : category.color,
-                      }}
-                    />
-                  </div>
-                </div>
-                <span
-                  className={cn(
-                    "text-xs font-medium px-2 py-1 rounded-md",
-                    isOverBudget
-                      ? "bg-red-50 text-red-600"
-                      : item.percentage > 75
-                        ? "bg-yellow-50 text-yellow-600"
-                        : "bg-green-50 text-green-600"
-                  )}
-                >
-                  {item.percentage}%
+          <div className="exp-budget-list">
+            {items.map(({ category, spent, share }) => (
+              <div key={category.id} className="exp-budget-row">
+                <span className="ct-kpi-ic fin-row-ic" style={{ "--kc": category.color } as CSSProperties}>
+                  <category.icon size={16} />
                 </span>
-              </motion.div>
-            );
-          })}
-        </div>
-      </motion.div>
-    </div>
+                <div className="exp-budget-body">
+                  <div className="exp-budget-line">
+                    <span className="fin-clip">{category.name}</span>
+                    <small>{formatCurrency(spent)}</small>
+                  </div>
+                  <Progress value={share} color={category.color} />
+                </div>
+                <FinChip tone="neutral" dot={false}>
+                  {share}%
+                </FinChip>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </FinCard>
   );
 };
 
@@ -1785,385 +1623,220 @@ const Expenses = () => {
   const approvedCount = expenses.filter((e) => e.status === "approved").length;
   const rejectedCount = expenses.filter((e) => e.status === "rejected").length;
   const reimbursedCount = expenses.filter((e) => e.status === "reimbursed").length;
+  const loadedTotal = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const thisMonthTotal = expenses.reduce((sum, e) => {
+    const date = new Date(e.date);
+    const now = new Date();
+    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear() ? sum + (Number(e.amount) || 0) : sum;
+  }, 0);
+  const openCreate = () => {
+    setCurrentExpense(null);
+    setIsFormOpen(true);
+  };
+  const cardHandlers = (expense: Expense) => ({
+    onSelect: () => toggleSelectExpense(expense.id),
+    onView: () => {
+      setCurrentExpense(expense);
+      setIsDetailsOpen(true);
+    },
+    onEdit: () => {
+      setCurrentExpense(expense);
+      setIsFormOpen(true);
+    },
+    onDelete: () => {
+      setExpenseToDelete(expense);
+      setIsDeleteAlertOpen(true);
+    },
+    onStatusChange: (status: Expense["status"]) => handleStatusChange(expense, status),
+  });
+
+  const emptyState = (
+    <div className="empty exp-empty">
+      <Illustration name="crewLadder" />
+      <strong>No expenses found</strong>
+      <p>{expenses.length === 0 ? "Log materials, labour and overhead costs against your roofing jobs." : "Try adjusting your filters"}</p>
+      {expenses.length === 0 ? (
+        <TplButton size="sm" onClick={openCreate}>
+          <Icon name="plus" size={15} />Add Expense
+        </TplButton>
+      ) : null}
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="exp-root">
+      <FinPage className="exp-page" testId="expenses-page">
+        <PageHead title="Job Expenses" eyebrow="Finance" sub="Track and manage business expenses — materials, labour and overhead costs by job.">
+          <TplButton variant="outline" size="icon" aria-label="Export Expenses" title="Export Expenses">
+            <Icon name="download" size={17} />
+          </TplButton>
+          <TplButton onClick={openCreate}>
+            <Icon name="plus" size={16} stroke={2.4} />
+            Add Expense
+          </TplButton>
+        </PageHead>
 
-      <main className="flex-1">
-        {/* Header */}
-        <header className="crm-module-header sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]">
-          <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Expenses</h1>
-                <p className="text-[#94A3B8]">Track and manage business expenses</p>
+        {/* Stats Cards */}
+        <div className="ct-kpis" style={{ "--n": 4 } as CSSProperties}>
+          <StatCard title="Total Expenses" value={formatCurrency(loadedTotal)} changeLabel={`${expenses.length} recorded`} icon="receipt" color="teal" />
+          <StatCard title="Pending Approvals" value={pendingCount} changeLabel="awaiting review" icon="clock" color="gold" delay={0.08} />
+          <StatCard title="This Month" value={formatCurrency(thisMonthTotal)} changeLabel="logged this month" icon="calendar" color="blue" delay={0.16} />
+          <StatCard title="Approved" value={approvedCount} changeLabel="approved expenses" icon="checkCircle" color="purple" delay={0.24} />
+        </div>
+
+        {/* Main Content */}
+        <div className="fin-split exp-split">
+          <FinCard className="ct-table-card exp-list" d={260}>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <div className="exp-tabs-row">
+                <TabsList className="fin-tabs">
+                  <TabsTrigger value="all">All ({expenses.length})</TabsTrigger>
+                  <TabsTrigger value="pending">Pending ({pendingCount})</TabsTrigger>
+                  <TabsTrigger value="approved">Approved ({approvedCount})</TabsTrigger>
+                  <TabsTrigger value="rejected">Rejected ({rejectedCount})</TabsTrigger>
+                  {reimbursedCount > 0 ? <TabsTrigger value="reimbursed">Reimbursed ({reimbursedCount})</TabsTrigger> : null}
+                </TabsList>
               </div>
+            </Tabs>
 
-              <div className="flex items-center gap-3">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="outline" size="icon" className="rounded-md">
-                        <Download size={18} />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Export Expenses</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+            <FinToolbar className="exp-toolbar">
+              <FinSearch value={searchQuery} onChange={setSearchQuery} placeholder="Search expenses..." />
+              <span className="grow" />
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-[170px]" aria-label="Filter by category">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent className="rounded-md">
+                  <SelectItem value="all" className="rounded-md">All Categories</SelectItem>
+                  {expenseCategories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id} className="rounded-md">{cat.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
-                <Button
-                  onClick={() => {
-                    setCurrentExpense(null);
-                    setIsFormOpen(true);
-                  }}
-                  className="bg-[#1264ff] hover:bg-[#1264ff]/90 text-white rounded-md gap-2"
-                >
-                  <Plus size={18} />
-                  Add Expense
-                </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <TplButton variant="outline">
+                    <Icon name="sort" size={16} />
+                    Sort
+                    <Icon name={sortOrder === "asc" ? "chevUp" : "chevDown"} size={14} />
+                  </TplButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48 rounded-md">
+                  {([
+                    ["date", "Date", Calendar],
+                    ["amount", "Amount", DollarSign],
+                    ["status", "Status", Activity],
+                  ] as const).map(([key, label, ItemIcon]) => (
+                    <DropdownMenuItem
+                      key={key}
+                      onClick={() => {
+                        setSortBy(key);
+                        setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+                      }}
+                      className="rounded-md"
+                    >
+                      <ItemIcon size={14} className="mr-2" />
+                      {label}
+                      {sortBy === key && <Check size={14} className="ml-auto text-primary" />}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Segmented
+                size="sm"
+                iconOnly
+                label="View"
+                className="exp-view"
+                value={viewMode}
+                onChange={(value: "list" | "grid") => setViewMode(value)}
+                items={[
+                  { value: "list", label: "List view", icon: "list" },
+                  { value: "grid", label: "Grid view", icon: "grid" },
+                ]}
+              />
+            </FinToolbar>
+
+            {/* Bulk Actions */}
+            {selectedExpenses.size > 0 && (
+              <div className="bulkbar">
+                <span className="grow">{selectedExpenses.size} selected</span>
+                <TplButton size="sm" variant="outline" onClick={() => handleBulkAction("approve")}>
+                  <Icon name="checkCircle" size={14} />Approve
+                </TplButton>
+                <TplButton size="sm" variant="outline" onClick={() => handleBulkAction("reject")}>
+                  <Icon name="close" size={14} />Reject
+                </TplButton>
+                <TplButton size="sm" variant="destructive" onClick={() => handleBulkAction("delete")}>
+                  <Icon name="trash" size={14} />Delete
+                </TplButton>
               </div>
-            </div>
-          </div>
-        </header>
+            )}
 
-        <div className="p-4 sm:p-6 lg:p-8">
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-4 lg:gap-6 mb-4 lg:mb-8">
-            <StatCard
-              title="Total Expenses"
-              value={formatCurrency(defaultExpenseStats.totalExpenses)}
-              change={defaultExpenseStats.expenseChange}
-              changeLabel="vs last month"
-              icon={Receipt}
-              color="teal"
-              trend="up"
-            />
-            <StatCard
-              title="Pending Approvals"
-              value={pendingCount}
-              icon={Clock}
-              color="gold"
-              delay={0.1}
-            />
-            <StatCard
-              title="This Month"
-              value={formatCurrency(defaultExpenseStats.thisMonthExpenses)}
-              change={8.9}
-              changeLabel="vs last month"
-              icon={CalendarDays}
-              color="blue"
-              delay={0.2}
-              trend="up"
-            />
-            <StatCard
-              title="Budget Used"
-              value="68%"
-              icon={PieChart}
-              color="purple"
-              delay={0.3}
-            />
-          </div>
-
-          {/* Main Content */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-8">
-            {/* Expenses List */}
-            <div className="col-span-full lg:col-span-2">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
-              >
-                {/* Tabs & Filters */}
-                <div className="p-4 border-b border-[rgba(15,23,42,0.06)]">
-                  <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <div className="flex items-center justify-between mb-4">
-                      <TabsList className="bg-white/5 rounded-md p-1">
-                        <TabsTrigger
-                          value="all"
-                          className="rounded-md data-[state=active]:bg-white"
-                        >
-                          All ({expenses.length})
-                        </TabsTrigger>
-                        <TabsTrigger
-                          value="pending"
-                          className="rounded-md data-[state=active]:bg-white"
-                        >
-                          Pending ({pendingCount})
-                        </TabsTrigger>
-                        <TabsTrigger
-                          value="approved"
-                          className="rounded-md data-[state=active]:bg-white"
-                        >
-                          Approved ({approvedCount})
-                        </TabsTrigger>
-                        <TabsTrigger
-                          value="rejected"
-                          className="rounded-md data-[state=active]:bg-white"
-                        >
-                          Rejected ({rejectedCount})
-                        </TabsTrigger>
-                      </TabsList>
-
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant={viewMode === "list" ? "secondary" : "ghost"}
-                          size="icon"
-                          className="rounded-md h-9 w-9"
-                          onClick={() => setViewMode("list")}
-                        >
-                          <List size={16} />
-                        </Button>
-                        <Button
-                          variant={viewMode === "grid" ? "secondary" : "ghost"}
-                          size="icon"
-                          className="rounded-md h-9 w-9"
-                          onClick={() => setViewMode("grid")}
-                        >
-                          <LayoutGrid size={16} />
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Search & Filters */}
-                    <div className="flex items-center gap-3">
-                      <div className="relative flex-1">
-                        <Search
-                          size={16}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
-                        />
-                        <Input
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder="Search expenses..."
-                          className="pl-9 h-10 rounded-md border-[rgba(15,23,42,0.06)]"
-                        />
-                      </div>
-
-                      <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                        <SelectTrigger className="w-[160px] h-10 rounded-md border-[rgba(15,23,42,0.06)]">
-                          <SelectValue placeholder="Category" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-md">
-                          <SelectItem value="all" className="rounded-md">
-                            All Categories
-                          </SelectItem>
-                          {expenseCategories.map((cat) => (
-                            <SelectItem key={cat.id} value={cat.id} className="rounded-md">
-                              {cat.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" className="rounded-md gap-2">
-                            <Filter size={16} />
-                            Sort
-                            {sortOrder === "asc" ? (
-                              <ChevronUp size={14} />
-                            ) : (
-                              <ChevronDown size={14} />
-                            )}
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48 rounded-md">
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSortBy("date");
-                              setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-                            }}
-                            className="rounded-md"
-                          >
-                            <Calendar size={14} className="mr-2" />
-                            Date
-                            {sortBy === "date" && (
-                              <Check size={14} className="ml-auto text-[#1264ff]" />
-                            )}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSortBy("amount");
-                              setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-                            }}
-                            className="rounded-md"
-                          >
-                            <DollarSign size={14} className="mr-2" />
-                            Amount
-                            {sortBy === "amount" && (
-                              <Check size={14} className="ml-auto text-[#1264ff]" />
-                            )}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSortBy("status");
-                              setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-                            }}
-                            className="rounded-md"
-                          >
-                            <Activity size={14} className="mr-2" />
-                            Status
-                            {sortBy === "status" && (
-                              <Check size={14} className="ml-auto text-[#1264ff]" />
-                            )}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-
-                    {/* Bulk Actions */}
-                    {selectedExpenses.size > 0 && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="flex items-center gap-3 mt-4 p-3 bg-[#1264ff]/10 rounded-md"
-                      >
-                        <span className="text-sm font-medium text-[#0F172A]">
-                          {selectedExpenses.size} selected
-                        </span>
-                        <div className="flex-1" />
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleBulkAction("approve")}
-                          className="rounded-md text-green-600 border-green-200 hover:bg-green-50"
-                        >
-                          <CheckCircle2 size={14} className="mr-1" />
-                          Approve
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleBulkAction("reject")}
-                          className="rounded-md text-red-600 border-red-200 hover:bg-red-50"
-                        >
-                          <X size={14} className="mr-1" />
-                          Reject
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleBulkAction("delete")}
-                          className="rounded-md text-red-600 border-red-200 hover:bg-red-50"
-                        >
-                          <Trash2 size={14} className="mr-1" />
-                          Delete
-                        </Button>
-                      </motion.div>
-                    )}
-                  </Tabs>
-                </div>
-
-                {/* Content */}
-                <AnimatePresence mode="wait">
-                  {viewMode === "list" ? (
-                    <div className="responsive-table">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="hover:bg-transparent">
-                            <TableHead className="w-12">
-                              <Checkbox
-                                checked={
-                                  selectedExpenses.size === filteredExpenses.length &&
-                                  filteredExpenses.length > 0
-                                }
-                                onCheckedChange={toggleSelectAll}
-                                className="data-[state=checked]:bg-[#1264ff] data-[state=checked]:border-[#1264ff]"
-                              />
-                            </TableHead>
-                            <TableHead>Expense</TableHead>
-                            <TableHead>Category</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Amount</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Submitted By</TableHead>
-                            <TableHead className="w-24">Actions</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredExpenses.length === 0 ? (
-                            <TableRow>
-                              <TableCell colSpan={8} className="text-center py-12">
-                                <div className="flex flex-col items-center">
-                                  <Receipt size={48} className="text-[#475569] mb-3" />
-                                  <p className="text-[#94A3B8] font-medium">No expenses found</p>
-                                  <p className="text-[#475569] text-sm">
-                                    Try adjusting your filters
-                                  </p>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ) : (
-                            filteredExpenses.map((expense) => (
-                              <ExpenseRow
-                                key={expense.id}
-                                expense={expense}
-                                isSelected={selectedExpenses.has(expense.id)}
-                                onSelect={() => toggleSelectExpense(expense.id)}
-                                onView={() => {
-                                  setCurrentExpense(expense);
-                                  setIsDetailsOpen(true);
-                                }}
-                                onEdit={() => {
-                                  setCurrentExpense(expense);
-                                  setIsFormOpen(true);
-                                }}
-                                onDelete={() => {
-                                  setExpenseToDelete(expense);
-                                  setIsDeleteAlertOpen(true);
-                                }}
-                                onStatusChange={(status) => handleStatusChange(expense, status)}
-                              />
-                            ))
-                          )}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  ) : (
-                    <div className="p-4 grid grid-cols-2 gap-4">
-                      {filteredExpenses.length === 0 ? (
-                        <div className="col-span-2 text-center py-12">
-                          <Receipt size={48} className="text-[#475569] mx-auto mb-3" />
-                          <p className="text-[#94A3B8] font-medium">No expenses found</p>
-                          <p className="text-[#475569] text-sm">Try adjusting your filters</p>
-                        </div>
-                      ) : (
-                        filteredExpenses.map((expense, index) => (
-                          <ExpenseCard
+            {/* Content */}
+            {loading ? (
+              <FinLoading label="Loading expenses..." />
+            ) : filteredExpenses.length === 0 ? (
+              emptyState
+            ) : (
+              <>
+                {viewMode === "list" ? (
+                  <div className="table-wrap exp-table-wrap">
+                    <table className="table exp-table">
+                      <thead>
+                        <tr>
+                          <th className="td-menu">
+                            <Checkbox
+                              checked={selectedExpenses.size === filteredExpenses.length && filteredExpenses.length > 0}
+                              onCheckedChange={toggleSelectAll}
+                              aria-label="Select all expenses"
+                            />
+                          </th>
+                          <th>Expense</th>
+                          <th>Category</th>
+                          <th>Date</th>
+                          <th className="num">Amount</th>
+                          <th>Status</th>
+                          <th>Submitted By</th>
+                          <th className="num">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredExpenses.map((expense) => (
+                          <ExpenseRow
                             key={expense.id}
                             expense={expense}
                             isSelected={selectedExpenses.has(expense.id)}
-                            onSelect={() => toggleSelectExpense(expense.id)}
-                            onView={() => {
-                              setCurrentExpense(expense);
-                              setIsDetailsOpen(true);
-                            }}
-                            onEdit={() => {
-                              setCurrentExpense(expense);
-                              setIsFormOpen(true);
-                            }}
-                            onDelete={() => {
-                              setExpenseToDelete(expense);
-                              setIsDeleteAlertOpen(true);
-                            }}
-                            onStatusChange={(status) => handleStatusChange(expense, status)}
-                            delay={index * 0.05}
+                            {...cardHandlers(expense)}
                           />
-                        ))
-                      )}
-                    </div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            </div>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+                <div className={cn("co-grid exp-grid", viewMode === "list" && "exp-phone-only")}>
+                  {filteredExpenses.map((expense, index) => (
+                    <ExpenseCard
+                      key={expense.id}
+                      expense={expense}
+                      isSelected={selectedExpenses.has(expense.id)}
+                      {...cardHandlers(expense)}
+                      delay={Math.min(index, 8) * 0.04}
+                    />
+                  ))}
+                </div>
+                <div className="pager">
+                  <span>Showing <b>{filteredExpenses.length}</b> of <b>{expenses.length}</b> expenses</span>
+                </div>
+              </>
+            )}
+          </FinCard>
 
-            {/* Sidebar - Budget Overview */}
-            <div className="col-span-full lg:col-span-1">
-              <BudgetOverview />
-            </div>
-          </div>
+          {/* Sidebar - Budget Overview */}
+          <BudgetOverview expenses={expenses} loading={loading} />
         </div>
-      </main>
+      </FinPage>
 
       {/* Dialogs */}
       <ExpenseFormDialog
@@ -2206,7 +1879,7 @@ const Expenses = () => {
             <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteExpense}
-              className="bg-red-500 hover:bg-red-600 rounded-md"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md"
             >
               Delete
             </AlertDialogAction>

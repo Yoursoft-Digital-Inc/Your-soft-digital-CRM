@@ -52,7 +52,7 @@ export function Step5Financial({ estimatedTotalCost, estimatedProfit, estimatedM
     <div className="space-y-4">
       <Card className="border-[rgba(15,23,42,0.08)]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-[#0F172A]">Step 5: Financial & Schedule</CardTitle>
+          <CardTitle className="text-sm font-semibold text-foreground">Step 5: Financial & Schedule</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -76,25 +76,25 @@ export function Step5Financial({ estimatedTotalCost, estimatedProfit, estimatedM
           </div>
 
           <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-slate-50/80 p-4">
-            <p className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A]">
-              <Calculator className="h-4 w-4 text-[#6c5ce7]" />
+            <p className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
+              <Calculator className="h-4 w-4 text-primary" />
               Live Profitability
             </p>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-white p-3">
-                <p className="text-[11px] uppercase tracking-wide text-[#64748B]">Estimated Total Cost</p>
-                <p className="mt-1 text-base font-semibold text-[#0F172A]">{formatter.format(estimatedTotalCost)}</p>
+              <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-card p-3">
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Estimated Total Cost</p>
+                <p className="mt-1 text-base font-semibold text-foreground">{formatter.format(estimatedTotalCost)}</p>
               </div>
-              <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-white p-3">
-                <p className="text-[11px] uppercase tracking-wide text-[#64748B]">Estimated Profit</p>
+              <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-card p-3">
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Estimated Profit</p>
                 <p className={cn("mt-1 text-base font-semibold", estimatedProfit >= 0 ? "text-emerald-700" : "text-rose-700")}>
                   {formatter.format(estimatedProfit)}
                 </p>
               </div>
-              <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-white p-3">
-                <p className="text-[11px] uppercase tracking-wide text-[#64748B]">Estimated Margin</p>
-                <p className={cn("mt-1 inline-flex items-center gap-1 text-base font-semibold", estimatedMargin >= 0 ? "text-[#6c5ce7]" : "text-rose-700")}>
+              <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-card p-3">
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Estimated Margin</p>
+                <p className={cn("mt-1 inline-flex items-center gap-1 text-base font-semibold", estimatedMargin >= 0 ? "text-primary" : "text-rose-700")}>
                   <TrendingUp className="h-4 w-4" />
                   {estimatedMargin.toFixed(1)}%
                 </p>
@@ -142,7 +142,7 @@ export function Step5Financial({ estimatedTotalCost, estimatedProfit, estimatedM
           </div>
 
           <div className="rounded-md border border-[rgba(15,23,42,0.08)] p-3">
-            <h4 className="mb-3 text-sm font-semibold text-[#0F172A]">Schedule</h4>
+            <h4 className="mb-3 text-sm font-semibold text-foreground">Schedule</h4>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
                 <Label>Estimated Start Date *</Label>

@@ -606,8 +606,8 @@ async function expectReferenceShell(page: Page, route: string) {
   await expect(page).toHaveURL(new RegExp(`${expectedRoute.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[/?#]|$)`));
   await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
   await expect(page.getByTestId("not-found-page"), `${route} should render its CRM module`).toHaveCount(0);
-  await expect(page.locator("aside.zodo-reference-sidebar")).toBeVisible();
-  await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("width", "240px");
+  // Planora shell: dock rail beside (desktop) or under (mobile) the page.
+  await expect(page.locator(".pl-rail")).toBeVisible();
 
   await expect.poll(async () => page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -669,14 +669,11 @@ test("critical modules remain contained at tablet and mobile widths", async ({ p
     await page.waitForTimeout(900);
 
     if (viewport.name === "mobile") {
-      const title = page.getByRole("heading", { name: "Tasks", exact: true });
+      // Planora shell: the phone top bar (search + module tabs) sits above the page head,
+      // and the page head scrolls with the page; it must open inside the first screen.
+      const title = page.getByRole("heading", { name: /^Tasks$/ });
       await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeGreaterThanOrEqual(56);
-      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeLessThanOrEqual(76);
-
-      await page.evaluate(() => window.scrollTo(0, 620));
-      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeGreaterThanOrEqual(56);
-      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeLessThanOrEqual(76);
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeLessThanOrEqual(viewport.height / 2);
     }
 
     await testInfo.attach(`tasks-${viewport.name}.png`, {
@@ -708,9 +705,10 @@ test("shared navigation and task CRUD keep their production API contracts", asyn
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/tasks", { waitUntil: "domcontentloaded" });
 
-  const sidebar = page.locator("aside.zodo-reference-sidebar");
-  await expect(sidebar.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current", "page");
-  await expect(sidebar.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
+  // The Home group's modules are tabs in the shell's top bar.
+  const tabs = page.getByTestId("workspace-command-bar").getByRole("navigation");
+  await expect(tabs.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current", "page");
+  await expect(tabs.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText("Inspect Johnson Residence", { exact: true }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Add Task" }).first().click();
@@ -757,7 +755,7 @@ test("shared navigation and task CRUD keep their production API contracts", asyn
   await expect(page.getByText("Task Deleted", { exact: true })).toBeVisible();
   await expect(createdTask).toBeHidden();
 
-  await sidebar.getByRole("link", { name: "Calendar" }).click();
+  await tabs.getByRole("link", { name: "Calendar" }).click();
   await expect(page).toHaveURL(/\/calendar$/);
   await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
 });
@@ -846,7 +844,7 @@ test("employee create actions open the form instead of Calendar and retain submi
   const mutations = await seedEmployeeDirectory(page);
   await page.goto("/employees");
   await expect(page.getByRole("heading", { name: "Alex Morgan" })).toBeVisible();
-  await page.locator(".workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true }).click();
+  await page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Add New Employee" });
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/\/employees$/);
@@ -916,9 +914,8 @@ for (const width of [390, 640, 768, 1280, 1440]) {
     expect(await cards.locator(":scope > *").first().evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(240);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);
     await testInfo.attach(`employees-${width}.png`, { body: await page.screenshot(), contentType: "image/png" });
-    const add = width < 768
-      ? page.getByTestId("employees-page").getByRole("button", { name: "Add Employee", exact: true }).filter({ visible: true })
-      : page.locator(".workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true });
+    // The Planora top bar keeps the page's Add Employee action at every width.
+    const add = page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true });
     await add.click();
     const dialog = page.getByRole("dialog", { name: "Add New Employee" });
     await expect(dialog).toBeVisible();
@@ -1112,6 +1109,9 @@ for (const width of [390, 768, 1366]) {
       return route.fallback();
     });
     await page.goto("/letterbox");
+    // On phones the first-visit privacy banner covers the lower part of the screen; answer it first.
+    const rejectOptional = page.getByRole("button", { name: "Reject optional" });
+    if (await rejectOptional.isVisible({ timeout: 3000 }).catch(() => false)) await rejectOptional.click();
     await page.getByText("Inspection schedule", { exact: true }).first().click();
     for (const name of ["Reply", "Reply All", "Forward"]) {
       const button = page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
@@ -1243,7 +1243,7 @@ test.describe("TK-0100 mailbox password controls", () => {
   }
 
   function saveButton(page: Page, protocol: typeof protocols[number]) {
-    return page.locator("div.rounded-md.border.bg-white.p-6")
+    return page.locator("div.rounded-md.border.bg-card.p-6")
       .filter({ has: page.getByRole("heading", { name: `Personal ${protocol} Configuration`, exact: true }) })
       .getByRole("button", { name: "Save changes", exact: true });
   }

@@ -150,7 +150,7 @@ export default function AppointmentList({ api }: { api: string }) {
             <div className="text-sm text-primary font-medium">{grouped[date].length} Appointments</div>
           </div>
 
-          <div className="bg-white rounded shadow-sm divide-y">
+          <div className="bg-card rounded shadow-sm divide-y">
             {/* header row */}
             <div className="grid grid-cols-12 gap-4 px-4 py-3 text-xs text-muted-foreground border-b">
               <div className="col-span-2">Time</div>

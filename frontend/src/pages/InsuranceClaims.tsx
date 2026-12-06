@@ -1,48 +1,31 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowRight,
-  CircleDollarSign,
-  FileClock,
-  MapPin,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import Icon from "@/components/planora/tpl/Icon";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import { Card, Chip, PageHead, SearchInput, Segmented, Select as TSelect } from "@/components/planora/tpl/ui";
+import { KpiRow, TplError, TplLoading, TplPage, TONE_COLOR } from "@/pages/Leads/tpl-kit";
+import { houseFor } from "@/pages/dashboard/Roofing";
 import {
   getInsuranceClaims,
   type InsuranceClaimEntity,
 } from "@/features/leads/services/insurance-claims-service";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
+import "./Inspections/inspections-planora.css";
 
-const STATUS_STYLES: Record<string, string> = {
-  approved: "bg-[#E8F8EF] text-[#168653]",
-  denied: "bg-[#FDECEC] text-[#C53D49]",
-  "in review": "bg-[#FFF5DF] text-[#B26A10]",
-  supplement: "bg-[#F0EDFF] text-[#6C5CE7]",
-  open: "bg-[#EAF4FF] text-[#3578C5]",
-  closed: "bg-[#F1F2F6] text-[#68697D]",
+/** Claim stages in the order a roofing claim moves (statuses offered on the lead's claim form). */
+const CLAIM_STAGES = ["Open", "In Review", "Supplement", "Approved", "Denied", "Closed"];
+
+const STATUS_TONE: Record<string, string> = {
+  approved: "green",
+  denied: "red",
+  "in review": "amber",
+  supplement: "accent",
+  open: "blue",
+  closed: "muted",
 };
+
+const statusTone = (status: string) => STATUS_TONE[status.toLowerCase()] ?? "blue";
 
 function currency(value: number | null): string {
   if (value == null) return "Not entered";
@@ -81,47 +64,25 @@ function dateLabel(value: string): string {
   });
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const key = status.toLowerCase();
-  return (
-    <span
-      className={cn(
-        "inline-flex min-h-6 items-center rounded-full px-2.5 text-xs font-semibold",
-        STATUS_STYLES[key] || STATUS_STYLES.open,
-      )}
-    >
-      {status}
-    </span>
-  );
-}
+const claimValue = (claim: InsuranceClaimEntity) => claim.fullRCVAmount ?? claim.insuranceEstimateACV;
 
-function PageSkeleton() {
+function StatusChip({ status }: { status: string }) {
   return (
-    <div className="space-y-5" aria-label="Loading insurance claims">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="h-28 bg-[var(--zcrm-border)]" />
-        ))}
-      </div>
-      <div className="rounded-lg border border-[var(--zcrm-border)] bg-[var(--zcrm-surface)] p-4">
-        <Skeleton className="mb-4 h-10 w-full max-w-sm bg-[var(--zcrm-border)]" />
-        <div className="space-y-3">
-          {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} className="h-14 bg-[var(--zcrm-border)]" />
-          ))}
-        </div>
-      </div>
-    </div>
+    <Chip tone={statusTone(status)} dot>
+      {status}
+    </Chip>
   );
 }
 
 export default function InsuranceClaimsPage() {
   const navigate = useNavigate();
+  const { isMobile } = useIsMobile();
   const [claims, setClaims] = useState<InsuranceClaimEntity[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
+  const [view, setView] = useState<"table" | "board">("table");
 
   const loadClaims = useCallback(async () => {
     setLoading(true);
@@ -160,187 +121,272 @@ export default function InsuranceClaimsPage() {
     });
   }, [claims, query, status]);
 
-  const stats = useMemo(() => ({
-    total: claims.length,
-    review: claims.filter((claim) => displayStatus(claim).toLowerCase() === "in review").length,
-    approved: claims.filter((claim) => displayStatus(claim).toLowerCase() === "approved").length,
-    value: claims.reduce((sum, claim) => sum + (claim.fullRCVAmount ?? claim.insuranceEstimateACV ?? 0), 0),
-  }), [claims]);
+  const stats = useMemo(() => {
+    const byStatus = (name: string) => claims.filter((claim) => displayStatus(claim).toLowerCase() === name);
+    const approved = byStatus("approved");
+    return {
+      total: claims.length,
+      open: claims.filter((claim) => !["approved", "denied", "closed"].includes(displayStatus(claim).toLowerCase())).length,
+      review: byStatus("in review").length,
+      approved: approved.length,
+      approvedValue: approved.reduce((sum, claim) => sum + (claimValue(claim) ?? 0), 0),
+      supplements: claims.filter((claim) => claim.supplementNeeded).length,
+      value: claims.reduce((sum, claim) => sum + (claim.fullRCVAmount ?? claim.insuranceEstimateACV ?? 0), 0),
+    };
+  }, [claims]);
+
+  /** Board lanes: the standard stages, then any custom status found in the data. */
+  const lanes = useMemo(() => {
+    const extra = Array.from(new Set(filteredClaims.map(displayStatus)))
+      .filter((name) => !CLAIM_STAGES.some((stage) => stage.toLowerCase() === name.toLowerCase()));
+    return [...CLAIM_STAGES, ...extra].map((name) => {
+      const items = filteredClaims.filter((claim) => displayStatus(claim).toLowerCase() === name.toLowerCase());
+      return { name, items, total: items.reduce((sum, claim) => sum + (claimValue(claim) ?? 0), 0) };
+    }).filter((lane) => lane.name !== "Closed" || lane.items.length > 0);
+  }, [filteredClaims]);
 
   const openLead = (claim: InsuranceClaimEntity) => {
     navigate(`/leads/${claim.leadId}`);
   };
 
-  return (
-    <main
-      data-testid="insurance-claims-page"
-      className="min-h-screen bg-[var(--zcrm-canvas)] px-4 py-5 text-[var(--zcrm-text)] sm:px-6 lg:px-8"
-    >
-      <div className="mx-auto w-full max-w-[1500px] space-y-5">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase text-[var(--zcrm-primary)]">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              Business
-            </div>
-            <h1 className="text-2xl font-bold sm:text-3xl">Insurance Claims</h1>
-            <p className="mt-1 max-w-2xl text-sm text-[var(--zcrm-muted)]">
-              Track claim values, supplements, and approval progress across accessible roofing leads.
-            </p>
-          </div>
-          <Button
-            type="button"
-            onClick={() => navigate("/leads")}
-            className="w-full bg-[var(--zcrm-primary)] hover:bg-[var(--zcrm-primary-hover)] sm:w-auto"
+  const emptyState = (
+    <div className="empty insp-empty">
+      <Illustration name="stormShield" className="insp-empty-art" />
+      <strong>{claims.length === 0 ? "No insurance claims yet" : "No matching claims"}</strong>
+      <p>
+        {claims.length === 0
+          ? "Insurance claims created from a lead will appear here."
+          : "Try changing the search or status filter."}
+      </p>
+      {claims.length > 0 ? (
+        <button type="button" className="btn sm soft" onClick={() => { setQuery(""); setStatus("all"); }}>
+          Clear filters
+        </button>
+      ) : null}
+    </div>
+  );
+
+  let body: React.ReactNode;
+  if (filteredClaims.length === 0) {
+    body = emptyState;
+  } else if (view === "board") {
+    body = (
+      <div className="lanes claims-lanes" aria-label="Claims by stage">
+        {lanes.map((lane, laneIndex) => (
+          <Card
+            key={lane.name}
+            className="lane"
+            d={120 + laneIndex * 60}
+            style={{ "--sc": TONE_COLOR[statusTone(lane.name)] ?? "var(--accent)" }}
+            aria-label={`${lane.name} claims`}
           >
-            <Users aria-hidden="true" />
-            Manage claims in Leads
-          </Button>
-        </header>
-
-        {loading ? (
-          <PageSkeleton />
-        ) : error ? (
-          <section className="flex min-h-72 flex-col items-center justify-center rounded-lg border border-[var(--zcrm-border)] bg-[var(--zcrm-surface)] px-5 text-center">
-            <AlertCircle className="mb-3 h-9 w-9 text-[var(--zcrm-danger)]" aria-hidden="true" />
-            <h2 className="font-semibold">Unable to load insurance claims</h2>
-            <p className="mt-1 max-w-md text-sm text-[var(--zcrm-muted)]">{error}</p>
-            <Button type="button" variant="outline" className="mt-4" onClick={() => void loadClaims()}>
-              <RefreshCw aria-hidden="true" />
-              Try again
-            </Button>
-          </section>
-        ) : (
-          <>
-            <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Insurance claim summary">
-              {[
-                { label: "Total claims", value: String(stats.total), icon: ShieldCheck, tone: "text-[#6C5CE7] bg-[#F0EDFF]" },
-                { label: "In review", value: String(stats.review), icon: FileClock, tone: "text-[#B26A10] bg-[#FFF5DF]" },
-                { label: "Approved", value: String(stats.approved), icon: ShieldCheck, tone: "text-[#168653] bg-[#E8F8EF]" },
-                { label: "Claim value", value: currency(stats.value), icon: CircleDollarSign, tone: "text-[#3578C5] bg-[#EAF4FF]" },
-              ].map(({ label, value, icon: Icon, tone }) => (
-                <article key={label} className="min-w-0 rounded-lg border border-[var(--zcrm-border)] bg-[var(--zcrm-surface)] p-4 shadow-sm sm:p-5">
-                  <div className={cn("mb-3 flex h-9 w-9 items-center justify-center rounded-lg", tone)}>
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <p className="text-xs font-medium text-[var(--zcrm-muted)] sm:text-sm">{label}</p>
-                  <p className="mt-1 break-words text-xl font-bold sm:text-2xl">{value}</p>
-                </article>
+            <header className="lane-head">
+              <span className="lane-name">
+                <i />
+                {lane.name}
+                <em>{lane.items.length}</em>
+              </span>
+              <b>{currency(lane.total)}</b>
+            </header>
+            <div className="lane-body">
+              {lane.items.map((claim, index) => (
+                <button
+                  key={claim.id}
+                  type="button"
+                  className="dcard claim-card"
+                  style={{ "--i": index } as CSSProperties}
+                  onClick={() => openLead(claim)}
+                  aria-label={`Open ${leadName(claim)} lead`}
+                >
+                  <span className="dcard-top">
+                    <span className="insp-house sm" aria-hidden="true">
+                      <img src={houseFor(index + laneIndex)} alt="" loading="lazy" />
+                    </span>
+                    <span className="dcard-title">
+                      <strong>{leadName(claim)}</strong>
+                      <small>{claim.claimNumber || "Claim number pending"}</small>
+                    </span>
+                  </span>
+                  {leadAddress(claim) ? (
+                    <span className="insp-addr">
+                      <Icon name="pin" size={13} />
+                      <span>{leadAddress(claim)}</span>
+                    </span>
+                  ) : null}
+                  <span className="dcard-mid">
+                    <b>{currency(claimValue(claim))}</b>
+                    {claim.supplementNeeded ? <Chip tone="accent" className="sm">Supplement</Chip> : null}
+                  </span>
+                  <span className="dcard-foot">
+                    <span className="dcard-close">
+                      <Icon name="clock" size={12} />
+                      {dateLabel(claim.updatedAt)}
+                    </span>
+                    <Icon name="arrowRight" size={15} />
+                  </span>
+                </button>
               ))}
-            </section>
-
-            <section className="overflow-hidden rounded-lg border border-[var(--zcrm-border)] bg-[var(--zcrm-surface)] shadow-sm">
-              <div className="flex flex-col gap-3 border-b border-[var(--zcrm-border)] p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="relative w-full sm:max-w-sm">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--zcrm-muted)]" aria-hidden="true" />
-                  <Input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search claims or customers..."
-                    aria-label="Search insurance claims"
-                    className="pl-9"
-                  />
+              {lane.items.length === 0 ? (
+                <div className="lane-empty">
+                  <Icon name="shield" size={18} />
+                  No claims in this stage
                 </div>
-                <Select value={status} onValueChange={setStatus}>
-                  <SelectTrigger className="w-full sm:w-48" aria-label="Filter by claim status">
-                    <SelectValue placeholder="All statuses" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All statuses</SelectItem>
-                    {statusOptions.map((option) => (
-                      <SelectItem key={option} value={option}>{option}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {filteredClaims.length === 0 ? (
-                <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
-                  <ShieldCheck className="mb-3 h-9 w-9 text-[var(--zcrm-primary)]" aria-hidden="true" />
-                  <h2 className="font-semibold">{claims.length === 0 ? "No insurance claims yet" : "No matching claims"}</h2>
-                  <p className="mt-1 max-w-md text-sm text-[var(--zcrm-muted)]">
-                    {claims.length === 0
-                      ? "Insurance claims created from a lead will appear here."
-                      : "Try changing the search or status filter."}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="hidden lg:block">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Claim</TableHead>
-                          <TableHead>Customer</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>RCV / ACV</TableHead>
-                          <TableHead>Supplement</TableHead>
-                          <TableHead>Updated</TableHead>
-                          <TableHead className="w-16"><span className="sr-only">Actions</span></TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredClaims.map((claim) => (
-                          <TableRow key={claim.id}>
-                            <TableCell className="font-semibold text-[var(--zcrm-text)]">{claim.claimNumber || "Not assigned"}</TableCell>
-                            <TableCell>
-                              <div className="font-medium text-[var(--zcrm-text)]">{leadName(claim)}</div>
-                              {leadAddress(claim) && <div className="mt-0.5 max-w-64 truncate text-xs text-[var(--zcrm-muted)]">{leadAddress(claim)}</div>}
-                            </TableCell>
-                            <TableCell><StatusBadge status={displayStatus(claim)} /></TableCell>
-                            <TableCell className="font-medium text-[var(--zcrm-text)]">{currency(claim.fullRCVAmount ?? claim.insuranceEstimateACV)}</TableCell>
-                            <TableCell>{claim.supplementNeeded ? currency(claim.supplementAmount) : "Not needed"}</TableCell>
-                            <TableCell>{dateLabel(claim.updatedAt)}</TableCell>
-                            <TableCell>
-                              <Button type="button" variant="ghost" size="icon" onClick={() => openLead(claim)} aria-label={`Open ${leadName(claim)} lead`}>
-                                <ArrowRight aria-hidden="true" />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-
-                  <div className="divide-y divide-[var(--zcrm-border)] lg:hidden">
-                    {filteredClaims.map((claim) => (
-                      <article key={claim.id} className="space-y-4 p-4">
-                        <div className="flex min-w-0 items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="truncate font-semibold">{leadName(claim)}</p>
-                            <p className="mt-0.5 text-xs text-[var(--zcrm-muted)]">{claim.claimNumber || "Claim number pending"}</p>
-                          </div>
-                          <StatusBadge status={displayStatus(claim)} />
-                        </div>
-                        {leadAddress(claim) && (
-                          <div className="flex items-start gap-2 text-xs text-[var(--zcrm-muted)]">
-                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{leadAddress(claim)}</span>
-                          </div>
-                        )}
-                        <dl className="grid grid-cols-2 gap-3 text-sm">
-                          <div>
-                            <dt className="text-xs text-[var(--zcrm-muted)]">Claim value</dt>
-                            <dd className="mt-1 font-semibold">{currency(claim.fullRCVAmount ?? claim.insuranceEstimateACV)}</dd>
-                          </div>
-                          <div>
-                            <dt className="text-xs text-[var(--zcrm-muted)]">Updated</dt>
-                            <dd className="mt-1 font-semibold">{dateLabel(claim.updatedAt)}</dd>
-                          </div>
-                        </dl>
-                        <Button type="button" variant="outline" className="w-full" onClick={() => openLead(claim)}>
-                          Open lead
-                          <ArrowRight aria-hidden="true" />
-                        </Button>
-                      </article>
-                    ))}
-                  </div>
-                </>
-              )}
-            </section>
-          </>
-        )}
+              ) : null}
+            </div>
+          </Card>
+        ))}
       </div>
-    </main>
+    );
+  } else if (isMobile) {
+    body = (
+      <div className="insp-mlist">
+        {filteredClaims.map((claim, index) => (
+          <article key={claim.id} className="insp-mcard" style={{ "--i": index } as CSSProperties}>
+            <div className="insp-mcard-top">
+              <div className="insp-mcard-main">
+                <span className="insp-house" aria-hidden="true">
+                  <img src={houseFor(index)} alt="" loading="lazy" />
+                </span>
+                <span className="insp-mcard-name">
+                  <strong>{leadName(claim)}</strong>
+                  <small>{claim.claimNumber || "Claim number pending"}</small>
+                </span>
+              </div>
+              <StatusChip status={displayStatus(claim)} />
+            </div>
+            {leadAddress(claim) ? (
+              <p className="insp-addr">
+                <Icon name="pin" size={14} />
+                <span>{leadAddress(claim)}</span>
+              </p>
+            ) : null}
+            <dl className="insp-kv">
+              <div><dt>Claim value</dt><dd>{currency(claimValue(claim))}</dd></div>
+              <div><dt>Supplement</dt><dd>{claim.supplementNeeded ? currency(claim.supplementAmount) : "Not needed"}</dd></div>
+              <div><dt>Updated</dt><dd>{dateLabel(claim.updatedAt)}</dd></div>
+            </dl>
+            <button type="button" className="btn outline sm insp-block" onClick={() => openLead(claim)}>
+              Open lead
+              <Icon name="arrowRight" size={15} />
+            </button>
+          </article>
+        ))}
+      </div>
+    );
+  } else {
+    body = (
+      <div className="table-wrap">
+        <table className="table ct-table claims-table">
+          <thead>
+            <tr>
+              <th>Claim</th>
+              <th>Customer</th>
+              <th>Status</th>
+              <th className="num">RCV / ACV</th>
+              <th className="hide-md">Supplement</th>
+              <th className="hide-md">Updated</th>
+              <th aria-label="Actions" />
+            </tr>
+          </thead>
+          <tbody key={status}>
+            {filteredClaims.map((claim, index) => (
+              <tr key={claim.id} className="click" style={{ "--i": index } as CSSProperties} onClick={() => openLead(claim)}>
+                <td className="nowrap">
+                  <span className="claims-no">
+                    <span className="claims-no-ic"><Icon name="shield" size={15} /></span>
+                    <strong>{claim.claimNumber || "Not assigned"}</strong>
+                  </span>
+                </td>
+                <td>
+                  <span className="insp-prop">
+                    <span className="insp-house" aria-hidden="true">
+                      <img src={houseFor(index)} alt="" loading="lazy" />
+                    </span>
+                    <span>
+                      <strong>{leadName(claim)}</strong>
+                      {leadAddress(claim) ? <small title={leadAddress(claim)}>{leadAddress(claim)}</small> : null}
+                    </span>
+                  </span>
+                </td>
+                <td><StatusChip status={displayStatus(claim)} /></td>
+                <td className="num"><b>{currency(claimValue(claim))}</b></td>
+                <td className="hide-md">
+                  {claim.supplementNeeded ? <Chip tone="accent" className="sm">{currency(claim.supplementAmount)}</Chip> : <span className="muted">Not needed</span>}
+                </td>
+                <td className="hide-md muted nowrap">{dateLabel(claim.updatedAt)}</td>
+                <td className="td-menu" onClick={(event) => event.stopPropagation()}>
+                  <button type="button" className="icon-btn sm" onClick={() => openLead(claim)} aria-label={`Open ${leadName(claim)} lead`} data-tip="Open lead">
+                    <Icon name="arrowRight" size={16} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  return (
+    <TplPage root="lp-page insp-page claims-page" testId="insurance-claims-page">
+      <PageHead
+        title="Insurance Claims"
+        eyebrow="Field"
+        sub="Track claim values, supplements, and approval progress across accessible roofing leads."
+      >
+        <button type="button" className="btn accent" onClick={() => navigate("/leads")}>
+          <Icon name="users" size={17} />
+          Manage claims in Leads
+        </button>
+      </PageHead>
+
+      {loading ? (
+        <Card d={80} aria-label="Loading insurance claims">
+          <TplLoading rows={5} />
+        </Card>
+      ) : error ? (
+        <Card d={80}>
+          <TplError title="Unable to load insurance claims" body={error} onRetry={() => void loadClaims()} />
+        </Card>
+      ) : (
+        <>
+          <KpiRow
+            className="claims-kpis"
+            cards={[
+              { id: "total", label: "Total claims", icon: "shield", value: stats.total, note: "Across accessible leads", color: "var(--accent)", onClick: () => setStatus("all") },
+              { id: "open", label: "Open claims", icon: "inbox", value: stats.open, note: "Not yet settled", color: "var(--blue)" },
+              { id: "review", label: "In review", icon: "clock", value: stats.review, note: "Waiting on the adjuster", color: "var(--amber)", onClick: statusOptions.includes("In Review") ? () => setStatus("In Review") : undefined },
+              { id: "approved", label: "Approved", icon: "checkCircle", value: stats.approved, note: `${currency(stats.approvedValue)} approved`, color: "var(--green)", ring: stats.total ? stats.approved / stats.total : 0, onClick: statusOptions.includes("Approved") ? () => setStatus("Approved") : undefined },
+              { id: "value", label: "Claim value", icon: "dollar", value: stats.value, fmt: (n) => currency(n), note: `${stats.supplements} need a supplement`, color: "var(--teal)" },
+            ]}
+          />
+
+          <Card className="ct-table-card claims-card" d={300}>
+            <div className="toolbar insp-toolbar">
+              <SearchInput value={query} onChange={setQuery} placeholder="Search claims or customers..." />
+              <span className="grow" />
+              <TSelect
+                value={status}
+                onChange={setStatus}
+                label="Filter by claim status"
+                options={[{ value: "all", label: "All statuses" }, ...statusOptions.map((option) => ({ value: option, label: option }))]}
+              />
+              <Segmented
+                size="sm"
+                iconOnly
+                label="Claims view"
+                value={view}
+                onChange={setView}
+                items={[
+                  { value: "table", label: "Table", icon: "list" },
+                  { value: "board", label: "Board", icon: "board" },
+                ]}
+              />
+            </div>
+            <div className={cn("claims-body", view === "board" && "is-board")}>{body}</div>
+          </Card>
+        </>
+      )}
+    </TplPage>
   );
 }

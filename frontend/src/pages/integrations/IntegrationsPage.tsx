@@ -1,20 +1,28 @@
-import { useEffect, useMemo, useState } from "react";
+// Integrations catalog in the Planora template layout (pages/Integrations.jsx):
+// word-by-word page head, featured cards, a toolbar and the app-card grid.
+// The template's local "Connect" simulation is replaced by honest status:
+// only the mailbox settings returned by the server count as configured, every
+// provider without a workspace connection is "Coming soon", and the webhook,
+// API key and activity views say plainly that they are unavailable.
+// The template markup (`.page-head`, `.chip`, `.logo`, `.empty`) is written
+// out here with lucide icons so the page stays a leaf module.
+import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Activity, AlertCircle, ArrowRight, BarChart3, CalendarDays, CheckCircle2, ChevronRight, Clock3, KeyRound, LayoutGrid, List, LockKeyhole, Mail, Plug, RefreshCw, Search, Settings, ShieldCheck, Webhook, Zap, type LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { CheckCircle2, ChevronDown, Clock3, Home, Info, KeyRound, LayoutGrid, Link2, Lock, Plug, RefreshCw, Search, type LucideIcon } from "lucide-react";
+import { cn as cx } from "@/lib/utils";
 import { getEmailSettings } from "@/features/settings/services/settings-service";
 import { isDemoPath } from "@/features/demo/demo-safety";
 import { categories, getIntegrationCatalog, type EmailConfigurationState, type Integration, type IntegrationCategory, type IntegrationStatus } from "./data";
-import "./integrations-reference.css";
+import "./integrations-planora.css";
 
-type TabId = "marketplace" | "connected" | "webhooks" | "api-keys" | "activity";
+type TabId = "marketplace" | "configured" | "webhooks" | "api-keys" | "activity";
 
 const tabs: { id: TabId; label: string; icon: LucideIcon }[] = [
-  { id: "marketplace", label: "Marketplace", icon: LayoutGrid },
-  { id: "connected", label: "Connected", icon: CheckCircle2 },
-  { id: "webhooks", label: "Webhooks", icon: Webhook },
+  { id: "marketplace", label: "Catalog", icon: LayoutGrid },
+  { id: "configured", label: "Configured", icon: CheckCircle2 },
+  { id: "webhooks", label: "Webhooks", icon: Link2 },
   { id: "api-keys", label: "API Keys", icon: KeyRound },
-  { id: "activity", label: "Activity Log", icon: Activity },
+  { id: "activity", label: "Activity Log", icon: Clock3 },
 ];
 
 const statusLabels: Record<IntegrationStatus, string> = {
@@ -25,36 +33,65 @@ const statusLabels: Record<IntegrationStatus, string> = {
   unavailable: "Status unavailable",
 };
 
-type MetricTone = "purple" | "green" | "blue" | "orange" | "red";
+const statusTone: Record<IntegrationStatus, string> = {
+  configured: "green",
+  not_configured: "amber",
+  coming_soon: "muted",
+  loading: "blue",
+  unavailable: "muted",
+};
 
-function MetricCard({ icon: Icon, value, label, detail, tone }: { icon: LucideIcon; value: string | number; label: string; detail: string; tone: MetricTone }) {
-  return <article className={cn("ir-detail-metric", `ir-tone-${tone}`)}><span className="ir-detail-metric-icon"><Icon size={21} /></span><div><strong>{value}</strong><span>{label}</span><small>{detail}</small></div></article>;
-}
+const FEATURED = ["stripe", "eagleview", "whatsapp"];
 
-function DetailHero({ icon: Icon, title, description, kind }: { icon: LucideIcon; title: string; description: string; kind: string }) {
-  return <header className={cn("ir-detail-hero", `ir-detail-hero-${kind}`)}><span className="ir-detail-hero-icon"><Icon size={25} /></span><div><h2>{title}</h2><p>{description}</p></div><div className="ir-detail-hero-art" aria-hidden="true"><span><Icon size={30} /></span><i /><span><CheckCircle2 size={28} /></span><i /><span><Zap size={29} /></span></div></header>;
-}
+/** Brand colour for the template `Logo` from the catalog's Tailwind class. */
+const brandColor = (item: Integration) => item.color.match(/#[0-9a-f]{3,8}/i)?.[0] ?? "var(--accent)";
 
-function UnavailableState({ icon: Icon, title, description }: { icon: LucideIcon; title: string; description: string }) {
-  return <div className="ir-detail-empty"><span><Icon size={29} /></span><h3>{title}</h3><p>{description}</p></div>;
-}
-
-function IntegrationArt() {
+function Logo({ item, size }: { item: Integration; size: number }) {
   return (
-    <svg viewBox="0 0 440 270" fill="none" aria-hidden="true">
-      <path d="M44 88c80-54 159-62 240-29M302 72c41 9 77 41 91 77M59 188c39 22 88 23 131 7" stroke="#c9c0f2" strokeWidth="2" strokeDasharray="5 7" />
-      <rect x="113" y="68" width="211" height="143" rx="17" fill="#8c7bf0" />
-      <rect x="122" y="76" width="193" height="123" rx="12" fill="#5c4bd1" />
-      <path d="M95 211h247l19 25H75l20-25Z" fill="#c6bcf8" />
-      <rect x="144" y="98" width="58" height="58" rx="14" fill="#8877ed" />
-      <rect x="234" y="98" width="58" height="58" rx="14" fill="#8877ed" />
-      <path d="m155 126 11-11 13 13-12 12m34-12 16-16 16 16-16 16-16-16Zm35 0 14-14 14 14-14 14-14-14Z" stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
-      <circle cx="62" cy="78" r="22" fill="#fff" /><path d="M52 78h20m-10-10v20" stroke="#6c5ce7" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="371" cy="95" r="23" fill="#fff" /><path d="m359 95 8 8 16-18" stroke="#22a06b" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="374" cy="198" r="17" fill="#e9f8ef" /><circle cx="65" cy="185" r="13" fill="#efeaff" />
-    </svg>
+    <span className="logo" style={{ width: size, height: size, "--lc": brandColor(item), fontSize: size * 0.42 } as CSSProperties} aria-hidden="true">
+      {item.name[0]}
+    </span>
   );
 }
+
+function Chip({ tone, children }: { tone: string; children: React.ReactNode }) {
+  return <span className={cx("chip sm", tone)}>{children}</span>;
+}
+
+function Empty({ icon: Glyph, title, body, action }: { icon: LucideIcon; title: string; body?: string; action?: React.ReactNode }) {
+  return (
+    <div className="empty">
+      <span className="empty-ic"><Glyph size={22} /></span>
+      <strong>{title}</strong>
+      {body ? <p>{body}</p> : null}
+      {action}
+    </div>
+  );
+}
+
+const UNAVAILABLE_VIEWS: Record<Exclude<TabId, "marketplace" | "configured">, { icon: LucideIcon; title: string; body: string; heading: string; sub: string }> = {
+  webhooks: {
+    icon: Link2,
+    heading: "Webhooks",
+    sub: "Send job, estimate and invoice events to your own endpoints",
+    title: "Outbound webhooks unavailable",
+    body: "Webhook endpoints, delivery history and retries are not supported by this workspace yet. Nothing is sent from this page.",
+  },
+  "api-keys": {
+    icon: KeyRound,
+    heading: "API Keys",
+    sub: "Programmatic access to your roofing workspace",
+    title: "API key management unavailable",
+    body: "This workspace has no API key inventory or key creation endpoint, so key counts and usage cannot be shown here.",
+  },
+  activity: {
+    icon: Clock3,
+    heading: "Activity Log",
+    sub: "History of integration events and sync operations",
+    title: "Activity log unavailable",
+    body: "No integration event feed is connected to this workspace. Sync and delivery events cannot be verified here.",
+  },
+};
 
 export default function IntegrationsPage() {
   const navigate = useNavigate();
@@ -63,7 +100,6 @@ export default function IntegrationsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<TabId>("marketplace");
   const [activeCategory, setActiveCategory] = useState<IntegrationCategory>("All");
-  const [view, setView] = useState<"grid" | "list">("grid");
   const [email, setEmail] = useState<EmailConfigurationState>({ status: "loading" });
   const [refresh, setRefresh] = useState(0);
 
@@ -92,109 +128,215 @@ export default function IntegrationsPage() {
     };
   }, [demo, refresh]);
 
+  // Top-bar "Connect App": show the full catalog and bring the app grid into
+  // view with the search focused, so the user can pick a provider to connect.
+  const catalogRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [focusCatalog, setFocusCatalog] = useState(0);
+  useEffect(() => {
+    const showCatalog = () => {
+      setActiveTab("marketplace");
+      setActiveCategory("All");
+      setSearchQuery("");
+      setFocusCatalog((value) => value + 1);
+    };
+    window.addEventListener("zodo:integrations-connect", showCatalog);
+    return () => window.removeEventListener("zodo:integrations-connect", showCatalog);
+  }, []);
+  useEffect(() => {
+    if (!focusCatalog) return;
+    catalogRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    searchRef.current?.focus?.({ preventScroll: true });
+  }, [focusCatalog]);
+
   const catalog = useMemo(() => getIntegrationCatalog(email), [email]);
   const configured = useMemo(() => catalog.filter((item) => item.status === "configured"), [catalog]);
   const configurationKnown = email.status === "loaded" && typeof email.smtp === "boolean" && typeof email.imap === "boolean";
   const query = searchQuery.trim().toLowerCase();
   const matches = (item: Integration) => (activeCategory === "All" || item.category === activeCategory)
     && (!query || `${item.name} ${item.description} ${item.category}`.toLowerCase().includes(query));
-  const visibleCatalog = catalog.filter(matches);
-  const visibleConnected = configured.filter(matches);
-  const popular = catalog.filter((item) => ["whatsapp", "slack", "google-cal", "stripe"].includes(item.id));
+  const listed = activeTab === "configured" ? configured : catalog;
+  const visible = listed.filter(matches);
+  const featured = FEATURED.map((id) => catalog.find((item) => item.id === id)).filter(Boolean) as Integration[];
   const configurationMessage = email.status === "loading"
     ? "Checking mailbox configuration…"
     : demo
       ? "Demo preview does not load mailbox configuration."
       : !configurationKnown
         ? "Mailbox configuration could not be verified. Your account may not have access, or the service may be unavailable."
-        : `${configured.length} email ${configured.length === 1 ? "service" : "services"} configured for your mailbox. Configuration does not confirm delivery or sync health.`;
+        : `${configured.length} email services configured for your mailbox. Configuration does not confirm delivery or sync health.`;
 
   const openSettings = (item: Integration) => {
     if (item.setupPath) navigate(`${demo ? "/demo" : ""}${item.setupPath}`);
     else if (item.settingsKey) navigate(`${demo ? "/demo" : ""}/settings/email`);
   };
 
-  const card = (item: Integration, compact = false) => (
-    <article key={item.id} data-integration-id={item.id} className={cn("ir-integration-card", compact && "ir-compact-card")}>
-      <div className="ir-card-top">
-        <span className={cn("ir-app-icon", item.bgColor)}><item.icon size={23} className={item.color} /></span>
-        <span className={cn("ir-status", item.status === "configured" ? "ir-status-on" : item.status === "coming_soon" ? "ir-status-soon" : "ir-status-off")}>{statusLabels[item.status]}</span>
-      </div>
-      <h3>{item.name}</h3>
-      <p>{item.description}</p>
-      {item.setupPath || item.settingsKey ? (
-        <button type="button" onClick={() => openSettings(item)} disabled={demo && Boolean(item.settingsKey)} className="ir-card-action">
-          {item.status === "configured" ? "Manage" : "Configure"}<ArrowRight size={15} />
+  const action = (item: Integration, solid = false) => {
+    if (item.settingsKey) {
+      return (
+        <button type="button" className={cx("btn sm", solid ? "solid" : "soft")} onClick={() => openSettings(item)} disabled={demo}>
+          Email Settings
         </button>
-      ) : <span className="ir-card-unavailable">Connection setup is not available</span>}
-    </article>
-  );
+      );
+    }
+    if (item.setupPath) {
+      return (
+        <button type="button" className={cx("btn sm", solid ? "solid" : "accent")} onClick={() => openSettings(item)}>
+          {item.actionLabel ?? "Open settings"}
+        </button>
+      );
+    }
+    return <small className="igx-soon"><Lock size={13} /> Not available yet</small>;
+  };
+
+  const selectTab = (tab: TabId) => {
+    setActiveTab(tab);
+    setActiveCategory("All");
+    setSearchQuery("");
+  };
+
+  const unavailable = activeTab === "webhooks" || activeTab === "api-keys" || activeTab === "activity" ? UNAVAILABLE_VIEWS[activeTab] : null;
 
   return (
-    <div className={cn("ir-page min-h-screen bg-[#F8FAFC]", activeTab !== "marketplace" && "ir-page-detail")}>
-      <main className="ir-main">
-        {activeTab === "marketplace" && <div className="ir-page-heading"><div><h1>Integrations</h1><p>Connect tools and manage workspace services.</p></div><button type="button" onClick={() => setRefresh((value) => value + 1)} disabled={demo || email.status === "loading"} className="ir-refresh" title="Refresh configuration" aria-label="Refresh configuration"><RefreshCw size={16} className={email.status === "loading" ? "animate-spin" : ""} /></button></div>}
+    <div className="pl-tpl igx-root">
+      <div className="main quick settled" style={{ "--base": "0ms", "--stagger": 0.32, paddingBottom: 34 } as CSSProperties}>
+        <div className="ig-page">
+          <header className="page-head">
+            <div>
+              <span className="page-eyebrow">Connected apps</span>
+              <h1>Integrations</h1>
+              <p>Connect the tools your roofing office and crews already use: payments, measurements, messaging and email.</p>
+            </div>
+            <div className="page-actions">
+            <span className="ig-count">
+              <b>{configurationKnown ? configured.length : "—"}</b> / {catalog.length} set up
+            </span>
+            <button
+              type="button"
+              className="btn outline"
+              onClick={() => setRefresh((value) => value + 1)}
+              disabled={demo || email.status === "loading"}
+              title="Refresh configuration"
+              aria-label="Refresh configuration"
+            >
+              <RefreshCw size={17} className={email.status === "loading" ? "spin" : undefined} /> Refresh
+            </button>
+            </div>
+          </header>
 
-        {activeTab === "marketplace" && (
-          <section className="ir-hero">
-            <div className="ir-hero-copy"><span className="ir-kicker">INTEGRATIONS HUB</span><h2>Connect everything.<br /><em>Work smarter.</em></h2><p>Explore the services available to your workspace and configure supported connections.</p><div className="ir-hero-points"><span><ShieldCheck size={16} /> Workspace controls</span><span><Settings size={16} /> Service settings</span><span><Mail size={16} /> Mailbox configuration</span></div></div>
-            <div className="ir-hero-art"><IntegrationArt /></div>
-          </section>
-        )}
+          <div className={cx("lp-notice igx-notice", configurationKnown ? "accent" : email.status === "error" ? "red" : "")} role="status">
+            <Info size={16} />
+            <span>{configurationMessage}</span>
+          </div>
 
-        {activeTab === "connected" && <DetailHero icon={Plug} title="Connected Integrations" description="Manage and monitor the services configured for your workspace" kind="connected" />}
-        {activeTab === "api-keys" && <DetailHero icon={KeyRound} title="API Keys" description="Manage programmatic access to your workspace" kind="keys" />}
-        {activeTab === "webhooks" && <DetailHero icon={Webhook} title="Webhooks" description="Receive real-time event notifications at your endpoints" kind="webhooks" />}
-        {activeTab === "activity" && <DetailHero icon={Activity} title="Activity Log" description="History of integration events and sync operations" kind="activity" />}
+          <div className="seg igx-tabs" role="group" aria-label="Integration views">
+            {tabs.map((tab) => (
+              <button key={tab.id} type="button" className={cx(activeTab === tab.id && "on")} aria-pressed={activeTab === tab.id} onClick={() => selectTab(tab.id)}>
+                <tab.icon size={16} />
+                <span>{tab.label}</span>
+                {tab.id === "configured" && configurationKnown ? <em>{configured.length}</em> : null}
+              </button>
+            ))}
+          </div>
 
-        <nav className="ir-tabs" aria-label="Integration views">
-          {tabs.map((tab) => <button key={tab.id} type="button" onClick={() => { setActiveTab(tab.id); setActiveCategory("All"); setSearchQuery(""); setView(tab.id === "connected" ? "list" : "grid"); }} aria-current={activeTab === tab.id ? "page" : undefined} className={cn("ir-tab", activeTab === tab.id && "ir-tab-active")}><tab.icon size={16} />{tab.label}{tab.id === "connected" && configurationKnown && <span className="ir-tab-count">{configured.length}</span>}</button>)}
-        </nav>
+          {activeTab === "marketplace" && featured.length > 0 && (
+            <section className="ig-featured" aria-label="Built for roofing">
+              {featured.map((item, i) => (
+                <div key={item.id} className="card ig-feat" style={{ "--lc": brandColor(item), "--d": `${80 + i * 80}ms` } as CSSProperties}>
+                  <span className="ig-feat-glow" aria-hidden="true" />
+                  <div className="ig-feat-top">
+                    <Logo item={item} size={54} />
+                    <Chip tone="amber"><Home size={11} strokeWidth={2.4} /> Roofing pick</Chip>
+                  </div>
+                  <h4>{item.name}</h4>
+                  <p>{item.description}</p>
+                  <div className="ig-feat-foot">
+                    <Chip tone={statusTone[item.status]}>{statusLabels[item.status]}</Chip>
+                    {action(item, true)}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
 
-        {activeTab === "marketplace" && (
-          <>
-              <div className="ir-overview-grid">
-                <section className="ir-overview-panel"><div className="ir-panel-head"><div><h2>Connected Integrations</h2><p>Your configured services</p></div><button type="button" onClick={() => { setActiveTab("connected"); setView("list"); }}>Manage All <ArrowRight size={14} /></button></div>{configurationKnown && configured.length > 0 ? configured.map((item) => <button key={item.id} type="button" className="ir-overview-row" onClick={() => openSettings(item)}><span className={cn("ir-app-icon", item.bgColor)}><item.icon size={20} className={item.color} /></span><span><strong>{item.name}</strong><small>{item.description}</small></span><span className="ir-status ir-status-on">Configured</span><ChevronRight size={16} /></button>) : <p className="ir-overview-empty">{configurationKnown ? "No mailbox services are configured yet." : "Connected services cannot be verified yet."}</p>}</section>
-                <section className="ir-overview-panel"><div className="ir-panel-head"><div><h2>Explore Integrations</h2><p>Tools in the workspace catalog</p></div></div>{popular.map((item) => <div key={item.id} className="ir-overview-row"><span className={cn("ir-app-icon", item.bgColor)}><item.icon size={20} className={item.color} /></span><span><strong>{item.name}</strong><small>{item.description}</small></span><span className={cn("ir-status", item.status === "configured" ? "ir-status-on" : "ir-status-off")}>{statusLabels[item.status]}</span></div>)}</section>
+          {unavailable ? (
+            <section className="card igx-unavailable">
+              <header className="card-head">
+                <div>
+                  <h3>{unavailable.heading}</h3>
+                  <p>{unavailable.sub}</p>
+                </div>
+                <div className="card-actions"><Chip tone="muted">Not supported yet</Chip></div>
+              </header>
+              <div className="empty">
+                <span className="empty-ic"><unavailable.icon size={22} /></span>
+                <h3 className="igx-empty-title">{unavailable.title}</h3>
+                <p>{unavailable.body}</p>
+              </div>
+            </section>
+          ) : (
+            <>
+              <div ref={catalogRef} className="toolbar ig-toolbar igx-toolbar">
+                <label className="igx-select">
+                  <span className="sr-only">Integration category</span>
+                  <select aria-label="Integration category" value={activeCategory} onChange={(event) => setActiveCategory(event.target.value as IntegrationCategory)}>
+                    {categories.map((category) => (
+                      <option key={category} value={category}>{category === "All" ? "All categories" : category}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={15} />
+                </label>
+                <span className="grow" />
+                <label className="search-input">
+                  <Search size={17} />
+                  <input ref={searchRef} type="search" aria-label="Search integrations" placeholder="Search integrations…" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
+                </label>
               </div>
 
-            <section className="ir-catalog">
-              <div className="ir-catalog-heading"><div><h2>All Integrations</h2><p>{catalog.length} services in the workspace catalog</p></div><div className="ir-catalog-tools"><label className="ir-search"><Search size={16} /><input type="search" aria-label="Search integrations" placeholder="Search integrations..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label><div className="ir-view-toggle" aria-label="Layout"><button type="button" aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => setView("grid")}><LayoutGrid size={17} /></button><button type="button" aria-label="List view" aria-pressed={view === "list"} onClick={() => setView("list")}><List size={17} /></button></div></div></div>
-              <div className="ir-categories" aria-label="Integration categories">{categories.map((category) => <button key={category} type="button" onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category} className={cn(activeCategory === category && "ir-category-active")}>{category}</button>)}</div>
-              <div className={cn("ir-card-grid", view === "list" && "ir-card-list")}>{visibleCatalog.map((item) => card(item))}</div>
-              {visibleCatalog.length === 0 && <div className="ir-empty"><Plug size={26} /><h3>No integrations found</h3><p>Try another search or category.</p></div>}
-            </section>
-          </>
-        )}
-
-        {activeTab === "connected" && <section className="ir-detail-view">
-          <div className="ir-detail-metrics">
-            <MetricCard icon={Plug} value={configurationKnown ? configured.length : "—"} label="Configured Services" detail={configurationKnown ? "Verified mailbox settings" : "Configuration unavailable"} tone="purple" />
-            <MetricCard icon={CheckCircle2} value={configurationKnown ? "Known" : "—"} label="Configuration Status" detail={configurationKnown ? "Mailbox settings checked" : "Could not verify settings"} tone="green" />
-            <MetricCard icon={ShieldCheck} value="—" label="Sync Health" detail="No health endpoint available" tone="blue" />
-            <MetricCard icon={Clock3} value="—" label="Last Synced" detail="Sync history unavailable" tone="orange" />
-          </div>
-          <div className="ir-detail-filters"><label className="ir-detail-search"><Search size={17} /><input type="search" aria-label="Search connected integrations" placeholder="Search connected integrations..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label><select aria-label="Filter connected integrations" value={activeCategory} onChange={(event) => setActiveCategory(event.target.value as IntegrationCategory)}>{categories.map((category) => <option key={category} value={category}>{category === "All" ? "View: All" : category}</option>)}</select><div className="ir-view-toggle" aria-label="Layout"><button type="button" aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => setView("grid")}><LayoutGrid size={17} /></button><button type="button" aria-label="List view" aria-pressed={view === "list"} onClick={() => setView("list")}><List size={17} /></button></div></div>
-          {configurationKnown && visibleConnected.length > 0 ? <div className={cn("ir-connected-list", view === "grid" && "ir-connected-grid")}>{visibleConnected.map((item) => <article key={item.id} className="ir-connected-row"><span className={cn("ir-app-icon", item.bgColor)}><item.icon size={24} className={item.color} /></span><div className="ir-connected-name"><strong>{item.name}</strong><small>{item.description}</small></div><div className="ir-connected-cell"><strong>—</strong><small>Events today</small></div><div className="ir-connected-cell"><strong>—</strong><small>Sync health</small></div><div className="ir-connected-cell"><strong>—</strong><small>Response time</small></div><div className="ir-connected-state"><span className="ir-status ir-status-on">Configured</span><small>Delivery not verified</small></div><button type="button" className="ir-connected-manage" onClick={() => openSettings(item)} disabled={demo && Boolean(item.settingsKey)} aria-label={`Manage ${item.name}`}><Settings size={17} /></button></article>)}</div> : <section className="ir-detail-panel"><UnavailableState icon={Plug} title={configurationKnown ? "No matching configured services" : "Connection status unavailable"} description={configurationKnown ? (configured.length ? "Try another search or category." : "No mailbox services are configured yet. Available services appear in Marketplace.") : configurationMessage} /></section>}
-        </section>}
-
-        {activeTab === "api-keys" && <section className="ir-detail-view">
-          <div className="ir-detail-metrics"><MetricCard icon={KeyRound} value="—" label="Active Keys" detail="Key inventory unavailable" tone="purple" /><MetricCard icon={CheckCircle2} value="—" label="Success Rate" detail="Usage data unavailable" tone="green" /><MetricCard icon={LockKeyhole} value="—" label="API Calls" detail="Call history unavailable" tone="orange" /><MetricCard icon={CalendarDays} value="—" label="Oldest Key" detail="Rotation data unavailable" tone="blue" /></div>
-          <div className="ir-detail-columns"><section className="ir-detail-panel"><div className="ir-detail-panel-head"><div><h3>Your API Keys</h3><p>Create and manage keys for different environments and integrations</p></div><span className="ir-unavailable-pill">Management unavailable</span></div><UnavailableState icon={KeyRound} title="API key management is unavailable" description="This workspace has no API key inventory or key creation endpoint. Key counts and usage cannot be verified here." /></section><aside className="ir-detail-side"><section className="ir-detail-panel"><div className="ir-detail-panel-head"><h3>API Usage Overview</h3></div><div className="ir-usage-placeholder"><span>—</span><small>Usage data unavailable</small></div><p className="ir-detail-note">API calls, success rates, and rate limits cannot be verified.</p></section><section className="ir-detail-panel"><div className="ir-detail-panel-head"><h3><ShieldCheck size={18} /> Keep Your API Keys Secure</h3></div><p className="ir-detail-note">Keep keys private, use separate keys for each integration, and rotate them when access changes.</p></section></aside></div>
-        </section>}
-
-        {activeTab === "webhooks" && <section className="ir-detail-view">
-          <div className="ir-detail-metrics"><MetricCard icon={Webhook} value="—" label="Active Endpoints" detail="Endpoint inventory unavailable" tone="purple" /><MetricCard icon={Activity} value="—" label="Events Today" detail="Delivery data unavailable" tone="green" /><MetricCard icon={ShieldCheck} value="—" label="Success Rate" detail="Delivery health unavailable" tone="blue" /><MetricCard icon={Clock3} value="—" label="Avg. Response Time" detail="Timing data unavailable" tone="orange" /></div>
-          <section className="ir-detail-panel ir-webhook-panel"><div className="ir-detail-panel-head"><h3><Webhook size={19} /> Webhook Endpoints</h3><span className="ir-unavailable-pill">Endpoint management unavailable</span></div><UnavailableState icon={Webhook} title="No endpoint data available" description="Webhook creation, endpoint status, test delivery, and retry controls are not supported by this workspace yet." /></section>
-          <section className="ir-detail-panel ir-webhook-activity"><div className="ir-detail-panel-head"><h3>Webhook Activity</h3><span>Last 7 Days</span></div><UnavailableState icon={BarChart3} title="Delivery history unavailable" description="Event volume and response trends will appear when webhook delivery data is supported." /></section>
-        </section>}
-
-        {activeTab === "activity" && <section className="ir-detail-view">
-          <div className="ir-detail-metrics ir-detail-metrics-five"><MetricCard icon={Activity} value="—" label="Total Events" detail="Event feed unavailable" tone="purple" /><MetricCard icon={CheckCircle2} value="—" label="Successful" detail="No event data" tone="green" /><MetricCard icon={AlertCircle} value="—" label="Failed" detail="No event data" tone="red" /><MetricCard icon={RefreshCw} value="—" label="In Progress" detail="No event data" tone="orange" /><MetricCard icon={Clock3} value="—" label="Avg. Response Time" detail="No timing data" tone="blue" /></div>
-          <div className="ir-detail-filters"><label className="ir-detail-search"><Search size={17} /><input type="search" aria-label="Search integration activity" placeholder="Search events, integrations, or details..." disabled /></label><select aria-label="Activity date range" disabled><option>Last 7 Days</option></select><select aria-label="Activity integration" disabled><option>All Integrations</option></select><select aria-label="Activity status" disabled><option>All Status</option></select></div>
-          <section className="ir-detail-panel ir-activity-panel"><div className="ir-activity-table-head"><span>Event</span><span>Integration</span><span>Event Type</span><span>Status</span><span>Response</span><span>Time</span><span>Details</span></div><UnavailableState icon={Activity} title="Integration activity is unavailable" description="No event feed is connected to this workspace. Sync and delivery events cannot be verified here." /></section>
-        </section>}
-      </main>
+              {activeTab === "configured" && !configurationKnown ? (
+                <section className="card">
+                  <Empty icon={Plug} title="Configured integrations cannot be verified yet." body={configurationMessage} />
+                </section>
+              ) : visible.length ? (
+                <div className="ig-grid">
+                  {visible.map((item) => (
+                    <article
+                      key={item.id}
+                      data-integration-id={item.id}
+                      className={cx("card ig", item.status === "configured" && "on")}
+                      style={{ "--lc": brandColor(item) } as CSSProperties}
+                    >
+                      <div className="ig-top">
+                        <Logo item={item} size={46} />
+                        <Chip tone={statusTone[item.status]}>{statusLabels[item.status]}</Chip>
+                      </div>
+                      <h4>{item.name}</h4>
+                      <p>{item.description}</p>
+                      <div className="ig-foot">
+                        <span className="igx-cat">{item.category}</span>
+                        {action(item)}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <section className="card">
+                  <Empty
+                    icon={Plug}
+                    title="No integrations match"
+                    body={activeTab === "configured" && !configured.length ? "No mailbox services are configured yet. Available services appear in the catalog." : "Try a different search or category."}
+                    action={
+                      <button type="button" className="btn sm accent" onClick={() => selectTab("marketplace")}>
+                        Show all integrations
+                      </button>
+                    }
+                  />
+                </section>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

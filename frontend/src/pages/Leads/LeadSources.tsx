@@ -1109,7 +1109,7 @@ const LeadSources = () => {
                     setCurrentSource(null);
                     setIsFormOpen(true);
                   }}
-                  className="bg-primary hover:bg-primary/90 text-white rounded-md gap-2 md:hidden"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md gap-2 md:hidden"
                 >
                   <Plus size={18} />
                   Add Source

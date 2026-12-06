@@ -145,9 +145,9 @@ export function TimerCard({
             "w-8 h-8 rounded-md flex items-center justify-center transition-all",
             timerState.isRunning
               ? timerState.isPaused
-                ? "bg-primary text-white"
+                ? "bg-primary text-primary-foreground"
                 : "bg-yellow-500 text-foreground"
-              : "bg-primary text-white"
+              : "bg-primary text-primary-foreground"
           )}
         >
           {timerState.isRunning && !timerState.isPaused ? (
@@ -271,9 +271,9 @@ export function TimerCard({
                   "w-10 h-10 rounded-md flex items-center justify-center transition-all",
                   timerState.isRunning
                     ? timerState.isPaused
-                      ? "bg-primary text-white "
+                      ? "bg-primary text-primary-foreground "
                       : "bg-yellow-500 text-foreground card-shadow shadow-yellow-500/30"
-                    : "bg-primary text-white "
+                    : "bg-primary text-primary-foreground "
                 )}
               >
                 {timerState.isRunning && !timerState.isPaused ? (
@@ -485,9 +485,9 @@ export function TimerCard({
                 "w-14 h-14 rounded-md flex items-center justify-center transition-all",
                 timerState.isRunning
                   ? timerState.isPaused
-                    ? "bg-primary text-white card-shadow shadow-[#8b5cf6]/30"
+                    ? "bg-primary text-primary-foreground card-shadow shadow-[#8b5cf6]/30"
                     : "bg-yellow-500 text-foreground card-shadow shadow-yellow-500/30"
-                  : "bg-primary text-white card-shadow shadow-[#8b5cf6]/30"
+                  : "bg-primary text-primary-foreground card-shadow shadow-[#8b5cf6]/30"
               )}
             >
               {timerState.isRunning && !timerState.isPaused ? (

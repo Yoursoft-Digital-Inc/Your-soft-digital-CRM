@@ -250,7 +250,7 @@
 }
 .pl-tpl .th-sort:hover,
 .pl-tpl .th-sort.on {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* reports: five KPI tiles; the value is first in the DOM (screen readers and
@@ -316,5 +316,5 @@
   gap: 8px;
 }
 .pl-tpl .an-act svg {
-  color: var(--accent);
+  color: var(--accent-text);
 }

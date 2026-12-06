@@ -43,7 +43,7 @@
   height: 26px;
   border-radius: 9px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12.5px;
   font-weight: 800;
 }
@@ -133,7 +133,7 @@
 }
 .pl-tpl .pay-copy:not(:disabled):hover {
   background: var(--soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pay-copy:disabled {
   opacity: 0.45;
@@ -185,7 +185,7 @@
 .pl-tpl .pay-method.on {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pay-upload {
   display: flex;
@@ -236,7 +236,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .pay-option-body {
   display: grid;

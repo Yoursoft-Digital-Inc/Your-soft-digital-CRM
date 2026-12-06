@@ -858,7 +858,7 @@ const ProductCard = ({
             </span>
           )}
           {product.tags.includes("new") && (
-            <span className="px-2 py-1 rounded-md bg-primary text-white text-xs font-bold">
+            <span className="px-2 py-1 rounded-md bg-primary text-primary-foreground text-xs font-bold">
               New
             </span>
           )}
@@ -1698,7 +1698,7 @@ const OrderDetailsDialog = ({
                             <div className={cn(
                               "w-12 h-12 rounded-md flex items-center justify-center mb-2 transition-all",
                               isCompleted
-                                ? "bg-primary text-white"
+                                ? "bg-primary text-primary-foreground"
                                 : "bg-slate-200 text-ink-2"
                             )}>
                               <StepIcon size={20} />
@@ -2128,7 +2128,7 @@ const EcommercePage = () => {
               <div className="flex items-center gap-3">
                 <Button
                   onClick={() => setShowAddProduct(true)}
-                  className="bg-primary hover:bg-primary/90 text-white rounded-md"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                 >
                   <Plus size={18} className="mr-2" />
                   Add Product
@@ -2342,7 +2342,7 @@ const EcommercePage = () => {
                   </p>
                   <Button
                     onClick={() => setShowAddProduct(true)}
-                    className="bg-primary hover:bg-primary/90 text-white rounded-md"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                   >
                     <Plus size={16} className="mr-2" />
                     Add Product
@@ -2432,7 +2432,7 @@ const EcommercePage = () => {
                   <h2 className="text-lg font-semibold text-foreground">Product Categories</h2>
                   <p className="text-sm text-muted-foreground">{categories.length} categories</p>
                 </div>
-                <Button className="bg-primary hover:bg-primary/90 text-white rounded-md">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md">
                   <Plus size={16} className="mr-2" />
                   Add Category
                 </Button>
@@ -2454,7 +2454,7 @@ const EcommercePage = () => {
                   <h2 className="text-lg font-semibold text-foreground">Discount Coupons</h2>
                   <p className="text-sm text-muted-foreground">{coupons.length} active coupons</p>
                 </div>
-                <Button className="bg-primary hover:bg-primary/90 text-white rounded-md">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md">
                   <Plus size={16} className="mr-2" />
                   Create Coupon
                 </Button>

@@ -119,18 +119,18 @@
   }
 }
 
-/* the curved violet band */
+/* the curved accent band — dark accent ink on the bright Zodo fill */
 .pl-band {
   position: relative;
   margin: auto 0;
   display: flex;
   flex-direction: column;
-  color: #fff;
+  color: var(--pl-on-accent);
   z-index: 40;
   animation: pl-band-in 1s var(--pl-ease) both 0.2s;
   filter: drop-shadow(0 -5px 9px color-mix(in srgb, var(--pl-accent-deep) 22%, transparent))
     drop-shadow(5px 8px 10px color-mix(in srgb, var(--pl-accent-deep) 40%, transparent))
-    drop-shadow(16px 26px 32px rgba(48, 40, 140, 0.26));
+    drop-shadow(16px 26px 32px rgba(0, 74, 100, 0.26));
 }
 
 .dark .pl-band {
@@ -179,7 +179,7 @@
   margin: -2px 0 0 -2px;
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 12px 24px -10px rgba(20, 16, 80, 0.45);
+  box-shadow: 0 12px 24px -10px rgba(0, 74, 100, 0.45);
   transition:
     translate 0.6s var(--pl-spring),
     opacity 0.3s;
@@ -198,7 +198,7 @@
   border-radius: 16px;
   display: grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.86);
+  color: color-mix(in srgb, var(--pl-on-accent) 82%, transparent);
   transition:
     color 0.3s,
     background-color 0.2s,
@@ -208,8 +208,8 @@
 }
 
 .pl-band-item:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
+  color: var(--pl-on-accent);
+  background: color-mix(in srgb, #fff 26%, transparent);
 }
 
 .pl-band-item:active {
@@ -217,12 +217,12 @@
 }
 
 .pl-band-item:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--pl-on-accent);
   outline-offset: 2px;
 }
 
 .pl-band-item.is-active {
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
   background: transparent;
 }
 
@@ -288,7 +288,7 @@
   width: 30px;
   height: 1.5px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.24);
+  background: color-mix(in srgb, var(--pl-on-accent) 26%, transparent);
   margin: 4px 0;
 }
 
@@ -304,7 +304,7 @@
 }
 
 .pl-band-user:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--pl-on-accent);
   outline-offset: 2px;
 }
 
@@ -408,7 +408,7 @@
   display: inline-grid;
   place-items: center;
   background: var(--pl-accent-soft);
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
   font-size: 11px;
   font-weight: 750;
 }
@@ -585,7 +585,7 @@
 
 .pl-btn.is-outline:hover {
   box-shadow: inset 0 0 0 1.5px var(--pl-accent-line);
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
 }
 
 .pl-icon-btn {
@@ -711,7 +711,7 @@
 }
 
 .pl-seg button[aria-pressed='true'] {
-  color: #fff;
+  color: var(--pl-on-accent);
 }
 
 .pl-seg button:focus-visible {
@@ -825,7 +825,7 @@
 
 .pl-menu-item[data-highlighted] svg,
 .pl-menu-item:hover svg {
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
 }
 
 .pl-menu-item.is-danger svg {
@@ -1055,7 +1055,7 @@
   width: calc(44px * var(--pl-z)); height: calc(44px * var(--pl-z));
   border-radius: calc(14px * var(--pl-z));
   display: grid; place-items: center; flex-shrink: 0;
-  background: var(--pl-accent-soft); color: var(--pl-accent);
+  background: var(--pl-accent-soft); color: var(--pl-accent-text);
   animation: pl-pop-in 0.5s var(--pl-spring) both 0.1s;
 }
 @keyframes pl-pop-in { from { opacity: 0; transform: scale(0.6); } }
@@ -1081,7 +1081,7 @@
 @keyframes pl-toast-out { to { opacity: 0; transform: translateX(40px) scale(0.96); } }
 .pl-toast-ic {
   width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
-  display: grid; place-items: center; background: var(--pl-accent); color: #fff;
+  display: grid; place-items: center; background: var(--pl-accent); color: var(--pl-on-accent);
 }
 .pl-toast-ic svg { width: 16px; height: 16px; stroke-width: 2.2; }
 .pl-toast.danger .pl-toast-ic { background: var(--pl-red); }
@@ -1092,7 +1092,7 @@
   height: 30px; padding: 0 12px; border-radius: 9px; flex-shrink: 0;
   font-size: 12.5px; font-weight: 700; color: var(--pl-accent-2); background: rgba(255, 255, 255, 0.08);
 }
-.dark .pl-toast-action { color: var(--pl-accent); background: rgba(0, 0, 0, 0.06); }
+.dark .pl-toast-action { color: var(--pl-accent-text); background: rgba(0, 0, 0, 0.06); }
 .pl-toast-x {
   width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
   display: grid; place-items: center; opacity: 0.55; transition: opacity 0.15s, background-color 0.15s;

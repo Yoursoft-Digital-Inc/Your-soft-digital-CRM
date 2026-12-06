@@ -45,7 +45,8 @@ function mockedRequire(name) {
   if (name === 'lucide-react') return icons;
   if (name === '@/lib/utils') return { cn: (...parts) => parts.filter(Boolean).join(' ') };
   if (name === '@/lib/user-localization') return { getUserLocalizationSnapshot: () => ({ timezone: 'UTC', locale: 'en-CA' }) };
-  if (name === '@/lib/workspace-theme') return { syncLegacyThemeStorage: () => undefined };
+  if (name === '@/lib/workspace-theme') return { syncLegacyThemeStorage: () => undefined, setDeviceFollowsSystemTheme: () => undefined };
+  if (name === '@/lib/appearance-prefs') return { ACCENTS: [], readAppearancePrefs: () => ({ accent: 'blue', reduced: false, compact: false, live: true, quiet: 'off' }), updateAppearancePrefs: (patch) => ({ accent: 'blue', reduced: false, compact: false, live: true, quiet: 'off', ...patch }) };
   if (name === '@/features/settings/context/workspace-branding') return { useWorkspaceBranding: () => ({ updateBranding: () => undefined }) };
   if (name === '@/features/settings/lib/notification-preferences') return { writeStoredNotificationPreferences: () => undefined };
   if (name === '@/features/settings/components/useSettingsConfirmation') return { useSettingsConfirmation: () => ({ confirm: async () => true, confirmationDialog: null }) };

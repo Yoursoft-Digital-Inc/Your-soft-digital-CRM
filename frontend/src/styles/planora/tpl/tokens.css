@@ -2,8 +2,9 @@
    by .claude/port-template-css.mjs. Scoped to .pl-tpl; edit the template copy and regenerate. */
 /* ============================================================
    Planora — design tokens
-   Light is the reference design. Dark and the accent colours
-   are swapped in through data-* attributes on <html>.
+   Every colour comes from the Zodo brand scales in brand.css
+   (imported first). Light is the reference design; dark and the
+   accent colours are swapped in through data-* on <html>.
    ============================================================ */
 
 /* ============================================================

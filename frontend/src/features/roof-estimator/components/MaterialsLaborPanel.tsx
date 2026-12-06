@@ -285,7 +285,7 @@ const MaterialsLaborPanel: React.FC = () => {
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <Button size="sm" onClick={() => openMaterialForm()} className="h-8 bg-primary hover:bg-primary/90 text-white text-xs">
+                            <Button size="sm" onClick={() => openMaterialForm()} className="h-8 bg-primary hover:bg-primary/90 text-primary-foreground text-xs">
                                 <Plus className="w-3.5 h-3.5 mr-1" /> Add Material
                             </Button>
                         </div>
@@ -355,7 +355,7 @@ const MaterialsLaborPanel: React.FC = () => {
                 {tab === "labor" && (
                     <motion.div key="labor" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }}>
                         <div className="flex items-center justify-end mb-4">
-                            <Button size="sm" onClick={() => openRateForm()} className="h-8 bg-primary hover:bg-primary/90 text-white text-xs">
+                            <Button size="sm" onClick={() => openRateForm()} className="h-8 bg-primary hover:bg-primary/90 text-primary-foreground text-xs">
                                 <Plus className="w-3.5 h-3.5 mr-1" /> Add Labor Rate
                             </Button>
                         </div>
@@ -483,7 +483,7 @@ const MaterialsLaborPanel: React.FC = () => {
                                 />
                             </div>
                         </div>
-                        <Button onClick={handleSaveMaterial} disabled={savingMaterial} className="w-full bg-primary hover:bg-primary/90 text-white">
+                        <Button onClick={handleSaveMaterial} disabled={savingMaterial} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                             {savingMaterial ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                             {editingMaterial ? "Update Material" : "Add Material"}
                         </Button>
@@ -538,7 +538,7 @@ const MaterialsLaborPanel: React.FC = () => {
                                 className="mt-1"
                             />
                         </div>
-                        <Button onClick={handleSaveRate} disabled={savingRate} className="w-full bg-primary hover:bg-primary/90 text-white">
+                        <Button onClick={handleSaveRate} disabled={savingRate} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                             {savingRate ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                             {editingRate ? "Update Rate" : "Add Rate"}
                         </Button>

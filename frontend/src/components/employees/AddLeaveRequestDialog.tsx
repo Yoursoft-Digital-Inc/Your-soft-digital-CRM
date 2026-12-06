@@ -253,7 +253,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
               </Button>
               <Button 
                 type="submit"
-                className="bg-primary hover:bg-primary/90 text-white"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
                 disabled={isSubmitting || Boolean(selectedBalance && selectedBalance.type !== 'unpaid' && totalDays > selectedBalance.available)}
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Request'}

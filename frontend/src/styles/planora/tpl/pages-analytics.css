@@ -142,7 +142,7 @@
   font-size: 12.5px;
 }
 .pl-tpl .an-note svg {
-  color: var(--accent);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 
@@ -159,7 +159,7 @@
   background: var(--soft);
 }
 .pl-tpl .fc-sum strong.acc {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .fc-legend {
   justify-content: center;
@@ -212,7 +212,7 @@
   place-items: center;
   margin-bottom: 4px;
   background: var(--card);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: var(--shadow-lift);
 }
 .pl-tpl .lock.on .lock-ic {

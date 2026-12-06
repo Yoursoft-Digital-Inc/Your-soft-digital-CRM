@@ -381,7 +381,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
 
                         <Button
                             onClick={() => setActiveSubTab("takeoff")}
-                            className="w-full bg-primary hover:bg-primary/90 text-white"
+                            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
                         >
                             Continue to Takeoff <ArrowRight className="ml-2 w-4 h-4" />
                         </Button>
@@ -440,7 +440,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                         <Button
                             onClick={handleGenerateTakeoff}
                             disabled={generatingTakeoff}
-                            className="w-full bg-primary hover:bg-primary/90 text-white font-medium"
+                            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
                         >
                             {generatingTakeoff ? (
                                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Calculating...</>
@@ -676,7 +676,7 @@ const TakeoffPricingPanel: React.FC<TakeoffPanelProps> = ({ estimate, onUpdate }
                         <Button
                             onClick={handleGenerateScenarios}
                             disabled={generatingScenarios || selectedScenarios.length < 2}
-                            className="w-full bg-primary hover:bg-primary/90 text-white font-medium"
+                            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
                         >
                             {generatingScenarios ? (
                                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Comparing...</>

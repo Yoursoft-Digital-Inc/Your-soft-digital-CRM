@@ -19,21 +19,21 @@ import { AvatarStack, Bulkbar, CardHead, Chip, CountUp, Delta, Empty, FactGrid, 
 
 const CHART = [{ m: "Jan", v: 42 }, { m: "Feb", v: 51 }, { m: "Mar", v: 48 }, { m: "Apr", v: 63 }, { m: "May", v: 58 }, { m: "Jun", v: 74 }];
 
-const ACCENTS = ["purple", "blue", "teal", "rose", "orange"] as const;
+const ACCENTS = ["blue", "green", "orange", "yellow"] as const;
 
 /** Dev-only design-system gallery (route /dev/ui, not built into production routes). */
 export default function UiGallery() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [range, setRange] = useState<"week" | "month" | "year">("month");
   const [step, setStep] = useState(1);
-  const [accent, setAccent] = useState<(typeof ACCENTS)[number]>("purple");
+  const [accent, setAccent] = useState<(typeof ACCENTS)[number]>("blue");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(3);
   const [kpi, setKpi] = useState(1280);
 
   const applyAccent = (value: (typeof ACCENTS)[number]) => {
     setAccent(value);
-    if (value === "purple") delete document.documentElement.dataset.accent;
+    if (value === "blue") delete document.documentElement.dataset.accent;
     else document.documentElement.dataset.accent = value;
   };
 

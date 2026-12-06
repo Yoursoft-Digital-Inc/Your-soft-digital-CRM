@@ -66,7 +66,7 @@
 }
 .pl-tpl .lp-quick button.on {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .lp-quick button span {
   flex: 1;
@@ -78,7 +78,7 @@
   color: var(--muted);
 }
 .pl-tpl .lp-quick button.on b {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* rows inside small cards (sources, recent items) */
@@ -150,7 +150,7 @@
   place-items: center;
   flex-shrink: 0;
   background: color-mix(in srgb, var(--kc, var(--accent)) 14%, var(--card));
-  color: var(--kc, var(--accent));
+  color: var(--kc, var(--accent-text));
 }
 .pl-tpl .lp-muted {
   margin: 8px 0 0;
@@ -265,7 +265,7 @@
 }
 .pl-tpl .lp-notice.accent {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .lp-notice > span {
   flex: 1;
@@ -372,7 +372,7 @@
   min-width: 0;
 }
 .pl-tpl .lp-link {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 650;
 }
 .pl-tpl .lp-link:hover {

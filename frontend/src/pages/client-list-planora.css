@@ -263,7 +263,7 @@
   text-align: right;
 }
 .pl-tpl .th-sort.on {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cdir-prop {
   display: inline-flex;
@@ -322,7 +322,7 @@
   color: var(--ink-2);
 }
 .pl-tpl .cdir-cat svg {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cdir-due {
   color: var(--red);

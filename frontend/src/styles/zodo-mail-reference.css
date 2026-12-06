@@ -66,7 +66,7 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
     .zm-search-box input:focus {
       background: hsl(var(--card));
       border-color: var(--zm-purple);
-      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+      box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12);
     }
 
     .zm-search-icon {
@@ -140,13 +140,13 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
+      box-shadow: 0 4px 12px rgba(1, 172, 226, 0.25);
       transition: all 0.2s;
     }
 
     .zm-top-compose-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(108, 92, 231, 0.35);
+      box-shadow: 0 6px 16px rgba(1, 172, 226, 0.35);
     }
 
     /* ===== THREE-PANEL MAIL WORKSPACE CONTAINER ===== */
@@ -198,14 +198,14 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(108, 92, 231, 0.3);
+      box-shadow: 0 4px 14px rgba(1, 172, 226, 0.3);
       transition: all 0.2s;
       flex-shrink: 0;
     }
 
     .zm-compose-big-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(108, 92, 231, 0.4);
+      box-shadow: 0 6px 18px rgba(1, 172, 226, 0.4);
     }
 
     /* 3D Envelope Header Artwork inside Mail Sidebar */
@@ -241,7 +241,7 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
     }
 
     .zm-folder-item:hover {
-      background: rgba(108, 92, 231, 0.08);
+      background: rgba(1, 172, 226, 0.08);
       color: var(--zm-purple);
     }
 
@@ -311,7 +311,7 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
     }
 
     .zm-dot-item:hover {
-      background: rgba(108, 92, 231, 0.08);
+      background: rgba(1, 172, 226, 0.08);
       color: var(--zm-purple);
     }
 
@@ -995,7 +995,7 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 4px 10px rgba(108, 92, 231, 0.25);
+      box-shadow: 0 4px 10px rgba(1, 172, 226, 0.25);
     }
 
     .zm-bot-sub {
@@ -1330,7 +1330,7 @@ body:has(.mailbox-settings-dialog[data-state="open"]) [data-testid="global-ai-fa
 }
 
 .zodo-mail-reference .zm-dot-item.active {
-  background: rgba(108, 92, 231, 0.1);
+  background: rgba(1, 172, 226, 0.1);
   color: var(--zm-purple);
 }
 

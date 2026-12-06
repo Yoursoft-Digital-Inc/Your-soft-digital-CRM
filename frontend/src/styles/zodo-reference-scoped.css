@@ -120,12 +120,12 @@
 }
 
 .zodo-crm-v2 .sidebar-nav .nav-item:hover {
-  background: rgba(108, 92, 231, 0.12);
+  background: rgba(1, 172, 226, 0.12);
   color: hsl(var(--primary));
 }
 
 .zodo-crm-v2 .sidebar-nav .nav-item.active {
-  background: rgba(108, 92, 231, 0.18);
+  background: rgba(1, 172, 226, 0.18);
   color: white;
 }
 
@@ -188,7 +188,7 @@
 }
 
 .zodo-crm-v2 .sidebar-subnav .subnav-item.active {
-  background: rgba(108, 92, 231, 0.22);
+  background: rgba(1, 172, 226, 0.22);
   color: hsl(var(--primary));
   font-weight: 500;
 }
@@ -1229,7 +1229,7 @@ position: absolute;
 
 .zodo-crm-v2 .kpi-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(108,92,231,0.06);
+  box-shadow: 0 6px 20px rgba(1, 172, 226,0.06);
 }
 
 .zodo-crm-v2 .kpi-card-header {
@@ -2093,7 +2093,7 @@ position: absolute;
   border-radius: 10px;
   overflow: hidden;
   background: linear-gradient(135deg, #4413f6, #a78bfa);
-  box-shadow: 0 4px 10px rgba(108, 92, 231, 0.2);
+  box-shadow: 0 4px 10px rgba(1, 172, 226, 0.2);
 }
 .zodo-crm-v2 .cg-split-main-btn {
   background: transparent;
@@ -2145,7 +2145,7 @@ position: absolute;
 }
 .zodo-crm-v2 .cg-kpi-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(108,92,231,0.06);
+  box-shadow: 0 6px 20px rgba(1, 172, 226,0.06);
 }
 .zodo-crm-v2 .cg-kpi-card-top {
   display: flex;
@@ -2651,10 +2651,10 @@ height: 60px;
 }
 /* Sidebar selected item outline style */
 .zodo-crm-v2 .sidebar-subnav .subnav-item.archived-active {
-  border: 1px solid rgba(108, 92, 231, 0.8);
+  border: 1px solid rgba(1, 172, 226, 0.8);
   border-radius: 20px;
   color: hsl(var(--primary));
-  background: rgba(108, 92, 231, 0.15);
+  background: rgba(1, 172, 226, 0.15);
   font-weight: 500;
   padding: 4px 14px;
   margin-top: 2px;
@@ -3311,7 +3311,7 @@ height: 60px;
 .zodo-crm-v2 .cd-action-btn:hover {
   border-color: hsl(var(--primary));
   color: hsl(var(--primary));
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.08);
+  box-shadow: 0 4px 12px rgba(1, 172, 226, 0.08);
 }
 
 .zodo-crm-v2 .cd-kpi-grid {
@@ -3335,7 +3335,7 @@ height: 60px;
 
 .zodo-crm-v2 .cd-stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(108, 92, 231, 0.08);
+  box-shadow: 0 8px 22px rgba(1, 172, 226, 0.08);
 }
 
 .zodo-crm-v2 .cd-stat-top {
@@ -3941,7 +3941,7 @@ height: 60px;
 
 .zodo-crm-v2 .cd-row:hover {
   border-color: hsl(var(--primary) / 0.2);
-  box-shadow: 0 8px 20px rgba(108, 92, 231, 0.08);
+  box-shadow: 0 8px 20px rgba(1, 172, 226, 0.08);
 }
 
 .zodo-crm-v2 .cd-col-check, .zodo-crm-v2 .cd-col-star {
@@ -4417,7 +4417,7 @@ height: 60px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.25);
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.25);
 }
 
 .zodo-crm-v2 .ir-btn-primary:hover {
@@ -4582,7 +4582,7 @@ height: 60px;
   border-color: hsl(var(--primary));
   background: hsl(var(--soft));
   color: hsl(var(--primary));
-  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+  box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12);
 }
 
 .zodo-crm-v2 .ir-type-card.selected i {
@@ -5019,7 +5019,7 @@ height: 60px;
 
 .zodo-crm-v2 .ir-row:hover {
   border-color: hsl(var(--primary) / 0.2);
-  box-shadow: 0 8px 18px rgba(108, 92, 231, 0.08);
+  box-shadow: 0 8px 18px rgba(1, 172, 226, 0.08);
 }
 
 .zodo-crm-v2 .ir-id-cell, .zodo-crm-v2 .ir-person, .zodo-crm-v2 .ir-addr {
@@ -5309,7 +5309,7 @@ height: 60px;
   border-color: hsl(var(--primary));
   color: hsl(var(--primary));
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.1);
+  box-shadow: 0 4px 12px rgba(1, 172, 226, 0.1);
 }
 
 .zodo-crm-v2 .cp-btn-primary {
@@ -5322,14 +5322,14 @@ height: 60px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.25);
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.25);
   transition: transform 0.15s, box-shadow 0.2s;
 }
 
 .zodo-crm-v2 .cp-btn-primary:hover {
   background: linear-gradient(135deg, #5a4bd1, #7d6ef0);
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(108, 92, 231, 0.32);
+  box-shadow: 0 8px 20px rgba(1, 172, 226, 0.32);
 }
 
 .zodo-crm-v2 .cp-btn-gradient {
@@ -5669,7 +5669,7 @@ height: 60px;
   border-color: hsl(var(--primary));
   background: hsl(var(--soft));
   color: hsl(var(--primary));
-  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+  box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12);
 }
 
 .zodo-crm-v2 .cp-method-card.selected i {
@@ -5708,7 +5708,7 @@ height: 60px;
 .zodo-crm-v2 .cp-apply-card.selected, .zodo-crm-v2 .cp-receipt-card.selected {
   border-color: hsl(var(--primary));
   background: hsl(var(--soft));
-  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+  box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.1);
 }
 
 .zodo-crm-v2 .cp-apply-check, .zodo-crm-v2 .cp-receipt-check {
@@ -6292,7 +6292,7 @@ height: 60px;
   border-radius: 10px;
   overflow: hidden;
   background: linear-gradient(135deg, #4413f6, #a78bfa);
-  box-shadow: 0 4px 10px rgba(108, 92, 231, 0.2);
+  box-shadow: 0 4px 10px rgba(1, 172, 226, 0.2);
 }
 
 .zodo-crm-v2 .cc-split-main-btn {
@@ -6349,7 +6349,7 @@ height: 60px;
 
 .zodo-crm-v2 .cc-kpi-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(108,92,231,0.06);
+  box-shadow: 0 6px 20px rgba(1, 172, 226,0.06);
 }
 
 .zodo-crm-v2 .cc-kpi-card-top {
@@ -7309,7 +7309,7 @@ height: 60px;
   border-radius: 10px;
   overflow: hidden;
   background: linear-gradient(135deg, #4413f6, #a78bfa);
-  box-shadow: 0 4px 10px rgba(108, 92, 231, 0.2);
+  box-shadow: 0 4px 10px rgba(1, 172, 226, 0.2);
 }
 
 .zodo-crm-v2 .calendar-split-main-btn {
@@ -7477,7 +7477,7 @@ height: 60px;
 
 .zodo-crm-v2 .calendar-stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(108,92,231,0.06);
+  box-shadow: 0 6px 18px rgba(1, 172, 226,0.06);
 }
 
 .zodo-crm-v2 .calendar-stat-top {
@@ -7829,7 +7829,7 @@ height: 60px;
 
 .zodo-crm-v2 .calendar-day:hover {
   border-color: hsl(var(--primary) / 0.2);
-  box-shadow: 0 4px 12px rgba(108,92,231,0.06);
+  box-shadow: 0 4px 12px rgba(1, 172, 226,0.06);
 }
 
 .zodo-crm-v2 .calendar-day.other {
@@ -8270,7 +8270,7 @@ height: 60px;
   border-radius: 10px;
   overflow: hidden;
   background: linear-gradient(135deg, #4413f6, #a78bfa);
-  box-shadow: 0 4px 12px rgba(108,92,231,0.25);
+  box-shadow: 0 4px 12px rgba(1, 172, 226,0.25);
   flex-shrink: 0;
 }
 .zodo-crm-v2 .ls-split-main {
@@ -8395,7 +8395,7 @@ height: 60px;
   gap: 10px;
 }
 .zodo-crm-v2 .ls-stat-card:hover {
-  box-shadow: 0 6px 20px rgba(108,92,231,0.1);
+  box-shadow: 0 6px 20px rgba(1, 172, 226,0.1);
   transform: translateY(-2px);
 }
 .zodo-crm-v2 .ls-stat-top {
@@ -8501,7 +8501,7 @@ height: 60px;
   transition: all 0.2s;
 }
 .zodo-crm-v2 .ls-source-card:hover {
-  box-shadow: 0 4px 16px rgba(108,92,231,0.1);
+  box-shadow: 0 4px 16px rgba(1, 172, 226,0.1);
   border-color: hsl(var(--primary) / 0.2);
   background: hsl(var(--card));
 }
@@ -9197,7 +9197,7 @@ height: 60px;
 }
 .zodo-crm-v2 .al-kpi-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(108, 92, 231, 0.08);
+  box-shadow: 0 6px 18px rgba(1, 172, 226, 0.08);
 }
 .zodo-crm-v2 .al-kpi-top { display: flex; align-items: flex-start; gap: 12px; }
 .zodo-crm-v2 .al-kpi-top .kpi-icon-container { width: 42px; height: 42px; font-size: 16px; flex-shrink: 0; }
@@ -9635,7 +9635,7 @@ height: 60px;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  box-shadow: 0 8px 22px rgba(108, 92, 231, 0.25);
+  box-shadow: 0 8px 22px rgba(1, 172, 226, 0.25);
   min-height: 190px;
 }
 .zodo-crm-v2 .grow-business-card h3 { font-size: 15px; font-weight: 700; }
@@ -10049,7 +10049,7 @@ height: 60px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02); display: flex; flex-direction: column; gap: 4px;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .inv-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(108, 92, 231, 0.08); }
+.zodo-crm-v2 .inv-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(1, 172, 226, 0.08); }
 .zodo-crm-v2 .inv-kpi-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .zodo-crm-v2 .inv-kpi-title { font-size: 13px; color: hsl(var(--ink-2)); font-weight: 500; padding-top: 4px; }
 .zodo-crm-v2 .inv-kpi-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
@@ -10225,7 +10225,7 @@ height: 60px;
 }
 .zodo-crm-v2 .inv-benefits { flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; }
 .zodo-crm-v2 .inv-benefit { display: flex; align-items: center; gap: 12px; padding: 4px 18px; min-width: 0; }
-.zodo-crm-v2 .inv-benefit + .inv-benefit { border-left: 1px solid rgba(108, 92, 231, 0.14); }
+.zodo-crm-v2 .inv-benefit + .inv-benefit { border-left: 1px solid rgba(1, 172, 226, 0.14); }
 .zodo-crm-v2 .inv-benefit-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
 .zodo-crm-v2 .inv-benefit-icon.purple { background: hsl(var(--primary-soft)); color: hsl(var(--primary)); }
 .zodo-crm-v2 .inv-benefit-icon.indigo { background: hsl(var(--primary-soft)); color: hsl(var(--primary)); }
@@ -10263,7 +10263,7 @@ height: 60px;
   .zodo-crm-v2 .inv-page-actions { margin-left: 0; width: 100%; }
   .zodo-crm-v2 .inv-new-btn { flex: 1; justify-content: center; }
   .zodo-crm-v2 .inv-benefits { grid-template-columns: 1fr; }
-  .zodo-crm-v2 .inv-benefit + .inv-benefit { border-left: none; border-top: 1px solid rgba(108, 92, 231, 0.14); padding-top: 12px; }
+  .zodo-crm-v2 .inv-benefit + .inv-benefit { border-left: none; border-top: 1px solid rgba(1, 172, 226, 0.14); padding-top: 12px; }
   .zodo-crm-v2 .inv-banner-illo { display: none; }
 }
 
@@ -10323,12 +10323,12 @@ height: 60px;
   box-shadow: 0 1px 2px rgba(20, 20, 60, 0.05); transition: all 0.2s;
 }
 .zodo-crm-v2 .ci-ghost-btn i { color: hsl(var(--ink-2)); font-size: 13px; }
-.zodo-crm-v2 .ci-ghost-btn:hover { border-color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .ci-ghost-btn:hover { border-color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .ci-primary-btn {
   display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: none; border-radius: 10px;
   background: linear-gradient(90deg, #5b4df0, #7a3ff0); color: #fff;
   font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer;
-  box-shadow: 0 8px 18px rgba(108, 92, 231, 0.32); transition: all 0.2s;
+  box-shadow: 0 8px 18px rgba(1, 172, 226, 0.32); transition: all 0.2s;
 }
 .zodo-crm-v2 .ci-primary-btn:hover { filter: brightness(1.06); }
 
@@ -10368,7 +10368,7 @@ height: 60px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .zodo-crm-v2 .ci-input::placeholder { color: hsl(var(--muted-foreground)); font-weight: 500; }
-.zodo-crm-v2 .ci-input:focus, .zodo-crm-v2 .ci-select:focus, .zodo-crm-v2 .ci-textarea:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .ci-input:focus, .zodo-crm-v2 .ci-select:focus, .zodo-crm-v2 .ci-textarea:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .ci-input.ci-invalid, .zodo-crm-v2 .ci-select.ci-invalid { border-color: hsl(var(--destructive)); box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.1); }
 .zodo-crm-v2 .ci-textarea { height: auto; min-height: 78px; padding: 11px 14px 11px 38px; resize: vertical; line-height: 1.5; }
 .zodo-crm-v2 .ci-select {
@@ -10457,7 +10457,7 @@ height: 60px;
 }
 .zodo-crm-v2 .ci-strip-item { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 4px 16px; }
 .zodo-crm-v2 .ci-strip-item:first-child { padding-left: 4px; }
-.zodo-crm-v2 .ci-strip-item + .ci-strip-item { border-left: 1px solid rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .ci-strip-item + .ci-strip-item { border-left: 1px solid rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .ci-strip-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
 .zodo-crm-v2 .ci-strip-icon.purple { background: hsl(var(--primary-soft)); color: hsl(var(--primary)); }
 .zodo-crm-v2 .ci-strip-icon.blue { background: hsl(var(--info-soft)); color: hsl(var(--info-ink)); }
@@ -10577,7 +10577,7 @@ height: 60px;
   .zodo-crm-v2 .ci-client-row1 { grid-template-columns: 1fr; }
   .zodo-crm-v2 .ci-add-client-btn { justify-content: center; }
   .zodo-crm-v2 .ci-strip-item { flex: 1 1 100%; border-left: none; padding: 10px 4px; }
-  .zodo-crm-v2 .ci-strip-item + .ci-strip-item { border-top: 1px solid rgba(108, 92, 231, 0.12); }
+  .zodo-crm-v2 .ci-strip-item + .ci-strip-item { border-top: 1px solid rgba(1, 172, 226, 0.12); }
 }
 
 @media (max-width: 576px) {
@@ -10610,7 +10610,7 @@ height: 60px;
 .zodo-crm-v2 .tk-sidebar .sidebar-upgrade p { color: hsl(var(--muted-foreground)); position: relative; z-index: 1; }
 .zodo-crm-v2 .tk-sidebar .sidebar-upgrade .upgrade-btn {
   background: linear-gradient(90deg, #5b4df0, #7a3ff0); color: #fff;
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.28);
+  box-shadow: 0 4px 12px rgba(1, 172, 226, 0.28);
   position: relative; z-index: 1; border: none; cursor: pointer;
 }
 .zodo-crm-v2 .tk-sidebar .sidebar-upgrade .upgrade-btn:hover { background: linear-gradient(90deg, #6a5cf5, #8a52f5); }
@@ -10655,7 +10655,7 @@ height: 60px;
   border: none; border-radius: 10px; cursor: pointer;
   background: linear-gradient(90deg, #5b4df0, #7a3ff0);
   color: #fff; font-size: 13px; font-weight: 600; font-family: inherit;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.3); transition: all 0.2s;
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.3); transition: all 0.2s;
   white-space: nowrap;
 }
 .zodo-crm-v2 .tk-addtask-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
@@ -10752,7 +10752,7 @@ height: 60px;
   margin-left: auto; font-size: 11.5px; font-weight: 700; color: hsl(var(--ink-2));
   background: hsl(var(--soft-2)); border-radius: 20px; padding: 2px 9px;
 }
-.zodo-crm-v2 .tk-qf-item.active .tk-qf-count { background: rgba(108, 92, 231, 0.14); color: hsl(var(--primary)); }
+.zodo-crm-v2 .tk-qf-item.active .tk-qf-count { background: rgba(1, 172, 226, 0.14); color: hsl(var(--primary)); }
 .zodo-crm-v2 .tk-qf-red .tk-qf-count { background: hsl(var(--destructive-soft)); color: hsl(var(--destructive-ink)); }
 
 /* --- Projects --- */
@@ -10811,7 +10811,7 @@ height: 60px;
   background: hsl(var(--soft)); border: 1px solid transparent; border-radius: 10px; padding: 0 13px;
   transition: all 0.2s;
 }
-.zodo-crm-v2 .tk-list-search:focus-within { background: hsl(var(--card)); border-color: hsl(var(--primary) / 0.2); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.08); }
+.zodo-crm-v2 .tk-list-search:focus-within { background: hsl(var(--card)); border-color: hsl(var(--primary) / 0.2); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.08); }
 .zodo-crm-v2 .tk-list-search i { color: hsl(var(--ink-2)); font-size: 12px; }
 .zodo-crm-v2 .tk-list-search input {
   flex: 1; border: none; background: transparent; outline: none;
@@ -10978,7 +10978,7 @@ height: 60px;
   flex: 1; padding: 9px 12px; border: none; border-radius: 9px; cursor: pointer;
   background: linear-gradient(90deg, #5b4df0, #7a3ff0); color: #fff;
   font-size: 12.5px; font-weight: 600; font-family: inherit; transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
+  box-shadow: 0 4px 12px rgba(1, 172, 226, 0.25);
 }
 .zodo-crm-v2 .tk-ai-accept:hover { filter: brightness(1.07); }
 .zodo-crm-v2 .tk-ai-accept:disabled { filter: none; opacity: 0.6; cursor: default; }
@@ -11075,7 +11075,7 @@ height: 60px;
   border: none; border-radius: 10px; cursor: pointer;
   background: linear-gradient(90deg, #4413f6 0%, #7a5cf5 100%);
   color: #fff; font-size: 13px; font-weight: 600; font-family: inherit;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.28); transition: all 0.2s; white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.28); transition: all 0.2s; white-space: nowrap;
 }
 .zodo-crm-v2 .sp-newticket-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
@@ -11147,7 +11147,7 @@ height: 60px;
   margin-top: 16px; display: inline-flex; align-items: center; gap: 8px;
   background: hsl(var(--primary-soft)); border: 1px solid hsl(var(--primary) / 0.2); color: hsl(var(--primary));
   padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: inherit;
-  cursor: pointer; box-shadow: 0 2px 8px rgba(108, 92, 231, 0.12); transition: all 0.2s;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(1, 172, 226, 0.12); transition: all 0.2s;
 }
 .zodo-crm-v2 .sp-ai-insights:hover { background: hsl(var(--primary-soft)); transform: translateY(-1px); }
 .zodo-crm-v2 .sp-hero-art { margin-left: auto; flex: 1 1 620px; min-width: 0; }
@@ -11190,7 +11190,7 @@ height: 60px;
   background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 16px;
   box-shadow: 0 1px 3px rgba(20, 20, 60, 0.03); transition: transform 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .sp-stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(108, 92, 231, 0.08); }
+.zodo-crm-v2 .sp-stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(1, 172, 226, 0.08); }
 .zodo-crm-v2 .sp-stat-icon {
   width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; font-size: 16px;
@@ -11225,7 +11225,7 @@ height: 60px;
 .zodo-crm-v2 .sp-tab-badge { background: hsl(var(--soft-2)); color: hsl(var(--ink-2)); border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
 .zodo-crm-v2 .sp-tab.active {
   background: linear-gradient(90deg, #4413f6, #7a5cf5); color: #fff;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.25);
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.25);
 }
 .zodo-crm-v2 .sp-tab.active .sp-tab-badge { background: rgba(255, 255, 255, 0.22); color: #fff; }
 .zodo-crm-v2 .sp-sort-wrap { margin-left: auto; display: none; flex-shrink: 0; }
@@ -11251,7 +11251,7 @@ height: 60px;
   padding: 6px 6px 6px 16px; max-width: 440px;
   box-shadow: 0 1px 4px rgba(20, 20, 60, 0.04); transition: border-color 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .sp-kb-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .sp-kb-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .sp-kb-search input {
   border: none; outline: none; background: transparent; flex: 1; min-width: 0;
   font-size: 13.5px; color: hsl(var(--ink-2)); font-family: inherit;
@@ -11260,7 +11260,7 @@ height: 60px;
 .zodo-crm-v2 .sp-kb-search-btn {
   width: 38px; height: 38px; flex-shrink: 0; border: none; border-radius: 50%;
   background: linear-gradient(135deg, #4413f6, #7a5cf5); color: #fff; font-size: 13px; cursor: pointer;
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3); transition: filter 0.2s;
+  box-shadow: 0 4px 12px rgba(1, 172, 226, 0.3); transition: filter 0.2s;
 }
 .zodo-crm-v2 .sp-kb-search-btn:hover { filter: brightness(1.08); }
 .zodo-crm-v2 .sp-kb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -11281,7 +11281,7 @@ height: 60px;
   background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 18px;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .sp-article:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(108, 92, 231, 0.08); }
+.zodo-crm-v2 .sp-article:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(1, 172, 226, 0.08); }
 .zodo-crm-v2 .sp-article-head { display: flex; align-items: center; gap: 10px; }
 .zodo-crm-v2 .sp-article-icon {
   width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
@@ -11317,7 +11317,7 @@ height: 60px;
   background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 12px 16px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .sp-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .sp-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .sp-search i { color: hsl(var(--ink-2)); font-size: 13px; }
 .zodo-crm-v2 .sp-search input { border: none; outline: none; background: transparent; flex: 1; font-size: 13.5px; color: hsl(var(--ink-2)); font-family: inherit; min-width: 0; }
 .zodo-crm-v2 .sp-search input::placeholder { color: hsl(var(--muted-foreground)); }
@@ -11343,7 +11343,7 @@ height: 60px;
 .zodo-crm-v2 .sp-pill:hover { border-color: hsl(var(--primary) / 0.2); color: hsl(var(--primary)); }
 .zodo-crm-v2 .sp-pill.active {
   background: linear-gradient(90deg, #4413f6, #7a5cf5); border-color: transparent; color: #fff;
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
+  box-shadow: 0 4px 12px rgba(1, 172, 226, 0.25);
 }
 .zodo-crm-v2 .sp-view-wrap { margin-left: auto; }
 .zodo-crm-v2 .sp-view-btn {
@@ -11423,7 +11423,7 @@ height: 60px;
   display: flex; gap: 12px; background: hsl(var(--card)); border: 1px solid hsl(var(--border));
   border-radius: 14px; padding: 16px; transition: transform 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .sp-kb-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(108, 92, 231, 0.08); }
+.zodo-crm-v2 .sp-kb-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(1, 172, 226, 0.08); }
 .zodo-crm-v2 .sp-kb-icon {
   width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; font-size: 15px;
@@ -11498,7 +11498,7 @@ height: 60px;
   flex: 1; border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 9px 12px;
   font-size: 12.5px; font-family: inherit; color: hsl(var(--ink-2)); outline: none; min-width: 0;
 }
-.zodo-crm-v2 .sp-ai-foot input:focus { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .sp-ai-foot input:focus { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .sp-ai-send {
   width: 38px; height: 38px; flex-shrink: 0; border: none; border-radius: 10px;
   background: linear-gradient(135deg, #4413f6, #4e6bf5); color: #fff; font-size: 13px; cursor: pointer; transition: filter 0.2s;
@@ -11584,7 +11584,7 @@ height: 60px;
   padding: 6px 6px 6px 16px; max-width: 480px;
   box-shadow: 0 1px 4px rgba(20, 20, 60, 0.04); transition: border-color 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .sp-faq-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .sp-faq-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .sp-faq-search > i { color: hsl(var(--ink-2)); font-size: 13px; flex-shrink: 0; }
 .zodo-crm-v2 .sp-faq-search input {
   flex: 1 1 auto; min-width: 0; border: none; outline: none; background: none;
@@ -11601,7 +11601,7 @@ height: 60px;
 .zodo-crm-v2 .sp-faq-help-col { display: flex; flex-direction: column; gap: 6px; }
 .zodo-crm-v2 .sp-faq-help-bubble {
   background: hsl(var(--card)); color: hsl(var(--primary)); font-weight: 700; font-size: 12.5px;
-  padding: 8px 14px; border-radius: 12px 12px 12px 3px; box-shadow: 0 4px 14px rgba(108, 92, 231, 0.16);
+  padding: 8px 14px; border-radius: 12px 12px 12px 3px; box-shadow: 0 4px 14px rgba(1, 172, 226, 0.16);
   white-space: nowrap;
 }
 .zodo-crm-v2 .sp-faq-help-text { font-size: 11px; line-height: 1.4; font-weight: 600; color: hsl(var(--muted-foreground)); padding-left: 4px; }
@@ -11613,7 +11613,7 @@ height: 60px;
   background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 14px 16px;
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
-.zodo-crm-v2 .sp-faq-stat:hover { border-color: hsl(var(--primary) / 0.2); box-shadow: 0 6px 18px rgba(108, 92, 231, 0.10); transform: translateY(-2px); }
+.zodo-crm-v2 .sp-faq-stat:hover { border-color: hsl(var(--primary) / 0.2); box-shadow: 0 6px 18px rgba(1, 172, 226, 0.10); transform: translateY(-2px); }
 .zodo-crm-v2 .sp-faq-stat-ico {
   flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center; font-size: 15px;
@@ -11656,7 +11656,7 @@ height: 60px;
   padding: 10px 12px; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card));
   font-family: inherit; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .sp-popular-item:hover { border-color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(108, 92, 231, 0.08); }
+.zodo-crm-v2 .sp-popular-item:hover { border-color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(1, 172, 226, 0.08); }
 .zodo-crm-v2 .sp-popular-item.active { background: hsl(var(--primary-soft)); border-color: hsl(var(--primary) / 0.2); }
 .zodo-crm-v2 .sp-pop-ico {
   flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px;
@@ -11684,13 +11684,13 @@ height: 60px;
   width: 46px; height: 46px; border-radius: 50%; margin-bottom: 4px;
   display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, #7a5cf5, #4413f6); color: #fff; font-size: 18px;
-  box-shadow: 0 8px 18px rgba(108, 92, 231, 0.30);
+  box-shadow: 0 8px 18px rgba(1, 172, 226, 0.30);
 }
 .zodo-crm-v2 .sp-contact-btn {
   margin-top: 8px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 11px 16px; border: none; border-radius: 10px; cursor: pointer; font-family: inherit;
   background: linear-gradient(90deg, #7a5cf5, #4413f6); color: #fff; font-size: 12.5px; font-weight: 700;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.28); transition: filter 0.2s, transform 0.15s;
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.28); transition: filter 0.2s, transform 0.15s;
 }
 .zodo-crm-v2 .sp-contact-btn:hover { filter: brightness(1.07); }
 .zodo-crm-v2 .sp-contact-btn:active { transform: scale(0.97); }
@@ -11705,7 +11705,7 @@ height: 60px;
 }
 .zodo-crm-v2 .sp-faq-chip i { font-size: 11px; }
 .zodo-crm-v2 .sp-faq-chip:hover { background: hsl(var(--primary-soft)); border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
-.zodo-crm-v2 .sp-faq-chip.active { background: linear-gradient(90deg, #7a5cf5, #4413f6); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25); }
+.zodo-crm-v2 .sp-faq-chip.active { background: linear-gradient(90deg, #7a5cf5, #4413f6); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(1, 172, 226, 0.25); }
 .zodo-crm-v2 .sp-faq-chip.c-blue i { color: hsl(var(--info-ink)); } .zodo-crm-v2 .sp-faq-chip.c-blue.active i { color: #fff; }
 .zodo-crm-v2 .sp-faq-chip.c-green i { color: hsl(var(--success-ink)); } .zodo-crm-v2 .sp-faq-chip.c-green.active i { color: #fff; }
 .zodo-crm-v2 .sp-faq-chip.c-orange i { color: hsl(var(--warning-ink)); } .zodo-crm-v2 .sp-faq-chip.c-orange.active i { color: #fff; }
@@ -11745,7 +11745,7 @@ height: 60px;
   padding: 10px 12px; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card));
   font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .sp-qh-item:hover, .zodo-crm-v2 .sp-ta-item:hover { border-color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(108, 92, 231, 0.08); }
+.zodo-crm-v2 .sp-qh-item:hover, .zodo-crm-v2 .sp-ta-item:hover { border-color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(1, 172, 226, 0.08); }
 .zodo-crm-v2 .sp-qh-ico, .zodo-crm-v2 .sp-ta-ico {
   flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
   display: flex; align-items: center; justify-content: center; font-size: 13px;
@@ -11774,7 +11774,7 @@ height: 60px;
   flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, #7a5cf5, #4413f6); color: #fff; font-size: 18px;
-  box-shadow: 0 8px 18px rgba(108, 92, 231, 0.30);
+  box-shadow: 0 8px 18px rgba(1, 172, 226, 0.30);
 }
 .zodo-crm-v2 .sp-banner-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .zodo-crm-v2 .sp-banner-text strong { font-size: 15px; font-weight: 800; color: hsl(var(--ink-2)); }
@@ -11783,7 +11783,7 @@ height: 60px;
   margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 8px;
   padding: 11px 18px; border: none; border-radius: 10px; cursor: pointer; font-family: inherit;
   background: linear-gradient(90deg, #7a5cf5, #4413f6); color: #fff; font-size: 12.5px; font-weight: 700;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.28); transition: filter 0.2s, transform 0.15s;
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.28); transition: filter 0.2s, transform 0.15s;
 }
 .zodo-crm-v2 .sp-banner-btn:hover { filter: brightness(1.07); }
 .zodo-crm-v2 .sp-banner-btn:active { transform: scale(0.97); }
@@ -11835,7 +11835,7 @@ height: 60px;
   background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 18px; padding: 18px 20px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02); transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
-.zodo-crm-v2 .nt-stat-card:hover { border-color: hsl(var(--primary) / 0.2); box-shadow: 0 8px 20px rgba(108, 92, 231, 0.10); transform: translateY(-2px); }
+.zodo-crm-v2 .nt-stat-card:hover { border-color: hsl(var(--primary) / 0.2); box-shadow: 0 8px 20px rgba(1, 172, 226, 0.10); transform: translateY(-2px); }
 .zodo-crm-v2 .nt-stat-text { display: flex; flex-direction: column; min-width: 0; }
 .zodo-crm-v2 .nt-stat-label { font-size: 12px; font-weight: 700; color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .nt-stat-label.c-orange { color: hsl(var(--warning-ink)); }
@@ -11864,7 +11864,7 @@ height: 60px;
 .zodo-crm-v2 .nt-banner-btn {
   display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: none; border-radius: 10px;
   background: linear-gradient(90deg, #7a5cf5, #4413f6); color: #fff; font-family: inherit;
-  font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(108, 92, 231, 0.28);
+  font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(1, 172, 226, 0.28);
   transition: filter 0.2s, transform 0.15s;
 }
 .zodo-crm-v2 .nt-banner-btn:hover { filter: brightness(1.07); }
@@ -11880,7 +11880,7 @@ height: 60px;
   background: hsl(var(--soft)); border: 1px solid transparent; border-radius: 12px; padding: 10px 14px;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .nt-search:focus-within { background: hsl(var(--card)); border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .nt-search:focus-within { background: hsl(var(--card)); border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .nt-search i { color: hsl(var(--ink-2)); font-size: 13px; }
 .zodo-crm-v2 .nt-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: 13px; color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .nt-search input::placeholder { color: hsl(var(--muted-foreground)); }
@@ -11890,7 +11890,7 @@ height: 60px;
   font-family: inherit; font-size: 12.5px; font-weight: 600; color: hsl(var(--ink-2)); transition: background 0.2s, color 0.2s;
 }
 .zodo-crm-v2 .nt-tab:hover { color: hsl(var(--primary)); }
-.zodo-crm-v2 .nt-tab.active { background: linear-gradient(90deg, #7a5cf5, #4413f6); color: #fff; box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25); }
+.zodo-crm-v2 .nt-tab.active { background: linear-gradient(90deg, #7a5cf5, #4413f6); color: #fff; box-shadow: 0 4px 12px rgba(1, 172, 226, 0.25); }
 .zodo-crm-v2 .nt-cat-wrap { margin-left: auto; }
 .zodo-crm-v2 .nt-cat-btn {
   display: flex; align-items: center; gap: 8px; padding: 10px 14px;
@@ -12016,9 +12016,9 @@ height: 60px;
   position: fixed; right: 26px; bottom: 26px; z-index: 60;
   width: 52px; height: 52px; border: none; border-radius: 50%; cursor: pointer;
   background: linear-gradient(135deg, #7a5cf5, #4413f6); color: #fff; font-size: 18px;
-  box-shadow: 0 10px 24px rgba(108, 92, 231, 0.40); transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 10px 24px rgba(1, 172, 226, 0.40); transition: transform 0.2s, box-shadow 0.2s;
 }
-.zodo-crm-v2 .nt-fab:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(108, 92, 231, 0.5); }
+.zodo-crm-v2 .nt-fab:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(1, 172, 226, 0.5); }
 
 /* --- Notification responsive --- */
 @media (max-width: 1400px) {
@@ -12082,7 +12082,7 @@ height: 60px;
 .zodo-crm-v2 .at-kpi > strong { font-size: 26px; font-weight: 800; color: hsl(var(--foreground)); line-height: 1; }
 .zodo-crm-v2 .at-kpi.hero {
   background: linear-gradient(135deg, #9480f8, #4413f6); border: none; color: #fff;
-  box-shadow: 0 12px 26px rgba(108, 92, 231, 0.35);
+  box-shadow: 0 12px 26px rgba(1, 172, 226, 0.35);
 }
 .zodo-crm-v2 .at-kpi.hero > strong { color: #fff; font-size: 30px; }
 .zodo-crm-v2 .at-kpi-label { font-size: 12px; font-weight: 600; opacity: 0.9; }
@@ -12203,7 +12203,7 @@ height: 60px;
   font-family: inherit; font-size: 12.5px; font-weight: 600; color: hsl(var(--muted-foreground)); transition: all 0.15s;
 }
 .zodo-crm-v2 .at-vs-btn:hover { color: hsl(var(--primary)); }
-.zodo-crm-v2 .at-vs-btn.active { background: linear-gradient(135deg, #9480f8, #4413f6); color: #fff; box-shadow: 0 4px 10px rgba(108, 92, 231, 0.30); }
+.zodo-crm-v2 .at-vs-btn.active { background: linear-gradient(135deg, #9480f8, #4413f6); color: #fff; box-shadow: 0 4px 10px rgba(1, 172, 226, 0.30); }
 .zodo-crm-v2 .at-cal-nav { display: flex; align-items: center; gap: 8px; position: relative; }
 .zodo-crm-v2 .at-cal-arrow {
   width: 30px; height: 30px; border-radius: 9px; border: 1px solid hsl(var(--border)); background: hsl(var(--card));
@@ -12246,7 +12246,7 @@ height: 60px;
 .zodo-crm-v2 .at-ev-ico.white { background: rgba(255, 255, 255, 0.28); color: #fff; }
 .zodo-crm-v2 .at-day.sel {
   background: linear-gradient(135deg, #9480f8, #4413f6); border: none;
-  box-shadow: 0 8px 18px rgba(108, 92, 231, 0.35);
+  box-shadow: 0 8px 18px rgba(1, 172, 226, 0.35);
 }
 .zodo-crm-v2 .at-day.sel .at-dnum { color: #fff; }
 .zodo-crm-v2 .at-day.sel > small { color: rgba(255, 255, 255, 0.92); }
@@ -12303,9 +12303,9 @@ height: 60px;
   border: none; border-radius: 11px; padding: 10px 20px; cursor: pointer;
   background: linear-gradient(135deg, #9480f8, #4413f6); color: #fff; font-family: inherit;
   font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.30); transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.30); transition: transform 0.15s, box-shadow 0.15s;
 }
-.zodo-crm-v2 .at-filter-btn:hover { transform: translateY(-1px); box-shadow: 0 9px 20px rgba(108, 92, 231, 0.38); }
+.zodo-crm-v2 .at-filter-btn:hover { transform: translateY(-1px); box-shadow: 0 9px 20px rgba(1, 172, 226, 0.38); }
 
 /* Employee table */
 .zodo-crm-v2 .at-export-btn {
@@ -12354,7 +12354,7 @@ height: 60px;
 .zodo-crm-v2 .at-page-num:hover, .zodo-crm-v2 .at-page-arrow:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
 .zodo-crm-v2 .at-page-num.active {
   background: linear-gradient(135deg, #9480f8, #4413f6); border-color: transparent; color: #fff;
-  box-shadow: 0 4px 10px rgba(108, 92, 231, 0.30);
+  box-shadow: 0 4px 10px rgba(1, 172, 226, 0.30);
 }
 
 /* Row 3: trends / heatmap / insights */
@@ -12387,7 +12387,7 @@ height: 60px;
 .zodo-crm-v2 .at-banner {
   display: flex; align-items: center; gap: 20px; padding: 28px 32px; border-radius: 20px;
   background: linear-gradient(120deg, #7a5cf5, #4413f6 55%, #8a6cf6);
-  box-shadow: 0 14px 34px rgba(108, 92, 231, 0.32); overflow: hidden;
+  box-shadow: 0 14px 34px rgba(1, 172, 226, 0.32); overflow: hidden;
 }
 .zodo-crm-v2 .at-banner-content { flex: 1 1 auto; min-width: 0; }
 .zodo-crm-v2 .at-banner-content h3 { margin: 0 0 6px; font-size: 21px; font-weight: 800; color: #fff; }
@@ -12492,7 +12492,7 @@ height: 60px;
   border: 1px solid hsl(var(--line-2)); border-radius: 12px; padding: 0 8px 0 14px; height: 44px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.zodo-crm-v2 .dp-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.10); }
+.zodo-crm-v2 .dp-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.10); }
 .zodo-crm-v2 .dp-search > i { color: hsl(var(--muted-foreground)); font-size: 13px; }
 .zodo-crm-v2 .dp-search input { flex: 1 1 auto; min-width: 0; border: none; outline: none; font-family: inherit; font-size: 13px; color: hsl(var(--ink-2)); background: none; }
 .zodo-crm-v2 .dp-search input::placeholder { color: hsl(var(--muted-foreground)); }
@@ -12512,7 +12512,7 @@ height: 60px;
   color: hsl(var(--muted-foreground)); cursor: pointer; font-size: 14px; transition: all 0.15s;
 }
 .zodo-crm-v2 .dp-vt-btn:hover { color: hsl(var(--primary)); border-color: hsl(var(--primary)); }
-.zodo-crm-v2 .dp-vt-btn.active { background: linear-gradient(135deg, #9480f8, #4413f6); border-color: transparent; color: #fff; box-shadow: 0 5px 12px rgba(108, 92, 231, 0.30); }
+.zodo-crm-v2 .dp-vt-btn.active { background: linear-gradient(135deg, #9480f8, #4413f6); border-color: transparent; color: #fff; box-shadow: 0 5px 12px rgba(1, 172, 226, 0.30); }
 
 /* Main layout */
 .zodo-crm-v2 .dp-main { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 14px; align-items: start; }
@@ -12629,10 +12629,10 @@ height: 60px;
   margin-top: 8px; border: none; border-radius: 10px; padding: 9px 14px; cursor: pointer;
   background: linear-gradient(135deg, #9480f8, #4413f6); color: #fff; font-family: inherit;
   font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px;
-  box-shadow: 0 6px 14px rgba(108, 92, 231, 0.30); transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 6px 14px rgba(1, 172, 226, 0.30); transition: transform 0.15s, box-shadow 0.15s;
   width: fit-content;
 }
-.zodo-crm-v2 .dp-help-btn:hover { transform: translateY(-1px); box-shadow: 0 9px 18px rgba(108, 92, 231, 0.38); }
+.zodo-crm-v2 .dp-help-btn:hover { transform: translateY(-1px); box-shadow: 0 9px 18px rgba(1, 172, 226, 0.38); }
 .zodo-crm-v2 .dp-help-plant { position: absolute; right: 8px; bottom: 6px; width: 34px; }
 
 /* Bottom banner */
@@ -12649,9 +12649,9 @@ height: 60px;
   border: none; border-radius: 11px; padding: 10px 18px; cursor: pointer; flex: 0 0 auto;
   background: linear-gradient(135deg, #9480f8, #4413f6); color: #fff; font-family: inherit;
   font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.30); transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 6px 16px rgba(1, 172, 226, 0.30); transition: transform 0.15s, box-shadow 0.15s;
 }
-.zodo-crm-v2 .dp-banner-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(108, 92, 231, 0.38); }
+.zodo-crm-v2 .dp-banner-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(1, 172, 226, 0.38); }
 .zodo-crm-v2 .dp-banner-chart { width: 96px; flex: 0 0 auto; }
 
 /* Departments responsive */
@@ -12709,7 +12709,7 @@ height: 60px;
 .zodo-crm-v2 .ws-nav-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .zodo-crm-v2 .ws-nav-txt strong { font-size: 13.5px; font-weight: 700; color: hsl(var(--foreground)); }
 .zodo-crm-v2 .ws-nav-txt small { font-size: 11.5px; color: hsl(var(--muted-foreground)); }
-.zodo-crm-v2 .ws-nav-item.active { background: linear-gradient(135deg, #7c5cf0, #4413f6); box-shadow: 0 10px 20px rgba(108, 92, 231, 0.35); }
+.zodo-crm-v2 .ws-nav-item.active { background: linear-gradient(135deg, #7c5cf0, #4413f6); box-shadow: 0 10px 20px rgba(1, 172, 226, 0.35); }
 .zodo-crm-v2 .ws-nav-item.active:hover { background: linear-gradient(135deg, #7c5cf0, #4413f6); }
 .zodo-crm-v2 .ws-nav-item.active .ws-nav-ico { background: rgba(255, 255, 255, 0.18); color: #fff; }
 .zodo-crm-v2 .ws-nav-item.active .ws-nav-txt strong { color: #fff; }
@@ -12751,7 +12751,7 @@ height: 60px;
 .zodo-crm-v2 .ws-input-wrap input, .zodo-crm-v2 .ws-input-wrap select { width: 100%; height: 42px; border: 1px solid hsl(var(--border)); border-radius: 11px; background: hsl(var(--card)); padding: 0 12px 0 36px; font: inherit; font-size: 13px; color: hsl(var(--foreground)); transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
 .zodo-crm-v2 .ws-input-wrap textarea { width: 100%; border: 1px solid hsl(var(--border)); border-radius: 11px; background: hsl(var(--card)); padding: 10px 12px; font: inherit; font-size: 13px; color: hsl(var(--foreground)); resize: vertical; min-height: 62px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
 .zodo-crm-v2 .ws-input-wrap input:hover, .zodo-crm-v2 .ws-input-wrap select:hover, .zodo-crm-v2 .ws-input-wrap textarea:hover { border-color: hsl(var(--primary)); }
-.zodo-crm-v2 .ws-input-wrap input:focus, .zodo-crm-v2 .ws-input-wrap select:focus, .zodo-crm-v2 .ws-input-wrap textarea:focus { outline: none; border-color: hsl(var(--primary)); background: hsl(var(--card)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.14); }
+.zodo-crm-v2 .ws-input-wrap input:focus, .zodo-crm-v2 .ws-input-wrap select:focus, .zodo-crm-v2 .ws-input-wrap textarea:focus { outline: none; border-color: hsl(var(--primary)); background: hsl(var(--card)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.14); }
 .zodo-crm-v2 .ws-input-wrap select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; }
 .zodo-crm-v2 .ws-chev { position: absolute; right: 12px; font-size: 11px; color: hsl(var(--muted-foreground)); pointer-events: none; }
 .zodo-crm-v2 .ws-eye { position: absolute; right: 8px; border: none; background: transparent; color: hsl(var(--muted-foreground)); cursor: pointer; padding: 6px; font-size: 14px; transition: color 0.2s; }
@@ -12783,7 +12783,7 @@ height: 60px;
 .zodo-crm-v2 .ws-tpl-card h3 { font-size: 15.5px; font-weight: 800; color: hsl(var(--foreground)); }
 .zodo-crm-v2 .ws-tpl-sub { margin: 6px 0 14px; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
 .zodo-crm-v2 .ws-tpl-row { display: flex; align-items: center; gap: 12px; background: hsl(var(--soft)); border: 1px solid hsl(var(--primary) / 0.2); border-radius: 13px; padding: 11px 12px; margin-bottom: 10px; transition: 0.2s; }
-.zodo-crm-v2 .ws-tpl-row:hover { border-color: hsl(var(--primary) / 0.2); box-shadow: 0 4px 12px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .ws-tpl-row:hover { border-color: hsl(var(--primary) / 0.2); box-shadow: 0 4px 12px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .ws-tpl-ico { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex: 0 0 auto; }
 .zodo-crm-v2 .ws-tpl-ico.purple { background: hsl(var(--primary-soft)); color: hsl(var(--primary)); }
 .zodo-crm-v2 .ws-tpl-ico.pink { background: hsl(var(--pink-soft)); color: hsl(var(--pink)); }
@@ -12837,7 +12837,7 @@ height: 60px;
 .zodo-crm-v2 .hc-top-search { position: relative; display: flex; align-items: center; margin-left: auto; width: min(320px, 30vw); }
 .zodo-crm-v2 .hc-top-search > i { position: absolute; left: 12px; color: hsl(var(--muted-foreground)); font-size: 12px; pointer-events: none; }
 .zodo-crm-v2 .hc-top-search input { width: 100%; height: 40px; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 0 62px 0 34px; font: inherit; font-size: 12.5px; color: hsl(var(--foreground)); transition: border-color 0.2s, box-shadow 0.2s; }
-.zodo-crm-v2 .hc-top-search input:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.14); }
+.zodo-crm-v2 .hc-top-search input:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.14); }
 .zodo-crm-v2 .hc-kbd-pair { position: absolute; right: 10px; display: flex; gap: 4px; pointer-events: none; }
 .zodo-crm-v2 .hc-kbd-pair kbd, .zodo-crm-v2 .hc-keys kbd { min-width: 20px; height: 20px; padding: 0 6px; border: 1px solid hsl(var(--border)); border-bottom-width: 2px; border-radius: 5px; background: hsl(var(--soft)); color: hsl(var(--muted-foreground)); font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-family: inherit; }
 
@@ -12847,12 +12847,12 @@ height: 60px;
 .zodo-crm-v2 .hc-hero-title { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; color: hsl(var(--foreground)); letter-spacing: -0.4px; }
 .zodo-crm-v2 .hc-hero-title span { color: hsl(var(--primary)); }
 .zodo-crm-v2 .hc-hero-sub { margin: 8px 0 18px; font-size: 13.5px; color: hsl(var(--ink-2)); }
-.zodo-crm-v2 .hc-search-big { position: relative; display: flex; align-items: center; max-width: 560px; background: hsl(var(--card)); border-radius: 14px; box-shadow: 0 10px 24px rgba(108, 92, 231, 0.16); padding: 6px 6px 6px 40px; }
+.zodo-crm-v2 .hc-search-big { position: relative; display: flex; align-items: center; max-width: 560px; background: hsl(var(--card)); border-radius: 14px; box-shadow: 0 10px 24px rgba(1, 172, 226, 0.16); padding: 6px 6px 6px 40px; }
 .zodo-crm-v2 .hc-search-big > i { position: absolute; left: 14px; color: hsl(var(--muted-foreground)); font-size: 13px; pointer-events: none; }
 .zodo-crm-v2 .hc-search-big input { flex: 1; border: none; height: 40px; font: inherit; font-size: 13px; color: hsl(var(--foreground)); background: transparent; min-width: 0; }
 .zodo-crm-v2 .hc-search-big input:focus { outline: none; }
 .zodo-crm-v2 .hc-search-btn { display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 10px; padding: 10px 18px; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; background: linear-gradient(135deg, #7c5cf0, #4413f6); font-family: inherit; transition: 0.2s; }
-.zodo-crm-v2 .hc-search-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 16px rgba(108, 92, 231, 0.35); }
+.zodo-crm-v2 .hc-search-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 16px rgba(1, 172, 226, 0.35); }
 .zodo-crm-v2 .hc-popular { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
 .zodo-crm-v2 .hc-popular-label { font-size: 12px; font-weight: 700; color: hsl(var(--ink-2)); margin-right: 4px; }
 .zodo-crm-v2 .hc-pill { background: hsl(var(--card)); border: 1px solid hsl(var(--primary) / 0.2); color: hsl(var(--ink-2)); border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: inherit; }
@@ -12865,7 +12865,7 @@ height: 60px;
 .zodo-crm-v2 .hc-sec-title { margin: 26px 26px 12px; font-size: 16px; font-weight: 800; color: hsl(var(--foreground)); }
 .zodo-crm-v2 .hc-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 26px; }
 .zodo-crm-v2 .hc-cat { display: flex; gap: 14px; align-items: flex-start; text-align: left; background: hsl(var(--card)); border: 1px solid hsl(var(--primary) / 0.2); border-radius: 16px; padding: 18px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 14px rgba(31, 41, 64, 0.04); font-family: inherit; }
-.zodo-crm-v2 .hc-cat:hover { transform: translateY(-3px); border-color: hsl(var(--primary) / 0.2); box-shadow: 0 12px 26px rgba(108, 92, 231, 0.14); }
+.zodo-crm-v2 .hc-cat:hover { transform: translateY(-3px); border-color: hsl(var(--primary) / 0.2); box-shadow: 0 12px 26px rgba(1, 172, 226, 0.14); }
 .zodo-crm-v2 .hc-cat-ico { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .zodo-crm-v2 .hc-cat-ico svg { width: 34px; height: 34px; }
 .zodo-crm-v2 .hc-cat-ico.yellow { background: hsl(var(--warning-soft)); }
@@ -12944,7 +12944,7 @@ height: 60px;
 .zodo-crm-v2 .hc-contact-card p { font-size: 12px; color: hsl(var(--muted-foreground)); margin: 6px 0 14px; }
 .zodo-crm-v2 .hc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 240px; border: none; border-radius: 11px; padding: 11px 18px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; transition: 0.2s; text-decoration: none; font-family: inherit; }
 .zodo-crm-v2 .hc-btn:hover { transform: translateY(-2px); }
-.zodo-crm-v2 .hc-btn.purple { background: linear-gradient(135deg, #7c5cf0, #4413f6); box-shadow: 0 8px 18px rgba(108, 92, 231, 0.3); }
+.zodo-crm-v2 .hc-btn.purple { background: linear-gradient(135deg, #7c5cf0, #4413f6); box-shadow: 0 8px 18px rgba(1, 172, 226, 0.3); }
 .zodo-crm-v2 .hc-btn.green { background: linear-gradient(135deg, #34d379, #22c55e); box-shadow: 0 8px 18px rgba(34, 197, 94, 0.28); }
 .zodo-crm-v2 .hc-btn.blue { background: linear-gradient(135deg, #5b8bf9, #2563eb); box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28); }
 .zodo-crm-v2 .hc-contact-status { margin-top: 12px; display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; }
@@ -13043,7 +13043,7 @@ height: 60px;
 .zodo-crm-v2 .um-sidebar .sidebar-subnav .subnav-item { color: hsl(var(--muted-foreground)); }
 .zodo-crm-v2 .um-sidebar .sidebar-subnav .subnav-item a { color: inherit; text-decoration: none; }
 .zodo-crm-v2 .um-sidebar .sidebar-subnav .subnav-item:hover { color: hsl(var(--primary)); }
-.zodo-crm-v2 .um-sidebar .sidebar-subnav .subnav-item.active { background: rgba(108, 92, 231, 0.12); color: hsl(var(--primary)); font-weight: 600; }
+.zodo-crm-v2 .um-sidebar .sidebar-subnav .subnav-item.active { background: rgba(1, 172, 226, 0.12); color: hsl(var(--primary)); font-weight: 600; }
 .zodo-crm-v2 .um-hide { display: none !important; }
 
 .zodo-crm-v2 .um-head { margin-right: auto; min-width: 0; }
@@ -13097,7 +13097,7 @@ height: 60px;
 .zodo-crm-v2 .um-select-wrap i { position: absolute; right: 11px; top: 50%; translate: 0 -50%; font-size: 10px; color: hsl(var(--muted-foreground)); pointer-events: none; }
 .zodo-crm-v2 .um-view-toggle { display: flex; gap: 6px; }
 .zodo-crm-v2 .um-view-toggle button, .zodo-crm-v2 .um-refresh { width: 38px; height: 38px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--muted-foreground)); cursor: pointer; transition: 0.2s; font-size: 13px; }
-.zodo-crm-v2 .um-view-toggle button.active { background: hsl(var(--primary)); border-color: hsl(var(--primary)); color: #fff; box-shadow: 0 6px 14px rgba(108, 92, 231, 0.35); }
+.zodo-crm-v2 .um-view-toggle button.active { background: hsl(var(--primary)); border-color: hsl(var(--primary)); color: #fff; box-shadow: 0 6px 14px rgba(1, 172, 226, 0.35); }
 .zodo-crm-v2 .um-view-toggle button:not(.active):hover, .zodo-crm-v2 .um-refresh:hover { color: hsl(var(--primary)); border-color: hsl(var(--primary)); }
 .zodo-crm-v2 .um-refresh.spin i { display: inline-block; animation: umspin 0.7s linear; }
 @keyframes umspin { to { transform: rotate(360deg); } }
@@ -13186,7 +13186,7 @@ height: 60px;
 .zodo-crm-v2 .um-help-card { background: linear-gradient(135deg, #efecfe, #e7e4fd); border-radius: 16px; padding: 16px; display: flex; gap: 10px; align-items: center; }
 .zodo-crm-v2 .um-help-txt { flex: 1; min-width: 0; }
 .zodo-crm-v2 .um-help-txt p { font-size: 11.5px; color: hsl(var(--ink-2)); margin-bottom: 12px; }
-.zodo-crm-v2 .um-help-btn { background: hsl(var(--primary)); color: #fff; border: none; border-radius: 10px; padding: 9px 14px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 16px rgba(108, 92, 231, 0.3); transition: 0.2s; }
+.zodo-crm-v2 .um-help-btn { background: hsl(var(--primary)); color: #fff; border: none; border-radius: 10px; padding: 9px 14px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 16px rgba(1, 172, 226, 0.3); transition: 0.2s; }
 .zodo-crm-v2 .um-help-btn:hover { transform: translateY(-1px); }
 .zodo-crm-v2 .um-help-card svg { width: 104px; flex: 0 0 auto; }
 
@@ -13231,7 +13231,7 @@ height: 60px;
 .zodo-crm-v2 .um-modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
 .zodo-crm-v2 .um-modal-body > label { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; font-weight: 700; color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .um-input { border: 1px solid hsl(var(--border)); border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 12.5px; font-weight: 500; color: hsl(var(--foreground)); outline: none; background: hsl(var(--card)); width: 100%; }
-.zodo-crm-v2 .um-input:focus { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .um-input:focus { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 textarea.um-input { resize: vertical; }
 .zodo-crm-v2 .um-modal-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .zodo-crm-v2 .um-modal-2col label { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; font-weight: 700; color: hsl(var(--ink-2)); }
@@ -13241,7 +13241,7 @@ height: 60px;
 .zodo-crm-v2 .um-btn { border: none; border-radius: 11px; padding: 10px 16px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
 .zodo-crm-v2 .um-btn.ghost { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .um-btn.ghost:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
-.zodo-crm-v2 .um-btn.purple { background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; box-shadow: 0 8px 18px rgba(108, 92, 231, 0.3); }
+.zodo-crm-v2 .um-btn.purple { background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; box-shadow: 0 8px 18px rgba(1, 172, 226, 0.3); }
 .zodo-crm-v2 .um-btn.purple:hover { transform: translateY(-1px); }
 .zodo-crm-v2 .um-btn.danger { background: hsl(var(--destructive)); color: #fff; }
 .zodo-crm-v2 .um-confirm-msg { font-size: 13px; color: hsl(var(--ink-2)); line-height: 1.55; }
@@ -13302,9 +13302,9 @@ height: 60px;
 .zodo-crm-v2 .lr-sidebar .sidebar-subnav .subnav-item { color: hsl(var(--muted-foreground)); }
 .zodo-crm-v2 .lr-sidebar .sidebar-subnav .subnav-item a { color: inherit; text-decoration: none; }
 .zodo-crm-v2 .lr-sidebar .sidebar-subnav .subnav-item:hover { color: hsl(var(--primary)); }
-.zodo-crm-v2 .lr-sidebar .sidebar-subnav .subnav-item.active { background: rgba(108, 92, 231, 0.12); color: hsl(var(--primary)); font-weight: 600; }
+.zodo-crm-v2 .lr-sidebar .sidebar-subnav .subnav-item.active { background: rgba(1, 172, 226, 0.12); color: hsl(var(--primary)); font-weight: 600; }
 .zodo-crm-v2 .lr-hc-hl, .zodo-crm-v2 .lr-hc-hl a { color: hsl(var(--primary)); }
-.zodo-crm-v2 .lr-hc-hl { background: rgba(108, 92, 231, 0.10); border-radius: 10px; }
+.zodo-crm-v2 .lr-hc-hl { background: rgba(1, 172, 226, 0.10); border-radius: 10px; }
 /* Header */
 .zodo-crm-v2 .lr-head { margin-right: auto; min-width: 0; }
 .zodo-crm-v2 .lr-page-title { font-size: clamp(20px, 1.6vw, 26px); font-weight: 800; color: hsl(var(--foreground)); }
@@ -13348,7 +13348,7 @@ height: 60px;
 .zodo-crm-v2 .lr-count.red { background: hsl(var(--destructive-soft)); color: hsl(var(--destructive-ink)); }
 .zodo-crm-v2 .lr-view-toggle { margin-left: auto; display: flex; gap: 6px; }
 .zodo-crm-v2 .lr-view-toggle button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--muted-foreground)); cursor: pointer; font-size: 13px; }
-.zodo-crm-v2 .lr-view-toggle button.active { background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; border-color: transparent; box-shadow: 0 6px 14px rgba(108, 92, 231, 0.3); }
+.zodo-crm-v2 .lr-view-toggle button.active { background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; border-color: transparent; box-shadow: 0 6px 14px rgba(1, 172, 226, 0.3); }
 /* Filter bar */
 .zodo-crm-v2 .lr-filterbar { display: flex; gap: 10px; align-items: center; background: hsl(var(--card)); border: 1px solid hsl(var(--primary) / 0.2); border-radius: 14px; padding: 12px; margin-top: 12px; }
 .zodo-crm-v2 .lr-search { flex: 1; display: flex; align-items: center; gap: 8px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 11px; padding: 0 12px; height: 40px; }
@@ -13479,11 +13479,11 @@ height: 60px;
 /* Banners */
 .zodo-crm-v2 .lr-two-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
 .zodo-crm-v2 .lr-banner { position: relative; display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, #ede9fe, #f3f0ff); border: 1px solid hsl(var(--primary) / 0.2); border-radius: 18px; padding: 20px; overflow: hidden; }
-.zodo-crm-v2 .lr-banner-ico { width: 44px; height: 44px; border-radius: 12px; background: hsl(var(--card)); color: hsl(var(--primary)); display: inline-flex; align-items: center; justify-content: center; font-size: 17px; flex: none; box-shadow: 0 6px 14px rgba(108, 92, 231, 0.15); }
+.zodo-crm-v2 .lr-banner-ico { width: 44px; height: 44px; border-radius: 12px; background: hsl(var(--card)); color: hsl(var(--primary)); display: inline-flex; align-items: center; justify-content: center; font-size: 17px; flex: none; box-shadow: 0 6px 14px rgba(1, 172, 226, 0.15); }
 .zodo-crm-v2 .lr-banner-txt { flex: 1; min-width: 0; }
 .zodo-crm-v2 .lr-banner-txt h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .lr-banner-txt p { margin: 0 0 12px; font-size: 12px; color: hsl(var(--muted-foreground)); line-height: 1.55; font-weight: 500; }
-.zodo-crm-v2 .lr-solid-btn { border: none; border-radius: 11px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 10px 16px; cursor: pointer; box-shadow: 0 8px 18px rgba(108, 92, 231, 0.3); transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+.zodo-crm-v2 .lr-solid-btn { border: none; border-radius: 11px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 10px 16px; cursor: pointer; box-shadow: 0 8px 18px rgba(1, 172, 226, 0.3); transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
 .zodo-crm-v2 .lr-solid-btn:hover { transform: translateY(-1px); }
 .zodo-crm-v2 .lr-solid-btn.big { padding: 12px 20px; font-size: 13px; }
 .zodo-crm-v2 .lr-banner-art { flex: 0 0 96px; }
@@ -13525,7 +13525,7 @@ height: 60px;
 .zodo-crm-v2 .lr-modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .zodo-crm-v2 .lr-modal-body label { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; font-weight: 700; color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .lr-input { border: 1px solid hsl(var(--border)); border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 12.5px; font-weight: 500; color: hsl(var(--foreground)); outline: none; background: hsl(var(--card)); width: 100%; }
-.zodo-crm-v2 .lr-input:focus { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .lr-input:focus { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 textarea.lr-input { resize: vertical; }
 .zodo-crm-v2 .lr-modal-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .zodo-crm-v2 .lr-duration { background: hsl(var(--primary-soft)); color: hsl(var(--primary)); border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -13533,7 +13533,7 @@ height: 60px;
 .zodo-crm-v2 .lr-btn { border: none; border-radius: 11px; padding: 10px 16px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
 .zodo-crm-v2 .lr-btn.ghost { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .lr-btn.ghost:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
-.zodo-crm-v2 .lr-btn.purple { background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; box-shadow: 0 8px 18px rgba(108, 92, 231, 0.3); }
+.zodo-crm-v2 .lr-btn.purple { background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; box-shadow: 0 8px 18px rgba(1, 172, 226, 0.3); }
 .zodo-crm-v2 .lr-btn.danger { background: hsl(var(--destructive)); color: #fff; }
 .zodo-crm-v2 .lr-confirm-msg { font-size: 13px; color: hsl(var(--ink-2)); line-height: 1.55; margin: 0; }
 .zodo-crm-v2 .lr-view-hero { display: flex; gap: 12px; align-items: center; }
@@ -13651,11 +13651,11 @@ height: 60px;
 .zodo-crm-v2 .sx-row2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.8fr); gap: 14px; margin-top: 14px; }
 .zodo-crm-v2 .sx-seg { display: flex; background: hsl(var(--soft-2)); border-radius: 10px; padding: 3px; gap: 2px; }
 .zodo-crm-v2 .sx-seg button { border: none; background: transparent; font: inherit; font-size: 11.5px; font-weight: 700; color: hsl(var(--ink-2)); padding: 7px 14px; border-radius: 8px; cursor: pointer; }
-.zodo-crm-v2 .sx-seg button.active { background: hsl(var(--primary)); color: #fff; box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3); }
+.zodo-crm-v2 .sx-seg button.active { background: hsl(var(--primary)); color: #fff; box-shadow: 0 4px 10px rgba(1, 172, 226, 0.3); }
 /* Revenue chart */
 .zodo-crm-v2 .sx-rev-chart { position: relative; }
 .zodo-crm-v2 .sx-rev-chart svg { width: 100%; height: auto; display: block; }
-.zodo-crm-v2 .sx-tip { position: absolute; background: hsl(var(--primary)); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800; text-align: center; box-shadow: 0 10px 22px rgba(108, 92, 231, 0.4); pointer-events: none; transform: translate(-50%, -115%); white-space: nowrap; z-index: 5; }
+.zodo-crm-v2 .sx-tip { position: absolute; background: hsl(var(--primary)); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800; text-align: center; box-shadow: 0 10px 22px rgba(1, 172, 226, 0.4); pointer-events: none; transform: translate(-50%, -115%); white-space: nowrap; z-index: 5; }
 .zodo-crm-v2 .sx-tip small { display: block; font-size: 10px; font-weight: 600; opacity: 0.85; }
 .zodo-crm-v2 .sx-tip::after { content: ''; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); border: 5px solid transparent; border-top-color: hsl(var(--primary)); border-bottom: 0; }
 /* Win rate bars */
@@ -13706,7 +13706,7 @@ height: 60px;
 .zodo-crm-v2 .sx-boost { position: relative; overflow: hidden; background: linear-gradient(160deg, #e9e4ff, #f3f0ff); border: 1px solid hsl(var(--primary) / 0.2); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
 .zodo-crm-v2 .sx-boost h3 { margin: 0; font-size: 15px; font-weight: 800; color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .sx-boost p { margin: 0; font-size: 12px; color: hsl(var(--muted-foreground)); line-height: 1.55; font-weight: 500; }
-.zodo-crm-v2 .sx-boost-btn { align-self: flex-start; border: none; border-radius: 11px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 10px 16px; cursor: pointer; box-shadow: 0 8px 18px rgba(108, 92, 231, 0.3); transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+.zodo-crm-v2 .sx-boost-btn { align-self: flex-start; border: none; border-radius: 11px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 10px 16px; cursor: pointer; box-shadow: 0 8px 18px rgba(1, 172, 226, 0.3); transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
 .zodo-crm-v2 .sx-boost-btn:hover { transform: translateY(-1px); }
 .zodo-crm-v2 .sx-boost-art { position: absolute; right: -12px; bottom: -6px; width: 150px; }
 /* Table */
@@ -13834,7 +13834,7 @@ height: 60px;
 .zodo-crm-v2 .an-banner h3 { margin: 0; font-size: 17px; font-weight: 800; color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .an-banner p { margin: 4px 0 0; font-size: 12px; color: hsl(var(--muted-foreground)); font-weight: 600; }
 .zodo-crm-v2 .an-banner p b { color: hsl(var(--ink-2)); }
-.zodo-crm-v2 .an-report-btn { margin-left: auto; border: none; border-radius: 11px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 11px 18px; cursor: pointer; box-shadow: 0 8px 18px rgba(108, 92, 231, 0.3); transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.zodo-crm-v2 .an-report-btn { margin-left: auto; border: none; border-radius: 11px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 11px 18px; cursor: pointer; box-shadow: 0 8px 18px rgba(1, 172, 226, 0.3); transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; flex: none; }
 .zodo-crm-v2 .an-report-btn:hover { transform: translateY(-1px); }
 .zodo-crm-v2 .an-target-art { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 150px; pointer-events: none; }
 /* Analytics responsive */
@@ -13885,7 +13885,7 @@ height: 60px;
 .zodo-crm-v2 .cf-header-right { gap: 14px; }
 .zodo-crm-v2 .cf-search { flex: 0 1 420px; border-radius: 12px; background: hsl(var(--soft)); }
 .zodo-crm-v2 .cf-help-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid hsl(var(--line-2)); background: hsl(var(--card)); color: hsl(var(--ink-2)); font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
-.zodo-crm-v2 .cf-help-btn:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(108, 92, 231, 0.15); }
+.zodo-crm-v2 .cf-help-btn:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(1, 172, 226, 0.15); }
 
 /* sidebar tweaks */
 .zodo-crm-v2 .cf-subnav .subnav-item a { color: inherit; text-decoration: none; }
@@ -13917,7 +13917,7 @@ height: 60px;
 .zodo-crm-v2 .cf-logo-actions { display: flex; gap: 12px; margin-top: 16px; }
 .zodo-crm-v2 .cf-btn-outline, .zodo-crm-v2 .cf-btn-danger { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; padding: 12px 14px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; }
 .zodo-crm-v2 .cf-btn-outline { background: hsl(var(--card)); border: 1px solid hsl(var(--line-2)); color: hsl(var(--ink-2)); }
-.zodo-crm-v2 .cf-btn-outline:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(108, 92, 231, 0.14); }
+.zodo-crm-v2 .cf-btn-outline:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); box-shadow: 0 4px 12px rgba(1, 172, 226, 0.14); }
 .zodo-crm-v2 .cf-btn-danger { background: hsl(var(--destructive-soft)); border: 1px solid hsl(var(--destructive) / 0.35); color: hsl(var(--destructive-ink)); }
 .zodo-crm-v2 .cf-btn-danger:hover { background: hsl(var(--destructive-soft)); box-shadow: 0 4px 12px rgba(239, 91, 91, 0.16); }
 
@@ -13947,7 +13947,7 @@ height: 60px;
 .zodo-crm-v2 .cf-field-body label { display: block; font-size: 13px; font-weight: 600; color: hsl(var(--ink-2)); margin-bottom: 8px; }
 .zodo-crm-v2 .cf-field-body input, .zodo-crm-v2 .cf-field-body textarea { width: 100%; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); border-radius: 12px; padding: 14px 16px; font-size: 13.5px; color: hsl(var(--ink-2)); font-family: inherit; box-shadow: inset 0 1px 2px rgba(30, 42, 74, 0.04); outline: none; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
 .zodo-crm-v2 .cf-field-body textarea { resize: none; line-height: 1.45; }
-.zodo-crm-v2 .cf-field-body input:focus, .zodo-crm-v2 .cf-field-body textarea:focus { border-color: hsl(var(--primary)); background: hsl(var(--card)); box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .cf-field-body input:focus, .zodo-crm-v2 .cf-field-body textarea:focus { border-color: hsl(var(--primary)); background: hsl(var(--card)); box-shadow: 0 0 0 4px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .cf-field-body small { display: block; margin-top: 8px; font-size: 11.5px; color: hsl(var(--ink-2)); }
 .zodo-crm-v2 .cf-map-art { position: absolute; right: 6px; bottom: 26px; width: 172px; pointer-events: none; }
 .zodo-crm-v2 .cf-map-art svg { width: 100%; height: auto; display: block; }
@@ -14119,7 +14119,7 @@ height: 60px;
 .zodo-crm-v2 .ig-int-search { display: flex; align-items: center; gap: 8px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 9px 14px; flex: 0 0 260px; transition: border-color 0.2s, box-shadow 0.2s; }
 .zodo-crm-v2 .ig-int-search i { color: hsl(var(--ink-2)); font-size: 12px; }
 .zodo-crm-v2 .ig-int-search input { border: none; outline: none; background: transparent; font-size: 12.5px; font-family: inherit; color: hsl(var(--ink-2)); width: 100%; }
-.zodo-crm-v2 .ig-int-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12); }
+.zodo-crm-v2 .ig-int-search:focus-within { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226, 0.12); }
 .zodo-crm-v2 .ig-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .zodo-crm-v2 .ig-int-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; transition: all 0.2s; }
 .zodo-crm-v2 .ig-int-card:hover { transform: translateY(-3px); border-color: hsl(var(--primary) / 0.2); box-shadow: 0 12px 26px rgba(93, 76, 214, 0.12); }
@@ -14207,7 +14207,7 @@ height: 60px;
 .zodo-crm-v2 .si-avatar-svg { width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; }
 .zodo-crm-v2 .si-page { padding: 26px 30px 40px; }
 .zodo-crm-v2 .si-page-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.zodo-crm-v2 .si-page-ico { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; box-shadow: 0 8px 18px rgba(108,92,231,0.28); flex: 0 0 auto; }
+.zodo-crm-v2 .si-page-ico { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; box-shadow: 0 8px 18px rgba(1, 172, 226,0.28); flex: 0 0 auto; }
 .zodo-crm-v2 .si-page-head h1 { font-size: 28px; font-weight: 800; color: hsl(var(--ink-2)); margin: 0; line-height: 1.15; }
 .zodo-crm-v2 .si-page-head p { margin: 3px 0 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
 .zodo-crm-v2 .si-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; background: linear-gradient(135deg, #F7F5FF 0%, #EEF0FF 100%); border: 1px solid hsl(var(--primary) / 0.2); border-radius: 20px; padding: 28px 32px; margin-bottom: 20px; position: relative; overflow: hidden; }
@@ -14308,7 +14308,7 @@ height: 60px;
 .zodo-crm-v2 .cn-page { padding: 26px 30px 60px; }
 .zodo-crm-v2 .cn-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 8px; }
 .zodo-crm-v2 .cn-hero-title { display: flex; align-items: center; gap: 14px; }
-.zodo-crm-v2 .cn-hero-ico { width: 46px; height: 46px; border-radius: 13px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 8px 18px rgba(108,92,231,0.28); transform: rotate(-8deg); flex: 0 0 auto; }
+.zodo-crm-v2 .cn-hero-ico { width: 46px; height: 46px; border-radius: 13px; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 8px 18px rgba(1, 172, 226,0.28); transform: rotate(-8deg); flex: 0 0 auto; }
 .zodo-crm-v2 .cn-hero h1 { font-size: 30px; font-weight: 800; color: hsl(var(--ink-2)); margin: 0; }
 .zodo-crm-v2 .cn-hero-copy p { margin: 8px 0 0 60px; font-size: 13.5px; color: hsl(var(--muted-foreground)); }
 .zodo-crm-v2 .cn-hero-art { width: 520px; max-width: 48%; flex: 0 0 auto; }
@@ -14433,8 +14433,8 @@ height: 60px;
 .zodo-crm-v2 .ae-live { color: hsl(var(--success-ink)); border-color: hsl(var(--line-2)); background: hsl(var(--soft)); }
 .zodo-crm-v2 .ae-live i { font-size: 10px; }
 .zodo-crm-v2 .ae-live:hover { border-color: hsl(var(--success)); color: hsl(var(--success-ink)); }
-.zodo-crm-v2 .ae-primary { display: inline-flex; align-items: center; gap: 8px; border: none; background: linear-gradient(135deg, #5134C7, #7B5BEA); color: #fff; font: 700 12.5px var(--font-ref); border-radius: 11px; padding: 11px 18px; cursor: pointer; box-shadow: 0 8px 18px rgba(108,92,231,0.25); transition: transform .15s ease, box-shadow .15s ease; }
-.zodo-crm-v2 .ae-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(108,92,231,0.32); }
+.zodo-crm-v2 .ae-primary { display: inline-flex; align-items: center; gap: 8px; border: none; background: linear-gradient(135deg, #5134C7, #7B5BEA); color: #fff; font: 700 12.5px var(--font-ref); border-radius: 11px; padding: 11px 18px; cursor: pointer; box-shadow: 0 8px 18px rgba(1, 172, 226,0.25); transition: transform .15s ease, box-shadow .15s ease; }
+.zodo-crm-v2 .ae-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(1, 172, 226,0.32); }
 .zodo-crm-v2 .ae-page { padding: 24px 26px 40px; }
 .zodo-crm-v2 .ae-body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
 .zodo-crm-v2 .ae-main { min-width: 0; }
@@ -15240,7 +15240,7 @@ height: 60px;
 .zodo-crm-v2 .ae-field { display: block; margin-bottom: 13px; }
 .zodo-crm-v2 .ae-field small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin-bottom: 6px; }
 .zodo-crm-v2 .ae-field input, .zodo-crm-v2 .ae-field select { width: 100%; border: 1px solid hsl(var(--line-2)); border-radius: 11px; padding: 11px 12px; font: 600 12.5px var(--font-ref); color: hsl(var(--ink-2)); outline: none; background: hsl(var(--card)); }
-.zodo-crm-v2 .ae-field input:focus, .zodo-crm-v2 .ae-field select:focus { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(108,92,231,0.12); }
+.zodo-crm-v2 .ae-field input:focus, .zodo-crm-v2 .ae-field select:focus { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px rgba(1, 172, 226,0.12); }
 .zodo-crm-v2 .ae-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .zodo-crm-v2 .ae-modal-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .zodo-crm-v2 .ae-btn-cancel { border: 1.5px solid hsl(var(--line-2)); background: hsl(var(--card)); color: hsl(var(--ink-2)); font: 700 12.5px var(--font-ref); border-radius: 11px; padding: 10px 18px; cursor: pointer; }
@@ -15381,7 +15381,7 @@ height: 60px;
 .zodo-crm-v2 .mp-promo { margin-top: 16px; background: linear-gradient(120deg, #ece8fb, #e5e4ff 60%, #e8f0fe); border-radius: 18px; padding: 26px 30px; display: flex; align-items: center; justify-content: space-between; gap: 20px; position: relative; overflow: hidden; }
 .zodo-crm-v2 .mp-promo-text h2 { font-size: 19px; font-weight: 800; color: hsl(var(--primary)); margin: 0; line-height: 1.45; }
 .zodo-crm-v2 .mp-promo-text p { font-size: 12.5px; color: hsl(var(--muted-foreground)); margin: 8px 0 14px; }
-.zodo-crm-v2 .mp-promo-btn { display: inline-flex; gap: 8px; align-items: center; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; border-radius: 10px; padding: 10px 18px; font-size: 12.5px; font-weight: 700; text-decoration: none; transition: .2s; box-shadow: 0 10px 22px rgba(108, 92, 231, .35); }
+.zodo-crm-v2 .mp-promo-btn { display: inline-flex; gap: 8px; align-items: center; background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; border-radius: 10px; padding: 10px 18px; font-size: 12.5px; font-weight: 700; text-decoration: none; transition: .2s; box-shadow: 0 10px 22px rgba(1, 172, 226, .35); }
 .zodo-crm-v2 .mp-promo-btn:hover { transform: translateY(-2px); }
 .zodo-crm-v2 .mp-promo-art { width: 320px; flex: 0 0 auto; }
 .zodo-crm-v2 .mp-promo-art svg { width: 100%; }
@@ -15402,7 +15402,7 @@ height: 60px;
 .zodo-crm-v2 .mp-modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
 .zodo-crm-v2 .mp-btn-cancel { background: hsl(var(--card)); border: 1.5px solid hsl(var(--primary) / 0.2); color: hsl(var(--ink-2)); border-radius: 10px; padding: 9px 16px; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; transition: .2s; }
 .zodo-crm-v2 .mp-btn-cancel:hover { background: hsl(var(--soft)); }
-.zodo-crm-v2 .mp-btn-save { background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; border: none; border-radius: 10px; padding: 9px 18px; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; font-family: inherit; box-shadow: 0 8px 18px rgba(108, 92, 231, .3); transition: .2s; }
+.zodo-crm-v2 .mp-btn-save { background: linear-gradient(135deg, #4413f6, #8a6cf6); color: #fff; border: none; border-radius: 10px; padding: 9px 18px; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; font-family: inherit; box-shadow: 0 8px 18px rgba(1, 172, 226, .3); transition: .2s; }
 .zodo-crm-v2 .mp-btn-save:hover { transform: translateY(-1px); }
 @media (max-width: 1400px) {
   .zodo-crm-v2 .mp-hero-art { width: 260px; }
@@ -16008,7 +16008,7 @@ height: 60px;
 }
 .zodo-crm-v2 .api-key-row:hover {
   border-color: hsl(var(--primary) / 0.2);
-  box-shadow: 0 6px 18px rgba(108, 92, 231, 0.04);
+  box-shadow: 0 6px 18px rgba(1, 172, 226, 0.04);
 }
 .zodo-crm-v2 .api-key-row.revoked-state {
   opacity: 0.85;
@@ -18345,7 +18345,7 @@ height: 60px;
   .zodo-crm-v2 .ir-page .ir-row:hover {
     transform: translateY(-2px);
     border-color: hsl(var(--primary) / 0.2);
-    box-shadow: 0 12px 26px rgba(108, 92, 231, .12);
+    box-shadow: 0 12px 26px rgba(1, 172, 226, .12);
   }
 
   /* status-driven accent bar so each card is scannable at a glance */
@@ -18579,7 +18579,7 @@ height: 60px;
   .zodo-crm-v2 .ci-page .ci-strip-item:hover {
     transform: translateY(-2px);
     border-color: hsl(var(--primary) / 0.2);
-    box-shadow: 0 10px 22px rgba(108, 92, 231, 0.1);
+    box-shadow: 0 10px 22px rgba(1, 172, 226, 0.1);
   }
   .zodo-crm-v2 .ci-page .ci-strip-icon { width: 54px; height: 54px; font-size: 24px; border-radius: 15px; display: flex; align-items: center; justify-content: center; line-height: 1; }
   .zodo-crm-v2 .ci-page .ci-strip-item strong { font-size: 12.5px; line-height: 1.3; }

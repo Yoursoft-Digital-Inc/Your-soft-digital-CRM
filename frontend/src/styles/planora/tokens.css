@@ -1,5 +1,6 @@
 /* ============================================================
-   Planora raw tokens (Dashboard 26 template, src/styles/tokens.css)
+   Planora raw tokens (Dashboard 26 template, src/styles/tokens.css),
+   coloured with the Zodo brand scales from styles/brand.css.
    Prefixed --pl-* so they never collide with legacy CRM styles.
    Light is the reference; `.dark` (next-themes) swaps the dark set.
    shadcn/Tailwind HSL variables in index.css map onto these values.
@@ -7,60 +8,65 @@
 :root {
   --pl-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
 
-  /* surfaces */
-  --pl-page: #e7e8f3;
-  --pl-shell: #f7f7fc;
+  /* surfaces — cool greys from the Zodo neutral scale (styles/brand.css) */
+  --pl-page: var(--neutral-200);
+  --pl-shell: var(--neutral-50);
   --pl-card: #ffffff;
-  --pl-card-2: #fbfbfe;
-  --pl-soft: #f3f3fa;
-  --pl-soft-2: #ebebf6;
-  --pl-soft-3: #dfdfee;
-  --pl-line: #ececf5;
-  --pl-line-2: #e2e2ef;
+  --pl-card-2: #fbfdfe;
+  --pl-soft: var(--neutral-100);
+  --pl-soft-2: color-mix(in srgb, var(--neutral-100) 50%, var(--neutral-200));
+  --pl-soft-3: var(--neutral-200);
+  --pl-line: color-mix(in srgb, var(--neutral-100) 40%, var(--neutral-200));
+  --pl-line-2: var(--neutral-200);
 
   /* text */
-  --pl-ink: #17193a;
-  --pl-ink-2: #3a3d5c;
-  --pl-muted: #9395b3;
-  --pl-faint: #c3c4d9;
+  --pl-ink: var(--neutral-900);
+  --pl-ink-2: var(--neutral-700);
+  --pl-muted: var(--neutral-500);
+  --pl-faint: var(--neutral-300);
 
   /* the dark primary button flips to light in dark mode */
-  --pl-solid: #141836;
+  --pl-solid: var(--neutral-900);
   --pl-on-solid: #ffffff;
 
-  /* accent (violet) */
-  --pl-accent: #6c63f0;
-  --pl-accent-2: #9089f8;
-  --pl-accent-deep: #564ce0;
+  /* accent — Zodo blue by default. --pl-accent is for fills and marks,
+     --pl-accent-text is the same hue dark enough to read as text, and
+     --pl-on-accent is the ink that sits on an accent fill (logo colours
+     are bright, so white text on them fails contrast). */
+  --pl-accent: var(--blue-500);
+  --pl-accent-2: var(--blue-400);
+  --pl-accent-deep: var(--blue-700);
+  --pl-accent-ink: var(--blue-900);
+  --pl-accent-text: var(--blue-700);
+  --pl-on-accent: var(--blue-950);
   --pl-accent-soft: color-mix(in srgb, var(--pl-accent) 11%, var(--pl-card));
-  --pl-accent-line: color-mix(in srgb, var(--pl-accent) 26%, transparent);
-  --pl-on-accent: #ffffff;
+  --pl-accent-line: color-mix(in srgb, var(--pl-accent) 30%, transparent);
 
   /* status */
-  --pl-green: #45b88f;
-  --pl-green-bg: #e1f4ec;
-  --pl-red: #e8546a;
-  --pl-red-bg: #fde6ea;
-  --pl-amber: #f0a92e;
-  --pl-amber-bg: #fdf1dc;
-  --pl-blue: #4a8af4;
-  --pl-blue-bg: #e5eefe;
-  --pl-pink: #ec6fae;
-  --pl-pink-bg: #fce7f2;
-  --pl-teal: #2fb7bf;
-  --pl-teal-bg: #ddf5f6;
+  --pl-green: var(--green-600);
+  --pl-green-bg: var(--green-50);
+  --pl-red: var(--red-500);
+  --pl-red-bg: var(--red-50);
+  --pl-amber: var(--yellow-600);
+  --pl-amber-bg: var(--yellow-50);
+  --pl-blue: var(--blue-600);
+  --pl-blue-bg: var(--blue-50);
+  --pl-pink: var(--orange-500);
+  --pl-pink-bg: var(--orange-50);
+  --pl-teal: color-mix(in srgb, var(--blue-500) 55%, var(--green-500));
+  --pl-teal-bg: color-mix(in srgb, var(--blue-50) 50%, var(--green-50));
 
-  /* chart series (template --c1..--c6) */
+  /* chart series (template --c1..--c6) — the four logo colours first */
   --pl-c1: var(--pl-accent);
-  --pl-c2: #45b88f;
-  --pl-c3: #f0a92e;
-  --pl-c4: #ec6fae;
-  --pl-c5: #4a8af4;
-  --pl-c6: #b8bad6;
+  --pl-c2: var(--orange-500);
+  --pl-c3: var(--green-500);
+  --pl-c4: var(--yellow-500);
+  --pl-c5: var(--blue-800);
+  --pl-c6: var(--neutral-300);
 
-  --pl-shadow-card: 0 1px 2px rgba(23, 25, 58, 0.025), 0 14px 34px -22px rgba(64, 60, 150, 0.22);
-  --pl-shadow-lift: 0 2px 4px rgba(23, 25, 58, 0.03), 0 22px 44px -18px rgba(64, 60, 150, 0.3);
-  --pl-shadow-pop: 0 30px 70px -24px rgba(23, 25, 58, 0.34), 0 6px 18px -8px rgba(23, 25, 58, 0.1);
+  --pl-shadow-card: 0 1px 2px rgba(16, 26, 33, 0.03), 0 14px 34px -22px rgba(0, 74, 100, 0.24);
+  --pl-shadow-lift: 0 2px 4px rgba(16, 26, 33, 0.035), 0 22px 44px -18px rgba(0, 74, 100, 0.32);
+  --pl-shadow-pop: 0 30px 70px -24px rgba(16, 26, 33, 0.34), 0 6px 18px -8px rgba(16, 26, 33, 0.1);
   --pl-shadow-accent: 0 12px 26px -12px color-mix(in srgb, var(--pl-accent) 70%, transparent);
 
   --pl-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -140,40 +146,46 @@
 }
 
 .dark {
-  --pl-page: #07081a;
-  --pl-shell: #0e1026;
-  --pl-card: #161936;
-  --pl-card-2: #191c3c;
-  --pl-soft: #1d2045;
-  --pl-soft-2: #252950;
-  --pl-soft-3: #30345e;
-  --pl-line: #22264a;
-  --pl-line-2: #2b2f58;
+  --pl-page: var(--neutral-950);
+  --pl-shell: color-mix(in srgb, var(--neutral-950) 55%, var(--neutral-900));
+  --pl-card: var(--neutral-900);
+  --pl-card-2: color-mix(in srgb, var(--neutral-900) 85%, var(--neutral-800));
+  --pl-soft: color-mix(in srgb, var(--neutral-900) 60%, var(--neutral-800));
+  --pl-soft-2: var(--neutral-800);
+  --pl-soft-3: color-mix(in srgb, var(--neutral-800) 55%, var(--neutral-700));
+  --pl-line: color-mix(in srgb, var(--neutral-900) 55%, var(--neutral-800));
+  --pl-line-2: var(--neutral-800);
 
-  --pl-ink: #eef0ff;
-  --pl-ink-2: #c8cae8;
-  --pl-muted: #8a8db6;
-  --pl-faint: #4c5080;
+  --pl-ink: var(--neutral-50);
+  --pl-ink-2: var(--neutral-300);
+  --pl-muted: var(--neutral-400);
+  --pl-faint: color-mix(in srgb, var(--neutral-700) 70%, var(--neutral-600));
 
-  --pl-solid: #eef0ff;
-  --pl-on-solid: #141836;
+  --pl-solid: var(--neutral-50);
+  --pl-on-solid: var(--neutral-900);
 
+  --pl-accent: var(--blue-400);
+  --pl-accent-2: var(--blue-300);
+  --pl-accent-deep: var(--blue-600);
+  --pl-accent-ink: var(--blue-800);
+  --pl-accent-text: var(--blue-300);
   --pl-accent-soft: color-mix(in srgb, var(--pl-accent) 18%, var(--pl-card));
 
-  --pl-green: #4fd1a1;
-  --pl-green-bg: rgba(79, 209, 161, 0.14);
-  --pl-red: #f26b80;
-  --pl-red-bg: rgba(242, 107, 128, 0.15);
-  --pl-amber: #f5b94a;
-  --pl-amber-bg: rgba(245, 185, 74, 0.14);
-  --pl-blue: #6ea2ff;
-  --pl-blue-bg: rgba(110, 162, 255, 0.15);
-  --pl-pink: #f283bd;
-  --pl-pink-bg: rgba(242, 131, 189, 0.15);
-  --pl-teal: #4fd0d8;
-  --pl-teal-bg: rgba(79, 208, 216, 0.14);
+  --pl-green: var(--green-400);
+  --pl-green-bg: color-mix(in srgb, var(--green-500) 16%, transparent);
+  --pl-red: var(--red-400);
+  --pl-red-bg: color-mix(in srgb, var(--red-500) 16%, transparent);
+  --pl-amber: var(--yellow-400);
+  --pl-amber-bg: color-mix(in srgb, var(--yellow-500) 14%, transparent);
+  --pl-blue: var(--blue-300);
+  --pl-blue-bg: color-mix(in srgb, var(--blue-500) 16%, transparent);
+  --pl-pink: var(--orange-400);
+  --pl-pink-bg: color-mix(in srgb, var(--orange-500) 16%, transparent);
+  --pl-teal: color-mix(in srgb, var(--blue-400) 55%, var(--green-400));
+  --pl-teal-bg: color-mix(in srgb, var(--pl-teal) 15%, transparent);
 
-  --pl-c6: #4a4e7c;
+  --pl-c5: var(--blue-200);
+  --pl-c6: var(--neutral-600);
 
   --pl-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
   --pl-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 26px 50px -20px rgba(0, 0, 0, 0.8);
@@ -237,25 +249,50 @@
    Appearance preferences (Settings › Appearance), copied from the
    template's tokens.css. The CRM sets these attributes on <html>.
    ============================================================ */
-[data-accent="blue"] {
-  --pl-accent: #3d7bf5;
-  --pl-accent-2: #74a0ff;
-  --pl-accent-deep: #2a60d6;
-}
-[data-accent="teal"] {
-  --pl-accent: #12a39b;
-  --pl-accent-2: #45c9bf;
-  --pl-accent-deep: #0b847d;
-}
-[data-accent="rose"] {
-  --pl-accent: #e5487f;
-  --pl-accent-2: #f57aa5;
-  --pl-accent-deep: #c72f66;
+/* Accent choices: the other logo colours. Each keeps the same contract:
+   bright fill, dark ink on it, a darker shade for text. Zodo blue is the
+   default (no attribute needed). */
+[data-accent="green"] {
+  --pl-accent: var(--green-500);
+  --pl-accent-2: var(--green-400);
+  --pl-accent-deep: var(--green-700);
+  --pl-accent-ink: var(--green-900);
+  --pl-accent-text: var(--green-800);
+  --pl-on-accent: var(--green-950);
 }
 [data-accent="orange"] {
-  --pl-accent: #f0743a;
-  --pl-accent-2: #f89a6a;
-  --pl-accent-deep: #d95a20;
+  --pl-accent: var(--orange-500);
+  --pl-accent-2: var(--orange-400);
+  --pl-accent-deep: var(--orange-700);
+  --pl-accent-ink: var(--orange-900);
+  --pl-accent-text: var(--orange-700);
+  --pl-on-accent: var(--orange-950);
+}
+[data-accent="yellow"] {
+  --pl-accent: var(--yellow-500);
+  --pl-accent-2: var(--yellow-400);
+  --pl-accent-deep: var(--yellow-700);
+  --pl-accent-ink: var(--yellow-900);
+  --pl-accent-text: var(--yellow-800);
+  --pl-on-accent: var(--yellow-950);
+}
+.dark[data-accent="green"] {
+  --pl-accent: var(--green-400);
+  --pl-accent-2: var(--green-300);
+  --pl-accent-deep: var(--green-600);
+  --pl-accent-text: var(--green-300);
+}
+.dark[data-accent="orange"] {
+  --pl-accent: var(--orange-400);
+  --pl-accent-2: var(--orange-300);
+  --pl-accent-deep: var(--orange-600);
+  --pl-accent-text: var(--orange-300);
+}
+.dark[data-accent="yellow"] {
+  --pl-accent: var(--yellow-400);
+  --pl-accent-2: var(--yellow-300);
+  --pl-accent-deep: var(--yellow-600);
+  --pl-accent-text: var(--yellow-300);
 }
 
 [data-motion="reduced"] *,

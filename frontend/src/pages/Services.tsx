@@ -159,7 +159,7 @@ export default function Services() {
 
               <button
                 onClick={handleSave}
-                className="w-full bg-primary text-white py-3 rounded-md font-semibold mt-4 hover:bg-primary/80"
+                className="w-full bg-primary text-primary-foreground py-3 rounded-md font-semibold mt-4 hover:bg-primary/80"
               >
                 Save Service
               </button>

@@ -42,7 +42,7 @@
   margin-left: 4px;
 }
 .pl-tpl .plc-mark.accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .plc-mark.amber {
   color: var(--amber);
@@ -303,7 +303,7 @@
   font-style: normal;
   font-size: 12px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .plc-hint {
   font-size: 12px;

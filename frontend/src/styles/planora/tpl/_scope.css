@@ -25,6 +25,8 @@
   --accent: var(--pl-accent);
   --accent-2: var(--pl-accent-2);
   --accent-deep: var(--pl-accent-deep);
+  --accent-ink: var(--pl-accent-ink);
+  --accent-text: var(--pl-accent-text);
   --accent-soft: var(--pl-accent-soft);
   --accent-line: var(--pl-accent-line);
   --on-accent: var(--pl-on-accent);
@@ -75,11 +77,11 @@
 /* Illustration inks (template pages/dashboard.css :root, dropped by the
    converter with the other token blocks). */
 .pl-tpl {
-  --il-ink: #17193a;
+  --il-ink: var(--neutral-900);
   --il-paper: #ffffff;
   --il-accent: var(--accent);
 }
 .dark .pl-tpl {
-  --il-ink: #d4d6f6;
-  --il-paper: #252a55;
+  --il-ink: var(--neutral-200);
+  --il-paper: var(--neutral-800);
 }

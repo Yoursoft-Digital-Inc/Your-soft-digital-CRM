@@ -158,7 +158,7 @@
   display: grid;
   place-items: center;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12.5px;
   font-weight: 750;
 }
@@ -481,7 +481,7 @@
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--kc, var(--accent)) 14%, transparent);
-  color: var(--kc, var(--accent));
+  color: var(--kc, var(--accent-text));
 }
 .pl-tpl .jd-stat > span:last-child {
   display: grid;
@@ -597,7 +597,7 @@
 .pl-tpl .jd-note small {
   display: block;
   margin-bottom: 4px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -873,7 +873,7 @@
   display: grid;
   place-items: center;
   background: var(--card);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .jd-file p {
   margin: 0;

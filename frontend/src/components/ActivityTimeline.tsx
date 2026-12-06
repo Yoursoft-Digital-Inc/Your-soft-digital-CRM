@@ -158,7 +158,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
                         key={opt.value}
                         onClick={() => handleFilterChange(opt.value)}
                         className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filter === opt.value
-                            ? 'bg-primary text-white'
+                            ? 'bg-primary text-primary-foreground'
                             : 'bg-gray-100 text-muted-foreground hover:bg-gray-200'
                             }`}
                     >

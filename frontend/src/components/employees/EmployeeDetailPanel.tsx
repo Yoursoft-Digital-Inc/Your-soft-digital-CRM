@@ -223,7 +223,7 @@ export const EmployeeDetailPanel: React.FC<EmployeeDetailPanelProps> = ({
                 <div className="absolute -bottom-16 left-6">
                   <Avatar className="w-32 h-32 border-4 border-white card-shadow">
                     <AvatarImage src={employee.avatar} />
-                    <AvatarFallback className="text-3xl bg-primary text-white">
+                    <AvatarFallback className="text-3xl bg-primary text-primary-foreground">
                       {getInitials(employee.firstName, employee.lastName)}
                     </AvatarFallback>
                   </Avatar>

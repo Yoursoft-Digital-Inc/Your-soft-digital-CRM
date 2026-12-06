@@ -55,10 +55,10 @@
 .pl-tpl .btn.solid {
   background: var(--solid);
   color: var(--on-solid);
-  box-shadow: 0 10px 22px -12px rgba(20, 24, 54, 0.6);
+  box-shadow: 0 10px 22px -12px rgba(16, 26, 33, 0.6);
 }
 .pl-tpl .btn.solid:hover {
-  box-shadow: 0 14px 26px -12px rgba(20, 24, 54, 0.7);
+  box-shadow: 0 14px 26px -12px rgba(16, 26, 33, 0.7);
 }
 .pl-tpl .btn.accent {
   background: var(--accent);
@@ -80,7 +80,7 @@
 }
 .pl-tpl .btn.outline:hover {
   box-shadow: inset 0 0 0 1.5px var(--accent-line);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .btn.ghost {
   background: transparent;
@@ -104,7 +104,7 @@
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 10.5px;
   font-weight: 700;
 }
@@ -139,7 +139,7 @@
 }
 .pl-tpl .icon-btn.on {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .pl-tpl .link-btn {
@@ -157,11 +157,11 @@
     background-color 0.2s;
 }
 .pl-tpl .link-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 .pl-tpl .link-btn.on {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .link-btn:disabled {
   opacity: 0.45;
@@ -183,7 +183,7 @@
 .pl-tpl .dots-btn:hover,
 .pl-tpl .dots-btn.on {
   background: var(--soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---------------- chips ---------------- */
@@ -214,7 +214,7 @@
 }
 .pl-tpl .chip.accent {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .chip.green {
   background: var(--green-bg);
@@ -252,6 +252,7 @@
 }
 .pl-tpl .chip.fill.accent {
   background: var(--accent);
+  color: var(--on-accent);
 }
 .pl-tpl .chip.fill.blue {
   background: var(--blue);
@@ -353,7 +354,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 0 0 2.5px var(--card);
   transition: transform 0.3s var(--spring);
 }
@@ -569,7 +570,7 @@
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 2px 6px rgba(20, 24, 54, 0.22);
+  box-shadow: 0 2px 6px rgba(16, 26, 33, 0.22);
   transition: transform 0.35s var(--spring);
 }
 .pl-tpl .toggle.on {
@@ -608,7 +609,7 @@
   left: 0;
   border-radius: 10px;
   background: var(--card);
-  box-shadow: 0 2px 8px -2px rgba(30, 30, 80, 0.16);
+  box-shadow: 0 2px 8px -2px rgba(0, 54, 73, 0.16);
   opacity: 0;
   z-index: -1;
   transition:
@@ -651,7 +652,7 @@
 }
 .pl-tpl .seg button.on em {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .seg.sm button {
   height: 30px;
@@ -670,7 +671,7 @@
   box-shadow: var(--shadow-accent);
 }
 .pl-tpl .seg.accent button.on {
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .seg.round {
   border-radius: 99px;
@@ -755,7 +756,7 @@
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .page-actions {
   display: flex;
@@ -814,7 +815,7 @@
   display: grid;
   place-items: center;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   margin-bottom: 4px;
 }
 .pl-tpl .empty strong {
@@ -958,7 +959,7 @@
   margin-bottom: 14px;
   border-radius: 14px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 650;
   font-size: 13px;
   animation: tpl-rise 0.4s var(--ease) both;

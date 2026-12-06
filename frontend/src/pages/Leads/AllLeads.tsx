@@ -505,7 +505,7 @@ const parseCsvText = (content: string): string[][] => {
 };
 
 const pickTagColor = (tagName: string): string => {
-  const palette = ["#5b4bd5", "#6637F4", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"];
+  const palette = ["#0979A0", "#01ACE2", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"];
   const hash = [...tagName].reduce((total, char) => total + char.charCodeAt(0), 0);
   return palette[hash % palette.length];
 };
@@ -5755,7 +5755,7 @@ const AllLeads = () => {
                       Full Details
                     </Button>
                     <Button
-                      className="flex-1 rounded-md bg-primary hover:bg-primary/90 text-white"
+                      className="flex-1 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground"
                       onClick={() => {
                         setIsSidePanelOpen(false);
                         setCurrentLead(lead);

@@ -727,7 +727,7 @@ const InvoiceDetailPage = () => {
             </Button>
             <Button
               type="button"
-              className="h-11 rounded-xl bg-primary text-white hover:bg-primary/90"
+              className="h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={handleRecordPayment}
               disabled={!!actionLoading || !paymentAmount}
             >

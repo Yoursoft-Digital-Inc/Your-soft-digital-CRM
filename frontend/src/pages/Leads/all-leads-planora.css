@@ -61,7 +61,7 @@
 .pl-tpl .all-leads-page .lp-ai-text svg {
   flex-shrink: 0;
   margin-top: 2px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .pl-tpl .all-leads-page .lp-donut {

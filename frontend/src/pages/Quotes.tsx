@@ -603,7 +603,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                 <button type="button"
                   className={cn("px-4 py-1.5 rounded-full text-sm font-medium transition-all",
                     recipientType === "client"
-                      ? "bg-primary text-white shadow-sm"
+                      ? "bg-primary text-primary-foreground shadow-sm"
                       : "bg-soft text-ink-2 hover:text-foreground")}
                   onClick={() => setRecipientType("client")}>
                   <Users className="inline w-3.5 h-3.5 mr-1.5" />Client

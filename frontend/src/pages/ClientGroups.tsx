@@ -991,7 +991,7 @@ const ManageMembersDialog = ({
           </Button>
           <Button
             onClick={handleSave}
-            className="bg-primary hover:bg-primary text-white rounded-md"
+            className="bg-primary hover:bg-primary text-primary-foreground rounded-md"
           >
             <Check size={16} className="mr-2" />
             Save Changes
@@ -1908,7 +1908,7 @@ const ClientGroupsPage = () => {
               Clear
             </Button>
             <Button
-              className="flex-1 bg-primary text-white hover:bg-primary"
+              className="flex-1 bg-primary text-primary-foreground hover:bg-primary"
               onClick={() => setIsFilterDrawerOpen(false)}
             >
               Apply

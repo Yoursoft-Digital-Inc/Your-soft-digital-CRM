@@ -16,7 +16,7 @@ const NotFound = () => {
         <p className="mt-5 text-sm font-bold uppercase tracking-[0.12em] text-primary">404 error</p>
         <h1 className="mt-2 text-3xl font-bold text-foreground">This page does not exist</h1>
         <p className="mt-3 text-muted-foreground">The address may be outdated or mistyped. No homepage fallback was used.</p>
-        <Link to="/" className="mt-6 inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 font-semibold text-white hover:bg-primary">
+        <Link to="/" className="mt-6 inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary">
           Return home
         </Link>
       </div>

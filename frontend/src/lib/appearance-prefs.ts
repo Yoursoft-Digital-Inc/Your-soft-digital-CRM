@@ -4,7 +4,7 @@
 // They are applied as attributes on <html>, which the copied template CSS reads
 // ([data-accent], [data-motion], [data-density]).
 
-export type AccentId = "violet" | "blue" | "teal" | "rose" | "orange";
+export type AccentId = "blue" | "green" | "orange" | "yellow";
 
 export interface AppearancePrefs {
   accent: AccentId;
@@ -23,16 +23,17 @@ export const QUIET_HOURS: { value: QuietHours; label: string }[] = [
   { value: "weekend", label: "Weekends" },
 ];
 
+// The four Zodo logo colours (styles/brand.css). Blue is the default; a
+// saved accent from the old palette (violet, teal, rose) falls back to it.
 export const ACCENTS: { id: AccentId; label: string; hex: string }[] = [
-  { id: "violet", label: "Violet", hex: "#6c63f0" },
-  { id: "blue", label: "Blue", hex: "#3d7bf5" },
-  { id: "teal", label: "Teal", hex: "#12a39b" },
-  { id: "rose", label: "Rose", hex: "#e5487f" },
-  { id: "orange", label: "Orange", hex: "#f0743a" },
+  { id: "blue", label: "Zodo blue", hex: "#01ace2" },
+  { id: "green", label: "Green", hex: "#67b52f" },
+  { id: "orange", label: "Orange", hex: "#f87b01" },
+  { id: "yellow", label: "Yellow", hex: "#fdbf02" },
 ];
 
 const STORAGE_KEY = "zodo-appearance-prefs";
-const DEFAULTS: AppearancePrefs = { accent: "violet", reduced: false, compact: false, live: true, quiet: "off" };
+const DEFAULTS: AppearancePrefs = { accent: "blue", reduced: false, compact: false, live: true, quiet: "off" };
 
 export function readAppearancePrefs(): AppearancePrefs {
   if (typeof window === "undefined") return { ...DEFAULTS };

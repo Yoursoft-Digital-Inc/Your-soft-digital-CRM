@@ -255,7 +255,7 @@
 }
 .pl-tpl .api-key .icon-btn:hover {
   background: var(--card);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .api-url {
   display: flex;

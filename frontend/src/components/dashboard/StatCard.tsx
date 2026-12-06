@@ -17,11 +17,11 @@ interface StatCardProps {
 }
 
 const colorMap = {
-  cyan: { icon: "#6637F4", bg: "rgba(102,55,244,0.06)" },
+  cyan: { icon: "#01ACE2", bg: "rgba(1,172,226,0.06)" },
   green: { icon: "#01C44A", bg: "rgba(1,196,74,0.06)" },
   orange: { icon: "#FF7B36", bg: "rgba(255,123,54,0.06)" },
   yellow: { icon: "#D97706", bg: "rgba(217,119,6,0.06)" },
-  purple: { icon: "#6637F4", bg: "rgba(102,55,244,0.06)" },
+  purple: { icon: "#01ACE2", bg: "rgba(1,172,226,0.06)" },
 };
 
 export function StatCard({

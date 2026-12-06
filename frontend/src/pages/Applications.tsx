@@ -1759,7 +1759,7 @@ const FilterPanel = ({
                     className={cn(
                       "px-3 py-1.5 rounded-md text-sm font-medium transition-all",
                       localFilters.sources.includes(source)
-                        ? "bg-primary text-white shadow-sm"
+                        ? "bg-primary text-primary-foreground shadow-sm"
                         : "bg-white/5 text-ink-2 hover:bg-slate-200"
                     )}
                   >
@@ -2001,7 +2001,7 @@ const FilterPanel = ({
                     className={cn(
                       "px-2.5 py-1 rounded-full text-xs font-medium transition-all",
                       localFilters.tags.includes(tag)
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-primary-foreground"
                         : "bg-white/5 text-ink-2 hover:bg-slate-200"
                     )}
                   >
@@ -5306,7 +5306,7 @@ const Applications = () => {
               <Filter size={16} />
               Filters
               {activeFilterCount > 0 && (
-                <span className="w-5 h-5 bg-primary text-white text-xs rounded-full flex items-center justify-center">
+                <span className="w-5 h-5 bg-primary text-primary-foreground text-xs rounded-full flex items-center justify-center">
                   {activeFilterCount}
                 </span>
               )}

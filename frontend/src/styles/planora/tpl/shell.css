@@ -33,7 +33,7 @@
   border-radius: var(--r-xl);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 40px 80px -50px rgba(60, 56, 140, 0.35);
+    0 40px 80px -50px rgba(0, 74, 100, 0.35);
   /* backwards (not both): once played, no transform lingers — a transformed
      ancestor would trap the fixed mobile dock inside the shell */
   animation: tpl-shellIn 0.9s var(--ease) backwards;
@@ -91,23 +91,25 @@
     transform: rotate(-120deg) scale(0.3);
   }
 }
-.pl-tpl .brand-stroke {
-  stroke-dasharray: 60;
-  animation: tpl-logoDraw 1s var(--ease) both 0.45s;
+.pl-tpl .rail-logo .brand-mark {
+  border-radius: 12px;
+  box-shadow: 0 10px 22px -10px rgba(0, 74, 100, 0.45);
 }
-@keyframes tpl-logoDraw {
-  from {
-    stroke-dashoffset: 60;
-  }
+/* the four corners of the mark pop in after the tile lands */
+.pl-tpl .brand-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tpl-popIn 0.55s var(--spring) both;
+  animation-delay: calc(0.45s + var(--i) * 70ms);
 }
 
-/* the curved purple band */
+/* the curved accent band — dark accent ink on the bright fill */
 .pl-tpl .band {
   position: relative;
   margin: auto 0;
   display: flex;
   flex-direction: column;
-  color: #fff;
+  color: var(--on-accent);
   z-index: 40;
   animation: tpl-bandIn 1s var(--ease) both;
   animation-delay: calc(var(--intro, 0ms) + 0.2s);
@@ -116,7 +118,7 @@
      contact shadow and a soft lift below */
   filter: drop-shadow(0 -5px 9px color-mix(in srgb, var(--accent-deep) 22%, transparent))
     drop-shadow(5px 8px 10px color-mix(in srgb, var(--accent-deep) 40%, transparent))
-    drop-shadow(16px 26px 32px rgba(48, 40, 140, 0.26));
+    drop-shadow(16px 26px 32px rgba(0, 74, 100, 0.26));
 }
 .dark .pl-tpl .band {
   filter: drop-shadow(0 -5px 10px rgba(0, 0, 0, 0.4)) drop-shadow(5px 8px 12px rgba(0, 0, 0, 0.6))
@@ -160,7 +162,7 @@
   margin: -2px 0 0 -2px;
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 12px 24px -10px rgba(20, 16, 80, 0.45);
+  box-shadow: 0 12px 24px -10px rgba(0, 74, 100, 0.45);
   transition:
     translate 0.6s var(--spring),
     opacity 0.3s;
@@ -178,7 +180,7 @@
   border-radius: 16px;
   display: grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.86);
+  color: color-mix(in srgb, var(--on-accent) 82%, transparent);
   transition:
     color 0.3s,
     background-color 0.2s,
@@ -187,14 +189,14 @@
   animation-delay: calc(var(--intro, 0ms) + 500ms + var(--i) * 55ms);
 }
 .pl-tpl .band-item:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
+  color: var(--on-accent);
+  background: color-mix(in srgb, #fff 26%, transparent);
 }
 .pl-tpl .band-item:active {
   transform: scale(0.9);
 }
 .pl-tpl .band-item.on {
-  color: var(--accent);
+  color: var(--accent-text);
   background: transparent;
 }
 .pl-tpl .band-item.on svg {
@@ -516,7 +518,7 @@
   color: var(--ink);
 }
 .pl-tpl .menu-item:hover svg {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .menu-item.danger,
 .pl-tpl .menu-item.danger svg {
@@ -526,10 +528,10 @@
   background: var(--red-bg);
 }
 .pl-tpl .menu-item.active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .menu-item .menu-check {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pop-head {
   display: flex;
@@ -559,7 +561,7 @@
   border-radius: 12px;
   font-size: 13px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
   transition: background-color 0.2s;
 }
@@ -621,7 +623,7 @@
   place-items: center;
   flex-shrink: 0;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .notif-ic.green {
   background: var(--green-bg);
@@ -693,7 +695,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(16, 18, 44, 0.34);
+  background: rgba(16, 26, 33, 0.34);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   animation: tpl-fadeIn 0.25s var(--ease) both;
@@ -743,7 +745,7 @@
   place-items: center;
   flex-shrink: 0;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   animation: tpl-popIn 0.5s var(--spring) both 0.1s;
 }
 .pl-tpl .modal-body {
@@ -874,7 +876,7 @@
 }
 .pl-tpl .palette-row.on .palette-ic {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .palette-txt {
   flex: 1;
@@ -894,7 +896,7 @@
   text-overflow: ellipsis;
 }
 .pl-tpl .palette-go {
-  color: var(--accent);
+  color: var(--accent-text);
   opacity: 0;
   transform: translateX(-6px);
   transition:
@@ -968,7 +970,7 @@
   place-items: center;
   flex-shrink: 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .toast.danger .toast-ic {
   background: var(--red);
@@ -998,7 +1000,7 @@
   background: rgba(255, 255, 255, 0.08);
 }
 .dark .pl-tpl .toast-action {
-  color: var(--accent);
+  color: var(--accent-text);
   background: rgba(0, 0, 0, 0.06);
 }
 .pl-tpl .toast-x {
@@ -1310,7 +1312,7 @@
   animation: none;
 }
 .pl-tpl .shell.via-boot .rail-logo,
-.pl-tpl .shell.via-boot .rail-logo .brand-stroke {
+.pl-tpl .shell.via-boot .rail-logo .brand-piece {
   animation: none;
 }
 .pl-tpl .boot-bg {
@@ -1319,7 +1321,7 @@
   z-index: 0;
   background:
     radial-gradient(46vmax 46vmax at 50% 46%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%),
-    #10132e;
+    #0b151c;
 }
 .pl-tpl .boot {
   position: fixed;
@@ -1336,24 +1338,21 @@
   gap: 20px;
 }
 .pl-tpl .boot-mark {
-  width: 150px;
-  height: 150px;
-  margin: -34px 0 -30px;
+  width: 112px;
+  height: 112px;
   will-change: transform;
 }
-/* only the letter glows softly — no tile, no halo square */
+/* the tile glows softly on the navy; its corners pop in one by one */
 .pl-tpl .boot-mark .brand-bare {
-  overflow: visible;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent-2) 55%, transparent));
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent-2) 45%, transparent));
+  animation: tpl-popIn 0.5s var(--spring) both;
 }
-.pl-tpl .boot-mark .brand-stroke {
-  stroke-dasharray: 60;
-  animation: tpl-logoDraw 0.62s var(--ease) 0.08s both;
-}
-.pl-tpl .boot-mark .brand-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: tpl-popIn 0.6s var(--spring) 0.46s both;
+.pl-tpl .boot-mark .brand-piece {
+  animation-delay: calc(0.12s + var(--i) * 80ms);
 }
 .pl-tpl .boot-word {
   display: grid;

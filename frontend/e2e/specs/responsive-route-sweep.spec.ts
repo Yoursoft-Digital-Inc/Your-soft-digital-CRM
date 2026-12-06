@@ -50,40 +50,41 @@ const PUBLIC_ROUTES: RouteExpectation[] = [
   { path: "/reset-password?token=responsive-audit", text: /Choose a new password/i },
 ];
 
+// Template page headings join words with a non-breaking space, so match any whitespace.
 const DEMO_ROUTES: RouteExpectation[] = [
-  { path: "/demo", text: /Good (Morning|Afternoon|Evening), Demo/i },
+  { path: "/demo", text: /Hi,\sDemo!/i },
   { path: "/demo/calendar", text: /Calendar/i },
   { path: "/demo/tasks", text: /Tasks/i },
-  { path: "/demo/leads", text: /All Leads/i },
-  { path: "/demo/leads/pipeline", text: /Sales Pipeline/i },
-  { path: "/demo/leads/sources", text: /Lead Sources/i },
+  { path: "/demo/leads", text: /All\sLeads/i },
+  { path: "/demo/leads/pipeline", text: /Sales\sPipeline/i },
+  { path: "/demo/leads/sources", text: /Lead\sSources/i },
   { path: "/demo/client-list", text: /Clients/i },
-  { path: "/demo/contacts", text: /Client Contacts/i },
-  { path: "/demo/clients/groups", text: /Client Groups/i },
+  { path: "/demo/contacts", text: /Client\sContacts/i },
+  { path: "/demo/clients/groups", text: /Client\sGroups/i },
   { path: "/demo/projects", text: /Jobs|Projects/i },
   { path: "/demo/projects/active", text: /Jobs|Projects/i },
   { path: "/demo/projects/archived", text: /Jobs|Projects/i },
   { path: "/demo/projects/templates", text: /Jobs|Projects/i },
   { path: "/demo/kanban", text: /Kanban/i },
-  { path: "/demo/filemanager", text: /File Manager/i },
+  { path: "/demo/filemanager", text: /File\sManager/i },
   { path: "/demo/invoice", text: /Invoices/i },
-  { path: "/demo/invoice/create", text: /Create Invoice/i },
+  { path: "/demo/invoice/create", text: /Create\sInvoice/i },
   { path: "/demo/quotes", text: /Estimates/i },
   { path: "/demo/payments", text: /Payments/i },
-  { path: "/demo/roof-estimator", text: /AI Roof Estimator/i },
+  { path: "/demo/roof-estimator", text: /AI\sRoof\sEstimator/i },
   { path: "/demo/inspections", text: /Inspections/i },
   { path: "/demo/inspections/new", text: /Inspection/i },
-  { path: "/demo/insurance-claims", text: /Insurance Claims/i },
-  { path: "/demo/letterbox", text: /Zodo Mail|Inbox/i },
+  { path: "/demo/insurance-claims", text: /Insurance\sClaims/i },
+  { path: "/demo/letterbox", text: /Zodo\sMail|Inbox/i },
   { path: "/demo/chats", text: /Chats|Messages/i },
   { path: "/demo/notifications", text: /Notifications/i },
   { path: "/demo/support/tickets", text: /Support|Tickets/i },
-  { path: "/demo/support/knowledge-base", text: /Knowledge Base|Support/i },
+  { path: "/demo/support/knowledge-base", text: /Knowledge\sBase|Support/i },
   { path: "/demo/support/faq", text: /FAQ|Support/i },
   { path: "/demo/employees", text: /Employees/i },
   { path: "/demo/employees/departments", text: /Departments/i },
   { path: "/demo/employees/attendance", text: /Attendance/i },
-  { path: "/demo/employees/leave-requests", text: /Leave Requests/i },
+  { path: "/demo/employees/leave-requests", text: /Leave\sRequests/i },
   { path: "/demo/users", text: /Users/i },
   { path: "/demo/roles", text: /Roles/i },
   { path: "/demo/reports", text: /Reports/i },
@@ -101,9 +102,9 @@ const DEMO_ROUTES: RouteExpectation[] = [
   { path: "/demo/settings/team", text: /Settings/i },
   { path: "/demo/settings/integrations/whatsapp", text: /Settings|WhatsApp/i },
   { path: "/demo/workspace/integrations", text: /Integrations/i },
-  { path: "/demo/help", text: /Help Center/i },
+  { path: "/demo/help", text: /Help\sCenter/i },
   { path: "/demo/profile", text: /Profile/i },
-  { path: "/demo/complete", text: /Ready to run this with your own customers/i },
+  { path: "/demo/complete", text: /Ready\sto\srun\sthis\swith\syour\sown\scustomers/i },
 ];
 
 async function preparePage(page: Page) {
@@ -239,7 +240,8 @@ test.describe("responsive route sweep", () => {
         await visitAndAudit(page, route, viewport.name, issues);
         await expect(page.getByTestId("demo-mode-badge"), `${route.path} should keep the demo badge visible`).toBeVisible();
         if (viewport.name === "mobile") {
-          await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+          // Mobile navigation is the shell's bottom dock.
+          await expect(page.locator(".pl-rail").getByRole("navigation", { name: "Main" })).toBeVisible();
         }
       }
       await page.goto("/demo", { waitUntil: "domcontentloaded" });

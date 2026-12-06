@@ -1,0 +1,290 @@
+/* Dashboard additions that the template's own stylesheet doesn't cover:
+   CRM-only sections built from template parts, and rows that lose a card
+   to permissions. Template values only (spacing, radii, tokens). */
+
+/* A row with a card hidden by permissions keeps its remaining cards evenly
+   spread instead of leaving a hole. */
+@media (min-width: 1182px) {
+  .pl-tpl .dash-row.n1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .dash-row.n2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-tpl .kpis.n1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .kpis.n2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-tpl .kpis.n3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Sales pipeline: the template Deals page lanes, under a dashboard card head. */
+.pl-tpl .dash-pipe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.pl-tpl .dash-pipe > .card-head {
+  flex-wrap: wrap;
+  row-gap: 10px;
+  margin-bottom: 0;
+  padding: 0 4px;
+}
+.pl-tpl .dash-pipe > .card-head > div:first-child {
+  min-width: 0;
+}
+.pl-tpl .dash-pipe .lanes {
+  grid-auto-columns: minmax(220px, 1fr);
+}
+.pl-tpl .dash-pipe .lane {
+  min-height: 0;
+}
+.pl-tpl .dash-pipe .dcard {
+  cursor: pointer;
+}
+
+/* List cards: agenda rows used as buttons. */
+.pl-tpl .dash-list-card .ag-row {
+  width: 100%;
+  text-align: left;
+}
+.pl-tpl .dash-list-card .ag-row .logo {
+  border-radius: 12px;
+}
+.pl-tpl .dash-amount {
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.pl-tpl .dash-list-card .as-sum {
+  margin: 0 0 12px;
+}
+
+/* Phone and tablet widths: like the template, every row's single track is
+   capped at the page width so a wide card (pipeline lanes, task tables)
+   scrolls inside itself instead of widening the whole page. */
+.pl-tpl .dash {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pl-tpl .dash > *,
+.pl-tpl .dash-row > *,
+.pl-tpl .side-stack > * {
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .pl-tpl .dash-row,
+  .pl-tpl .dash-row.n1,
+  .pl-tpl .dash-row.n2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .dash-pipe .lanes {
+    grid-auto-columns: minmax(220px, 78%);
+  }
+}
+
+/* ---------------- Roofing additions ---------------- */
+@media (min-width: 1182px) {
+  .pl-tpl .kpis.n5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Active jobs: board-style cards with the property's house artwork. */
+.pl-tpl .dash-jobs {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.pl-tpl .dash-jobs > .card-head {
+  flex-wrap: wrap;
+  row-gap: 10px;
+  margin-bottom: 0;
+  padding: 0 4px;
+}
+.pl-tpl .dash-jobs > .card-head .card-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pl-tpl .rjobs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.pl-tpl .rjob {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+.pl-tpl .rjob-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 132px;
+  background:
+    radial-gradient(120% 90% at 50% 110%, var(--accent-soft) 0%, transparent 60%),
+    var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.pl-tpl .rjob-art img {
+  height: 104px;
+  width: auto;
+  max-width: 80%;
+  object-fit: contain;
+  transition: transform 0.5s var(--spring);
+}
+.pl-tpl .rjob:hover .rjob-art img {
+  transform: translateY(-3px) scale(1.05);
+}
+.pl-tpl .rjob-art .chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.pl-tpl .rjob-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 14px;
+}
+.pl-tpl .rjob-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.pl-tpl .rjob-title > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pl-tpl .rjob-title strong {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .rjob-title small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.pl-tpl .rjob-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin: 0;
+}
+.pl-tpl .rjob-facts > div {
+  min-width: 0;
+}
+.pl-tpl .rjob-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.pl-tpl .rjob-facts dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .rjob-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.pl-tpl .rjobs-empty .empty {
+  padding: 28px 0;
+}
+
+/* List cards with a value column and quick actions (estimates, payments, clients). */
+.pl-tpl .rq-val {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.pl-tpl .rq-val small {
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.pl-tpl .rq-val small.is-overdue {
+  color: var(--red);
+  font-weight: 650;
+}
+.pl-tpl .rq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 0 8px 54px;
+}
+.pl-tpl .rq-actions .chip {
+  cursor: pointer;
+}
+.pl-tpl .dash-skel {
+  min-height: 150px;
+  background: var(--soft);
+  animation: tpl-pulse 1.4s ease-in-out infinite;
+}
+@keyframes tpl-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 1181px) {
+  .pl-tpl .rjobs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .pl-tpl .rjobs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .dash-jobs .seg {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Today's tasks + recent clients + goal rings: clients need a real column. */
+@media (min-width: 1182px) {
+  .pl-tpl .dash-row.r-roof {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.95fr);
+  }
+  .pl-tpl .dash-row.r-roof.n2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 861px) and (max-width: 1181px) {
+  .pl-tpl .dash-row.r-roof {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pl-tpl .dash-row.r-roof .goals {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Agenda rows are grid items: let long names truncate instead of widening the card. */
+.pl-tpl .dash-list-card .ag,
+.pl-tpl .dash-list-card .ag-row {
+  min-width: 0;
+}

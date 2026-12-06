@@ -1,0 +1,147 @@
+/* ============================================================
+   All Leads (Planora template port). Only what the template and
+   leads-planora.css have no class for: the roofing property
+   column, owner cell, AI focus card, mobile lead cards and the
+   responsive label swap on the page actions.
+   ============================================================ */
+
+/* property / service column (roofing) */
+.pl-tpl .all-leads-page .lp-prop {
+  display: block;
+  min-width: 0;
+  max-width: 220px;
+}
+.pl-tpl .all-leads-page .lp-prop strong,
+.pl-tpl .all-leads-page .lp-prop small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .all-leads-page .lp-prop strong {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.pl-tpl .all-leads-page .lp-prop small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* assigned rep: avatar + name */
+.pl-tpl .all-leads-page .lp-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 170px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.pl-tpl .all-leads-page .lp-owner > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* AI focus card in the filter rail */
+.pl-tpl .all-leads-page .lp-ai {
+  background: linear-gradient(135deg, var(--accent-soft), var(--card) 70%);
+}
+.pl-tpl .all-leads-page .lp-ai-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.pl-tpl .all-leads-page .lp-ai-text svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.pl-tpl .all-leads-page .lp-donut {
+  display: grid;
+  place-items: center;
+  margin: 6px 0 14px;
+}
+
+/* mobile lead cards (swipe to qualify / archive) */
+.pl-tpl .all-leads-page .lp-mcard {
+  position: relative;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  border-left: 4px solid var(--lc, var(--accent));
+  cursor: pointer;
+}
+.pl-tpl .all-leads-page .lp-mcard.sel {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    var(--shadow-card);
+}
+.pl-tpl .all-leads-page .lp-mcard-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pl-tpl .all-leads-page .lp-mcard-name {
+  flex: 1;
+  min-width: 0;
+}
+.pl-tpl .all-leads-page .lp-mcard-name strong,
+.pl-tpl .all-leads-page .lp-mcard-name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .all-leads-page .lp-mcard-name strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pl-tpl .all-leads-page .lp-mcard-name small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .all-leads-page .lp-mcard .lp-chips {
+  margin: 12px 0 0;
+}
+.pl-tpl .all-leads-page .lp-mcard .lp-kv {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+/* page actions: full labels on wide screens, short ones on phones */
+.pl-tpl .all-leads-page .lp-show-sm {
+  display: none;
+}
+@media (max-width: 640px) {
+  .pl-tpl .all-leads-page .lp-hide-sm {
+    display: none;
+  }
+  .pl-tpl .all-leads-page .lp-show-sm {
+    display: inline;
+  }
+  .pl-tpl .all-leads-page .ct-table-card .toolbar .search-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* the filter rail leaves the table less room than the template's
+   full-width Contacts table: drop the secondary columns sooner */
+@media (max-width: 1440px) {
+  .pl-tpl .all-leads-page .ct-table .lp-hide-lg {
+    display: none;
+  }
+}

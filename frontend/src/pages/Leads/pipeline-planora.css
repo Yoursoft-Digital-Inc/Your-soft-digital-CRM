@@ -1,0 +1,106 @@
+/* Sales Pipeline (Pipeline.tsx) on the Planora Deals board.
+   The board itself uses the template's own classes (.dk-row, .lanes, .lane,
+   .dcard — pages-deals.css); these rules add only what the roofing page
+   shows on top: the stage-flow strip and the job line on each card. */
+
+/* toolbar card: the search + filters row and the stage flow under it */
+.pl-tpl .pl-pipe-toolbar {
+  padding-bottom: 18px;
+}
+.pl-tpl .pl-pipe-flow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.pl-tpl .pl-pipe-flow::-webkit-scrollbar {
+  display: none;
+}
+.pl-tpl .pl-pipe-flow-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border-radius: 12px;
+  background: var(--sb, var(--soft));
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.pl-tpl .pl-pipe-flow-stage i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sc);
+}
+.pl-tpl .pl-pipe-flow-stage em {
+  font-style: normal;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 750;
+}
+.pl-tpl .pl-pipe-flow-arrow {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+/* roofing job line on the lead card: service type + property address */
+.pl-tpl .pl-pipe-job {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.pl-tpl .pl-pipe-job span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.pl-tpl .pl-pipe-job svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+.pl-tpl .pl-pipe-job em {
+  font-style: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .dcard.pl-pipe-static {
+  cursor: pointer;
+}
+
+/* phones: lanes keep their own horizontal scroll inside the page width */
+.pl-tpl .pl-pipe-page {
+  min-width: 0;
+}
+.pl-tpl .pl-pipe-page .lanes {
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .pl-tpl .pl-pipe-page .lanes {
+    grid-auto-columns: minmax(262px, 84vw);
+  }
+  .pl-tpl .pl-pipe-toolbar .toolbar .search-input {
+    width: auto;
+    flex: 1 1 180px;
+  }
+}

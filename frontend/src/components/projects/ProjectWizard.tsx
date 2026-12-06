@@ -156,8 +156,8 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
           <CardHeader className="space-y-3 pb-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-lg font-semibold text-[#0F172A]">{isEditMode ? "Edit Roofing Project" : "Create Roofing Project"}</CardTitle>
-                <p className="text-sm text-[#64748B]">
+                <CardTitle className="text-lg font-semibold text-foreground">{isEditMode ? "Edit Roofing Project" : "Create Roofing Project"}</CardTitle>
+                <p className="text-sm text-muted-foreground">
                   Step {currentStepIndex + 1} of {visibleSteps.length}: {activeStep?.description}
                 </p>
               </div>
@@ -167,7 +167,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
               </Button>
             </div>
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Completion</span>
                 <span>{completionPercent}%</span>
               </div>
@@ -190,25 +190,25 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
                     onClick={() => void goToStep(step.id)}
                     className={cn(
                       "rounded-md border px-2 py-2 text-left transition-colors",
-                      isActive && "border-[#6c5ce7] bg-[#6c5ce7]/5",
+                      isActive && "border-primary bg-primary/5",
                       isCompleted && "border-emerald-200 bg-emerald-50",
-                      !isActive && !isCompleted && "border-[rgba(15,23,42,0.08)] bg-white hover:bg-slate-50",
+                      !isActive && !isCompleted && "border-[rgba(15,23,42,0.08)] bg-card hover:bg-slate-50",
                     )}
                   >
                     <div className="mb-1 flex items-center gap-2 text-xs">
                       <span
                         className={cn(
                           "inline-flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-semibold",
-                          isActive && "border-[#6c5ce7] bg-[#6c5ce7] text-white",
+                          isActive && "border-primary bg-primary text-white",
                           isCompleted && "border-emerald-600 bg-emerald-600 text-white",
                           !isActive && !isCompleted && "border-slate-300 text-slate-500",
                         )}
                       >
                         {isCompleted ? <Check className="h-3 w-3" /> : index + 1}
                       </span>
-                      <span className={cn("font-semibold", isActive ? "text-[#0F172A]" : "text-[#475569]")}>{step.title}</span>
+                      <span className={cn("font-semibold", isActive ? "text-foreground" : "text-ink-2")}>{step.title}</span>
                     </div>
-                    <p className="hidden text-[11px] text-[#64748B] md:block">{step.description}</p>
+                    <p className="hidden text-[11px] text-muted-foreground md:block">{step.description}</p>
                   </button>
                 );
               })}
@@ -219,7 +219,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
         <div>{activeStep ? renderStep(activeStep.id) : null}</div>
 
         <div className="sticky bottom-0 z-20 rounded-md border border-[rgba(15,23,42,0.08)] bg-white/95 px-3 py-3 backdrop-blur">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>Local auto-save: {formatSavedAt(lastLocalSaveAt)}</span>
             <span>Server draft sync: {formatSavedAt(lastRemoteSaveAt)}</span>
           </div>
@@ -238,13 +238,13 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
               Back
             </Button>
             {!isLastStep ? (
-              <Button type="button" className="bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]" onClick={() => void goNextStep()}>
+              <Button type="button" className="bg-primary text-white hover:bg-primary" onClick={() => void goNextStep()}>
                 Next
               </Button>
             ) : (
               <Button
                 type="button"
-                className="bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]"
+                className="bg-primary text-white hover:bg-primary"
                 onClick={() => void handleCreateProject()}
                 disabled={isSubmitting}
               >

@@ -36,12 +36,12 @@ import {
 import { cn } from "@/lib/utils";
 
 const STATUS_STYLES: Record<string, string> = {
-  approved: "bg-[#E8F8EF] text-[#168653]",
-  denied: "bg-[#FDECEC] text-[#C53D49]",
-  "in review": "bg-[#FFF5DF] text-[#B26A10]",
-  supplement: "bg-[#F0EDFF] text-[#6C5CE7]",
-  open: "bg-[#EAF4FF] text-[#3578C5]",
-  closed: "bg-[#F1F2F6] text-[#68697D]",
+  approved: "bg-success-soft text-[#168653]",
+  denied: "bg-destructive-soft text-[#C53D49]",
+  "in review": "bg-warning-soft text-[#B26A10]",
+  supplement: "bg-primary-soft text-primary",
+  open: "bg-info-soft text-[#3578C5]",
+  closed: "bg-soft text-ink-2",
 };
 
 function currency(value: number | null): string {
@@ -214,10 +214,10 @@ export default function InsuranceClaimsPage() {
           <>
             <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Insurance claim summary">
               {[
-                { label: "Total claims", value: String(stats.total), icon: ShieldCheck, tone: "text-[#6C5CE7] bg-[#F0EDFF]" },
-                { label: "In review", value: String(stats.review), icon: FileClock, tone: "text-[#B26A10] bg-[#FFF5DF]" },
-                { label: "Approved", value: String(stats.approved), icon: ShieldCheck, tone: "text-[#168653] bg-[#E8F8EF]" },
-                { label: "Claim value", value: currency(stats.value), icon: CircleDollarSign, tone: "text-[#3578C5] bg-[#EAF4FF]" },
+                { label: "Total claims", value: String(stats.total), icon: ShieldCheck, tone: "text-primary bg-primary-soft" },
+                { label: "In review", value: String(stats.review), icon: FileClock, tone: "text-[#B26A10] bg-warning-soft" },
+                { label: "Approved", value: String(stats.approved), icon: ShieldCheck, tone: "text-[#168653] bg-success-soft" },
+                { label: "Claim value", value: currency(stats.value), icon: CircleDollarSign, tone: "text-[#3578C5] bg-info-soft" },
               ].map(({ label, value, icon: Icon, tone }) => (
                 <article key={label} className="min-w-0 rounded-lg border border-[var(--zcrm-border)] bg-[var(--zcrm-surface)] p-4 shadow-sm sm:p-5">
                   <div className={cn("mb-3 flex h-9 w-9 items-center justify-center rounded-lg", tone)}>

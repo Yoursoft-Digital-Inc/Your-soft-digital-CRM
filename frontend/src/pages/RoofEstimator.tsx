@@ -132,9 +132,9 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
-    navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
+    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
+    navy: { bg: "bg-soft", light: "bg-soft/10", text: "text-foreground" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-emerald-500", light: "bg-emerald-500/10", text: "text-emerald-500" },
     red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
@@ -148,14 +148,14 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all overflow-hidden group"
+      className="relative bg-card rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{value}</p>
-          {subtitle && <p className="text-xs text-[#475569] mt-1">{subtitle}</p>}
+          <p className="text-sm text-muted-foreground mb-1">{title}</p>
+          <p className="text-xl sm:text-2xl font-bold text-foreground">{value}</p>
+          {subtitle && <p className="text-xs text-ink-2 mt-1">{subtitle}</p>}
         </div>
         <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
           <Icon size={18} className={colors.text} />
@@ -172,14 +172,14 @@ function StatusBadge({ status }: { status: string }) {
     status === "completed"
       ? "bg-emerald-100 text-emerald-700"
       : status === "sent"
-      ? "bg-[#6c5ce7]/10 text-[#6c5ce7]"
-      : "bg-[#D97706]/10 text-[#D97706]";
+      ? "bg-primary/10 text-primary"
+      : "bg-warning/10 text-warning-ink";
   const dotClasses =
     status === "completed"
       ? "bg-emerald-500"
       : status === "sent"
-      ? "bg-[#6c5ce7]"
-      : "bg-[#D97706]";
+      ? "bg-primary"
+      : "bg-warning";
 
   return (
     <span className={cn("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold capitalize", classes)}>
@@ -216,8 +216,8 @@ function EstimateRow({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className={cn(
-        "group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
-        isSelected && "bg-[#6c5ce7]/5"
+        "group hover:bg-soft/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
+        isSelected && "bg-primary/5"
       )}
       onClick={onView}
     >
@@ -225,33 +225,33 @@ function EstimateRow({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+          className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
         />
       </td>
       <td className="py-4 px-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center text-[#6c5ce7]">
+          <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary">
             <FileText size={16} />
           </div>
           <div>
-            <div className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors font-mono text-sm">
+            <div className="font-semibold text-foreground group-hover:text-primary transition-colors font-mono text-sm">
               {short(est.id)}
             </div>
-            <div className="text-xs text-[#475569]">{fmtDate(est.createdAt)}</div>
+            <div className="text-xs text-ink-2">{fmtDate(est.createdAt)}</div>
           </div>
         </div>
       </td>
       <td className="py-4 px-4">
-        <span className="text-sm font-medium text-[#0F172A]">{getEstimatePartyName(est)}</span>
+        <span className="text-sm font-medium text-foreground">{getEstimatePartyName(est)}</span>
       </td>
       <td className="py-4 px-4">
-        <span className="text-sm text-[#475569] truncate max-w-[200px] block">{est.address}</span>
+        <span className="text-sm text-ink-2 truncate max-w-[200px] block">{est.address}</span>
       </td>
       <td className="py-4 px-4">
-        <span className="text-sm text-[#475569]">{fmtArea(est.roofAreaSqft)}</span>
+        <span className="text-sm text-ink-2">{fmtArea(est.roofAreaSqft)}</span>
       </td>
       <td className="py-4 px-4">
-        <span className="text-sm font-semibold text-[#0F172A]">
+        <span className="text-sm font-semibold text-foreground">
           {fmt(est.finalEstimatePrice ?? est.totalEstimate)}
         </span>
       </td>
@@ -278,7 +278,7 @@ function EstimateRow({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={onEdit}
-              className="p-2 rounded-md hover:bg-[#D97706]/10 text-[#D97706] transition-colors"
+              className="p-2 rounded-md hover:bg-warning/10 text-warning-ink transition-colors"
               title="Edit"
             >
               <Pencil size={16} />
@@ -329,9 +329,9 @@ function EstimateCard({
       exit={{ opacity: 0, scale: 0.9 }}
       whileHover={{ y: -4 }}
       className={cn(
-        "bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
-        "hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all",
-        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
+        "bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
+        "hover:border-primary/30 hover:shadow-lg transition-all",
+        isSelected && "border-primary bg-primary/5"
       )}
       onClick={onView}
     >
@@ -341,9 +341,9 @@ function EstimateCard({
             checked={isSelected}
             onCheckedChange={onSelect}
             onClick={(e) => e.stopPropagation()}
-            className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+            className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
-          <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center text-[#6c5ce7]">
+          <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center text-primary">
             <FileText size={16} />
           </div>
         </div>
@@ -360,7 +360,7 @@ function EstimateCard({
             </a>
           )}
           {canUpdate ? (
-            <button onClick={onEdit} className="p-1.5 rounded-md hover:bg-[#D97706]/10 text-[#D97706] transition-colors" title="Edit">
+            <button onClick={onEdit} className="p-1.5 rounded-md hover:bg-warning/10 text-warning-ink transition-colors" title="Edit">
               <Pencil size={14} />
             </button>
           ) : null}
@@ -373,11 +373,11 @@ function EstimateCard({
       </div>
 
       <div className="mb-3">
-        <p className="font-mono text-xs text-[#94A3B8]">{short(est.id)}</p>
-        <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors mt-1 truncate">
+        <p className="font-mono text-xs text-muted-foreground">{short(est.id)}</p>
+        <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors mt-1 truncate">
           {getEstimatePartyName(est)}
         </h3>
-        <p className="text-xs text-[#475569] truncate mt-0.5">{est.address}</p>
+        <p className="text-xs text-ink-2 truncate mt-0.5">{est.address}</p>
       </div>
 
       <div className="flex items-center gap-2 mb-3">
@@ -387,15 +387,15 @@ function EstimateCard({
       <div className="pt-3 border-t border-[rgba(15,23,42,0.06)]">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <p className="text-xs text-[#94A3B8]">Roof Area</p>
-            <p className="text-sm font-semibold text-[#0F172A]">{fmtArea(est.roofAreaSqft)}</p>
+            <p className="text-xs text-muted-foreground">Roof Area</p>
+            <p className="text-sm font-semibold text-foreground">{fmtArea(est.roofAreaSqft)}</p>
           </div>
           <div>
-            <p className="text-xs text-[#94A3B8]">Price</p>
-            <p className="text-sm font-semibold text-[#0F172A]">{fmt(est.finalEstimatePrice ?? est.totalEstimate)}</p>
+            <p className="text-xs text-muted-foreground">Price</p>
+            <p className="text-sm font-semibold text-foreground">{fmt(est.finalEstimatePrice ?? est.totalEstimate)}</p>
           </div>
         </div>
-        <p className="text-xs text-[#94A3B8] mt-2">{fmtDate(est.createdAt)}</p>
+        <p className="text-xs text-muted-foreground mt-2">{fmtDate(est.createdAt)}</p>
       </div>
     </motion.div>
   );
@@ -423,8 +423,8 @@ function MobileEstimateCard({
   const content = (
       <div
         className={cn(
-          "rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm transition-colors",
-          isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
+          "rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-4 shadow-sm transition-colors",
+          isSelected && "border-primary bg-primary/5"
         )}
         onClick={onView}
       >
@@ -434,15 +434,15 @@ function MobileEstimateCard({
               checked={isSelected}
               onCheckedChange={onSelect}
               onClick={(e) => e.stopPropagation()}
-              className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+              className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
             />
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
               <FileText size={16} />
             </div>
             <div className="min-w-0">
-              <div className="font-mono text-[11px] text-[#94A3B8]">{short(est.id)}</div>
-              <h3 className="truncate text-sm font-semibold text-[#0F172A]">{getEstimatePartyName(est)}</h3>
-              <p className="truncate text-xs text-[#475569]">{est.address}</p>
+              <div className="font-mono text-[11px] text-muted-foreground">{short(est.id)}</div>
+              <h3 className="truncate text-sm font-semibold text-foreground">{getEstimatePartyName(est)}</h3>
+              <p className="truncate text-xs text-ink-2">{est.address}</p>
             </div>
           </div>
           <StatusBadge status={est.status || "draft"} />
@@ -450,17 +450,17 @@ function MobileEstimateCard({
 
         <div className="grid grid-cols-2 gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3">
           <div>
-            <p className="text-[11px] text-[#94A3B8]">Roof Area</p>
-            <p className="text-sm font-semibold text-[#0F172A]">{fmtArea(est.roofAreaSqft)}</p>
+            <p className="text-[11px] text-muted-foreground">Roof Area</p>
+            <p className="text-sm font-semibold text-foreground">{fmtArea(est.roofAreaSqft)}</p>
           </div>
           <div>
-            <p className="text-[11px] text-[#94A3B8]">Estimate</p>
-            <p className="text-sm font-semibold text-[#0F172A]">{fmt(est.finalEstimatePrice ?? est.totalEstimate)}</p>
+            <p className="text-[11px] text-muted-foreground">Estimate</p>
+            <p className="text-sm font-semibold text-foreground">{fmt(est.finalEstimatePrice ?? est.totalEstimate)}</p>
           </div>
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="text-[11px] text-[#94A3B8]">{fmtDate(est.createdAt)}</p>
+          <p className="text-[11px] text-muted-foreground">{fmtDate(est.createdAt)}</p>
           <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
             {est.pdfUrl && (
               <a
@@ -476,7 +476,7 @@ function MobileEstimateCard({
             {canUpdate ? (
               <button
                 onClick={onEdit}
-                className="rounded-md p-2 text-[#D97706] transition-colors hover:bg-[#D97706]/10"
+                className="rounded-md p-2 text-warning-ink transition-colors hover:bg-warning/10"
                 title="Edit"
               >
                 <Pencil size={15} />
@@ -702,13 +702,13 @@ export default function RoofEstimator() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]" {...(isMobile ? handlers : {})}>
+    <div className="min-h-screen bg-background" {...(isMobile ? handlers : {})}>
       {/* ── Header ───────────────────────────────────────── */}
       <header className="crm-module-header sticky top-0 z-30 backdrop-blur-xl bg-white/80 border-b border-[rgba(15,23,42,0.06)]/50">
         <div className={cn("crm-toolbar-row", isMobile ? "min-h-16 px-4 py-3" : "px-6")}>
           <div className={cn("crm-toolbar-breadcrumb", isMobile && "min-w-0")}>
-            <span className="text-[#475569]">CRM</span>
-            <ChevronRight size={16} className="text-[#475569]" />
+            <span className="text-ink-2">CRM</span>
+            <ChevronRight size={16} className="text-ink-2" />
             <span className="crm-toolbar-breadcrumb-current truncate">EagleView Roof Estimator</span>
           </div>
           <div className="crm-toolbar-actions">
@@ -734,12 +734,12 @@ export default function RoofEstimator() {
         {/* ── Title ─────────────────────────────────────── */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
-              <ClipboardList size={20} className="text-[#6c5ce7]" />
+            <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center">
+              <ClipboardList size={20} className="text-primary" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">EagleView Roof Estimator</h1>
-              <p className="text-sm text-[#94A3B8]">
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground">EagleView Roof Estimator</h1>
+              <p className="text-sm text-muted-foreground">
                 {estimates.length} estimates • Manage EagleView sandbox measurements and pricing
               </p>
             </div>
@@ -747,22 +747,22 @@ export default function RoofEstimator() {
         </div>
 
         {demoMode && (
-          <section className="mb-6 overflow-hidden rounded-md border border-[#6637F4]/20 bg-white" data-testid="demo-roof-analysis">
+          <section className="mb-6 overflow-hidden rounded-md border border-primary/20 bg-card" data-testid="demo-roof-analysis">
             <div className="flex flex-col gap-5 p-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
-                <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase text-[#6637F4]">
+                <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase text-primary">
                   <Sparkles size={15} /> Sample/demo output
                 </div>
-                <h2 className="text-xl font-bold text-[#0F172A]">Analyze Johnson Residence</h2>
-                <p className="mt-1 text-sm text-[#64748B]">Run a safe simulated roof analysis. No paid AI service or production record is used.</p>
+                <h2 className="text-xl font-bold text-foreground">Analyze Johnson Residence</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Run a safe simulated roof analysis. No paid AI service or production record is used.</p>
               </div>
-              <Button onClick={() => void runDemoAnalysis()} disabled={Boolean(demoAnalysisStage)} data-testid="demo-generate-roof-estimate" className="bg-[#6637F4] hover:bg-[#5529d8]">
+              <Button onClick={() => void runDemoAnalysis()} disabled={Boolean(demoAnalysisStage)} data-testid="demo-generate-roof-estimate" className="bg-primary hover:bg-[#5529d8]">
                 {demoAnalysisStage ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                 {demoAnalysisStage || "Generate sample estimate"}
               </Button>
             </div>
             {demoResultVisible && (
-              <div className="grid border-t border-[#E2E8F0] bg-[#F8FAFC] sm:grid-cols-2 lg:grid-cols-6">
+              <div className="grid border-t border-border bg-soft sm:grid-cols-2 lg:grid-cols-6">
                 {[
                   ["Roof type", "Asphalt shingles"],
                   ["Roof area", "2,350 sq ft"],
@@ -771,9 +771,9 @@ export default function RoofEstimator() {
                   ["Estimated total", "$18,750"],
                   ["Confidence", "92%"],
                 ].map(([label, value]) => (
-                  <div key={label} className="border-b border-[#E2E8F0] p-4 last:border-b-0 sm:border-r lg:border-b-0">
-                    <p className="text-xs text-[#64748B]">{label}</p>
-                    <p className="mt-1 text-sm font-semibold text-[#0F172A]">{value}</p>
+                  <div key={label} className="border-b border-border p-4 last:border-b-0 sm:border-r lg:border-b-0">
+                    <p className="text-xs text-muted-foreground">{label}</p>
+                    <p className="mt-1 text-sm font-semibold text-foreground">{value}</p>
                   </div>
                 ))}
               </div>
@@ -799,7 +799,7 @@ export default function RoofEstimator() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             whileHover={{ y: -4 }}
-            className="relative bg-gradient-to-br from-[#6c5ce7] to-[#5b4bd5] rounded-md p-5 border border-[#6c5ce7]/20 hover:shadow-lg transition-all overflow-hidden group"
+            className="relative bg-gradient-to-br from-primary to-primary rounded-md p-5 border border-primary/20 hover:shadow-lg transition-all overflow-hidden group"
           >
             <div className="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-white/10 group-hover:bg-white/20 transition-all" />
             <div className="relative flex items-start justify-between">
@@ -823,7 +823,7 @@ export default function RoofEstimator() {
           </motion.div>
         </div>
 
-        <div className="mb-4 space-y-2 text-sm text-[#475569]">
+        <div className="mb-4 space-y-2 text-sm text-ink-2">
           {stripe.unavailableReason && <p>{stripe.unavailableReason}</p>}
           {stripe.message && <p role="status">{stripe.message}</p>}
           {stripe.error && !showAddFunds && <p role="alert" className="text-red-700">{stripe.error}</p>}
@@ -833,11 +833,11 @@ export default function RoofEstimator() {
         </div>
 
         {/* ── Toolbar ──────────────────────────────────── */}
-        <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 mb-6">
+        <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4 mb-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
               <div className="relative flex-1 max-w-md">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -848,7 +848,7 @@ export default function RoofEstimator() {
 
               {/* Status filter tabs */}
               <div className={cn(
-                "flex items-center gap-1 bg-[#F1F5F9] rounded-md p-1",
+                "flex items-center gap-1 bg-soft rounded-md p-1",
                 isMobile && "overflow-x-auto"
               )}>
                 {[
@@ -863,8 +863,8 @@ export default function RoofEstimator() {
                     className={cn(
                       "px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap",
                       filterStatus === t.val
-                        ? "bg-white text-[#6c5ce7] shadow-sm"
-                        : "text-[#64748B] hover:text-[#0F172A]"
+                        ? "bg-card text-primary shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {t.label} <span className="opacity-60">({t.count})</span>
@@ -881,8 +881,8 @@ export default function RoofEstimator() {
                 className={cn(
                   "p-2 transition-colors",
                   viewMode === "grid"
-                    ? "bg-[#6c5ce7] text-white"
-                    : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
+                    ? "bg-primary text-white"
+                    : "bg-card text-ink-2 hover:bg-soft"
                 )}
               >
                 <LayoutGrid size={16} />
@@ -892,8 +892,8 @@ export default function RoofEstimator() {
                 className={cn(
                   "p-2 transition-colors",
                   viewMode === "table"
-                    ? "bg-[#6c5ce7] text-white"
-                    : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
+                    ? "bg-primary text-white"
+                    : "bg-card text-ink-2 hover:bg-soft"
                 )}
               >
                 <List size={16} />
@@ -911,7 +911,7 @@ export default function RoofEstimator() {
                 exit={{ opacity: 0, height: 0 }}
                 className="mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)] flex items-center gap-3"
               >
-                <span className="text-sm font-medium text-[#6c5ce7]">{selectedEstimates.size} selected</span>
+                <span className="text-sm font-medium text-primary">{selectedEstimates.size} selected</span>
                 <Button size="sm" variant="outline" className="rounded-md text-red-600 border-red-200 hover:bg-red-50" onClick={() => setSelectedEstimates(new Set())}>
                   <Trash2 size={14} className="mr-1" /> Clear Selection
                 </Button>
@@ -921,22 +921,22 @@ export default function RoofEstimator() {
         </div>
 
         {/* ── Estimates Table / Grid ──────────────────────── */}
-        <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
+        <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
           {loading ? (
             <div className="p-4 sm:p-6">
               <ListCardSkeleton rows={isMobile ? 4 : 3} />
             </div>
           ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <ClipboardList size={24} />
               </div>
-              <h3 className="mt-5 text-lg font-semibold text-[#0F172A]">No estimates found</h3>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B]">
+              <h3 className="mt-5 text-lg font-semibold text-foreground">No estimates found</h3>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
                 Create your first EagleView sandbox estimate to get started.
               </p>
               {canCreateEstimates ? (
-                <Button onClick={() => navigate("/roof-estimator/new")} className="mt-5 rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]">
+                <Button onClick={() => navigate("/roof-estimator/new")} className="mt-5 rounded-md bg-primary hover:bg-primary">
                   <Plus className="mr-2 h-4 w-4" />
                   Create Estimate
                 </Button>
@@ -946,20 +946,20 @@ export default function RoofEstimator() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/60">
+                  <tr className="border-b border-[rgba(15,23,42,0.06)] bg-soft/60">
                     <th className="py-3 px-4 text-left">
                       <Checkbox
                         checked={allSelected}
                         onCheckedChange={toggleSelectAll}
-                        className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+                        className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
                     </th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Estimate</th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Client</th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Address</th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Roof Area</th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Price</th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Status</th>
+                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estimate</th>
+                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Client</th>
+                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Address</th>
+                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Roof Area</th>
+                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Price</th>
+                    <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
                     <th className="py-3 px-4"></th>
                   </tr>
                 </thead>
@@ -1020,7 +1020,7 @@ export default function RoofEstimator() {
 
           {/* Footer  */}
           <div className={cn(
-            "border-t border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/60 text-sm text-[#64748B]",
+            "border-t border-[rgba(15,23,42,0.06)] bg-soft/60 text-sm text-muted-foreground",
             isMobile ? "px-4 py-3" : "flex items-center justify-between px-4 py-3"
           )}>
             <span>Showing {filtered.length} of {estimates.length} estimates</span>
@@ -1030,22 +1030,22 @@ export default function RoofEstimator() {
 
         {/* ── Transaction History ─────────────────────────── */}
         {transactions.length > 0 && (
-          <div className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden mt-6">
+          <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden mt-6">
             <div className="px-5 py-4 border-b border-[rgba(15,23,42,0.06)] flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
-                  <Wallet size={14} className="text-[#6c5ce7]" />
+                <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center">
+                  <Wallet size={14} className="text-primary" />
                 </div>
-                <h2 className="text-base font-semibold text-[#0F172A]">Wallet Transactions</h2>
+                <h2 className="text-base font-semibold text-foreground">Wallet Transactions</h2>
               </div>
-              <span className="text-xs text-[#94A3B8]">Last {transactions.length} transactions</span>
+              <span className="text-xs text-muted-foreground">Last {transactions.length} transactions</span>
             </div>
             {isMobile ? (
               <div className="space-y-3 p-4">
                 {transactions.map((tx) => (
-                  <div key={tx.id} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-4">
+                  <div key={tx.id} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-soft p-4">
                     <div className="mb-2 flex items-center justify-between gap-3">
-                      <span className="text-xs text-[#64748B]">{fmtDate(tx.createdAt)}</span>
+                      <span className="text-xs text-muted-foreground">{fmtDate(tx.createdAt)}</span>
                       <span className={cn(
                         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold capitalize",
                         tx.type === "credit" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"
@@ -1054,12 +1054,12 @@ export default function RoofEstimator() {
                         {tx.type}
                       </span>
                     </div>
-                    <div className="mb-2 text-sm font-semibold text-[#0F172A]">{tx.description}</div>
+                    <div className="mb-2 text-sm font-semibold text-foreground">{tx.description}</div>
                     <div className="flex items-center justify-between text-sm">
                       <span className={cn("font-semibold", tx.type === "credit" ? "text-emerald-600" : "text-red-600")}>
                         {tx.type === "credit" ? "+" : "-"}{fmt(tx.amount)}
                       </span>
-                      <span className="text-[#475569]">Balance: <span className="font-semibold text-[#0F172A]">{fmt(tx.balanceAfter)}</span></span>
+                      <span className="text-ink-2">Balance: <span className="font-semibold text-foreground">{fmt(tx.balanceAfter)}</span></span>
                     </div>
                   </div>
                 ))}
@@ -1068,16 +1068,16 @@ export default function RoofEstimator() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/60">
+                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-soft/60">
                       {["Date", "Type", "Amount", "Description", "Balance After"].map((h) => (
-                        <th key={h} className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">{h}</th>
+                        <th key={h} className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {transactions.map((tx) => (
-                      <tr key={tx.id} className="border-b border-[rgba(15,23,42,0.06)] last:border-0 hover:bg-[#F8FAFC]/80 transition-colors">
-                        <td className="py-3 px-4 text-sm text-[#64748B] whitespace-nowrap">{fmtDate(tx.createdAt)}</td>
+                      <tr key={tx.id} className="border-b border-[rgba(15,23,42,0.06)] last:border-0 hover:bg-soft/80 transition-colors">
+                        <td className="py-3 px-4 text-sm text-muted-foreground whitespace-nowrap">{fmtDate(tx.createdAt)}</td>
                         <td className="py-3 px-4">
                           <span className={cn(
                             "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold capitalize",
@@ -1090,8 +1090,8 @@ export default function RoofEstimator() {
                         <td className={cn("py-3 px-4 text-sm font-semibold", tx.type === "credit" ? "text-emerald-600" : "text-red-600")}>
                           {tx.type === "credit" ? "+" : "-"}{fmt(tx.amount)}
                         </td>
-                        <td className="py-3 px-4 text-sm text-[#475569] max-w-[260px] truncate">{tx.description}</td>
-                        <td className="py-3 px-4 text-sm font-semibold text-[#0F172A]">{fmt(tx.balanceAfter)}</td>
+                        <td className="py-3 px-4 text-sm text-ink-2 max-w-[260px] truncate">{tx.description}</td>
+                        <td className="py-3 px-4 text-sm font-semibold text-foreground">{fmt(tx.balanceAfter)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1106,7 +1106,7 @@ export default function RoofEstimator() {
         <Button
           onClick={() => navigate("/roof-estimator/new")}
           size="icon"
-          className="mobile-create-fab fixed bottom-6 right-5 z-40 h-14 w-14 rounded-full bg-[#6c5ce7] shadow-[0_16px_36px_rgba(108, 92, 231,0.32)] hover:bg-[#5b4bd5]"
+          className="mobile-create-fab fixed bottom-6 right-5 z-40 h-14 w-14 rounded-full bg-primary shadow-[0_16px_36px_rgba(108, 92, 231,0.32)] hover:bg-primary"
         >
           <Plus size={22} />
         </Button>
@@ -1136,7 +1136,7 @@ export default function RoofEstimator() {
           <DialogHeader>
             <DialogTitle>Add Funds to Wallet</DialogTitle>
             <DialogDescription>
-              Current balance: <strong className="text-[#6c5ce7]">{wallet ? fmt(wallet.balance) : "—"}</strong>
+              Current balance: <strong className="text-primary">{wallet ? fmt(wallet.balance) : "—"}</strong>
               <span className="mt-2 block">Funds are added only after Stripe payment is confirmed by the server.</span>
             </DialogDescription>
           </DialogHeader>
@@ -1164,8 +1164,8 @@ export default function RoofEstimator() {
                   className={cn(
                     "px-4 py-1.5 rounded-md border text-sm font-semibold transition-all",
                     fundAmount === String(amt)
-                      ? "bg-[#6c5ce7] text-white border-[#6c5ce7]"
-                      : "bg-white text-[#475569] border-[rgba(15,23,42,0.1)] hover:border-[#6c5ce7]/30"
+                      ? "bg-primary text-white border-primary"
+                      : "bg-card text-ink-2 border-[rgba(15,23,42,0.1)] hover:border-primary/30"
                   )}
                 >
                   ${amt}
@@ -1174,10 +1174,10 @@ export default function RoofEstimator() {
             </div>
           </div>
           {stripe.error && <p role="alert" className="text-sm text-red-700">{stripe.error}</p>}
-          {stripe.unavailableReason && <p className="text-sm text-[#64748B]">{stripe.unavailableReason}</p>}
+          {stripe.unavailableReason && <p className="text-sm text-muted-foreground">{stripe.unavailableReason}</p>}
           <DialogFooter>
             <Button variant="outline" className="rounded-md" disabled={stripe.busy} onClick={() => setShowAddFunds(false)}>Cancel</Button>
-            <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]" onClick={handleAddFunds} disabled={stripe.busy || !fundAmount || !stripe.checkoutAvailable}>
+            <Button className="rounded-md bg-primary hover:bg-primary" onClick={handleAddFunds} disabled={stripe.busy || !fundAmount || !stripe.checkoutAvailable}>
               {stripe.busy ? "Opening Stripe..." : "Continue to Stripe"}
             </Button>
           </DialogFooter>

@@ -802,11 +802,11 @@ export default function ChatPage() {
   }, []);
 
   if (loading || !currentUser) {
-    return <div className="flex h-screen items-center justify-center bg-[#F8FAFC] text-[#475569]">Loading chat…</div>;
+    return <div className="flex h-screen items-center justify-center bg-soft text-ink-2">Loading chat…</div>;
   }
 
   return (
-    <div className="chat-reference-page flex bg-[#F8FAFC]">
+    <div className="chat-reference-page flex bg-soft">
       <div className="flex-1 flex overflow-hidden">
         {(!isMobile || !selectedConversation) ? (
           <ChatSidebar

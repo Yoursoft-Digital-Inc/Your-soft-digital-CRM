@@ -39,14 +39,14 @@ const StatCard: React.FC<StatCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay }}
       whileHover={{ y: -2 }}
-      className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-6 shadow-sm"
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-6 shadow-sm"
     >
       <div className="flex items-start justify-between">
         <div className="space-y-2">
-          <p className="text-sm font-medium text-[#475569]">{title}</p>
-          <p className="text-3xl font-bold text-[#0F172A]">{value}</p>
+          <p className="text-sm font-medium text-ink-2">{title}</p>
+          <p className="text-3xl font-bold text-foreground">{value}</p>
           {subtitle && (
-            <p className="text-sm text-[#475569]">{subtitle}</p>
+            <p className="text-sm text-ink-2">{subtitle}</p>
           )}
           {trend && (
             <div className={`flex items-center gap-1 text-sm ${
@@ -83,31 +83,31 @@ export const EmployeeStats: React.FC<EmployeeStatsProps> = ({
       title: 'Total Employees',
       value: totalEmployees,
       icon: 'fa-solid fa-user',
-      tone: { background: '#efeaff', color: '#6c5ce7' },
+      tone: { background: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))' },
     },
     {
       title: 'Active',
       value: activeEmployees,
       icon: 'fa-regular fa-user',
-      tone: { background: '#e5f7ec', color: '#21a66a' },
+      tone: { background: 'hsl(var(--success-soft))', color: 'hsl(var(--success-ink))' },
     },
     {
       title: 'On Leave',
       value: onLeave,
       icon: 'fa-solid fa-plane',
-      tone: { background: '#fff3e0', color: '#f4790b' },
+      tone: { background: 'hsl(var(--warning-soft))', color: 'hsl(var(--warning-ink))' },
     },
     {
       title: 'Offline',
       value: Math.max(totalEmployees - activeEmployees - onLeave, 0),
       icon: 'fa-regular fa-user',
-      tone: { background: '#f0f1f5', color: '#8a93a6' },
+      tone: { background: 'hsl(var(--soft-2))', color: 'hsl(var(--muted-foreground))' },
     },
     {
       title: 'Departments',
       value: departmentCount,
       icon: 'fa-solid fa-building',
-      tone: { background: '#efeaff', color: '#6c5ce7' },
+      tone: { background: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))' },
     },
   ];
 
@@ -145,8 +145,8 @@ export const DepartmentStats: React.FC<DepartmentStatsProps> = ({
     {
       title: 'Total Departments',
       value: totalDepartments,
-      icon: <Building2 className="w-6 h-6 text-[#6c5ce7]" />,
-      color: 'bg-[#6c5ce7]/10',
+      icon: <Building2 className="w-6 h-6 text-primary" />,
+      color: 'bg-primary/10',
     },
     {
       title: 'Total Employees',
@@ -273,8 +273,8 @@ export const LeaveStats: React.FC<LeaveStatsProps> = ({
     {
       title: 'Currently On Leave',
       value: employeesOnLeave,
-      icon: <Calendar className="w-6 h-6 text-[#6c5ce7]" />,
-      color: 'bg-[#6c5ce7]/10',
+      icon: <Calendar className="w-6 h-6 text-primary" />,
+      color: 'bg-primary/10',
     },
   ];
 

@@ -84,11 +84,11 @@ const statusOptions = [
 ];
 
 const priorityOptions = [
-  { value: "LOW", label: "Low", selected: "border-[#c9c0f5] bg-[#f7f7fb] text-[#5f6c85]" },
-  { value: "NORMAL", label: "Normal", selected: "border-[#4413f6] bg-[#f6f4ff] text-[#4413f6]" },
-  { value: "HIGH", label: "High", selected: "border-[#ff9f43] bg-[#fff8f0] text-[#e08b28]" },
-  { value: "URGENT", label: "Urgent", selected: "border-[#ff1e20] bg-[#fff5f5] text-[#e02020]" },
-  { value: "EMERGENCY", label: "Emergency", selected: "border-[#c9184a] bg-[#fdeef3] text-[#c9184a]" },
+  { value: "LOW", label: "Low", selected: "border-line-2 bg-soft text-ink-2" },
+  { value: "NORMAL", label: "Normal", selected: "border-primary bg-primary-soft text-primary" },
+  { value: "HIGH", label: "High", selected: "border-[#ff9f43] bg-warning-soft text-[#e08b28]" },
+  { value: "URGENT", label: "Urgent", selected: "border-[#ff1e20] bg-destructive-soft text-[#e02020]" },
+  { value: "EMERGENCY", label: "Emergency", selected: "border-[#c9184a] bg-pink-soft text-[#c9184a]" },
 ];
 
 const categoryOptions = [
@@ -118,7 +118,7 @@ const getInitials = (name: string) => {
 
 const chipBase =
   "inline-flex items-center gap-2 rounded-[10px] border px-3 py-1.5 text-xs font-semibold transition-colors";
-const tile = "rounded-[12px] border border-[#eceafb] bg-white p-3 shadow-[0_1px_3px_rgba(30,20,90,0.04)]";
+const tile = "rounded-[12px] border border-border bg-card p-3 shadow-[0_1px_3px_rgba(30,20,90,0.04)]";
 
 // ============================================
 // SECTION CARD COMPONENT
@@ -159,7 +159,7 @@ const SectionCard = ({
         <div className="ml-auto flex items-center gap-2">
           {badge ? <span className="rp-tag purple">{badge}</span> : null}
           {collapsible ? (
-            <span className="text-xs text-[#8a8aa8]">
+            <span className="text-xs text-muted-foreground">
               <i className={isOpen ? "fa-solid fa-chevron-up" : "fa-solid fa-chevron-down"} aria-hidden="true" />
             </span>
           ) : null}
@@ -213,28 +213,28 @@ const TeamMemberSelector = ({
             className={cn(
               "flex cursor-pointer items-center gap-3 rounded-[10px] border p-3 transition-colors select-none",
               isSelected
-                ? "border-[#4413f6] bg-[#f6f4ff] shadow-[0_0_0_3px_rgba(108,92,231,0.10)]"
-                : "border-[#eceafb] bg-white hover:border-[#c9c0f5]"
+                ? "border-primary bg-primary-soft shadow-[0_0_0_3px_rgba(108,92,231,0.10)]"
+                : "border-border bg-card hover:border-line-2"
             )}
           >
             <div className="relative">
-              <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#f1edfd] text-xs font-bold text-[#4413f6]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-primary-soft text-xs font-bold text-primary">
                 {getInitials(member.name)}
               </div>
               {isSelected && (
-                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#4413f6] text-[8px] text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] text-white">
                   <i className="fa-solid fa-check" aria-hidden="true" />
                 </span>
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-[#141428]">{member.name}</p>
-              <p className="truncate text-[11px] text-[#8a8aa8]">{member.role}</p>
+              <p className="truncate text-xs font-bold text-foreground">{member.name}</p>
+              <p className="truncate text-[11px] text-muted-foreground">{member.role}</p>
             </div>
             <span
               className={cn(
                 "flex h-4 w-4 flex-none items-center justify-center rounded border-2 text-[8px] transition-colors",
-                isSelected ? "border-[#4413f6] bg-[#4413f6] text-white" : "border-[#d8d4ea] bg-white"
+                isSelected ? "border-primary bg-primary text-white" : "border-border bg-card"
               )}
             >
               {isSelected ? <i className="fa-solid fa-check" aria-hidden="true" /> : null}
@@ -270,7 +270,7 @@ const MilestoneEditor = ({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, x: -16 }}
-            className="group flex items-center gap-3 rounded-[12px] border border-[#eceafb] bg-[#fbfaff] p-3"
+            className="group flex items-center gap-3 rounded-[12px] border border-border bg-primary-soft p-3"
           >
             <span className="ir-step flex-none">{index + 1}</span>
             <div className="grid flex-1 gap-3 sm:grid-cols-2">
@@ -298,7 +298,7 @@ const MilestoneEditor = ({
             <button
               type="button"
               onClick={() => onRemove(milestone.id)}
-              className="rounded-[8px] p-2 text-[#8a8aa8] transition-colors hover:bg-[#fdecec] hover:text-[#ff1e20]"
+              className="rounded-[8px] p-2 text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-[#ff1e20]"
               aria-label="Remove milestone"
             >
               <i className="fa-solid fa-xmark" aria-hidden="true" />
@@ -372,7 +372,7 @@ const TagInput = ({
                 <button
                   type="button"
                   onClick={() => onRemove(tag)}
-                  className="ml-1 rounded p-0.5 transition-colors hover:bg-[#6c5ce7]/20"
+                  className="ml-1 rounded p-0.5 transition-colors hover:bg-primary/20"
                   aria-label={`Remove ${tag}`}
                 >
                   <i className="fa-solid fa-xmark" aria-hidden="true" />
@@ -454,7 +454,7 @@ const FileUploadZone = ({
                 exit={{ opacity: 0, x: -16 }}
                 className={cn(tile, "flex items-center gap-3")}
               >
-                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] bg-[#f1edfd] text-[#4413f6]">
+                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] bg-primary-soft text-primary">
                   <i
                     className={
                       file.type.includes("image")
@@ -467,13 +467,13 @@ const FileUploadZone = ({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold text-[#141428]">{file.name}</p>
-                  <p className="text-[11px] text-[#8a8aa8]">{(file.size / 1024).toFixed(1)} KB</p>
+                  <p className="truncate text-xs font-bold text-foreground">{file.name}</p>
+                  <p className="text-[11px] text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onRemove(index)}
-                  className="rounded-[8px] p-2 text-[#8a8aa8] transition-colors hover:bg-[#fdecec] hover:text-[#ff1e20]"
+                  className="rounded-[8px] p-2 text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-[#ff1e20]"
                   aria-label={`Remove ${file.name}`}
                 >
                   <i className="fa-solid fa-xmark" aria-hidden="true" />
@@ -501,8 +501,8 @@ const ProgressIndicator = ({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-[#6a6a8a]">Project Progress</span>
-        <span className="text-sm font-bold text-[#4413f6]">{value}%</span>
+        <span className="text-xs font-semibold text-muted-foreground">Project Progress</span>
+        <span className="text-sm font-bold text-primary">{value}%</span>
       </div>
       <div className="relative">
         <div className="ir-progress-track">
@@ -520,7 +520,7 @@ const ProgressIndicator = ({
           className="absolute inset-0 opacity-0"
         />
       </div>
-      <div className="flex justify-between text-[11px] text-[#8a8aa8]">
+      <div className="flex justify-between text-[11px] text-muted-foreground">
         <span>Not Started</span>
         <span>In Progress</span>
         <span>Completed</span>
@@ -989,7 +989,7 @@ const AddProjectPage = () => {
                   </div>
                 </div>
 
-                <div style={{ gridColumn: "1 / -1" }} className="rounded-[12px] border border-[#eceafb] bg-[#fbfaff] p-4">
+                <div style={{ gridColumn: "1 / -1" }} className="rounded-[12px] border border-border bg-primary-soft p-4">
                   <ProgressIndicator value={progress} onChange={setProgress} />
                 </div>
               </div>
@@ -1073,7 +1073,7 @@ const AddProjectPage = () => {
                           "justify-center",
                           priority === opt.value
                             ? opt.selected
-                            : "border-[#eceafb] bg-white text-[#8a8aa8] hover:border-[#c9c0f5]"
+                            : "border-border bg-card text-muted-foreground hover:border-line-2"
                         )}
                       >
                         {opt.label}
@@ -1131,10 +1131,10 @@ const AddProjectPage = () => {
               description="Email the team when this project changes."
               icon="fa-regular fa-bell"
             >
-              <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[#eceafb] bg-[#fbfaff] p-3">
+              <div className="flex items-center justify-between gap-3 rounded-[12px] border border-border bg-primary-soft p-3">
                 <div>
-                  <p className="text-xs font-bold text-[#141428]">Notify Team Members</p>
-                  <p className="text-[11px] text-[#8a8aa8]">
+                  <p className="text-xs font-bold text-foreground">Notify Team Members</p>
+                  <p className="text-[11px] text-muted-foreground">
                     {isEditMode ? "Send email notifications when updated" : "Send email notifications when created"}
                   </p>
                 </div>
@@ -1208,7 +1208,7 @@ const AddProjectPage = () => {
                   <i className="fa-solid fa-briefcase" aria-hidden="true" /> Back to Projects
                 </button>
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-[#8a8aa8]">
+              <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
                 Tip: use a specific title such as client/property plus scope, for example “Smith Residence - Roof Replacement”.
               </p>
             </article>

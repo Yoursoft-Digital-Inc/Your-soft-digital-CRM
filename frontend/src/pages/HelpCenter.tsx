@@ -176,14 +176,14 @@ function HelpHeroArt() {
             <g fill="#ffffff" opacity="0.75"><ellipse cx="70" cy="36" rx="40" ry="12" /><ellipse cx="100" cy="27" rx="22" ry="8" /><ellipse cx="360" cy="50" rx="34" ry="10" /><ellipse cx="386" cy="42" rx="16" ry="6" /></g>
             <path d="M28 96 l4 11 l11 4 l-11 4 l-4 11 l-4 -11 l-11 -4 l11 -4 Z" fill="#f5c542" />
             <circle cx="398" cy="120" r="4" fill="#c3b4f9" /><circle cx="20" cy="170" r="3" fill="#c3b4f9" />
-            <g><circle cx="368" cy="86" r="24" fill="#7c5cf0" /><path d="M358 106 l-4 14 l14 -8 Z" fill="#7c5cf0" /><text x="368" y="95" textAnchor="middle" fontSize="26" fontWeight="800" fill="#ffffff" fontFamily="Inter, sans-serif">?</text></g>
+            <g><circle cx="368" cy="86" r="24" fill="#7c5cf0" /><path d="M358 106 l-4 14 l14 -8 Z" fill="#7c5cf0" /><text x="368" y="95" textAnchor="middle" fontSize="26" fontWeight="800" fill="#ffffff">?</text></g>
             <g>
                 <rect x="150" y="34" width="170" height="118" rx="10" fill="#4a3f8f" />
                 <rect x="158" y="42" width="154" height="102" rx="6" fill="#ffffff" />
                 <rect x="158" y="42" width="154" height="16" rx="6" fill="#8a6cf6" />
                 <circle cx="168" cy="50" r="2.5" fill="#ffffff" /><circle cx="177" cy="50" r="2.5" fill="#e4def9" /><circle cx="186" cy="50" r="2.5" fill="#e4def9" />
                 <rect x="212" y="72" width="46" height="46" rx="10" fill="#efeaff" />
-                <text x="235" y="104" textAnchor="middle" fontSize="26" fontWeight="800" fill="#6c5ce7" fontFamily="Inter, sans-serif">Z</text>
+                <text x="235" y="104" textAnchor="middle" fontSize="26" fontWeight="800" fill="#6c5ce7">Z</text>
                 <g fill="#d9d2f6"><rect x="176" y="126" width="118" height="5" rx="2.5" /><rect x="196" y="135" width="78" height="5" rx="2.5" /></g>
                 <path d="M132 152 h206 l14 18 q 3 6 -6 6 h-222 q -9 0 -6 -6 Z" fill="#d9d2f6" />
                 <rect x="216" y="156" width="38" height="7" rx="3.5" fill="#b3a0fc" />
@@ -366,9 +366,9 @@ export default function HelpCenterPage() {
     }, []);
 
     return (
-        <div className="help-reference-page flex min-h-screen flex-col bg-[#F8FAFC]">
+        <div className="help-reference-page flex min-h-screen flex-col bg-background">
             {/* Header */}
-            <header className="crm-module-header flex-shrink-0 border-b border-[rgba(15,23,42,0.06)] bg-white px-6 py-4">
+            <header className="crm-module-header flex-shrink-0 border-b border-[rgba(15,23,42,0.06)] bg-card px-6 py-4">
                 <div className="crm-toolbar-row">
                     <div className="hc-head">
                         <h1 className="hc-page-title">Help Center</h1>
@@ -731,7 +731,7 @@ export default function HelpCenterPage() {
                                     <Link
                                         to={`${demoPrefix}${workflow.route}`}
                                         className="hc-date"
-                                        style={{ color: "#4413f6", display: "inline-flex", alignItems: "center", gap: 6 }}
+                                        style={{ color: "hsl(var(--primary))", display: "inline-flex", alignItems: "center", gap: 6 }}
                                     >
                                         Open <i className="fa-solid fa-arrow-right" aria-hidden />
                                     </Link>
@@ -745,7 +745,7 @@ export default function HelpCenterPage() {
                                 <g><rect x="20" y="86" width="10" height="34" rx="3" fill="#8a6cf6" /><rect x="34" y="72" width="10" height="48" rx="3" fill="#6c5ce7" /><rect x="48" y="96" width="10" height="24" rx="3" fill="#b3a0fc" /></g>
                                 <g><circle cx="120" cy="102" r="20" fill="#ffffff" stroke="#d9d2f6" strokeWidth="2" /><path d="M120 82 a20 20 0 0 1 18 12 l-18 8 Z" fill="#7c5cf0" /><path d="M138 94 a20 20 0 0 1 -6 22 l-12 -14 Z" fill="#b3a0fc" /></g>
                                 <g><rect x="128" y="52" width="26" height="32" rx="4" fill="#ffffff" stroke="#d9d2f6" strokeWidth="2" /><g fill="#d9d2f6"><rect x="133" y="58" width="16" height="3" rx="1.5" /><rect x="133" y="65" width="16" height="3" rx="1.5" /><rect x="133" y="72" width="10" height="3" rx="1.5" /></g></g>
-                                <g transform="rotate(-10 40 40)"><rect x="22" y="26" width="34" height="24" rx="5" fill="#8a6cf6" /><text x="39" y="42" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff" fontFamily="Inter, sans-serif">API</text></g>
+                                <g transform="rotate(-10 40 40)"><rect x="22" y="26" width="34" height="24" rx="5" fill="#8a6cf6" /><text x="39" y="42" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff">API</text></g>
                             </svg>
                         </div>
                     </div>

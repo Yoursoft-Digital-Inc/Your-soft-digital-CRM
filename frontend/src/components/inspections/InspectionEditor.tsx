@@ -459,7 +459,7 @@ function buildSubmitPayload(
 
 const BasicField = ({ label, field, value, onChange, type = "text", required = false }: BasicFieldProps) => (
     <div className="space-y-1">
-        <Label className="text-xs text-[#475569]">
+        <Label className="text-xs text-ink-2">
             {label}
             {required ? " *" : ""}
         </Label>
@@ -498,7 +498,7 @@ const SelectField = ({
 
     return (
         <div className="space-y-1">
-            <Label className="text-xs text-[#475569]">{label}</Label>
+            <Label className="text-xs text-ink-2">{label}</Label>
             <div className="space-y-2">
                 <select
                     value={selectValue}
@@ -537,7 +537,7 @@ const SelectField = ({
 
 const BooleanField = ({ label, field, checked, onChange }: BooleanFieldProps) => (
     <div className="flex items-center justify-between rounded-lg border border-[rgba(15,23,42,0.06)] px-3 py-2">
-        <Label className="text-xs text-[#475569]">{label}</Label>
+        <Label className="text-xs text-ink-2">{label}</Label>
         <Switch checked={checked} onCheckedChange={(value) => onChange(field, value)} />
     </div>
 );
@@ -977,8 +977,8 @@ const InspectionEditor = ({
         if (initialInspection) {
             return (
                 <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-slate-50 px-4 py-3">
-                    <p className="text-sm font-semibold text-[#0F172A]">Linked Record</p>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="text-sm font-semibold text-foreground">Linked Record</p>
+                    <p className="mt-1 text-sm text-ink-2">
                         {initialInspection.lead
                             ? `Lead: ${(initialInspection.lead.firstName || "")} ${(initialInspection.lead.lastName || "")}`.trim()
                             : initialInspection.client
@@ -992,10 +992,10 @@ const InspectionEditor = ({
         const sourceType = lockedLeadId ? "lead" : lockedClientId ? "client" : (form.sourceType as SourceType);
 
         return (
-            <div className="space-y-4 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white p-4">
+            <div className="space-y-4 rounded-xl border border-[rgba(15,23,42,0.08)] bg-card p-4">
                 <div>
-                    <p className="text-sm font-semibold text-[#0F172A]">Inspection Source</p>
-                    <p className="text-xs text-[#64748B]">Use an existing lead, an existing client, or create a client from this inspection.</p>
+                    <p className="text-sm font-semibold text-foreground">Inspection Source</p>
+                    <p className="text-xs text-muted-foreground">Use an existing lead, an existing client, or create a client from this inspection.</p>
                 </div>
 
                 {lockedLeadId ? (
@@ -1020,7 +1020,7 @@ const InspectionEditor = ({
                                 className={`rounded-xl border px-4 py-3 text-left transition-colors ${
                                     sourceType === id
                                         ? "border-cyan-500 bg-cyan-50 text-cyan-900"
-                                        : "border-[rgba(15,23,42,0.08)] bg-white text-[#334155] hover:border-cyan-200"
+                                        : "border-[rgba(15,23,42,0.08)] bg-card text-ink-2 hover:border-cyan-200"
                                 }`}
                             >
                                 <div className="flex items-center gap-2 text-sm font-semibold">
@@ -1033,7 +1033,7 @@ const InspectionEditor = ({
                 )}
 
                 {selectorLoading && !lockedLeadId && !lockedClientId ? (
-                    <div className="flex items-center gap-2 text-sm text-[#64748B]">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         Loading leads and clients...
                     </div>
@@ -1042,7 +1042,7 @@ const InspectionEditor = ({
                 {sourceType === "lead" && !lockedLeadId ? (
                     <div className="space-y-3">
                         <div className="relative">
-                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 value={leadSearch}
                                 onChange={(e) => setLeadSearch(e.target.value)}
@@ -1059,11 +1059,11 @@ const InspectionEditor = ({
                                     className={`w-full rounded-xl border px-3 py-3 text-left transition-colors ${
                                         form.leadId === lead.id
                                             ? "border-cyan-500 bg-cyan-50"
-                                            : "border-[rgba(15,23,42,0.08)] bg-white hover:border-cyan-200"
+                                            : "border-[rgba(15,23,42,0.08)] bg-card hover:border-cyan-200"
                                     }`}
                                 >
-                                    <div className="text-sm font-semibold text-[#0F172A]">{lead.name}</div>
-                                    <div className="mt-1 text-xs text-[#64748B]">{lead.address || lead.email || lead.phone || lead.company || "No extra details"}</div>
+                                    <div className="text-sm font-semibold text-foreground">{lead.name}</div>
+                                    <div className="mt-1 text-xs text-muted-foreground">{lead.address || lead.email || lead.phone || lead.company || "No extra details"}</div>
                                 </button>
                             ))}
                         </div>
@@ -1073,7 +1073,7 @@ const InspectionEditor = ({
                 {sourceType === "client" && !lockedClientId ? (
                     <div className="space-y-3">
                         <div className="relative">
-                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 value={clientSearch}
                                 onChange={(e) => setClientSearch(e.target.value)}
@@ -1090,11 +1090,11 @@ const InspectionEditor = ({
                                     className={`w-full rounded-xl border px-3 py-3 text-left transition-colors ${
                                         form.clientId === client.id
                                             ? "border-cyan-500 bg-cyan-50"
-                                            : "border-[rgba(15,23,42,0.08)] bg-white hover:border-cyan-200"
+                                            : "border-[rgba(15,23,42,0.08)] bg-card hover:border-cyan-200"
                                     }`}
                                 >
-                                    <div className="text-sm font-semibold text-[#0F172A]">{client.name}</div>
-                                    <div className="mt-1 text-xs text-[#64748B]">{client.address || client.email || client.phone || client.company || "No extra details"}</div>
+                                    <div className="text-sm font-semibold text-foreground">{client.name}</div>
+                                    <div className="mt-1 text-xs text-muted-foreground">{client.address || client.email || client.phone || client.company || "No extra details"}</div>
                                 </button>
                             ))}
                         </div>
@@ -1109,7 +1109,7 @@ const InspectionEditor = ({
                         <BasicField label="Company" field="manualClientCompanyName" value={form.manualClientCompanyName} onChange={setField} />
                         <div className="sm:col-span-2">
                             <div className="space-y-1">
-                                <Label className="text-xs text-[#475569]">
+                                <Label className="text-xs text-ink-2">
                                     Location / Address *
                                 </Label>
                                 <AddressAutocompleteInput
@@ -1264,7 +1264,7 @@ const InspectionEditor = ({
                         variant={activeTab === tab.id ? "default" : "outline"}
                         size="sm"
                         onClick={() => handleTabSelect(tab.id)}
-                        className={activeTab === tab.id ? "bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]" : ""}
+                        className={activeTab === tab.id ? "bg-primary text-white hover:bg-primary" : ""}
                     >
                         {tab.label}
                     </Button>
@@ -1409,12 +1409,12 @@ const InspectionEditor = ({
                     Save Draft
                 </Button>
                 {isSchedulingTab ? (
-                    <Button type="button" onClick={() => void handleSubmit(true)} disabled={saving} className="gap-2 bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]">
+                    <Button type="button" onClick={() => void handleSubmit(true)} disabled={saving} className="gap-2 bg-primary text-white hover:bg-primary">
                         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                         Save & Complete
                     </Button>
                 ) : (
-                    <Button type="button" onClick={handleNextTab} disabled={saving || activeTabIndex === INSP_TABS.length - 1} className="gap-2 bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]">
+                    <Button type="button" onClick={handleNextTab} disabled={saving || activeTabIndex === INSP_TABS.length - 1} className="gap-2 bg-primary text-white hover:bg-primary">
                         Next
                         <ArrowRight className="h-4 w-4" />
                     </Button>

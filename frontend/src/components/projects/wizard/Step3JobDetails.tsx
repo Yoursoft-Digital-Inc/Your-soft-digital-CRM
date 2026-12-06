@@ -82,7 +82,7 @@ export function Step3JobDetails({ shingleProductOptions }: Step3JobDetailsProps)
     <div className="space-y-4">
       <Card className="border-[rgba(15,23,42,0.08)]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-[#0F172A]">Step 3: Job Details</CardTitle>
+          <CardTitle className="text-sm font-semibold text-foreground">Step 3: Job Details</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -181,14 +181,14 @@ export function Step3JobDetails({ shingleProductOptions }: Step3JobDetailsProps)
               {ROOF_FEATURE_OPTIONS.map((feature) => (
                 <label key={feature} className="flex items-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] px-3 py-2">
                   <Checkbox checked={roofFeatures.includes(feature)} onCheckedChange={() => toggleArrayValue("roofFeatures", feature)} />
-                  <span className="text-sm text-[#0F172A]">{feature}</span>
+                  <span className="text-sm text-foreground">{feature}</span>
                 </label>
               ))}
             </div>
           </div>
 
           <div className="rounded-md border border-[rgba(15,23,42,0.08)] p-3">
-            <h4 className="mb-3 text-sm font-semibold text-[#0F172A]">Shingle & Material Selection</h4>
+            <h4 className="mb-3 text-sm font-semibold text-foreground">Shingle & Material Selection</h4>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <Label>Shingle Manufacturer *</Label>
@@ -272,7 +272,7 @@ export function Step3JobDetails({ shingleProductOptions }: Step3JobDetailsProps)
               {ADDITIONAL_WORK_OPTIONS.map((workItem) => (
                 <label key={workItem} className="flex items-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] px-3 py-2">
                   <Checkbox checked={additionalWork.includes(workItem)} onCheckedChange={() => toggleArrayValue("additionalWork", workItem)} />
-                  <span className="text-sm text-[#0F172A]">{workItem}</span>
+                  <span className="text-sm text-foreground">{workItem}</span>
                 </label>
               ))}
             </div>
@@ -284,7 +284,7 @@ export function Step3JobDetails({ shingleProductOptions }: Step3JobDetailsProps)
           </div>
 
           <div className="rounded-md border border-[rgba(15,23,42,0.08)] p-3">
-            <h4 className="mb-3 text-sm font-semibold text-[#0F172A]">Permit Details</h4>
+            <h4 className="mb-3 text-sm font-semibold text-foreground">Permit Details</h4>
 
             <RadioGroup
               value={permitRequired ? "yes" : "no"}
@@ -293,11 +293,11 @@ export function Step3JobDetails({ shingleProductOptions }: Step3JobDetailsProps)
             >
               <label className="flex cursor-pointer items-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] px-3 py-2">
                 <RadioGroupItem value="yes" />
-                <span className="text-sm text-[#0F172A]">Permit Required</span>
+                <span className="text-sm text-foreground">Permit Required</span>
               </label>
               <label className="flex cursor-pointer items-center gap-2 rounded-md border border-[rgba(15,23,42,0.08)] px-3 py-2">
                 <RadioGroupItem value="no" />
-                <span className="text-sm text-[#0F172A]">No Permit Needed</span>
+                <span className="text-sm text-foreground">No Permit Needed</span>
               </label>
             </RadioGroup>
 
@@ -341,11 +341,11 @@ export function Step3JobDetails({ shingleProductOptions }: Step3JobDetailsProps)
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#64748B]">Permit details are hidden because permit is not required.</p>
+              <p className="text-xs text-muted-foreground">Permit details are hidden because permit is not required.</p>
             )}
           </div>
 
-          <div className="rounded-md border border-[#6c5ce7]/20 bg-[#6c5ce7]/5 px-3 py-2 text-xs text-[#5b4bd5]">
+          <div className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-primary">
             <span className="inline-flex items-center gap-1 font-medium">
               <Info className="h-3.5 w-3.5" />
               Tip:

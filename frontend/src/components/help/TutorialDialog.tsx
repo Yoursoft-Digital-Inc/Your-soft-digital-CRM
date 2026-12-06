@@ -59,7 +59,7 @@ export function TutorialDialog({ id, onClose }: { id: string; onClose: () => voi
       </DialogHeader>
       <div aria-live="polite" aria-atomic="true" className="space-y-4 py-3">
         <p className="text-sm text-muted-foreground">Step {step + 1} of {guide.steps.length}</p>
-        <progress aria-label="Tutorial progress" className="h-2 w-full accent-[#6c5ce7]" value={step + 1} max={guide.steps.length} />
+        <progress aria-label="Tutorial progress" className="h-2 w-full accent-primary" value={step + 1} max={guide.steps.length} />
         <h3 className="text-lg font-semibold">{current.title}</h3>
         <p className="text-sm leading-6 text-muted-foreground">{current.body}</p>
       </div>

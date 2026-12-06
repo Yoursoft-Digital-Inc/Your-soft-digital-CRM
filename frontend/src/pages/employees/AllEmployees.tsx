@@ -255,12 +255,12 @@ const EmployeeReferenceBriefcaseArt = () => (
 );
 
 const departmentRailTones = [
-  { background: '#efeaff', color: '#6c5ce7', icon: 'fa-solid fa-code' },
-  { background: '#e5f7ec', color: '#21a66a', icon: 'fa-solid fa-pen-ruler' },
-  { background: '#fff3e0', color: '#f4790b', icon: 'fa-solid fa-briefcase' },
-  { background: '#fdeef5', color: '#d6409f', icon: 'fa-solid fa-headset' },
-  { background: '#e8f3fe', color: '#2f7cf6', icon: 'fa-solid fa-chart-line' },
-  { background: '#fff8e1', color: '#e0a416', icon: 'fa-solid fa-bullhorn' },
+  { background: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))', icon: 'fa-solid fa-code' },
+  { background: 'hsl(var(--success-soft))', color: 'hsl(var(--success-ink))', icon: 'fa-solid fa-pen-ruler' },
+  { background: 'hsl(var(--warning-soft))', color: 'hsl(var(--warning-ink))', icon: 'fa-solid fa-briefcase' },
+  { background: 'hsl(var(--pink-soft))', color: 'hsl(var(--pink))', icon: 'fa-solid fa-headset' },
+  { background: 'hsl(var(--info-soft))', color: 'hsl(var(--info-ink))', icon: 'fa-solid fa-chart-line' },
+  { background: 'hsl(var(--warning-soft))', color: 'hsl(var(--warning-ink))', icon: 'fa-solid fa-bullhorn' },
 ];
 
 const EmployeeReferenceOverview = ({
@@ -293,22 +293,22 @@ const EmployeeReferenceOverview = ({
         <div className="ae-overview">
           <div className="ae-overview-rows">
             <div>
-              <span className="ae-ov-ico" style={{ background: '#efeaff', color: '#6c5ce7' }}><i className="fa-solid fa-users" aria-hidden="true" /></span>
+              <span className="ae-ov-ico" style={{ background: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))' }}><i className="fa-solid fa-users" aria-hidden="true" /></span>
               <small>Total Employees</small>
               <strong>{employees.length}</strong>
             </div>
             <div>
-              <span className="ae-ov-ico" style={{ background: '#e8f3fe', color: '#2f7cf6' }}><i className="fa-regular fa-user" aria-hidden="true" /></span>
+              <span className="ae-ov-ico" style={{ background: 'hsl(var(--info-soft))', color: 'hsl(var(--info-ink))' }}><i className="fa-regular fa-user" aria-hidden="true" /></span>
               <small>Active Employees</small>
               <strong>{active}</strong>
             </div>
             <div>
-              <span className="ae-ov-ico" style={{ background: '#e5f7ec', color: '#21a66a' }}><i className="fa-regular fa-square-check" aria-hidden="true" /></span>
+              <span className="ae-ov-ico" style={{ background: 'hsl(var(--success-soft))', color: 'hsl(var(--success-ink))' }}><i className="fa-regular fa-square-check" aria-hidden="true" /></span>
               <small>Departments</small>
               <strong>{departments.length}</strong>
             </div>
             <div>
-              <span className="ae-ov-ico" style={{ background: '#fff3e0', color: '#f4790b' }}><i className="fa-regular fa-circle-check" aria-hidden="true" /></span>
+              <span className="ae-ov-ico" style={{ background: 'hsl(var(--warning-soft))', color: 'hsl(var(--warning-ink))' }}><i className="fa-regular fa-circle-check" aria-hidden="true" /></span>
               <small>On Leave</small>
               <strong>{onLeave}</strong>
             </div>
@@ -319,8 +319,8 @@ const EmployeeReferenceOverview = ({
               <circle cx="60" cy="60" r="44" fill="none" stroke="#6c5ce7" strokeWidth="14" strokeLinecap="round" strokeDasharray={presentDash} transform="rotate(-90 60 60)" />
               <circle cx="60" cy="60" r="44" fill="none" stroke="#38bdf8" strokeWidth="14" strokeLinecap="round" strokeDasharray={leaveDash} strokeDashoffset={leaveOffset} transform="rotate(-90 60 60)" />
               <circle cx="60" cy="60" r="30" fill="#ffffff" />
-              <text x="60" y="58" textAnchor="middle" fontSize="16" fontWeight="800" fill="#1f2a4a" fontFamily="Inter, sans-serif">{activeShare}%</text>
-              <text x="60" y="72" textAnchor="middle" fontSize="8" fontWeight="600" fill="#8a93a6" fontFamily="Inter, sans-serif">Active</text>
+              <text x="60" y="58" textAnchor="middle" fontSize="16" fontWeight="800" fill="#1f2a4a">{activeShare}%</text>
+              <text x="60" y="72" textAnchor="middle" fontSize="8" fontWeight="600" fill="#8a93a6">Active</text>
             </svg>
           </div>
         </div>
@@ -352,7 +352,7 @@ const EmployeeReferenceOverview = ({
               </button>
             );
           })}
-          {departments.length === 0 && <p style={{ fontSize: 12, color: '#8a93a6' }}>No departments yet.</p>}
+          {departments.length === 0 && <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>No departments yet.</p>}
         </div>
       </div>
 
@@ -475,7 +475,7 @@ const demoDepartments: Department[] = demoDepartmentNames.map((name) => ({
   description: '',
   employeeCount: demoEmployees.filter((employee) => employee.department === name).length,
   budget: 0,
-  color: '#6c5ce7',
+  color: 'hsl(var(--primary))',
   createdAt: new Date('2025-01-01'),
   isActive: true,
 }));
@@ -955,18 +955,18 @@ const AllEmployeesPage: React.FC = () => {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="rounded-md border border-[#8b5cf6]/20 bg-[#6c5ce7]/10 p-4"
+          className="rounded-md border border-primary/20 bg-primary/10 p-4"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[#6c5ce7]/20">
-              <Users className="w-5 h-5 text-[#6c5ce7]" />
+            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/20">
+              <Users className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <p className="font-medium text-[#0F172A]">
+              <p className="font-medium text-foreground">
                 {selectedIds.length} employee{selectedIds.length !== 1 ? 's' : ''} selected
               </p>
-              <p className="text-sm text-[#475569]">
+              <p className="text-sm text-ink-2">
                 Select actions to perform on selected employees
               </p>
             </div>
@@ -1002,7 +1002,7 @@ const AllEmployeesPage: React.FC = () => {
                   onView={() => handleViewEmployee(employee)}
                   onDelete={() => handleDeleteEmployee(employee)}
                   onLongPress={() => handleSelectOne(employee.id, !selectedIds.includes(employee.id))}
-                  className={selectedIds.includes(employee.id) ? 'rounded-2xl ring-2 ring-[#8b5cf6]/30' : undefined}
+                  className={selectedIds.includes(employee.id) ? 'rounded-2xl ring-2 ring-primary/30' : undefined}
                   primaryLabel="View"
                   secondaryLabel="Delete"
                 >
@@ -1041,15 +1041,15 @@ const AllEmployeesPage: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center py-16 bg-white rounded-md border border-[rgba(15,23,42,0.06)]"
+          className="text-center py-16 bg-card rounded-md border border-[rgba(15,23,42,0.06)]"
         >
-          <div className="w-20 h-20 bg-[#F8FAFC] rounded-full flex items-center justify-center mx-auto mb-4">
-            <Users className="w-10 h-10 text-[#94A3B8]" />
+          <div className="w-20 h-20 bg-soft rounded-full flex items-center justify-center mx-auto mb-4">
+            <Users className="w-10 h-10 text-muted-foreground" />
           </div>
-          <h3 className="text-xl font-semibold text-[#0F172A] mb-2">
+          <h3 className="text-xl font-semibold text-foreground mb-2">
             No employees found
           </h3>
-          <p className="text-[#475569] mb-6 max-w-md mx-auto">
+          <p className="text-ink-2 mb-6 max-w-md mx-auto">
             {searchQuery
             || filters.departments.length > 0
             || filters.statuses.length > 0
@@ -1063,7 +1063,7 @@ const AllEmployeesPage: React.FC = () => {
           && filters.employmentTypes.length === 0 && (
             <Button
               onClick={openCreateEmployee}
-              className="gap-2 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
+              className="gap-2 bg-primary hover:bg-primary/90 text-white"
             >
               <UserPlus className="w-4 h-4" />
               Add Your First Employee
@@ -1089,7 +1089,7 @@ const AllEmployeesPage: React.FC = () => {
       ) : null}
 
       {!isLoading && filteredEmployees.length > 0 && (
-        <div className="flex items-center justify-between text-sm text-[#475569]">
+        <div className="flex items-center justify-between text-sm text-ink-2">
           <p>
             Showing {filteredEmployees.length} of {employees.length} employees
           </p>
@@ -1122,7 +1122,7 @@ const AllEmployeesPage: React.FC = () => {
         <Button
           onClick={openCreateEmployee}
           size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#6c5ce7]/90 md:hidden"
+          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-primary text-white shadow-lg hover:bg-primary/90 md:hidden"
           aria-label="Add Employee"
         >
           <Plus className="h-5 w-5" />
@@ -1163,7 +1163,7 @@ const AllEmployeesPage: React.FC = () => {
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete{' '}
-              <span className="font-semibold text-[#0F172A]">
+              <span className="font-semibold text-foreground">
                 {employeeToDelete?.firstName} {employeeToDelete?.lastName}
               </span>
               's profile and all associated data. This action cannot be undone.
@@ -1187,7 +1187,7 @@ const AllEmployeesPage: React.FC = () => {
             <AlertDialogTitle>Delete {selectedIds.length} employees?</AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete{' '}
-              <span className="font-semibold text-[#0F172A]">
+              <span className="font-semibold text-foreground">
                 {selectedIds.length} employee{selectedIds.length !== 1 ? 's' : ''}
               </span>{' '}
               and all their associated data. This action cannot be undone.

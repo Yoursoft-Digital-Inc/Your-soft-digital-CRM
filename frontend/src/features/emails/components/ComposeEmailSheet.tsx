@@ -241,8 +241,8 @@ export function ComposeEmailSheet({
         <SheetHeader className="px-6 py-5 border-b border-[rgba(15,23,42,0.06)]">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <SheetTitle className="flex items-center gap-2 text-[#0F172A]">
-                <Mail className="h-5 w-5 text-[#5b4bd5]" />
+              <SheetTitle className="flex items-center gap-2 text-foreground">
+                <Mail className="h-5 w-5 text-primary" />
                 Compose Email
               </SheetTitle>
               <SheetDescription>
@@ -254,7 +254,7 @@ export function ComposeEmailSheet({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-sm p-1 text-[#94A3B8] transition-colors hover:bg-[#F8FAFC] hover:text-[#475569]"
+              className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-soft hover:text-ink-2"
               aria-label="Close compose email"
             >
               <X className="h-4 w-4" />
@@ -263,13 +263,13 @@ export function ComposeEmailSheet({
         </SheetHeader>
 
         {!isCheckingMailbox && mailboxStatus && !mailboxStatus.smtpConfigured ? (
-          <div className="mx-6 mt-4 rounded-md border border-[#FECACA] bg-[#FEF2F2] p-4">
+          <div className="mx-6 mt-4 rounded-md border border-destructive/40 bg-destructive-soft p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <AlertTriangle size={18} className="mt-0.5 text-[#DC2626]" />
+                <AlertTriangle size={18} className="mt-0.5 text-destructive-ink" />
                 <div>
-                  <p className="text-sm font-medium text-[#991B1B]">Your personal mailbox is not configured</p>
-                  <p className="mt-1 text-sm text-[#B91C1C]">
+                  <p className="text-sm font-medium text-destructive-ink">Your personal mailbox is not configured</p>
+                  <p className="mt-1 text-sm text-destructive-ink">
                     Zodo Mail, lead/client quick-send, and manual email composer all use the same personal mailbox settings.
                   </p>
                 </div>
@@ -292,12 +292,12 @@ export function ComposeEmailSheet({
         ) : null}
 
         {prefillInProgress ? (
-          <div className="mx-6 mt-4 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] p-4">
+          <div className="mx-6 mt-4 rounded-md border border-[#BFDBFE] bg-info-soft p-4">
             <div className="flex items-start gap-3">
-              <Loader2 size={18} className="mt-0.5 animate-spin text-[#1D4ED8]" />
+              <Loader2 size={18} className="mt-0.5 animate-spin text-info-ink" />
               <div>
                 <p className="text-sm font-medium text-[#1E3A8A]">Preparing inspection email</p>
-                <p className="mt-1 text-sm text-[#1D4ED8]">
+                <p className="mt-1 text-sm text-info-ink">
                   {prefillStatusText || "Generating and attaching the latest inspection PDF report."}
                 </p>
               </div>
@@ -307,20 +307,20 @@ export function ComposeEmailSheet({
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           <div className="flex items-center gap-3">
-            <Label className="w-14 text-sm text-[#64748B]">To</Label>
+            <Label className="w-14 text-sm text-muted-foreground">To</Label>
             <div className="flex-1 flex items-center gap-2">
               <Input
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 placeholder="recipient@email.com"
-                className="h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#5b4bd5]"
+                className="h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary"
               />
               <div className="flex items-center gap-2">
                 {!showCc && (
                   <button
                     type="button"
                     onClick={() => setShowCc(true)}
-                    className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]"
+                    className="text-xs font-medium text-primary hover:text-teal"
                   >
                     Cc
                   </button>
@@ -329,7 +329,7 @@ export function ComposeEmailSheet({
                   <button
                     type="button"
                     onClick={() => setShowBcc(true)}
-                    className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]"
+                    className="text-xs font-medium text-primary hover:text-teal"
                   >
                     Bcc
                   </button>
@@ -340,13 +340,13 @@ export function ComposeEmailSheet({
 
           {showCc && (
             <div className="flex items-center gap-3">
-              <Label className="w-14 text-sm text-[#64748B]">Cc</Label>
+              <Label className="w-14 text-sm text-muted-foreground">Cc</Label>
               <div className="flex flex-1 items-center gap-2">
                 <Input
                   value={cc}
                   onChange={(e) => setCc(e.target.value)}
                   placeholder="cc@email.com"
-                  className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#5b4bd5]"
+                  className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary"
                 />
                 <button
                   type="button"
@@ -354,7 +354,7 @@ export function ComposeEmailSheet({
                     setCc("");
                     setShowCc(false);
                   }}
-                  className="text-[#94A3B8] hover:text-[#475569]"
+                  className="text-muted-foreground hover:text-ink-2"
                   aria-label="Remove cc"
                 >
                   <X size={14} />
@@ -365,13 +365,13 @@ export function ComposeEmailSheet({
 
           {showBcc && (
             <div className="flex items-center gap-3">
-              <Label className="w-14 text-sm text-[#64748B]">Bcc</Label>
+              <Label className="w-14 text-sm text-muted-foreground">Bcc</Label>
               <div className="flex flex-1 items-center gap-2">
                 <Input
                   value={bcc}
                   onChange={(e) => setBcc(e.target.value)}
                   placeholder="bcc@email.com"
-                  className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#5b4bd5]"
+                  className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary"
                 />
                 <button
                   type="button"
@@ -379,7 +379,7 @@ export function ComposeEmailSheet({
                     setBcc("");
                     setShowBcc(false);
                   }}
-                  className="text-[#94A3B8] hover:text-[#475569]"
+                  className="text-muted-foreground hover:text-ink-2"
                   aria-label="Remove bcc"
                 >
                   <X size={14} />
@@ -389,18 +389,18 @@ export function ComposeEmailSheet({
           )}
 
           <div className="flex items-center gap-3">
-            <Label className="w-14 text-sm text-[#64748B]">Subject</Label>
+            <Label className="w-14 text-sm text-muted-foreground">Subject</Label>
             <Input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Email subject"
-              className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-[#5b4bd5]"
+              className="flex-1 h-10 border-0 border-b border-[rgba(15,23,42,0.08)] rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary"
             />
           </div>
 
           <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between">
-              <Label className="text-sm text-[#64748B]">Message</Label>
+              <Label className="text-sm text-muted-foreground">Message</Label>
               <TooltipProvider>
                 <div className="flex items-center gap-1">
                   {[
@@ -415,7 +415,7 @@ export function ComposeEmailSheet({
                         <button
                           type="button"
                           onClick={() => applyEditorCommand(tool.command)}
-                          className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#64748B] transition-colors"
+                          className="p-2 rounded-md hover:bg-soft text-muted-foreground transition-colors"
                         >
                           <tool.icon size={15} />
                         </button>
@@ -444,7 +444,7 @@ export function ComposeEmailSheet({
                           restoreEditorRange(savedRange);
                           applyEditorCommand("createLink", url);
                         }}
-                        className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#64748B] transition-colors"
+                        className="p-2 rounded-md hover:bg-soft text-muted-foreground transition-colors"
                       >
                         <Link2 size={15} />
                       </button>
@@ -458,7 +458,7 @@ export function ComposeEmailSheet({
                       <button
                         type="button"
                         onClick={() => applyEditorCommand("insertText", "🙂")}
-                        className="p-2 rounded-md hover:bg-[#F1F5F9] text-[#64748B] transition-colors"
+                        className="p-2 rounded-md hover:bg-soft text-muted-foreground transition-colors"
                       >
                         <Smile size={15} />
                       </button>
@@ -471,9 +471,9 @@ export function ComposeEmailSheet({
               </TooltipProvider>
             </div>
 
-            <div className="relative rounded-xl border border-[#E2E8F0] bg-white min-h-[320px] p-4">
+            <div className="relative rounded-xl border border-border bg-card min-h-[320px] p-4">
               {!isEditorFocused && !htmlToPlainText(bodyHtml).trim() && (
-                <span className="pointer-events-none absolute left-4 top-4 text-[#94A3B8] text-sm">
+                <span className="pointer-events-none absolute left-4 top-4 text-muted-foreground text-sm">
                   Write your message here...
                 </span>
               )}
@@ -487,23 +487,23 @@ export function ComposeEmailSheet({
                   setIsEditorFocused(false);
                   syncEditorState();
                 }}
-                className="min-h-[288px] w-full outline-none text-[#334155] prose prose-sm max-w-none [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&_p]:my-0"
+                className="min-h-[288px] w-full outline-none text-ink-2 prose prose-sm max-w-none [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&_p]:my-0"
               />
             </div>
           </div>
 
           {attachments.length > 0 && (
             <div className="space-y-2">
-              <Label className="text-sm text-[#64748B]">Attachments</Label>
+              <Label className="text-sm text-muted-foreground">Attachments</Label>
               <div className="flex flex-wrap gap-2">
                 {attachments.map((file, index) => (
-                  <div key={`${file.name}-${index}`} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                    <Paperclip size={14} className="text-[#64748B]" />
-                    <span className="text-sm text-[#0F172A]">{file.name}</span>
+                  <div key={`${file.name}-${index}`} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-soft border border-border">
+                    <Paperclip size={14} className="text-muted-foreground" />
+                    <span className="text-sm text-foreground">{file.name}</span>
                     <button
                       type="button"
                       onClick={() => setAttachments((prev) => prev.filter((_, fileIndex) => fileIndex !== index))}
-                      className="text-[#64748B] hover:text-[#DC2626]"
+                      className="text-muted-foreground hover:text-destructive-ink"
                     >
                       <X size={14} />
                     </button>
@@ -514,7 +514,7 @@ export function ComposeEmailSheet({
           )}
         </div>
 
-        <div className="border-t border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="border-t border-[rgba(15,23,42,0.06)] bg-soft px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <input
               ref={fileInputRef}
@@ -537,7 +537,7 @@ export function ComposeEmailSheet({
               <Paperclip size={15} />
               Attach Files
             </Button>
-            <label className="inline-flex items-center gap-2 text-xs text-[#475569]" title="Detect when the recipient's mail app loads an image; this does not confirm that the message was read.">
+            <label className="inline-flex items-center gap-2 text-xs text-ink-2" title="Detect when the recipient's mail app loads an image; this does not confirm that the message was read.">
               <Checkbox checked={trackOpens} onCheckedChange={(checked) => setTrackOpens(checked === true)} />
               <Eye size={14} aria-hidden="true" />
               Track opens
@@ -550,7 +550,7 @@ export function ComposeEmailSheet({
             </Button>
             <Button
               type="button"
-              className="bg-[#5b4bd5] hover:bg-[#0D9488] text-white gap-2"
+              className="bg-primary hover:bg-teal text-white gap-2"
               onClick={handleSend}
               disabled={
                 isSending ||

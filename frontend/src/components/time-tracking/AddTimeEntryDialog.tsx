@@ -203,7 +203,7 @@ export function AddTimeEntryDialog({
           <div className="space-y-2">
             <Label htmlFor="date">Date *</Label>
             <div className="relative">
-              <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+              <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="date"
                 type="date"
@@ -219,7 +219,7 @@ export function AddTimeEntryDialog({
             <div className="space-y-2">
               <Label htmlFor="startTime">Start Time *</Label>
               <div className="relative">
-                <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="startTime"
                   type="time"
@@ -232,7 +232,7 @@ export function AddTimeEntryDialog({
             <div className="space-y-2">
               <Label htmlFor="endTime">End Time *</Label>
               <div className="relative">
-                <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="endTime"
                   type="time"
@@ -247,8 +247,8 @@ export function AddTimeEntryDialog({
           {/* Duration Preview */}
           <div className="p-3 bg-white/5 rounded-md">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-[#475569]">Duration</span>
-              <span className="font-semibold text-[#0F172A]">
+              <span className="text-sm text-ink-2">Duration</span>
+              <span className="font-semibold text-foreground">
                 {duration > 0 ? formatDuration(duration) : "Invalid time range"}
               </span>
             </div>
@@ -257,16 +257,16 @@ export function AddTimeEntryDialog({
           {/* Billable Toggle */}
           <div className="flex items-center justify-between p-3 bg-white/5 rounded-md">
             <div className="flex items-center gap-2">
-              <DollarSign size={18} className={formData.isBillable ? "text-[#1264ff]" : "text-[#94A3B8]"} />
+              <DollarSign size={18} className={formData.isBillable ? "text-primary" : "text-muted-foreground"} />
               <div>
                 <p className="text-sm font-medium text-slate-200">Billable</p>
-                <p className="text-xs text-[#475569]">Track this time as billable</p>
+                <p className="text-xs text-ink-2">Track this time as billable</p>
               </div>
             </div>
             <Switch
               checked={formData.isBillable}
               onCheckedChange={(checked) => setFormData({ ...formData, isBillable: checked })}
-              className="data-[state=checked]:bg-[#1264ff]"
+              className="data-[state=checked]:bg-primary"
             />
           </div>
 
@@ -275,7 +275,7 @@ export function AddTimeEntryDialog({
             <div className="space-y-2">
               <Label htmlFor="hourlyRate">Hourly Rate ($)</Label>
               <div className="relative">
-                <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="hourlyRate"
                   type="number"
@@ -287,7 +287,7 @@ export function AddTimeEntryDialog({
                 />
               </div>
               {earnings > 0 && (
-                <p className="text-sm text-[#1264ff]">
+                <p className="text-sm text-primary">
                   Earnings: ${earnings.toFixed(2)}
                 </p>
               )}

@@ -39,3 +39,12 @@ backend/prisma/*.db-journal
 __pycache__/
 *.py[cod]
 ai-roof-service/heat-model/
+
+# Local-only (added with git init, theme step A)
+.backup-pre-sprint1/
+**/test-results/
+**/playwright-report/
+**/__pycache__/
+*.pyc
+**/dist/
+.claude/settings.local.json

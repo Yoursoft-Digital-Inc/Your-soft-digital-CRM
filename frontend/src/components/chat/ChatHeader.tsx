@@ -62,7 +62,7 @@ export function ChatHeader({
   const displayName = getConversationName(conversation, currentUser.id);
 
   return (
-    <div className="chat-reference-header bg-white border-b border-[rgba(15,23,42,0.06)] px-3 py-3 sm:px-6 sm:py-4 flex items-center justify-between">
+    <div className="chat-reference-header bg-card border-b border-[rgba(15,23,42,0.06)] px-3 py-3 sm:px-6 sm:py-4 flex items-center justify-between">
       <div className="flex items-center gap-3 sm:gap-4 min-w-0">
         {/* Mobile back button */}
         {onBack && (
@@ -74,14 +74,14 @@ export function ChatHeader({
         {/* Avatar */}
         <div className="relative">
           {conversation.type === "group" ? (
-            <div className="w-11 h-11 bg-[#F1F5F9]/70 rounded-md flex items-center justify-center">
-              <Users size={20} className="text-[#0F172A]" />
+            <div className="w-11 h-11 bg-soft/70 rounded-md flex items-center justify-center">
+              <Users size={20} className="text-foreground" />
             </div>
           ) : (
             <div className="relative">
               <Avatar className="w-11 h-11 rounded-md">
                 <AvatarImage src={otherParticipant.avatar} />
-                <AvatarFallback className="bg-[#F1F5F9] text-[#0F172A] rounded-md">
+                <AvatarFallback className="bg-soft text-foreground rounded-md">
                   {getInitials(otherParticipant.name)}
                 </AvatarFallback>
               </Avatar>
@@ -92,8 +92,8 @@ export function ChatHeader({
 
         {/* Info */}
         <div className="min-w-0">
-          <h2 className="font-semibold text-[#0F172A] truncate">{displayName}</h2>
-          <p className="text-sm text-[#475569]">
+          <h2 className="font-semibold text-foreground truncate">{displayName}</h2>
+          <p className="text-sm text-ink-2">
             {conversation.type === "group" ? (
               `${conversation.participants.length} members`
             ) : otherParticipant.status === "online" ? (
@@ -118,7 +118,7 @@ export function ChatHeader({
               onClick={onVoiceCall}
               className="hidden sm:flex p-2.5 hover:bg-white/10 rounded-md transition-all"
             >
-              <Phone size={18} className="text-[#475569]" />
+              <Phone size={18} className="text-ink-2" />
             </motion.button>
           </TooltipTrigger>
           <TooltipContent>Voice Call</TooltipContent>
@@ -132,7 +132,7 @@ export function ChatHeader({
               onClick={onVideoCall}
               className="hidden sm:flex p-2.5 hover:bg-white/10 rounded-md transition-all"
             >
-              <Video size={18} className="text-[#475569]" />
+              <Video size={18} className="text-ink-2" />
             </motion.button>
           </TooltipTrigger>
           <TooltipContent>Video Call</TooltipContent>
@@ -146,7 +146,7 @@ export function ChatHeader({
               onClick={onToggleInfoPanel}
               className={cn(
                 "p-2 rounded-md transition-all sm:p-2.5",
-                showInfoPanel ? "bg-[#6c5ce7] text-white" : "hover:bg-white/10 text-[#475569]"
+                showInfoPanel ? "bg-primary text-white" : "hover:bg-white/10 text-ink-2"
               )}
             >
               <Info size={18} />
@@ -162,7 +162,7 @@ export function ChatHeader({
               whileTap={{ scale: 0.95 }}
               className="p-2 rounded-md hover:bg-white/10 transition-all sm:p-2.5"
             >
-              <MoreVertical size={18} className="text-[#475569]" />
+              <MoreVertical size={18} className="text-ink-2" />
             </motion.button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">

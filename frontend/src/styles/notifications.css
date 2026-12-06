@@ -17,7 +17,7 @@
 
 .zodo-toast,
 [data-sonner-toast].zodo-notice {
-  --notice-accent: #5264c5;
+  --notice-accent: hsl(var(--info-ink));
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -37,10 +37,10 @@
 .zodo-toast { position: relative; }
 
 .zodo-toast--error,
-[data-sonner-toast].zodo-notice[data-type="error"] { --notice-accent: #c43434; }
+[data-sonner-toast].zodo-notice[data-type="error"] { --notice-accent: hsl(var(--destructive-ink)); }
 .zodo-toast--success,
-[data-sonner-toast].zodo-notice[data-type="success"] { --notice-accent: #188354; }
-[data-sonner-toast].zodo-notice[data-type="warning"] { --notice-accent: #996b08; }
+[data-sonner-toast].zodo-notice[data-type="success"] { --notice-accent: hsl(var(--success-ink)); }
+[data-sonner-toast].zodo-notice[data-type="warning"] { --notice-accent: hsl(var(--warning-ink)); }
 
 .zodo-toast-icon,
 [data-sonner-toast].zodo-notice [data-icon] {

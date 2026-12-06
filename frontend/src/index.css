@@ -5,7 +5,7 @@
 /* Reference dashboard shell: scoped so the rest of the CRM keeps its current theme. */
 .zodo-reference-sidebar {
   border-right-color: rgba(255, 255, 255, 0.08) !important;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-ref);
 }
 
 .zodo-reference-sidebar-dark {
@@ -195,140 +195,329 @@
   background: #fff;
 }
 
+/* ---------- Planora sidebar skin (sprint 2). Legacy keeps the rules above. ---------- */
+html:not([data-ui="legacy"]) aside.zodo-reference-sidebar {
+  background: hsl(var(--sidebar-background)) !important;
+  border-right-color: hsl(var(--sidebar-border)) !important;
+  font-family: var(--font-sans);
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-brand-name { color: hsl(var(--foreground)) !important; font-weight: 800; letter-spacing: -0.02em; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-brand-sub,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav p { color: hsl(var(--muted-foreground)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav > div > p { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-collapse { color: hsl(var(--muted-foreground)) !important; border-radius: 999px; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-collapse:hover { color: hsl(var(--foreground)) !important; background: hsl(var(--soft)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-apps { background: hsl(var(--primary)); box-shadow: var(--shadow-accent); border-radius: var(--r-xs); }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-apps:hover { background: hsl(var(--primary) / 0.9) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav a,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav button {
+  color: hsl(var(--ink-2)) !important;
+  border-radius: var(--r-control) !important;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav a svg,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav button svg { color: hsl(var(--muted-foreground)); }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav a:hover,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav button:hover {
+  color: hsl(var(--foreground)) !important;
+  background: hsl(var(--soft)) !important;
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav a:hover svg,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav button:hover svg { color: hsl(var(--foreground)); }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav [aria-current="page"] {
+  color: hsl(var(--primary)) !important;
+  background: hsl(var(--primary-soft)) !important;
+  font-weight: 600;
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav [aria-current="page"] svg { color: hsl(var(--primary)) !important; }
+/* Collapsed sidebar = icon band: the active page becomes a filled primary tile */
+html:not([data-ui="legacy"]) .zodo-reference-sidebar.w-20 nav [aria-current="page"] {
+  color: hsl(var(--primary-foreground)) !important;
+  background: hsl(var(--primary)) !important;
+  box-shadow: var(--shadow-accent);
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar.w-20 nav [aria-current="page"] svg { color: hsl(var(--primary-foreground)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar.w-20 nav a,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar.w-20 nav button { width: 48px; min-height: 44px; margin-inline: auto; justify-content: center; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar nav [aria-current="page"] > div.absolute.left-0 { background: hsl(var(--primary)) !important; }
+/* Footer: user card, version pill, upgrade card, demo CTA */
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) { border-color: hsl(var(--sidebar-border)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) button,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:last-of-type > div {
+  color: hsl(var(--ink-2)) !important;
+  background: hsl(var(--soft)) !important;
+  border-color: hsl(var(--border)) !important;
+  border-radius: var(--r-sm) !important;
+}
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) button:hover { background: hsl(var(--soft-2)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) p,
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) span { color: hsl(var(--ink-2)) !important; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar > div:nth-last-of-type(-n + 2) p.font-medium { color: hsl(var(--foreground)) !important; font-weight: 700; }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta { border-top-color: hsl(var(--sidebar-border)); }
+html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:last-child { color: hsl(var(--ink-2)); border-color: hsl(var(--line-2)); background: hsl(var(--card)); }
+
 /* =============================================
-   ZODO CRM — Modern SaaS Dashboard Theme
-   Urbanist · Purple Primary · Light & Rounded
+   ZODO CRM — Planora theme (sprint 1)
+   Plus Jakarta Sans · #6637F4 primary · soft lavender surfaces
+   Opt out per browser: ?ui=legacy  (sets html[data-ui="legacy"])
    ============================================= */
 
 @layer base {
   :root {
-    /* === Surface Hierarchy === */
-    --background: 240 33% 97%;
-    /* #F7F7FB — App canvas */
-    --foreground: 0 0% 0%;
-    /* #000000 — Primary text */
+    /* === Fonts === */
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    /* Used by the older *-reference.css files that were written for Inter */
+    --font-ref: var(--font-sans);
+
+    /* === Surface hierarchy === */
+    --page: 235 33% 93%;            /* #e7e8f3 outer page */
+    --background: 240 45% 98%;      /* #f7f7fc app shell */
+    --foreground: 237 43% 16%;      /* #17193a ink */
+    --ink-2: 235 23% 29%;           /* #3a3d5c */
+    --faint: 236 23% 81%;           /* #c3c4d9 */
+    --solid: 233 46% 15%;           /* #141836 dark solid buttons */
 
     --card: 0 0% 100%;
-    /* #FFFFFF — Elevated cards */
-    --card-foreground: 0 0% 0%;
-
+    --card-foreground: 237 43% 16%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
+    --popover-foreground: 237 43% 16%;
 
-    /* === Brand Primary === */
-    --primary: 256 89% 58%;
-    /* #6637F4 */
+    --soft: 240 41% 97%;            /* #f3f3fa */
+    --soft-2: 240 38% 94%;          /* #ebebf6 */
+
+    /* === Brand primary (D1: keep #6637F4) === */
+    --primary: 255 90% 59%;
     --primary-foreground: 0 0% 100%;
+    --primary-soft: 255 90% 96%;    /* tinted fills */
 
-    --secondary: 240 33% 97%;
-    /* #F7F7FB — Section container */
-    --secondary-foreground: 0 0% 0%;
+    --secondary: 240 41% 97%;
+    --secondary-foreground: 237 43% 16%;
+    --muted: 240 41% 97%;
+    --muted-foreground: 235 14% 49%; /* #6b6e8f (D8: AA on white) */
 
-    --muted: 240 33% 97%;
-    --muted-foreground: 264 3% 42%;
-    /* #6B6972 */
+    --accent: 255 90% 96%;
+    --accent-foreground: 237 43% 16%;
 
-    /* === Semantic === */
-    --success: 142 100% 39%;
-    /* #01C44A */
-    --warning: 43 96% 56%;
-    --accent: 256 89% 96%;
-    /* #EDE9FE — soft purple hover/selected tint (matches brand + sidebar accent) */
-    --destructive: 1 100% 59%;
-    /* #FF2E2D */
+    /* === Status === */
+    --success: 158 45% 50%;         /* #45b88f */
+    --success-soft: 156 50% 92%;    /* #e1f4ec */
+    --success-ink: 158 49% 36%;     /* #2f8a68 */
     --success-foreground: 0 0% 100%;
-    --warning-foreground: 0 0% 10%;
-    --accent-foreground: 0 0% 0%;
+    --warning: 38 87% 56%;          /* #f0a92e */
+    --warning-soft: 38 89% 93%;     /* #fdf1dc */
+    --warning-ink: 32 80% 32%;      /* #94591a */
+    --warning-foreground: 237 43% 16%;
+    --destructive: 351 76% 62%;     /* #e8546a */
+    --destructive-soft: 350 86% 95%;/* #fde6ea */
+    --destructive-ink: 351 60% 44%; /* #b32d43 */
     --destructive-foreground: 0 0% 100%;
+    --info: 217 89% 62%;            /* #4a8af4 */
+    --info-soft: 220 90% 95%;       /* #e5eefe */
+    --info-ink: 217 70% 42%;        /* #205bb6 */
+    --pink: 330 76% 62%;
+    --pink-soft: 330 86% 95%;
+    --teal: 177 80% 35%;
+    --teal-soft: 175 55% 92%;
 
-    /* === Borders === */
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 256 89% 58%;
-    --radius: 1rem;
+    /* === Lines === */
+    --border: 240 31% 94%;          /* #ececf5 */
+    --line-2: 240 29% 91%;          /* #e2e2ef */
+    --input: 240 29% 91%;
+    --ring: 255 90% 59%;
 
-    /* === ZODO brand (logo 4 colors) === */
+    /* === Radii === */
+    --radius: 0.875rem;             /* 14px → rounded-lg; md 12px; sm 10px */
+    --r-xl: 44px;
+    --r-lg: 28px;
+    --r-md: 20px;
+    --r-sm: 14px;
+    --r-xs: 10px;
+    --r-control: 13px;
+
+    /* === Elevation === */
+    --shadow-card: 0 1px 2px rgba(23, 25, 58, 0.025), 0 14px 34px -22px rgba(64, 60, 150, 0.22);
+    --shadow-lift: 0 2px 4px rgba(23, 25, 58, 0.03), 0 22px 44px -18px rgba(64, 60, 150, 0.3);
+    --shadow-pop: 0 30px 70px -24px rgba(23, 25, 58, 0.34), 0 6px 18px -8px rgba(23, 25, 58, 0.1);
+    --shadow-accent: 0 12px 26px -12px hsl(var(--primary) / 0.7);
+
+    /* === Motion === */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-fast: 140ms;
+    --dur: 220ms;
+    --dur-slow: 420ms;
+
+    /* === ZODO brand (logo 4 colours) === */
     --brand-green: 125 44% 49%;
-    /* Green #4CAF50 */
     --brand-cyan: 199 76% 52%;
-    /* Cyan #29ABE2 */
     --brand-yellow: 46 90% 53%;
-    /* Yellow #F5C518 */
     --brand-orange: 20 88% 54%;
-    /* Orange #F26522 */
 
     /* === Sidebar === */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 264 3% 42%;
-    --sidebar-primary: 256 89% 58%;
+    --sidebar-foreground: 235 14% 49%;
+    --sidebar-primary: 255 90% 59%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 256 89% 96%;
-    --sidebar-accent-foreground: 0 0% 0%;
-    --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 256 89% 58%;
+    --sidebar-accent: 255 90% 96%;
+    --sidebar-accent-foreground: 237 43% 16%;
+    --sidebar-border: 240 31% 94%;
+    --sidebar-ring: 255 90% 59%;
 
     /* === Chart === */
-    --chart-1: 256 89% 58%;
-    /* Purple #6637F4 */
-    --chart-2: 142 100% 39%;
-    /* Green #01C44A */
-    --chart-3: 20 100% 61%;
-    /* Orange #FF7B36 */
-    --chart-4: 1 100% 59%;
-    /* Red #FF2E2D */
-    --chart-5: 43 96% 56%;
-    /* Yellow/Warning */
+    --chart-1: 255 90% 59%;
+    --chart-2: 158 45% 50%;
+    --chart-3: 38 87% 56%;
+    --chart-4: 217 89% 62%;
+    --chart-5: 351 76% 62%;
+
     --mobile-browser-bottom-offset: 0px;
   }
 
   .dark {
-    --background: 222 47% 8%;
-    --foreground: 210 40% 96%;
+    --page: 236 57% 6%;             /* #07081a */
+    --background: 234 46% 10%;      /* #0e1026 */
+    --foreground: 233 100% 97%;     /* #eef0ff */
+    --ink-2: 234 30% 80%;
+    --faint: 234 20% 38%;
+    --solid: 233 100% 97%;
 
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 96%;
+    --card: 234 42% 15%;            /* #161936 */
+    --card-foreground: 233 100% 97%;
+    --popover: 234 42% 15%;
+    --popover-foreground: 233 100% 97%;
 
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 96%;
+    --soft: 235 41% 19%;            /* #1d2045 */
+    --soft-2: 235 37% 23%;
 
-    --primary: 191 91% 42%;
+    --primary: 255 90% 66%;         /* stays purple (was cyan) */
     --primary-foreground: 0 0% 100%;
+    --primary-soft: 255 50% 24%;
 
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 96%;
+    --secondary: 235 41% 19%;
+    --secondary-foreground: 233 100% 97%;
+    --muted: 235 41% 19%;
+    --muted-foreground: 235 26% 63%; /* #8a8db6 */
 
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
+    --accent: 255 50% 24%;
+    --accent-foreground: 233 100% 97%;
 
-    --success: 142 76% 45%;
-    --warning: 38 92% 50%;
-    --accent: 256 60% 30%;
-    /* deep purple hover/selected tint (brand-consistent) */
-    --destructive: 0 84% 60%;
-    --success-foreground: 210 40% 98%;
-    --warning-foreground: 222 47% 11%;
-    --accent-foreground: 210 40% 98%;
-    --destructive-foreground: 210 40% 98%;
+    --success: 158 50% 55%;
+    --success-soft: 158 40% 18%;
+    --success-ink: 158 55% 70%;
+    --success-foreground: 234 46% 10%;
+    --warning: 38 90% 60%;
+    --warning-soft: 38 50% 18%;
+    --warning-ink: 38 90% 72%;
+    --warning-foreground: 234 46% 10%;
+    --destructive: 351 80% 66%;
+    --destructive-soft: 351 45% 20%;
+    --destructive-ink: 351 90% 78%;
+    --destructive-foreground: 0 0% 100%;
+    --info: 217 90% 66%;
+    --info-soft: 217 45% 20%;
+    --info-ink: 217 90% 78%;
+    --pink-soft: 330 40% 20%;
+    --teal-soft: 175 40% 16%;
 
-    --border: 217 33% 22%;
-    --input: 217 33% 22%;
-    --ring: 256 89% 66%;
+    --border: 234 37% 21%;          /* #22264a */
+    --line-2: 234 33% 26%;
+    --input: 234 33% 26%;
+    --ring: 255 90% 66%;
 
-    /* === ZODO brand (logo 4 colors, brightened for dark) === */
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -22px rgba(0, 0, 0, 0.6);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 22px 44px -18px rgba(0, 0, 0, 0.7);
+    --shadow-pop: 0 30px 70px -24px rgba(0, 0, 0, 0.8), 0 6px 18px -8px rgba(0, 0, 0, 0.4);
+
     --brand-green: 125 50% 55%;
     --brand-cyan: 199 80% 58%;
     --brand-yellow: 46 92% 60%;
     --brand-orange: 20 90% 60%;
 
+    --sidebar-background: 234 46% 10%;
+    --sidebar-foreground: 235 26% 75%;
+    --sidebar-primary: 255 90% 66%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 235 41% 19%;
+    --sidebar-accent-foreground: 233 100% 97%;
+    --sidebar-border: 234 37% 21%;
+    --sidebar-ring: 255 90% 66%;
+
+    --chart-1: 255 90% 66%;
+    --chart-2: 158 50% 55%;
+    --chart-3: 38 90% 60%;
+    --chart-4: 217 90% 66%;
+    --chart-5: 351 80% 66%;
+  }
+
+  /* === Accent presets (html[data-accent]) — primary swaps, everything else follows === */
+  html[data-accent="blue"] { --primary: 220 90% 60%; --ring: 220 90% 60%; --primary-soft: 220 90% 95%; --accent: 220 90% 95%; --chart-1: 220 90% 60%; --sidebar-primary: 220 90% 60%; }
+  html[data-accent="teal"] { --primary: 177 80% 35%; --ring: 177 80% 35%; --primary-soft: 175 55% 92%; --accent: 175 55% 92%; --chart-1: 177 80% 35%; --sidebar-primary: 177 80% 35%; }
+  html[data-accent="rose"] { --primary: 338 75% 59%; --ring: 338 75% 59%; --primary-soft: 338 80% 95%; --accent: 338 80% 95%; --chart-1: 338 75% 59%; --sidebar-primary: 338 75% 59%; }
+  html[data-accent="orange"] { --primary: 19 86% 58%; --ring: 19 86% 58%; --primary-soft: 19 90% 94%; --accent: 19 90% 94%; --chart-1: 19 86% 58%; --sidebar-primary: 19 86% 58%; }
+
+  /* === Legacy theme (D9 flag): previous token values, kept for one release === */
+  html[data-ui="legacy"] {
+    --font-sans: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-ref: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --page: 240 33% 97%;
+    --background: 240 33% 97%;
+    --foreground: 0 0% 0%;
+    --card-foreground: 0 0% 0%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 256 89% 58%;
+    --secondary: 240 33% 97%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 240 33% 97%;
+    --muted-foreground: 264 3% 42%;
+    --success: 142 100% 39%;
+    --warning: 43 96% 56%;
+    --warning-foreground: 0 0% 10%;
+    --accent: 256 89% 96%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 1 100% 59%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 256 89% 58%;
+    --radius: 1rem;
+    --sidebar-foreground: 264 3% 42%;
+    --sidebar-primary: 256 89% 58%;
+    --sidebar-accent: 256 89% 96%;
+    --sidebar-accent-foreground: 0 0% 0%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 256 89% 58%;
+    --chart-1: 256 89% 58%;
+    --chart-2: 142 100% 39%;
+    --chart-3: 20 100% 61%;
+    --chart-4: 1 100% 59%;
+    --chart-5: 43 96% 56%;
+  }
+
+  html.dark[data-ui="legacy"] {
+    --page: 222 47% 8%;
+    --background: 222 47% 8%;
+    --foreground: 210 40% 96%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 96%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 191 91% 42%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --success: 142 76% 45%;
+    --warning: 38 92% 50%;
+    --accent: 256 60% 30%;
+    --destructive: 0 84% 60%;
+    --border: 217 33% 22%;
+    --input: 217 33% 22%;
+    --ring: 256 89% 66%;
     --sidebar-background: 222 47% 9%;
     --sidebar-foreground: 213 31% 91%;
     --sidebar-primary: 191 91% 42%;
-    --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 217 33% 17%;
-    --sidebar-accent-foreground: 210 40% 96%;
     --sidebar-border: 217 33% 22%;
-    --sidebar-ring: 256 89% 66%;
-
     --chart-1: 191 91% 42%;
     --chart-2: 142 76% 45%;
     --chart-3: 38 92% 50%;
@@ -339,6 +528,81 @@
   html.dark {
     color-scheme: dark;
   }
+}
+
+/* === Legacy palette aliases: older per-module CSS now follows the Planora tokens === */
+html:not([data-ui="legacy"]) .zodo-crm-reference-workspace,
+html:not([data-ui="legacy"]) .zodo-crm-v2 {
+  --zcrm-primary: hsl(var(--primary));
+  --zcrm-primary-hover: hsl(var(--primary) / 0.88);
+  --zcrm-primary-soft: hsl(var(--primary-soft));
+  --zcrm-text: hsl(var(--foreground));
+  --zcrm-muted: hsl(var(--muted-foreground));
+  --zcrm-border: hsl(var(--border));
+  --zcrm-border-strong: hsl(var(--line-2));
+  --zcrm-surface: hsl(var(--card));
+  --zcrm-surface-muted: hsl(var(--soft));
+  --zcrm-canvas: hsl(var(--background));
+  --zcrm-success: hsl(var(--success));
+  --zcrm-warning: hsl(var(--warning));
+  --zcrm-danger: hsl(var(--destructive));
+}
+
+html:not([data-ui="legacy"]) .zf-scope,
+html:not([data-ui="legacy"]) .zf-dialog {
+  --zf-blue: hsl(var(--primary));
+  --zf-violet: hsl(var(--primary));
+  --zf-gradient: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.82));
+  --zf-focus-ring: 0 0 0 3px hsl(var(--ring) / 0.16);
+  --zf-chip: hsl(var(--primary-soft));
+  --zf-ink: hsl(var(--foreground));
+  --zf-ink-soft: hsl(var(--ink-2));
+  --zf-muted: hsl(var(--muted-foreground));
+  --zf-line: hsl(var(--line-2));
+  --zf-line-soft: hsl(var(--border));
+  --zf-bg: hsl(var(--card));
+  --zf-bg-tint: hsl(var(--soft));
+}
+
+/* Toasts: both systems (Radix use-toast → .zodo-toast, Sonner → .zodo-notice) share one look */
+html:not([data-ui="legacy"]) .zodo-toast,
+html:not([data-ui="legacy"]) [data-sonner-toast].zodo-notice {
+  --notice-accent: hsl(var(--primary));
+  border-color: hsl(var(--border));
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-sans);
+}
+html:not([data-ui="legacy"]) .zodo-toast--error,
+html:not([data-ui="legacy"]) [data-sonner-toast].zodo-notice[data-type="error"] { --notice-accent: hsl(var(--destructive-ink)); }
+html:not([data-ui="legacy"]) .zodo-toast--success,
+html:not([data-ui="legacy"]) [data-sonner-toast].zodo-notice[data-type="success"] { --notice-accent: hsl(var(--success-ink)); }
+html:not([data-ui="legacy"]) [data-sonner-toast].zodo-notice[data-type="warning"] { --notice-accent: hsl(var(--warning-ink)); }
+
+/* === Theme motion === */
+@keyframes ds-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ds-pop-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes ds-shimmer { to { background-position-x: -200%; } }
+
+.ds-enter { animation: ds-fade-up var(--dur-slow) var(--ease) both; }
+.ds-stagger > * { animation: ds-fade-up var(--dur-slow) var(--ease) both; }
+.ds-stagger > *:nth-child(2) { animation-delay: 40ms; }
+.ds-stagger > *:nth-child(3) { animation-delay: 80ms; }
+.ds-stagger > *:nth-child(4) { animation-delay: 120ms; }
+.ds-stagger > *:nth-child(5) { animation-delay: 160ms; }
+.ds-stagger > *:nth-child(n + 6) { animation-delay: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
 }
 
 @layer base {
@@ -354,7 +618,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-family: var(--font-sans);
     letter-spacing: -0.01em;
     min-height: 100vh;
     font-weight: 400;
@@ -362,7 +626,7 @@
   }
 }
 
-html.dark body {
+html.dark[data-ui="legacy"] body {
   background: #020617;
   color: #e2e8f0;
 }
@@ -419,7 +683,7 @@ html.dark body {
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.2;
-  color: #000000;
+  color: hsl(var(--foreground));
   font-variant-numeric: tabular-nums;
 }
 
@@ -428,7 +692,7 @@ html.dark body {
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #6B6972;
+  color: hsl(var(--muted-foreground));
 }
 
 .section-title {
@@ -437,7 +701,7 @@ html.dark body {
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.3;
-  color: #000000;
+  color: hsl(var(--foreground));
 }
 
 /* =============================================
@@ -499,45 +763,44 @@ html.dark .mobile-navbar {
   backdrop-filter: blur(16px);
 }
 
+/* Dark-mode fallbacks for utility classes that are not theme tokens yet.
+   The hex-class patches that used to live here were retired in sprint 3:
+   those classes are now tokens (bg-card, text-foreground, …) and follow dark mode on their own. */
 html.dark [class~="bg-white"] {
-  background-color: #0f172a !important;
+  background-color: hsl(var(--card)) !important;
 }
 
 html.dark [class*="bg-white/80"] {
-  background-color: rgba(15, 23, 42, 0.82) !important;
+  background-color: hsl(var(--card) / 0.82) !important;
 }
 
 html.dark [class*="bg-white/5"] {
-  background-color: rgba(51, 65, 85, 0.32) !important;
+  background-color: hsl(var(--soft-2) / 0.32) !important;
 }
 
-html.dark [class*="bg-[#F8FAFC]"],
-html.dark [class*="bg-[#F7F7FB]"] {
-  background-color: #020617 !important;
-}
-
-html.dark [class*="bg-[#F1F5F9]"],
 html.dark [class*="bg-slate-50"],
 html.dark [class*="bg-gray-50"] {
-  background-color: #111827 !important;
+  background-color: hsl(var(--soft)) !important;
 }
 
-html.dark [class*="text-[#0F172A]"],
-html.dark [class*="text-black"] {
-  color: #e2e8f0 !important;
+html.dark [class*="text-black"],
+html.dark [class*="text-slate-900"],
+html.dark [class*="text-gray-900"] {
+  color: hsl(var(--foreground)) !important;
 }
 
-html.dark [class*="text-[#475569]"],
-html.dark [class*="text-[#64748B]"],
 html.dark [class*="text-slate-600"],
-html.dark [class*="text-slate-700"] {
-  color: #cbd5e1 !important;
+html.dark [class*="text-slate-700"],
+html.dark [class*="text-gray-600"],
+html.dark [class*="text-gray-700"] {
+  color: hsl(var(--ink-2)) !important;
 }
 
-html.dark [class*="text-[#94A3B8]"],
 html.dark [class*="text-slate-400"],
-html.dark [class*="text-slate-500"] {
-  color: #94a3b8 !important;
+html.dark [class*="text-slate-500"],
+html.dark [class*="text-gray-400"],
+html.dark [class*="text-gray-500"] {
+  color: hsl(var(--muted-foreground)) !important;
 }
 
 html.dark [class*="border-[rgba(15,23,42,0.06)]"],
@@ -545,20 +808,20 @@ html.dark [class*="border-[rgba(15,23,42,0.08)]"],
 html.dark [class*="border-slate-200"],
 html.dark [class*="border-gray-200"],
 html.dark [class*="border-gray-100"] {
-  border-color: rgba(148, 163, 184, 0.16) !important;
+  border-color: hsl(var(--border)) !important;
 }
 
 html.dark input,
 html.dark select,
 html.dark textarea {
-  background-color: #0f172a;
-  border-color: rgba(148, 163, 184, 0.16);
-  color: #e2e8f0;
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+  color: hsl(var(--foreground));
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #94a3b8;
+  color: hsl(var(--muted-foreground));
 }
 
 /* The workspace theme owns the sidebar appearance on every CRM route. */
@@ -901,8 +1164,8 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
   line-height: 1.15;
 }
 
-.crm-module-header p {
-  color: #475569;
+:where(.crm-module-header p) {
+  color: hsl(var(--muted-foreground));
 }
 
 .crm-toolbar-row {
@@ -1299,4 +1562,249 @@ html.dark .crm-title-accent {
   .responsive-grid {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+
+/* ---------- Planora command bar skin (sprint 2) ---------- */
+html:not([data-ui="legacy"]) .workspace-command-bar {
+  border-bottom-color: hsl(var(--border));
+  background: hsl(var(--background) / 0.86);
+  backdrop-filter: saturate(1.4) blur(12px);
+  color: hsl(var(--ink-2));
+  font-family: var(--font-sans);
+}
+html:not([data-ui="legacy"]) .workspace-command-icon,
+html:not([data-ui="legacy"]) .workspace-command-priority,
+html:not([data-ui="legacy"]) .workspace-command-secondary,
+html:not([data-ui="legacy"]) .workspace-command-bar[data-command-context] .workspace-command-create {
+  border-color: hsl(var(--line-2));
+  background: hsl(var(--card));
+  color: hsl(var(--ink-2));
+  border-radius: var(--r-control);
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+html:not([data-ui="legacy"]) .workspace-command-icon:hover,
+html:not([data-ui="legacy"]) .workspace-command-secondary:hover,
+html:not([data-ui="legacy"]) .workspace-command-bar[data-command-context] .workspace-command-create:hover {
+  border-color: hsl(var(--primary) / 0.35);
+  background: hsl(var(--card));
+  color: hsl(var(--primary));
+}
+html:not([data-ui="legacy"]) .workspace-command-priority { color: hsl(var(--primary)); }
+html:not([data-ui="legacy"]) .workspace-command-priority select { color: hsl(var(--ink-2)); font-weight: 600; }
+html:not([data-ui="legacy"]) .workspace-command-search {
+  border-color: hsl(var(--border));
+  background: hsl(var(--soft));
+  color: hsl(var(--muted-foreground));
+  border-radius: 999px;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+html:not([data-ui="legacy"]) .workspace-command-search:hover { border-color: hsl(var(--primary) / 0.3); }
+html:not([data-ui="legacy"]) .workspace-command-search:focus-visible { outline: none; border-color: hsl(var(--primary) / 0.55); box-shadow: 0 0 0 3px hsl(var(--ring) / 0.15); }
+html:not([data-ui="legacy"]) .workspace-command-search > span { color: hsl(var(--muted-foreground)); }
+html:not([data-ui="legacy"]) .workspace-command-search kbd,
+html:not([data-ui="legacy"]) .workspace-command-search .shortcut {
+  border-color: hsl(var(--line-2));
+  background: hsl(var(--card));
+  color: hsl(var(--muted-foreground));
+  border-radius: 999px;
+  font-weight: 600;
+}
+html:not([data-ui="legacy"]) .workspace-command-create {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: var(--r-control);
+  box-shadow: var(--shadow-accent);
+  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+html:not([data-ui="legacy"]) .workspace-command-create:hover { background: hsl(var(--primary) / 0.9); transform: translateY(-1px); }
+html:not([data-ui="legacy"]) .workspace-command-headline strong,
+html:not([data-ui="legacy"]) .workspace-command-breadcrumb strong,
+html:not([data-ui="legacy"]) .workspace-command-user-copy strong { color: hsl(var(--foreground)); letter-spacing: -0.02em; }
+html:not([data-ui="legacy"]) .workspace-command-headline span,
+html:not([data-ui="legacy"]) .workspace-command-breadcrumb,
+html:not([data-ui="legacy"]) .workspace-command-user-copy small,
+html:not([data-ui="legacy"]) .workspace-command-date { color: hsl(var(--muted-foreground)); }
+html:not([data-ui="legacy"]) .workspace-command-notification { color: hsl(var(--ink-2)); border-radius: 999px; }
+html:not([data-ui="legacy"]) .workspace-command-notification:hover { background: hsl(var(--soft)); }
+html:not([data-ui="legacy"]) .workspace-command-notification > span { background: hsl(var(--destructive)); }
+html:not([data-ui="legacy"]) .workspace-command-avatar { background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.6)); border-radius: 999px; }
+
+/* Sprint 4: Tailwind palette status tints (bg-red-100, text-green-700, …) follow the
+   Planora status tokens in dark mode. Light mode keeps the palette, which already matches.
+   Elements with their own dark: variant are left alone. */
+html.dark:not([data-ui="legacy"]) [class~="bg-red-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-red-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-rose-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-rose-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--destructive-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-red-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-red-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-red-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-rose-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-rose-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-rose-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--destructive-ink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-red-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-red-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-red-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-rose-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-rose-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-rose-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--destructive) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-green-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-green-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-emerald-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-emerald-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-lime-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-lime-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--success-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-green-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-green-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-green-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-emerald-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-emerald-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-emerald-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-lime-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-lime-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-lime-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--success-ink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-green-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-green-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-green-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-emerald-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-emerald-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-emerald-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-lime-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-lime-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-lime-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--success) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-amber-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-amber-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-yellow-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-yellow-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-orange-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-orange-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--warning-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-amber-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-amber-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-amber-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-yellow-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-yellow-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-yellow-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-orange-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-orange-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-orange-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--warning-ink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-amber-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-amber-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-amber-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-yellow-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-yellow-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-yellow-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-orange-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-orange-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-orange-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--warning) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-blue-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-blue-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-sky-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-sky-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-cyan-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-cyan-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-indigo-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-indigo-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--info-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-blue-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-blue-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-blue-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-sky-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-sky-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-sky-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-cyan-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-cyan-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-cyan-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-indigo-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-indigo-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-indigo-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--info-ink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-blue-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-blue-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-blue-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-sky-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-sky-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-sky-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-cyan-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-cyan-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-cyan-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-indigo-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-indigo-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-indigo-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--info) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-violet-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-violet-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-purple-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-purple-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--primary-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-violet-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-violet-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-violet-800"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-purple-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-purple-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-purple-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--primary));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-violet-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-violet-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-violet-300"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-purple-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-purple-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-purple-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--primary) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-pink-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-pink-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--pink-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-pink-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-pink-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-pink-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--pink));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-pink-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-pink-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-pink-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--pink) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-teal-50"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-teal-100"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--teal-soft));
+}
+html.dark:not([data-ui="legacy"]) [class~="text-teal-600"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-teal-700"]:not([class*="dark:text-"]),
+html.dark:not([data-ui="legacy"]) [class~="text-teal-800"]:not([class*="dark:text-"]) {
+  color: hsl(var(--teal));
+}
+html.dark:not([data-ui="legacy"]) [class~="border-teal-100"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-teal-200"]:not([class*="dark:border-"]),
+html.dark:not([data-ui="legacy"]) [class~="border-teal-300"]:not([class*="dark:border-"]) {
+  border-color: hsl(var(--teal) / 0.32);
+}
+html.dark:not([data-ui="legacy"]) [class~="bg-slate-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-gray-100"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-slate-200"]:not([class*="dark:bg-"]),
+html.dark:not([data-ui="legacy"]) [class~="bg-gray-200"]:not([class*="dark:bg-"]) {
+  background-color: hsl(var(--soft-2));
 }

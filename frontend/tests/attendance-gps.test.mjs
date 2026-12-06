@@ -345,7 +345,7 @@ test('the real calendar selects the tenant day and shows tenant check-in/out clo
     onDateClick: (day, record) => { selection = { day, record }; },
   })); });
   const day = renderer.root.findAllByType('button').find(button => nodeText(button) === '30'
-    && button.props.className.includes('text-[#0F172A]'));
+    && button.props.className.includes('text-foreground'));
   assert.ok(day);
   await act(async () => day.props.onClick());
   assert.equal(selection.record.id, calendarRecord.id);

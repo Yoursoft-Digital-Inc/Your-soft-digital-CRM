@@ -122,7 +122,7 @@ test.describe("public CRM demo", () => {
     await dashboardToggle.click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await expect(page.locator("aside.zodo-reference-sidebar")).toHaveClass(/zodo-reference-sidebar-dark/);
-    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("background-color", "rgb(30, 30, 63)");
+    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("background-color", "rgb(14, 16, 37)"); // Planora --sidebar-background (dark)
 
     await page.goto("/demo/kanban");
     await expect(page.locator("html")).toHaveClass(/dark/);
@@ -132,7 +132,7 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/letterbox");
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await expect(page.locator(".zodo-mail-reference .zm-inbox-card")).toHaveCSS("background-color", "rgb(28, 27, 45)");
+    await expect(page.locator(".zodo-mail-reference .zm-inbox-card")).toHaveCSS("background-color", "rgb(29, 32, 68)");
 
     await page.goto("/demo/kanban");
     const kanbanToggle = page.getByTestId("workspace-theme-toggle");

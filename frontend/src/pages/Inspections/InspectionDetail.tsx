@@ -64,8 +64,8 @@ const RadioGroup = ({
             <label
                 key={opt.value}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all border ${value === opt.value
-                    ? "border-[#1E40AF] bg-blue-50 text-[#1E40AF]"
-                    : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                    ? "border-info bg-blue-50 text-info-ink"
+                    : "border-gray-200 bg-card text-gray-600 hover:border-gray-300"
                     }`}
             >
                 <input
@@ -77,10 +77,10 @@ const RadioGroup = ({
                     className="sr-only"
                 />
                 <span
-                    className={`w-3 h-3 rounded-full border-2 flex items-center justify-center ${value === opt.value ? "border-[#1E40AF]" : "border-gray-300"
+                    className={`w-3 h-3 rounded-full border-2 flex items-center justify-center ${value === opt.value ? "border-info" : "border-gray-300"
                         }`}
                 >
-                    {value === opt.value && <span className="w-1.5 h-1.5 rounded-full bg-[#1E40AF]" />}
+                    {value === opt.value && <span className="w-1.5 h-1.5 rounded-full bg-info" />}
                 </span>
                 {opt.label}
             </label>
@@ -99,7 +99,7 @@ const SectionCard = ({
     children: React.ReactNode;
     className?: string;
 }) => (
-    <div className={`bg-white rounded-xl border border-gray-200 hover:shadow-md transition-shadow ${className}`}>
+    <div className={`bg-card rounded-xl border border-gray-200 hover:shadow-md transition-shadow ${className}`}>
         <div className="px-4 py-3 border-b border-gray-100">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                 <span>{icon}</span>
@@ -820,9 +820,9 @@ const InspectionDetail = () => {
     // ---------- Loading State ----------
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center">
+            <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="flex flex-col items-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-[#1E40AF] mb-3" />
+                    <Loader2 className="w-8 h-8 animate-spin text-info-ink mb-3" />
                     <p className="text-gray-500">Loading inspection...</p>
                 </div>
             </div>
@@ -831,7 +831,7 @@ const InspectionDetail = () => {
 
     if (!inspection) {
         return (
-            <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center">
+            <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="text-center">
                     <ClipboardList size={48} className="text-gray-300 mx-auto mb-3" />
                     <p className="text-gray-500 font-medium">Inspection not found</p>
@@ -855,9 +855,9 @@ const InspectionDetail = () => {
     const savedNoteFields = savedFieldEntries.filter((entry) => SAVED_TEXTAREA_FIELDS.has(entry.key));
 
     return (
-        <div className="min-h-screen bg-[#F9FAFB]">
+        <div className="min-h-screen bg-background">
             {/* Top Header Bar */}
-            <header className="crm-module-header bg-white border-b border-gray-100 sticky top-0 z-10">
+            <header className="crm-module-header bg-card border-b border-gray-100 sticky top-0 z-10">
                 <div className="px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap items-center gap-3">
                         <Button
@@ -871,7 +871,7 @@ const InspectionDetail = () => {
                         </Button>
                         <div className="h-6 w-px bg-gray-200" />
                         <h1 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                            <ClipboardList size={20} className="text-[#1E40AF]" />
+                            <ClipboardList size={20} className="text-info-ink" />
                             Inspection Report
                         </h1>
                     </div>
@@ -898,7 +898,7 @@ const InspectionDetail = () => {
                         </Button>
                         <Button
                             size="sm"
-                            className="rounded-lg gap-1.5 bg-[#16A34A] hover:bg-[#16A34A]/90 text-white"
+                            className="rounded-lg gap-1.5 bg-success hover:bg-success/90 text-white"
                             onClick={() => handleSave(true)}
                             disabled={saving}
                         >
@@ -918,11 +918,11 @@ const InspectionDetail = () => {
                         <motion.div
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm"
+                            className="bg-card rounded-xl border border-gray-200 p-5 shadow-sm"
                         >
                             <div className="flex items-center gap-3 mb-4">
                                 <Avatar className="h-14 w-14">
-                                    <AvatarFallback className="bg-[#1E40AF] text-white text-lg font-bold">
+                                    <AvatarFallback className="bg-info text-white text-lg font-bold">
                                         {customer.initials}
                                     </AvatarFallback>
                                 </Avatar>
@@ -935,13 +935,13 @@ const InspectionDetail = () => {
                                 {customer.phone && (
                                     <div className="flex items-center gap-2.5 text-sm">
                                         <Phone size={15} className="text-gray-400" />
-                                        <a href={`tel:${customer.phone}`} className="text-gray-700 hover:text-[#1E40AF]">{customer.phone}</a>
+                                        <a href={`tel:${customer.phone}`} className="text-gray-700 hover:text-info-ink">{customer.phone}</a>
                                     </div>
                                 )}
                                 {customer.email && (
                                     <div className="flex items-center gap-2.5 text-sm">
                                         <Mail size={15} className="text-gray-400" />
-                                        <a href={`mailto:${customer.email}`} className="text-gray-700 hover:text-[#1E40AF]">{customer.email}</a>
+                                        <a href={`mailto:${customer.email}`} className="text-gray-700 hover:text-info-ink">{customer.email}</a>
                                     </div>
                                 )}
                                 {customer.address && (
@@ -975,7 +975,7 @@ const InspectionDetail = () => {
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.1 }}
-                            className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm"
+                            className="bg-card rounded-xl border border-gray-200 p-5 shadow-sm"
                         >
                             <h3 className="font-semibold text-gray-900 mb-3">Damage Summary</h3>
                             <div className="flex items-center gap-2 mb-4">
@@ -1004,7 +1004,7 @@ const InspectionDetail = () => {
                                         className="flex items-center gap-2.5 cursor-pointer"
                                         onClick={() => setDamageChecks(prev => ({ ...prev, [item.key]: !prev[item.key] }))}
                                     >
-                                        <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-colors ${damageChecks[item.key] ? "bg-[#16A34A] border-[#16A34A]" : "bg-white border-gray-300"}`}>
+                                        <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-colors ${damageChecks[item.key] ? "bg-success border-[#16A34A]" : "bg-card border-gray-300"}`}>
                                             {damageChecks[item.key] && <CheckCircle2 size={12} className="text-white" />}
                                         </div>
                                         <span className={`text-sm ${damageChecks[item.key] ? "text-gray-900 font-medium" : "text-gray-500"}`}>
@@ -1022,7 +1022,7 @@ const InspectionDetail = () => {
                         <motion.div
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm"
+                            className="bg-card rounded-xl border border-gray-200 p-5 shadow-sm"
                         >
                             <h3 className="font-semibold text-gray-900 mb-4">Inspection Details</h3>
                             <div className="grid grid-cols-2 gap-4">
@@ -1030,7 +1030,7 @@ const InspectionDetail = () => {
                                     <p className="text-xs text-gray-400 mb-1">Inspector</p>
                                     <div className="flex items-center gap-2">
                                         <Avatar className="h-6 w-6">
-                                            <AvatarFallback className="bg-blue-100 text-[#1E40AF] text-xs font-medium">
+                                            <AvatarFallback className="bg-blue-100 text-info-ink text-xs font-medium">
                                                 {getInitials(inspDetails.inspector)}
                                             </AvatarFallback>
                                         </Avatar>
@@ -1068,7 +1068,7 @@ const InspectionDetail = () => {
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.1 }}
-                            className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm"
+                            className="bg-card rounded-xl border border-gray-200 p-5 shadow-sm"
                         >
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="font-semibold text-gray-900">Roof Measurements</h3>
@@ -1082,7 +1082,7 @@ const InspectionDetail = () => {
                                             key={src.id}
                                             onClick={() => setMeasurementSource(src.id)}
                                             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${measurementSource === src.id
-                                                ? "bg-[#1E40AF] text-white"
+                                                ? "bg-info text-white"
                                                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                                                 }`}
                                         >
@@ -1246,7 +1246,7 @@ const InspectionDetail = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-6"
+                    className="bg-card rounded-xl border border-gray-200 p-5 shadow-sm mb-6"
                 >
                     <div className="flex items-center justify-between gap-3 mb-4">
                         <div>
@@ -1290,7 +1290,7 @@ const InspectionDetail = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.35 }}
-                    className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-6"
+                    className="bg-card rounded-xl border border-gray-200 p-5 shadow-sm mb-6"
                 >
                     <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-3">📝 Inspector Notes</h3>
                     <div className="relative">
@@ -1315,8 +1315,8 @@ const InspectionDetail = () => {
                                 <label
                                     key={opt.value}
                                     className={`flex-1 min-w-[140px] px-4 py-3 rounded-xl text-sm font-medium text-center cursor-pointer transition-all border-2 ${recommendation === opt.value
-                                        ? "border-[#1E40AF] bg-blue-50 text-[#1E40AF]"
-                                        : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                                        ? "border-info bg-blue-50 text-info-ink"
+                                        : "border-gray-200 bg-card text-gray-600 hover:border-gray-300"
                                         }`}
                                 >
                                     <input type="radio" name="recommendation" value={opt.value} checked={recommendation === opt.value} onChange={() => setRecommendation(opt.value)} className="sr-only" />
@@ -1334,7 +1334,7 @@ const InspectionDetail = () => {
                     transition={{ delay: 0.4 }}
                     className="flex flex-wrap items-center gap-3"
                 >
-                    <Button className="rounded-xl bg-[#1E40AF] hover:bg-[#1E40AF]/90 text-white gap-2 px-6"
+                    <Button className="rounded-xl bg-info hover:bg-info/90 text-white gap-2 px-6"
                         onClick={() => navigate("/roof-estimator")}
                     >
                         Generate Estimate <ArrowRight size={16} />

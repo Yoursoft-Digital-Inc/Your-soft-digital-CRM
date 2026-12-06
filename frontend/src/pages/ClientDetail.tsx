@@ -157,7 +157,7 @@ function AnimatedNumber({ value, prefix = "", suffix = "" }: { value: number; pr
 function DashCard({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   return (
     <div
-      className={`bg-white rounded-xl border border-[#E5E7EB] p-5 transition-all duration-200
+      className={`bg-card rounded-xl border border-border p-5 transition-all duration-200
         hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5
         shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${className}`}
       style={{ animation: `fadeSlideUp 0.4s ease ${delay}ms both` }}
@@ -172,18 +172,18 @@ function CardHeader({ icon, title, count, action, actionLabel = "View All →", 
   actionLabel?: string; onAction?: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between mb-3 pb-3 border-b border-[#F1F5F9]">
+    <div className="flex items-center justify-between mb-3 pb-3 border-b border-border">
       <div className="flex items-center gap-2">
         {icon}
-        <h3 className="text-sm font-semibold text-[#111827]">{title}</h3>
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
         {count !== undefined && (
-          <span className="text-xs bg-[#F1F5F9] text-[#6B7280] px-2 py-0.5 rounded-full font-medium">{count}</span>
+          <span className="text-xs bg-soft text-muted-foreground px-2 py-0.5 rounded-full font-medium">{count}</span>
         )}
       </div>
       {(action || onAction) && (
         <button
           onClick={action || onAction}
-          className="text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488] transition-colors"
+          className="text-xs font-medium text-primary hover:text-teal transition-colors"
         >
           {actionLabel}
         </button>
@@ -197,11 +197,11 @@ function EmptyState({ icon, title, subtitle, cta, onCta }: {
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-8 text-center">
-      <div className="w-12 h-12 rounded-full bg-[#F1F5F9] flex items-center justify-center mb-3">{icon}</div>
-      <h4 className="text-sm font-semibold text-[#111827] mb-1">{title}</h4>
-      <p className="text-xs text-[#6B7280] mb-3 max-w-[220px]">{subtitle}</p>
+      <div className="w-12 h-12 rounded-full bg-soft flex items-center justify-center mb-3">{icon}</div>
+      <h4 className="text-sm font-semibold text-foreground mb-1">{title}</h4>
+      <p className="text-xs text-muted-foreground mb-3 max-w-[220px]">{subtitle}</p>
       {cta && onCta && (
-        <button onClick={onCta} className="text-xs font-medium text-white bg-[#5b4bd5] hover:bg-[#0D9488] px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
+        <button onClick={onCta} className="text-xs font-medium text-white bg-primary hover:bg-teal px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
           <Plus size={14} />{cta}
         </button>
       )}
@@ -212,19 +212,19 @@ function EmptyState({ icon, title, subtitle, cta, onCta }: {
 function InfoField({ label, value, icon: Icon, href, onClick }: { label: string; value?: string | null; icon?: any; href?: string; onClick?: () => void }) {
   if (!value) return null;
   const content = onClick ? (
-    <button type="button" onClick={onClick} className="text-sm text-[#5b4bd5] hover:underline font-medium break-all text-left">
+    <button type="button" onClick={onClick} className="text-sm text-primary hover:underline font-medium break-all text-left">
       {value}
     </button>
   ) : href ? (
-    <a href={href} className="text-sm text-[#5b4bd5] hover:underline font-medium break-all">{value}</a>
+    <a href={href} className="text-sm text-primary hover:underline font-medium break-all">{value}</a>
   ) : (
-    <p className="text-sm font-medium text-[#111827] break-words">{value}</p>
+    <p className="text-sm font-medium text-foreground break-words">{value}</p>
   );
   return (
     <div className="flex items-start gap-2.5 py-1.5">
-      {Icon && <div className="p-1 bg-[#F9FAFB] rounded mt-0.5"><Icon className="h-3.5 w-3.5 text-[#6B7280]" /></div>}
+      {Icon && <div className="p-1 bg-soft rounded mt-0.5"><Icon className="h-3.5 w-3.5 text-muted-foreground" /></div>}
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] text-[#9CA3AF] uppercase tracking-wider font-medium mb-0.5">{label}</p>
+        <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-0.5">{label}</p>
         {content}
       </div>
     </div>
@@ -471,13 +471,13 @@ const ClientDetailContent = () => {
 
   // ── Render ──────────────────────────────────────────────────────
   if (isLoading) return (
-    <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center">
-      <Loader2 className="animate-spin text-[#5b4bd5]" size={40} />
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <Loader2 className="animate-spin text-primary" size={40} />
     </div>
   );
   if (!client) return (
-    <div className="min-h-screen bg-[#F9FAFB] flex flex-col items-center justify-center gap-4">
-      <p role="alert" className="text-sm text-[#475569]">Unable to load this client.</p>
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
+      <p role="alert" className="text-sm text-ink-2">Unable to load this client.</p>
       <div className="flex gap-2">
         <Button variant="outline" onClick={() => navigate("/clients")}><ArrowLeft size={16} className="mr-2" />Clients</Button>
         <Button onClick={fetchClient}>Retry</Button>
@@ -525,7 +525,7 @@ const ClientDetailContent = () => {
   }>;
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] pb-24 md:pb-0">
+    <div className="min-h-screen bg-background pb-24 md:pb-0">
       <style>{`
         @keyframes fadeSlideUp {
           from { opacity: 0; transform: translateY(12px); }
@@ -534,7 +534,7 @@ const ClientDetailContent = () => {
       `}</style>
 
       {/* ═══════════ SECTION 1: STICKY PROFILE HEADER ═══════════ */}
-      <header className="crm-module-header sticky top-0 z-30 bg-white border-b border-[#E5E7EB] shadow-[0_2px_4px_rgba(0,0,0,0.05)]">
+      <header className="crm-module-header sticky top-0 z-30 bg-card border-b border-border shadow-[0_2px_4px_rgba(0,0,0,0.05)]">
         {/* Breadcrumb */}
         <div className="px-6 pt-3 pb-1">
           <Breadcrumb><BreadcrumbList>
@@ -542,29 +542,29 @@ const ClientDetailContent = () => {
             <BreadcrumbSeparator />
             <BreadcrumbItem><BreadcrumbLink href="/client-list" className="text-xs">Clients</BreadcrumbLink></BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage className="text-xs font-semibold text-[#5b4bd5]">{client.clientName}</BreadcrumbPage></BreadcrumbItem>
+            <BreadcrumbItem><BreadcrumbPage className="text-xs font-semibold text-primary">{client.clientName}</BreadcrumbPage></BreadcrumbItem>
           </BreadcrumbList></Breadcrumb>
         </div>
 
         {/* Profile Row */}
         <div className="px-6 pb-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <button onClick={() => navigate('/client-list')} className="p-1.5 rounded-lg hover:bg-[#F9FAFB] text-[#6B7280] transition-colors flex-shrink-0">
+            <button onClick={() => navigate('/client-list')} className="p-1.5 rounded-lg hover:bg-soft text-muted-foreground transition-colors flex-shrink-0">
               <ArrowLeft size={18} />
             </button>
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#5b4bd5] to-[#0D9488] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-[#0D9488] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
               {getInitials(client.clientName)}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg font-bold text-[#111827] truncate">{client.clientName}</h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F3F4F6] text-[#6B7280]">{typeLabel}</span>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${statusLabel === 'Active' ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEE2E2] text-[#991B1B]'}`}>{statusLabel}</span>
-                {client.doNotContact && <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEE2E2] text-[#DC2626] flex items-center gap-0.5"><BanIcon size={10} />DNC</span>}
+                <h1 className="text-lg font-bold text-foreground truncate">{client.clientName}</h1>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-soft text-muted-foreground">{typeLabel}</span>
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${statusLabel === 'Active' ? 'bg-success-soft text-success-ink' : 'bg-destructive-soft text-destructive-ink'}`}>{statusLabel}</span>
+                {client.doNotContact && <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-destructive-soft text-destructive-ink flex items-center gap-0.5"><BanIcon size={10} />DNC</span>}
               </div>
-              <p className="text-[11px] text-[#9CA3AF] mt-0.5">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 Client since {fmtDate(client.createdAt)}
-                {ownerName && <> · Assigned to <span className="font-medium text-[#6B7280]">{ownerName}</span></>}
+                {ownerName && <> · Assigned to <span className="font-medium text-muted-foreground">{ownerName}</span></>}
               </p>
             </div>
           </div>
@@ -572,41 +572,41 @@ const ClientDetailContent = () => {
           {/* Quick Actions */}
           <div className="flex items-center gap-2 flex-shrink-0">
             {client.primaryPhone && (
-              <a href={`tel:${client.primaryPhone}`} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] hover:border-[#D1D5DB] transition-all hover:scale-[1.02]">
-                <PhoneCall size={14} className="text-[#5b4bd5]" />Call
+              <a href={`tel:${client.primaryPhone}`} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft hover:border-line-2 transition-all hover:scale-[1.02]">
+                <PhoneCall size={14} className="text-primary" />Call
               </a>
             )}
-            <button type="button" onClick={() => setShowComposeEmail(true)} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] hover:border-[#D1D5DB] transition-all hover:scale-[1.02]">
-              <Mail size={14} className="text-[#5b4bd5]" />Email
+            <button type="button" onClick={() => setShowComposeEmail(true)} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft hover:border-line-2 transition-all hover:scale-[1.02]">
+              <Mail size={14} className="text-primary" />Email
             </button>
             <WhatsAppActionButton
               contactName={client.clientName}
               phoneNumber={client.primaryPhone}
               className="hidden sm:inline-flex h-auto px-3 py-2 hover:scale-[1.02]"
             />
-            <button onClick={() => setShowNoteForm(true)} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] hover:border-[#D1D5DB] transition-all hover:scale-[1.02]">
-              <StickyNote size={14} className="text-[#5b4bd5]" />Add Note
+            <button onClick={() => setShowNoteForm(true)} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft hover:border-line-2 transition-all hover:scale-[1.02]">
+              <StickyNote size={14} className="text-primary" />Add Note
             </button>
-            <button onClick={() => navigate('/projects/add')} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#5b4bd5] text-white text-xs font-semibold hover:bg-[#0D9488] transition-all hover:scale-[1.02] shadow-sm">
+            <button onClick={() => navigate('/projects/add')} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-teal transition-all hover:scale-[1.02] shadow-sm">
               <DollarSign size={14} />Create Deal
             </button>
 
             {/* More Actions */}
             <div className="relative">
-              <button onClick={() => setShowMoreMenu(!showMoreMenu)} className="p-2 rounded-lg border border-[#E5E7EB] hover:bg-[#F9FAFB] transition-colors">
-                <MoreHorizontal size={16} className="text-[#6B7280]" />
+              <button onClick={() => setShowMoreMenu(!showMoreMenu)} className="p-2 rounded-lg border border-border hover:bg-soft transition-colors">
+                <MoreHorizontal size={16} className="text-muted-foreground" />
               </button>
               {showMoreMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowMoreMenu(false)} />
-                  <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl border border-[#E5E7EB] shadow-lg z-50 py-1 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute right-0 top-full mt-1 w-48 bg-card rounded-xl border border-border shadow-lg z-50 py-1 animate-in fade-in zoom-in-95 duration-150">
                     {[
                       { label: "Edit Client", icon: Pencil, action: () => navigate(`/client-list/${id}/edit`) },
                       { label: "View on Map", icon: MapPin, action: () => window.open(`https://maps.google.com/?q=${encodeURIComponent(address)}`, '_blank') },
                     ].map((item, i) => (
                       <button key={i} onClick={() => { item.action(); setShowMoreMenu(false); }}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[#374151] hover:bg-[#F9FAFB] transition-colors">
-                        <item.icon size={14} className="text-[#6B7280]" />{item.label}
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-ink-2 hover:bg-soft transition-colors">
+                        <item.icon size={14} className="text-muted-foreground" />{item.label}
                       </button>
                     ))}
                   </div>
@@ -623,20 +623,20 @@ const ClientDetailContent = () => {
         {/* ═══════════ SECTION 2: KPI STATS ROW ═══════════ */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4" style={{ animation: 'fadeSlideUp 0.35s ease both' }}>
           {[
-            { icon: <DollarSign size={18} />, iconBg: "bg-[#CCFBF1]", iconColor: "text-[#0D9488]", value: deals.length, label: "Total Deals" },
-            { icon: <CheckSquare size={18} />, iconBg: "bg-[#FFF7ED]", iconColor: "text-[#EA580C]", value: openTasks, label: "Open Tasks" },
-            { icon: <TrendingUp size={18} />, iconBg: "bg-[#DCFCE7]", iconColor: "text-[#16A34A]", value: totalRevenue, label: "Total Revenue", isCurrency: true },
-            { icon: <Clock size={18} />, iconBg: "bg-[#EFF6FF]", iconColor: "text-[#2563EB]", value: lastContactedDate || "Never", label: "Last Contacted", isText: true },
+            { icon: <DollarSign size={18} />, iconBg: "bg-teal-soft", iconColor: "text-teal", value: deals.length, label: "Total Deals" },
+            { icon: <CheckSquare size={18} />, iconBg: "bg-warning-soft", iconColor: "text-[#EA580C]", value: openTasks, label: "Open Tasks" },
+            { icon: <TrendingUp size={18} />, iconBg: "bg-success-soft", iconColor: "text-success-ink", value: totalRevenue, label: "Total Revenue", isCurrency: true },
+            { icon: <Clock size={18} />, iconBg: "bg-info-soft", iconColor: "text-info-ink", value: lastContactedDate || "Never", label: "Last Contacted", isText: true },
           ].map((stat, i) => (
-            <div key={i} className="bg-white rounded-xl border border-[#E5E7EB] p-4 shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all duration-200 hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5"
+            <div key={i} className="bg-card rounded-xl border border-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all duration-200 hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5"
               style={{ animation: `fadeSlideUp 0.4s ease ${100 + i * 80}ms both` }}>
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-lg ${stat.iconBg} flex items-center justify-center ${stat.iconColor}`}>{stat.icon}</div>
                 <div>
-                  <div className={`text-xl font-bold ${stat.isText && stat.value === "Never" ? "text-[#EF4444]" : "text-[#111827]"}`}>
+                  <div className={`text-xl font-bold ${stat.isText && stat.value === "Never" ? "text-destructive-ink" : "text-foreground"}`}>
                     {stat.isCurrency ? fmtCurrency(stat.value as number) : stat.isText ? stat.value : <AnimatedNumber value={stat.value as number} />}
                   </div>
-                  <div className="text-[11px] text-[#6B7280] font-medium">{stat.label}</div>
+                  <div className="text-[11px] text-muted-foreground font-medium">{stat.label}</div>
                 </div>
               </div>
             </div>
@@ -649,7 +649,7 @@ const ClientDetailContent = () => {
           {/* ── CARD 1: Contact Information ── */}
           <DashCard delay={200}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#CCFBF1] flex items-center justify-center"><User size={14} className="text-[#0D9488]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-teal-soft flex items-center justify-center"><User size={14} className="text-teal" /></div>}
               title="Contact Information"
               actionLabel="✏️ Edit"
               action={() => navigate(`/client-list/${id}/edit`)}
@@ -662,16 +662,16 @@ const ClientDetailContent = () => {
               <InfoField label="Alternate Phone" value={fmtPhone(client.secondaryPhone)} icon={Phone} href={client.secondaryPhone ? `tel:${client.secondaryPhone}` : undefined} />
               <InfoField label="Preferred Contact" value={client.preferredContactMethod} icon={MessageSquare} />
             </div>
-            <div className="mt-2 pt-2 border-t border-[#F3F4F6] space-y-0.5">
+            <div className="mt-2 pt-2 border-t border-border space-y-0.5">
               <InfoField label="Best Time to Contact" value={client.bestTimeToContact} icon={Clock} />
               {address && (
                 <div className="flex items-start gap-2.5 py-1.5">
-                  <div className="p-1 bg-[#F9FAFB] rounded mt-0.5"><MapPin className="h-3.5 w-3.5 text-[#6B7280]" /></div>
+                  <div className="p-1 bg-soft rounded mt-0.5"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /></div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] text-[#9CA3AF] uppercase tracking-wider font-medium mb-0.5">Address</p>
-                    <p className="text-sm font-medium text-[#111827]">{address}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-0.5">Address</p>
+                    <p className="text-sm font-medium text-foreground">{address}</p>
                     <a href={`https://maps.google.com/?q=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer"
-                      className="text-xs text-[#5b4bd5] hover:underline flex items-center gap-1 mt-1">
+                      className="text-xs text-primary hover:underline flex items-center gap-1 mt-1">
                       <MapPin size={10} />View on Map <ExternalLink size={10} />
                     </a>
                   </div>
@@ -683,29 +683,29 @@ const ClientDetailContent = () => {
           {/* ── CARD 2: Deals ── */}
           <DashCard delay={280}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#CCFBF1] flex items-center justify-center"><DollarSign size={14} className="text-[#0D9488]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-teal-soft flex items-center justify-center"><DollarSign size={14} className="text-teal" /></div>}
               title="Deals"
               count={deals.length}
               actionLabel="View All →"
               action={() => navigate('/projects')}
             />
             {loadingDeals ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div>
+              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div>
             ) : deals.length === 0 ? (
-              <EmptyState icon={<DollarSign size={20} className="text-[#9CA3AF]" />} title="No deals yet" subtitle="Create your first deal to start tracking revenue" cta="Create New Deal" onCta={() => navigate('/projects/add')} />
+              <EmptyState icon={<DollarSign size={20} className="text-muted-foreground" />} title="No deals yet" subtitle="Create your first deal to start tracking revenue" cta="Create New Deal" onCta={() => navigate('/projects/add')} />
             ) : (
               <div className="space-y-2">
                 {deals.slice(0, 4).map((deal: any) => {
                   const status = (deal.status || 'IN_PROGRESS').toUpperCase();
-                  const statusColor = status === 'COMPLETED' ? 'bg-[#DCFCE7] text-[#166534]' : status === 'ON_HOLD' ? 'bg-[#FEF3C7] text-[#92400E]' : status === 'CANCELLED' ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#DBEAFE] text-[#1E40AF]';
+                  const statusColor = status === 'COMPLETED' ? 'bg-success-soft text-success-ink' : status === 'ON_HOLD' ? 'bg-warning-soft text-warning-ink' : status === 'CANCELLED' ? 'bg-destructive-soft text-destructive-ink' : 'bg-info-soft text-info-ink';
                   const statusLabel = status === 'IN_PROGRESS' ? 'In Progress' : status === 'ON_HOLD' ? 'On Hold' : status.charAt(0) + status.slice(1).toLowerCase();
                   return (
-                    <div key={deal.id} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[#F9FAFB] transition-colors cursor-pointer" onClick={() => navigate(`/projects/${deal.id}`)}>
+                    <div key={deal.id} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-soft transition-colors cursor-pointer" onClick={() => navigate(`/projects/${deal.id}`)}>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-[#111827] truncate">{deal.name || deal.Name}</p>
+                        <p className="text-sm font-medium text-foreground truncate">{deal.name || deal.Name}</p>
                         <div className="flex items-center gap-2 mt-0.5">
-                          {(deal.budget || deal.Budget) && <span className="text-xs text-[#6B7280]">{fmtCurrency(Number(deal.budget || deal.Budget))}</span>}
-                          {(deal.dueDate || deal.DueDate) && <span className="text-[10px] text-[#9CA3AF]">{fmtDate(deal.dueDate || deal.DueDate)}</span>}
+                          {(deal.budget || deal.Budget) && <span className="text-xs text-muted-foreground">{fmtCurrency(Number(deal.budget || deal.Budget))}</span>}
+                          {(deal.dueDate || deal.DueDate) && <span className="text-[10px] text-muted-foreground">{fmtDate(deal.dueDate || deal.DueDate)}</span>}
                         </div>
                       </div>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusColor} flex-shrink-0`}>{statusLabel}</span>
@@ -719,36 +719,36 @@ const ClientDetailContent = () => {
           {/* ── CARD 3: Tasks ── */}
           <DashCard delay={360}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#FFF7ED] flex items-center justify-center"><CheckSquare size={14} className="text-[#EA580C]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-warning-soft flex items-center justify-center"><CheckSquare size={14} className="text-[#EA580C]" /></div>}
               title="Tasks"
               count={tasks.length}
               actionLabel="View All →"
               action={() => navigate('/tasks')}
             />
             {loadingTasks ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div>
+              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div>
             ) : tasks.length === 0 ? (
-              <EmptyState icon={<CheckSquare size={20} className="text-[#9CA3AF]" />} title="No tasks yet" subtitle="Create a task to keep track of to-dos" cta="Add New Task" onCta={() => setIsTaskModalOpen(true)} />
+              <EmptyState icon={<CheckSquare size={20} className="text-muted-foreground" />} title="No tasks yet" subtitle="Create a task to keep track of to-dos" cta="Add New Task" onCta={() => setIsTaskModalOpen(true)} />
             ) : (
               <div className="space-y-1">
                 {tasks.slice(0, 4).map(task => {
-                  const prioColor = task.priority === 'High' ? 'bg-[#FEE2E2] text-[#DC2626]' : task.priority === 'Medium' ? 'bg-[#FEF3C7] text-[#D97706]' : 'bg-[#DCFCE7] text-[#16A34A]';
+                  const prioColor = task.priority === 'High' ? 'bg-destructive-soft text-destructive-ink' : task.priority === 'Medium' ? 'bg-warning-soft text-warning-ink' : 'bg-success-soft text-success-ink';
                   const prioIcon = task.priority === 'High' ? '🔴' : task.priority === 'Medium' ? '🟡' : '🟢';
                   return (
-                    <div key={task.id} className="flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-[#F9FAFB] transition-colors group">
+                    <div key={task.id} className="flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-soft transition-colors group">
                       <Checkbox id={`t-${task.id}`} checked={task.completed} onCheckedChange={() => toggleTask(task.id)} className="flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <label htmlFor={`t-${task.id}`} className={`text-sm font-medium cursor-pointer block truncate transition-all ${task.completed ? 'text-[#9CA3AF] line-through' : 'text-[#111827]'}`}>{task.title}</label>
+                        <label htmlFor={`t-${task.id}`} className={`text-sm font-medium cursor-pointer block truncate transition-all ${task.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{task.title}</label>
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className="text-[10px]">{prioIcon}</span>
                           <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${prioColor}`}>{task.priority}</span>
-                          <span className="text-[10px] text-[#9CA3AF] flex items-center gap-0.5"><Clock size={9} />{task.dueDate}</span>
+                          <span className="text-[10px] text-muted-foreground flex items-center gap-0.5"><Clock size={9} />{task.dueDate}</span>
                         </div>
                       </div>
                     </div>
                   );
                 })}
-                <button onClick={() => setIsTaskModalOpen(true)} className="w-full text-left text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488] py-2 px-2 flex items-center gap-1 transition-colors">
+                <button onClick={() => setIsTaskModalOpen(true)} className="w-full text-left text-xs font-medium text-primary hover:text-teal py-2 px-2 flex items-center gap-1 transition-colors">
                   <Plus size={12} />Add New Task
                 </button>
               </div>
@@ -758,7 +758,7 @@ const ClientDetailContent = () => {
           {/* ── CARD 4: Financial Summary ── */}
           <DashCard delay={440}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#DCFCE7] flex items-center justify-center"><CircleDollarSign size={14} className="text-[#16A34A]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-success-soft flex items-center justify-center"><CircleDollarSign size={14} className="text-success-ink" /></div>}
               title="Financial Summary"
               actionLabel="View Details →"
               action={() => navigate('/invoice')}
@@ -771,14 +771,14 @@ const ClientDetailContent = () => {
                 { label: "Outstanding Amount", value: fmtCurrency(outstandingAmount, client.currency), danger: outstandingAmount > 0 },
                 { label: "Lifetime Value", value: fmtCurrency(totalRevenue + paidInvoices.reduce((s: number, i: any) => s + (Number(i.total) || 0), 0), client.currency) },
               ].map((row, i) => (
-                <div key={i} className={`flex items-center justify-between py-2.5 ${i < 4 ? 'border-b border-dashed border-[#F1F5F9]' : ''}`}>
-                  <span className="text-xs text-[#6B7280]">{row.label}</span>
-                  <span className={`text-sm font-semibold ${row.danger ? 'text-[#EF4444]' : row.bold ? 'text-[#111827]' : 'text-[#374151]'}`}>{row.value}</span>
+                <div key={i} className={`flex items-center justify-between py-2.5 ${i < 4 ? 'border-b border-dashed border-border' : ''}`}>
+                  <span className="text-xs text-muted-foreground">{row.label}</span>
+                  <span className={`text-sm font-semibold ${row.danger ? 'text-destructive-ink' : row.bold ? 'text-foreground' : 'text-ink-2'}`}>{row.value}</span>
                 </div>
               ))}
             </div>
-            <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#F1F5F9]">
-              <button onClick={() => navigate('/invoice/create')} className="text-xs font-medium text-[#5b4bd5] flex items-center gap-1 hover:text-[#0D9488] transition-colors">
+            <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border">
+              <button onClick={() => navigate('/invoice/create')} className="text-xs font-medium text-primary flex items-center gap-1 hover:text-teal transition-colors">
                 <Plus size={12} />Create Invoice
               </button>
             </div>
@@ -787,13 +787,13 @@ const ClientDetailContent = () => {
           {/* ── CARD 5: Property Details ── */}
           <DashCard delay={520}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#FEF3C7] flex items-center justify-center"><Home size={14} className="text-[#D97706]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-warning-soft flex items-center justify-center"><Home size={14} className="text-warning-ink" /></div>}
               title="Property Details"
               actionLabel="✏️ Edit"
               action={() => navigate(`/client-list/${id}/edit`)}
             />
             {!client.propertyType && !client.currentRoofMaterial && !client.roofSize ? (
-              <EmptyState icon={<Home size={20} className="text-[#9CA3AF]" />} title="No property details" subtitle="Add property details to this client" cta="Add Property Details" onCta={() => navigate(`/client-list/${id}/edit`)} />
+              <EmptyState icon={<Home size={20} className="text-muted-foreground" />} title="No property details" subtitle="Add property details to this client" cta="Add Property Details" onCta={() => navigate(`/client-list/${id}/edit`)} />
             ) : (
               <div className="grid grid-cols-2 gap-x-6 gap-y-0.5">
                 <InfoField label="Property Type" value={client.propertyType} icon={Building2} />
@@ -813,7 +813,7 @@ const ClientDetailContent = () => {
           {/* ── CARD 6: Inspections ── */}
           <DashCard delay={600}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#FFF7ED] flex items-center justify-center"><ClipboardList size={14} className="text-[#F97316]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-warning-soft flex items-center justify-center"><ClipboardList size={14} className="text-[#F97316]" /></div>}
               title="Inspections"
               count={inspections.length}
               actionLabel="+ New"
@@ -823,10 +823,10 @@ const ClientDetailContent = () => {
               }}
             />
             {loadingInspections ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div>
+              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div>
             ) : inspections.length === 0 ? (
               <EmptyState
-                icon={<ClipboardList size={20} className="text-[#9CA3AF]" />}
+                icon={<ClipboardList size={20} className="text-muted-foreground" />}
                 title="No inspections yet"
                 subtitle="Add an inspection for this client and keep the history in one place."
                 cta="Add Inspection"
@@ -838,16 +838,16 @@ const ClientDetailContent = () => {
             ) : (
               <div className="space-y-2">
                 {inspections.slice(0, 4).map((inspection) => (
-                  <div key={inspection.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-[#F9FAFB] transition-colors">
+                  <div key={inspection.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-soft transition-colors">
                     <button
                       type="button"
                       onClick={() => navigate(`/inspections/${inspection.id}`)}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <p className="truncate text-sm font-medium text-[#111827]">
+                      <p className="truncate text-sm font-medium text-foreground">
                         {inspection.inspectionType || "Inspection"}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-[#9CA3AF]">
+                      <p className="mt-0.5 text-[10px] text-muted-foreground">
                         {fmtDate(inspection.inspectionDate || inspection.createdAt)} · {inspection.inspectorName || "Unassigned"}
                       </p>
                     </button>
@@ -855,7 +855,7 @@ const ClientDetailContent = () => {
                       <button
                         type="button"
                         onClick={() => navigate(`/inspections/${inspection.id}`)}
-                        className="rounded-md p-1 text-[#6B7280] hover:bg-[#E0F2FE] hover:text-[#0369A1]"
+                        className="rounded-md p-1 text-muted-foreground hover:bg-info-soft hover:text-info-ink"
                         aria-label="Open inspection"
                       >
                         <FileText size={14} />
@@ -866,7 +866,7 @@ const ClientDetailContent = () => {
                           setEditingInspection(inspection);
                           setShowInspectionDialog(true);
                         }}
-                        className="rounded-md p-1 text-[#6B7280] hover:bg-[#E5E7EB]"
+                        className="rounded-md p-1 text-muted-foreground hover:bg-soft-2"
                         aria-label="Edit inspection"
                       >
                         <Pencil size={14} />
@@ -874,7 +874,7 @@ const ClientDetailContent = () => {
                       <button
                         type="button"
                         onClick={() => void handleDeleteInspection(inspection.id)}
-                        className="rounded-md p-1 text-[#EF4444] hover:bg-[#FEE2E2]"
+                        className="rounded-md p-1 text-destructive-ink hover:bg-destructive-soft"
                         aria-label="Delete inspection"
                       >
                         <Trash2 size={14} />
@@ -889,25 +889,25 @@ const ClientDetailContent = () => {
           {/* ── CARD 7: Recent Activity / Timeline ── */}
           <DashCard delay={600}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#EFF6FF] flex items-center justify-center"><Clock size={14} className="text-[#2563EB]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-info-soft flex items-center justify-center"><Clock size={14} className="text-info-ink" /></div>}
               title="Recent Activity"
             />
             {activityHighlights.length > 0 ? (
               <div className="mb-4 space-y-2">
                 {activityHighlights.map((item) => (
-                  <div key={item.id} className="rounded-lg border border-[#DBEAFE] bg-[#F8FBFF] px-3 py-2.5">
+                  <div key={item.id} className="rounded-lg border border-[#DBEAFE] bg-info-soft px-3 py-2.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#0F172A]">{item.title}</p>
-                        <p className="mt-0.5 text-xs text-[#475569]">{item.description}</p>
+                        <p className="text-sm font-medium text-foreground">{item.title}</p>
+                        <p className="mt-0.5 text-xs text-ink-2">{item.description}</p>
                       </div>
-                      <span className="whitespace-nowrap text-[10px] text-[#94A3B8]">{item.date}</span>
+                      <span className="whitespace-nowrap text-[10px] text-muted-foreground">{item.date}</span>
                     </div>
                     {item.action ? (
                       <button
                         type="button"
                         onClick={item.action}
-                        className="mt-2 text-xs font-medium text-[#5b4bd5] hover:text-[#0D9488]"
+                        className="mt-2 text-xs font-medium text-primary hover:text-teal"
                       >
                         {item.actionLabel || "Open"}
                       </button>
@@ -924,29 +924,29 @@ const ClientDetailContent = () => {
           {/* ── CARD 8: Documents ── */}
           <DashCard delay={680}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#EDE9FE] flex items-center justify-center"><FolderOpen size={14} className="text-[#7C3AED]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-primary-soft flex items-center justify-center"><FolderOpen size={14} className="text-primary" /></div>}
               title="Documents"
               count={documents.length}
             />
             {loadingDocs ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-[#5b4bd5]" size={20} /></div>
+              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div>
             ) : documents.length === 0 ? (
-              <EmptyState icon={<FolderOpen size={20} className="text-[#9CA3AF]" />} title="No documents uploaded" subtitle="Upload certificates, contracts, and files" cta="Upload Document" onCta={() => navigate('/filemanager')} />
+              <EmptyState icon={<FolderOpen size={20} className="text-muted-foreground" />} title="No documents uploaded" subtitle="Upload certificates, contracts, and files" cta="Upload Document" onCta={() => navigate('/filemanager')} />
             ) : (
               <div className="space-y-2">
                 {documents.slice(0, 4).map((doc: any) => {
                   const ext = doc.extension || doc.name?.split('.').pop() || '';
                   const sizeKb = doc.size ? (Number(doc.size) / 1024).toFixed(1) : '—';
                   return (
-                    <div key={doc.id} className="flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-[#F9FAFB] transition-colors">
-                      <div className="w-8 h-8 rounded-lg bg-[#EDE9FE] flex items-center justify-center flex-shrink-0">
-                        <FileText size={14} className="text-[#7C3AED]" />
+                    <div key={doc.id} className="flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-soft transition-colors">
+                      <div className="w-8 h-8 rounded-lg bg-primary-soft flex items-center justify-center flex-shrink-0">
+                        <FileText size={14} className="text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[#111827] truncate">{doc.originalName || doc.name}</p>
-                        <p className="text-[10px] text-[#9CA3AF]">{sizeKb} KB · {ext.toUpperCase()} · {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString() : ''}</p>
+                        <p className="text-sm font-medium text-foreground truncate">{doc.originalName || doc.name}</p>
+                        <p className="text-[10px] text-muted-foreground">{sizeKb} KB · {ext.toUpperCase()} · {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString() : ''}</p>
                       </div>
-                      <a href={getDownloadUrl(doc.id)} target="_blank" rel="noreferrer" className="text-[#5b4bd5] hover:text-[#0D9488] p-1"><Download size={14} /></a>
+                      <a href={getDownloadUrl(doc.id)} target="_blank" rel="noreferrer" className="text-primary hover:text-teal p-1"><Download size={14} /></a>
                     </div>
                   );
                 })}
@@ -957,7 +957,7 @@ const ClientDetailContent = () => {
           {/* ── CARD 8: Lead & Source Tracking ── */}
           <DashCard delay={760}>
             <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#FCE7F3] flex items-center justify-center"><TrendingUp size={14} className="text-[#DB2777]" /></div>}
+              icon={<div className="w-7 h-7 rounded-lg bg-pink-soft flex items-center justify-center"><TrendingUp size={14} className="text-[#DB2777]" /></div>}
               title="Lead & Source"
               actionLabel="✏️ Edit"
               action={() => navigate(`/client-list/${id}/edit`)}
@@ -971,19 +971,19 @@ const ClientDetailContent = () => {
                 { label: "Lifecycle Stage", value: client.lifecycleStage || "—" },
                 { label: "Conversion Date", value: fmtDate(relatedLeadConvertedAt || client.createdAt) },
               ].map((row, i) => (
-                <div key={i} className={`flex items-center justify-between py-2.5 ${i < 5 ? 'border-b border-dashed border-[#F1F5F9]' : ''}`}>
-                  <span className="text-xs text-[#6B7280]">{row.label}</span>
-                  <span className="text-sm font-medium text-[#374151]">{row.value}</span>
+                <div key={i} className={`flex items-center justify-between py-2.5 ${i < 5 ? 'border-b border-dashed border-border' : ''}`}>
+                  <span className="text-xs text-muted-foreground">{row.label}</span>
+                  <span className="text-sm font-medium text-ink-2">{row.value}</span>
                 </div>
               ))}
             </div>
             {/* Tags */}
             {tags.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-[#F1F5F9]">
-                <p className="text-[10px] text-[#9CA3AF] uppercase tracking-wider font-medium mb-2">Tags</p>
+              <div className="mt-3 pt-3 border-t border-border">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-2">Tags</p>
                 <div className="flex flex-wrap gap-1.5">
                   {tags.map((tag, i) => (
-                    <span key={i} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#5b4bd5]/10 text-[#0D9488]">
+                    <span key={i} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-teal">
                       <Tag size={10} className="mr-1" />{tag}
                     </span>
                   ))}
@@ -1001,11 +1001,11 @@ const ClientDetailContent = () => {
               action={() => setShowNoteForm(!showNoteForm)}
             />
             {showNoteForm && (
-              <div className="bg-[#F9FAFB] p-4 rounded-lg mb-3 border border-[#E5E7EB]">
-                <Textarea placeholder="Type your note here..." className="resize-none min-h-[80px] bg-white" value={newNote} onChange={(e) => setNewNote(e.target.value)} autoFocus />
+              <div className="bg-soft p-4 rounded-lg mb-3 border border-border">
+                <Textarea placeholder="Type your note here..." className="resize-none min-h-[80px] bg-card" value={newNote} onChange={(e) => setNewNote(e.target.value)} autoFocus />
                 <div className="flex justify-end gap-2 mt-3">
                   <Button variant="outline" size="sm" onClick={() => setShowNoteForm(false)}>Cancel</Button>
-                  <Button size="sm" className="bg-[#5b4bd5] text-white hover:bg-[#0D9488]" onClick={handleAddNote} disabled={savingNote || !newNote.trim()}>
+                  <Button size="sm" className="bg-primary text-white hover:bg-teal" onClick={handleAddNote} disabled={savingNote || !newNote.trim()}>
                     {savingNote ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                     {savingNote ? "Saving..." : "Save Note"}
                   </Button>
@@ -1013,12 +1013,12 @@ const ClientDetailContent = () => {
               </div>
             )}
             {!internalNotes && !showNoteForm ? (
-              <EmptyState icon={<StickyNote size={20} className="text-[#9CA3AF]" />} title="No notes yet" subtitle="Add a note to keep track of important information" cta="Add Note" onCta={() => setShowNoteForm(true)} />
+              <EmptyState icon={<StickyNote size={20} className="text-muted-foreground" />} title="No notes yet" subtitle="Add a note to keep track of important information" cta="Add Note" onCta={() => setShowNoteForm(true)} />
             ) : internalNotes ? (
               <div className="space-y-3 max-h-[300px] overflow-y-auto">
                 {internalNotes.split('\n\n---\n\n').map((note, index) => (
-                  <div key={index} className="bg-[#FFFBEB] p-3 rounded-lg border border-[#FDE68A]/50">
-                    <p className="text-sm text-[#111827] whitespace-pre-wrap leading-relaxed">{note}</p>
+                  <div key={index} className="bg-warning-soft p-3 rounded-lg border border-[#FDE68A]/50">
+                    <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{note}</p>
                   </div>
                 ))}
               </div>
@@ -1030,32 +1030,32 @@ const ClientDetailContent = () => {
       {/* ═══════════ TASK MODAL ═══════════ */}
       {isTaskModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="bg-card rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center p-5 border-b">
-              <h3 className="font-semibold text-lg text-[#111827]">Add New Task</h3>
+              <h3 className="font-semibold text-lg text-foreground">Add New Task</h3>
               <Button variant="ghost" size="icon" onClick={() => setIsTaskModalOpen(false)}><X className="h-4 w-4" /></Button>
             </div>
             <div className="p-5 space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-[#374151]">Task Title</label>
+                <label className="text-sm font-medium text-ink-2">Task Title</label>
                 <Input placeholder="Enter task description..." value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} autoFocus />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-[#374151]">Due Date</label>
+                  <label className="text-sm font-medium text-ink-2">Due Date</label>
                   <Input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-[#374151]">Priority</label>
+                  <label className="text-sm font-medium text-ink-2">Priority</label>
                   <select className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" value={newTaskPriority} onChange={(e) => setNewTaskPriority(e.target.value as any)}>
                     <option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option>
                   </select>
                 </div>
               </div>
             </div>
-            <div className="p-5 bg-[#F9FAFB] flex justify-end gap-2 border-t">
+            <div className="p-5 bg-soft flex justify-end gap-2 border-t">
               <Button variant="outline" onClick={() => setIsTaskModalOpen(false)}>Cancel</Button>
-              <Button className="bg-[#5b4bd5] hover:bg-[#0D9488] text-white" onClick={handleAddTask} disabled={savingTask}>
+              <Button className="bg-primary hover:bg-teal text-white" onClick={handleAddTask} disabled={savingTask}>
                 {savingTask ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}Add Task
               </Button>
             </div>
@@ -1065,13 +1065,13 @@ const ClientDetailContent = () => {
 
       {showInspectionDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-white shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-card shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-start justify-between gap-4 border-b p-5">
               <div>
-                <h3 className="text-lg font-semibold text-[#111827]">
+                <h3 className="text-lg font-semibold text-foreground">
                   {editingInspection ? "Edit Inspection" : "New Inspection"}
                 </h3>
-                <p className="mt-1 text-sm text-[#6B7280]">
+                <p className="mt-1 text-sm text-muted-foreground">
                   Use the same inspection workflow as the standalone inspections module.
                 </p>
               </div>
@@ -1106,7 +1106,7 @@ const ClientDetailContent = () => {
       )}
 
       {isMobile && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E7EB] bg-white/95 px-4 py-3 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto grid max-w-[640px] grid-cols-3 gap-2">
             {client.primaryPhone ? (
               <Button asChild variant="outline" className="h-11 rounded-md">
@@ -1130,7 +1130,7 @@ const ClientDetailContent = () => {
               Email
             </Button>
             <Button
-              className="h-11 rounded-md bg-[#5b4bd5] text-white hover:bg-[#0D9488]"
+              className="h-11 rounded-md bg-primary text-white hover:bg-teal"
               onClick={() => navigate(`/client-list/${id}/edit`)}
             >
               <Pencil size={15} className="mr-2" />

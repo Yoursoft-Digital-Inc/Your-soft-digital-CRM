@@ -219,7 +219,7 @@ function SupportFaqArt({ side }: { side: "left" | "right" }) {
       </g>
       <circle cx="182" cy="38" r="17" fill="#3f8cf3" />
       <path d="M172 52 l-4 12 14 -10 Z" fill="#3f8cf3" />
-      <text x="182" y="45" textAnchor="middle" fontSize="20" fontWeight="800" fill="#ffffff" fontFamily="Inter, sans-serif">?</text>
+      <text x="182" y="45" textAnchor="middle" fontSize="20" fontWeight="800" fill="#ffffff">?</text>
     </svg>
   );
 }
@@ -357,7 +357,7 @@ function KnowledgeHeroArt() {
       <g>
         <rect x="330" y="38" width="86" height="62" rx="16" fill="#3f8cf3" />
         <path d="M352 98 l-6 22 26 -22 Z" fill="#3f8cf3" />
-        <text x="373" y="83" textAnchor="middle" fontSize="38" fontWeight="800" fill="#ffffff" fontFamily="Inter, sans-serif">?</text>
+        <text x="373" y="83" textAnchor="middle" fontSize="38" fontWeight="800" fill="#ffffff">?</text>
       </g>
       <g>
         <ellipse cx="280" cy="224" rx="126" ry="12" fill="#d7d0f5" />
@@ -1168,7 +1168,7 @@ const SupportPage = () => {
                       key={status}
                       className={cn(
                         "min-h-[420px] rounded-md border p-3 transition-colors",
-                        isDropTarget ? "border-[#6c5ce7] bg-[#6c5ce7]/5" : "border-[rgba(15,23,42,0.08)] bg-[#F1F5F9]/70"
+                        isDropTarget ? "border-primary bg-primary/5" : "border-[rgba(15,23,42,0.08)] bg-soft/70"
                       )}
                       onDragOver={(event) => { event.preventDefault(); setDropTarget(status); }}
                       onDragLeave={() => setDropTarget((current) => current === status ? null : current)}
@@ -1176,10 +1176,10 @@ const SupportPage = () => {
                     >
                       <div className="mb-3 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]"><i className={meta.icon} aria-hidden="true" /></span>
-                          <span className="text-sm font-semibold text-[#0F172A]">{meta.label}</span>
+                          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-primary"><i className={meta.icon} aria-hidden="true" /></span>
+                          <span className="text-sm font-semibold text-foreground">{meta.label}</span>
                         </div>
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#64748B]">{columnTickets.length}</span>
+                        <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{columnTickets.length}</span>
                       </div>
                       <div className="space-y-2">
                         {columnTickets.map((ticket) => {
@@ -1191,22 +1191,22 @@ const SupportPage = () => {
                               onDragStart={() => setDraggedTicket(ticket)}
                               onDragEnd={() => { setDraggedTicket(null); setDropTarget(null); }}
                               onClick={() => { void openTicketDetail(ticket); }}
-                              className="cursor-grab rounded-md border border-[rgba(15,23,42,0.08)] bg-white p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
+                              className="cursor-grab rounded-md border border-[rgba(15,23,42,0.08)] bg-card p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
                             >
                               <div className="mb-2 flex items-start justify-between gap-2">
-                                <span className="font-mono text-[10px] text-[#94A3B8]">{ticket.ticketNumber}</span>
-                                <span className="rounded-full bg-[#F1F5F9] px-1.5 py-0.5 text-[10px] font-semibold capitalize text-[#475569]">{ticket.priority}</span>
+                                <span className="font-mono text-[10px] text-muted-foreground">{ticket.ticketNumber}</span>
+                                <span className="rounded-full bg-soft px-1.5 py-0.5 text-[10px] font-semibold capitalize text-ink-2">{ticket.priority}</span>
                               </div>
-                              <h3 className="text-sm font-semibold leading-5 text-[#0F172A]">{ticket.subject}</h3>
-                              <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">{ticket.description}</p>
-                              <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#94A3B8]">
+                              <h3 className="text-sm font-semibold leading-5 text-foreground">{ticket.subject}</h3>
+                              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{ticket.description}</p>
+                              <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                                 <span className="truncate">{ticket.requester}</span>
                                 <span className="shrink-0">{timeAgo(ticket.updatedAt)}</span>
                               </div>
                               {canUpdateTickets && (
                                 <button
                                   type="button"
-                                  className="mt-3 inline-flex w-full items-center justify-center rounded border border-[#E2E8F0] py-1.5 text-[11px] font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                                  className="mt-3 inline-flex w-full items-center justify-center rounded border border-border py-1.5 text-[11px] font-semibold text-ink-2 hover:bg-soft"
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     if (canReopenTicket(ticket)) requestTicketMove(ticket, "open");
@@ -1219,13 +1219,13 @@ const SupportPage = () => {
                             </article>
                           );
                         })}
-                        {columnTickets.length === 0 ? <p className="rounded-md border border-dashed border-[#CBD5E1] px-3 py-8 text-center text-xs text-[#94A3B8]">Drop a ticket here</p> : null}
+                        {columnTickets.length === 0 ? <p className="rounded-md border border-dashed border-line-2 px-3 py-8 text-center text-xs text-muted-foreground">Drop a ticket here</p> : null}
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <p className="mt-3 text-xs text-[#64748B]">Drag tickets between columns. Reopening a resolved or closed ticket requires a comment; support manages all other workflow-stage changes.</p>
+              <p className="mt-3 text-xs text-muted-foreground">Drag tickets between columns. Reopening a resolved or closed ticket requires a comment; support manages all other workflow-stage changes.</p>
             </div>
           ) : (
             <div className={cn("sp-ticket-list", ticketViewMode === "grid" && "view-grid", ticketViewMode === "compact" && "view-compact")} id="sp-ticket-list">
@@ -1528,7 +1528,7 @@ const SupportPage = () => {
                   <i className="fa-solid fa-chevron-down sp-faq-card-chev" aria-hidden="true" />
                 </div>
                 <div className="sp-faq-list" id="sp-faq-list">
-                  {filteredFaqs.length === 0 && <p className="p-3 text-sm text-[#77779a]">No FAQs match your search.</p>}
+                  {filteredFaqs.length === 0 && <p className="p-3 text-sm text-ink-2">No FAQs match your search.</p>}
                   {filteredFaqs.map(faq => {
                     const isOpen = expandedFaq === faq.id;
                     return (
@@ -1743,8 +1743,8 @@ const SupportPage = () => {
               </div>
               <div className="ci-field">
                 <label>Submitting as</label>
-                <p className="text-sm font-semibold text-[#1e2943]">{currentRequester.name}</p>
-                <p className="text-xs text-[#8a8aa8]">{currentRequester.email || "Authenticated workspace user"}</p>
+                <p className="text-sm font-semibold text-foreground">{currentRequester.name}</p>
+                <p className="text-xs text-muted-foreground">{currentRequester.email || "Authenticated workspace user"}</p>
               </div>
             </div>
             <div className="ci-modal-foot">
@@ -1788,7 +1788,7 @@ const SupportPage = () => {
                     <span className={cn("sp-badge", STATUS_META[currentTicket.status].badge)}>{STATUS_META[currentTicket.status].label}</span>
                     <span className={cn("sp-badge", PRIORITY_META[currentTicket.priority].badge)}>{PRIORITY_META[currentTicket.priority].label}</span>
                     {isDetailLoading && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[#6c5ce7] border border-[#6c5ce7]/10">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[11px] font-medium text-primary border border-primary/10">
                         <i className="fa-solid fa-rotate fa-spin" /> Refreshing
                       </span>
                     )}
@@ -1807,14 +1807,14 @@ const SupportPage = () => {
 
                   {currentTicket.pageUrl && isValidTicketPageUrl(currentTicket.pageUrl) && (
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#0F172A]">Page URL</p>
+                      <p className="text-sm font-semibold text-foreground">Page URL</p>
                       <a href={currentTicket.pageUrl} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-cyan-700 underline">{currentTicket.pageUrl}</a>
                     </div>
                   )}
 
                   {currentTicket.attachments.length > 0 && (
                     <div className="space-y-3">
-                      <p className="text-sm font-semibold text-[#0F172A]">Attachments ({currentTicket.attachments.length})</p>
+                      <p className="text-sm font-semibold text-foreground">Attachments ({currentTicket.attachments.length})</p>
                       <div className="grid gap-2">
                         {currentTicket.attachments.map((attachment) => (
                           <button
@@ -1823,16 +1823,16 @@ const SupportPage = () => {
                             onClick={() => void handleAttachmentDownload(attachment)}
                             disabled={downloadingAttachment !== null}
                             aria-label={`Download ${attachment.name}`}
-                            className="text-left flex items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] p-3 hover:border-[#6c5ce7]/30 hover:bg-white transition-colors disabled:opacity-50"
+                            className="text-left flex items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-soft p-3 hover:border-primary/30 hover:bg-card transition-colors disabled:opacity-50"
                           >
-                            <div className="w-9 h-9 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center shrink-0">
-                              <i className="fa-solid fa-paperclip text-[#6c5ce7]" aria-hidden="true" />
+                            <div className="w-9 h-9 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                              <i className="fa-solid fa-paperclip text-primary" aria-hidden="true" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-sm font-medium text-[#0F172A] truncate">{attachment.name}</p>
-                              <p className="text-xs text-[#94A3B8]">{attachment.size || attachment.type || "Attachment"}</p>
+                              <p className="text-sm font-medium text-foreground truncate">{attachment.name}</p>
+                              <p className="text-xs text-muted-foreground">{attachment.size || attachment.type || "Attachment"}</p>
                             </div>
-                            <i className="fa-solid fa-download text-[#94A3B8]" aria-hidden="true" />
+                            <i className="fa-solid fa-download text-muted-foreground" aria-hidden="true" />
                           </button>
                         ))}
                       </div>
@@ -1840,66 +1840,66 @@ const SupportPage = () => {
                   )}
 
                   <div className="space-y-2">
-                    <p className="text-sm font-semibold text-[#0F172A]">Status</p>
+                    <p className="text-sm font-semibold text-foreground">Status</p>
                     {canReopenTicket(currentTicket) ? (
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-[#94A3B8]">This ticket is {currentTicket.status === "resolved" ? "resolved" : "closed"}. Reopen it with a comment if you still need help.</span>
+                        <span className="text-xs text-muted-foreground">This ticket is {currentTicket.status === "resolved" ? "resolved" : "closed"}. Reopen it with a comment if you still need help.</span>
                         <button type="button" className="ci-primary-btn" onClick={() => beginStatusAction(currentTicket, "reopen")}>
                           <i className="fa-solid fa-rotate" aria-hidden="true" /> Reopen Ticket
                         </button>
                       </div>
                     ) : canUpdateTickets ? (
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-[#64748B]">Close this ticket when you no longer need help. You can reopen it later with a comment.</span>
+                        <span className="text-xs text-muted-foreground">Close this ticket when you no longer need help. You can reopen it later with a comment.</span>
                         <button type="button" className="ci-ghost-btn" onClick={() => { setStatusComment(""); setStatusAction("close"); }}>
                           <i className="fa-regular fa-circle-check" aria-hidden="true" /> Close Ticket
                         </button>
                       </div>
                     ) : (
-                      <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-2 text-xs text-[#64748B]">
+                      <div className="rounded-md border border-[rgba(15,23,42,0.06)] bg-soft px-3 py-2 text-xs text-muted-foreground">
                         You do not have permission to change this ticket.
                       </div>
                     )}
                   </div>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold text-[#0F172A]">Conversation ({currentTicket.messages.length})</p>
+                    <p className="text-sm font-semibold text-foreground">Conversation ({currentTicket.messages.length})</p>
                     {currentTicket.messages.length === 0 ? (
-                      <p className="text-xs text-[#94A3B8] text-center py-4">No messages yet</p>
+                      <p className="text-xs text-muted-foreground text-center py-4">No messages yet</p>
                     ) : currentTicket.messages.map(msg => (
-                      <div key={msg.id} className={cn("p-3 rounded-md", msg.isStaff ? "bg-[#6c5ce7]/5 border border-[#6c5ce7]/10" : "bg-[#F8FAFC]")}>
+                      <div key={msg.id} className={cn("p-3 rounded-md", msg.isStaff ? "bg-primary/5 border border-primary/10" : "bg-soft")}>
                         <div className="flex items-center justify-between mb-1 gap-3">
-                          <span className="text-xs font-semibold text-[#0F172A]">
+                          <span className="text-xs font-semibold text-foreground">
                             {msg.sender}
-                            {msg.isStaff && <span className="ml-2 rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[9px] font-semibold text-[#475569]">Staff</span>}
+                            {msg.isStaff && <span className="ml-2 rounded bg-soft px-1.5 py-0.5 text-[9px] font-semibold text-ink-2">Staff</span>}
                           </span>
-                          <span className="text-xs text-[#94A3B8] whitespace-nowrap">{timeAgo(msg.timestamp)}</span>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">{timeAgo(msg.timestamp)}</span>
                         </div>
-                        <p className="text-sm text-[#475569] whitespace-pre-wrap">{msg.message}</p>
+                        <p className="text-sm text-ink-2 whitespace-pre-wrap">{msg.message}</p>
                       </div>
                     ))}
                   </div>
 
                   {currentTicket.activity.length > 0 && (
                     <div className="space-y-3">
-                      <p className="text-sm font-semibold text-[#0F172A]">Ticket Activity</p>
+                      <p className="text-sm font-semibold text-foreground">Ticket Activity</p>
                       <div className="space-y-2">
                         {currentTicket.activity.map((entry) => (
-                          <div key={entry.id} className="flex items-start gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-3">
-                            <div className="mt-0.5 w-8 h-8 rounded-full bg-[#F1F5F9] flex items-center justify-center shrink-0">
+                          <div key={entry.id} className="flex items-start gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-3">
+                            <div className="mt-0.5 w-8 h-8 rounded-full bg-soft flex items-center justify-center shrink-0">
                               {entry.type === "created"
-                                ? <i className="fa-solid fa-plus text-[#6c5ce7]" aria-hidden="true" />
+                                ? <i className="fa-solid fa-plus text-primary" aria-hidden="true" />
                                 : entry.type === "internal_note"
-                                  ? <i className="fa-regular fa-lightbulb text-[#D97706]" aria-hidden="true" />
-                                  : <i className="fa-regular fa-comment text-[#6c5ce7]" aria-hidden="true" />}
+                                  ? <i className="fa-regular fa-lightbulb text-warning-ink" aria-hidden="true" />
+                                  : <i className="fa-regular fa-comment text-primary" aria-hidden="true" />}
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <p className="text-sm font-medium text-[#0F172A]">{entry.actor}</p>
-                                <span className="text-[11px] uppercase tracking-wide text-[#94A3B8]">{entry.type.replace("_", " ")}</span>
+                                <p className="text-sm font-medium text-foreground">{entry.actor}</p>
+                                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">{entry.type.replace("_", " ")}</span>
                               </div>
-                              <p className="text-sm text-[#475569] mt-1 whitespace-pre-wrap">{entry.content}</p>
-                              <p className="text-xs text-[#94A3B8] mt-1">{timeAgo(entry.createdAt)}</p>
+                              <p className="text-sm text-ink-2 mt-1 whitespace-pre-wrap">{entry.content}</p>
+                              <p className="text-xs text-muted-foreground mt-1">{timeAgo(entry.createdAt)}</p>
                             </div>
                           </div>
                         ))}

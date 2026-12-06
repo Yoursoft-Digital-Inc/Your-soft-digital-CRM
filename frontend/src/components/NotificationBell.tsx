@@ -49,53 +49,53 @@ const notificationTypeConfig: Record<
 > = {
   info: {
     icon: Activity,
-    iconClassName: "text-[#6c5ce7]",
-    iconBgClassName: "bg-[#6c5ce7]/10",
+    iconClassName: "text-primary",
+    iconBgClassName: "bg-primary/10",
   },
   success: {
     icon: CheckCircle2,
     iconClassName: "text-[#01C44A]",
-    iconBgClassName: "bg-[#01C44A]/10",
+    iconBgClassName: "bg-success/10",
   },
   warning: {
     icon: AlertTriangle,
-    iconClassName: "text-[#D97706]",
-    iconBgClassName: "bg-[#D97706]/10",
+    iconClassName: "text-warning-ink",
+    iconBgClassName: "bg-warning/10",
   },
   error: {
     icon: AlertTriangle,
-    iconClassName: "text-[#DC2626]",
-    iconBgClassName: "bg-[#DC2626]/10",
+    iconClassName: "text-destructive-ink",
+    iconBgClassName: "bg-destructive/10",
   },
   message: {
     icon: MessageSquare,
-    iconClassName: "text-[#6c5ce7]",
-    iconBgClassName: "bg-[#6c5ce7]/10",
+    iconClassName: "text-primary",
+    iconBgClassName: "bg-primary/10",
   },
   task: {
     icon: CheckCircle2,
-    iconClassName: "text-[#6637F4]",
-    iconBgClassName: "bg-[#6637F4]/10",
+    iconClassName: "text-primary",
+    iconBgClassName: "bg-primary/10",
   },
   deal: {
     icon: DollarSign,
     iconClassName: "text-[#01C44A]",
-    iconBgClassName: "bg-[#01C44A]/10",
+    iconBgClassName: "bg-success/10",
   },
   calendar: {
     icon: Calendar,
-    iconClassName: "text-[#6c5ce7]",
-    iconBgClassName: "bg-[#6c5ce7]/10",
+    iconClassName: "text-primary",
+    iconBgClassName: "bg-primary/10",
   },
   system: {
     icon: Settings,
-    iconClassName: "text-[#475569]",
-    iconBgClassName: "bg-[#F1F5F9]",
+    iconClassName: "text-ink-2",
+    iconBgClassName: "bg-soft",
   },
   mention: {
     icon: Users,
-    iconClassName: "text-[#6c5ce7]",
-    iconBgClassName: "bg-[#6c5ce7]/10",
+    iconClassName: "text-primary",
+    iconBgClassName: "bg-primary/10",
   },
 };
 
@@ -242,11 +242,11 @@ export function NotificationBell({
           }
         }}
         className={cn(
-          "relative overflow-visible rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-2 text-[#94A3B8] transition-colors hover:text-[#475569]",
+          "relative overflow-visible rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-2 text-muted-foreground transition-colors hover:text-ink-2",
           buttonClassName,
         )}
       >
-        <Bell size={iconSize} className={cn("text-[#475569]", iconClassName)} />
+        <Bell size={iconSize} className={cn("text-ink-2", iconClassName)} />
         {unreadCount > 0 && (
           <span
             className={cn(
@@ -268,17 +268,17 @@ export function NotificationBell({
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={{ duration: 0.15 }}
             className={cn(
-              "absolute right-0 z-50 mt-2 flex max-h-[calc(100dvh-6rem)] w-[calc(100vw-2rem)] max-w-80 flex-col overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-white card-shadow sm:w-80",
+              "absolute right-0 z-50 mt-2 flex max-h-[calc(100dvh-6rem)] w-[calc(100vw-2rem)] max-w-80 flex-col overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-card card-shadow sm:w-80",
               dropdownClassName,
             )}
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[rgba(15,23,42,0.06)] p-4">
-              <h4 className="font-semibold text-[#0F172A]">Notifications</h4>
+              <h4 className="font-semibold text-foreground">Notifications</h4>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => void toggleNotificationSound()}
-                  className="rounded p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#6c5ce7]"
+                  className="rounded p-1 text-muted-foreground transition-colors hover:bg-soft hover:text-primary"
                   title={preferences.notificationSound ? "Turn notification sound off" : "Turn notification sound on"}
                   aria-label={preferences.notificationSound ? "Turn notification sound off" : "Turn notification sound on"}
                 >
@@ -287,7 +287,7 @@ export function NotificationBell({
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="text-xs font-medium text-[#6c5ce7] hover:underline disabled:cursor-not-allowed disabled:text-[#94A3B8]"
+                  className="text-xs font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground"
                   disabled={unreadCount === 0}
                 >
                   Mark all as read
@@ -296,11 +296,11 @@ export function NotificationBell({
             </div>
 
             {isLoading ? (
-              <div className="p-4 text-sm text-[#475569]">Loading notifications...</div>
+              <div className="p-4 text-sm text-ink-2">Loading notifications...</div>
             ) : notifications.length === 0 ? (
               <div className="p-6 text-center">
-                <p className="text-sm font-medium text-[#0F172A]">No notifications yet</p>
-                <p className="mt-1 text-xs text-[#94A3B8]">You&apos;re all caught up.</p>
+                <p className="text-sm font-medium text-foreground">No notifications yet</p>
+                <p className="mt-1 text-xs text-muted-foreground">You&apos;re all caught up.</p>
               </div>
             ) : (
               <div className="min-h-0 max-h-80 overflow-y-auto">
@@ -313,8 +313,8 @@ export function NotificationBell({
                       type="button"
                       onClick={() => void handleNotificationClick(notification)}
                       className={cn(
-                        "flex w-full items-start gap-3 border-b border-[rgba(15,23,42,0.06)] p-4 text-left transition-colors last:border-b-0 hover:bg-[#F8FAFC]",
-                        !notification.read && "bg-[#6c5ce7]/5",
+                        "flex w-full items-start gap-3 border-b border-[rgba(15,23,42,0.06)] p-4 text-left transition-colors last:border-b-0 hover:bg-soft",
+                        !notification.read && "bg-primary/5",
                       )}
                     >
                       <div
@@ -328,21 +328,21 @@ export function NotificationBell({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-2">
                           {!notification.read && (
-                            <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[#6c5ce7]" />
+                            <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-primary" />
                           )}
                           <div className="min-w-0 flex-1">
                             <p
                               className={cn(
-                                "truncate text-sm text-[#0F172A]",
+                                "truncate text-sm text-foreground",
                                 notification.read ? "font-medium" : "font-semibold",
                               )}
                             >
                               {notification.title}
                             </p>
-                            <p className="mt-0.5 line-clamp-2 text-xs text-[#475569]">
+                            <p className="mt-0.5 line-clamp-2 text-xs text-ink-2">
                               {notification.message}
                             </p>
-                            <p className="mt-1 text-[11px] text-[#94A3B8]">{notification.time}</p>
+                            <p className="mt-1 text-[11px] text-muted-foreground">{notification.time}</p>
                           </div>
                         </div>
                       </div>
@@ -352,14 +352,14 @@ export function NotificationBell({
               </div>
             )}
 
-            <div className="border-t border-[rgba(15,23,42,0.06)] bg-white p-3 text-center">
+            <div className="border-t border-[rgba(15,23,42,0.06)] bg-card p-3 text-center">
               <button
                 type="button"
                 onClick={() => {
                   setIsOpen(false);
                   navigate("/notifications");
                 }}
-                className="text-sm font-medium text-[#6c5ce7] hover:underline"
+                className="text-sm font-medium text-primary hover:underline"
               >
                 View all notifications
               </button>

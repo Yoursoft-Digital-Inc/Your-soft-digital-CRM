@@ -18,7 +18,7 @@
 
 .attendance-reference-page .attendance-reference-head h1 {
   margin: 0 0 6px;
-  color: #141428;
+  color: hsl(var(--foreground));
   font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -27,7 +27,7 @@
 .attendance-reference-page .attendance-reference-head p {
   margin: 0;
   max-width: 520px;
-  color: #8a8aa8;
+  color: hsl(var(--muted-foreground));
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -78,9 +78,9 @@
   overflow: hidden;
   min-height: 126px;
   padding: 18px;
-  border: 1px solid #eceaf6;
+  border: 1px solid hsl(var(--border));
   border-radius: 18px;
-  background: #fff;
+  background: hsl(var(--card));
   box-shadow: 0 6px 18px rgba(40, 32, 100, 0.05);
 }
 
@@ -115,7 +115,7 @@
   right: 18px;
   bottom: 10px;
   fill: none;
-  stroke: #72e6bf;
+  stroke: hsl(var(--success-ink));
   stroke-width: 2.5;
 }
 
@@ -123,7 +123,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #5f5f7a;
+  color: hsl(var(--ink-2));
   font-size: 12px;
 }
 
@@ -136,24 +136,24 @@
 }
 
 .attendance-reference-page .attendance-reference-kpi.blue > div > span {
-  background: #e6efff;
-  color: #3b82f6;
+  background: hsl(var(--info-soft));
+  color: hsl(var(--info-ink));
 }
 
 .attendance-reference-page .attendance-reference-kpi.red > div > span {
-  background: #fde9e9;
-  color: #e5484d;
+  background: hsl(var(--destructive-soft));
+  color: hsl(var(--destructive-ink));
 }
 
 .attendance-reference-page .attendance-reference-kpi.orange > div > span {
-  background: #fff3de;
-  color: #f59e0b;
+  background: hsl(var(--warning-soft));
+  color: hsl(var(--warning-ink));
 }
 
 .attendance-reference-page .attendance-reference-kpi > strong {
   display: block;
   margin-top: 8px;
-  color: #141428;
+  color: hsl(var(--foreground));
   font-size: 25px;
   font-weight: 800;
 }

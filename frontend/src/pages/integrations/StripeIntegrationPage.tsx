@@ -98,26 +98,26 @@ export default function StripeIntegrationPage() {
     : !connection ? "Status unavailable" : !connection.available ? "Platform setup required"
       : !connection.connected ? "Not connected" : connection.readyForPayments ? "Ready to accept payments" : "Account needs attention";
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      <header className="crm-module-header border-b border-[#E2E8F0] bg-white px-4 py-4 sm:px-6">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="crm-module-header border-b border-border bg-card px-4 py-4 sm:px-6">
         <div className="crm-toolbar-row">
           <div className="flex min-w-0 items-center gap-3"><CreditCard className="shrink-0 text-[#635BFF]" size={22} /><h1 className="crm-toolbar-title">Stripe Payments</h1></div>
           <Link to={`${demo ? "/demo" : ""}/workspace/integrations`} className="crm-toolbar-button"><ArrowLeft size={16} />Integrations</Link>
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
-        <section className="border-b border-[#E2E8F0] pb-6" aria-labelledby="stripe-connection-heading">
+        <section className="border-b border-border pb-6" aria-labelledby="stripe-connection-heading">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h2 id="stripe-connection-heading" className="text-lg font-semibold">Customer invoice payments</h2><p role="status" className="mt-2 text-sm text-[#475569]">{status}</p></div>
+            <div><h2 id="stripe-connection-heading" className="text-lg font-semibold">Customer invoice payments</h2><p role="status" className="mt-2 text-sm text-ink-2">{status}</p></div>
             {!demo && canView && <Button variant="outline" size="icon" aria-label="Refresh Stripe status" disabled={loading || busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={16} className={loading ? "animate-spin" : ""} /></Button>}
           </div>
-          {connection?.mode === "test" && <p className="mt-3 text-sm font-medium text-[#92400E]">Test mode. Test payments do not transfer real money.</p>}
-          {connection?.accountId && <p className="mt-3 break-all text-sm text-[#475569]">Stripe account: {connection.accountId}</p>}
-          {connection?.connected && <p className="mt-2 text-sm text-[#475569]">Payouts: {connection.payoutsEnabled ? "Enabled" : "Not enabled. Review requirements in Stripe."}</p>}
-          {connection?.reason && <p className="mt-3 text-sm text-[#475569]">{connection.reason}</p>}
-          {callback.error && <p className="mt-3 text-sm text-[#475569]">Stripe authorization was not completed. Check the connection status before trying again.</p>}
+          {connection?.mode === "test" && <p className="mt-3 text-sm font-medium text-warning-ink">Test mode. Test payments do not transfer real money.</p>}
+          {connection?.accountId && <p className="mt-3 break-all text-sm text-ink-2">Stripe account: {connection.accountId}</p>}
+          {connection?.connected && <p className="mt-2 text-sm text-ink-2">Payouts: {connection.payoutsEnabled ? "Enabled" : "Not enabled. Review requirements in Stripe."}</p>}
+          {connection?.reason && <p className="mt-3 text-sm text-ink-2">{connection.reason}</p>}
+          {callback.error && <p className="mt-3 text-sm text-ink-2">Stripe authorization was not completed. Check the connection status before trying again.</p>}
           {error && <p role="alert" className="mt-4 break-words text-sm text-red-700">{error}</p>}
-          <p className="mt-4 text-sm leading-6 text-[#475569]">Customer payments go directly to your connected Stripe account. Your ZODO subscription and estimator wallet are billed separately.</p>
+          <p className="mt-4 text-sm leading-6 text-ink-2">Customer payments go directly to your connected Stripe account. Your ZODO subscription and estimator wallet are billed separately.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             {(canManage || demo) && (connection?.connected
               ? <a href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer" className="crm-toolbar-button"><ExternalLink size={16} />Open Stripe Dashboard</a>
@@ -125,9 +125,9 @@ export default function StripeIntegrationPage() {
             {!demo && canManage && connection?.connected && <Button variant="outline" onClick={() => void act(true)} disabled={busy || loading}><Unplug size={16} className="mr-2" />Disconnect</Button>}
             {loading && <Loader2 size={20} className="animate-spin" aria-label="Loading Stripe status" />}
           </div>
-          {!demo && !canManage && <p className="mt-4 text-sm text-[#64748B]">A workspace administrator with settings update permission must manage this connection.</p>}
+          {!demo && !canManage && <p className="mt-4 text-sm text-muted-foreground">A workspace administrator with settings update permission must manage this connection.</p>}
         </section>
-        <Link to={`${demo ? "/demo" : ""}/invoice`} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#6c5ce7]">View invoices<ExternalLink size={16} /></Link>
+        <Link to={`${demo ? "/demo" : ""}/invoice`} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">View invoices<ExternalLink size={16} /></Link>
       </main>
       {confirmationDialog}
     </div>

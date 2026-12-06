@@ -22,7 +22,7 @@ const EmailCampaignConfig = ({ formData, setFormData }: SourceConfigProps) => {
         <div className="space-y-6">
             {/* Platform Selection */}
             <div>
-                <h4 className="font-semibold text-sm text-[#0F172A] mb-3">Select your email platform</h4>
+                <h4 className="font-semibold text-sm text-foreground mb-3">Select your email platform</h4>
                 <div className="grid grid-cols-3 gap-2">
                     {emailPlatformOptions.map((p) => (
                         <label
@@ -30,13 +30,13 @@ const EmailCampaignConfig = ({ formData, setFormData }: SourceConfigProps) => {
                             className={cn(
                                 "flex flex-col items-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all text-center",
                                 platform === p.value
-                                    ? "border-[#6637F4] bg-[#F0EEFF]"
-                                    : "border-[rgba(15,23,42,0.06)] hover:border-[#CBD5E1]"
+                                    ? "border-primary bg-primary-soft"
+                                    : "border-[rgba(15,23,42,0.06)] hover:border-line-2"
                             )}
                         >
                             <input type="radio" name="email_platform" checked={platform === p.value} onChange={() => update("platform", p.value)} className="sr-only" />
                             <span className="text-2xl">{p.icon}</span>
-                            <span className="text-xs font-semibold text-[#0F172A]">{p.label}</span>
+                            <span className="text-xs font-semibold text-foreground">{p.label}</span>
                         </label>
                     ))}
                 </div>
@@ -44,20 +44,20 @@ const EmailCampaignConfig = ({ formData, setFormData }: SourceConfigProps) => {
 
             {/* Connection Method */}
             {platform !== "other" && (
-                <div className="p-4 rounded-xl bg-[#F7F7FB] border border-[rgba(15,23,42,0.06)] space-y-3">
-                    <h4 className="font-semibold text-sm text-[#0F172A]">
+                <div className="p-4 rounded-xl bg-soft border border-[rgba(15,23,42,0.06)] space-y-3">
+                    <h4 className="font-semibold text-sm text-foreground">
                         Connect Your {emailPlatformOptions.find(p => p.value === platform)?.label} Account
                     </h4>
                     <Button disabled variant="outline" className="rounded-xl text-xs w-full">
                         <Mail size={14} className="mr-2" />
                         Connect with {emailPlatformOptions.find(p => p.value === platform)?.label} — Coming Soon
                     </Button>
-                    <p className="text-[10px] text-[#94A3B8] flex items-center gap-1">
+                    <p className="text-[10px] text-muted-foreground flex items-center gap-1">
                         <Info size={10} /> Direct integrations coming in Phase 4
                     </p>
                     <div className="border-t border-[rgba(15,23,42,0.06)] pt-3">
-                        <p className="text-xs text-[#475569] font-medium">Or use Webhook URL instead</p>
-                        <p className="text-[10px] text-[#94A3B8] mt-1">
+                        <p className="text-xs text-ink-2 font-medium">Or use Webhook URL instead</p>
+                        <p className="text-[10px] text-muted-foreground mt-1">
                             A webhook URL will be generated after creation. Use it with Zapier to connect your email platform.
                         </p>
                     </div>
@@ -79,8 +79,8 @@ const EmailCampaignConfig = ({ formData, setFormData }: SourceConfigProps) => {
             {/* Lead Triggers */}
             <div>
                 <div className="flex items-center gap-2 mb-3">
-                    <MousePointerClick size={16} className="text-[#6366F1]" />
-                    <h4 className="font-semibold text-sm text-[#0F172A]">When should a lead be created?</h4>
+                    <MousePointerClick size={16} className="text-primary" />
+                    <h4 className="font-semibold text-sm text-foreground">When should a lead be created?</h4>
                 </div>
                 <div className="space-y-2">
                     {[
@@ -95,7 +95,7 @@ const EmailCampaignConfig = ({ formData, setFormData }: SourceConfigProps) => {
                                 key={t.value}
                                 className={cn(
                                     "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all",
-                                    checked ? "bg-indigo-50 border-indigo-200" : "border-[rgba(15,23,42,0.06)] hover:bg-[#F7F7FB]"
+                                    checked ? "bg-indigo-50 border-indigo-200" : "border-[rgba(15,23,42,0.06)] hover:bg-soft"
                                 )}
                             >
                                 <Checkbox
@@ -103,7 +103,7 @@ const EmailCampaignConfig = ({ formData, setFormData }: SourceConfigProps) => {
                                     onCheckedChange={() => toggleTrigger(t.value)}
                                     className="border-slate-300 data-[state=checked]:bg-[#6366F1]"
                                 />
-                                <span className="text-sm text-[#0F172A]">{t.label}</span>
+                                <span className="text-sm text-foreground">{t.label}</span>
                             </label>
                         );
                     })}
@@ -112,31 +112,31 @@ const EmailCampaignConfig = ({ formData, setFormData }: SourceConfigProps) => {
                 {/* Link Click Config */}
                 {triggers.includes("link_click") && (
                     <div className="mt-3 pl-4 border-l-2 border-indigo-200 space-y-2">
-                        <Label className="text-sm text-[#475569]">Link URL or UTM parameter to track</Label>
+                        <Label className="text-sm text-ink-2">Link URL or UTM parameter to track</Label>
                         <Input
                             value={cfg.link_identifier || ""}
                             onChange={(e) => update("link_identifier", e.target.value)}
                             placeholder="?utm_campaign=roof-promo"
                             className="h-10 rounded-xl"
                         />
-                        <p className="text-[10px] text-[#94A3B8]">We'll create a lead when someone clicks a link containing this</p>
+                        <p className="text-[10px] text-muted-foreground">We'll create a lead when someone clicks a link containing this</p>
                     </div>
                 )}
             </div>
 
             {/* Campaign Tracking */}
-            <div className="flex items-center justify-between p-4 bg-[#F7F7FB] rounded-xl">
+            <div className="flex items-center justify-between p-4 bg-soft rounded-xl">
                 <div className="flex items-center gap-3">
-                    <Tag size={16} className="text-[#6637F4]" />
+                    <Tag size={16} className="text-primary" />
                     <div>
-                        <p className="text-sm font-medium text-[#0F172A]">Track Campaign Source</p>
-                        <p className="text-xs text-[#94A3B8]">Automatically tag leads with the campaign name</p>
+                        <p className="text-sm font-medium text-foreground">Track Campaign Source</p>
+                        <p className="text-xs text-muted-foreground">Automatically tag leads with the campaign name</p>
                     </div>
                 </div>
                 <Checkbox
                     checked={cfg.track_campaigns !== false}
                     onCheckedChange={(c) => update("track_campaigns", c)}
-                    className="border-slate-300 data-[state=checked]:bg-[#6637F4]"
+                    className="border-slate-300 data-[state=checked]:bg-primary"
                 />
             </div>
         </div>

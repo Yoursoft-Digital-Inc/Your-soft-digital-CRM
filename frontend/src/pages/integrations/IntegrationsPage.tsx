@@ -131,7 +131,7 @@ export default function IntegrationsPage() {
   );
 
   return (
-    <div className={cn("ir-page min-h-screen bg-[#F8FAFC]", activeTab !== "marketplace" && "ir-page-detail")}>
+    <div className={cn("ir-page min-h-screen bg-background", activeTab !== "marketplace" && "ir-page-detail")}>
       <main className="ir-main">
         {activeTab === "marketplace" && <div className="ir-page-heading"><div><h1>Integrations</h1><p>Connect tools and manage workspace services.</p></div><button type="button" onClick={() => setRefresh((value) => value + 1)} disabled={demo || email.status === "loading"} className="ir-refresh" title="Refresh configuration" aria-label="Refresh configuration"><RefreshCw size={16} className={email.status === "loading" ? "animate-spin" : ""} /></button></div>}
 

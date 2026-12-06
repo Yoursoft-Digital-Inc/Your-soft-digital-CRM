@@ -11,18 +11,18 @@ interface OtpInputProps {
 
 const VARIANT_STYLES: Record<string, { box: string; active: string; filled: string }> = {
   minimal: {
-    box: "w-12 h-14 border border-slate-200 rounded-lg bg-white text-center text-xl font-semibold text-slate-900 transition-all duration-200 outline-none",
-    active: "border-[#6c5ce7] ring-2 ring-[#6c5ce7]/10",
+    box: "w-12 h-14 border border-slate-200 rounded-lg bg-card text-center text-xl font-semibold text-slate-900 transition-all duration-200 outline-none",
+    active: "border-primary ring-2 ring-primary/10",
     filled: "border-slate-300 bg-slate-50/50",
   },
   friendly: {
     box: "w-[52px] h-[56px] border-2 border-slate-200 rounded-2xl bg-slate-50 text-center text-xl font-bold text-slate-900 transition-all duration-200 outline-none",
-    active: "border-[#6c5ce7] bg-white ring-3 ring-[#6c5ce7]/12 scale-105",
-    filled: "border-[#6c5ce7]/40 bg-[#6c5ce7]/5",
+    active: "border-primary bg-card ring-3 ring-primary/12 scale-105",
+    filled: "border-primary/40 bg-primary/5",
   },
   enterprise: {
-    box: "w-11 h-12 border border-slate-300 rounded-md bg-white text-center text-lg font-mono font-semibold text-slate-900 transition-all duration-150 outline-none",
-    active: "border-[#6c5ce7] border-b-2 ring-1 ring-[#6c5ce7]/8",
+    box: "w-11 h-12 border border-slate-300 rounded-md bg-card text-center text-lg font-mono font-semibold text-slate-900 transition-all duration-150 outline-none",
+    active: "border-primary border-b-2 ring-1 ring-primary/8",
     filled: "border-slate-400 bg-slate-50",
   },
 };

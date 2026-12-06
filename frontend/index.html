@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png?v=zodo-mark-20260921" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link id="zodo-font-stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="preload" as="style" />
+  <link id="zodo-font-stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="preload" as="style" />
   <link rel="preload" href="/assets/zodo-logo.png" as="image" />
   <title>ZODO — AI-Powered Roofing CRM | Create Estimates in Seconds</title>
   <meta name="description" content="ZODO is the AI-powered roofing CRM that creates accurate estimates in seconds. Enter an address, get instant measurements and pricing. Close more jobs, save time." />
@@ -35,6 +35,20 @@
       var publicPaths = ["/", "/login", "/signin", "/sign-in.html", "/signup", "/forgot-password", "/reset-password", "/auth/callback", "/onboarding", "/features", "/resources", "/integrations", "/product", "/product.html", "/solutions", "/ai-estimator", "/pricing", "/contact", "/contact-us", "/book-demo", "/about", "/about-us", "/about-us.html", "/whats-new", "/blog", "/privacy-policy", "/cookie-policy", "/accessibility", "/terms-of-service", "/security", "/compare"];
       var isPublic = publicPaths.indexOf(path) !== -1 || /^\/(product|solutions|compare|blog|quote)\//.test(path) || /^\/estimate\/sign\//.test(path);
       document.documentElement.dataset.appShell = isPublic ? "public" : "workspace";
+      // UI theme flag: "planora" (default) or "legacy". Opt out with ?ui=legacy or localStorage zodo-ui=legacy.
+      var ui = "planora";
+      try {
+        var uiParam = new URLSearchParams(window.location.search).get("ui");
+        if (uiParam === "legacy" || uiParam === "planora") window.localStorage.setItem("zodo-ui", uiParam);
+        if (window.localStorage.getItem("zodo-ui") === "legacy") ui = "legacy";
+      } catch (_error) {
+        // Storage can be unavailable in privacy-restricted browser contexts.
+      }
+      document.documentElement.dataset.ui = ui;
+      if (ui === "legacy") {
+        var fontLink = document.getElementById("zodo-font-stylesheet");
+        if (fontLink) fontLink.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap";
+      }
       if (!isPublic) {
         try {
           if (window.localStorage.getItem("zodo-workspace-theme") === "dark") {
@@ -56,9 +70,9 @@
       z-index: 2147483647;
       overflow: hidden;
       box-sizing: border-box;
-      background: #f7f7fb;
-      color: #17172f;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f7f7fc;
+      color: #17193a;
+      font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       opacity: 1;
       transition: opacity 220ms ease-out, visibility 220ms ease-out;
     }

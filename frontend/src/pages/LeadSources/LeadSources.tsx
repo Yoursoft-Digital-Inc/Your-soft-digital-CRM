@@ -179,7 +179,7 @@ const StatCard = ({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay }}
-        className="lead-sources-stat-card zodo-reference-kpi flex flex-col justify-between bg-white"
+        className="lead-sources-stat-card zodo-reference-kpi flex flex-col justify-between bg-card"
     >
         <div className="lead-sources-stat-top flex items-start gap-3">
             <span className="lead-sources-stat-icon"><img src={artwork} alt="" /></span>
@@ -198,11 +198,11 @@ const StatCard = ({
 // ── CONNECTION STATUS BADGE ────────────────────────────────────────
 const ConnectionBadge = ({ status }: { status: string }) => {
     const config: Record<string, { color: string; bg: string; icon: React.ElementType; label: string }> = {
-        CONNECTED: { color: "#10B981", bg: "#ECFDF5", icon: CheckCircle2, label: "Connected" },
-        DISCONNECTED: { color: "#94A3B8", bg: "#F1F5F9", icon: WifiOff, label: "Disconnected" },
-        CONNECTING: { color: "#3B82F6", bg: "#EFF6FF", icon: Wifi, label: "Connecting..." },
-        ERROR: { color: "#EF4444", bg: "#FEF2F2", icon: XCircle, label: "Error" },
-        EXPIRED: { color: "#F59E0B", bg: "#FFFBEB", icon: AlertTriangle, label: "Expired" },
+        CONNECTED: { color: "hsl(var(--success-ink))", bg: "#ECFDF5", icon: CheckCircle2, label: "Connected" },
+        DISCONNECTED: { color: "hsl(var(--muted-foreground))", bg: "#F1F5F9", icon: WifiOff, label: "Disconnected" },
+        CONNECTING: { color: "hsl(var(--info-ink))", bg: "#EFF6FF", icon: Wifi, label: "Connecting..." },
+        ERROR: { color: "hsl(var(--destructive-ink))", bg: "#FEF2F2", icon: XCircle, label: "Error" },
+        EXPIRED: { color: "hsl(var(--warning-ink))", bg: "#FFFBEB", icon: AlertTriangle, label: "Expired" },
     };
     const c = config[status] || config.DISCONNECTED;
     const StatusIcon = c.icon;
@@ -373,7 +373,7 @@ const MobileSourceCard = ({
             primaryLabel="View"
             secondaryLabel="Delete"
         >
-            <div onClick={onOpen} className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
+            <div onClick={onOpen} className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-4 shadow-sm">
                 <div className="flex items-start gap-3">
                     <div
                         className="flex h-12 w-12 items-center justify-center rounded-2xl"
@@ -384,8 +384,8 @@ const MobileSourceCard = ({
                     <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                                <p className="truncate text-base font-semibold text-[#0F172A]">{source.name}</p>
-                                <p className="truncate text-sm text-[#475569]">
+                                <p className="truncate text-base font-semibold text-foreground">{source.name}</p>
+                                <p className="truncate text-sm text-ink-2">
                                     {sourceTypeLabels[source.sourceType] || source.sourceType}
                                 </p>
                             </div>
@@ -393,17 +393,17 @@ const MobileSourceCard = ({
                         </div>
 
                         <div className="mt-3 grid grid-cols-3 gap-2">
-                            <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-                                <p className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Leads</p>
-                                <p className="mt-1 text-sm font-semibold text-[#0F172A]">{source.totalLeads}</p>
+                            <div className="rounded-xl bg-soft px-3 py-2">
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Leads</p>
+                                <p className="mt-1 text-sm font-semibold text-foreground">{source.totalLeads}</p>
                             </div>
-                            <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-                                <p className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Conv.</p>
-                                <p className="mt-1 text-sm font-semibold text-[#0F172A]">{conversionRate}%</p>
+                            <div className="rounded-xl bg-soft px-3 py-2">
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Conv.</p>
+                                <p className="mt-1 text-sm font-semibold text-foreground">{conversionRate}%</p>
                             </div>
-                            <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-                                <p className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Revenue</p>
-                                <p className="mt-1 text-sm font-semibold text-[#0F172A]">
+                            <div className="rounded-xl bg-soft px-3 py-2">
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Revenue</p>
+                                <p className="mt-1 text-sm font-semibold text-foreground">
                                     ${Math.round(Number(source.totalRevenue || 0)).toLocaleString()}
                                 </p>
                             </div>
@@ -574,16 +574,16 @@ const LeadSourcesPage = () => {
 
     // ── RENDER ─────────────────────────────────────────────────────
     return (
-        <div className="lead-sources-reference-page min-h-screen bg-[#F7F7FB]">
+        <div className="lead-sources-reference-page min-h-screen bg-background">
             <main className="flex-1 transition-all duration-300">
                 {/* Header */}
                 <header className="crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]">
                     <div className="crm-toolbar-row px-6">
                         <div className="crm-toolbar-breadcrumb">
-                            <button onClick={() => navigate(demoMode ? "/demo" : "/dashboard")} className="text-[#475569] hover:text-[#6637F4] transition-colors">
+                            <button onClick={() => navigate(demoMode ? "/demo" : "/dashboard")} className="text-ink-2 hover:text-primary transition-colors">
                                 Dashboard
                             </button>
-                            <ChevronRight size={14} className="text-[#475569]" />
+                            <ChevronRight size={14} className="text-ink-2" />
                             <span className="crm-toolbar-breadcrumb-current">Lead Sources</span>
                         </div>
                     </div>
@@ -596,8 +596,8 @@ const LeadSourcesPage = () => {
                         animate={{ opacity: 1, y: 0 }}
                         className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F0EEFF] to-[#F1F5F9] p-8"
                     >
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-[#6637F4]/10 rounded-full blur-3xl" />
-                        <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-[#D97706]/10 rounded-full blur-3xl" />
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
+                        <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-warning/10 rounded-full blur-3xl" />
 
                         <div className="relative flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
                             <div>
@@ -607,15 +607,15 @@ const LeadSourcesPage = () => {
                                     transition={{ delay: 0.2 }}
                                     className="flex items-center gap-2 mb-3"
                                 >
-                                    <Sparkles size={20} className="text-[#D97706]" />
-                                    <span className="text-[#D97706] text-sm font-medium">Lead Source Management</span>
+                                    <Sparkles size={20} className="text-warning-ink" />
+                                    <span className="text-warning-ink text-sm font-medium">Lead Source Management</span>
                                 </motion.div>
-                                <h1 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-2">
-                                    Lead <span className="text-[#6637F4]">Sources</span>
+                                <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">
+                                    Lead <span className="text-primary">Sources</span>
                                 </h1>
-                                <p className="text-[#475569] text-lg max-w-xl">
+                                <p className="text-ink-2 text-lg max-w-xl">
                                     Connect and manage your lead channels. Track performance across{" "}
-                                    <span className="text-[#6637F4] font-semibold">{stats?.totalSources || 0} sources</span>.
+                                    <span className="text-primary font-semibold">{stats?.totalSources || 0} sources</span>.
                                 </p>
                             </div>
                             <div className="lead-sources-page-actions flex items-center gap-2">
@@ -634,12 +634,12 @@ const LeadSourcesPage = () => {
                                 : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
                         )}>
                             {[
-                                { title: "Total Sources", value: stats.totalSources, subtitle: "All channels", artwork: "/assets/zodo-reference/lead-source/total-sources.svg", color: "#6637F4", delay: 0 },
-                                { title: "Active Sources", value: stats.activeSources, subtitle: "Receiving leads", artwork: "/assets/zodo-reference/lead-source/active-sources.svg", color: "#10B981", delay: 0.05 },
-                                { title: "Total Leads", value: stats.totalLeads, subtitle: "All time", artwork: "/assets/zodo-reference/lead-source/total-leads.svg", color: "#6366F1", delay: 0.1 },
-                                { title: "Converted", value: stats.totalConverted, subtitle: "Won leads", artwork: "/assets/zodo-reference/lead-source/converted.svg", color: "#F59E0B", delay: 0.15 },
-                                { title: "Revenue Generated", value: `$${Math.round(stats.totalRevenue).toLocaleString()}`, subtitle: "Total attributed", artwork: "/assets/zodo-reference/lead-source/revenue-generated.svg", color: "#10B981", delay: 0.2 },
-                                { title: "Conversion Rate", value: `${stats.avgConversionRate}%`, subtitle: "Avg rate", artwork: "/assets/zodo-reference/lead-source/conversion-rate.svg", color: "#EC4899", delay: 0.25 },
+                                { title: "Total Sources", value: stats.totalSources, subtitle: "All channels", artwork: "/assets/zodo-reference/lead-source/total-sources.svg", color: "hsl(var(--primary))", delay: 0 },
+                                { title: "Active Sources", value: stats.activeSources, subtitle: "Receiving leads", artwork: "/assets/zodo-reference/lead-source/active-sources.svg", color: "hsl(var(--success-ink))", delay: 0.05 },
+                                { title: "Total Leads", value: stats.totalLeads, subtitle: "All time", artwork: "/assets/zodo-reference/lead-source/total-leads.svg", color: "hsl(var(--primary))", delay: 0.1 },
+                                { title: "Converted", value: stats.totalConverted, subtitle: "Won leads", artwork: "/assets/zodo-reference/lead-source/converted.svg", color: "hsl(var(--warning-ink))", delay: 0.15 },
+                                { title: "Revenue Generated", value: `$${Math.round(stats.totalRevenue).toLocaleString()}`, subtitle: "Total attributed", artwork: "/assets/zodo-reference/lead-source/revenue-generated.svg", color: "hsl(var(--success-ink))", delay: 0.2 },
+                                { title: "Conversion Rate", value: `${stats.avgConversionRate}%`, subtitle: "Avg rate", artwork: "/assets/zodo-reference/lead-source/conversion-rate.svg", color: "hsl(var(--pink))", delay: 0.25 },
                             ].map((card) => (
                                 <div key={card.title} className={cn(isMobile && "min-w-[220px] flex-shrink-0")}>
                                     <StatCard {...card} />
@@ -657,13 +657,13 @@ const LeadSourcesPage = () => {
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="bg-white rounded-2xl border border-[rgba(15,23,42,0.06)] p-12 text-center"
+                            className="bg-card rounded-2xl border border-[rgba(15,23,42,0.06)] p-12 text-center"
                         >
-                            <Target size={48} className="mx-auto text-[#94A3B8] mb-4" />
-                            <h3 className="text-lg font-semibold text-[#0F172A] mb-2">
+                            <Target size={48} className="mx-auto text-muted-foreground mb-4" />
+                            <h3 className="text-lg font-semibold text-foreground mb-2">
                                 {sources.length === 0 ? "No lead sources yet" : "No matching sources"}
                             </h3>
-                            <p className="text-[#475569] mb-6 max-w-md mx-auto">
+                            <p className="text-ink-2 mb-6 max-w-md mx-auto">
                                 {sources.length === 0
                                     ? "Add your first lead source to start tracking where your leads come from."
                                     : "Try adjusting your search or filters."}
@@ -671,7 +671,7 @@ const LeadSourcesPage = () => {
                             {sources.length === 0 && (
                                 <Button
                                     onClick={() => { setSuggestedType(null); setAddDialogOpen(true); }}
-                                    className="bg-[#6637F4] hover:bg-[#6637F4]/90 text-white rounded-xl"
+                                    className="bg-primary hover:bg-primary/90 text-white rounded-xl"
                                 >
                                     <Plus size={16} className="mr-2" />
                                     Add Your First Source
@@ -731,15 +731,15 @@ const LeadSourcesPage = () => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
-                        className="lead-sources-filter-bar bg-white rounded-2xl p-4 border border-[rgba(15,23,42,0.06)] flex flex-wrap items-center gap-3"
+                        className="lead-sources-filter-bar bg-card rounded-2xl p-4 border border-[rgba(15,23,42,0.06)] flex flex-wrap items-center gap-3"
                     >
                         <div className="relative flex-1 min-w-[200px]">
-                            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder="Search sources..."
-                                className="h-10 pl-10 rounded-xl border-[rgba(15,23,42,0.08)] focus:border-[#6637F4] focus:ring-1 focus:ring-[#6637F4]/20 bg-[#F7F7FB]"
+                                className="h-10 pl-10 rounded-xl border-[rgba(15,23,42,0.08)] focus:border-primary focus:ring-1 focus:ring-primary/20 bg-soft"
                             />
                         </div>
 
@@ -751,8 +751,8 @@ const LeadSourcesPage = () => {
                         ) : (
                             <>
                                 <Select value={filterType} onValueChange={setFilterType}>
-                                    <SelectTrigger className="h-10 w-[160px] rounded-xl border-[rgba(15,23,42,0.08)] bg-[#F7F7FB]">
-                                        <Filter size={14} className="mr-2 text-[#94A3B8]" />
+                                    <SelectTrigger className="h-10 w-[160px] rounded-xl border-[rgba(15,23,42,0.08)] bg-soft">
+                                        <Filter size={14} className="mr-2 text-muted-foreground" />
                                         <SelectValue placeholder="Type" />
                                     </SelectTrigger>
                                     <SelectContent className="rounded-xl">
@@ -763,7 +763,7 @@ const LeadSourcesPage = () => {
                                 </Select>
 
                                 <Select value={filterStatus} onValueChange={setFilterStatus}>
-                                    <SelectTrigger className="h-10 w-[140px] rounded-xl border-[rgba(15,23,42,0.08)] bg-[#F7F7FB]">
+                                    <SelectTrigger className="h-10 w-[140px] rounded-xl border-[rgba(15,23,42,0.08)] bg-soft">
                                         <SelectValue placeholder="Status" />
                                     </SelectTrigger>
                                     <SelectContent className="rounded-xl">
@@ -804,24 +804,24 @@ const LeadSourcesPage = () => {
                     </section>
                     {!isLoading && topSources.length > 0 && (
                         <section className="lead-sources-insights grid gap-4" aria-label="Lead source insights">
-                            <div className="rounded-2xl border border-[#ececf4] bg-white p-5">
-                                <h2 className="mb-4 text-sm font-bold text-[#1a1a2e]">Top Performing Sources</h2>
+                            <div className="rounded-2xl border border-border bg-card p-5">
+                                <h2 className="mb-4 text-sm font-bold text-foreground">Top Performing Sources</h2>
                                 <div className="space-y-4">
                                     {topSources.map((source) => {
                                         const rate = Math.round((source.convertedLeads / source.totalLeads) * 100);
                                         return <div key={source.id} className="flex items-center gap-3">
                                             <div className="min-w-0 flex-1">
-                                                <div className="mb-1.5 flex justify-between gap-3 text-xs"><strong className="truncate text-[#333348]">{source.name}</strong><span className="whitespace-nowrap text-[#77778f]">{rate}% conversion</span></div>
-                                                <div className="h-1.5 overflow-hidden rounded-full bg-[#f0edff]"><div className="h-full rounded-full bg-[#6c5ce7]" style={{ width: `${Math.max(0, Math.min(100, rate))}%` }} /></div>
+                                                <div className="mb-1.5 flex justify-between gap-3 text-xs"><strong className="truncate text-foreground">{source.name}</strong><span className="whitespace-nowrap text-ink-2">{rate}% conversion</span></div>
+                                                <div className="h-1.5 overflow-hidden rounded-full bg-primary-soft"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(0, Math.min(100, rate))}%` }} /></div>
                                             </div>
                                         </div>;
                                     })}
                                 </div>
                             </div>
-                            <div className="relative flex min-h-36 overflow-hidden rounded-2xl border border-[#e5e0ff] bg-[#f3f0ff] p-5">
+                            <div className="relative flex min-h-36 overflow-hidden rounded-2xl border border-primary/20 bg-primary-soft p-5">
                                 <div className="relative z-10 max-w-[65%]">
                                     <h2 className="flex items-center gap-2 text-sm font-bold text-[#4939bd]"><img src="/assets/zodo-reference/lead-source/insight.svg" alt="" className="h-5 w-5" />Insights</h2>
-                                    <p className="mt-2 text-xs leading-5 text-[#56516e]">Your best performing source is <strong>{topSources[0].name}</strong> with {Math.round((topSources[0].convertedLeads / topSources[0].totalLeads) * 100)}% conversion.</p>
+                                    <p className="mt-2 text-xs leading-5 text-ink-2">Your best performing source is <strong>{topSources[0].name}</strong> with {Math.round((topSources[0].convertedLeads / topSources[0].totalLeads) * 100)}% conversion.</p>
                                 </div>
                                 <img src="/assets/zodo-reference/lead-source/insight-chart.svg" alt="" className="absolute bottom-0 right-0 max-h-36 w-2/5 object-contain object-bottom" />
                             </div>
@@ -834,7 +834,7 @@ const LeadSourcesPage = () => {
                 <MobileCreateFab
                     onClick={() => { setSuggestedType(null); setAddDialogOpen(true); }}
                     ariaLabel="Add Lead Source"
-                    className="bg-[#6637F4] shadow-[0_16px_36px_rgba(102,55,244,0.35)] hover:bg-[#6637F4]/90"
+                    className="bg-primary shadow-[0_16px_36px_rgba(102,55,244,0.35)] hover:bg-primary/90"
                 >
                     <Plus size={22} />
                 </MobileCreateFab>
@@ -873,7 +873,7 @@ const LeadSourcesPage = () => {
                     </DrawerHeader>
                     <div className="space-y-4 px-4 pb-4">
                         <div className="space-y-2">
-                            <Label className="text-xs font-medium text-[#475569]">Source Type</Label>
+                            <Label className="text-xs font-medium text-ink-2">Source Type</Label>
                             <Select value={filterType} onValueChange={setFilterType}>
                                 <SelectTrigger className="rounded-xl">
                                     <SelectValue placeholder="All Types" />
@@ -886,7 +886,7 @@ const LeadSourcesPage = () => {
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-medium text-[#475569]">Status</Label>
+                            <Label className="text-xs font-medium text-ink-2">Status</Label>
                             <Select value={filterStatus} onValueChange={setFilterStatus}>
                                 <SelectTrigger className="rounded-xl">
                                     <SelectValue placeholder="All Status" />
@@ -900,7 +900,7 @@ const LeadSourcesPage = () => {
                             </Select>
                         </div>
                     </div>
-                    <DrawerFooter className="border-t bg-white">
+                    <DrawerFooter className="border-t bg-card">
                         <Button
                             variant="outline"
                             className="rounded-xl"
@@ -911,7 +911,7 @@ const LeadSourcesPage = () => {
                         >
                             Clear Filters
                         </Button>
-                        <Button className="rounded-xl bg-[#6637F4] hover:bg-[#6637F4]/90" onClick={() => setFiltersOpen(false)}>
+                        <Button className="rounded-xl bg-primary hover:bg-primary/90" onClick={() => setFiltersOpen(false)}>
                             Apply Filters
                         </Button>
                     </DrawerFooter>

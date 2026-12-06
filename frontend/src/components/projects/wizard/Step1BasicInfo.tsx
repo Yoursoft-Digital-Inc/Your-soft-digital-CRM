@@ -74,7 +74,7 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
     <div className="space-y-4">
       <Card className="border-[rgba(15,23,42,0.08)]">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-[#0F172A]">Step 2: Basic Information</CardTitle>
+          <CardTitle className="text-sm font-semibold text-foreground">Step 2: Basic Information</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -177,16 +177,16 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
               rows={4}
               placeholder="Describe project scope, constraints, special site requirements, and customer expectations."
             />
-            <p className="text-xs text-[#64748B]">Keep this concise. Use internal notes later for crew-only details.</p>
+            <p className="text-xs text-muted-foreground">Keep this concise. Use internal notes later for crew-only details.</p>
           </div>
 
           <div className="space-y-2">
             <Label>Tags</Label>
             <div className="flex flex-wrap gap-2 rounded-md border border-[rgba(15,23,42,0.08)] p-2">
               {tags.map((tag) => (
-                <Badge key={tag} className="bg-[#6c5ce7]/10 text-[#6c5ce7]">
+                <Badge key={tag} className="bg-primary/10 text-primary">
                   {tag}
-                  <button type="button" className="ml-1 rounded p-0.5 hover:bg-[#6c5ce7]/20" onClick={() => removeTag(tag)}>
+                  <button type="button" className="ml-1 rounded p-0.5 hover:bg-primary/20" onClick={() => removeTag(tag)}>
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
@@ -207,7 +207,7 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
                 <button
                   type="button"
                   className={cn(
-                    "rounded-md p-1.5 text-[#64748B] hover:bg-slate-100 hover:text-[#0F172A]",
+                    "rounded-md p-1.5 text-muted-foreground hover:bg-slate-100 hover:text-foreground",
                     !tagInput.trim() && "pointer-events-none opacity-40",
                   )}
                   onClick={addTag}
@@ -218,7 +218,7 @@ export function Step1BasicInfo({ stageOptions, isLoadingStages }: Step1BasicInfo
             </div>
           </div>
 
-          <div className="rounded-md border border-[#6c5ce7]/20 bg-[#6c5ce7]/5 px-3 py-2 text-xs text-[#5b4bd5]">
+          <div className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-primary">
             <span className="inline-flex items-center gap-1 font-medium">
               <Info className="h-3.5 w-3.5" />
               Tip:

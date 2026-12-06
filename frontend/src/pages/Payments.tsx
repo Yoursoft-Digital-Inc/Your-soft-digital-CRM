@@ -472,7 +472,7 @@ function PaymentCreateWorkspace({
               const StatusIcon = received ? CalendarCheck2 : Receipt;
               return (
                 <button type="button" className="cp-recent-item" key={payment.id} onClick={onShowHistory}>
-                  <span className="cp-recent-icon" style={received ? undefined : { backgroundColor: "#f1f5f9", color: "#475569" }}><StatusIcon size={16} /></span>
+                  <span className="cp-recent-icon" style={received ? undefined : { backgroundColor: "hsl(var(--soft-2))", color: "hsl(var(--ink-2))" }}><StatusIcon size={16} /></span>
                   <span className="cp-recent-info"><span className="cp-recent-title"><strong>{payment.invoice?.invoiceNumber || "Payment"}</strong><span>{received ? "Payment received" : `Payment ${statusText}`}</span></span><small>{format(new Date(payment.paymentDate), "MMM dd, yyyy")}</small></span>
                   <span className="cp-recent-meta"><strong>{currency(payment.amount, payment.invoice?.currency)}</strong><span className={cn("cp-status", received ? "paid" : "bg-slate-100 text-slate-600")}>{statusLabel}</span></span>
                 </button>
@@ -589,7 +589,7 @@ export default function PaymentsPage() {
   };
 
   return (
-    <div className="payment-reference-page min-h-full bg-[#F8FAFC] p-4 sm:p-6 lg:p-8">
+    <div className="payment-reference-page min-h-full bg-soft p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
         {viewMode === "create" ? (
           <PaymentCreateWorkspace
@@ -604,8 +604,8 @@ export default function PaymentsPage() {
         <>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-[#0F172A] sm:text-3xl">Payment History</h1>
-            <p className="mt-1 text-sm text-[#64748B]">Record, review, update, and reconcile customer payments.</p>
+            <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">Payment History</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Record, review, update, and reconcile customer payments.</p>
           </div>
           {canCreate && (
             <Button
@@ -623,11 +623,11 @@ export default function PaymentsPage() {
             { label: "Filtered Volume", value: currency(meta.totalAmount), icon: WalletCards },
             { label: "Visible This Month", value: currency(thisMonth), icon: Banknote },
           ].map((item) => (
-            <div key={item.label} className="rounded-md border border-black/5 bg-white p-5 shadow-sm">
+            <div key={item.label} className="rounded-md border border-black/5 bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-[#64748B]">{item.label}</p>
-                  <p className="mt-2 text-2xl font-semibold text-[#0F172A]">{item.value}</p>
+                  <p className="text-sm text-muted-foreground">{item.label}</p>
+                  <p className="mt-2 text-2xl font-semibold text-foreground">{item.value}</p>
                 </div>
                 <div className="rounded-md bg-cyan-50 p-3 text-cyan-700"><item.icon className="h-5 w-5" /></div>
               </div>
@@ -635,10 +635,10 @@ export default function PaymentsPage() {
           ))}
         </div>
 
-        <div className="rounded-md border border-black/5 bg-white shadow-sm">
+        <div className="rounded-md border border-black/5 bg-card shadow-sm">
           <div className="flex flex-col gap-3 border-b border-black/5 p-4 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(event) => { setSearch(event.target.value); setPage(1); }}
@@ -674,27 +674,27 @@ export default function PaymentsPage() {
                 ) : payments.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} className="h-52 text-center">
-                      <CreditCard className="mx-auto mb-3 h-9 w-9 text-[#CBD5E1]" />
-                      <p className="font-medium text-[#334155]">No payments found</p>
-                      <p className="mt-1 text-sm text-[#94A3B8]">Record a payment or adjust the current filters.</p>
+                      <CreditCard className="mx-auto mb-3 h-9 w-9 text-faint" />
+                      <p className="font-medium text-ink-2">No payments found</p>
+                      <p className="mt-1 text-sm text-muted-foreground">Record a payment or adjust the current filters.</p>
                     </TableCell>
                   </TableRow>
                 ) : payments.map((payment) => (
                   <TableRow key={payment.id} className="cursor-pointer" onClick={() => setViewing(payment)}>
                     <TableCell className="whitespace-nowrap">{format(new Date(payment.paymentDate), "MMM d, yyyy")}</TableCell>
                     <TableCell>
-                      <p className="font-medium text-[#0F172A]">{payment.client.clientName}</p>
-                      <p className="text-xs text-[#94A3B8]">{payment.client.companyName || payment.client.primaryEmail || ""}</p>
+                      <p className="font-medium text-foreground">{payment.client.clientName}</p>
+                      <p className="text-xs text-muted-foreground">{payment.client.companyName || payment.client.primaryEmail || ""}</p>
                     </TableCell>
                     <TableCell>
                       {payment.invoice ? (
                         <button className="font-medium text-cyan-700 hover:underline" onClick={(event) => { event.stopPropagation(); navigate(`/invoice/${payment.invoice!.id}`); }}>
                           {payment.invoice.invoiceNumber}
                         </button>
-                      ) : <span className="text-[#94A3B8]">Standalone</span>}
+                      ) : <span className="text-muted-foreground">Standalone</span>}
                     </TableCell>
                     <TableCell><Badge variant="secondary">{methodLabel(payment.paymentMethod)}</Badge></TableCell>
-                    <TableCell className="max-w-44 truncate text-[#64748B]">{payment.reference || "—"}</TableCell>
+                    <TableCell className="max-w-44 truncate text-muted-foreground">{payment.reference || "—"}</TableCell>
                     <TableCell className="text-right font-semibold text-emerald-700">{currency(payment.amount, payment.invoice?.currency)}</TableCell>
                     <TableCell>
                       <DropdownMenu>
@@ -716,7 +716,7 @@ export default function PaymentsPage() {
 
           {meta.totalPages > 1 && (
             <div className="flex items-center justify-between border-t border-black/5 p-4 text-sm">
-              <span className="text-[#64748B]">Page {page} of {meta.totalPages}</span>
+              <span className="text-muted-foreground">Page {page} of {meta.totalPages}</span>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
                 <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage((current) => current + 1)}>Next</Button>
@@ -749,12 +749,12 @@ export default function PaymentsPage() {
                 <p className="mt-1 text-3xl font-semibold text-emerald-800">{currency(viewing.amount, viewing.invoice?.currency)}</p>
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
-                <div><p className="text-[#94A3B8]">Client</p><p className="mt-1 font-medium">{viewing.client.clientName}</p></div>
-                <div><p className="text-[#94A3B8]">Invoice</p><p className="mt-1 font-medium">{viewing.invoice?.invoiceNumber || "Standalone"}</p></div>
-                <div><p className="text-[#94A3B8]">Method</p><p className="mt-1 font-medium">{methodLabel(viewing.paymentMethod)}</p></div>
-                <div><p className="text-[#94A3B8]">Date</p><p className="mt-1 font-medium">{format(new Date(viewing.paymentDate), "MMM d, yyyy")}</p></div>
-                <div className="col-span-2"><p className="text-[#94A3B8]">Reference</p><p className="mt-1 font-medium">{viewing.reference || "Not provided"}</p></div>
-                <div className="col-span-2"><p className="text-[#94A3B8]">Notes</p><p className="mt-1 whitespace-pre-wrap">{viewing.notes || "No notes"}</p></div>
+                <div><p className="text-muted-foreground">Client</p><p className="mt-1 font-medium">{viewing.client.clientName}</p></div>
+                <div><p className="text-muted-foreground">Invoice</p><p className="mt-1 font-medium">{viewing.invoice?.invoiceNumber || "Standalone"}</p></div>
+                <div><p className="text-muted-foreground">Method</p><p className="mt-1 font-medium">{methodLabel(viewing.paymentMethod)}</p></div>
+                <div><p className="text-muted-foreground">Date</p><p className="mt-1 font-medium">{format(new Date(viewing.paymentDate), "MMM d, yyyy")}</p></div>
+                <div className="col-span-2"><p className="text-muted-foreground">Reference</p><p className="mt-1 font-medium">{viewing.reference || "Not provided"}</p></div>
+                <div className="col-span-2"><p className="text-muted-foreground">Notes</p><p className="mt-1 whitespace-pre-wrap">{viewing.notes || "No notes"}</p></div>
               </div>
               <DialogFooter>
                 {viewing.invoice && <Button variant="outline" onClick={() => navigate(`/invoice/${viewing.invoice!.id}`)}><FileText className="mr-2 h-4 w-4" /> View Invoice</Button>}

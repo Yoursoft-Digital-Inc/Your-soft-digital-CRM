@@ -16,18 +16,18 @@
   .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card nav button,
   .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card nav button:first-child {
     background: transparent;
-    color: #c5c9d8;
+    color: hsl(var(--muted-foreground));
   }
 
   .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card nav button[data-active="true"] {
     background: rgba(139, 92, 246, 0.15);
-    color: #d7c8ff;
+    color: hsl(var(--primary));
     font-weight: 600;
   }
 
   .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-storage {
     margin: 10px 3px 12px;
-    color: #8ea0c5;
+    color: hsl(var(--info-ink));
     font-size: 11px;
     line-height: 1.5;
   }

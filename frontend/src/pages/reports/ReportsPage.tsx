@@ -166,17 +166,17 @@ export default function ReportsPage() {
     ? (
         isRevenueReport
           ? [
-              { label: "Total Revenue", value: formatCurrency(totalRevenueFromSeries), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", context: `${revOverTime.length} periods`, tone: "green" },
-              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: Target, color: "text-[#6c5ce7]", bg: "bg-[#6c5ce7]/10", context: `${repPerf.filter((rep) => rep.revenue > 0).length} reps with revenue`, tone: "blue" },
-              { label: "Avg Deal Size", value: formatCurrency(totalCompletedFromSeries > 0 ? totalRevenueFromSeries / totalCompletedFromSeries : 0), icon: BarChart3, color: "text-[#D97706]", bg: "bg-[#D97706]/10", context: `${summary.openProjects} open jobs`, tone: "gold" },
-              { label: "Top Revenue Rep", value: topRevenueRep ? formatCurrency(topRevenueRep.revenue) : "$0", icon: Users, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", context: topRevenueRep?.name || "No revenue yet", tone: "purple" },
+              { label: "Total Revenue", value: formatCurrency(totalRevenueFromSeries), icon: DollarSign, color: "text-success-ink", bg: "bg-success/10", context: `${revOverTime.length} periods`, tone: "green" },
+              { label: "Closed Jobs", value: formatNumber(totalCompletedFromSeries), icon: Target, color: "text-primary", bg: "bg-primary/10", context: `${repPerf.filter((rep) => rep.revenue > 0).length} reps with revenue`, tone: "blue" },
+              { label: "Avg Deal Size", value: formatCurrency(totalCompletedFromSeries > 0 ? totalRevenueFromSeries / totalCompletedFromSeries : 0), icon: BarChart3, color: "text-warning-ink", bg: "bg-warning/10", context: `${summary.openProjects} open jobs`, tone: "gold" },
+              { label: "Top Revenue Rep", value: topRevenueRep ? formatCurrency(topRevenueRep.revenue) : "$0", icon: Users, color: "text-primary", bg: "bg-primary/10", context: topRevenueRep?.name || "No revenue yet", tone: "purple" },
             ]
           : [
-              { label: "Total Projects", value: formatNumber(summary.totalProjects), icon: BarChart3, color: "text-[#6C5CE7]", bg: "bg-[#6C5CE7]/10", context: `${summary.completedProjects} completed`, tone: "purple" },
-              { label: "Revenue Generated", value: formatCurrency(summary.totalRevenue), icon: DollarSign, color: "text-[#16A34A]", bg: "bg-[#16A34A]/10", context: "Completed project contract value", tone: "green" },
-              { label: "Win Rate", value: `${summary.winRate}%`, icon: Target, color: "text-[#D97706]", bg: "bg-[#D97706]/10", context: `${summary.completedProjects + summary.cancelledProjects} decided projects`, tone: "gold" },
-              { label: "Avg Deal Cycle", value: `${summary.avgDealCycle} days`, icon: Clock, color: "text-[#7C3AED]", bg: "bg-[#7C3AED]/10", context: "Completed projects with a close date", tone: "lavender" },
-              { label: "Active Deals", value: formatNumber(summary.openProjects), icon: Users, color: "text-[#2563EB]", bg: "bg-[#2563EB]/10", context: "Open projects in selected scope", tone: "blue" },
+              { label: "Total Projects", value: formatNumber(summary.totalProjects), icon: BarChart3, color: "text-primary", bg: "bg-primary/10", context: `${summary.completedProjects} completed`, tone: "purple" },
+              { label: "Revenue Generated", value: formatCurrency(summary.totalRevenue), icon: DollarSign, color: "text-success-ink", bg: "bg-success/10", context: "Completed project contract value", tone: "green" },
+              { label: "Win Rate", value: `${summary.winRate}%`, icon: Target, color: "text-warning-ink", bg: "bg-warning/10", context: `${summary.completedProjects + summary.cancelledProjects} decided projects`, tone: "gold" },
+              { label: "Avg Deal Cycle", value: `${summary.avgDealCycle} days`, icon: Clock, color: "text-primary", bg: "bg-primary/10", context: "Completed projects with a close date", tone: "lavender" },
+              { label: "Active Deals", value: formatNumber(summary.openProjects), icon: Users, color: "text-info-ink", bg: "bg-info/10", context: "Open projects in selected scope", tone: "blue" },
             ]
       )
     : [];
@@ -184,26 +184,26 @@ export default function ReportsPage() {
   // ─── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="reports-reference-page min-h-screen bg-[#F8FAFC]">
+    <div className="reports-reference-page min-h-screen bg-background">
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 space-y-6">
         {/* Header */}
         <div className="reports-reference-local-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#6c5ce7]/10">
-              <BarChart3 size={22} className="text-[#6c5ce7]" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
+              <BarChart3 size={22} className="text-primary" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-[#0F172A] sm:text-2xl">{isRevenueReport ? "Revenue Report" : "Sales Performance"}</h1>
-              <p className="text-sm text-[#64748B]">
+              <h1 className="text-xl font-bold text-foreground sm:text-2xl">{isRevenueReport ? "Revenue Report" : "Sales Performance"}</h1>
+              <p className="text-sm text-muted-foreground">
                 {isRevenueReport ? "Revenue trends across completed jobs and top-producing reps" : "Real-time insights across your pipeline"}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={loadData} disabled={loading} className="inline-flex items-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] shadow-sm transition hover:shadow-md disabled:opacity-50">
+            <button onClick={loadData} disabled={loading} className="inline-flex items-center gap-2 rounded-md border border-[rgba(15,23,42,0.06)] bg-card px-3 py-2 text-sm font-medium text-foreground shadow-sm transition hover:shadow-md disabled:opacity-50">
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
             </button>
-            <button onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 rounded-md bg-[#6c5ce7] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5b4bd5] disabled:opacity-50">
+            <button onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary disabled:opacity-50">
               {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
               Export CSV
             </button>
@@ -211,8 +211,8 @@ export default function ReportsPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#475569]">
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-4 shadow-sm">
+          <div className="flex items-center gap-2 text-sm font-medium text-ink-2">
             <Filter size={14} /> Filters
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -222,7 +222,7 @@ export default function ReportsPage() {
                 onClick={() => setDatePreset(p.id)}
                 className={cn(
                   "rounded-full px-3 py-1.5 text-xs font-medium transition",
-                  datePreset === p.id ? "bg-[#6c5ce7] text-white" : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]",
+                  datePreset === p.id ? "bg-primary text-white" : "bg-soft text-ink-2 hover:bg-soft-2",
                 )}
               >
                 {p.label}
@@ -232,7 +232,7 @@ export default function ReportsPage() {
               onClick={() => setDatePreset("custom")}
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-medium transition",
-                datePreset === "custom" ? "bg-[#6c5ce7] text-white" : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]",
+                datePreset === "custom" ? "bg-primary text-white" : "bg-soft text-ink-2 hover:bg-soft-2",
               )}
             >
               Custom
@@ -240,16 +240,16 @@ export default function ReportsPage() {
           </div>
           {datePreset === "custom" && (
             <div className="flex items-center gap-2">
-              <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A]" />
-              <span className="text-xs text-[#94A3B8]">to</span>
-              <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A]" />
+              <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-soft px-3 py-1.5 text-xs text-foreground" />
+              <span className="text-xs text-muted-foreground">to</span>
+              <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-soft px-3 py-1.5 text-xs text-foreground" />
             </div>
           )}
           <div className="ml-auto flex items-center gap-2">
             <select
               value={selectedRep}
               onChange={(e) => setSelectedRep(e.target.value)}
-              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A]"
+              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-soft px-3 py-1.5 text-xs text-foreground"
             >
               <option value="">All Sales Reps</option>
               {salesReps.map((r) => (
@@ -262,7 +262,7 @@ export default function ReportsPage() {
         {/* Loading state */}
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 size={32} className="animate-spin text-[#6c5ce7]" />
+            <Loader2 size={32} className="animate-spin text-primary" />
           </div>
         )}
 
@@ -276,16 +276,16 @@ export default function ReportsPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.05 }}
-                  className={`reports-reference-stat ${card.tone} rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-5 shadow-sm transition-all hover:shadow-lg`}
+                  className={`reports-reference-stat ${card.tone} rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-5 shadow-sm transition-all hover:shadow-lg`}
                 >
                   <div className="flex items-center justify-between">
                     <div className={cn("flex h-10 w-10 items-center justify-center rounded-md", card.bg)}>
                       <card.icon size={20} className={card.color} />
                     </div>
                   </div>
-                  <p className="mt-4 text-2xl font-bold text-[#0F172A]">{card.value}</p>
-                  <p className="mt-1 text-xs text-[#94A3B8]">{card.label}</p>
-                  <p className="mt-3 break-words text-xs text-[#64748B]">{card.context}</p>
+                  <p className="mt-4 text-2xl font-bold text-foreground">{card.value}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{card.label}</p>
+                  <p className="mt-3 break-words text-xs text-muted-foreground">{card.context}</p>
                 </motion.div>
               ))}
               {!isRevenueReport && (
@@ -302,18 +302,18 @@ export default function ReportsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-all hover:shadow-lg"
+                className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-6 shadow-sm transition-all hover:shadow-lg"
               >
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-semibold text-[#0F172A]">Revenue Over Time</h3>
-                    <p className="mt-0.5 text-xs text-[#94A3B8]">
+                    <h3 className="text-sm font-semibold text-foreground">Revenue Over Time</h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {isRevenueReport ? "Recognized revenue from completed jobs by period" : "Completed project revenue by period"}
                     </p>
                   </div>
                   <div className="flex gap-1 rounded-md border border-[rgba(15,23,42,0.06)] p-0.5">
-                    <button onClick={() => setGranularity("week")} className={cn("rounded px-2 py-1 text-[10px] font-medium transition", granularity === "week" ? "bg-[#6c5ce7] text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>Week</button>
-                    <button onClick={() => setGranularity("month")} className={cn("rounded px-2 py-1 text-[10px] font-medium transition", granularity === "month" ? "bg-[#6c5ce7] text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>Month</button>
+                    <button onClick={() => setGranularity("week")} className={cn("rounded px-2 py-1 text-[10px] font-medium transition", granularity === "week" ? "bg-primary text-white" : "text-muted-foreground hover:bg-soft")}>Week</button>
+                    <button onClick={() => setGranularity("month")} className={cn("rounded px-2 py-1 text-[10px] font-medium transition", granularity === "month" ? "bg-primary text-white" : "text-muted-foreground hover:bg-soft")}>Month</button>
                   </div>
                 </div>
                 {revOverTime.length > 0 ? (
@@ -330,7 +330,7 @@ export default function ReportsPage() {
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="flex h-[280px] items-center justify-center text-sm text-[#94A3B8]">No revenue data for this period</div>
+                  <div className="flex h-[280px] items-center justify-center text-sm text-muted-foreground">No revenue data for this period</div>
                 )}
               </motion.div>
 
@@ -339,13 +339,13 @@ export default function ReportsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25 }}
-                className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm transition-all hover:shadow-lg"
+                className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-6 shadow-sm transition-all hover:shadow-lg"
               >
                 <div className="mb-4">
-                  <h3 className="text-sm font-semibold text-[#0F172A]">
+                  <h3 className="text-sm font-semibold text-foreground">
                     {isRevenueReport ? "Revenue by Sales Rep" : "Win Rate by Sales Rep"}
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#94A3B8]">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {isRevenueReport ? "Top-producing reps ranked by closed revenue" : "Percentage of closed deals won per rep"}
                   </p>
                 </div>
@@ -374,7 +374,7 @@ export default function ReportsPage() {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="flex h-[280px] items-center justify-center text-sm text-[#94A3B8]">No rep data available</div>
+                  <div className="flex h-[280px] items-center justify-center text-sm text-muted-foreground">No rep data available</div>
                 )}
               </motion.div>
               {!isRevenueReport && (
@@ -382,11 +382,11 @@ export default function ReportsPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="reports-reference-pipeline rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-6 shadow-sm"
+                  className="reports-reference-pipeline rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-6 shadow-sm"
                 >
                   <div>
-                    <h3 className="text-sm font-semibold text-[#0F172A]">Sales Pipeline Overview</h3>
-                    <p className="mt-0.5 text-xs text-[#94A3B8]">Projects in the selected scope</p>
+                    <h3 className="text-sm font-semibold text-foreground">Sales Pipeline Overview</h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Projects in the selected scope</p>
                   </div>
                   {pipelineBreakdown.length > 0 ? (
                     <div className="reports-reference-pipeline-body">
@@ -416,25 +416,25 @@ export default function ReportsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white shadow-sm transition-all hover:shadow-lg"
+              className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card shadow-sm transition-all hover:shadow-lg"
             >
               <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.06)] px-6 py-4">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#0F172A]">
+                  <h3 className="text-sm font-semibold text-foreground">
                     {isRevenueReport ? "Revenue by Sales Rep" : "Sales Rep Performance"}
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#94A3B8]">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {repPerf.length} reps · Sorted by {sortField}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-[10px] text-[#94A3B8]">
+                <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                   <Users size={12} /> Click headers to sort
                 </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]">
+                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-soft">
                       {(
                         [
                           { key: "name", label: "Rep Name" },
@@ -451,7 +451,7 @@ export default function ReportsPage() {
                         <th
                           key={col.key}
                           onClick={() => handleSort(col.key)}
-                          className="cursor-pointer whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#64748B] transition hover:text-[#6c5ce7]"
+                          className="cursor-pointer whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground transition hover:text-primary"
                         >
                           <span className="inline-flex items-center gap-1">
                             {col.label}
@@ -466,44 +466,44 @@ export default function ReportsPage() {
                   <tbody>
                     {sortedReps.length === 0 ? (
                       <tr>
-                        <td colSpan={9} className="px-4 py-12 text-center text-sm text-[#94A3B8]">
+                        <td colSpan={9} className="px-4 py-12 text-center text-sm text-muted-foreground">
                           No sales rep data found for the selected filters.
                         </td>
                       </tr>
                     ) : (
                       sortedReps.map((rep) => (
-                        <tr key={rep.salesRepId} className="border-b border-[rgba(15,23,42,0.06)] transition hover:bg-[#F8FAFC]">
+                        <tr key={rep.salesRepId} className="border-b border-[rgba(15,23,42,0.06)] transition hover:bg-soft">
                           <td className="whitespace-nowrap px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-xs font-semibold text-[#6c5ce7]">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-xs font-semibold text-primary">
                                 {rep.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
                               </div>
-                              <span className="font-medium text-[#0F172A]">{rep.name}</span>
+                              <span className="font-medium text-foreground">{rep.name}</span>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-[#475569]">{rep.totalProjects}</td>
+                          <td className="px-4 py-3 text-ink-2">{rep.totalProjects}</td>
                           <td className="px-4 py-3">
-                            <span className="inline-flex items-center gap-1 text-[#16A34A]">
+                            <span className="inline-flex items-center gap-1 text-success-ink">
                               <ArrowUpRight size={12} /> {rep.wonProjects}
                             </span>
                           </td>
                           <td className="px-4 py-3">
-                            <span className="inline-flex items-center gap-1 text-[#DC2626]">
+                            <span className="inline-flex items-center gap-1 text-destructive-ink">
                               <ArrowDownRight size={12} /> {rep.lostProjects}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-[#475569]">{rep.openProjects}</td>
+                          <td className="px-4 py-3 text-ink-2">{rep.openProjects}</td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#F1F5F9]">
-                                <div className="h-full rounded-full bg-[#6c5ce7] transition-all" style={{ width: `${Math.min(rep.winRate, 100)}%` }} />
+                              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-soft">
+                                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(rep.winRate, 100)}%` }} />
                               </div>
-                              <span className="text-xs font-semibold text-[#0F172A]">{rep.winRate}%</span>
+                              <span className="text-xs font-semibold text-foreground">{rep.winRate}%</span>
                             </div>
                           </td>
-                          <td className="px-4 py-3 font-semibold text-[#0F172A]">{formatCurrency(rep.revenue)}</td>
-                          <td className="px-4 py-3 text-[#475569]">{formatCurrency(rep.avgDealSize)}</td>
-                          <td className="px-4 py-3 text-[#475569]">{formatCurrency(rep.pipeline)}</td>
+                          <td className="px-4 py-3 font-semibold text-foreground">{formatCurrency(rep.revenue)}</td>
+                          <td className="px-4 py-3 text-ink-2">{formatCurrency(rep.avgDealSize)}</td>
+                          <td className="px-4 py-3 text-ink-2">{formatCurrency(rep.pipeline)}</td>
                         </tr>
                       ))
                     )}

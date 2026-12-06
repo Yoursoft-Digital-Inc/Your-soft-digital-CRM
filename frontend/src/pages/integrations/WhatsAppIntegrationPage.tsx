@@ -13,10 +13,10 @@ export default function WhatsAppIntegrationPage() {
   const routePrefix = isDemoPath(pathname) ? "/demo" : "";
 
   return (
-    <div className="wi-page min-h-screen bg-[#F8FAFC]">
+    <div className="wi-page min-h-screen bg-background">
       <header className="crm-module-header wi-toolbar">
         <div className="crm-toolbar-row">
-          <div className="flex min-w-0 items-center gap-3"><Plug size={20} className="text-[#6c5ce7]" /><div className="crm-toolbar-meta"><h1 className="crm-toolbar-title">Integrations Hub</h1><p className="crm-toolbar-copy">Workspace / Integrations / WhatsApp</p></div></div>
+          <div className="flex min-w-0 items-center gap-3"><Plug size={20} className="text-primary" /><div className="crm-toolbar-meta"><h1 className="crm-toolbar-title">Integrations Hub</h1><p className="crm-toolbar-copy">Workspace / Integrations / WhatsApp</p></div></div>
           <Link to={`${routePrefix}/workspace/integrations`} className="crm-toolbar-button"><ArrowLeft size={16} />Integrations</Link>
         </div>
       </header>

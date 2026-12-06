@@ -385,12 +385,12 @@ const DepartmentsPage: React.FC = () => {
   };
 
   return (
-    <div className="departments-reference-page min-h-screen space-y-6 bg-[#F8FAFC] p-4 sm:p-6" data-workspace-create-event="zodo:departments-create" {...pullHandlers}>
+    <div className="departments-reference-page min-h-screen space-y-6 bg-background p-4 sm:p-6" data-workspace-create-event="zodo:departments-create" {...pullHandlers}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       <div className="departments-reference-head flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="departments-reference-copy">
-          <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Departments</h1>
-          <p className="text-[#475569] mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Departments</h1>
+          <p className="text-ink-2 mt-1">
             Manage organizational structure and departments
           </p>
         </div>
@@ -402,7 +402,7 @@ const DepartmentsPage: React.FC = () => {
           </Button>
           <Button
             onClick={openCreateDepartment}
-            className="gap-2 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white "
+            className="gap-2 bg-primary hover:bg-primary/90 text-white "
           >
             <Plus className="w-4 h-4" />
             Add Department
@@ -422,8 +422,8 @@ const DepartmentsPage: React.FC = () => {
         <section className="departments-reference-overview hidden md:flex">
           <div>
             <strong>Department Overview</strong>
-            <span><i style={{ background: '#6c5ce7' }} />Active <b>{activeDepartmentCount}</b></span>
-            <span><i style={{ background: '#f59e0b' }} />Inactive <b>{departments.length - activeDepartmentCount}</b></span>
+            <span><i style={{ background: 'hsl(var(--primary))' }} />Active <b>{activeDepartmentCount}</b></span>
+            <span><i style={{ background: 'hsl(var(--warning))' }} />Inactive <b>{departments.length - activeDepartmentCount}</b></span>
           </div>
           <div
             className="departments-reference-donut"
@@ -434,17 +434,17 @@ const DepartmentsPage: React.FC = () => {
 
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search departments..."
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            className="pl-10 bg-white"
+            className="pl-10 bg-card"
           />
         </div>
 
         <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}>
-          <SelectTrigger className="w-full bg-white sm:w-[130px]">
+          <SelectTrigger className="w-full bg-card sm:w-[130px]">
             <SelectValue placeholder="All Status" />
           </SelectTrigger>
           <SelectContent>
@@ -455,7 +455,7 @@ const DepartmentsPage: React.FC = () => {
         </Select>
 
         <Select value={headFilter} onValueChange={setHeadFilter}>
-          <SelectTrigger className="w-full bg-white sm:w-[130px]">
+          <SelectTrigger className="w-full bg-card sm:w-[130px]">
             <SelectValue placeholder="All Heads" />
           </SelectTrigger>
           <SelectContent>
@@ -467,7 +467,7 @@ const DepartmentsPage: React.FC = () => {
         </Select>
 
         <Select value={sortBy} onValueChange={setSortBy}>
-          <SelectTrigger className="w-full bg-white sm:w-[140px]">
+          <SelectTrigger className="w-full bg-card sm:w-[140px]">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
@@ -478,11 +478,11 @@ const DepartmentsPage: React.FC = () => {
           </SelectContent>
         </Select>
 
-        <div className="flex rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-1">
+        <div className="flex rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-1">
           <Button
             variant={viewMode === 'grid' ? 'default' : 'ghost'}
             size="icon"
-            className={`h-8 w-8 ${viewMode === 'grid' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''}`}
+            className={`h-8 w-8 ${viewMode === 'grid' ? 'bg-primary hover:bg-primary/90' : ''}`}
             onClick={() => setViewMode('grid')}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -490,7 +490,7 @@ const DepartmentsPage: React.FC = () => {
           <Button
             variant={viewMode === 'list' ? 'default' : 'ghost'}
             size="icon"
-            className={`h-8 w-8 ${viewMode === 'list' ? 'bg-[#6c5ce7] hover:bg-[#6c5ce7]/90' : ''}`}
+            className={`h-8 w-8 ${viewMode === 'list' ? 'bg-primary hover:bg-primary/90' : ''}`}
             onClick={() => setViewMode('list')}
           >
             <List className="w-4 h-4" />
@@ -546,11 +546,11 @@ const DepartmentsPage: React.FC = () => {
 
       {!isLoading && filteredDepartments.length === 0 && (
         <div className="text-center py-12">
-          <div className="w-16 h-16 bg-[#F8FAFC] rounded-full flex items-center justify-center mx-auto mb-4">
-            <Building2 className="w-8 h-8 text-[#94A3B8]" />
+          <div className="w-16 h-16 bg-soft rounded-full flex items-center justify-center mx-auto mb-4">
+            <Building2 className="w-8 h-8 text-muted-foreground" />
           </div>
-          <h3 className="text-lg font-medium text-[#0F172A] mb-1">No departments found</h3>
-          <p className="text-[#475569]">
+          <h3 className="text-lg font-medium text-foreground mb-1">No departments found</h3>
+          <p className="text-ink-2">
             {searchQuery
               ? 'Try adjusting your search'
               : 'Create your first department to get started'}
@@ -570,7 +570,7 @@ const DepartmentsPage: React.FC = () => {
         <Button
           onClick={openCreateDepartment}
           size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#6c5ce7]/90 sm:hidden"
+          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-primary text-white shadow-lg hover:bg-primary/90 sm:hidden"
           aria-label="Add Department"
         >
           <Plus className="h-5 w-5" />

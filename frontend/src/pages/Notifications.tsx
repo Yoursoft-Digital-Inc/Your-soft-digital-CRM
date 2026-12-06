@@ -127,7 +127,7 @@ function NotificationHeroArt() {
         <path d="M360 34 c 6 0 10 4 10 10 v 4 c 26 8 38 30 38 58 c 0 22 6 30 12 36 H 300 c 6 -6 12 -14 12 -36 c 0 -28 12 -50 38 -58 v -4 c 0 -6 4 -10 10 -10 Z" fill="url(#nt-gp)" />
         <path d="M344 146 a 16 16 0 0 0 32 0 Z" fill="#5b4bd1" />
         <circle cx="408" cy="46" r="17" fill="#ef4444" />
-        <text x="408" y="52" textAnchor="middle" fontSize="17" fontWeight="800" fill="#ffffff" fontFamily="Inter, sans-serif">3</text>
+        <text x="408" y="52" textAnchor="middle" fontSize="17" fontWeight="800" fill="#ffffff">3</text>
       </g>
       <g>
         <path d="M470 128 q -4 -24 8 -38 q 10 16 4 38 Z" fill="#7ed491" />
@@ -200,7 +200,7 @@ function AlertBellArt() {
       <path d="M60 18 c 5 0 9 4 9 9 v 4 c 20 7 28 24 28 45 c 0 16 5 22 9 27 H 14 c 4 -5 9 -11 9 -27 c 0 -21 8 -38 28 -45 v -4 c 0 -5 4 -9 9 -9 Z" fill="url(#nt-gold)" />
       <path d="M48 105 a 12 12 0 0 0 24 0 Z" fill="#e09a1a" />
       <circle cx="92" cy="30" r="14" fill="#ef4444" />
-      <text x="92" y="36" textAnchor="middle" fontSize="15" fontWeight="800" fill="#ffffff" fontFamily="Inter, sans-serif">1</text>
+      <text x="92" y="36" textAnchor="middle" fontSize="15" fontWeight="800" fill="#ffffff">1</text>
       <g fill="#ffffff" opacity="0.85">
         <path d="M18 40 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" />
         <path d="M102 78 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" />

@@ -42,7 +42,7 @@ const InspectionPhotoSection = ({
     };
 
     return (
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-6">
+        <div className="bg-card rounded-xl border border-gray-200 p-5 shadow-sm mb-6">
             <input
                 ref={inputRef}
                 type="file"
@@ -74,7 +74,7 @@ const InspectionPhotoSection = ({
 
             {loading && items.length === 0 ? (
                 <div className="flex items-center gap-2 rounded-lg border border-dashed border-gray-200 px-4 py-6 text-sm text-gray-500">
-                    <Loader2 size={16} className="animate-spin text-[#1E40AF]" />
+                    <Loader2 size={16} className="animate-spin text-info-ink" />
                     Loading inspection photos...
                 </div>
             ) : (
@@ -82,7 +82,7 @@ const InspectionPhotoSection = ({
                     {items.map((item) => (
                         <div
                             key={item.id}
-                            className="group relative aspect-square bg-gray-50 rounded-lg border border-gray-200 overflow-hidden hover:border-[#1E40AF]/30 transition-colors"
+                            className="group relative aspect-square bg-gray-50 rounded-lg border border-gray-200 overflow-hidden hover:border-info/30 transition-colors"
                         >
                             <img
                                 src={item.previewUrl}
@@ -98,7 +98,7 @@ const InspectionPhotoSection = ({
                                     href={item.previewUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center hover:bg-white"
+                                    className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center hover:bg-card"
                                     aria-label={`View ${item.name}`}
                                 >
                                     <Eye size={14} className="text-gray-700" />
@@ -106,7 +106,7 @@ const InspectionPhotoSection = ({
                                 {onRemove ? (
                                     <button
                                         type="button"
-                                        className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center hover:bg-white disabled:opacity-60"
+                                        className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center hover:bg-card disabled:opacity-60"
                                         onClick={() => void onRemove(item.id)}
                                         disabled={disabled}
                                         aria-label={`Remove ${item.name}`}
@@ -119,7 +119,7 @@ const InspectionPhotoSection = ({
                     ))}
                     <button
                         type="button"
-                        className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-[#1E40AF] hover:bg-blue-50/30 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                        className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-info hover:bg-blue-50/30 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                         onClick={triggerPicker}
                         disabled={disabled}
                     >

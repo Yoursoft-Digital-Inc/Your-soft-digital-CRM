@@ -257,19 +257,19 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                         {/* Header */}
                         <div className="flex items-center justify-between px-5 py-4 border-b border-[rgba(15,23,42,0.06)]">
                             <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-lg bg-[#6c5ce7]/8 flex items-center justify-center">
-                                    <Sparkles size={16} className="text-[#6c5ce7]" />
+                                <div className="w-8 h-8 rounded-lg bg-primary/8 flex items-center justify-center">
+                                    <Sparkles size={16} className="text-primary" />
                                 </div>
                                 <div>
-                                    <h3 className="text-sm font-semibold text-[#0F172A]">
+                                    <h3 className="text-sm font-semibold text-foreground">
                                         Ask Zodo AI
                                     </h3>
                                     <div className="flex items-center gap-1.5">
                                         <div className="ai-live-dot" />
                                         {/* Context Badge */}
                                         <div className="flex items-center gap-1">
-                                            <MapPin size={8} className="text-[#6c5ce7]" />
-                                            <span className="text-[10px] text-[#6c5ce7] font-medium">
+                                            <MapPin size={8} className="text-primary" />
+                                            <span className="text-[10px] text-primary font-medium">
                                                 {copilotCtx.label}
                                             </span>
                                         </div>
@@ -278,7 +278,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                             </div>
                             <button
                                 onClick={onClose}
-                                className="p-1.5 rounded-md hover:bg-[#F1F5F9] text-[#94A3B8] hover:text-[#475569] transition-colors"
+                                className="p-1.5 rounded-md hover:bg-soft text-muted-foreground hover:text-ink-2 transition-colors"
                             >
                                 <X size={16} />
                             </button>
@@ -290,15 +290,15 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                 <div className="ai-insight-enter">
                                     {/* Welcome */}
                                     <div className="text-center py-8">
-                                        <div className="w-12 h-12 rounded-xl bg-[#6c5ce7]/8 flex items-center justify-center mx-auto mb-3">
-                                            <CtxIcon size={22} className="text-[#6c5ce7]" />
+                                        <div className="w-12 h-12 rounded-xl bg-primary/8 flex items-center justify-center mx-auto mb-3">
+                                            <CtxIcon size={22} className="text-primary" />
                                         </div>
-                                        <h4 className="text-sm font-semibold text-[#0F172A] mb-1">
+                                        <h4 className="text-sm font-semibold text-foreground mb-1">
                                             {copilotCtx.module === "general"
                                                 ? "AI Business Intelligence"
                                                 : `${copilotCtx.label} Intelligence`}
                                         </h4>
-                                        <p className="text-[11px] text-[#94A3B8] max-w-[260px] mx-auto leading-relaxed">
+                                        <p className="text-[11px] text-muted-foreground max-w-[260px] mx-auto leading-relaxed">
                                             {copilotCtx.entityId
                                                 ? `I can see the ${copilotCtx.module} you're viewing. Ask me anything about it.`
                                                 : copilotCtx.module === "general"
@@ -309,7 +309,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
 
                                     {/* Quick Prompts */}
                                     <div className="space-y-1.5">
-                                        <span className="text-[10px] text-[#94A3B8] font-medium uppercase tracking-wider px-1">
+                                        <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider px-1">
                                             Quick Prompts
                                         </span>
                                         {quickPrompts.map((qp, i) => (
@@ -319,15 +319,15 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                                 animate={{ opacity: 1, y: 0 }}
                                                 transition={{ delay: i * 0.05 }}
                                                 onClick={() => handleQuickPrompt(qp.prompt)}
-                                                className="flex items-center gap-3 w-full px-3 py-2.5 rounded-md hover:bg-[#F1F5F9] transition-colors group text-left"
+                                                className="flex items-center gap-3 w-full px-3 py-2.5 rounded-md hover:bg-soft transition-colors group text-left"
                                             >
-                                                <div className="w-7 h-7 rounded-md bg-[#F1F5F9] flex items-center justify-center flex-shrink-0 group-hover:bg-[#6c5ce7]/8 transition-colors">
+                                                <div className="w-7 h-7 rounded-md bg-soft flex items-center justify-center flex-shrink-0 group-hover:bg-primary/8 transition-colors">
                                                     <qp.icon
                                                         size={13}
-                                                        className="text-[#94A3B8] group-hover:text-[#6c5ce7] transition-colors"
+                                                        className="text-muted-foreground group-hover:text-primary transition-colors"
                                                     />
                                                 </div>
-                                                <span className="text-xs text-[#475569] group-hover:text-[#0F172A] transition-colors">
+                                                <span className="text-xs text-ink-2 group-hover:text-foreground transition-colors">
                                                     {qp.label}
                                                 </span>
                                             </motion.button>
@@ -351,10 +351,10 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                         className={cn(
                                             "w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5",
                                             msg.role === "user"
-                                                ? "bg-[#6c5ce7] text-white"
+                                                ? "bg-primary text-white"
                                                 : msg.isError
                                                     ? "bg-red-50"
-                                                    : "bg-[#6c5ce7]/8"
+                                                    : "bg-primary/8"
                                         )}
                                     >
                                         {msg.role === "user" ? (
@@ -362,7 +362,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                         ) : msg.isError ? (
                                             <AlertCircle size={13} className="text-red-500" />
                                         ) : (
-                                            <Bot size={13} className="text-[#6c5ce7]" />
+                                            <Bot size={13} className="text-primary" />
                                         )}
                                     </div>
                                     <div
@@ -375,16 +375,16 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                             className={cn(
                                                 "inline-block text-left rounded-lg px-3 py-2.5",
                                                 msg.role === "user"
-                                                    ? "bg-[#6c5ce7] text-white"
+                                                    ? "bg-primary text-white"
                                                     : msg.isError
                                                         ? "bg-red-50 border border-red-100"
-                                                        : "bg-[#F8FAFC] border border-[rgba(15,23,42,0.06)]"
+                                                        : "bg-soft border border-[rgba(15,23,42,0.06)]"
                                             )}
                                         >
                                             <div
                                                 className={cn(
                                                     "text-[12px] leading-relaxed whitespace-pre-wrap",
-                                                    msg.role === "assistant" && !msg.isError && "text-[#475569]",
+                                                    msg.role === "assistant" && !msg.isError && "text-ink-2",
                                                     msg.isError && "text-red-600"
                                                 )}
                                             >
@@ -396,7 +396,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                                                 key={i}
                                                                 className={cn(
                                                                     "font-semibold mb-1",
-                                                                    msg.role === "assistant" && "text-[#0F172A]"
+                                                                    msg.role === "assistant" && "text-foreground"
                                                                 )}
                                                             >
                                                                 {line.replace(/\*\*/g, "")}
@@ -458,7 +458,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                                     <button
                                                         key={i}
                                                         onClick={() => handleSend(fu)}
-                                                        className="block w-full text-left text-[10px] text-[#6c5ce7] hover:text-[#6c5ce7]/80 px-2 py-1 rounded hover:bg-[#6c5ce7]/5 transition-colors"
+                                                        className="block w-full text-left text-[10px] text-primary hover:text-primary/80 px-2 py-1 rounded hover:bg-primary/5 transition-colors"
                                                     >
                                                         → {fu}
                                                     </button>
@@ -472,7 +472,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                                 {msg.suggestedActions.slice(0, 3).map((action, i) => (
                                                     <span
                                                         key={i}
-                                                        className="inline-block text-[9px] bg-[#6c5ce7]/8 text-[#6c5ce7] px-2 py-0.5 rounded-full"
+                                                        className="inline-block text-[9px] bg-primary/8 text-primary px-2 py-0.5 rounded-full"
                                                     >
                                                         {action}
                                                     </span>
@@ -480,7 +480,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                             </div>
                                         )}
 
-                                        <p className="text-[9px] text-[#CBD5E1] mt-1 flex items-center gap-1">
+                                        <p className="text-[9px] text-faint mt-1 flex items-center gap-1">
                                             <Clock size={8} />
                                             {formatTime(msg.timestamp)}
                                         </p>
@@ -495,16 +495,16 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                     animate={{ opacity: 1 }}
                                     className="flex items-center gap-2.5"
                                 >
-                                    <div className="w-7 h-7 rounded-md bg-[#6c5ce7]/8 flex items-center justify-center">
-                                        <Bot size={13} className="text-[#6c5ce7]" />
+                                    <div className="w-7 h-7 rounded-md bg-primary/8 flex items-center justify-center">
+                                        <Bot size={13} className="text-primary" />
                                     </div>
-                                    <div className="bg-[#F8FAFC] border border-[rgba(15,23,42,0.06)] rounded-lg px-4 py-3">
+                                    <div className="bg-soft border border-[rgba(15,23,42,0.06)] rounded-lg px-4 py-3">
                                         <div className="flex items-center gap-1.5">
                                             <Loader2
                                                 size={12}
-                                                className="text-[#6c5ce7] animate-spin"
+                                                className="text-primary animate-spin"
                                             />
-                                            <span className="text-[11px] text-[#94A3B8]">
+                                            <span className="text-[11px] text-muted-foreground">
                                                 Analyzing{copilotCtx.entityId ? ` ${copilotCtx.module}` : " CRM"} data...
                                             </span>
                                         </div>
@@ -528,17 +528,17 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                         : "Ask about your CRM data..."
                                     }
                                     disabled={isTyping}
-                                    className="flex-1 h-9 px-3 rounded-md bg-[#F8FAFC] border border-[rgba(15,23,42,0.06)] text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#6c5ce7]/30 transition-colors disabled:opacity-50"
+                                    className="flex-1 h-9 px-3 rounded-md bg-soft border border-[rgba(15,23,42,0.06)] text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 transition-colors disabled:opacity-50"
                                 />
                                 <button
                                     type="submit"
                                     disabled={!input.trim() || isTyping}
-                                    className="h-9 w-9 rounded-md bg-[#6c5ce7] text-white flex items-center justify-center hover:bg-[#6c5ce7]/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                    className="h-9 w-9 rounded-md bg-primary text-white flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                     <Send size={14} />
                                 </button>
                             </form>
-                            <p className="text-[9px] text-[#CBD5E1] mt-2 text-center">
+                            <p className="text-[9px] text-faint mt-2 text-center">
                                 AI insights based on your CRM data · Powered by ZODO
                             </p>
                         </div>

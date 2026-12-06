@@ -351,31 +351,31 @@ type DateTimeFieldParts = {
 
 // Lead sources: fallback icons/colors for dynamic sources loaded from API
 const sourceIconMap: Record<string, { icon: any; color: string }> = {
-  website: { icon: Globe, color: "#3B82F6" },
-  referral: { icon: Users, color: "#10B981" },
-  linkedin: { icon: Linkedin, color: "#0A66C2" },
-  cold_call: { icon: Phone, color: "#F59E0B" },
-  email_campaign: { icon: Mail, color: "#8B5CF6" },
-  trade_show: { icon: Building2, color: "#EC4899" },
-  social_media: { icon: Twitter, color: "#5b4bd5" },
-  other: { icon: Target, color: "#64748B" },
+  website: { icon: Globe, color: "hsl(var(--info-ink))" },
+  referral: { icon: Users, color: "hsl(var(--success-ink))" },
+  linkedin: { icon: Linkedin, color: "hsl(var(--info-ink))" },
+  cold_call: { icon: Phone, color: "hsl(var(--warning-ink))" },
+  email_campaign: { icon: Mail, color: "hsl(var(--primary))" },
+  trade_show: { icon: Building2, color: "hsl(var(--pink))" },
+  social_media: { icon: Twitter, color: "hsl(var(--primary))" },
+  other: { icon: Target, color: "hsl(var(--muted-foreground))" },
 };
 
 const leadStatuses = [
-  { id: LeadStatus.NEW, name: "New", color: "#3B82F6", bgColor: "#EFF6FF", icon: Sparkles },
-  { id: LeadStatus.CONTACTED, name: "Contacted", color: "#8B5CF6", bgColor: "#F5F3FF", icon: Phone },
-  { id: LeadStatus.QUALIFIED, name: "Qualified", color: "#F59E0B", bgColor: "#FFFBEB", icon: UserCheck },
-  { id: LeadStatus.PROPOSAL, name: "Proposal", color: "#6637F4", bgColor: "#F0EEFF", icon: Send },
-  { id: LeadStatus.NEGOTIATION, name: "Negotiation", color: "#F97316", bgColor: "#FFF7ED", icon: Clock },
-  { id: LeadStatus.WON, name: "Won", color: "#10B981", bgColor: "#ECFDF5", icon: CheckCircle2 },
-  { id: LeadStatus.LOST, name: "Lost", color: "#EF4444", bgColor: "#FEF2F2", icon: AlertCircle },
+  { id: LeadStatus.NEW, name: "New", color: "hsl(var(--info-ink))", bgColor: "#EFF6FF", icon: Sparkles },
+  { id: LeadStatus.CONTACTED, name: "Contacted", color: "hsl(var(--primary))", bgColor: "#F5F3FF", icon: Phone },
+  { id: LeadStatus.QUALIFIED, name: "Qualified", color: "hsl(var(--warning-ink))", bgColor: "#FFFBEB", icon: UserCheck },
+  { id: LeadStatus.PROPOSAL, name: "Proposal", color: "hsl(var(--primary))", bgColor: "#F0EEFF", icon: Send },
+  { id: LeadStatus.NEGOTIATION, name: "Negotiation", color: "hsl(var(--warning-ink))", bgColor: "#FFF7ED", icon: Clock },
+  { id: LeadStatus.WON, name: "Won", color: "hsl(var(--success-ink))", bgColor: "#ECFDF5", icon: CheckCircle2 },
+  { id: LeadStatus.LOST, name: "Lost", color: "hsl(var(--destructive-ink))", bgColor: "#FEF2F2", icon: AlertCircle },
   // ── Inactive / Closure statuses ──
-  { id: LeadStatus.DUPLICATE, name: "Duplicate", color: "#64748B", bgColor: "#F1F5F9", icon: Copy },
-  { id: LeadStatus.UNQUALIFIED, name: "Unqualified", color: "#475569", bgColor: "#F1F5F9", icon: Ban },
-  { id: LeadStatus.NO_RESPONSE, name: "No Response", color: "#D97706", bgColor: "#FFFBEB", icon: PhoneOff },
-  { id: LeadStatus.OUT_OF_SERVICE_AREA, name: "Out of Area", color: "#FF7B36", bgColor: "#FFF7ED", icon: MapPinOff },
-  { id: LeadStatus.FUTURE_FOLLOW_UP, name: "Future Follow-Up", color: "#6637F4", bgColor: "#ECFEFF", icon: CalendarClock },
-  { id: LeadStatus.DORMANT_PROPOSAL, name: "Dormant Proposal", color: "#7C3AED", bgColor: "#F5F3FF", icon: FileX2 },
+  { id: LeadStatus.DUPLICATE, name: "Duplicate", color: "hsl(var(--muted-foreground))", bgColor: "#F1F5F9", icon: Copy },
+  { id: LeadStatus.UNQUALIFIED, name: "Unqualified", color: "hsl(var(--ink-2))", bgColor: "#F1F5F9", icon: Ban },
+  { id: LeadStatus.NO_RESPONSE, name: "No Response", color: "hsl(var(--warning-ink))", bgColor: "#FFFBEB", icon: PhoneOff },
+  { id: LeadStatus.OUT_OF_SERVICE_AREA, name: "Out of Area", color: "hsl(var(--warning-ink))", bgColor: "#FFF7ED", icon: MapPinOff },
+  { id: LeadStatus.FUTURE_FOLLOW_UP, name: "Future Follow-Up", color: "hsl(var(--primary))", bgColor: "#ECFEFF", icon: CalendarClock },
+  { id: LeadStatus.DORMANT_PROPOSAL, name: "Dormant Proposal", color: "hsl(var(--primary))", bgColor: "#F5F3FF", icon: FileX2 },
 ];
 
 
@@ -566,13 +566,13 @@ const getSourceInfo = (sourceSlug: string) => {
 const getTemperatureInfo = (temp: string) => {
   switch (temp) {
     case "HOT":
-      return { icon: Flame, color: "#EF4444", bg: "#FEF2F2", label: "Hot" };
+      return { icon: Flame, color: "hsl(var(--destructive-ink))", bg: "#FEF2F2", label: "Hot" };
     case "WARM":
-      return { icon: ThermometerSun, color: "#F59E0B", bg: "#FFFBEB", label: "Warm" };
+      return { icon: ThermometerSun, color: "hsl(var(--warning-ink))", bg: "#FFFBEB", label: "Warm" };
     case "COLD":
-      return { icon: Snowflake, color: "#3B82F6", bg: "#EFF6FF", label: "Cold" };
+      return { icon: Snowflake, color: "hsl(var(--info-ink))", bg: "#EFF6FF", label: "Cold" };
     default:
-      return { icon: Thermometer, color: "#64748B", bg: "#F1F5F9", label: "Unknown" };
+      return { icon: Thermometer, color: "hsl(var(--muted-foreground))", bg: "#F1F5F9", label: "Unknown" };
   }
 };
 
@@ -755,10 +755,10 @@ const LeadCard = ({
       transition={{ delay }}
       whileHover={{ y: -4 }}
       className={cn(
-        "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
+        "relative bg-card rounded-md border overflow-hidden transition-all group cursor-pointer",
         isSelected
-          ? "border-[#6637F4] ring-2 ring-[#6637F4]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#6637F4]/30 hover:shadow-lg "
+          ? "border-primary ring-2 ring-primary/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg "
       )}
       onClick={onView}
       data-guidance="lead-open"
@@ -771,7 +771,7 @@ const LeadCard = ({
             onSelect();
           }}
           onClick={(e) => e.stopPropagation()}
-          className="data-[state=checked]:bg-[#6637F4] data-[state=checked]:border-[#6637F4] bg-white"
+          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary bg-card"
         />
       </div>
 
@@ -784,7 +784,7 @@ const LeadCard = ({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm hover:bg-white"
+              className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm hover:bg-card"
             >
               <MoreHorizontal size={16} />
             </Button>
@@ -834,7 +834,7 @@ const LeadCard = ({
           <div className="relative inline-block mb-3">
             <Avatar className="h-16 w-16 border-2 border-white card-shadow">
               <AvatarImage src={lead.avatar} />
-              <AvatarFallback className="bg-[#F1F5F9]/70 text-[#0F172A] font-bold">
+              <AvatarFallback className="bg-soft/70 text-foreground font-bold">
                 {getInitials(lead.firstName, lead.lastName)}
               </AvatarFallback>
             </Avatar>
@@ -842,20 +842,20 @@ const LeadCard = ({
               className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center border-2 border-white"
               style={{ backgroundColor: sourceInfo.color }}
             >
-              <SourceIcon size={12} className="text-[#0F172A]" />
+              <SourceIcon size={12} className="text-foreground" />
             </div>
           </div>
-          <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6637F4] transition-colors">
+          <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
             {lead.firstName} {lead.lastName}
           </h3>
-          <p className="text-sm text-[#94A3B8]">{lead.jobTitle}</p>
-          <p className="text-xs text-[#475569]">{lead.companyName}</p>
+          <p className="text-sm text-muted-foreground">{lead.jobTitle}</p>
+          <p className="text-xs text-ink-2">{lead.companyName}</p>
         </div>
 
         {/* Score */}
         <div className="mb-4">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-[#94A3B8]">Lead Score</span>
+            <span className="text-xs text-muted-foreground">Lead Score</span>
             <span className="text-sm font-bold" style={{ color: getScoreColor(lead.leadScore) }}>
               {lead.leadScore}%
             </span>
@@ -873,10 +873,10 @@ const LeadCard = ({
 
         {/* Value */}
         <div className="text-center mb-4">
-          <span className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+          <span className="text-xl sm:text-2xl font-bold text-foreground">
             {formatCurrency(lead.potentialValue, lead.currency)}
           </span>
-          <p className="text-xs text-[#475569]">Potential Value</p>
+          <p className="text-xs text-ink-2">Potential Value</p>
         </div>
 
         {/* Status */}
@@ -895,12 +895,12 @@ const LeadCard = ({
 
         {/* Contact Info */}
         <div className="space-y-2 mb-4">
-          <div className="flex items-center gap-2 text-sm text-[#94A3B8]">
-            <Mail size={14} className="text-[#475569]" />
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Mail size={14} className="text-ink-2" />
             <span className="truncate">{lead.email}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm text-[#94A3B8]">
-            <MapPin size={14} className="text-[#475569]" />
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <MapPin size={14} className="text-ink-2" />
             <span className="truncate">{lead.location}</span>
           </div>
         </div>
@@ -911,7 +911,7 @@ const LeadCard = ({
             {lead.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="px-2 py-0.5 bg-white/5 text-[#94A3B8] rounded-md text-xs"
+                className="px-2 py-0.5 bg-white/5 text-muted-foreground rounded-md text-xs"
               >
                 {tag}
               </span>
@@ -937,15 +937,15 @@ const LeadCard = ({
             {lead.assignedTo ? (
               <>
                 <Avatar className="h-6 w-6 shrink-0">
-                  <AvatarFallback className="text-xs bg-[#F1F5F9]">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
+                  <AvatarFallback className="text-xs bg-soft">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
                 </Avatar>
-                <span className="text-xs text-[#475569] truncate max-w-[120px]" title={lead.assignedTo}>{lead.assignedTo}</span>
+                <span className="text-xs text-ink-2 truncate max-w-[120px]" title={lead.assignedTo}>{lead.assignedTo}</span>
               </>
             ) : (
-              <span className="text-xs text-[#94A3B8] italic">Unassigned</span>
+              <span className="text-xs text-muted-foreground italic">Unassigned</span>
             )}
           </div>
-          <span className="text-xs text-[#475569]">{getRelativeTime(lead.createdAt)}</span>
+          <span className="text-xs text-ink-2">{getRelativeTime(lead.createdAt)}</span>
         </div>
       </div>
     </motion.div>
@@ -1011,7 +1011,7 @@ const MobileLeadCard = ({
             checked={isSelected}
             onCheckedChange={onSelect}
             onClick={(event) => event.stopPropagation()}
-            className="al-mobile-check data-[state=checked]:bg-[#4413f6] data-[state=checked]:border-[#4413f6]"
+            className="al-mobile-check data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
         </div>
 
@@ -1106,12 +1106,12 @@ const LeadRow = ({
   const SourceIcon = sourceInfo.icon;
 
   return (
-    <TableRow className="group hover:bg-[#F0EEFF] transition-colors cursor-pointer border-l-2 border-l-transparent hover:border-l-[#6637F4]">
+    <TableRow className="group hover:bg-primary-soft transition-colors cursor-pointer border-l-2 border-l-transparent hover:border-l-[#6637F4]">
       <TableCell>
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#6637F4] data-[state=checked]:border-[#6637F4]"
+          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
         />
       </TableCell>
       <TableCell>
@@ -1119,7 +1119,7 @@ const LeadRow = ({
           <div className="relative">
             <Avatar className="h-10 w-10">
               <AvatarImage src={lead.avatar} />
-              <AvatarFallback className="bg-[#F1F5F9]/70 text-[#0F172A] font-medium text-sm">
+              <AvatarFallback className="bg-soft/70 text-foreground font-medium text-sm">
                 {getInitials(lead.firstName, lead.lastName)}
               </AvatarFallback>
             </Avatar>
@@ -1127,30 +1127,30 @@ const LeadRow = ({
               className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center border border-white"
               style={{ backgroundColor: sourceInfo.color }}
             >
-              <SourceIcon size={10} className="text-[#0F172A]" />
+              <SourceIcon size={10} className="text-foreground" />
             </div>
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] group-hover:text-[#6637F4] transition-colors">
+            <p className="font-medium text-foreground group-hover:text-primary transition-colors">
               {lead.firstName} {lead.lastName}
             </p>
-            <p className="text-sm text-[#94A3B8]">{lead.email}</p>
+            <p className="text-sm text-muted-foreground">{lead.email}</p>
           </div>
         </button>
       </TableCell>
       <TableCell>
         <div>
-          <p className="font-medium text-[#0F172A]">{lead.companyName || <span className="text-[#CBD5E1]">—</span>}</p>
-          <p className="text-sm text-[#94A3B8]">{lead.jobTitle}</p>
+          <p className="font-medium text-foreground">{lead.companyName || <span className="text-faint">—</span>}</p>
+          <p className="text-sm text-muted-foreground">{lead.jobTitle}</p>
         </div>
       </TableCell>
       <TableCell>
         {lead.phone ? (
-          <a href={`tel:${lead.phone}`} className="text-sm text-[#475569] hover:text-[#6637F4] transition-colors">
+          <a href={`tel:${lead.phone}`} className="whitespace-nowrap text-sm text-ink-2 hover:text-primary transition-colors">
             {lead.phone}
           </a>
         ) : (
-          <span className="text-sm text-[#CBD5E1]">—</span>
+          <span className="text-sm text-faint">—</span>
         )}
       </TableCell>
       <TableCell>
@@ -1189,7 +1189,7 @@ const LeadRow = ({
         </div>
       </TableCell>
       <TableCell>
-        <span className="font-semibold text-[#0F172A]">
+        <span className="font-semibold text-foreground">
           {formatCurrency(lead.potentialValue, lead.currency)}
         </span>
       </TableCell>
@@ -1197,16 +1197,16 @@ const LeadRow = ({
         {lead.assignedTo ? (
           <div className="flex items-center gap-2 min-w-0">
             <Avatar className="h-6 w-6 shrink-0">
-              <AvatarFallback className="text-xs bg-[#F1F5F9]">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
+              <AvatarFallback className="text-xs bg-soft">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
             </Avatar>
-            <span className="text-sm text-[#475569] truncate max-w-[130px]" title={lead.assignedTo}>{lead.assignedTo}</span>
+            <span className="text-sm text-ink-2 truncate max-w-[130px]" title={lead.assignedTo}>{lead.assignedTo}</span>
           </div>
         ) : (
-          <span className="text-sm text-[#94A3B8] italic">Unassigned</span>
+          <span className="text-sm text-muted-foreground italic">Unassigned</span>
         )}
       </TableCell>
       <TableCell>
-        <span className="text-sm text-[#94A3B8]">{getRelativeTime(lead.createdAt)}</span>
+        <span className="text-sm text-muted-foreground">{getRelativeTime(lead.createdAt)}</span>
       </TableCell>
       <TableCell>
         <div className="flex items-center gap-1">
@@ -1214,7 +1214,7 @@ const LeadRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onView}>
-                  <Eye size={16} className="text-[#475569]" />
+                  <Eye size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>View Details</TooltipContent>
@@ -1223,7 +1223,7 @@ const LeadRow = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
-                    <Pencil size={16} className="text-[#475569]" />
+                    <Pencil size={16} className="text-ink-2" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Edit</TooltipContent>
@@ -1232,7 +1232,7 @@ const LeadRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEmail}>
-                  <Mail size={16} className="text-[#475569]" />
+                  <Mail size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Send Email</TooltipContent>
@@ -1241,7 +1241,7 @@ const LeadRow = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
+                <MoreVertical size={16} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -1874,28 +1874,28 @@ export const LeadFormDialog = ({
 
         <form onSubmit={handleSubmit} className="zf-body">
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-            <TabsList className="mb-6 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-[#eef2fb] p-1.5">
-              <TabsTrigger value="basic" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
+            <TabsList className="mb-6 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-info-soft p-1.5">
+              <TabsTrigger value="basic" className="rounded-lg px-4 text-xs font-semibold text-muted-foreground transition-colors sm:text-sm data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
                 Basic Info
               </TabsTrigger>
-              <TabsTrigger value="property" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
+              <TabsTrigger value="property" className="rounded-lg px-4 text-xs font-semibold text-muted-foreground transition-colors sm:text-sm data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
                 Property
               </TabsTrigger>
-              <TabsTrigger value="service" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
+              <TabsTrigger value="service" className="rounded-lg px-4 text-xs font-semibold text-muted-foreground transition-colors sm:text-sm data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
                 Service
               </TabsTrigger>
-              <TabsTrigger value="qualification" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
+              <TabsTrigger value="qualification" className="rounded-lg px-4 text-xs font-semibold text-muted-foreground transition-colors sm:text-sm data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
                 Qualification
               </TabsTrigger>
               {formData.isInsuranceClaim === "Yes" && (
-                <TabsTrigger value="insurance" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
+                <TabsTrigger value="insurance" className="rounded-lg px-4 text-xs font-semibold text-muted-foreground transition-colors sm:text-sm data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
                   Insurance
                 </TabsTrigger>
               )}
-              <TabsTrigger value="assessment" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
+              <TabsTrigger value="assessment" className="rounded-lg px-4 text-xs font-semibold text-muted-foreground transition-colors sm:text-sm data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
                 Assessment
               </TabsTrigger>
-              <TabsTrigger value="details" className="rounded-lg px-4 text-xs font-semibold text-[#5b6b9a] transition-colors sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1264ff] data-[state=active]:shadow-sm">
+              <TabsTrigger value="details" className="rounded-lg px-4 text-xs font-semibold text-muted-foreground transition-colors sm:text-sm data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
                 Lead Details
               </TabsTrigger>
             </TabsList>
@@ -2192,7 +2192,7 @@ export const LeadFormDialog = ({
                   className={cn("rounded-md resize-none", getFieldErrorClass("issueDescription"))}
                 />
                 {renderFieldError("issueDescription")}
-                <p className="text-xs text-[#94A3B8]">Max 500 characters</p>
+                <p className="text-xs text-muted-foreground">Max 500 characters</p>
               </div>
 
               <div className="space-y-2">
@@ -2222,7 +2222,7 @@ export const LeadFormDialog = ({
             <TabsContent value="qualification" className="space-y-6 mt-0">
               {/* Verification Checkboxes */}
               <div>
-                <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Verify Contact Information</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-3">Verify Contact Information</h4>
                 <div className="grid grid-cols-2 gap-3">
                   {[
                     { key: "confirmedName" as const, label: "Name Confirmed" },
@@ -2230,13 +2230,13 @@ export const LeadFormDialog = ({
                     { key: "confirmedEmail" as const, label: "Email Confirmed" },
                     { key: "confirmedAddress" as const, label: "Address Confirmed" },
                   ].map((item) => (
-                    <label key={item.key} className="flex items-center gap-2 p-2 rounded-md hover:bg-[#F7F7FB] cursor-pointer">
+                    <label key={item.key} className="flex items-center gap-2 p-2 rounded-md hover:bg-soft cursor-pointer">
                       <Checkbox
                         checked={formData[item.key]}
                         onCheckedChange={(checked) => setFormData({ ...formData, [item.key]: !!checked })}
-                        className="data-[state=checked]:bg-[#6637F4] data-[state=checked]:border-[#6637F4]"
+                        className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
-                      <span className="text-sm text-[#475569]">{item.label}</span>
+                      <span className="text-sm text-ink-2">{item.label}</span>
                     </label>
                   ))}
                 </div>
@@ -2244,7 +2244,7 @@ export const LeadFormDialog = ({
 
               {/* Ownership */}
               <div>
-                <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Ownership Verification</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-3">Ownership Verification</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="zf-label-row"><User size={14} /> Are You the Homeowner?</Label>
@@ -2273,7 +2273,7 @@ export const LeadFormDialog = ({
 
               {/* Roof Details */}
               <div>
-                <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Roof Details</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-3">Roof Details</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="zf-label-row"><Clock size={14} /> Approximate Roof Age</Label>
@@ -2341,13 +2341,13 @@ export const LeadFormDialog = ({
                   <div className="flex flex-wrap gap-2">
                     {["Leak", "Missing Shingles", "Storm Damage", "Hail Damage", "Wind Damage", "Age/Wear", "Sagging/Structural", "Unknown"].map((dtype) => (
                       <label key={dtype} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs cursor-pointer border transition-colors ${formData.knownDamageType.includes(dtype)
-                        ? "bg-[#6637F4]/10 border-[#6637F4] text-[#6637F4]"
-                        : "bg-[#F7F7FB] border-[#E2E8F0] text-[#475569] hover:border-[#94A3B8]"
+                        ? "bg-primary/10 border-primary text-primary"
+                        : "bg-soft border-border text-ink-2 hover:border-[#94A3B8]"
                         }`}>
                         <Checkbox
                           checked={formData.knownDamageType.includes(dtype)}
                           onCheckedChange={() => toggleDamageType(dtype)}
-                          className="h-3.5 w-3.5 data-[state=checked]:bg-[#6637F4] data-[state=checked]:border-[#6637F4]"
+                          className="h-3.5 w-3.5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                         />
                         {dtype}
                       </label>
@@ -2368,7 +2368,7 @@ export const LeadFormDialog = ({
 
               {/* Budget & Timeline */}
               <div>
-                <h4 className="text-sm font-semibold text-[#0F172A] mb-3">Budget & Timeline</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-3">Budget & Timeline</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="zf-label-row"><DollarSign size={14} /> Budget Range</Label>
@@ -2448,7 +2448,7 @@ export const LeadFormDialog = ({
 
               {/* HOA */}
               <div>
-                <h4 className="text-sm font-semibold text-[#0F172A] mb-3">HOA Information</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-3">HOA Information</h4>
                 <div className="space-y-2">
                   <Label className="zf-label-row"><Building2 size={14} /> HOA Community?</Label>
                   <Select value={formData.isHOA} onValueChange={(val) => setFormData({ ...formData, isHOA: val })}>
@@ -2807,7 +2807,7 @@ export const LeadFormDialog = ({
               <div className="space-y-2">
                 <Label className="zf-label-row"><DollarSign size={14} /> Potential Value</Label>
                 <div className="relative">
-                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                   <Input
                     type="number"
                     value={formData.potentialValue}
@@ -2827,13 +2827,13 @@ export const LeadFormDialog = ({
                 >
                   <SelectTrigger className="h-11 rounded-md">
                     <div className="flex items-center gap-2">
-                      <Users size={16} className="text-[#475569]" />
+                      <Users size={16} className="text-ink-2" />
                       <SelectValue placeholder="Select employee" />
                     </div>
                   </SelectTrigger>
                   <SelectContent className="rounded-md">
                     <SelectItem value="unassigned" className="rounded-md">
-                      <span className="text-[#94A3B8]">Unassigned</span>
+                      <span className="text-muted-foreground">Unassigned</span>
                     </SelectItem>
                     {employees.map((emp) => (
                       <SelectItem key={emp.id} value={emp.id} className="rounded-md">
@@ -2852,13 +2852,13 @@ export const LeadFormDialog = ({
                 >
                   <SelectTrigger className="h-11 rounded-md">
                     <div className="flex items-center gap-2">
-                      <Target size={16} className="text-[#475569]" />
+                      <Target size={16} className="text-ink-2" />
                       <SelectValue placeholder="Select source" />
                     </div>
                   </SelectTrigger>
                   <SelectContent className="rounded-md">
                     <SelectItem value="none" className="rounded-md">
-                      <span className="text-[#94A3B8]">No Source</span>
+                      <span className="text-muted-foreground">No Source</span>
                     </SelectItem>
                     {leadSourceOptions.map((src) => (
                       <SelectItem key={src.id} value={src.id} className="rounded-md">
@@ -2872,7 +2872,7 @@ export const LeadFormDialog = ({
               <div className="space-y-2">
                 <Label className="zf-label-row"><Tag size={14} /> Tags</Label>
                 <div className="relative">
-                  <Tag size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                  <Tag size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                   <Input
                     value={formData.tags}
                     onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
@@ -2880,14 +2880,14 @@ export const LeadFormDialog = ({
                     className="h-11 pl-10 rounded-md"
                   />
                 </div>
-                <p className="text-xs text-[#475569]">Separate tags with commas</p>
+                <p className="text-xs text-ink-2">Separate tags with commas</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="zf-label-row"><User size={14} /> Job Title</Label>
                   <div className="relative">
-                    <Briefcase size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                    <Briefcase size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                     <Input
                       value={formData.jobTitle}
                       onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
@@ -2899,7 +2899,7 @@ export const LeadFormDialog = ({
                 <div className="space-y-2">
                   <Label className="zf-label-row"><Globe size={14} /> Website</Label>
                   <div className="relative">
-                    <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                    <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                     <Input
                       value={formData.website}
                       onChange={(e) => setFieldValue("website", e.target.value)}
@@ -3256,17 +3256,17 @@ const LeadDetailsDialog = ({
                 return insights.length > 0 ? (
                   <div className="ai-insight-enter">
                     <div className="flex items-center gap-2 mb-2">
-                      <Sparkles size={14} className="text-[#6637F4]" />
-                      <h3 className="text-sm font-semibold text-[#0F172A]">AI Insights</h3>
+                      <Sparkles size={14} className="text-primary" />
+                      <h3 className="text-sm font-semibold text-foreground">AI Insights</h3>
                       <span className="ai-tag">AI</span>
                     </div>
-                    <div className="p-4 bg-[#F0EEFF] rounded-md border border-[#6637F4]/15 space-y-2">
+                    <div className="p-4 bg-primary-soft rounded-md border border-primary/15 space-y-2">
                       <div className="flex flex-wrap gap-1.5">
                         {insights.map((type) => (
                           <AiInsightBadge key={type} type={type} size="md" />
                         ))}
                       </div>
-                      <p className="text-[11px] text-[#475569] leading-relaxed">
+                      <p className="text-[11px] text-ink-2 leading-relaxed">
                         {lead.leadScore >= 80
                           ? `High-value lead with ${lead.leadScore}% score. Recommend prioritizing engagement.`
                           : lead.leadScore >= 50
@@ -3488,26 +3488,26 @@ const ScheduleMeetingDialog = ({
         <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Meeting Type Selection */}
           <div>
-            <Label className="text-sm font-semibold text-[#0F172A] mb-3 block">Meeting Type</Label>
+            <Label className="text-sm font-semibold text-foreground mb-3 block">Meeting Type</Label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setMeetingType("online")}
                 className={`relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${meetingType === "online"
-                  ? "border-[#6637F4] bg-[#6637F4]/5 shadow-sm"
+                  ? "border-primary bg-primary/5 shadow-sm"
                   : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                   }`}
               >
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${meetingType === "online" ? "bg-[#6637F4]/10" : "bg-gray-100"
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${meetingType === "online" ? "bg-primary/10" : "bg-gray-100"
                   }`}>
-                  <Video size={24} className={meetingType === "online" ? "text-[#6637F4]" : "text-gray-400"} />
+                  <Video size={24} className={meetingType === "online" ? "text-primary" : "text-gray-400"} />
                 </div>
-                <span className={`font-semibold text-sm ${meetingType === "online" ? "text-[#6637F4]" : "text-gray-600"
+                <span className={`font-semibold text-sm ${meetingType === "online" ? "text-primary" : "text-gray-600"
                   }`}>Online Meeting</span>
                 <span className="text-xs text-gray-400">Video call / Google Meet</span>
                 {meetingType === "online" && (
                   <div className="absolute top-2 right-2">
-                    <Check size={16} className="text-[#6637F4]" />
+                    <Check size={16} className="text-primary" />
                   </div>
                 )}
               </button>
@@ -3516,20 +3516,20 @@ const ScheduleMeetingDialog = ({
                 type="button"
                 onClick={() => setMeetingType("offline")}
                 className={`relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${meetingType === "offline"
-                  ? "border-[#F59E0B] bg-[#F59E0B]/5 shadow-sm"
+                  ? "border-warning bg-warning/5 shadow-sm"
                   : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                   }`}
               >
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${meetingType === "offline" ? "bg-[#F59E0B]/10" : "bg-gray-100"
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${meetingType === "offline" ? "bg-warning/10" : "bg-gray-100"
                   }`}>
-                  <MapPin size={24} className={meetingType === "offline" ? "text-[#F59E0B]" : "text-gray-400"} />
+                  <MapPin size={24} className={meetingType === "offline" ? "text-warning" : "text-gray-400"} />
                 </div>
-                <span className={`font-semibold text-sm ${meetingType === "offline" ? "text-[#F59E0B]" : "text-gray-600"
+                <span className={`font-semibold text-sm ${meetingType === "offline" ? "text-warning" : "text-gray-600"
                   }`}>Offline Meeting</span>
                 <span className="text-xs text-gray-400">In-person / On-site</span>
                 {meetingType === "offline" && (
                   <div className="absolute top-2 right-2">
-                    <Check size={16} className="text-[#F59E0B]" />
+                    <Check size={16} className="text-warning" />
                   </div>
                 )}
               </button>
@@ -3595,7 +3595,7 @@ const ScheduleMeetingDialog = ({
             <div>
               <Label htmlFor="meetingLink" className="zf-label-row"><Globe size={14} /> Meeting Link</Label>
               <div className="relative mt-1.5">
-                <Video size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6637F4]" />
+                <Video size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary" />
                 <Input
                   id="meetingLink"
                   value={meetingLink}
@@ -3609,7 +3609,7 @@ const ScheduleMeetingDialog = ({
             <div>
               <Label htmlFor="meetingLocation" className="zf-label-row"><MapPin size={14} /> Location</Label>
               <div className="relative mt-1.5" ref={locAutocompleteRef}>
-                <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#F59E0B] z-10" />
+                <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-warning z-10" />
                 <Input
                   id="meetingLocation"
                   value={meetingLocation}
@@ -3620,15 +3620,15 @@ const ScheduleMeetingDialog = ({
                   required
                 />
                 {showLocSuggestions && locSuggestions.length > 0 && (
-                  <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                  <div className="absolute z-50 w-full mt-1 bg-card border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
                     {locSuggestions.map((s, i) => (
                       <button
                         key={s.placeId || i}
                         type="button"
-                        className="w-full text-left px-3 py-2.5 text-sm hover:bg-[#f0fdfa] transition-colors flex items-center gap-2 border-b last:border-b-0 border-gray-100"
+                        className="w-full text-left px-3 py-2.5 text-sm hover:bg-teal-soft transition-colors flex items-center gap-2 border-b last:border-b-0 border-gray-100"
                         onClick={() => selectLocSuggestion(s.description)}
                       >
-                        <MapPin size={14} className="text-[#F59E0B] flex-shrink-0" />
+                        <MapPin size={14} className="text-warning flex-shrink-0" />
                         <span className="truncate">{s.description}</span>
                       </button>
                     ))}
@@ -5166,7 +5166,7 @@ const AllLeads = () => {
     color: getSourceInfo(source).color,
   }));
   const otherSourceCount = leadSourceCounts.slice(4).reduce((sum, [, count]) => sum + count, 0);
-  if (otherSourceCount) sourceChart.push({ label: "Other", count: otherSourceCount, color: "#a4a6bb" });
+  if (otherSourceCount) sourceChart.push({ label: "Other", count: otherSourceCount, color: "hsl(var(--muted-foreground))" });
   let sourceOffset = 0;
   const sourceGradient = sourceChart.map(({ count, color }) => {
     const start = sourceOffset;
@@ -5212,7 +5212,7 @@ const AllLeads = () => {
 
   return (
     <div
-      className="all-leads-reference min-h-screen bg-[#F7F7FB]"
+      className="all-leads-reference min-h-screen bg-background"
       data-testid="all-leads-page"
       {...(isMobile ? handlers : {})}
     >
@@ -5258,7 +5258,7 @@ const AllLeads = () => {
             <div className="crm-toolbar-row">
               <div className="crm-toolbar-meta">
                 <div className="crm-toolbar-breadcrumb hidden sm:flex mb-1">
-                  <Link to="/dashboard" className="hover:text-[#6637F4]">
+                  <Link to="/dashboard" className="hover:text-primary">
                     Dashboard
                   </Link>
                   <ChevronRight size={14} />
@@ -5348,7 +5348,7 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries(() => true),
                 icon: Target,
-                color: "#6c5ce7",
+                color: "hsl(var(--primary))",
                 tone: "purple",
               },
               {
@@ -5357,7 +5357,7 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries((lead) => lead.temperature === "HOT"),
                 icon: Flame,
-                color: "#ef4444",
+                color: "hsl(var(--destructive-ink))",
                 tone: "red",
                 delay: 0.1,
               },
@@ -5367,7 +5367,7 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries((lead) => lead.status === "QUALIFIED"),
                 icon: UserCheck,
-                color: "#f59e0b",
+                color: "hsl(var(--warning-ink))",
                 tone: "amber",
                 delay: 0.2,
               },
@@ -5377,7 +5377,7 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries((lead) => lead.status === "WON"),
                 icon: CheckCircle2,
-                color: "#28c76f",
+                color: "hsl(var(--success-ink))",
                 tone: "green",
                 delay: 0.3,
               },
@@ -5387,7 +5387,7 @@ const AllLeads = () => {
                 changeLabel: "Created by month",
                 sparklineData: monthlySeries(() => true, true),
                 icon: DollarSign,
-                color: "#3b82f6",
+                color: "hsl(var(--info-ink))",
                 tone: "blue",
                 delay: 0.4,
               },
@@ -5479,7 +5479,7 @@ const AllLeads = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="all-leads-main-card bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+            className="all-leads-main-card bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
           >
             {/* Tabs & Filters */}
             <div className="p-3 sm:p-4 border-b border-[rgba(15,23,42,0.06)]">
@@ -5487,23 +5487,23 @@ const AllLeads = () => {
                 <div className="flex items-center justify-between mb-3 sm:mb-4 gap-2">
                   <div className="overflow-x-auto -mx-1 px-1 flex-1 min-w-0">
                     <TabsList className="bg-white/5 rounded-md p-1 inline-flex w-max">
-                      <TabsTrigger value="all" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm px-2 sm:px-3">
+                      <TabsTrigger value="all" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
                         All ({leads.length})
                       </TabsTrigger>
-                      <TabsTrigger value="new" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm px-2 sm:px-3">
+                      <TabsTrigger value="new" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
                         New ({newCount})
                       </TabsTrigger>
-                      <TabsTrigger value="qualified" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm px-2 sm:px-3">
+                      <TabsTrigger value="qualified" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
                         <span className="hidden sm:inline">Qualified</span><span className="sm:hidden">Qual</span> ({qualifiedCount})
                       </TabsTrigger>
-                      <TabsTrigger value="hot" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm px-2 sm:px-3">
+                      <TabsTrigger value="hot" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
                         <Flame size={14} className="mr-1 text-red-500" />
                         Hot ({hotCount})
                       </TabsTrigger>
-                      <TabsTrigger value="won" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm px-2 sm:px-3">
+                      <TabsTrigger value="won" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
                         Won ({wonCount})
                       </TabsTrigger>
-                      <TabsTrigger value="lost" className="rounded-md data-[state=active]:bg-white text-xs sm:text-sm px-2 sm:px-3">
+                      <TabsTrigger value="lost" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
                         Lost ({lostCount})
                       </TabsTrigger>
                     </TabsList>
@@ -5534,7 +5534,7 @@ const AllLeads = () => {
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <div className="relative flex-1">
-                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                         <Input
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
@@ -5551,14 +5551,14 @@ const AllLeads = () => {
                         <Filter size={16} />
                       </Button>
                     </div>
-                    <p className="text-xs text-[#94A3B8]">
+                    <p className="text-xs text-muted-foreground">
                       Swipe right to qualify, swipe left to archive, long press to multi-select.
                     </p>
                   </div>
                 ) : (
                   <div className="all-leads-filter-toolbar flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                     <div className="all-leads-search-field relative flex-1 sm:max-w-md">
-                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                       <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -5644,7 +5644,7 @@ const AllLeads = () => {
                           >
                             <Calendar size={14} className="mr-2" />
                             Date Added
-                            {sortBy === "date" && <Check size={14} className="ml-auto text-[#6637F4]" />}
+                            {sortBy === "date" && <Check size={14} className="ml-auto text-primary" />}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => {
@@ -5655,7 +5655,7 @@ const AllLeads = () => {
                           >
                             <Target size={14} className="mr-2" />
                             Lead Score
-                            {sortBy === "score" && <Check size={14} className="ml-auto text-[#6637F4]" />}
+                            {sortBy === "score" && <Check size={14} className="ml-auto text-primary" />}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => {
@@ -5666,7 +5666,7 @@ const AllLeads = () => {
                           >
                             <DollarSign size={14} className="mr-2" />
                             Value
-                            {sortBy === "value" && <Check size={14} className="ml-auto text-[#6637F4]" />}
+                            {sortBy === "value" && <Check size={14} className="ml-auto text-primary" />}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => {
@@ -5677,7 +5677,7 @@ const AllLeads = () => {
                           >
                             <User size={14} className="mr-2" />
                             Name
-                            {sortBy === "name" && <Check size={14} className="ml-auto text-[#6637F4]" />}
+                            {sortBy === "name" && <Check size={14} className="ml-auto text-primary" />}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -5688,28 +5688,28 @@ const AllLeads = () => {
                 {/* Active Filter Chips */}
                 {(selectedSource !== "all" || selectedStatus !== "all" || selectedTemperature !== "all" || searchQuery) && (
                   <div className="flex items-center gap-2 mt-3 flex-wrap">
-                    <span className="text-xs text-[#94A3B8] font-medium">Active filters:</span>
+                    <span className="text-xs text-muted-foreground font-medium">Active filters:</span>
                     {searchQuery && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-[#F1F5F9] text-[#475569] rounded-md text-xs">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-soft text-ink-2 rounded-md text-xs">
                         <Search size={10} />
                         "{searchQuery}"
                         <button onClick={() => setSearchQuery("")} className="ml-0.5 hover:text-red-500 transition-colors"><X size={12} /></button>
                       </span>
                     )}
                     {selectedSource !== "all" && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-[#F1F5F9] text-[#475569] rounded-md text-xs">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-soft text-ink-2 rounded-md text-xs">
                         Source: {getSourceInfo(selectedSource).name}
                         <button onClick={() => setSelectedSource("all")} className="ml-0.5 hover:text-red-500 transition-colors"><X size={12} /></button>
                       </span>
                     )}
                     {selectedStatus !== "all" && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-[#F1F5F9] text-[#475569] rounded-md text-xs">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-soft text-ink-2 rounded-md text-xs">
                         Status: {leadStatuses.find(s => s.id === selectedStatus)?.name}
                         <button onClick={() => setSelectedStatus("all")} className="ml-0.5 hover:text-red-500 transition-colors"><X size={12} /></button>
                       </span>
                     )}
                     {selectedTemperature !== "all" && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-[#F1F5F9] text-[#475569] rounded-md text-xs">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-soft text-ink-2 rounded-md text-xs">
                         Temp: {selectedTemperature.charAt(0).toUpperCase() + selectedTemperature.slice(1)}
                         <button onClick={() => setSelectedTemperature("all")} className="ml-0.5 hover:text-red-500 transition-colors"><X size={12} /></button>
                       </span>
@@ -5717,7 +5717,7 @@ const AllLeads = () => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-xs text-[#94A3B8] hover:text-red-500 h-7 px-2"
+                      className="text-xs text-muted-foreground hover:text-red-500 h-7 px-2"
                       onClick={() => {
                         setSearchQuery("");
                         setSelectedSource("all");
@@ -5736,9 +5736,9 @@ const AllLeads = () => {
                   <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3 sm:mt-4 p-2 sm:p-3 bg-[#6637F4]/10 rounded-md"
+                    className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3 sm:mt-4 p-2 sm:p-3 bg-primary/10 rounded-md"
                   >
-                    <span className="text-sm font-medium text-[#0F172A]">
+                    <span className="text-sm font-medium text-foreground">
                       {selectedLeads.size} selected
                     </span>
                     <div className="flex-1" />
@@ -5838,12 +5838,12 @@ const AllLeads = () => {
             ) : isMobile ? (
               <div className="p-3 space-y-3">
                 {filteredLeads.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] px-4 py-12 text-center">
-                    <Target size={40} className="mx-auto mb-3 text-[#94A3B8]" />
-                    <p className="font-semibold text-[#0F172A]">
+                  <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.12)] bg-soft px-4 py-12 text-center">
+                    <Target size={40} className="mx-auto mb-3 text-muted-foreground" />
+                    <p className="font-semibold text-foreground">
                       {hasActiveFilters ? "No matching leads" : "No leads yet"}
                     </p>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-ink-2">
                       {hasActiveFilters
                         ? "Try clearing a filter or changing your search."
                         : "Add your first lead to start building the pipeline."}
@@ -5896,7 +5896,7 @@ const AllLeads = () => {
                               selectedLeads.size === filteredLeads.length && filteredLeads.length > 0
                             }
                             onCheckedChange={toggleSelectAll}
-                            className="data-[state=checked]:bg-[#6637F4] data-[state=checked]:border-[#6637F4]"
+                            className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                           />
                         </TableHead>
                         <TableHead>Lead</TableHead>
@@ -6037,9 +6037,9 @@ const AllLeads = () => {
               <div className="all-leads-conversion-body">
                 <div className="al-live-donut" role="img" aria-label={`${wonRate}% won, ${wonCount} won, ${openCount} open, ${lostCount} lost`} style={{ background: `conic-gradient(${conversionGradient})` }}><div className="al-live-donut-center"><strong>{wonRate}%</strong><span>Won</span></div></div>
                 <ul className="all-leads-conversion-list">
-                  <li><i style={{ background: "#28c76f" }}/><strong>{wonCount}</strong> Won</li>
-                  <li><i style={{ background: "#5b8def" }}/><strong>{openCount}</strong> Open</li>
-                  <li><i style={{ background: "#ea5455" }}/><strong>{lostCount}</strong> Lost</li>
+                  <li><i style={{ background: "hsl(var(--success))" }}/><strong>{wonCount}</strong> Won</li>
+                  <li><i style={{ background: "hsl(var(--info))" }}/><strong>{openCount}</strong> Open</li>
+                  <li><i style={{ background: "hsl(var(--destructive))" }}/><strong>{lostCount}</strong> Lost</li>
                 </ul>
               </div>
             </article>
@@ -6069,12 +6069,12 @@ const AllLeads = () => {
           {selectedLeads.size > 0 && (
             <div className="fixed inset-x-4 bottom-4 z-40 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/95 p-3 shadow-2xl backdrop-blur">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#0F172A]">
+                <span className="text-sm font-semibold text-foreground">
                   {selectedLeads.size} selected
                 </span>
                 <button
                   onClick={() => setSelectedLeads(new Set())}
-                  className="text-xs font-medium text-[#94A3B8]"
+                  className="text-xs font-medium text-muted-foreground"
                 >
                   Clear
                 </button>
@@ -6176,15 +6176,15 @@ const AllLeads = () => {
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3">
-                <p className="text-sm text-[#475569]">
+                <p className="text-sm text-ink-2">
                   We found {duplicateMatches.length} existing lead{duplicateMatches.length > 1 ? 's' : ''} that may be a duplicate. Review before creating.
                 </p>
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {duplicateMatches.map((match: any) => (
-                    <div key={match.leadId} className="flex items-center justify-between p-3 bg-[#FFFBEB] border border-amber-200 rounded-md">
+                    <div key={match.leadId} className="flex items-center justify-between p-3 bg-warning-soft border border-amber-200 rounded-md">
                       <div className="flex-1">
-                        <p className="font-medium text-[#0F172A] text-sm">{match.leadName}</p>
-                        {match.leadNumber && <p className="text-xs text-[#94A3B8]">{match.leadNumber}</p>}
+                        <p className="font-medium text-foreground text-sm">{match.leadName}</p>
+                        {match.leadNumber && <p className="text-xs text-muted-foreground">{match.leadNumber}</p>}
                         <div className="flex flex-wrap gap-1 mt-1">
                           {match.matchedFields?.map((f: string) => (
                             <span key={f} className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-700">
@@ -6192,7 +6192,7 @@ const AllLeads = () => {
                             </span>
                           ))}
                         </div>
-                        <p className="text-xs text-[#64748B] mt-1">Confidence: {match.confidenceScore}%</p>
+                        <p className="text-xs text-muted-foreground mt-1">Confidence: {match.confidenceScore}%</p>
                       </div>
                       <Button
                         size="sm"
@@ -6358,7 +6358,7 @@ const AllLeads = () => {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-[#475569]">Sort By</Label>
+              <Label className="text-xs font-medium text-ink-2">Sort By</Label>
               <Select value={sortBy} onValueChange={(value) => setSortBy(value as typeof sortBy)}>
                 <SelectTrigger className="rounded-md">
                   <SelectValue />
@@ -6373,7 +6373,7 @@ const AllLeads = () => {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-[#475569]">Sort Order</Label>
+              <Label className="text-xs font-medium text-ink-2">Sort Order</Label>
               <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as typeof sortOrder)}>
                 <SelectTrigger className="rounded-md">
                   <SelectValue />
@@ -6385,7 +6385,7 @@ const AllLeads = () => {
               </Select>
             </div>
           </div>
-          <DrawerFooter className="border-t bg-white">
+          <DrawerFooter className="border-t bg-card">
             <Button
               variant="outline"
               className="rounded-md"
@@ -6400,7 +6400,7 @@ const AllLeads = () => {
             >
               Clear Filters
             </Button>
-            <Button className="rounded-md bg-[#6637F4] hover:bg-[#6637F4]/90" onClick={() => setIsFilterDrawerOpen(false)}>
+            <Button className="rounded-md bg-primary hover:bg-primary/90" onClick={() => setIsFilterDrawerOpen(false)}>
               Apply Filters
             </Button>
           </DrawerFooter>
@@ -6420,13 +6420,13 @@ const AllLeads = () => {
                 <SheetHeader className="pb-4 border-b border-[rgba(15,23,42,0.06)]">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-12 w-12">
-                      <AvatarFallback className="bg-[#F1F5F9] text-[#0F172A] font-medium">
+                      <AvatarFallback className="bg-soft text-foreground font-medium">
                         {getInitials(lead.firstName, lead.lastName)}
                       </AvatarFallback>
                     </Avatar>
                     <div>
                       <SheetTitle className="text-lg">{lead.firstName} {lead.lastName}</SheetTitle>
-                      <p className="text-sm text-[#94A3B8]">{lead.companyName || lead.email}</p>
+                      <p className="text-sm text-muted-foreground">{lead.companyName || lead.email}</p>
                     </div>
                   </div>
                 </SheetHeader>
@@ -6454,30 +6454,30 @@ const AllLeads = () => {
 
                   {/* Contact Info */}
                   <div className="space-y-3">
-                    <h4 className="text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Contact</h4>
+                    <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact</h4>
                     <div className="space-y-2">
                       {lead.email && (
                         <div className="flex items-center gap-2 text-sm">
-                          <Mail size={14} className="text-[#94A3B8]" />
-                          <a href={`mailto:${lead.email}`} className="text-[#475569] hover:text-[#6637F4]">{lead.email}</a>
+                          <Mail size={14} className="text-muted-foreground" />
+                          <a href={`mailto:${lead.email}`} className="text-ink-2 hover:text-primary">{lead.email}</a>
                         </div>
                       )}
                       {lead.phone && (
                         <div className="flex items-center gap-2 text-sm">
-                          <Phone size={14} className="text-[#94A3B8]" />
-                          <a href={`tel:${lead.phone}`} className="text-[#475569] hover:text-[#6637F4]">{lead.phone}</a>
+                          <Phone size={14} className="text-muted-foreground" />
+                          <a href={`tel:${lead.phone}`} className="text-ink-2 hover:text-primary">{lead.phone}</a>
                         </div>
                       )}
                       {lead.location && (
                         <div className="flex items-center gap-2 text-sm">
-                          <MapPin size={14} className="text-[#94A3B8]" />
-                          <span className="text-[#475569]">{lead.location}</span>
+                          <MapPin size={14} className="text-muted-foreground" />
+                          <span className="text-ink-2">{lead.location}</span>
                         </div>
                       )}
                       {lead.companyName && (
                         <div className="flex items-center gap-2 text-sm">
-                          <Building2 size={14} className="text-[#94A3B8]" />
-                          <span className="text-[#475569]">{lead.companyName}</span>
+                          <Building2 size={14} className="text-muted-foreground" />
+                          <span className="text-ink-2">{lead.companyName}</span>
                         </div>
                       )}
                     </div>
@@ -6485,47 +6485,47 @@ const AllLeads = () => {
 
                   {/* Value */}
                   {lead.potentialValue > 0 && (
-                    <div className="p-3 bg-[#F7F7FB] rounded-md">
-                      <p className="text-xs text-[#94A3B8] mb-1">Potential Value</p>
-                      <p className="text-lg font-bold text-[#0F172A]">{formatCurrency(lead.potentialValue)}</p>
+                    <div className="p-3 bg-soft rounded-md">
+                      <p className="text-xs text-muted-foreground mb-1">Potential Value</p>
+                      <p className="text-lg font-bold text-foreground">{formatCurrency(lead.potentialValue)}</p>
                     </div>
                   )}
 
                   {/* Assigned To */}
-                  <div className="p-3 bg-[#F7F7FB] rounded-md">
-                    <p className="text-xs text-[#94A3B8] mb-1">Assigned To</p>
+                  <div className="p-3 bg-soft rounded-md">
+                    <p className="text-xs text-muted-foreground mb-1">Assigned To</p>
                     {lead.assignedTo ? (
                       <div className="flex items-center gap-2">
                         <Avatar className="h-6 w-6">
-                          <AvatarFallback className="text-xs bg-[#F1F5F9]">
+                          <AvatarFallback className="text-xs bg-soft">
                             {lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}
                           </AvatarFallback>
                         </Avatar>
-                        <span className="font-medium text-[#0F172A]">{lead.assignedTo}</span>
+                        <span className="font-medium text-foreground">{lead.assignedTo}</span>
                       </div>
                     ) : (
-                      <span className="font-medium text-[#94A3B8] italic">Unassigned</span>
+                      <span className="font-medium text-muted-foreground italic">Unassigned</span>
                     )}
                   </div>
 
                   {/* Property Info (if available) */}
                   {(lead.propertyAddress || lead.serviceType) && (
                     <div className="space-y-3">
-                      <h4 className="text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Property & Service</h4>
+                      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Property & Service</h4>
                       {lead.propertyAddress && (
-                        <p className="text-sm text-[#475569]">
-                          <MapPin size={14} className="inline mr-1 text-[#94A3B8]" />
+                        <p className="text-sm text-ink-2">
+                          <MapPin size={14} className="inline mr-1 text-muted-foreground" />
                           {lead.propertyAddress}{lead.city ? `, ${lead.city}` : ""}{lead.state ? ` ${lead.state}` : ""} {lead.zipCode || ""}
                         </p>
                       )}
                       {lead.serviceType && (
-                        <p className="text-sm text-[#475569]">
-                          <Briefcase size={14} className="inline mr-1 text-[#94A3B8]" />
+                        <p className="text-sm text-ink-2">
+                          <Briefcase size={14} className="inline mr-1 text-muted-foreground" />
                           {lead.serviceType}
                         </p>
                       )}
                       {lead.isInsuranceClaim && (
-                        <p className="text-sm text-[#475569]">
+                        <p className="text-sm text-ink-2">
                           Insurance Claim: <span className="font-medium">{lead.isInsuranceClaim}</span>
                         </p>
                       )}
@@ -6535,8 +6535,8 @@ const AllLeads = () => {
                   {/* Notes */}
                   {lead.notes && (
                     <div className="space-y-2">
-                      <h4 className="text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Notes</h4>
-                      <p className="text-sm text-[#475569] whitespace-pre-line">{lead.notes}</p>
+                      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Notes</h4>
+                      <p className="text-sm text-ink-2 whitespace-pre-line">{lead.notes}</p>
                     </div>
                   )}
 
@@ -6559,7 +6559,7 @@ const AllLeads = () => {
                       Full Details
                     </Button>
                     <Button
-                      className="flex-1 rounded-md bg-[#6637F4] hover:bg-[#6637F4]/90 text-white"
+                      className="flex-1 rounded-md bg-primary hover:bg-primary/90 text-white"
                       onClick={() => {
                         setIsSidePanelOpen(false);
                         setCurrentLead(lead);

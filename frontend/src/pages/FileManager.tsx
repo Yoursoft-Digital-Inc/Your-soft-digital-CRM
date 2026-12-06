@@ -602,12 +602,12 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
-    navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
+    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
+    navy: { bg: "bg-soft", light: "bg-soft/10", text: "text-foreground" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
-    blue: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-blue-500" },
+    blue: { bg: "bg-primary", light: "bg-primary/10", text: "text-blue-500" },
   };
 
   const colors = colorClasses[color];
@@ -619,15 +619,15 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="relative bg-card rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg  transition-all overflow-hidden group"
     >
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
 
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
+          <p className="text-sm text-muted-foreground mb-1">{title}</p>
           <div className="flex items-baseline gap-2">
-            <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{value}</p>
+            <p className="text-xl sm:text-2xl font-bold text-foreground">{value}</p>
             {trend && (
               <span className={cn(
                 "flex items-center text-xs font-semibold",
@@ -638,7 +638,7 @@ const StatCard = ({
               </span>
             )}
           </div>
-          <p className="text-xs text-[#475569] mt-1">{subtitle}</p>
+          <p className="text-xs text-ink-2 mt-1">{subtitle}</p>
         </div>
         <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
           <Icon size={18} className={colors.text} />
@@ -695,8 +695,8 @@ const FolderCard = ({
         className={cn(
           "flex items-center gap-4 p-4 rounded-md border transition-all cursor-pointer group",
           isSelected
-            ? "bg-[#6c5ce7]/5 border-[#8b5cf6]"
-            : "bg-white border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg "
+            ? "bg-primary/5 border-primary"
+            : "bg-card border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg "
         )}
         onClick={inTrash ? undefined : onOpen}
       >
@@ -704,7 +704,7 @@ const FolderCard = ({
           <Checkbox
             checked={isSelected}
             onCheckedChange={onSelect}
-            className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+            className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
         </div>
 
@@ -717,39 +717,39 @@ const FolderCard = ({
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors">
+            <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
               {folder.name}
             </h3>
-            {folder.starred && <Star size={14} className="text-[#D97706] fill-[#FBBF24]" />}
+            {folder.starred && <Star size={14} className="text-warning-ink fill-[#FBBF24]" />}
             {folder.shared && (
-              <span className="px-2 py-0.5 rounded-md bg-blue-50 text-[#6c5ce7] text-xs">Shared</span>
+              <span className="px-2 py-0.5 rounded-md bg-blue-50 text-primary text-xs">Shared</span>
             )}
           </div>
-          <p className="text-sm text-[#94A3B8]">{folder.filesCount} files • {folder.sizeFormatted}</p>
+          <p className="text-sm text-muted-foreground">{folder.filesCount} files • {folder.sizeFormatted}</p>
         </div>
 
-        <div className="text-sm text-[#475569]">{folder.modified}</div>
+        <div className="text-sm text-ink-2">{folder.modified}</div>
 
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
           {!inTrash ? (
             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onStar}>
               {folder.starred ? (
-                <Star size={16} className="text-[#D97706] fill-[#FBBF24]" />
+                <Star size={16} className="text-warning-ink fill-[#FBBF24]" />
               ) : (
-                <StarOff size={16} className="text-[#475569]" />
+                <StarOff size={16} className="text-ink-2" />
               )}
             </Button>
           ) : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
+                <MoreVertical size={16} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
               {inTrash ? (
                 <>
-                  <DropdownMenuItem onClick={onRestore} className="rounded-md text-[#6c5ce7] focus:text-[#6c5ce7]">
+                  <DropdownMenuItem onClick={onRestore} className="rounded-md text-primary focus:text-primary">
                     <RotateCcw size={14} className="mr-2" /> Restore
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -791,10 +791,10 @@ const FolderCard = ({
       transition={{ delay }}
       whileHover={{ y: -4 }}
       className={cn(
-        "relative bg-white rounded-md p-5 border transition-all cursor-pointer group",
+        "relative bg-card rounded-md p-5 border transition-all cursor-pointer group",
         isSelected
-          ? "border-[#8b5cf6] ring-2 ring-[#8b5cf6]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg "
+          ? "border-primary ring-2 ring-primary/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg "
       )}
       onClick={inTrash ? undefined : onOpen}
     >
@@ -806,7 +806,7 @@ const FolderCard = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
         />
       </div>
 
@@ -818,13 +818,13 @@ const FolderCard = ({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm">
-              <MoreHorizontal size={16} className="text-[#475569]" />
+              <MoreHorizontal size={16} className="text-ink-2" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48 rounded-md">
             {inTrash ? (
               <>
-                <DropdownMenuItem onClick={onRestore} className="rounded-md text-[#6c5ce7] focus:text-[#6c5ce7]">
+                <DropdownMenuItem onClick={onRestore} className="rounded-md text-primary focus:text-primary">
                   <RotateCcw size={14} className="mr-2" /> Restore
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -863,12 +863,12 @@ const FolderCard = ({
 
       {/* Folder Info */}
       <div>
-        <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors mb-1">
+        <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors mb-1">
           {folder.name}
         </h3>
-        <p className="text-sm text-[#94A3B8]">{folder.filesCount} files</p>
+        <p className="text-sm text-muted-foreground">{folder.filesCount} files</p>
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-          <span className="text-xs text-[#475569]">{folder.modified}</span>
+          <span className="text-xs text-ink-2">{folder.modified}</span>
           <div className="flex items-center gap-1">
             {folder.shared && (
               <span className="p-1 rounded bg-blue-50">
@@ -884,7 +884,7 @@ const FolderCard = ({
                 className="p-1 rounded-md hover:bg-white/10 transition-colors"
                 aria-label={`${folder.starred ? "Unstar" : "Star"} ${folder.name}`}
               >
-                <Star size={15} className={folder.starred ? "text-[#D97706] fill-[#FBBF24]" : "text-[#94A3B8]"} />
+                <Star size={15} className={folder.starred ? "text-warning-ink fill-[#FBBF24]" : "text-muted-foreground"} />
               </button>
             ) : null}
           </div>
@@ -957,8 +957,8 @@ const FileCard = ({
         className={cn(
           "flex items-center gap-4 p-4 rounded-md border transition-all cursor-pointer group",
           isSelected
-            ? "bg-[#6c5ce7]/5 border-[#8b5cf6]"
-            : "bg-white border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg "
+            ? "bg-primary/5 border-primary"
+            : "bg-card border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg "
         )}
         onClick={onOpen}
       >
@@ -966,7 +966,7 @@ const FileCard = ({
           <Checkbox
             checked={isSelected}
             onCheckedChange={onSelect}
-            className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+            className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
         </div>
 
@@ -987,34 +987,34 @@ const FileCard = ({
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="font-medium text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors">
+            <h3 className="font-medium text-foreground truncate group-hover:text-primary transition-colors">
               {file.name}
             </h3>
-            {file.starred && <Star size={14} className="text-[#D97706] fill-[#FBBF24]" />}
+            {file.starred && <Star size={14} className="text-warning-ink fill-[#FBBF24]" />}
           </div>
-          <p className="text-sm text-[#94A3B8]">{file.fileType?.toUpperCase()} • {file.sizeFormatted}</p>
+          <p className="text-sm text-muted-foreground">{file.fileType?.toUpperCase()} • {file.sizeFormatted}</p>
         </div>
 
-        <div className="text-sm text-[#475569]">{file.modified}</div>
-        <div className="text-sm text-[#475569]">{file.owner}</div>
+        <div className="text-sm text-ink-2">{file.modified}</div>
+        <div className="text-sm text-ink-2">{file.owner}</div>
 
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onDownload}>
-            <Download size={16} className="text-[#475569]" />
+            <Download size={16} className="text-ink-2" />
           </Button>
           {!inTrash ? (
             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onStar}>
               {file.starred ? (
-                <Star size={16} className="text-[#D97706] fill-[#FBBF24]" />
+                <Star size={16} className="text-warning-ink fill-[#FBBF24]" />
               ) : (
-                <StarOff size={16} className="text-[#475569]" />
+                <StarOff size={16} className="text-ink-2" />
               )}
             </Button>
           ) : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
+                <MoreVertical size={16} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -1026,7 +1026,7 @@ const FileCard = ({
               </DropdownMenuItem>
               {inTrash ? (
                 <>
-                  <DropdownMenuItem onClick={onRestore} className="rounded-md text-[#6c5ce7] focus:text-[#6c5ce7]">
+                  <DropdownMenuItem onClick={onRestore} className="rounded-md text-primary focus:text-primary">
                     <RotateCcw size={14} className="mr-2" /> Restore
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -1065,15 +1065,15 @@ const FileCard = ({
       transition={{ delay }}
       whileHover={{ y: -4 }}
       className={cn(
-        "relative bg-white rounded-md border overflow-hidden transition-all cursor-pointer group",
+        "relative bg-card rounded-md border overflow-hidden transition-all cursor-pointer group",
         isSelected
-          ? "border-[#8b5cf6] ring-2 ring-[#8b5cf6]/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg "
+          ? "border-primary ring-2 ring-primary/20"
+          : "border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg "
       )}
       onClick={onOpen}
     >
       {/* Thumbnail/Preview */}
-      <div className="relative h-32 bg-[#F8FAFC] flex items-center justify-center">
+      <div className="relative h-32 bg-soft flex items-center justify-center">
         {file.thumbnail ? (
           <img
             src={file.thumbnail}
@@ -1092,7 +1092,7 @@ const FileCard = ({
           <Checkbox
             checked={isSelected}
             onCheckedChange={onSelect}
-            className="data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6] bg-white"
+            className="data-[state=checked]:bg-primary data-[state=checked]:border-primary bg-card"
           />
         </div>
 
@@ -1104,19 +1104,19 @@ const FileCard = ({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-md bg-white/90 backdrop-blur-sm hover:bg-white"
+            className="h-8 w-8 rounded-md bg-white/90 backdrop-blur-sm hover:bg-card"
             onClick={onDownload}
           >
-            <Download size={14} className="text-[#475569]" />
+            <Download size={14} className="text-ink-2" />
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 rounded-md bg-white/90 backdrop-blur-sm hover:bg-white"
+                className="h-8 w-8 rounded-md bg-white/90 backdrop-blur-sm hover:bg-card"
               >
-                <MoreHorizontal size={14} className="text-[#475569]" />
+                <MoreHorizontal size={14} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -1128,7 +1128,7 @@ const FileCard = ({
               </DropdownMenuItem>
               {inTrash ? (
                 <>
-                  <DropdownMenuItem onClick={onRestore} className="rounded-md text-[#6c5ce7] focus:text-[#6c5ce7]">
+                  <DropdownMenuItem onClick={onRestore} className="rounded-md text-primary focus:text-primary">
                     <RotateCcw size={14} className="mr-2" /> Restore
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -1157,7 +1157,7 @@ const FileCard = ({
         {/* File Type Badge */}
         <div className="absolute bottom-3 left-3">
           <span
-            className="px-2 py-1 rounded-md text-xs font-semibold text-[#0F172A]"
+            className="px-2 py-1 rounded-md text-xs font-semibold text-foreground"
             style={{ backgroundColor: iconColor }}
           >
             {file.fileType?.toUpperCase()}
@@ -1168,7 +1168,7 @@ const FileCard = ({
       {/* File Info */}
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-medium text-[#0F172A] truncate group-hover:text-[#6c5ce7] transition-colors flex-1">
+          <h3 className="font-medium text-foreground truncate group-hover:text-primary transition-colors flex-1">
             {file.name}
           </h3>
           {!inTrash ? (
@@ -1180,16 +1180,16 @@ const FileCard = ({
               className="flex-shrink-0"
             >
               {file.starred ? (
-                <Star size={16} className="text-[#D97706] fill-[#FBBF24]" />
+                <Star size={16} className="text-warning-ink fill-[#FBBF24]" />
               ) : (
-                <Star size={16} className="text-[#475569] hover:text-[#475569]" />
+                <Star size={16} className="text-ink-2 hover:text-ink-2" />
               )}
             </button>
           ) : null}
         </div>
         <div className="flex items-center justify-between mt-2">
-          <span className="text-xs text-[#475569]">{file.sizeFormatted}</span>
-          <span className="text-xs text-[#475569]">{file.modified}</span>
+          <span className="text-xs text-ink-2">{file.sizeFormatted}</span>
+          <span className="text-xs text-ink-2">{file.modified}</span>
         </div>
       </div>
     </motion.div>
@@ -1218,19 +1218,19 @@ const UploadProgress = ({
       initial={{ opacity: 0, y: 100 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 100 }}
-      className="fixed inset-x-4 bottom-4 z-[60] mx-auto w-auto max-w-md rounded-md border border-[rgba(15,23,42,0.06)] bg-white card-shadow overflow-hidden sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 sm:w-96"
+      className="fixed inset-x-4 bottom-4 z-[60] mx-auto w-auto max-w-md rounded-md border border-[rgba(15,23,42,0.06)] bg-card card-shadow overflow-hidden sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 sm:w-96"
     >
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-[rgba(15,23,42,0.06)] bg-[#F0FDFA]">
+      <div className="flex items-center justify-between p-4 border-b border-[rgba(15,23,42,0.06)] bg-teal-soft">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
-            <CloudUpload size={20} className="text-[#6c5ce7]" />
+          <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center">
+            <CloudUpload size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="font-semibold text-[#0F172A]">
+            <h3 className="font-semibold text-foreground">
               {allCompleted ? "Upload Complete" : "Uploading Files"}
             </h3>
-            <p className="text-xs text-[#94A3B8]">{files.length} file(s)</p>
+            <p className="text-xs text-muted-foreground">{files.length} file(s)</p>
           </div>
         </div>
         <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onClose}>
@@ -1243,15 +1243,15 @@ const UploadProgress = ({
         {files.map((file) => (
           <div key={file.id} className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-md bg-white/5 flex items-center justify-center">
-              <FileText size={18} className="text-[#94A3B8]" />
+              <FileText size={18} className="text-muted-foreground" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-[#0F172A] truncate">{file.name}</p>
+              <p className="text-sm font-medium text-foreground truncate">{file.name}</p>
               <div className="flex items-center gap-2 mt-1">
                 {file.status === "uploading" && (
                   <>
                     <Progress value={file.progress} className="h-1.5 flex-1" />
-                    <span className="text-xs text-[#94A3B8]">{file.progress}%</span>
+                    <span className="text-xs text-muted-foreground">{file.progress}%</span>
                   </>
                 )}
                 {file.status === "completed" && (
@@ -1328,21 +1328,21 @@ const CreateFolderDialog = ({
 
         <form onSubmit={handleSubmit} className="zf-body space-y-5">
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Folder Name</Label>
+            <Label className="text-sm font-medium text-ink-2">Folder Name</Label>
             <div className="relative">
               <Folder size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: selectedColor }} />
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter folder name..."
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                 autoFocus
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Folder Color</Label>
+            <Label className="text-sm font-medium text-ink-2">Folder Color</Label>
             <div className="flex flex-wrap gap-2">
               {folderColors.map((color) => (
                 <button
@@ -1434,14 +1434,14 @@ const ShareDialog = ({
         <div className="zf-body space-y-5">
           {/* Share Link */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Share Link</Label>
+            <Label className="text-sm font-medium text-ink-2">Share Link</Label>
             <div className="flex gap-2">
               <div className="flex-1 relative">
-                <Link2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Link2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   value={`https://crm.yoursoft.ca/files/${item.id}`}
                   readOnly
-                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]"
+                  className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] bg-soft"
                 />
               </div>
               <Button
@@ -1450,7 +1450,7 @@ const ShareDialog = ({
                   "rounded-md h-11 px-4",
                   copied
                     ? "bg-green-500 hover:bg-green-500"
-                    : "bg-[#6c5ce7] hover:bg-[#6c5ce7]/90"
+                    : "bg-primary hover:bg-primary/90"
                 )}
               >
                 {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -1460,7 +1460,7 @@ const ShareDialog = ({
 
           {/* Access Type */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Access Type</Label>
+            <Label className="text-sm font-medium text-ink-2">Access Type</Label>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
                 { id: "view", icon: Eye, label: "View Only" },
@@ -1473,12 +1473,12 @@ const ShareDialog = ({
                   className={cn(
                     "flex flex-col items-center gap-2 p-4 rounded-md border-2 transition-all",
                     accessType === option.id
-                      ? "border-[#8b5cf6] bg-[#6c5ce7]/5"
+                      ? "border-primary bg-primary/5"
                       : "border-[rgba(15,23,42,0.06)] hover:border-slate-300"
                   )}
                 >
-                  <option.icon size={20} className={accessType === option.id ? "text-[#6c5ce7]" : "text-[#475569]"} />
-                  <span className={cn("text-xs font-medium", accessType === option.id ? "text-[#6c5ce7]" : "text-[#475569]")}>
+                  <option.icon size={20} className={accessType === option.id ? "text-primary" : "text-ink-2"} />
+                  <span className={cn("text-xs font-medium", accessType === option.id ? "text-primary" : "text-ink-2")}>
                     {option.label}
                   </span>
                 </button>
@@ -1488,19 +1488,19 @@ const ShareDialog = ({
 
           {/* Share with People */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Share with People</Label>
+            <Label className="text-sm font-medium text-ink-2">Share with People</Label>
             <div className="relative">
-              <Users size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <Users size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
               <Input
                 placeholder="Enter email addresses..."
-                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                className="h-11 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
 
           {/* Privacy Settings */}
-          <div className="p-4 rounded-md bg-[#F8FAFC] space-y-3">
-            <h4 className="text-sm font-medium text-[#0F172A]">Privacy Settings</h4>
+          <div className="p-4 rounded-md bg-soft space-y-3">
+            <h4 className="text-sm font-medium text-foreground">Privacy Settings</h4>
             <div className="space-y-2">
               {[
                 { icon: Globe, label: "Anyone with the link", desc: "Public access" },
@@ -1509,13 +1509,13 @@ const ShareDialog = ({
               ].map((option, index) => (
                 <label
                   key={index}
-                  className="flex items-center gap-3 p-3 rounded-md hover:bg-white cursor-pointer transition-colors"
+                  className="flex items-center gap-3 p-3 rounded-md hover:bg-card cursor-pointer transition-colors"
                 >
-                  <input type="radio" name="privacy" className="text-[#6c5ce7]" defaultChecked={index === 0} />
-                  <option.icon size={18} className="text-[#475569]" />
+                  <input type="radio" name="privacy" className="text-primary" defaultChecked={index === 0} />
+                  <option.icon size={18} className="text-ink-2" />
                   <div>
-                    <p className="text-sm font-medium text-[#0F172A]">{option.label}</p>
-                    <p className="text-xs text-[#94A3B8]">{option.desc}</p>
+                    <p className="text-sm font-medium text-foreground">{option.label}</p>
+                    <p className="text-xs text-muted-foreground">{option.desc}</p>
                   </div>
                 </label>
               ))}
@@ -1609,8 +1609,8 @@ const FilePreviewDialog = ({
     if (previewLoading) {
       return (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <div className="w-12 h-12 border-4 border-[#8b5cf6] border-t-transparent rounded-full animate-spin" />
-          <p className="text-[#475569] text-sm">Loading preview...</p>
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-ink-2 text-sm">Loading preview...</p>
         </div>
       );
     }
@@ -1619,8 +1619,8 @@ const FilePreviewDialog = ({
       return (
         <div className="flex flex-col items-center justify-center py-16 gap-4">
           <AlertCircle size={48} className="text-red-400" />
-          <p className="text-[#475569]">{previewError}</p>
-          <Button onClick={onDownload} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
+          <p className="text-ink-2">{previewError}</p>
+          <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-white rounded-md">
             <Download size={16} className="mr-2" /> Download Instead
           </Button>
         </div>
@@ -1654,7 +1654,7 @@ const FilePreviewDialog = ({
       case 'audio':
         return blobUrl ? (
           <div className="flex flex-col items-center justify-center py-12 gap-6">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#6c5ce7] to-[#8b5cf6] flex items-center justify-center shadow-xl">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-primary flex items-center justify-center shadow-xl">
               <Activity size={40} className="text-white" />
             </div>
             <audio src={blobUrl} controls autoPlay className="w-full max-w-md">
@@ -1674,10 +1674,10 @@ const FilePreviewDialog = ({
       case 'office':
         return (
           <div className="flex flex-col items-center justify-center py-16 gap-4">
-            <FileText size={64} className="text-[#94A3B8]" />
-            <p className="text-[#475569] text-center">Office file preview is not available in the browser.</p>
-            <p className="text-[#94A3B8] text-sm">Click download to view this file.</p>
-            <Button onClick={onDownload} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
+            <FileText size={64} className="text-muted-foreground" />
+            <p className="text-ink-2 text-center">Office file preview is not available in the browser.</p>
+            <p className="text-muted-foreground text-sm">Click download to view this file.</p>
+            <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-white rounded-md">
               <Download size={16} className="mr-2" /> Download File
             </Button>
           </div>
@@ -1691,9 +1691,9 @@ const FilePreviewDialog = ({
       default:
         return (
           <div className="flex flex-col items-center justify-center py-16 gap-4">
-            <FileText size={64} className="text-[#94A3B8]" />
-            <p className="text-[#475569]">Preview not available for this file type</p>
-            <Button onClick={onDownload} className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md">
+            <FileText size={64} className="text-muted-foreground" />
+            <p className="text-ink-2">Preview not available for this file type</p>
+            <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-white rounded-md">
               <Download size={16} className="mr-2" /> Download File
             </Button>
           </div>
@@ -2320,7 +2320,7 @@ const FileManagerPage = () => {
           : "Trash";
 
   return (
-    <div className="file-manager-page min-h-screen bg-[#F8FAFC]">
+    <div className="file-manager-page min-h-screen bg-background">
 
       <main
         className={cn(
@@ -2337,18 +2337,18 @@ const FileManagerPage = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-[#6c5ce7]/10 backdrop-blur-sm flex items-center justify-center"
+              className="fixed inset-0 z-50 bg-primary/10 backdrop-blur-sm flex items-center justify-center"
             >
               <motion.div
                 initial={{ scale: 0.9 }}
                 animate={{ scale: 1 }}
-                className="bg-white rounded-3xl p-12 card-shadow border-2 border-dashed border-[#8b5cf6] text-center"
+                className="bg-card rounded-3xl p-12 card-shadow border-2 border-dashed border-primary text-center"
               >
-                <div className="w-20 h-20 mx-auto mb-6 rounded-md bg-[#6c5ce7]/10 flex items-center justify-center">
-                  <CloudUpload size={40} className="text-[#6c5ce7]" />
+                <div className="w-20 h-20 mx-auto mb-6 rounded-md bg-primary/10 flex items-center justify-center">
+                  <CloudUpload size={40} className="text-primary" />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] mb-2">Drop files here</h2>
-                <p className="text-[#94A3B8]">Release to upload your files</p>
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">Drop files here</h2>
+                <p className="text-muted-foreground">Release to upload your files</p>
               </motion.div>
             </motion.div>
           )}
@@ -2381,10 +2381,10 @@ const FileManagerPage = () => {
                       <button
                         onClick={() => handleNavigateBreadcrumb(index)}
                         className={cn(
-                          "hover:text-[#6c5ce7] transition-colors",
+                          "hover:text-primary transition-colors",
                           index === breadcrumbs.length - 1
-                            ? "text-[#6c5ce7] font-medium"
-                            : "text-[#94A3B8]"
+                            ? "text-primary font-medium"
+                            : "text-muted-foreground"
                         )}
                       >
                         {crumb.name}
@@ -2396,7 +2396,7 @@ const FileManagerPage = () => {
                   <PageTitleAccent text={activeTabLabel} />
                 </h1>
                 {activeTab === "all" && linkedRecordSubtitle ? (
-                  <p className="text-xs text-[#94A3B8]">{linkedRecordSubtitle}</p>
+                  <p className="text-xs text-muted-foreground">{linkedRecordSubtitle}</p>
                 ) : null}
                 </div>
               </div>
@@ -2416,20 +2416,20 @@ const FileManagerPage = () => {
                 <div className="hidden sm:block">
                   <NotificationBell
                     buttonClassName="border-0 bg-white/5 p-2.5 hover:bg-slate-200"
-                    iconClassName="text-[#475569]"
+                    iconClassName="text-ink-2"
                     iconSize={20}
                   />
                 </div>
 
                 <div className="hidden sm:flex items-center gap-3 pl-3 border-l border-[rgba(15,23,42,0.06)]">
-                  <div className="h-10 w-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] font-bold ">
+                  <div className="h-10 w-10 rounded-md bg-soft flex items-center justify-center text-foreground font-bold ">
                     {profile.initials}
                   </div>
                   <div className="hidden lg:block">
-                    <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>{profile.name}</p>
-                    <p className="max-w-40 truncate text-xs text-[#94A3B8]" title={profile.role}>{profile.role}</p>
+                    <p className="max-w-40 truncate text-sm font-semibold text-foreground" title={profile.name}>{profile.name}</p>
+                    <p className="max-w-40 truncate text-xs text-muted-foreground" title={profile.role}>{profile.role}</p>
                   </div>
-                  <ChevronDown size={16} className="text-[#475569]" />
+                  <ChevronDown size={16} className="text-ink-2" />
                 </div>
               </div>
             </div>
@@ -2438,11 +2438,11 @@ const FileManagerPage = () => {
 
         <div className="file-manager-body flex h-[calc(100vh-65px)] sm:h-[calc(100vh-81px)]">
           {/* Left Sidebar — hidden on mobile */}
-          <aside className="file-manager-control-panel hidden md:flex w-72 border-r border-[rgba(15,23,42,0.06)] bg-white p-5 flex-col">
+          <aside className="file-manager-control-panel hidden md:flex w-72 border-r border-[rgba(15,23,42,0.06)] bg-card p-5 flex-col">
             {/* Upload Button */}
             <Button
               onClick={handleUploadClick}
-              className="w-full h-12 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md  mb-6"
+              className="w-full h-12 bg-primary hover:bg-primary/90 text-white rounded-md  mb-6"
             >
               <Upload size={18} className="mr-2" />
               Upload Files
@@ -2459,7 +2459,7 @@ const FileManagerPage = () => {
             <Button
               variant="outline"
               onClick={() => setShowCreateFolder(true)}
-              className="w-full h-10 rounded-md border-dashed border-slate-300 text-[#475569] hover:border-[#8b5cf6] hover:text-[#6c5ce7] hover:bg-[#6c5ce7]/5 mb-6"
+              className="w-full h-10 rounded-md border-dashed border-slate-300 text-ink-2 hover:border-primary hover:text-primary hover:bg-primary/5 mb-6"
             >
               <FolderPlus size={16} className="mr-2" />
               New Folder
@@ -2483,20 +2483,20 @@ const FileManagerPage = () => {
                   className={cn(
                     "w-full flex items-center justify-between px-4 py-3 rounded-md transition-all",
                     activeTab === item.id
-                      ? "bg-[#6c5ce7]/10 text-[#6c5ce7]"
-                      : "text-[#475569] hover:bg-[#F8FAFC]"
+                      ? "bg-primary/10 text-primary"
+                      : "text-ink-2 hover:bg-soft"
                   )}
                 >
                   <div className="flex items-center gap-3">
-                    <item.icon size={18} className={activeTab === item.id ? "text-[#6c5ce7]" : "text-[#475569]"} />
+                    <item.icon size={18} className={activeTab === item.id ? "text-primary" : "text-ink-2"} />
                     <span className="font-medium">{item.label}</span>
                   </div>
                   {item.count !== null && (
                     <span className={cn(
                       "px-2 py-0.5 rounded-md text-xs font-semibold",
                       activeTab === item.id
-                        ? "bg-[#6c5ce7]/20 text-[#6c5ce7]"
-                        : "bg-white/5 text-[#94A3B8]"
+                        ? "bg-primary/20 text-primary"
+                        : "bg-white/5 text-muted-foreground"
                     )}>
                       {item.count}
                     </span>
@@ -2515,16 +2515,16 @@ const FileManagerPage = () => {
             {/* Tags Section */}
             <div className="py-4 border-t border-[rgba(15,23,42,0.06)]">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-bold text-[#475569] uppercase tracking-wider">Tags</h3>
+                <h3 className="text-xs font-bold text-ink-2 uppercase tracking-wider">Tags</h3>
                 <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md">
-                  <Plus size={14} className="text-[#475569]" />
+                  <Plus size={14} className="text-ink-2" />
                 </Button>
               </div>
               <div className="space-y-1">
                 {tags.map((tag) => (
                   <button
                     key={tag.id}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-[#475569] hover:bg-[#F8FAFC] transition-colors"
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-ink-2 hover:bg-soft transition-colors"
                   >
                     <span
                       className="w-3 h-3 rounded-full"
@@ -2540,13 +2540,13 @@ const FileManagerPage = () => {
             {/* Storage Info */}
             <div className="pt-4 border-t border-[rgba(15,23,42,0.06)]">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-bold text-[#475569] uppercase tracking-wider">Storage</h3>
-                <span className="text-xs text-[#6c5ce7] font-semibold">{storagePercentage}%</span>
+                <h3 className="text-xs font-bold text-ink-2 uppercase tracking-wider">Storage</h3>
+                <span className="text-xs text-primary font-semibold">{storagePercentage}%</span>
               </div>
               <Progress value={storagePercentage} className="h-2 mb-3" />
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#94A3B8]">{formatBytes(storageUsed)} used</span>
-                <span className="text-[#475569]">of {formatBytes(storageTotal)}</span>
+                <span className="text-muted-foreground">{formatBytes(storageUsed)} used</span>
+                <span className="text-ink-2">of {formatBytes(storageTotal)}</span>
               </div>
 
               {/* Storage Breakdown */}
@@ -2557,7 +2557,7 @@ const FileManagerPage = () => {
                   { label: "Videos", value: storage?.breakdown?.videos || 0, color: "#EC4899" },
                   { label: "Other", value: storage?.breakdown?.other || 0, color: "#6B7280" },
                 ].map((item) => (
-                  <div key={item.label} className="flex items-center gap-2 text-xs text-[#94A3B8]">
+                  <div key={item.label} className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
                     <span>{item.label}</span>
                     <span className="ml-auto font-medium">
@@ -2569,7 +2569,7 @@ const FileManagerPage = () => {
 
               <Button
                 variant="outline"
-                className="w-full mt-4 rounded-md border-[#FBBF24]/30 text-[#D97706] hover:bg-[#D97706]/10 hover:border-[#FBBF24]"
+                className="w-full mt-4 rounded-md border-warning/30 text-warning-ink hover:bg-warning/10 hover:border-warning"
               >
                 <Zap size={14} className="mr-2" />
                 Upgrade Storage
@@ -2580,11 +2580,11 @@ const FileManagerPage = () => {
           {/* Main Content */}
           <div className="file-manager-main flex-1 flex flex-col overflow-hidden">
             {/* Mobile-only nav tabs + upload */}
-            <div className="flex md:hidden items-center gap-2 px-3 py-2 bg-white border-b border-[rgba(15,23,42,0.06)] overflow-x-auto">
+            <div className="flex md:hidden items-center gap-2 px-3 py-2 bg-card border-b border-[rgba(15,23,42,0.06)] overflow-x-auto">
               <Button
                 onClick={handleUploadClick}
                 size="sm"
-                className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md flex-shrink-0"
+                className="bg-primary hover:bg-primary/90 text-white rounded-md flex-shrink-0"
               >
                 <Upload size={14} className="mr-1" />
                 Upload
@@ -2612,8 +2612,8 @@ const FileManagerPage = () => {
                   className={cn(
                     "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap flex-shrink-0 transition-colors",
                     activeTab === item.id
-                      ? "bg-[#6c5ce7]/10 text-[#6c5ce7]"
-                      : "text-[#475569] hover:bg-[#F8FAFC]"
+                      ? "bg-primary/10 text-primary"
+                      : "text-ink-2 hover:bg-soft"
                   )}
                 >
                   <item.icon size={14} />
@@ -2623,23 +2623,23 @@ const FileManagerPage = () => {
             </div>
 
             {/* Toolbar */}
-            <div className="file-manager-toolbar px-3 py-2 sm:px-6 sm:py-4 bg-white border-b border-[rgba(15,23,42,0.06)]">
+            <div className="file-manager-toolbar px-3 py-2 sm:px-6 sm:py-4 bg-card border-b border-[rgba(15,23,42,0.06)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
                 {/* Search */}
                 <div className="relative flex-1 sm:max-w-md">
-                  <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569]" />
+                  <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-2" />
                   <Input
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search files and folders..."
-                    className="h-11 pl-11 pr-4 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#8b5cf6] focus:ring-2 focus:ring-[#8b5cf6]/20"
+                    className="h-11 pl-11 pr-4 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   {searchTerm && (
                     <button
                       onClick={() => setSearchTerm("")}
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-white/10"
                     >
-                      <X size={14} className="text-[#475569]" />
+                      <X size={14} className="text-ink-2" />
                     </button>
                   )}
                 </div>
@@ -2651,19 +2651,19 @@ const FileManagerPage = () => {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
-                      className="flex items-center gap-2 px-4 py-2 bg-[#6c5ce7]/10 rounded-md"
+                      className="flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-md"
                     >
-                      <span className="text-sm font-medium text-[#6c5ce7]">
+                      <span className="text-sm font-medium text-primary">
                         {selectedItems.length} selected
                       </span>
-                      <div className="h-4 w-px bg-[#6c5ce7]/30" />
+                      <div className="h-4 w-px bg-primary/30" />
                       {!isTrashView ? (
                         <>
-                          <Button variant="ghost" size="sm" className="h-8 rounded-md text-[#6c5ce7]">
+                          <Button variant="ghost" size="sm" className="h-8 rounded-md text-primary">
                             <Download size={14} className="mr-1" />
                             Download
                           </Button>
-                          <Button variant="ghost" size="sm" className="h-8 rounded-md text-[#6c5ce7]">
+                          <Button variant="ghost" size="sm" className="h-8 rounded-md text-primary">
                             <Share2 size={14} className="mr-1" />
                             Share
                           </Button>
@@ -2672,7 +2672,7 @@ const FileManagerPage = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-8 rounded-md text-[#6c5ce7]"
+                          className="h-8 rounded-md text-primary"
                           onClick={handleBulkRestore}
                         >
                           <RotateCcw size={14} className="mr-1" />
@@ -2690,9 +2690,9 @@ const FileManagerPage = () => {
                       </Button>
                       <button
                         onClick={() => setSelectedItems([])}
-                        className="p-1 rounded-md hover:bg-[#6c5ce7]/20"
+                        className="p-1 rounded-md hover:bg-primary/20"
                       >
-                        <X size={14} className="text-[#6c5ce7]" />
+                        <X size={14} className="text-primary" />
                       </button>
                     </motion.div>
                   )}
@@ -2710,7 +2710,7 @@ const FileManagerPage = () => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 rounded-md">
                       <div className="p-2">
-                        <p className="text-xs font-semibold text-[#475569] uppercase mb-2">File Type</p>
+                        <p className="text-xs font-semibold text-ink-2 uppercase mb-2">File Type</p>
                         {["All Files", "Documents", "Images", "Videos", "Audio"].map((type) => (
                           <DropdownMenuItem key={type} className="rounded-md">
                             {type}
@@ -2748,7 +2748,7 @@ const FileManagerPage = () => {
                         >
                           {option.label}
                           {sortBy === option.id && (
-                            <Check size={14} className="text-[#6c5ce7]" />
+                            <Check size={14} className="text-primary" />
                           )}
                         </DropdownMenuItem>
                       ))}
@@ -2762,8 +2762,8 @@ const FileManagerPage = () => {
                       className={cn(
                         "p-2 rounded-md transition-all",
                         viewMode === "grid"
-                          ? "bg-white text-[#6c5ce7] shadow-sm"
-                          : "text-[#94A3B8] hover:text-slate-200"
+                          ? "bg-card text-primary shadow-sm"
+                          : "text-muted-foreground hover:text-slate-200"
                       )}
                     >
                       <LayoutGrid size={18} />
@@ -2773,8 +2773,8 @@ const FileManagerPage = () => {
                       className={cn(
                         "p-2 rounded-md transition-all",
                         viewMode === "list"
-                          ? "bg-white text-[#6c5ce7] shadow-sm"
-                          : "text-[#94A3B8] hover:text-slate-200"
+                          ? "bg-card text-primary shadow-sm"
+                          : "text-muted-foreground hover:text-slate-200"
                       )}
                     >
                       <List size={18} />
@@ -2826,8 +2826,8 @@ const FileManagerPage = () => {
               {filteredFolders.length > 0 && (
                 <div className="mb-8">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-[#0F172A]">Folders</h2>
-                    <span className="text-sm text-[#94A3B8]">{filteredFolders.length} folders</span>
+                    <h2 className="text-lg font-semibold text-foreground">Folders</h2>
+                    <span className="text-sm text-muted-foreground">{filteredFolders.length} folders</span>
                   </div>
 
                   {viewMode === "grid" ? (
@@ -2882,8 +2882,8 @@ const FileManagerPage = () => {
               {filteredFiles.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-[#0F172A]">Files</h2>
-                    <span className="text-sm text-[#94A3B8]">{filteredFiles.length} files</span>
+                    <h2 className="text-lg font-semibold text-foreground">Files</h2>
+                    <span className="text-sm text-muted-foreground">{filteredFiles.length} files</span>
                   </div>
 
                   {viewMode === "grid" ? (
@@ -2944,10 +2944,10 @@ const FileManagerPage = () => {
                   className="flex flex-col items-center justify-center py-20"
                 >
                   <div className="w-24 h-24 rounded-3xl bg-white/5 flex items-center justify-center mb-6">
-                    <Folder size={48} className="text-[#475569]" />
+                    <Folder size={48} className="text-ink-2" />
                   </div>
-                  <h3 className="text-xl font-semibold text-[#0F172A] mb-2">No files found</h3>
-                  <p className="text-[#94A3B8] text-center max-w-md mb-6">
+                  <h3 className="text-xl font-semibold text-foreground mb-2">No files found</h3>
+                  <p className="text-muted-foreground text-center max-w-md mb-6">
                     {isTrashView
                       ? "Trash is empty. Permanently deleted items disappear from here."
                       : searchTerm
@@ -2958,7 +2958,7 @@ const FileManagerPage = () => {
                     <div className="flex gap-3">
                       <Button
                         onClick={handleUploadClick}
-                        className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+                        className="bg-primary hover:bg-primary/90 text-white rounded-md"
                       >
                         <Upload size={16} className="mr-2" />
                         Upload Files
@@ -3029,7 +3029,7 @@ const FileManagerPage = () => {
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <AlertDialogContent className="rounded-md">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-[#0F172A]">
+            <AlertDialogTitle className="text-foreground">
               {isTrashView ? `Delete ${deleteItem?.type} permanently?` : `Delete ${deleteItem?.type}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -3042,7 +3042,7 @@ const FileManagerPage = () => {
             <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-red-500 hover:bg-red-600 text-[#0F172A] rounded-md"
+              className="bg-red-500 hover:bg-red-600 text-foreground rounded-md"
             >
               <Trash2 size={16} className="mr-2" />
               {isTrashView ? "Delete Permanently" : "Delete"}

@@ -64,7 +64,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
               const isSelected = selectedIds.includes(employee.id);
 
               return (
-                <tr key={employee.id} style={isSelected ? { background: '#f7f5ff' } : undefined}>
+                <tr key={employee.id} style={isSelected ? { background: 'hsl(var(--soft))' } : undefined}>
                   <td>
                     <Checkbox
                       checked={isSelected}
@@ -74,7 +74,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                   </td>
                   <td>
                     <div className="at-emp">
-                      <span className="at-avatar" style={{ background: '#efeaff', color: '#6c5ce7' }}>
+                      <span className="at-avatar" style={{ background: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))' }}>
                         {getInitials(employee.firstName, employee.lastName)}
                       </span>
                       <div>
@@ -93,11 +93,11 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
                   <td>{format(employee.joinDate, 'MMM d, yyyy')}</td>
                   <td>
                     <div className="at-emp">
-                      <a href={`mailto:${employee.email}`} aria-label={`Email ${employee.firstName}`} style={{ color: '#6c5ce7' }}>
+                      <a href={`mailto:${employee.email}`} aria-label={`Email ${employee.firstName}`} style={{ color: 'hsl(var(--primary))' }}>
                         <i className="fa-regular fa-envelope" aria-hidden="true" />
                       </a>
                       {employee.phone ? (
-                        <a href={`tel:${employee.phone}`} aria-label={`Call ${employee.firstName}`} style={{ color: '#6c5ce7' }}>
+                        <a href={`tel:${employee.phone}`} aria-label={`Call ${employee.firstName}`} style={{ color: 'hsl(var(--primary))' }}>
                           <i className="fa-solid fa-phone" aria-hidden="true" />
                         </a>
                       ) : null}
@@ -132,7 +132,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = ({
             })}
             {employees.length === 0 && (
               <tr>
-                <td colSpan={8} style={{ textAlign: 'center', color: '#8a8aa8', padding: '28px 12px' }}>
+                <td colSpan={8} style={{ textAlign: 'center', color: 'hsl(var(--muted-foreground))', padding: '28px 12px' }}>
                   No employees to display.
                 </td>
               </tr>

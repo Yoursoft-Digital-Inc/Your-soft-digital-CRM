@@ -169,8 +169,8 @@ function StatCard({
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-[#f1f0f8] py-2 last:border-b-0">
-      <span className="text-xs text-[#6a6a8a]">{label}</span>
-      <span className="max-w-[62%] break-words text-right text-xs font-semibold text-[#141428]">{value}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="max-w-[62%] break-words text-right text-xs font-semibold text-foreground">{value}</span>
     </div>
   );
 }
@@ -556,8 +556,8 @@ export default function ProjectDetailPage() {
   })();
 
   const taskSuggestionChip =
-    "inline-flex items-center gap-1.5 rounded-[10px] border border-[#e4e1f3] bg-white px-3 py-1.5 text-xs font-semibold text-[#1a1a2e] transition-colors hover:border-[#c9c0f5] hover:text-[#4413f6]";
-  const softTile = "rounded-[12px] border border-[#eceafb] bg-white p-4 shadow-[0_1px_3px_rgba(30,20,90,0.04)]";
+    "inline-flex items-center gap-1.5 rounded-[10px] border border-primary/20 bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-line-2 hover:text-primary";
+  const softTile = "rounded-[12px] border border-border bg-card p-4 shadow-[0_1px_3px_rgba(30,20,90,0.04)]";
 
   return (
     <div className="content-area pd-page">
@@ -582,7 +582,7 @@ export default function ProjectDetailPage() {
                 </span>
               ) : null}
             </div>
-            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8aa8]">{getProjectCode(project)}</p>
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{getProjectCode(project)}</p>
             <h1 className="ir-title">{project.name}</h1>
             <p className="ir-subtitle">
               {getProjectClientName(project)}
@@ -649,9 +649,9 @@ export default function ProjectDetailPage() {
       </div>
 
       {isMobile && (
-        <div className="sticky top-3 z-20 mb-4 overflow-x-auto rounded-2xl bg-white p-2 shadow-[0_2px_10px_rgba(30,30,63,0.06)]">
+        <div className="sticky top-3 z-20 mb-4 overflow-x-auto rounded-2xl bg-card p-2 shadow-[0_2px_10px_rgba(30,30,63,0.06)]">
           <Tabs value={mobileSection} onValueChange={(value) => scrollToSection(value as "overview" | "tasks" | "files" | "timeline")}>
-            <TabsList className="inline-flex w-max rounded-2xl bg-[#f7f7fb]">
+            <TabsList className="inline-flex w-max rounded-2xl bg-soft">
               <TabsTrigger value="overview" className="rounded-xl px-4">Overview</TabsTrigger>
               <TabsTrigger value="tasks" className="rounded-xl px-4">Tasks</TabsTrigger>
               <TabsTrigger value="files" className="rounded-xl px-4">Files</TabsTrigger>
@@ -722,7 +722,7 @@ export default function ProjectDetailPage() {
             <div className="mt-5 grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
               <div className="space-y-4">
                 <div className={softTile}>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Draft Status</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Draft Status</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="rp-tag blue">{liveInvoice ? liveInvoiceStatus.replace(/_/g, " ") : "Draft pending"}</span>
                     <span className="rp-tag green">{isCompletedJob ? "Ready for review" : "Auto-sync active"}</span>
@@ -759,26 +759,26 @@ export default function ProjectDetailPage() {
                 </div>
 
                 {missedBillingAmount > 0 ? (
-                  <div className="rounded-[14px] border border-[#fde9c8] bg-[#fffaf2] p-4">
+                  <div className="rounded-[14px] border border-[#fde9c8] bg-warning-soft p-4">
                     <div className="flex items-start gap-3">
                       <div className="ir-stat-icon orange">
                         <i className="fa-solid fa-circle-exclamation" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#141428]">
+                        <p className="text-sm font-bold text-foreground">
                           You forgot to bill {formatCurrency(missedBillingAmount, currencyCode)}
                         </p>
-                        <p className="mt-1 text-xs text-[#8a8aa8]">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           Some labor or add-ons are still outside the live invoice draft.
                         </p>
                         <div className="mt-3 space-y-2">
                           {missedBillingRows.map((row) => (
                             <div
                               key={row.label}
-                              className="flex items-center justify-between rounded-[10px] border border-[#f3ead9] bg-white px-3 py-2 text-xs"
+                              className="flex items-center justify-between rounded-[10px] border border-[#f3ead9] bg-card px-3 py-2 text-xs"
                             >
-                              <span className="text-[#6a6a8a]">{row.label}</span>
-                              <span className="font-semibold text-[#141428]">{formatCurrency(row.value, currencyCode)}</span>
+                              <span className="text-muted-foreground">{row.label}</span>
+                              <span className="font-semibold text-foreground">{formatCurrency(row.value, currencyCode)}</span>
                             </div>
                           ))}
                         </div>
@@ -799,7 +799,7 @@ export default function ProjectDetailPage() {
 
                 {invoiceSuggestions.length > 0 ? (
                   <div className={softTile}>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Smart Suggestions</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Smart Suggestions</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {invoiceSuggestions.map((suggestion) => (
                         <button
@@ -808,7 +808,7 @@ export default function ProjectDetailPage() {
                           className={taskSuggestionChip}
                           onClick={() => navigate(`/projects/${id}/edit`)}
                         >
-                          <i className="fa-solid fa-wand-magic-sparkles text-[#4413f6]" aria-hidden="true" />
+                          <i className="fa-solid fa-wand-magic-sparkles text-primary" aria-hidden="true" />
                           {suggestion}
                         </button>
                       ))}
@@ -819,10 +819,10 @@ export default function ProjectDetailPage() {
 
               <div>
                 {!liveInvoice ? (
-                  <div className="flex h-full flex-col items-center justify-center rounded-[14px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-6 py-12 text-center">
-                    <i className="fa-regular fa-file-lines text-3xl text-[#a0a0b8]" aria-hidden="true" />
-                    <h3 className="mt-4 text-base font-bold text-[#141428]">Invoice draft is being prepared</h3>
-                    <p className="mt-2 max-w-sm text-xs text-[#8a8aa8]">
+                  <div className="flex h-full flex-col items-center justify-center rounded-[14px] border border-dashed border-primary/20 bg-primary-soft px-6 py-12 text-center">
+                    <i className="fa-regular fa-file-lines text-3xl text-muted-foreground" aria-hidden="true" />
+                    <h3 className="mt-4 text-base font-bold text-foreground">Invoice draft is being prepared</h3>
+                    <p className="mt-2 max-w-sm text-xs text-muted-foreground">
                       Link this job to a client estimate and the invoice preview will appear here automatically.
                     </p>
                   </div>
@@ -830,7 +830,7 @@ export default function ProjectDetailPage() {
                   <div className="ci-preview">
                     <div className="ci-preview-top">
                       <div className="ci-preview-brand">
-                        <i className="fa-solid fa-house-chimney text-xl text-[#4413f6]" aria-hidden="true" />
+                        <i className="fa-solid fa-house-chimney text-xl text-primary" aria-hidden="true" />
                         <div>
                           <strong>{readText(liveInvoice.invoiceNumber) || "Draft invoice"}</strong>
                           <span>{isCompletedJob ? "Final values locked" : "Live draft"}</span>
@@ -914,23 +914,23 @@ export default function ProjectDetailPage() {
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className={softTile}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Crew Assigned</p>
-                <p className="mt-2 text-base font-bold text-[#141428]">{crewSummary}</p>
-                <p className="mt-1 text-xs text-[#8a8aa8]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Crew Assigned</p>
+                <p className="mt-2 text-base font-bold text-foreground">{crewSummary}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
                   {hasCrewAssignment ? "Crew assignment captured for this job" : "Assign a crew when production is ready"}
                 </p>
               </div>
 
               <div className={softTile}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Work Status</p>
-                <p className="mt-2 text-base font-bold text-[#141428]">{workStatus}</p>
-                <p className="mt-1 text-xs text-[#8a8aa8]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Work Status</p>
+                <p className="mt-2 text-base font-bold text-foreground">{workStatus}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
                   {stageKey === "production" ? "This job is currently in field operations." : "Move the job to Production when crews are scheduled."}
                 </p>
               </div>
 
               <div className={softTile}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Permit</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Permit</p>
                 <div className="mt-2">
                   <span className={`rp-tag ${getToneTag(permit.tone)}`}>{permit.label}</span>
                 </div>
@@ -942,7 +942,7 @@ export default function ProjectDetailPage() {
               </div>
 
               <div className={softTile}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Insurance</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Insurance</p>
                 <div className="mt-2">
                   <span className={`rp-tag ${getToneTag(insurance.tone)}`}>{insurance.label}</span>
                 </div>
@@ -956,7 +956,7 @@ export default function ProjectDetailPage() {
 
             <div className="mt-4 grid gap-4 xl:grid-cols-2">
               <div className={softTile}>
-                <h3 className="text-sm font-bold text-[#141428]">Field Snapshot</h3>
+                <h3 className="text-sm font-bold text-foreground">Field Snapshot</h3>
                 <div className="mt-3">
                   <DetailRow label="Start Date" value={formatTimelineDate(startDate)} />
                   <DetailRow label="Target Finish" value={formatTimelineDate(dueDate)} />
@@ -968,17 +968,17 @@ export default function ProjectDetailPage() {
               </div>
 
               <div className="flex flex-col gap-4">
-                <div className="rounded-[14px] border border-[#eceafb] bg-[#fbfaff] p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4413f6]">Overview</p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#3a3a3a]">
+                <div className="rounded-[14px] border border-border bg-primary-soft p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-primary">Overview</p>
+                  <p className="mt-2 text-xs leading-relaxed text-foreground">
                     {stageMeta.description}. Current next step:{" "}
-                    <span className="font-bold text-[#141428]">{getNextAction(project)}</span>.
+                    <span className="font-bold text-foreground">{getNextAction(project)}</span>.
                   </p>
                 </div>
 
                 {members.length > 0 ? (
                   <div className={softTile}>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Assigned Team</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Assigned Team</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {members.slice(0, 8).map((member) => (
                         <span key={readText(member.id) || getMemberName(member)} className="rp-tag purple">
@@ -1055,15 +1055,15 @@ export default function ProjectDetailPage() {
 
             <div className="mt-4">
               {loadingTasks ? (
-                <div className="flex items-center justify-center py-10 text-sm text-[#8a8aa8]">
-                  <i className="fa-solid fa-circle-notch fa-spin mr-2 text-[#4413f6]" aria-hidden="true" />
+                <div className="flex items-center justify-center py-10 text-sm text-muted-foreground">
+                  <i className="fa-solid fa-circle-notch fa-spin mr-2 text-primary" aria-hidden="true" />
                   Loading roofing tasks...
                 </div>
               ) : displayTasks.length === 0 ? (
-                <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-6 py-12 text-center">
-                  <i className="fa-regular fa-square-check text-3xl text-[#a0a0b8]" aria-hidden="true" />
-                  <h3 className="mt-3 text-base font-bold text-[#141428]">No tasks on this job yet</h3>
-                  <p className="mt-2 max-w-md text-xs text-[#8a8aa8]">
+                <div className="flex flex-col items-center rounded-[14px] border border-dashed border-primary/20 bg-primary-soft px-6 py-12 text-center">
+                  <i className="fa-regular fa-square-check text-3xl text-muted-foreground" aria-hidden="true" />
+                  <h3 className="mt-3 text-base font-bold text-foreground">No tasks on this job yet</h3>
+                  <p className="mt-2 max-w-md text-xs text-muted-foreground">
                     Start with inspection, permit submission, or material ordering so the crew has a clear next step.
                   </p>
                 </div>
@@ -1072,7 +1072,7 @@ export default function ProjectDetailPage() {
                   {displayTasks.map((task, index) => (
                     <div
                       key={readText(task.id) || `${task.normalizedTitle}-${index}`}
-                      className="rounded-[14px] border border-[#ececf4] bg-white p-4 shadow-[0_2px_8px_rgba(30,30,63,0.03)] transition-shadow hover:border-[#d9d4f8] hover:shadow-[0_8px_18px_rgba(108,92,231,0.08)]"
+                      className="rounded-[14px] border border-border bg-card p-4 shadow-[0_2px_8px_rgba(30,30,63,0.03)] transition-shadow hover:border-primary/20 hover:shadow-[0_8px_18px_rgba(108,92,231,0.08)]"
                     >
                       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                         <div className="min-w-0">
@@ -1080,24 +1080,24 @@ export default function ProjectDetailPage() {
                             <span className={`rp-tag ${getTaskStatusTone(task.status)}`}>{task.statusLabel}</span>
                             <span className={`rp-tag ${getTaskPriorityTone(task.priority)}`}>{readText(task.priority) || "Medium"}</span>
                           </div>
-                          <h3 className="mt-2 text-sm font-bold text-[#141428]">{task.normalizedTitle}</h3>
+                          <h3 className="mt-2 text-sm font-bold text-foreground">{task.normalizedTitle}</h3>
                           {readText(task.description) ? (
-                            <p className="mt-1 text-xs text-[#6a6a8a]">{readText(task.description)}</p>
+                            <p className="mt-1 text-xs text-muted-foreground">{readText(task.description)}</p>
                           ) : null}
                         </div>
 
                         <div className="grid gap-2 sm:grid-cols-3 lg:min-w-[360px]">
-                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Due</p>
-                            <p className="mt-1 text-xs font-semibold text-[#141428]">{formatTimelineDate(readText(task.dueDate))}</p>
+                          <div className="rounded-[10px] bg-soft px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Due</p>
+                            <p className="mt-1 text-xs font-semibold text-foreground">{formatTimelineDate(readText(task.dueDate))}</p>
                           </div>
-                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Assignee</p>
-                            <p className="mt-1 truncate text-xs font-semibold text-[#141428]">{getAssigneeLabel(task)}</p>
+                          <div className="rounded-[10px] bg-soft px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Assignee</p>
+                            <p className="mt-1 truncate text-xs font-semibold text-foreground">{getAssigneeLabel(task)}</p>
                           </div>
-                          <div className="rounded-[10px] bg-[#f7f7fb] px-3 py-2">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a8aa8]">Relative</p>
-                            <p className="mt-1 text-xs font-semibold text-[#141428]">{formatRelativeTimeline(readText(task.dueDate))}</p>
+                          <div className="rounded-[10px] bg-soft px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Relative</p>
+                            <p className="mt-1 text-xs font-semibold text-foreground">{formatRelativeTimeline(readText(task.dueDate))}</p>
                           </div>
                         </div>
                       </div>
@@ -1132,18 +1132,18 @@ export default function ProjectDetailPage() {
 
             <div className="mt-4">
               {loadingFiles ? (
-                <div className="flex items-center justify-center py-10 text-sm text-[#8a8aa8]">
-                  <i className="fa-solid fa-circle-notch fa-spin mr-2 text-[#4413f6]" aria-hidden="true" />
+                <div className="flex items-center justify-center py-10 text-sm text-muted-foreground">
+                  <i className="fa-solid fa-circle-notch fa-spin mr-2 text-primary" aria-hidden="true" />
                   Loading job files...
                 </div>
               ) : (
                 <div className="grid gap-4 xl:grid-cols-2">
                   {groupedFiles.map((group) => (
-                    <div key={group.key} className="rounded-[14px] border border-[#ececf4] bg-white p-4">
+                    <div key={group.key} className="rounded-[14px] border border-border bg-card p-4">
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <h3 className="text-sm font-bold text-[#141428]">{getCategoryGroupLabel(group.key)}</h3>
-                          <p className="mt-1 text-xs text-[#8a8aa8]">
+                          <h3 className="text-sm font-bold text-foreground">{getCategoryGroupLabel(group.key)}</h3>
+                          <p className="mt-1 text-xs text-muted-foreground">
                             {group.items.length} file{group.items.length === 1 ? "" : "s"}
                           </p>
                         </div>
@@ -1152,22 +1152,22 @@ export default function ProjectDetailPage() {
 
                       <div className="mt-3 space-y-3">
                         {group.items.length === 0 ? (
-                          <div className="rounded-[10px] border border-dashed border-[#ddd6f3] bg-[#fbfaff] px-3 py-4 text-center text-xs text-[#a0a0b8]">
+                          <div className="rounded-[10px] border border-dashed border-primary/20 bg-primary-soft px-3 py-4 text-center text-xs text-muted-foreground">
                             No {group.label.toLowerCase()} files yet
                           </div>
                         ) : (
                           group.items.map((item) => (
                             <div
                               key={item.id}
-                              className="flex items-start justify-between gap-3 rounded-[10px] border border-[#f1f0f8] bg-[#fbfaff] p-3"
+                              className="flex items-start justify-between gap-3 rounded-[10px] border border-[#f1f0f8] bg-primary-soft p-3"
                             >
                               <div className="flex min-w-0 items-center gap-2">
-                                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] bg-white text-[#4413f6] shadow-[0_1px_3px_rgba(30,20,90,0.06)]">
+                                <div className="flex h-9 w-9 flex-none items-center justify-center rounded-[8px] bg-card text-primary shadow-[0_1px_3px_rgba(30,20,90,0.06)]">
                                   <i className="fa-regular fa-file-lines" aria-hidden="true" />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="truncate text-xs font-bold text-[#141428]">{item.title}</p>
-                                  <p className="text-[11px] text-[#8a8aa8]">
+                                  <p className="truncate text-xs font-bold text-foreground">{item.title}</p>
+                                  <p className="text-[11px] text-muted-foreground">
                                     {item.sourceLabel} • {item.dateLabel}
                                   </p>
                                 </div>
@@ -1178,7 +1178,7 @@ export default function ProjectDetailPage() {
                                   href={item.href}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="rounded-[8px] border border-[#e4e1f3] bg-white p-2 text-[#4413f6] transition-colors hover:border-[#c9c0f5]"
+                                  className="rounded-[8px] border border-primary/20 bg-card p-2 text-primary transition-colors hover:border-line-2"
                                 >
                                   <i className="fa-solid fa-download" aria-hidden="true" />
                                 </a>
@@ -1258,7 +1258,7 @@ export default function ProjectDetailPage() {
             <div className="ir-progress-track">
               <span style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }} />
             </div>
-            <p className="mt-2 text-[11px] text-[#8a8aa8]">{formatRelativeTimeline(dueDate)}</p>
+            <p className="mt-2 text-[11px] text-muted-foreground">{formatRelativeTimeline(dueDate)}</p>
           </article>
 
           {stageOptions.length > 0 ? (
@@ -1280,7 +1280,7 @@ export default function ProjectDetailPage() {
                   ))}
                 </select>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-[#8a8aa8]">
+              <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
                 {updatingStage
                   ? "Running stage workflow..."
                   : "Changing this stage triggers project tasks, billing, and follow-up automation."}
@@ -1328,7 +1328,7 @@ export default function ProjectDetailPage() {
       </div>
 
       {isMobile ? (
-        <div className="fixed inset-x-4 bottom-4 z-40 grid grid-cols-3 gap-2 rounded-2xl border border-[#ececf4] bg-white/95 p-2 shadow-2xl backdrop-blur">
+        <div className="fixed inset-x-4 bottom-4 z-40 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-white/95 p-2 shadow-2xl backdrop-blur">
           <button type="button" className="ir-btn-ghost justify-center" onClick={() => navigate(`/projects/${id}/edit`)}>
             <i className="fa-solid fa-pen" aria-hidden="true" />
             Update

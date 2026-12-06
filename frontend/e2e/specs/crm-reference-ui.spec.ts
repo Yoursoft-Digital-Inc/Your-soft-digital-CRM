@@ -1243,7 +1243,7 @@ test.describe("TK-0100 mailbox password controls", () => {
   }
 
   function saveButton(page: Page, protocol: typeof protocols[number]) {
-    return page.locator("div.rounded-md.border.bg-white.p-6")
+    return page.locator("div.rounded-md.border.bg-card.p-6")
       .filter({ has: page.getByRole("heading", { name: `Personal ${protocol} Configuration`, exact: true }) })
       .getByRole("button", { name: "Save changes", exact: true });
   }

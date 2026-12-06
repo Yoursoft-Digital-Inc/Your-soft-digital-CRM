@@ -106,7 +106,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
         }
       >
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold text-[#0F172A]">
+          <DialogTitle className="text-xl font-semibold text-foreground">
             Request Time Off
           </DialogTitle>
           <DialogDescription>
@@ -168,7 +168,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
                     <FormLabel>Start Date</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input 
                           {...field} 
                           type="date" 
@@ -190,7 +190,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
                     <FormLabel>End Date</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input 
                           {...field} 
                           type="date" 
@@ -207,10 +207,10 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
 
             {/* Duration Summary */}
             {totalDays > 0 && (
-              <div className="bg-[#6c5ce7]/10 rounded-md p-4">
+              <div className="bg-primary/10 rounded-md p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-200">Total Duration</span>
-                  <span className="text-xl font-bold text-[#6c5ce7]">
+                  <span className="text-xl font-bold text-primary">
                     {totalDays} business day{totalDays !== 1 ? 's' : ''}
                   </span>
                 </div>
@@ -253,7 +253,7 @@ export const AddLeaveRequestDialog: React.FC<AddLeaveRequestDialogProps> = ({
               </Button>
               <Button 
                 type="submit"
-                className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"
+                className="bg-primary hover:bg-primary/90 text-white"
                 disabled={isSubmitting || Boolean(selectedBalance && selectedBalance.type !== 'unpaid' && totalDays > selectedBalance.available)}
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Request'}

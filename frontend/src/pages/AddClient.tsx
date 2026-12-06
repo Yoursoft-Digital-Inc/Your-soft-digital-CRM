@@ -449,7 +449,7 @@ const StyledCard = ({
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay }}
     className={cn(
-      "bg-white rounded-xl border border-[#eef2fb] overflow-hidden hover:border-[#b9d0ff] hover:shadow-lg  transition-all",
+      "bg-card rounded-xl border border-[#eef2fb] overflow-hidden hover:border-[#b9d0ff] hover:shadow-lg  transition-all",
       className
     )}
   >
@@ -471,10 +471,10 @@ const StyledCardHeader = ({
 }) => {
   // Meeting-form vocabulary: every section header uses the zf icon chip
   const colorClasses = {
-    teal: "bg-[#e8f0ff] text-[#1264ff]",
-    gold: "bg-[#e8f0ff] text-[#1264ff]",
-    navy: "bg-[#e8f0ff] text-[#1264ff]",
-    purple: "bg-[#e8f0ff] text-[#1264ff]",
+    teal: "bg-info-soft text-primary",
+    gold: "bg-info-soft text-primary",
+    navy: "bg-info-soft text-primary",
+    purple: "bg-info-soft text-primary",
   };
 
   return (
@@ -489,8 +489,8 @@ const StyledCardHeader = ({
           <Icon size={18} />
         </div>
         <div>
-          <h3 className="font-semibold text-[#0F172A]">{title}</h3>
-          {subtitle && <p className="text-xs text-[#475569]">{subtitle}</p>}
+          <h3 className="font-semibold text-foreground">{title}</h3>
+          {subtitle && <p className="text-xs text-ink-2">{subtitle}</p>}
         </div>
       </div>
     </div>
@@ -521,7 +521,7 @@ const StyledInput = ({
     <Input
       {...props}
       className={cn(
-        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 transition-all",
+        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all",
         error && "border-red-500 focus:border-red-500 focus:ring-red-500/20",
         props.className
       )}
@@ -558,7 +558,7 @@ const StyledSelect = ({
     </Label>
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className={cn(
-        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20",
+        "h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20",
         error && "border-red-500 focus:border-red-500 focus:ring-red-500/20"
       )}>
         <SelectValue placeholder={placeholder} />
@@ -568,7 +568,7 @@ const StyledSelect = ({
           <SelectItem
             key={option.value}
             value={option.value}
-            className="rounded-md focus:bg-[#1264ff]/10 focus:text-[#1264ff]"
+            className="rounded-md focus:bg-primary/10 focus:text-primary"
           >
             {option.label}
           </SelectItem>
@@ -779,7 +779,7 @@ const AddClientPage = () => {
   // Loading State
   if (isFetching) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC]">
+      <div className="min-h-screen bg-background">
         <main
 
         >
@@ -788,10 +788,10 @@ const AddClientPage = () => {
             animate={{ opacity: 1, scale: 1 }}
             className="text-center"
           >
-            <div className="w-16 h-16 rounded-md bg-[#1264ff]/10 flex items-center justify-center mx-auto mb-4">
-              <Loader2 className="w-8 h-8 text-[#1264ff] animate-spin" />
+            <div className="w-16 h-16 rounded-md bg-primary/10 flex items-center justify-center mx-auto mb-4">
+              <Loader2 className="w-8 h-8 text-primary animate-spin" />
             </div>
-            <p className="text-[#94A3B8] font-medium">Loading client data...</p>
+            <p className="text-muted-foreground font-medium">Loading client data...</p>
           </motion.div>
         </main>
       </div>
@@ -799,7 +799,7 @@ const AddClientPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-background">
 
       <main
 
@@ -815,7 +815,7 @@ const AddClientPage = () => {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => navigate("/client-list")}
-                className="p-2.5 rounded-md bg-white/5 text-[#475569] hover:bg-slate-200 transition-colors"
+                className="p-2.5 rounded-md bg-white/5 text-ink-2 hover:bg-slate-200 transition-colors"
               >
                 <ArrowLeft size={18} />
               </motion.button>
@@ -824,19 +824,19 @@ const AddClientPage = () => {
               <div className="hidden sm:flex items-center gap-2 text-sm">
                 <button
                   onClick={() => navigate("/dashboard")}
-                  className="text-[#475569] hover:text-[#1264ff] transition-colors"
+                  className="text-ink-2 hover:text-primary transition-colors"
                 >
                   Dashboard
                 </button>
-                <ChevronRight size={14} className="text-[#475569]" />
+                <ChevronRight size={14} className="text-ink-2" />
                 <button
                   onClick={() => navigate("/client-list")}
-                  className="text-[#475569] hover:text-[#1264ff] transition-colors"
+                  className="text-ink-2 hover:text-primary transition-colors"
                 >
                   Clients
                 </button>
-                <ChevronRight size={14} className="text-[#475569]" />
-                <span className="font-semibold text-[#1264ff]">
+                <ChevronRight size={14} className="text-ink-2" />
+                <span className="font-semibold text-primary">
                   {isEditMode ? "Edit Client" : "New Client"}
                 </span>
               </div>
@@ -845,7 +845,7 @@ const AddClientPage = () => {
             {/* Right Section - Actions */}
             <div className="flex items-center gap-3">
               <NotificationBell
-                buttonClassName="border-0 bg-white/5 p-2.5 text-[#475569] hover:bg-slate-200"
+                buttonClassName="border-0 bg-white/5 p-2.5 text-ink-2 hover:bg-slate-200"
                 iconSize={18}
               />
 
@@ -887,11 +887,11 @@ const AddClientPage = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl bg-[#f5f8ff] p-8 ring-1 ring-[#dfe7ff]"
+            className="relative overflow-hidden rounded-3xl bg-info-soft p-8 ring-1 ring-[#dfe7ff]"
           >
             {/* Background Decorations */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#1264ff]/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-[#7429f5]/10 rounded-full blur-3xl" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
+            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-primary/10 rounded-full blur-3xl" />
 
             <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               <div>
@@ -904,25 +904,25 @@ const AddClientPage = () => {
                   <span className="zf-header-icon">
                     <Users size={20} />
                   </span>
-                  <span className="text-[#1264ff] text-sm font-semibold">
+                  <span className="text-primary text-sm font-semibold">
                     Client Management
                   </span>
                 </motion.div>
-                <h1 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-2">
+                <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">
                   {isEditMode ? (
                     <>
                       Edit{" "}
-                      <span className="bg-gradient-to-r from-[#1264ff] to-[#7429f5] bg-clip-text text-transparent">
+                      <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
                         {formData.clientName || "Client"}
                       </span>
                     </>
                   ) : (
                     <>
-                      Add New <span className="bg-gradient-to-r from-[#1264ff] to-[#7429f5] bg-clip-text text-transparent">Client</span>
+                      Add New <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">Client</span>
                     </>
                   )}
                 </h1>
-                <p className="text-[#475569] text-lg max-w-xl">
+                <p className="text-ink-2 text-lg max-w-xl">
                   {isEditMode
                     ? "Update the client information below. All changes will be saved automatically."
                     : "Register a new business or individual client to your CRM system."}
@@ -935,7 +935,7 @@ const AddClientPage = () => {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.3 }}
-                  className="flex items-center gap-3 bg-white/70 backdrop-blur-sm border border-[#dfe7ff] rounded-2xl p-4"
+                  className="flex items-center gap-3 bg-white/70 backdrop-blur-sm border border-line-2 rounded-2xl p-4"
                 >
                   <div
                     className={cn(
@@ -954,8 +954,8 @@ const AddClientPage = () => {
                     )}
                   </div>
                   <div>
-                    <p className="text-xs text-[#475569]">Current Status</p>
-                    <p className="text-lg font-bold text-[#0F172A]">
+                    <p className="text-xs text-ink-2">Current Status</p>
+                    <p className="text-lg font-bold text-foreground">
                       {formData.status}
                     </p>
                   </div>
@@ -986,10 +986,10 @@ const AddClientPage = () => {
                         <motion.div
                           whileHover={{ scale: 1.05 }}
                           className={cn(
-                            "w-24 h-24 rounded-md border-2 border-dashed flex items-center justify-center overflow-hidden bg-[#F8FAFC] transition-all cursor-pointer",
+                            "w-24 h-24 rounded-md border-2 border-dashed flex items-center justify-center overflow-hidden bg-soft transition-all cursor-pointer",
                             previewImage
-                              ? "border-[#1264ff]"
-                              : "border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/50"
+                              ? "border-primary"
+                              : "border-[rgba(15,23,42,0.06)] hover:border-primary/50"
                           )}
                         >
                           {previewImage ? (
@@ -999,7 +999,7 @@ const AddClientPage = () => {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <ImageIcon className="text-[#475569] w-8 h-8" />
+                            <ImageIcon className="text-ink-2 w-8 h-8" />
                           )}
                         </motion.div>
                         <input
@@ -1008,15 +1008,15 @@ const AddClientPage = () => {
                           onChange={handleImageChange}
                           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         />
-                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-[#1264ff] text-white rounded-lg flex items-center justify-center pointer-events-none">
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center pointer-events-none">
                           <Upload size={14} />
                         </div>
                       </div>
                       <div>
-                        <h3 className="font-semibold text-[#0F172A]">
+                        <h3 className="font-semibold text-foreground">
                           Client Logo / Photo
                         </h3>
-                        <p className="text-sm text-[#475569] mt-1">
+                        <p className="text-sm text-ink-2 mt-1">
                           Supports JPG, PNG (Max 10KB)
                         </p>
                         {previewImage && (
@@ -1200,8 +1200,8 @@ const AddClientPage = () => {
                                 });
                               }
                             }
-                            className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 transition-all"
-                            iconClassName="text-[#475569]"
+                            className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                            iconClassName="text-ink-2"
                           />
                         </div>
                         <Input
@@ -1209,7 +1209,7 @@ const AddClientPage = () => {
                           placeholder="Suite 100 (Optional)"
                           value={formData.billingAddressLine2}
                           onChange={handleInputChange}
-                          className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                          className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                         />
                       </div>
 
@@ -1253,7 +1253,7 @@ const AddClientPage = () => {
                         <Input
                           value="Canada"
                           disabled
-                          className="h-11 rounded-md bg-[#F8FAFC] border-[rgba(15,23,42,0.06)]"
+                          className="h-11 rounded-md bg-soft border-[rgba(15,23,42,0.06)]"
                         />
                       </div>
                     </div>
@@ -1278,7 +1278,7 @@ const AddClientPage = () => {
                         placeholder="Internal notes about this client..."
                         value={formData.notes}
                         onChange={handleInputChange}
-                        className="min-h-[120px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
+                        className="min-h-[120px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
                       />
                     </div>
                   </div>
@@ -1574,13 +1574,13 @@ const AddClientPage = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-[#475569]">HOA Restrictions</Label>
+                      <Label className="text-sm font-medium text-ink-2">HOA Restrictions</Label>
                       <Textarea
                         id="hoaRestrictions"
                         placeholder="Any HOA restrictions or requirements..."
                         value={formData.hoaRestrictions}
                         onChange={handleInputChange}
-                        className="min-h-[60px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                        className="min-h-[60px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1660,17 +1660,17 @@ const AddClientPage = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="bg-[#e8f0ff] border border-[#dfe7ff] rounded-2xl p-5"
+                    className="bg-info-soft border border-line-2 rounded-2xl p-5"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center flex-shrink-0">
-                        <CheckCircle2 size={18} className="text-[#1264ff]" />
+                      <div className="w-10 h-10 rounded-xl bg-card flex items-center justify-center flex-shrink-0">
+                        <CheckCircle2 size={18} className="text-primary" />
                       </div>
                       <div>
-                        <h4 className="font-semibold text-[#0F172A]">
+                        <h4 className="font-semibold text-foreground">
                           Editing Mode
                         </h4>
-                        <p className="text-sm text-[#94A3B8] mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           You are editing an existing client record. Click
                           "Update Client" to save your changes.
                         </p>
@@ -1684,17 +1684,17 @@ const AddClientPage = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="bg-[#f5f8ff] border border-[#dfe7ff] rounded-2xl p-5"
+                  className="bg-info-soft border border-line-2 rounded-2xl p-5"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center flex-shrink-0">
-                      <Sparkles size={18} className="text-[#7429f5]" />
+                    <div className="w-10 h-10 rounded-xl bg-card flex items-center justify-center flex-shrink-0">
+                      <Sparkles size={18} className="text-primary" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-[#0F172A]">
+                      <h4 className="font-semibold text-foreground">
                         Quick Tips
                       </h4>
-                      <ul className="text-sm text-[#94A3B8] mt-2 space-y-1">
+                      <ul className="text-sm text-muted-foreground mt-2 space-y-1">
                         <li>• Fields marked with * are required</li>
                         <li>• GST/HST format: 12345 6789 RT0001</li>
                         <li>• Postal code format: A1A 1A1</li>
@@ -1738,22 +1738,22 @@ const AddClientPage = () => {
         </div>
 
         {/* Footer */}
-        <footer className="mt-6 hidden border-t border-[rgba(15,23,42,0.06)] bg-white px-6 py-4 md:block">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#475569] max-w-7xl mx-auto">
+        <footer className="mt-6 hidden border-t border-[rgba(15,23,42,0.06)] bg-card px-6 py-4 md:block">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-2 max-w-7xl mx-auto">
             <div className="flex items-center gap-2">
               <span>© {new Date().getFullYear()}</span>
-              <span className="font-semibold text-[#0F172A]">Yoursoft</span>
-              <span className="text-[#6c5ce7] font-semibold">Digital</span>
+              <span className="font-semibold text-foreground">Yoursoft</span>
+              <span className="text-primary font-semibold">Digital</span>
               <span>• All rights reserved</span>
             </div>
             <div className="flex items-center gap-4">
-              <a href="/privacy-policy" className="hover:text-[#6c5ce7] transition-colors">
+              <a href="/privacy-policy" className="hover:text-primary transition-colors">
                 Privacy
               </a>
-              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-[#6c5ce7] transition-colors">
+              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-primary transition-colors">
                 Terms
               </a>
-              <a href="https://www.zodo.ca/contact" className="hover:text-[#6c5ce7] transition-colors">
+              <a href="https://www.zodo.ca/contact" className="hover:text-primary transition-colors">
                 Support
               </a>
             </div>

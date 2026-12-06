@@ -125,10 +125,10 @@ const columnColors = {
     header: "from-violet-500/20/5",
   },
   gold: {
-    bg: "bg-[#D97706]/10",
-    border: "border-[#FBBF24]/20",
-    text: "text-[#D97706]",
-    dot: "bg-[#D97706]",
+    bg: "bg-warning/10",
+    border: "border-warning/20",
+    text: "text-warning-ink",
+    dot: "bg-warning",
     header: "from-[#FBBF24]/20/5",
   },
   purple: {
@@ -265,7 +265,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         className={cn(
-          "group bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4",
+          "group bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4",
           canUpdate && !isSaving && "cursor-grab active:cursor-grabbing select-none",
           "hover:border-violet-500/30 hover:shadow-lg transition-all",
           isDragging && "shadow-lg rotate-2"
@@ -276,7 +276,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
         <div className="flex items-center gap-2">
           {canUpdate && <GripVertical
             size={14}
-            className="text-[#475569] opacity-0 group-hover:opacity-100 transition-opacity"
+            className="text-ink-2 opacity-0 group-hover:opacity-100 transition-opacity"
           />}
           {task.priority && (
             <span
@@ -294,7 +294,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
         {(canUpdate || canDelete) && <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`} className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
-              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-[#475569]" />}
+              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-ink-2" />}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -317,7 +317,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
               className="rounded-md"
               disabled={task.status === "in-progress"}
             >
-              <Timer size={14} className="mr-2 text-[#D97706]" />
+              <Timer size={14} className="mr-2 text-warning-ink" />
               Move to In Progress
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -350,13 +350,13 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
       </div>
 
       {/* Task Title */}
-      <h4 data-testid={`kanban-task-title-${task.id}`} className="font-semibold text-[#0F172A] mb-2 line-clamp-2">
+      <h4 data-testid={`kanban-task-title-${task.id}`} className="font-semibold text-foreground mb-2 line-clamp-2">
         {task.title}
       </h4>
 
       {/* Description */}
       {task.description && (
-        <p className="text-sm text-[#94A3B8] mb-3 line-clamp-2">
+        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
           {task.description}
         </p>
       )}
@@ -377,7 +377,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
             </span>
           ))}
           {task.tags.length > 3 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/5 text-[#94A3B8]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/5 text-muted-foreground">
               +{task.tags.length - 3}
             </span>
           )}
@@ -389,17 +389,17 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
         {/* Assignee */}
         {task.assignee ? (
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] text-[10px] font-bold">
+            <div className="w-6 h-6 rounded-full bg-soft flex items-center justify-center text-foreground text-[10px] font-bold">
               {task.assignee
                 .split(" ")
                 .map((n) => n[0])
                 .join("")
                 .toUpperCase()}
             </div>
-            <span className="text-xs text-[#94A3B8]">{task.assignee}</span>
+            <span className="text-xs text-muted-foreground">{task.assignee}</span>
           </div>
         ) : (
-          <div className="flex items-center gap-1 text-xs text-[#475569]">
+          <div className="flex items-center gap-1 text-xs text-ink-2">
             <User size={12} />
             <span>Unassigned</span>
           </div>
@@ -407,7 +407,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
 
         {/* Due Date */}
         {task.dueDate && (
-          <div className="flex items-center gap-1 text-xs text-[#475569]">
+          <div className="flex items-center gap-1 text-xs text-ink-2">
             <Calendar size={12} />
             <span>
               {new Date(task.dueDate).toLocaleDateString("en-US", {
@@ -543,7 +543,7 @@ const KanbanColumnComponent = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "flex flex-col bg-[#F8FAFC]/50 rounded-md border-2 border-dashed transition-all h-full",
+        "flex flex-col bg-soft/50 rounded-md border-2 border-dashed transition-all h-full",
         isDragOver
           ? `${colors.border} ${colors.bg} scale-[1.01] shadow-lg`
           : "border-transparent"
@@ -555,7 +555,7 @@ const KanbanColumnComponent = ({
       {/* Column Header — sticky so it stays visible while scrolling */}
       <div
         className={cn(
-          "p-4 rounded-t-2xl sticky top-0 z-10 bg-[#F8FAFC] backdrop-blur-sm",
+          "p-4 rounded-t-2xl sticky top-0 z-10 bg-soft backdrop-blur-sm",
           colors.header
         )}
       >
@@ -570,8 +570,8 @@ const KanbanColumnComponent = ({
               <Icon size={18} className={colors.text} />
             </div>
             <div>
-              <h3 className="font-semibold text-[#0F172A]">{column.title}</h3>
-              <p className="text-xs text-[#475569]">
+              <h3 className="font-semibold text-foreground">{column.title}</h3>
+              <p className="text-xs text-ink-2">
                 {column.tasks.length} {column.tasks.length === 1 ? "task" : "tasks"}
               </p>
             </div>
@@ -640,7 +640,7 @@ const KanbanColumnComponent = ({
             >
               <Icon size={24} className={cn(colors.text, "opacity-50")} />
             </div>
-            <p className="text-[#475569] text-sm mb-3">No tasks yet</p>
+            <p className="text-ink-2 text-sm mb-3">No tasks yet</p>
             {canCreate && <button
               onClick={onAddTask}
               className={cn(
@@ -775,7 +775,7 @@ const TaskDialog = ({
           <fieldset disabled={isLoading} className="space-y-5">
           {/* Title */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
+            <Label className="text-sm font-medium text-ink-2">
               Task Title <span className="text-red-500">*</span>
             </Label>
             <Input
@@ -785,13 +785,13 @@ const TaskDialog = ({
               }
               placeholder="Enter task title..."
               required
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
+            <Label className="text-sm font-medium text-ink-2">
               Description
             </Label>
             <Textarea
@@ -800,14 +800,14 @@ const TaskDialog = ({
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder="Add a description..."
-              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20 resize-none"
+              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
             />
           </div>
 
           {/* Status & Priority */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Status</Label>
+              <Label className="text-sm font-medium text-ink-2">Status</Label>
               <Select
                 value={formData.status}
                 onValueChange={(val) =>
@@ -826,7 +826,7 @@ const TaskDialog = ({
                   </SelectItem>
                   <SelectItem value="in-progress" className="rounded-md">
                     <div className="flex items-center gap-2">
-                      <Timer size={12} className="text-[#D97706]" />
+                      <Timer size={12} className="text-warning-ink" />
                       In Progress
                     </div>
                   </SelectItem>
@@ -847,7 +847,7 @@ const TaskDialog = ({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Priority</Label>
+              <Label className="text-sm font-medium text-ink-2">Priority</Label>
               <Select
                 value={formData.priority}
                 onValueChange={(val) =>
@@ -862,7 +862,7 @@ const TaskDialog = ({
                 </SelectTrigger>
                 <SelectContent className="rounded-md">
                   <SelectItem value="low" className="rounded-md">
-                    <span className="text-[#475569]">Low</span>
+                    <span className="text-ink-2">Low</span>
                   </SelectItem>
                   <SelectItem value="medium" className="rounded-md">
                     <span className="text-violet-600">Medium</span>
@@ -881,7 +881,7 @@ const TaskDialog = ({
           {/* Assignee & Due Date */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">{demoMode ? "Assignee" : "Assignee (read-only)"}</Label>
+              <Label className="text-sm font-medium text-ink-2">{demoMode ? "Assignee" : "Assignee (read-only)"}</Label>
               <Input
                 value={formData.assignee}
                 readOnly={!demoMode}
@@ -889,27 +889,27 @@ const TaskDialog = ({
                   setFormData({ ...formData, assignee: e.target.value })
                 }
                 placeholder={demoMode ? "Enter name..." : "Unassigned"}
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Due Date</Label>
+              <Label className="text-sm font-medium text-ink-2">Due Date</Label>
               <Input
                 type="date"
                 value={formData.dueDate}
                 onChange={(e) =>
                   setFormData({ ...formData, dueDate: e.target.value })
                 }
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
 
           {/* Tags */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
-              Tags <span className="text-xs text-[#475569]">(comma separated)</span>
+            <Label className="text-sm font-medium text-ink-2">
+              Tags <span className="text-xs text-ink-2">(comma separated)</span>
             </Label>
             <Input
               value={formData.tags}
@@ -917,7 +917,7 @@ const TaskDialog = ({
                 setFormData({ ...formData, tags: e.target.value })
               }
               placeholder="design, frontend, urgent..."
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#1264ff] focus:ring-2 focus:ring-[#1264ff]/20"
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -1284,7 +1284,7 @@ const KanbanPage: React.FC = () => {
   // Loading State
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC]">
+      <div className="min-h-screen bg-background">
         <main
           className={cn(
             "flex-1 transition-all duration-300 flex items-center justify-center"
@@ -1298,7 +1298,7 @@ const KanbanPage: React.FC = () => {
             <div className="w-16 h-16 rounded-md bg-violet-500/10 flex items-center justify-center mx-auto mb-4">
               <Loader2 className="w-8 h-8 text-violet-600 animate-spin" />
             </div>
-            <p className="text-[#94A3B8] font-medium">Loading Kanban Board...</p>
+            <p className="text-muted-foreground font-medium">Loading Kanban Board...</p>
           </motion.div>
         </main>
       </div>
@@ -1314,7 +1314,7 @@ const KanbanPage: React.FC = () => {
   );
 
   return (
-    <div className="kanban-reference-board flex min-h-screen flex-col bg-[#F8FAFC]" data-testid="demo-kanban">
+    <div className="kanban-reference-board flex min-h-screen flex-col bg-background" data-testid="demo-kanban">
 
       <main
         className={cn(
@@ -1349,9 +1349,9 @@ const KanbanPage: React.FC = () => {
                 </Button>
               ) : (
                 <Select value={filterPriority} onValueChange={setFilterPriority}>
-                  <SelectTrigger className="w-40 h-11 rounded-xl border-[rgba(15,23,42,0.08)] bg-white text-[#0F172A] shadow-sm">
+                  <SelectTrigger className="w-40 h-11 rounded-xl border-[rgba(15,23,42,0.08)] bg-card text-foreground shadow-sm">
                     <div className="flex items-center gap-2">
-                      <Filter size={14} className="text-[#475569]" />
+                      <Filter size={14} className="text-ink-2" />
                       <SelectValue placeholder="All Priorities" />
                     </div>
                   </SelectTrigger>
@@ -1381,17 +1381,17 @@ const KanbanPage: React.FC = () => {
               <CoachMark label="About moving work cards">Drag a card, or use its action menu to choose a stage. The move is complete only after it has been saved.</CoachMark>
 
               <NotificationBell
-                buttonClassName="border-0 bg-white/5 p-2.5 text-[#475569] hover:bg-slate-200"
+                buttonClassName="border-0 bg-white/5 p-2.5 text-ink-2 hover:bg-slate-200"
                 iconSize={18}
               />
 
               {/* User Avatar */}
               <div className="flex items-center gap-3 pl-3 ml-3 border-l border-[rgba(15,23,42,0.06)]">
                 <div className="text-right hidden sm:block">
-                  <p className="max-w-40 truncate text-sm font-semibold text-[#0F172A]" title={profile.name}>
+                  <p className="max-w-40 truncate text-sm font-semibold text-foreground" title={profile.name}>
                     {profile.name}
                   </p>
-                  <p className="max-w-40 truncate text-xs text-[#475569]" title={profile.role}>{profile.role}</p>
+                  <p className="max-w-40 truncate text-xs text-ink-2" title={profile.role}>{profile.role}</p>
                 </div>
                 <div className="h-11 w-11 rounded-md bg-violet-600 flex items-center justify-center text-white font-bold card-shadow">
                   {profile.initials}
@@ -1409,7 +1409,7 @@ const KanbanPage: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="kanban-reference-hero relative overflow-hidden rounded-3xl bg-[#F1F5F9] p-8"
+            className="kanban-reference-hero relative overflow-hidden rounded-3xl bg-soft p-8"
           >
             {/* Background Decorations */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl" />
@@ -1429,11 +1429,11 @@ const KanbanPage: React.FC = () => {
                   </span>
                 </motion.div>
                 <div className="kanban-reference-title-row">
-                  <h1 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-2">
+                  <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">
                     <span className="text-violet-600">Kanban</span> Board
                   </h1>
                 </div>
-                <p className="text-[#475569] text-lg max-w-xl">Visualize, manage and move tasks effortlessly across your workflow.</p>
+                <p className="text-ink-2 text-lg max-w-xl">Visualize, manage and move tasks effortlessly across your workflow.</p>
               </div>
 
             </div>
@@ -1443,8 +1443,8 @@ const KanbanPage: React.FC = () => {
             {[{ id: "total", title: "Total Tasks", tasks: columns.flatMap((column) => column.tasks), color: "purple", icon: Sparkles }, ...columns].map((item, index) => {
               const Icon = item.icon;
               const count = item.tasks.length;
-              return <motion.div key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-white p-4">
-                <div className="flex items-center justify-between gap-3"><div><p className="text-xs text-[#85859e]">{item.title}</p><strong className="mt-1 block text-2xl text-[#1a1a2e]">{count}</strong><span className="text-[10px] text-[#aaaabd]">{item.id === "total" ? "Across all columns" : `${totalTasks ? Math.round(count / totalTasks * 100) : 0}% of total`}</span></div><div className={cn("grid h-10 w-10 place-items-center rounded-full", columnColors[item.color as keyof typeof columnColors]?.bg || "bg-[#f1efff]")}><Icon size={17} className={columnColors[item.color as keyof typeof columnColors]?.text || "text-[#6c5ce7]"}/></div></div>
+              return <motion.div key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-4">
+                <div className="flex items-center justify-between gap-3"><div><p className="text-xs text-muted-foreground">{item.title}</p><strong className="mt-1 block text-2xl text-foreground">{count}</strong><span className="text-[10px] text-muted-foreground">{item.id === "total" ? "Across all columns" : `${totalTasks ? Math.round(count / totalTasks * 100) : 0}% of total`}</span></div><div className={cn("grid h-10 w-10 place-items-center rounded-full", columnColors[item.color as keyof typeof columnColors]?.bg || "bg-primary-soft")}><Icon size={17} className={columnColors[item.color as keyof typeof columnColors]?.text || "text-primary"}/></div></div>
               </motion.div>;
             })}
           </div>
@@ -1505,11 +1505,11 @@ const KanbanPage: React.FC = () => {
 
       </main>
 
-      <footer className="shrink-0 border-t border-[rgba(15,23,42,0.06)] bg-white px-6 py-4">
-        <div className="flex flex-col items-center justify-between gap-4 text-sm text-[#475569] sm:flex-row">
+      <footer className="shrink-0 border-t border-[rgba(15,23,42,0.06)] bg-card px-6 py-4">
+        <div className="flex flex-col items-center justify-between gap-4 text-sm text-ink-2 sm:flex-row">
           <div className="flex flex-wrap items-center justify-center gap-2 text-center sm:justify-start sm:text-left">
             <span>© {new Date().getFullYear()}</span>
-            <span className="font-semibold text-[#0F172A]">Yoursoft</span>
+            <span className="font-semibold text-foreground">Yoursoft</span>
             <span className="font-semibold text-violet-600">Digital</span>
             <span>• All rights reserved</span>
           </div>
@@ -1590,7 +1590,7 @@ const KanbanPage: React.FC = () => {
             <DrawerDescription>Show only tasks for a selected priority.</DrawerDescription>
           </DrawerHeader>
           <div className="space-y-4 px-4 pb-4">
-            <Label className="text-xs font-medium text-[#475569]">Priority</Label>
+            <Label className="text-xs font-medium text-ink-2">Priority</Label>
             <Select value={filterPriority} onValueChange={setFilterPriority}>
               <SelectTrigger className="rounded-md">
                 <SelectValue placeholder="All Priorities" />
@@ -1604,7 +1604,7 @@ const KanbanPage: React.FC = () => {
               </SelectContent>
             </Select>
           </div>
-          <DrawerFooter className="border-t bg-white">
+          <DrawerFooter className="border-t bg-card">
             <Button variant="outline" className="rounded-md" onClick={() => setFilterPriority("all")}>
               Clear Filter
             </Button>

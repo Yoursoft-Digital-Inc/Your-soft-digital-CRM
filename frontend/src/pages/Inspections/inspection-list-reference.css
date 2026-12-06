@@ -1,5 +1,5 @@
 .inspection-list-page {
-  background: #f0f2f8;
+  background: hsl(var(--soft-2));
 }
 
 .inspection-list-page .inspection-list-reference-heading {
@@ -7,12 +7,12 @@
 }
 
 .inspection-list-page .inspection-list-reference-heading h2 {
-  color: #1e1e3f;
+  color: hsl(var(--foreground));
   letter-spacing: -0.03em;
 }
 
 .inspection-list-page .inspection-list-stat-card {
-  border-color: #ececf4;
+  border-color: hsl(var(--border));
   border-radius: 14px;
   box-shadow: 0 4px 12px rgba(30, 30, 63, 0.04);
 }
@@ -43,17 +43,17 @@
 
 .inspection-list-page .inspection-list-stat-card p {
   margin: 0;
-  color: #4b4b60;
+  color: hsl(var(--ink-2));
   font-size: 12px;
 }
 
 .inspection-list-page .inspection-list-stat-card p.text-2xl {
-  color: #1e1e3f;
+  color: hsl(var(--foreground));
   font-size: 22px;
 }
 
 .inspection-list-page .inspection-list-workspace {
-  border-color: #ececf4;
+  border-color: hsl(var(--border));
   border-radius: 14px;
   box-shadow: 0 4px 12px rgba(30, 30, 63, 0.04);
 }
@@ -73,26 +73,26 @@
 }
 
 .inspection-list-page .inspection-list-workspace tbody tr {
-  background: #fff;
+  background: hsl(var(--card));
   box-shadow: 0 2px 8px rgba(30, 30, 63, 0.04);
 }
 
 .inspection-list-page .inspection-list-workspace tbody tr:hover {
-  background: #fbfaff;
+  background: hsl(var(--card));
   box-shadow: 0 8px 18px rgba(108, 92, 231, 0.09);
 }
 
 .inspection-list-page .inspection-list-workspace tbody td {
-  border-block: 1px solid #ececf4;
+  border-block: 1px solid hsl(var(--border));
 }
 
 .inspection-list-page .inspection-list-workspace tbody td:first-child {
-  border-left: 1px solid #ececf4;
+  border-left: 1px solid hsl(var(--border));
   border-radius: 12px 0 0 12px;
 }
 
 .inspection-list-page .inspection-list-workspace tbody td:last-child {
-  border-right: 1px solid #ececf4;
+  border-right: 1px solid hsl(var(--border));
   border-radius: 0 12px 12px 0;
 }
 

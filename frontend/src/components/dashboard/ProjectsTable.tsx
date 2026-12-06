@@ -62,16 +62,16 @@ function toDisplay(p: ProjectApi): ProjectDisplay {
 }
 
 const statusStyles: Record<string, string> = {
-  teal: "bg-[#6637F4]/10 text-[#6637F4] border border-[#6637F4]/20",
-  gold: "bg-[#D97706]/10 text-[#D97706] border border-[#FBBF24]/20",
+  teal: "bg-primary/10 text-primary border border-primary/20",
+  gold: "bg-warning/10 text-warning-ink border border-warning/20",
   green: "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20",
   navy: "bg-[#FF7B36]/10 text-[#FF7B36] border border-[#FF7B36]/20",
 };
 
 const avatarGradients = [
-  "bg-[#F1F5F9]/70",
-  "bg-[#F1F5F9]/70",
-  "bg-[#F1F5F9]/70",
+  "bg-soft/70",
+  "bg-soft/70",
+  "bg-soft/70",
   "from-purple-500 to-purple-400",
 ];
 
@@ -102,15 +102,15 @@ export function ProjectsTable() {
       <div className="p-6 border-b border-[rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#6637F4]/10 flex items-center justify-center">
-              <FolderKanban size={18} className="text-[#6637F4]" />
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <FolderKanban size={18} className="text-primary" />
             </div>
             <div>
-              <h3 className="font-semibold text-[#0F172A]">Projects Status</h3>
-              <p className="text-xs text-[#475569]">Track your ongoing work</p>
+              <h3 className="font-semibold text-foreground">Projects Status</h3>
+              <p className="text-xs text-ink-2">Track your ongoing work</p>
             </div>
           </div>
-          <button onClick={() => navigate("/projects")} className="flex items-center gap-1 text-sm text-[#6637F4] font-medium hover:underline group">
+          <button onClick={() => navigate("/projects")} className="flex items-center gap-1 text-sm text-primary font-medium hover:underline group">
             View All
             <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </button>
@@ -122,10 +122,10 @@ export function ProjectsTable() {
         <table className="w-full">
           <thead>
             <tr className="bg-white/5/50">
-              <th className="text-left py-3 px-6 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Project</th>
-              <th className="text-left py-3 px-6 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Team</th>
-              <th className="text-left py-3 px-6 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Due Date</th>
-              <th className="text-left py-3 px-6 text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">Status</th>
+              <th className="text-left py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Project</th>
+              <th className="text-left py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Team</th>
+              <th className="text-left py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Due Date</th>
+              <th className="text-left py-3 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
               <th className="py-3 px-6"></th>
             </tr>
           </thead>
@@ -133,12 +133,12 @@ export function ProjectsTable() {
             {isLoading ? (
               <tr>
                 <td colSpan={5} className="py-12 text-center">
-                  <Loader2 size={24} className="animate-spin text-[#94A3B8] mx-auto" />
+                  <Loader2 size={24} className="animate-spin text-muted-foreground mx-auto" />
                 </td>
               </tr>
             ) : projects.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-12 text-center text-sm text-[#94A3B8]">No projects yet</td>
+                <td colSpan={5} className="py-12 text-center text-sm text-muted-foreground">No projects yet</td>
               </tr>
             ) : (
               projects.map((project, index) => (
@@ -151,31 +151,31 @@ export function ProjectsTable() {
                   onClick={() => navigate(`/projects/${project.id}`)}
                 >
                   <td className="py-4 px-6">
-                    <span className="font-medium text-[#0F172A] group-hover:text-[#6637F4] transition-colors">{project.name}</span>
+                    <span className="font-medium text-foreground group-hover:text-primary transition-colors">{project.name}</span>
                   </td>
                   <td className="py-4 px-6">
                     <div className="flex items-center">
                       {project.team.slice(0, 3).map((initial, i) => (
                         <Avatar key={i} className={cn("h-8 w-8 border-2 border-white shadow-sm", i !== 0 && "-ml-2")}>
-                          <AvatarFallback className={cn("text-[#0F172A] text-xs font-semibold", avatarGradients[i % avatarGradients.length])}>{initial}</AvatarFallback>
+                          <AvatarFallback className={cn("text-foreground text-xs font-semibold", avatarGradients[i % avatarGradients.length])}>{initial}</AvatarFallback>
                         </Avatar>
                       ))}
                       {project.teamSize > 3 && (
-                        <div className="h-8 w-8 -ml-2 rounded-full bg-white/5 border-2 border-white flex items-center justify-center text-xs font-semibold text-[#475569]">
+                        <div className="h-8 w-8 -ml-2 rounded-full bg-white/5 border-2 border-white flex items-center justify-center text-xs font-semibold text-ink-2">
                           +{project.teamSize - 3}
                         </div>
                       )}
-                      {project.teamSize === 0 && <span className="text-xs text-[#94A3B8]">—</span>}
+                      {project.teamSize === 0 && <span className="text-xs text-muted-foreground">—</span>}
                     </div>
                   </td>
                   <td className="py-4 px-6">
-                    <span className="text-sm text-[#94A3B8]">{project.dueDate}</span>
+                    <span className="text-sm text-muted-foreground">{project.dueDate}</span>
                   </td>
                   <td className="py-4 px-6">
                     <Badge className={cn("font-medium", statusStyles[project.statusColor] || statusStyles.gold)}>{project.status}</Badge>
                   </td>
                   <td className="py-4 px-6">
-                    <button className="p-1.5 rounded-md hover:bg-white/5 text-[#475569] hover:text-[#475569] transition-colors opacity-0 group-hover:opacity-100">
+                    <button className="p-1.5 rounded-md hover:bg-white/5 text-ink-2 hover:text-ink-2 transition-colors opacity-0 group-hover:opacity-100">
                       <MoreHorizontal size={16} />
                     </button>
                   </td>

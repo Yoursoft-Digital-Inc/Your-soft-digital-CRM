@@ -16,7 +16,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: #c4c4d8;
+  color: hsl(var(--muted-foreground));
   font-size: 14px;
   cursor: pointer;
   opacity: 0;
@@ -30,7 +30,7 @@
 
 .nt-check:hover,
 .nt-check.checked {
-  color: #6c5ce7;
+  color: hsl(var(--primary));
 }
 
 .nt-bulk {
@@ -40,17 +40,17 @@
   gap: 8px;
   margin-top: 14px;
   padding: 10px 12px;
-  border: 1px solid #ececf4;
+  border: 1px solid hsl(var(--border));
   border-radius: 12px;
-  background: #f8f6ff;
+  background: hsl(var(--soft));
   font-size: 12px;
-  color: #4a4a68;
+  color: hsl(var(--ink-2));
 }
 
 .nt-bulk > span {
   margin-right: auto;
   font-weight: 700;
-  color: #141428;
+  color: hsl(var(--foreground));
 }
 
 .nt-bulk button {
@@ -58,10 +58,10 @@
   align-items: center;
   gap: 6px;
   padding: 7px 11px;
-  border: 1px solid #e2dcf8;
+  border: 1px solid hsl(var(--primary) / 0.2);
   border-radius: 9px;
-  background: #fff;
-  color: #4a4a68;
+  background: hsl(var(--card));
+  color: hsl(var(--ink-2));
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -69,13 +69,13 @@
 }
 
 .nt-bulk button:hover {
-  border-color: #6c5ce7;
-  color: #4413f6;
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary));
 }
 
 .nt-bulk button.danger {
-  border-color: #f6d4d4;
-  color: #dc2626;
+  border-color: hsl(var(--destructive) / 0.35);
+  color: hsl(var(--destructive-ink));
 }
 
 .nt-bulk button.ghost {

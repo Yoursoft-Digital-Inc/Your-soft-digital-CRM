@@ -128,8 +128,8 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
     if (loading) {
         return (
             <div className="flex items-center justify-center py-12">
-                <Loader2 className="animate-spin text-[#6c5ce7] mr-2" size={20} />
-                <span className="text-sm text-[#94A3B8]">Loading timeline…</span>
+                <Loader2 className="animate-spin text-primary mr-2" size={20} />
+                <span className="text-sm text-muted-foreground">Loading timeline…</span>
             </div>
         );
     }
@@ -140,7 +140,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
                 <p className="text-sm text-red-500 mb-2">{error}</p>
                 <button
                     onClick={() => fetchTimeline(1, false)}
-                    className="text-sm text-[#6c5ce7] hover:underline"
+                    className="text-sm text-primary hover:underline"
                 >
                     Retry
                 </button>
@@ -152,21 +152,21 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
         <div className="space-y-4">
             {/* Filter Pills */}
             <div className="flex items-center gap-2 flex-wrap">
-                <Filter size={14} className="text-[#94A3B8]" />
+                <Filter size={14} className="text-muted-foreground" />
                 {FILTER_OPTIONS.map((opt) => (
                     <button
                         key={opt.value}
                         onClick={() => handleFilterChange(opt.value)}
                         className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filter === opt.value
-                            ? 'bg-[#6c5ce7] text-white'
-                            : 'bg-gray-100 text-[#64748B] hover:bg-gray-200'
+                            ? 'bg-primary text-white'
+                            : 'bg-gray-100 text-muted-foreground hover:bg-gray-200'
                             }`}
                     >
                         {opt.label}
                     </button>
                 ))}
                 {meta && (
-                    <span className="text-xs text-[#94A3B8] ml-auto">
+                    <span className="text-xs text-muted-foreground ml-auto">
                         {meta.total} event{meta.total !== 1 ? 's' : ''}
                     </span>
                 )}
@@ -175,9 +175,9 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
             {/* Timeline */}
             {events.length === 0 ? (
                 <div className="text-center py-10">
-                    <Activity size={32} className="mx-auto text-[#CBD5E1] mb-3" />
-                    <p className="text-sm text-[#94A3B8]">No timeline events yet.</p>
-                    <p className="text-xs text-[#CBD5E1] mt-1">
+                    <Activity size={32} className="mx-auto text-faint mb-3" />
+                    <p className="text-sm text-muted-foreground">No timeline events yet.</p>
+                    <p className="text-xs text-faint mt-1">
                         Events will appear here as actions are taken on this {entityType.toLowerCase()}.
                     </p>
                 </div>
@@ -205,14 +205,14 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
 
                                     {/* Content */}
                                     <div className={`flex-1 ${isLast ? '' : 'pb-6'}`}>
-                                        <div className={`bg-white p-4 rounded-lg border ${colors.border} shadow-sm hover:shadow-md transition-shadow`}>
+                                        <div className={`bg-card p-4 rounded-lg border ${colors.border} shadow-sm hover:shadow-md transition-shadow`}>
                                             <div className="flex justify-between items-start mb-1">
-                                                <h4 className="font-medium text-[#0F172A] text-sm">{event.title}</h4>
-                                                <span className="text-xs text-[#94A3B8] whitespace-nowrap ml-3">{timeAgo(event.createdAt)}</span>
+                                                <h4 className="font-medium text-foreground text-sm">{event.title}</h4>
+                                                <span className="text-xs text-muted-foreground whitespace-nowrap ml-3">{timeAgo(event.createdAt)}</span>
                                             </div>
 
                                             {event.description && (
-                                                <p className="text-sm text-[#475569] mb-2">{event.description}</p>
+                                                <p className="text-sm text-ink-2 mb-2">{event.description}</p>
                                             )}
 
                                             {/* Changes detail */}
@@ -221,7 +221,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
                                                     {event.metadata.changes.map((change, i) => (
                                                         <div
                                                             key={i}
-                                                            className="text-xs bg-gray-50 rounded px-2 py-1 font-mono text-[#64748B]"
+                                                            className="text-xs bg-gray-50 rounded px-2 py-1 font-mono text-muted-foreground"
                                                         >
                                                             {change}
                                                         </div>
@@ -232,7 +232,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
                                             {/* User + entity badge */}
                                             <div className="flex items-center gap-2 mt-2">
                                                 {event.user && (
-                                                    <span className="text-xs text-[#94A3B8]">
+                                                    <span className="text-xs text-muted-foreground">
                                                         by {event.user.name}
                                                     </span>
                                                 )}
@@ -255,7 +255,7 @@ export function ActivityTimeline({ entityType, entityId, includeRelated = false 
                             <button
                                 onClick={handleLoadMore}
                                 disabled={loadingMore}
-                                className="inline-flex items-center gap-2 px-4 py-2 text-sm text-[#6c5ce7] bg-[#6c5ce7]/5 rounded-lg hover:bg-[#6c5ce7]/10 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-2 px-4 py-2 text-sm text-primary bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50"
                             >
                                 {loadingMore ? (
                                     <>

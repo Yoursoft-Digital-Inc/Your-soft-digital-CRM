@@ -19,7 +19,7 @@ const PublicPreviewPanel = ({
 }) => (
   <div
     aria-hidden="true"
-    className={`absolute hidden border border-[#E0E1E8] bg-white/90 p-3 shadow-[0_12px_30px_rgba(23,23,47,0.09)] lg:block ${className}`}
+    className={`absolute hidden border border-border bg-white/90 p-3 shadow-[0_12px_30px_rgba(23,23,47,0.09)] lg:block ${className}`}
   >
     <SkeletonBar className="h-2.5 w-2/5" />
     <div className="mt-3 space-y-2.5">
@@ -33,7 +33,7 @@ const PublicPreviewPanel = ({
 function PublicLoadingScreen({ label }: { label: string }) {
   return (
     <div
-      className="grid min-h-screen grid-rows-[58px_1fr] bg-white text-[#17172F]"
+      className="grid min-h-screen grid-rows-[58px_1fr] bg-card text-foreground"
       data-testid="route-loading-skeleton"
       role="status"
       aria-label={label}
@@ -50,7 +50,7 @@ function PublicLoadingScreen({ label }: { label: string }) {
       </header>
 
       <main
-        className="relative mx-[15px] mb-[15px] grid min-h-[calc(100svh-73px)] place-items-center overflow-hidden rounded-[20px] border border-[#C9C8C8]/80 bg-[#F6F6F6] lg:min-h-[575px] lg:rounded-[30px]"
+        className="relative mx-[15px] mb-[15px] grid min-h-[calc(100svh-73px)] place-items-center overflow-hidden rounded-[20px] border border-[#C9C8C8]/80 bg-soft lg:min-h-[575px] lg:rounded-[30px]"
         style={{
           backgroundImage:
             "radial-gradient(circle at center, rgba(0,0,0,0.14) 1.2px, transparent 1.2px), radial-gradient(circle at 50% 50%, rgba(76,76,76,0) 20%, rgba(255,255,255,0.8) 100%)",
@@ -63,7 +63,7 @@ function PublicLoadingScreen({ label }: { label: string }) {
         <PublicPreviewPanel className="bottom-7 right-[3%] h-[165px] w-[235px] rounded-[14px]" rows={5} />
 
         <div className="relative z-10 flex w-[calc(100vw-64px)] flex-col items-center gap-[15px] sm:w-[min(620px,72vw)] sm:gap-[18px] lg:w-[min(720px,64vw)]">
-          <div className="grid h-[62px] w-[62px] place-items-center rounded-[14px] border border-[#E6E6EC] bg-white/95 shadow-[0_14px_28px_rgba(23,23,47,0.1)] sm:h-[76px] sm:w-[76px] sm:rounded-[18px]">
+          <div className="grid h-[62px] w-[62px] place-items-center rounded-[14px] border border-border bg-white/95 shadow-[0_14px_28px_rgba(23,23,47,0.1)] sm:h-[76px] sm:w-[76px] sm:rounded-[18px]">
             <img
               src="/landing/zodofavicon512by512gg.svg"
               alt=""
@@ -76,7 +76,7 @@ function PublicLoadingScreen({ label }: { label: string }) {
           </div>
           <SkeletonBar className="h-3.5 w-[76%] max-w-[390px]" />
           <SkeletonBar className="mt-1 h-[42px] w-[120px]" />
-          <div className="mt-0.5 h-[46px] w-[min(440px,76vw)] rounded-[12px] border border-[#E2E3EA] bg-white/85" />
+          <div className="mt-0.5 h-[46px] w-[min(440px,76vw)] rounded-[12px] border border-border bg-white/85" />
         </div>
       </main>
     </div>
@@ -86,7 +86,7 @@ function PublicLoadingScreen({ label }: { label: string }) {
 function WorkspaceLoadingScreen({ label }: { label: string }) {
   return (
     <div
-      className="min-h-[calc(100vh-64px)] bg-[#F7F7FB] p-4 text-[#17172F] dark:bg-[#141326] dark:text-white sm:p-6 lg:p-[30px]"
+      className="min-h-[calc(100vh-64px)] bg-soft p-4 text-foreground dark:bg-[#141326] dark:text-white sm:p-6 lg:p-[30px]"
       data-testid="route-loading-skeleton"
       role="status"
       aria-label={label}
@@ -105,7 +105,7 @@ function WorkspaceLoadingScreen({ label }: { label: string }) {
           {Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
-              className={`${index === 4 ? "hidden xl:block" : ""} h-[108px] rounded-lg border border-[#E4E4EE] bg-white p-3.5 dark:border-[#34324D] dark:bg-[#1C1B2D] sm:h-[126px] sm:p-[18px]`}
+              className={`${index === 4 ? "hidden xl:block" : ""} h-[108px] rounded-lg border border-border bg-card p-3.5 dark:border-[#34324D] dark:bg-[#1C1B2D] sm:h-[126px] sm:p-[18px]`}
             >
               <SkeletonBar className={`h-2.5 ${index % 2 === 0 ? "w-[72px]" : "w-[86px]"}`} />
               <SkeletonBar className="mt-[18px] h-[30px] w-14" />
@@ -115,7 +115,7 @@ function WorkspaceLoadingScreen({ label }: { label: string }) {
         </div>
 
         <div className="mt-[18px] grid grid-cols-1 gap-[18px] lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
-          <div className="rounded-lg border border-[#E4E4EE] bg-white p-4 dark:border-[#34324D] dark:bg-[#1C1B2D] sm:p-5">
+          <div className="rounded-lg border border-border bg-card p-4 dark:border-[#34324D] dark:bg-[#1C1B2D] sm:p-5">
             <SkeletonBar className="h-[18px] w-[142px]" />
             <div className="mt-6 space-y-3">
               <SkeletonBar className="h-[42px] w-full" />
@@ -124,7 +124,7 @@ function WorkspaceLoadingScreen({ label }: { label: string }) {
               ))}
             </div>
           </div>
-          <div className="hidden rounded-lg border border-[#E4E4EE] bg-white p-5 dark:border-[#34324D] dark:bg-[#1C1B2D] lg:block">
+          <div className="hidden rounded-lg border border-border bg-card p-5 dark:border-[#34324D] dark:bg-[#1C1B2D] lg:block">
             <SkeletonBar className="h-[18px] w-[116px]" />
             <div className="mt-6 space-y-3">
               {Array.from({ length: 3 }).map((_, index) => (

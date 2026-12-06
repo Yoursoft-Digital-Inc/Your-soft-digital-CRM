@@ -154,9 +154,9 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
-    navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]/10", text: "text-[#0F172A]" },
+    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
+    navy: { bg: "bg-soft", light: "bg-soft/10", text: "text-foreground" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-emerald-500", light: "bg-emerald-500/10", text: "text-emerald-500" },
     red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
@@ -171,25 +171,25 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="rp-stat-card relative bg-white rounded-2xl p-5 border border-[#ececf4] hover:border-[#d9d4f8] hover:shadow-lg transition-all overflow-hidden group md:min-w-0"
+      className="rp-stat-card relative bg-card rounded-2xl p-5 border border-border hover:border-primary/20 hover:shadow-lg transition-all overflow-hidden group md:min-w-0"
     >
       {/* Icon + Title row */}
       <div className="relative flex items-center gap-3">
         <div className={cn("grid h-10 w-10 flex-none place-items-center rounded-xl", colors.light)}>
           {artwork ? <img src={artwork} alt="" className="h-10 w-10 object-contain" /> : <Icon size={18} className={colors.text} />}
         </div>
-        <p className="text-sm font-semibold text-[#3e3e3e]">{title}</p>
+        <p className="text-sm font-semibold text-ink-2">{title}</p>
       </div>
       {/* Value + Growth */}
       <div className="mt-4 flex items-center justify-between gap-1">
-        <p className="min-w-0 truncate text-2xl font-bold text-[#1e1e3f]">{value}</p>
+        <p className="min-w-0 truncate text-2xl font-bold text-foreground">{value}</p>
         {trend !== undefined && (
-          <span className={cn("shrink-0 text-[11px] font-semibold", trend >= 0 ? "text-[#009e47]" : "text-[#ea5455]")}>
+          <span className={cn("shrink-0 text-[11px] font-semibold", trend >= 0 ? "text-success-ink" : "text-destructive-ink")}>
             {trend >= 0 ? "↑" : "↓"} {Math.abs(trend)}%
           </span>
         )}
       </div>
-      <p className="mt-1 text-xs text-[#555]">{subtitle}</p>
+      <p className="mt-1 text-xs text-ink-2">{subtitle}</p>
       {/* Sparkline */}
       <svg className="mt-3 h-9 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
@@ -241,8 +241,8 @@ const ProjectRow = ({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className={cn(
-        "group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
-        isSelected && "bg-[#6c5ce7]/5"
+        "group hover:bg-soft/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
+        isSelected && "bg-primary/5"
       )}
       onClick={onView}
     >
@@ -251,7 +251,7 @@ const ProjectRow = ({
         <Checkbox
           checked={isSelected}
           onCheckedChange={onSelect}
-          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+          className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
         />
       </td>
 
@@ -259,27 +259,27 @@ const ProjectRow = ({
       <td className="py-4 px-4">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className="w-10 h-10 rounded-md bg-[#F1F5F9]/70 flex items-center justify-center text-[#0F172A] font-semibold text-sm">
+            <div className="w-10 h-10 rounded-md bg-soft/70 flex items-center justify-center text-foreground font-semibold text-sm">
               {getInitials(project.name || "P")}
             </div>
             <div
               className={cn(
                 "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white",
-                project.status?.toUpperCase() === "ON_HOLD" ? "bg-[#D97706]" :
+                project.status?.toUpperCase() === "ON_HOLD" ? "bg-warning" :
                 stage === "completed" || stage === "invoiced" ? "bg-emerald-500" :
-                stage === "production" ? "bg-[#6c5ce7]" : "bg-slate-400"
+                stage === "production" ? "bg-primary" : "bg-slate-400"
               )}
             />
           </div>
           <div>
-            <div className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">
+            <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
               {project.name}
             </div>
-            <div className="flex items-center gap-2 text-xs text-[#475569]">
+            <div className="flex items-center gap-2 text-xs text-ink-2">
               {clientName && (
                 <>
-                  <Building2 size={12} className="text-[#6c5ce7]" />
-                  <span className="font-medium text-[#0F172A]">{clientName}</span>
+                  <Building2 size={12} className="text-primary" />
+                  <span className="font-medium text-foreground">{clientName}</span>
                   <span>•</span>
                 </>
               )}
@@ -307,8 +307,8 @@ const ProjectRow = ({
           priorityLabel === "High"
             ? "bg-red-100 text-red-700"
             : priorityLabel === "Medium"
-            ? "bg-[#D97706]/10 text-[#D97706]"
-            : "bg-[#F1F5F9] text-[#475569]"
+            ? "bg-warning/10 text-warning-ink"
+            : "bg-soft text-ink-2"
         )}>
           {priorityLabel}
         </span>
@@ -316,28 +316,28 @@ const ProjectRow = ({
 
       {/* Contract Value */}
       <td className="py-4 px-4">
-        <span className="font-medium text-[#0F172A]">{formatCurrency(contractVal)}</span>
+        <span className="font-medium text-foreground">{formatCurrency(contractVal)}</span>
       </td>
 
       {/* Profit */}
       <td className="py-4 px-4">
-        <span className={cn("font-semibold", profit > 0 ? "text-emerald-600" : profit < 0 ? "text-red-600" : "text-[#475569]")}>
+        <span className={cn("font-semibold", profit > 0 ? "text-emerald-600" : profit < 0 ? "text-red-600" : "text-ink-2")}>
           {formatCurrency(profit)}
         </span>
       </td>
 
       {/* Site */}
       <td className="py-4 px-4">
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <MapPin size={14} className="text-[#475569] shrink-0" />
+        <div className="flex items-center gap-2 text-sm text-ink-2">
+          <MapPin size={14} className="text-ink-2 shrink-0" />
           <span className="truncate max-w-[140px]">{site || "-"}</span>
         </div>
       </td>
 
       {/* Due Date */}
       <td className="py-4 px-4">
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Calendar size={14} className="text-[#475569]" />
+        <div className="flex items-center gap-2 text-sm text-ink-2">
+          <Calendar size={14} className="text-ink-2" />
           <span>{formatTimelineDate(dueDate)}</span>
         </div>
       </td>
@@ -345,13 +345,13 @@ const ProjectRow = ({
       {/* Progress */}
       <td className="py-4 px-4">
         <div className="flex items-center gap-2">
-          <div className="w-16 h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+          <div className="w-16 h-1.5 bg-soft rounded-full overflow-hidden">
             <div
-              className={cn("h-full rounded-full", progress >= 100 ? "bg-emerald-500" : "bg-[#6c5ce7]")}
+              className={cn("h-full rounded-full", progress >= 100 ? "bg-emerald-500" : "bg-primary")}
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
-          <span className="text-xs text-[#475569] font-medium">{progress}%</span>
+          <span className="text-xs text-ink-2 font-medium">{progress}%</span>
         </div>
       </td>
 
@@ -362,7 +362,7 @@ const ProjectRow = ({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={onView}
-            className="p-2 rounded-md hover:bg-[#6c5ce7]/10 text-[#6c5ce7] transition-colors"
+            className="p-2 rounded-md hover:bg-primary/10 text-primary transition-colors"
             title="View"
           >
             <Eye size={16} />
@@ -372,7 +372,7 @@ const ProjectRow = ({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={onEdit}
-              className="p-2 rounded-md hover:bg-[#D97706]/10 text-[#D97706] transition-colors"
+              className="p-2 rounded-md hover:bg-warning/10 text-warning-ink transition-colors"
               title="Edit"
             >
               <Pencil size={16} />
@@ -380,7 +380,7 @@ const ProjectRow = ({
           ) : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="p-2 rounded-md hover:bg-white/10 text-[#475569] transition-colors">
+              <button className="p-2 rounded-md hover:bg-white/10 text-ink-2 transition-colors">
                 <MoreVertical size={16} />
               </button>
             </DropdownMenuTrigger>
@@ -452,9 +452,9 @@ const ProjectCard = ({
       exit={{ opacity: 0, scale: 0.9 }}
       whileHover={{ y: -4 }}
       className={cn(
-        "bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
-        "hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all",
-        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
+        "bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
+        "hover:border-primary/30 hover:shadow-lg transition-all",
+        isSelected && "border-primary bg-primary/5"
       )}
       onClick={onView}
     >
@@ -465,18 +465,18 @@ const ProjectCard = ({
             checked={isSelected}
             onCheckedChange={onSelect}
             onClick={(e) => e.stopPropagation()}
-            className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+            className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
           <div className="relative">
-            <div className="w-12 h-12 rounded-md bg-[#F1F5F9]/70 flex items-center justify-center text-[#0F172A] font-semibold">
+            <div className="w-12 h-12 rounded-md bg-soft/70 flex items-center justify-center text-foreground font-semibold">
               {getInitials(project.name || "P")}
             </div>
             <div
               className={cn(
                 "absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white",
-                project.status?.toUpperCase() === "ON_HOLD" ? "bg-[#D97706]" :
+                project.status?.toUpperCase() === "ON_HOLD" ? "bg-warning" :
                 stage === "completed" || stage === "invoiced" ? "bg-emerald-500" :
-                stage === "production" ? "bg-[#6c5ce7]" : "bg-slate-400"
+                stage === "production" ? "bg-primary" : "bg-slate-400"
               )}
             />
           </div>
@@ -485,7 +485,7 @@ const ProjectCard = ({
         <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="p-1.5 rounded-md hover:bg-white/10 text-[#475569]">
+              <button className="p-1.5 rounded-md hover:bg-white/10 text-ink-2">
                 <MoreHorizontal size={16} />
               </button>
             </DropdownMenuTrigger>
@@ -513,14 +513,14 @@ const ProjectCard = ({
 
       {/* Project Info */}
       <div className="mb-4">
-        <h3 className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors mb-1">
+        <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors mb-1">
           {project.name}
         </h3>
-        <div className="flex items-center gap-2 text-xs text-[#475569]">
+        <div className="flex items-center gap-2 text-xs text-ink-2">
           {clientName && (
             <>
-              <Building2 size={12} className="text-[#6c5ce7]" />
-              <span className="font-medium text-[#0F172A]">{clientName}</span>
+              <Building2 size={12} className="text-primary" />
+              <span className="font-medium text-foreground">{clientName}</span>
               <span>•</span>
             </>
           )}
@@ -542,8 +542,8 @@ const ProjectCard = ({
           priorityLabel === "High"
             ? "bg-red-100 text-red-700"
             : priorityLabel === "Medium"
-            ? "bg-[#D97706]/10 text-[#D97706]"
-            : "bg-[#F1F5F9] text-[#475569]"
+            ? "bg-warning/10 text-warning-ink"
+            : "bg-soft text-ink-2"
         )}>
           {priorityLabel}
         </span>
@@ -551,12 +551,12 @@ const ProjectCard = ({
 
       {/* Details Grid */}
       <div className="space-y-2 mb-4">
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <MapPin size={14} className="text-[#475569] shrink-0" />
+        <div className="flex items-center gap-2 text-sm text-ink-2">
+          <MapPin size={14} className="text-ink-2 shrink-0" />
           <span className="truncate">{site || "-"}</span>
         </div>
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Calendar size={14} className="text-[#475569]" />
+        <div className="flex items-center gap-2 text-sm text-ink-2">
+          <Calendar size={14} className="text-ink-2" />
           <span>{formatTimelineDate(dueDate)} ({formatRelativeTimeline(dueDate)})</span>
         </div>
       </div>
@@ -565,25 +565,25 @@ const ProjectCard = ({
       <div className="pt-3 border-t border-[rgba(15,23,42,0.06)]">
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <p className="text-xs text-[#94A3B8]">Contract</p>
-            <p className="text-sm font-semibold text-[#0F172A]">{formatCurrency(contractVal)}</p>
+            <p className="text-xs text-muted-foreground">Contract</p>
+            <p className="text-sm font-semibold text-foreground">{formatCurrency(contractVal)}</p>
           </div>
           <div>
-            <p className="text-xs text-[#94A3B8]">Gross Profit</p>
-            <p className={cn("text-sm font-semibold", profit > 0 ? "text-emerald-600" : profit < 0 ? "text-red-600" : "text-[#475569]")}>
+            <p className="text-xs text-muted-foreground">Gross Profit</p>
+            <p className={cn("text-sm font-semibold", profit > 0 ? "text-emerald-600" : profit < 0 ? "text-red-600" : "text-ink-2")}>
               {formatCurrency(profit)}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex-1 h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+          <div className="flex-1 h-1.5 bg-soft rounded-full overflow-hidden">
             <div
-              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-[#6c5ce7]")}
+              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-primary")}
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
-          <span className="text-xs text-[#475569] font-medium">{progress}%</span>
+          <span className="text-xs text-ink-2 font-medium">{progress}%</span>
         </div>
       </div>
     </motion.div>
@@ -611,13 +611,13 @@ const MobileJobCard = ({
 
   const content = (
       <div
-        className="rounded-2xl border border-[#ececf4] bg-white p-4 shadow-[0_2px_10px_rgba(30,30,63,.04)]"
+        className="rounded-2xl border border-border bg-card p-4 shadow-[0_2px_10px_rgba(30,30,63,.04)]"
         onClick={onView}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-bold text-[#1e1e3f]">{project.name}</p>
-            <p className="mt-1 truncate text-sm text-[#64748b]">{clientName || "No client assigned"}</p>
+            <p className="truncate text-base font-bold text-foreground">{project.name}</p>
+            <p className="mt-1 truncate text-sm text-muted-foreground">{clientName || "No client assigned"}</p>
           </div>
           <Badge className={cn("shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold", stageMeta.border, stageMeta.softBg, stageMeta.accentText)}>
             {stageMeta.label}
@@ -625,29 +625,29 @@ const MobileJobCard = ({
         </div>
 
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-[#f7f7fb] px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wider text-[#94a3b8]">Priority</p>
-            <p className="mt-0.5 text-xs font-semibold text-[#1e1e3f]">{priorityLabel}</p>
+          <div className="rounded-xl bg-soft px-3 py-2">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Priority</p>
+            <p className="mt-0.5 text-xs font-semibold text-foreground">{priorityLabel}</p>
           </div>
-          <div className="rounded-xl bg-[#f7f7fb] px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wider text-[#94a3b8]">Value</p>
-            <p className="mt-0.5 text-xs font-semibold text-[#009e47]">{formatCurrency(contractVal)}</p>
+          <div className="rounded-xl bg-soft px-3 py-2">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Value</p>
+            <p className="mt-0.5 text-xs font-semibold text-success-ink">{formatCurrency(contractVal)}</p>
           </div>
-          <div className="rounded-xl bg-[#f7f7fb] px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wider text-[#94a3b8]">Due</p>
-            <p className="mt-0.5 text-xs font-semibold text-[#1e1e3f]">{formatTimelineDate(dueDate)}</p>
+          <div className="rounded-xl bg-soft px-3 py-2">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Due</p>
+            <p className="mt-0.5 text-xs font-semibold text-foreground">{formatTimelineDate(dueDate)}</p>
           </div>
         </div>
 
         {/* Progress bar */}
         <div className="mt-3 flex items-center gap-2">
-          <div className="flex-1 h-1.5 bg-[#f1f5f9] rounded-full overflow-hidden">
+          <div className="flex-1 h-1.5 bg-soft rounded-full overflow-hidden">
             <div
-              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-[#6c5ce7]")}
+              className={cn("h-full rounded-full transition-all", progress >= 100 ? "bg-emerald-500" : "bg-primary")}
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
-          <span className="text-[10px] font-semibold text-[#64748b]">{progress}%</span>
+          <span className="text-[10px] font-semibold text-muted-foreground">{progress}%</span>
         </div>
       </div>
   );
@@ -707,7 +707,7 @@ const ProjectKanbanBoard = ({
           return (
             <section
               key={stageKey}
-              className="flex h-[calc(100vh-360px)] min-h-[520px] w-[282px] flex-col rounded-md border border-[rgba(15,23,42,0.08)] bg-[#F8FAFC]"
+              className="flex h-[calc(100vh-360px)] min-h-[520px] w-[282px] flex-col rounded-md border border-[rgba(15,23,42,0.08)] bg-soft"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -718,14 +718,14 @@ const ProjectKanbanBoard = ({
                 }
               }}
             >
-              <div className="border-b border-[rgba(15,23,42,0.06)] bg-white p-4">
+              <div className="border-b border-[rgba(15,23,42,0.06)] bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className={cn("h-2.5 w-2.5 rounded-full", stageMeta.accentText.replace("text-", "bg-"))} />
-                      <h3 className="truncate text-sm font-bold text-[#0F172A]">{stageMeta.label}</h3>
+                      <h3 className="truncate text-sm font-bold text-foreground">{stageMeta.label}</h3>
                     </div>
-                    <p className="mt-1 text-xs text-[#64748B]">{formatCurrency(stageValue)} in this stage</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{formatCurrency(stageValue)} in this stage</p>
                   </div>
                   <Badge className={cn("rounded-full border px-2.5 py-1 text-[11px] font-semibold", stageMeta.border, stageMeta.softBg, stageMeta.accentText)}>
                     {stageStats?.count ?? stageProjects.length}
@@ -765,7 +765,7 @@ const ProjectKanbanBoard = ({
                     ))}
                   </AnimatePresence>
                 ) : (
-                  <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-slate-200 bg-white text-center text-xs text-[#94A3B8]">
+                  <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-slate-200 bg-card text-center text-xs text-muted-foreground">
                     No jobs in {stageMeta.label}
                   </div>
                 )}
@@ -786,7 +786,7 @@ function ProjectsLoadingGrid() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 6 }).map((_, index) => (
-        <div key={index} className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5">
+        <div key={index} className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-5">
           <Skeleton className="h-12 w-12 rounded-md" />
           <Skeleton className="h-5 w-3/5 rounded-md mt-3" />
           <Skeleton className="h-4 w-1/2 rounded-md mt-2" />
@@ -801,16 +801,16 @@ function ProjectsLoadingGrid() {
 
 function EmptyState({ onCreate, canCreate, isTemplate = false }: { onCreate: () => void; canCreate: boolean; isTemplate?: boolean }) {
   return (
-    <div className="bg-white rounded-md border border-dashed border-[rgba(15,23,42,0.18)] p-16 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#6c5ce7]/10 text-[#6c5ce7]">
+    <div className="bg-card rounded-md border border-dashed border-[rgba(15,23,42,0.18)] p-16 text-center">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-primary/10 text-primary">
         <HardHat className="h-6 w-6" />
       </div>
-      <h3 className="mt-5 text-lg font-semibold text-[#0F172A]">{isTemplate ? "No templates match this view" : "No roofing jobs match this view"}</h3>
-      <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B]">
+      <h3 className="mt-5 text-lg font-semibold text-foreground">{isTemplate ? "No templates match this view" : "No roofing jobs match this view"}</h3>
+      <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
         {isTemplate ? "No job templates found." : "No jobs found for the current filters."}
       </p>
       {canCreate ? (
-        <Button onClick={onCreate} className="mt-5 rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]">
+        <Button onClick={onCreate} className="mt-5 rounded-md bg-primary hover:bg-primary">
           <Plus className="mr-2 h-4 w-4" />
           {isTemplate ? "Create Template" : "Create Roofing Job"}
         </Button>
@@ -1365,7 +1365,7 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-24 md:pb-0">
+    <div className="min-h-screen bg-background pb-24 md:pb-0">
       <main className="flex-1 transition-all duration-300">
         {/* ============================================ */}
         {/* HEADER — matches Client List header */}
@@ -1374,8 +1374,8 @@ export default function ProjectsPage() {
           <div className="crm-toolbar-row px-6">
             <div className="flex items-center gap-4">
               <div className="crm-toolbar-breadcrumb">
-                <span className="text-[#475569]">CRM</span>
-                <ChevronRight size={16} className="text-[#475569]" />
+                <span className="text-ink-2">CRM</span>
+                <ChevronRight size={16} className="text-ink-2" />
                 <span className="crm-toolbar-breadcrumb-current">Roofing Projects</span>
               </div>
             </div>
@@ -1384,7 +1384,7 @@ export default function ProjectsPage() {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => queryClient.invalidateQueries({ queryKey: ["projects"] })}
-                className="crm-toolbar-button crm-toolbar-button-secondary crm-toolbar-icon-button text-[#475569]"
+                className="crm-toolbar-button crm-toolbar-button-secondary crm-toolbar-icon-button text-ink-2"
                 title="Refresh"
               >
                 <RefreshCw size={18} />
@@ -1410,8 +1410,8 @@ export default function ProjectsPage() {
             <div className="flex items-center gap-3 mb-2">
               <img src="/assets/zodo-reference/roofing-project/bluehouse-roofingp.svg" alt="" className="h-12 w-12 object-contain" />
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Roofing Projects</h1>
-                <p className="text-sm text-[#94A3B8]">Manage roofing jobs, track progress and deliver exceptional results</p>
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">Roofing Projects</h1>
+                <p className="text-sm text-muted-foreground">Manage roofing jobs, track progress and deliver exceptional results</p>
               </div>
             </div>
           </div>
@@ -1422,7 +1422,7 @@ export default function ProjectsPage() {
               setSelectedProjects(new Set());
             }}>
               <TabsList className={cn(
-                "inline-flex w-max bg-white p-1",
+                "inline-flex w-max bg-card p-1",
                 isMobile ? "rounded-2xl" : "rounded-md border border-[rgba(15,23,42,0.06)]"
               )}>
                 <TabsTrigger value="active" className={cn(isMobile ? "rounded-xl px-4" : "rounded-md px-4")}>
@@ -1466,7 +1466,7 @@ export default function ProjectsPage() {
               {/* Left side: Search + Filters */}
               <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
                 <div className="relative flex-1 max-w-md">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -1529,7 +1529,7 @@ export default function ProjectsPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-md text-[#6c5ce7] border-[#6c5ce7]/30 hover:bg-[#6c5ce7]/5"
+                      className="rounded-md text-primary border-primary/30 hover:bg-primary/5"
                       onClick={() => {
                         setSearch("");
                         setStageFilter("ALL");
@@ -1551,8 +1551,8 @@ export default function ProjectsPage() {
                     className={cn(
                       "p-2 transition-colors",
                       viewMode === "kanban"
-                        ? "bg-[#6c5ce7] text-white"
-                        : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
+                        ? "bg-primary text-white"
+                        : "bg-card text-ink-2 hover:bg-soft"
                     )}
                     title="Kanban"
                   >
@@ -1563,8 +1563,8 @@ export default function ProjectsPage() {
                     className={cn(
                       "p-2 transition-colors",
                       viewMode === "grid"
-                        ? "bg-[#6c5ce7] text-white"
-                        : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
+                        ? "bg-primary text-white"
+                        : "bg-card text-ink-2 hover:bg-soft"
                     )}
                     title="Grid"
                   >
@@ -1575,8 +1575,8 @@ export default function ProjectsPage() {
                     className={cn(
                       "p-2 transition-colors",
                       viewMode === "table"
-                        ? "bg-[#6c5ce7] text-white"
-                        : "bg-white text-[#475569] hover:bg-[#F1F5F9]"
+                        ? "bg-primary text-white"
+                        : "bg-card text-ink-2 hover:bg-soft"
                     )}
                     title="List"
                   >
@@ -1595,7 +1595,7 @@ export default function ProjectsPage() {
                   exit={{ opacity: 0, height: 0 }}
                   className="mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)] flex items-center gap-3"
                 >
-                  <span className="text-sm font-medium text-[#6c5ce7]">
+                  <span className="text-sm font-medium text-primary">
                     {selectedProjects.size} selected
                   </span>
                   <Button
@@ -1617,7 +1617,7 @@ export default function ProjectsPage() {
           {/* ============================================ */}
           {/* PROJECT LIST / GRID */}
           {/* ============================================ */}
-          <div className={cn("overflow-hidden", viewMode === "kanban" && jobsTab !== "templates" ? "bg-transparent" : "bg-white rounded-md border border-[rgba(15,23,42,0.06)]")}>
+          <div className={cn("overflow-hidden", viewMode === "kanban" && jobsTab !== "templates" ? "bg-transparent" : "bg-card rounded-md border border-[rgba(15,23,42,0.06)]")}>
             {projectsQuery.isLoading ? (
               <div className="p-6">
                 <ProjectsLoadingGrid />
@@ -1630,12 +1630,12 @@ export default function ProjectsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/60">
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Name</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Job Type</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Tasks Count</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Created By</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Last Updated</th>
+                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-soft/60">
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Name</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Job Type</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tasks Count</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Created By</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Last Updated</th>
                       <th className="py-3 px-4"></th>
                     </tr>
                   </thead>
@@ -1643,17 +1643,17 @@ export default function ProjectsPage() {
                     {orderedProjects.map((template) => {
                       const customFields = getProjectCustomFields(template);
                       return (
-                        <tr key={template.id} className="border-b border-[rgba(15,23,42,0.06)] last:border-0 hover:bg-[#F8FAFC]/80">
+                        <tr key={template.id} className="border-b border-[rgba(15,23,42,0.06)] last:border-0 hover:bg-soft/80">
                           <td className="px-4 py-4">
-                            <div className="font-semibold text-[#0F172A]">{String(customFields.templateName || template.name)}</div>
-                            <div className="text-xs text-[#64748B]">{String(customFields.defaultTimeline || "4-5 Days")} timeline</div>
+                            <div className="font-semibold text-foreground">{String(customFields.templateName || template.name)}</div>
+                            <div className="text-xs text-muted-foreground">{String(customFields.defaultTimeline || "4-5 Days")} timeline</div>
                           </td>
                           <td className="px-4 py-4">
-                            <Badge className="rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7]">{getProjectJobType(template)}</Badge>
+                            <Badge className="rounded-full bg-primary/10 text-primary">{getProjectJobType(template)}</Badge>
                           </td>
-                          <td className="px-4 py-4 text-sm text-[#475569]">{getTemplateTasks(template).length}</td>
-                          <td className="px-4 py-4 text-sm text-[#475569]">{String(template.createdById || "Workspace")}</td>
-                          <td className="px-4 py-4 text-sm text-[#475569]">{formatTimelineDate(template.updatedAt)}</td>
+                          <td className="px-4 py-4 text-sm text-ink-2">{getTemplateTasks(template).length}</td>
+                          <td className="px-4 py-4 text-sm text-ink-2">{String(template.createdById || "Workspace")}</td>
+                          <td className="px-4 py-4 text-sm text-ink-2">{formatTimelineDate(template.updatedAt)}</td>
                           <td className="px-4 py-4 text-right">
                             <div className="flex justify-end gap-2">
                               <Button variant="outline" size="sm" className="rounded-md" onClick={() => navigate(`/projects/${template.id}`)}>
@@ -1665,7 +1665,7 @@ export default function ProjectsPage() {
                                 </Button>
                               ) : null}
                               {canCreateProjects ? (
-                                <Button size="sm" className="rounded-md bg-[#6c5ce7] text-white hover:bg-[#5b4bd5]" onClick={() => handleUseTemplate(template)}>
+                                <Button size="sm" className="rounded-md bg-primary text-white hover:bg-primary" onClick={() => handleUseTemplate(template)}>
                                   Use Template
                                 </Button>
                               ) : null}
@@ -1714,22 +1714,22 @@ export default function ProjectsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/60">
+                    <tr className="border-b border-[rgba(15,23,42,0.06)] bg-soft/60">
                       <th className="py-3 px-4 text-left">
                         <Checkbox
                           checked={allSelected}
                           onCheckedChange={toggleSelectAll}
-                          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]"
+                          className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                         />
                       </th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Project</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Stage</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Priority</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Contract</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Profit</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Site</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Due</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">Progress</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Project</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Stage</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Priority</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Contract</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Profit</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Site</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Due</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Progress</th>
                       <th className="py-3 px-4"></th>
                     </tr>
                   </thead>
@@ -1776,7 +1776,7 @@ export default function ProjectsPage() {
             )}
 
             {/* Footer / Results count */}
-            <div className="px-4 py-3 border-t border-[rgba(15,23,42,0.06)] bg-[#F8FAFC]/60 flex items-center justify-between text-sm text-[#64748B]">
+            <div className="px-4 py-3 border-t border-[rgba(15,23,42,0.06)] bg-soft/60 flex items-center justify-between text-sm text-muted-foreground">
               <span>Showing {orderedProjects.length} of {allProjects.length} projects</span>
               <span>{selectedProjects.size > 0 ? `${selectedProjects.size} selected` : ""}</span>
             </div>
@@ -1788,7 +1788,7 @@ export default function ProjectsPage() {
         <MobileCreateFab
           onClick={() => jobsTab === "templates" ? openTemplateDialog() : navigate("/projects/add")}
           ariaLabel="Add Job"
-          className="bg-[#6c5ce7] shadow-[0_16px_36px_rgba(108, 92, 231,0.35)] hover:bg-[#5b4bd5]"
+          className="bg-primary shadow-[0_16px_36px_rgba(108, 92, 231,0.35)] hover:bg-primary"
         >
           <Plus size={22} />
         </MobileCreateFab>
@@ -1802,7 +1802,7 @@ export default function ProjectsPage() {
           </DrawerHeader>
           <div className="space-y-4 px-4 pb-4">
             <div className="space-y-2">
-              <label className="text-xs font-medium text-[#475569]">Stage</label>
+              <label className="text-xs font-medium text-ink-2">Stage</label>
               <Select value={stageFilter} onValueChange={setStageFilter}>
                 <SelectTrigger className="rounded-md">
                   <SelectValue placeholder="Stage" />
@@ -1818,7 +1818,7 @@ export default function ProjectsPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-medium text-[#475569]">Job Type</label>
+              <label className="text-xs font-medium text-ink-2">Job Type</label>
               <Select value={jobTypeFilter} onValueChange={setJobTypeFilter}>
                 <SelectTrigger className="rounded-md">
                   <SelectValue placeholder="Job Type" />
@@ -1833,7 +1833,7 @@ export default function ProjectsPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-medium text-[#475569]">Priority</label>
+              <label className="text-xs font-medium text-ink-2">Priority</label>
               <Select value={priorityFilter} onValueChange={setPriorityFilter}>
                 <SelectTrigger className="rounded-md">
                   <SelectValue placeholder="Priority" />
@@ -1848,7 +1848,7 @@ export default function ProjectsPage() {
               </Select>
             </div>
           </div>
-          <DrawerFooter className="border-t bg-white">
+          <DrawerFooter className="border-t bg-card">
             <Button
               variant="outline"
               className="rounded-md"
@@ -1861,7 +1861,7 @@ export default function ProjectsPage() {
             >
               Clear Filters
             </Button>
-            <Button className="rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]" onClick={() => setFiltersOpen(false)}>
+            <Button className="rounded-md bg-primary hover:bg-primary" onClick={() => setFiltersOpen(false)}>
               Apply Filters
             </Button>
           </DrawerFooter>
@@ -1883,7 +1883,7 @@ export default function ProjectsPage() {
           <div className="zf-body space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <label className="text-xs font-medium text-[#475569]">Template Name</label>
+                <label className="text-xs font-medium text-ink-2">Template Name</label>
                 <Input
                   value={templateForm.name}
                   onChange={(event) => setTemplateForm((prev) => ({ ...prev, name: event.target.value }))}
@@ -1892,7 +1892,7 @@ export default function ProjectsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-medium text-[#475569]">Job Type</label>
+                <label className="text-xs font-medium text-ink-2">Job Type</label>
                 <Select value={templateForm.projectType} onValueChange={(value) => setTemplateForm((prev) => ({ ...prev, projectType: value }))}>
                   <SelectTrigger className="rounded-md">
                     <SelectValue placeholder="Job Type" />
@@ -1908,7 +1908,7 @@ export default function ProjectsPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-medium text-[#475569]">Default Timeline</label>
+                <label className="text-xs font-medium text-ink-2">Default Timeline</label>
                 <Input
                   value={templateForm.defaultTimeline}
                   onChange={(event) => setTemplateForm((prev) => ({ ...prev, defaultTimeline: event.target.value }))}
@@ -1917,7 +1917,7 @@ export default function ProjectsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-medium text-[#475569]">Crew Size</label>
+                <label className="text-xs font-medium text-ink-2">Crew Size</label>
                 <Input
                   type="number"
                   min={1}
@@ -1931,8 +1931,8 @@ export default function ProjectsPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#0F172A]">Task List</h3>
-                  <p className="text-xs text-[#64748B]">These tasks copy into each job created from this template.</p>
+                  <h3 className="text-sm font-semibold text-foreground">Task List</h3>
+                  <p className="text-xs text-muted-foreground">These tasks copy into each job created from this template.</p>
                 </div>
                 <Button
                   type="button"
@@ -1951,10 +1951,10 @@ export default function ProjectsPage() {
 
               <div className="space-y-3">
                 {templateForm.tasks.map((task, index) => (
-                  <div key={index} className="rounded-md border border-[rgba(15,23,42,0.08)] bg-white p-3">
+                  <div key={index} className="rounded-md border border-[rgba(15,23,42,0.08)] bg-card p-3">
                     <div className="grid gap-3 md:grid-cols-[1fr_120px_120px_auto]">
                       <div className="space-y-2">
-                        <label className="text-xs font-medium text-[#475569]">Task</label>
+                        <label className="text-xs font-medium text-ink-2">Task</label>
                         <Input
                           value={task.title}
                           onChange={(event) => updateTemplateTask(index, { title: event.target.value })}
@@ -1963,7 +1963,7 @@ export default function ProjectsPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-medium text-[#475569]">Day</label>
+                        <label className="text-xs font-medium text-ink-2">Day</label>
                         <Input
                           type="number"
                           min={0}
@@ -1973,7 +1973,7 @@ export default function ProjectsPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-medium text-[#475569]">Minutes</label>
+                        <label className="text-xs font-medium text-ink-2">Minutes</label>
                         <Input
                           type="number"
                           min={0}
@@ -2063,7 +2063,7 @@ export default function ProjectsPage() {
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-md bg-[#6c5ce7] hover:bg-[#5b4bd5]"
+              className="rounded-md bg-primary hover:bg-primary"
               onClick={() => {
                 if (!pendingStageAction) return;
                 const nextPath = pendingStageAction.path;

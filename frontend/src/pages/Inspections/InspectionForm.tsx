@@ -15,8 +15,8 @@ const InspectionForm = () => {
     const totalBasics = summary?.totalBasics ?? 4;
 
     return (
-        <div className="inspection-report-form-page min-h-screen bg-[#F8FAFC]">
-            <header className="crm-module-header sticky top-0 z-10 border-b border-gray-100 bg-white">
+        <div className="inspection-report-form-page min-h-screen bg-background">
+            <header className="crm-module-header sticky top-0 z-10 border-b border-gray-100 bg-card">
                 <div className="flex items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
                     <div className="flex items-center gap-3">
                         <Button
@@ -30,7 +30,7 @@ const InspectionForm = () => {
                         </Button>
                         <div className="h-6 w-px bg-gray-200" />
                         <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900">
-                            <ClipboardList size={20} className="text-[#6c5ce7]" />
+                            <ClipboardList size={20} className="text-primary" />
                             New Inspection
                         </h1>
                     </div>
@@ -54,7 +54,7 @@ const InspectionForm = () => {
                 </div>
 
                 <div className="inspection-report-grid">
-                    <div className="inspection-report-editor rounded-3xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm sm:p-6">
+                    <div className="inspection-report-editor rounded-3xl border border-[rgba(15,23,42,0.06)] bg-card p-4 shadow-sm sm:p-6">
                         <InspectionEditor
                             onSummaryChange={setSummary}
                             onSuccess={async (inspection) => {

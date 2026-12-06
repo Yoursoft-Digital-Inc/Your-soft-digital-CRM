@@ -1187,7 +1187,7 @@ for (const view of ['ProjectCard', 'ProjectRow']) {
     const project = { id: 'project-a', name: 'Roof A', stage: { id: 'stage-production', name: 'Production' }, status: 'ON_HOLD', priority: 'URGENT' };
     await mount(projects[view], { project });
     const dot = () => mounted.root.findAllByType('div').find((node) => node.props.className?.includes('absolute -bottom-0.5'));
-    assert.match(dot().props.className, /bg-\[#D97706\]/);
+    assert.match(dot().props.className, /bg-warning\b/);
     const priority = mounted.root.findAllByType('span').find((node) => text(node) === 'High');
     assert.match(priority.props.className, /bg-red-100/);
     await update(projects[view], { project: { ...project, status: 'IN_PROGRESS', priority: 'EMERGENCY' } });

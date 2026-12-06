@@ -93,16 +93,16 @@ export default function AnalyticsPage() {
                 { month: "Jul", revenue: 14800, target: 17600, deals: 3 }, { month: "Aug", revenue: 16900, target: 17600, deals: 3 },
             ]);
             setPipelineStages([
-                { name: "New Leads", count: 42, value: "$84.5K", conversion: 100, color: "#6c5ce7", avgDays: 2 },
-                { name: "Inspection", count: 18, value: "$62.4K", conversion: 43, color: "#448bd6", avgDays: 4 },
-                { name: "Estimate Sent", count: 11, value: "$54K", conversion: 26, color: "#d89b36", avgDays: 5 },
-                { name: "Approved", count: 7, value: "$39K", conversion: 17, color: "#49ad73", avgDays: 3 },
+                { name: "New Leads", count: 42, value: "$84.5K", conversion: 100, color: "hsl(var(--primary))", avgDays: 2 },
+                { name: "Inspection", count: 18, value: "$62.4K", conversion: 43, color: "hsl(var(--info-ink))", avgDays: 4 },
+                { name: "Estimate Sent", count: 11, value: "$54K", conversion: 26, color: "hsl(var(--warning-ink))", avgDays: 5 },
+                { name: "Approved", count: 7, value: "$39K", conversion: 17, color: "hsl(var(--success-ink))", avgDays: 3 },
             ]);
             setLeadSources([
-                { name: "Google Local Services", leads: 18, converted: 7, revenue: "$34K", color: "#6c5ce7" },
-                { name: "Customer Referral", leads: 12, converted: 5, revenue: "$26K", color: "#4d91d8" },
-                { name: "Storm Campaign", leads: 8, converted: 3, revenue: "$18K", color: "#e0a23d" },
-                { name: "Website", leads: 4, converted: 2, revenue: "$9K", color: "#4caf78" },
+                { name: "Google Local Services", leads: 18, converted: 7, revenue: "$34K", color: "hsl(var(--primary))" },
+                { name: "Customer Referral", leads: 12, converted: 5, revenue: "$26K", color: "hsl(var(--info-ink))" },
+                { name: "Storm Campaign", leads: 8, converted: 3, revenue: "$18K", color: "hsl(var(--warning-ink))" },
+                { name: "Website", leads: 4, converted: 2, revenue: "$9K", color: "hsl(var(--success-ink))" },
             ]);
             setActivityMetrics([
                 { label: "Calls", today: 14, thisWeek: 52, thisMonth: 186, icon: MousePointerClick },
@@ -361,24 +361,24 @@ export default function AnalyticsPage() {
     // ============================================
 
     return (
-        <div className="analytics-reference-page flex h-screen bg-[#F8FAFC]">
+        <div className="analytics-reference-page flex h-screen bg-soft">
 
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Header */}
-                <header className="crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
+                <header className="crm-module-header bg-card border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-[#6c5ce7]/10 flex items-center justify-center">
-                                <BarChart3 size={20} className="text-[#6c5ce7]" />
+                            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                                <BarChart3 size={20} className="text-primary" />
                             </div>
                             <div>
-                                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Analytics</h1>
-                                <p className="text-sm text-[#475569] mt-0.5">AI-powered insights and performance metrics</p>
+                                <h1 className="text-xl sm:text-2xl font-bold text-foreground">Analytics</h1>
+                                <p className="text-sm text-ink-2 mt-0.5">AI-powered insights and performance metrics</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
                             <select
-                                className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#475569] focus:outline-none"
+                                className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-sm text-ink-2 focus:outline-none"
                                 value={dateRange}
                                 onChange={(e) => setDateRange(e.target.value)}
                             >
@@ -389,16 +389,16 @@ export default function AnalyticsPage() {
                                 <option value="ytd">Year to Date</option>
                                 <option value="custom">Custom Range</option>
                             </select>
-                            <button onClick={handleRefresh} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white hover:bg-[#F8FAFC] text-[#475569]" title="Refresh">
+                            <button onClick={handleRefresh} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-card hover:bg-soft text-ink-2" title="Refresh">
                                 <RefreshCw size={14} />
                             </button>
-                            <button onClick={handleShare} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white hover:bg-[#F8FAFC] text-[#475569]" title="Share">
+                            <button onClick={handleShare} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-card hover:bg-soft text-ink-2" title="Share">
                                 <Share2 size={14} />
                             </button>
-                            <button onClick={handlePrint} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white hover:bg-[#F8FAFC] text-[#475569]" title="Print">
+                            <button onClick={handlePrint} className="h-9 w-9 flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-card hover:bg-soft text-ink-2" title="Print">
                                 <Printer size={14} />
                             </button>
-                            <button onClick={() => handleExport("analytics")} disabled={!canExportAnalytics} className="flex items-center gap-2 h-9 px-4 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90 disabled:cursor-not-allowed disabled:opacity-50">
+                            <button onClick={() => handleExport("analytics")} disabled={!canExportAnalytics} className="flex items-center gap-2 h-9 px-4 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">
                                 <Download size={14} /> Export
                             </button>
                         </div>
@@ -413,8 +413,8 @@ export default function AnalyticsPage() {
                                 className={cn(
                                     "flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors",
                                     activeTab === tab.id
-                                        ? "border-[#6c5ce7] text-[#6c5ce7]"
-                                        : "border-transparent text-[#475569] hover:text-[#0F172A]"
+                                        ? "border-primary text-primary"
+                                        : "border-transparent text-ink-2 hover:text-foreground"
                                 )}
                             >
                                 <tab.icon size={16} />
@@ -423,7 +423,7 @@ export default function AnalyticsPage() {
                         ))}
                         <Link
                             to={demoMode ? "/demo/analytics/sales-permissions" : "/analytics/sales-permissions"}
-                            className="flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-[#475569] transition-colors hover:text-[#0F172A]"
+                            className="flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-ink-2 transition-colors hover:text-foreground"
                         >
                             <ShieldCheck size={16} /> Sales &amp; Permissions
                         </Link>
@@ -440,20 +440,20 @@ export default function AnalyticsPage() {
                                 {/* KPI Cards */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                     {kpiCards.map((kpi, index) => (
-                                        <div key={kpi.label} className="analytics-reference-kpi bg-white rounded-lg card-shadow p-5">
+                                        <div key={kpi.label} className="analytics-reference-kpi bg-card rounded-lg card-shadow p-5">
                                             <div className="flex items-center justify-between mb-3">
                                                 <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${kpi.color}15` }}>
                                                     <kpi.icon size={20} style={{ color: kpi.color }} />
                                                 </div>
                                                 {kpi.change && <span className={cn("flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full",
-                                                    kpi.trend === "up" ? "bg-[#16A34A]/10 text-[#16A34A]" : "bg-[#DC2626]/10 text-[#DC2626]"
+                                                    kpi.trend === "up" ? "bg-success/10 text-success-ink" : "bg-destructive/10 text-destructive-ink"
                                                 )}>
                                                     {kpi.trend === "up" ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
                                                     {kpi.change}
                                                 </span>}
                                             </div>
-                                            <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{kpi.value}</p>
-                                            <p className="text-xs text-[#94A3B8] mt-1">{kpi.label}</p>
+                                            <p className="text-xl sm:text-2xl font-bold text-foreground">{kpi.value}</p>
+                                            <p className="text-xs text-muted-foreground mt-1">{kpi.label}</p>
                                             <span className="analytics-reference-kpi-period">vs last 12 months</span>
                                             <svg className="analytics-reference-kpi-spark" viewBox="0 0 112 40" preserveAspectRatio="none" aria-hidden="true">
                                                 <polyline
@@ -472,13 +472,13 @@ export default function AnalyticsPage() {
                                 </div>
 
                                 {/* Revenue Chart */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
+                                <div className="bg-card rounded-lg card-shadow p-6">
                                     <div className="flex items-center justify-between mb-5">
                                         <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Revenue vs Target</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Monthly revenue performance against targets</p>
+                                            <h3 className="font-semibold text-foreground">Revenue vs Target</h3>
+                                            <p className="text-xs text-muted-foreground mt-0.5">Monthly revenue performance against targets</p>
                                         </div>
-                                        <button onClick={() => handleExport("revenue")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("revenue")} disabled={!canExportAnalytics} className="text-xs text-primary font-medium hover:text-primary/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="analytics-reference-chart-legend">
                                         <span><i className="revenue" />Revenue</span>
@@ -494,11 +494,11 @@ export default function AnalyticsPage() {
                                                     </linearGradient>
                                                 </defs>
                                                 <CartesianGrid vertical={false} stroke="#eceaf6" />
-                                                <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#8a90a8" }} tickLine={false} axisLine={false} />
+                                                <XAxis dataKey="month" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} />
                                                 <YAxis
                                                     domain={[0, Math.ceil(maxRevenue / 5000) * 5000]}
                                                     tickFormatter={(value: number) => `$${Math.round(value / 1000)}K`}
-                                                    tick={{ fontSize: 10, fill: "#8a90a8" }}
+                                                    tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
                                                     tickLine={false}
                                                     axisLine={false}
                                                     width={44}
@@ -508,7 +508,7 @@ export default function AnalyticsPage() {
                                                     contentStyle={{ border: "1px solid #e7e5f4", borderRadius: 10, fontSize: 11 }}
                                                 />
                                                 <Area type="monotone" dataKey="target" stroke="#9b87e8" strokeWidth={2.5} strokeDasharray="8 7" fillOpacity={0} dot={false} />
-                                                <Area type="monotone" dataKey="revenue" stroke="#6c5ce7" strokeWidth={3} fill="url(#analyticsRevenueFill)" dot={{ r: 4, fill: "#fff", stroke: "#6c5ce7", strokeWidth: 2.5 }} activeDot={{ r: 6 }} />
+                                                <Area type="monotone" dataKey="revenue" stroke="#6c5ce7" strokeWidth={3} fill="url(#analyticsRevenueFill)" dot={{ r: 4, fill: "#fff", stroke: "hsl(var(--primary))", strokeWidth: 2.5 }} activeDot={{ r: 6 }} />
                                             </AreaChart>
                                         </ResponsiveContainer>
                                     </div>
@@ -516,36 +516,36 @@ export default function AnalyticsPage() {
 
                                 {/* Pipeline and lead sources */}
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <h3 className="font-semibold text-[#0F172A]">Sales Pipeline Overview</h3>
-                                        <p className="text-xs text-[#94A3B8] mt-0.5">Distribution of deals across pipeline stages</p>
+                                    <div className="bg-card rounded-lg card-shadow p-6">
+                                        <h3 className="font-semibold text-foreground">Sales Pipeline Overview</h3>
+                                        <p className="text-xs text-muted-foreground mt-0.5">Distribution of deals across pipeline stages</p>
                                         <div className="space-y-3 mt-5">
                                             {pipelineStages.slice(0, 4).map((stage) => (
                                                 <div key={stage.name} className="flex items-center gap-3 text-xs">
-                                                    <span className="w-24 truncate text-[#475569]" title={stage.name}>{stage.name}</span>
-                                                    <div className="flex-1 h-2 rounded-full bg-[#F1F5F9] overflow-hidden">
+                                                    <span className="w-24 truncate text-ink-2" title={stage.name}>{stage.name}</span>
+                                                    <div className="flex-1 h-2 rounded-full bg-soft overflow-hidden">
                                                         <div className="h-full rounded-full" style={{ width: `${totalPipelineDeals > 0 ? (stage.count / totalPipelineDeals) * 100 : 0}%`, backgroundColor: stage.color }} />
                                                     </div>
-                                                    <strong className="w-7 text-right text-[#0F172A]">{stage.count}</strong>
+                                                    <strong className="w-7 text-right text-foreground">{stage.count}</strong>
                                                 </div>
                                             ))}
                                         </div>
-                                        <button onClick={() => setActiveTab("pipeline")} className="mt-5 text-xs text-[#6c5ce7] font-semibold hover:underline">View Pipeline Details →</button>
+                                        <button onClick={() => setActiveTab("pipeline")} className="mt-5 text-xs text-primary font-semibold hover:underline">View Pipeline Details →</button>
                                     </div>
                                     {/* Lead Sources */}
-                                    <div className="bg-white rounded-lg card-shadow p-6">
+                                    <div className="bg-card rounded-lg card-shadow p-6">
                                         <div className="flex items-center justify-between mb-4">
-                                            <h3 className="font-semibold text-[#0F172A]">Lead Sources</h3>
-                                            <button onClick={() => handleExport("lead-sources")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                            <h3 className="font-semibold text-foreground">Lead Sources</h3>
+                                            <button onClick={() => handleExport("lead-sources")} disabled={!canExportAnalytics} className="text-xs text-primary font-medium hover:text-primary/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                         </div>
                                         <div className="space-y-3">
                                             {leadSources.map((src) => (
                                                 <div key={src.name}>
                                                     <div className="flex justify-between text-xs mb-1">
-                                                        <span className="text-[#0F172A] font-medium">{src.name}</span>
-                                                        <span className="text-[#94A3B8]">{src.leads} leads · {src.converted} converted</span>
+                                                        <span className="text-foreground font-medium">{src.name}</span>
+                                                        <span className="text-muted-foreground">{src.leads} leads · {src.converted} converted</span>
                                                     </div>
-                                                    <div className="w-full h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                                    <div className="w-full h-2 bg-soft rounded-full overflow-hidden">
                                                         <div className="h-full rounded-full transition-all" style={{ width: `${(src.leads / totalLeads) * 100}%`, backgroundColor: src.color }} />
                                                     </div>
                                                 </div>
@@ -557,48 +557,48 @@ export default function AnalyticsPage() {
 
                                 {/* Reps and activity */}
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <div className="bg-white rounded-lg card-shadow p-6">
+                                    <div className="bg-card rounded-lg card-shadow p-6">
                                         <div className="flex items-center justify-between mb-4">
                                             <div>
-                                                <h3 className="font-semibold text-[#0F172A]">Top Performing Reps</h3>
-                                                <p className="text-xs text-[#94A3B8] mt-0.5">Ranked by revenue generated</p>
+                                                <h3 className="font-semibold text-foreground">Top Performing Reps</h3>
+                                                <p className="text-xs text-muted-foreground mt-0.5">Ranked by revenue generated</p>
                                             </div>
-                                            <button onClick={() => setActiveTab("team")} className="text-xs text-[#6c5ce7] font-medium hover:underline">View All →</button>
+                                            <button onClick={() => setActiveTab("team")} className="text-xs text-primary font-medium hover:underline">View All →</button>
                                         </div>
                                         <div className="space-y-3">
                                             {teamPerformance.slice(0, 4).map((member, index) => (
                                                 <div key={member.id || member.name} className="flex items-center gap-3 text-xs">
-                                                    <span className="w-5 text-[#94A3B8]">{index + 1}</span>
-                                                    <span className="flex-1 truncate font-medium text-[#0F172A]">{member.name}</span>
-                                                    <strong className="text-[#0F172A]">{member.revenue}</strong>
+                                                    <span className="w-5 text-muted-foreground">{index + 1}</span>
+                                                    <span className="flex-1 truncate font-medium text-foreground">{member.name}</span>
+                                                    <strong className="text-foreground">{member.revenue}</strong>
                                                 </div>
                                             ))}
                                         </div>
                                     </div>
 
                                     {/* Activity Metrics */}
-                                    <div className="bg-white rounded-lg card-shadow p-6">
+                                    <div className="bg-card rounded-lg card-shadow p-6">
                                         <div className="flex items-center justify-between mb-4">
-                                            <h3 className="font-semibold text-[#0F172A]">Activity Metrics</h3>
-                                            <button onClick={handleRefresh} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80">Refresh →</button>
+                                            <h3 className="font-semibold text-foreground">Activity Metrics</h3>
+                                            <button onClick={handleRefresh} className="text-xs text-primary font-medium hover:text-primary/80">Refresh →</button>
                                         </div>
                                         <div className="responsive-table">
                                             <table className="w-full text-xs">
                                                 <thead>
                                                     <tr className="border-b border-[rgba(15,23,42,0.06)]">
-                                                        <th className="text-left py-2 text-[#94A3B8] font-medium">Activity</th>
-                                                        <th className="text-right py-2 text-[#94A3B8] font-medium">Today</th>
-                                                        <th className="text-right py-2 text-[#94A3B8] font-medium">This Week</th>
-                                                        <th className="text-right py-2 text-[#94A3B8] font-medium">This Month</th>
+                                                        <th className="text-left py-2 text-muted-foreground font-medium">Activity</th>
+                                                        <th className="text-right py-2 text-muted-foreground font-medium">Today</th>
+                                                        <th className="text-right py-2 text-muted-foreground font-medium">This Week</th>
+                                                        <th className="text-right py-2 text-muted-foreground font-medium">This Month</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     {activityMetrics.map((m) => (
                                                         <tr key={m.label} className="border-b border-[rgba(15,23,42,0.04)]">
-                                                            <td className="py-2.5 text-[#0F172A] font-medium">{m.label}</td>
-                                                            <td className="text-right py-2.5 text-[#475569]">{m.today}</td>
-                                                            <td className="text-right py-2.5 text-[#475569]">{m.thisWeek}</td>
-                                                            <td className="text-right py-2.5 font-semibold text-[#0F172A]">{m.thisMonth.toLocaleString()}</td>
+                                                            <td className="py-2.5 text-foreground font-medium">{m.label}</td>
+                                                            <td className="text-right py-2.5 text-ink-2">{m.today}</td>
+                                                            <td className="text-right py-2.5 text-ink-2">{m.thisWeek}</td>
+                                                            <td className="text-right py-2.5 font-semibold text-foreground">{m.thisMonth.toLocaleString()}</td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
@@ -613,23 +613,23 @@ export default function AnalyticsPage() {
                         {activeTab === "sales" && (
                             <>
                                 {/* Revenue Trend */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
+                                <div className="bg-card rounded-lg card-shadow p-6">
                                     <div className="flex items-center justify-between mb-5">
                                         <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Monthly Revenue Trend</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Revenue growth over the past 12 months</p>
+                                            <h3 className="font-semibold text-foreground">Monthly Revenue Trend</h3>
+                                            <p className="text-xs text-muted-foreground mt-0.5">Revenue growth over the past 12 months</p>
                                         </div>
                                         <div className="flex gap-2">
-                                            <button onClick={() => handleExport("revenue-trend")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                            <button onClick={() => handleExport("revenue-trend")} disabled={!canExportAnalytics} className="text-xs text-primary font-medium hover:text-primary/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                         </div>
                                     </div>
                                     {/* Area-like chart using bars */}
                                     <div className="flex items-end gap-1.5 h-48">
                                         {revenueData.map((d) => (
                                             <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
-                                                <span className="text-[9px] text-[#94A3B8] font-medium">${(d.revenue / 1000).toFixed(0)}K</span>
-                                                <div className="w-full rounded-t-md bg-gradient-to-t from-[#6c5ce7] to-[#6c5ce7]/60 transition-all hover:from-[#6c5ce7] hover:to-[#6c5ce7]/80" style={{ height: barHeight(d.revenue, maxRevenue, 150) }} />
-                                                <span className="text-[10px] text-[#94A3B8]">{d.month}</span>
+                                                <span className="text-[9px] text-muted-foreground font-medium">${(d.revenue / 1000).toFixed(0)}K</span>
+                                                <div className="w-full rounded-t-md bg-gradient-to-t from-primary to-primary/60 transition-all hover:from-primary hover:to-primary/80" style={{ height: barHeight(d.revenue, maxRevenue, 150) }} />
+                                                <span className="text-[10px] text-muted-foreground">{d.month}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -637,14 +637,14 @@ export default function AnalyticsPage() {
 
                                 {/* Deals by Month */}
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <h3 className="font-semibold text-[#0F172A] mb-4">Deals Closed by Month</h3>
+                                    <div className="bg-card rounded-lg card-shadow p-6">
+                                        <h3 className="font-semibold text-foreground mb-4">Deals Closed by Month</h3>
                                         <div className="space-y-2">
                                             {revenueData.map((d) => (
                                                 <div key={d.month} className="flex items-center gap-3">
-                                                    <span className="text-xs text-[#94A3B8] w-8">{d.month}</span>
-                                                    <div className="flex-1 h-6 bg-[#F1F5F9] rounded-md overflow-hidden">
-                                                        <div className="h-full bg-[#16A34A]/80 rounded-md flex items-center pl-2" style={{ width: `${(d.deals / 30) * 100}%` }}>
+                                                    <span className="text-xs text-muted-foreground w-8">{d.month}</span>
+                                                    <div className="flex-1 h-6 bg-soft rounded-md overflow-hidden">
+                                                        <div className="h-full bg-success/80 rounded-md flex items-center pl-2" style={{ width: `${(d.deals / 30) * 100}%` }}>
                                                             <span className="text-[10px] text-white font-bold">{d.deals}</span>
                                                         </div>
                                                     </div>
@@ -654,8 +654,8 @@ export default function AnalyticsPage() {
                                     </div>
 
                                     {/* Win/Loss */}
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <h3 className="font-semibold text-[#0F172A] mb-4">Win/Loss Analysis</h3>
+                                    <div className="bg-card rounded-lg card-shadow p-6">
+                                        <h3 className="font-semibold text-foreground mb-4">Win/Loss Analysis</h3>
                                         {(() => {
                                             const totalPipeline = pipelineStages.reduce((s, st) => s + st.count, 0) || 1;
                                             const wonCount = pipelineStages.find(s => s.name === 'Closed Won')?.count || 0;
@@ -665,9 +665,9 @@ export default function AnalyticsPage() {
                                             const lossPct = Math.round((lostCount / totalPipeline) * 1000) / 10;
                                             const openPct = Math.round((openCount / totalPipeline) * 1000) / 10;
                                             const items = [
-                                                { label: "Win Rate", value: `${winPct}%`, desc: "Deals won vs total", color: "#16A34A", pct: winPct },
-                                                { label: "Loss Rate", value: `${lossPct}%`, desc: "Deals lost vs total", color: "#DC2626", pct: lossPct },
-                                                { label: "Still Open", value: `${openPct}%`, desc: "Deals in progress", color: "#D97706", pct: openPct },
+                                                { label: "Win Rate", value: `${winPct}%`, desc: "Deals won vs total", color: "hsl(var(--success-ink))", pct: winPct },
+                                                { label: "Loss Rate", value: `${lossPct}%`, desc: "Deals lost vs total", color: "hsl(var(--destructive-ink))", pct: lossPct },
+                                                { label: "Still Open", value: `${openPct}%`, desc: "Deals in progress", color: "hsl(var(--warning-ink))", pct: openPct },
                                             ];
                                             return (
                                                 <>
@@ -676,19 +676,19 @@ export default function AnalyticsPage() {
                                                             <div key={item.label}>
                                                                 <div className="flex justify-between items-baseline mb-1">
                                                                     <div>
-                                                                        <span className="text-sm font-medium text-[#0F172A]">{item.label}</span>
-                                                                        <span className="text-xs text-[#94A3B8] ml-2">{item.desc}</span>
+                                                                        <span className="text-sm font-medium text-foreground">{item.label}</span>
+                                                                        <span className="text-xs text-muted-foreground ml-2">{item.desc}</span>
                                                                     </div>
                                                                     <span className="text-lg font-bold" style={{ color: item.color }}>{item.value}</span>
                                                                 </div>
-                                                                <div className="w-full h-3 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                                                <div className="w-full h-3 bg-soft rounded-full overflow-hidden">
                                                                     <div className="h-full rounded-full transition-all" style={{ width: `${item.pct}%`, backgroundColor: item.color }} />
                                                                 </div>
                                                             </div>
                                                         ))}
                                                     </div>
-                                                    <div className="mt-4 p-3 bg-[#6c5ce7]/5 rounded-lg border border-[#6c5ce7]/10">
-                                                        <p className="text-xs text-[#6c5ce7] flex items-center gap-2">
+                                                    <div className="mt-4 p-3 bg-primary/5 rounded-lg border border-primary/10">
+                                                        <p className="text-xs text-primary flex items-center gap-2">
                                                             <Info size={14} />
                                                             <strong>AI Insight:</strong>
                                                             {wonCount > 0
@@ -704,46 +704,46 @@ export default function AnalyticsPage() {
                                 </div>
 
                                 {/* Top Deals */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
+                                <div className="bg-card rounded-lg card-shadow p-6">
                                     <div className="flex items-center justify-between mb-4">
-                                        <h3 className="font-semibold text-[#0F172A]">Top Deals in Pipeline</h3>
-                                        <button onClick={() => handleExport("top-deals")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <h3 className="font-semibold text-foreground">Top Deals in Pipeline</h3>
+                                        <button onClick={() => handleExport("top-deals")} disabled={!canExportAnalytics} className="text-xs text-primary font-medium hover:text-primary/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="responsive-table">
                                         <table className="w-full text-xs">
                                             <thead>
                                                 <tr className="border-b border-[rgba(15,23,42,0.08)]">
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Deal</th>
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Company</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Value</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Stage</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Probability</th>
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Owner</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Close Date</th>
+                                                    <th className="text-left py-2.5 text-muted-foreground font-medium">Deal</th>
+                                                    <th className="text-left py-2.5 text-muted-foreground font-medium">Company</th>
+                                                    <th className="text-right py-2.5 text-muted-foreground font-medium">Value</th>
+                                                    <th className="text-center py-2.5 text-muted-foreground font-medium">Stage</th>
+                                                    <th className="text-center py-2.5 text-muted-foreground font-medium">Probability</th>
+                                                    <th className="text-left py-2.5 text-muted-foreground font-medium">Owner</th>
+                                                    <th className="text-right py-2.5 text-muted-foreground font-medium">Close Date</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {topDeals.map((deal) => (
-                                                    <tr key={deal.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
-                                                        <td className="py-3 text-[#0F172A] font-medium">{deal.name}</td>
-                                                        <td className="py-3 text-[#475569]">{deal.company}</td>
-                                                        <td className="py-3 text-right font-semibold text-[#0F172A]">{deal.value}</td>
+                                                    <tr key={deal.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-soft">
+                                                        <td className="py-3 text-foreground font-medium">{deal.name}</td>
+                                                        <td className="py-3 text-ink-2">{deal.company}</td>
+                                                        <td className="py-3 text-right font-semibold text-foreground">{deal.value}</td>
                                                         <td className="py-3 text-center">
                                                             <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-semibold",
-                                                                deal.stage === "Negotiation" ? "bg-[#D97706]/10 text-[#D97706]" :
-                                                                    deal.stage === "Proposal" ? "bg-[#7C3AED]/10 text-[#7C3AED]" : "bg-[#6c5ce7]/10 text-[#6c5ce7]"
+                                                                deal.stage === "Negotiation" ? "bg-warning/10 text-warning-ink" :
+                                                                    deal.stage === "Proposal" ? "bg-primary/10 text-primary" : "bg-primary/10 text-primary"
                                                             )}>{deal.stage}</span>
                                                         </td>
                                                         <td className="py-3 text-center">
                                                             <div className="inline-flex items-center gap-1.5">
-                                                                <div className="w-12 h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
-                                                                    <div className="h-full bg-[#16A34A] rounded-full" style={{ width: `${deal.probability}%` }} />
+                                                                <div className="w-12 h-1.5 bg-soft-2 rounded-full overflow-hidden">
+                                                                    <div className="h-full bg-success rounded-full" style={{ width: `${deal.probability}%` }} />
                                                                 </div>
-                                                                <span className="text-[#475569]">{deal.probability}%</span>
+                                                                <span className="text-ink-2">{deal.probability}%</span>
                                                             </div>
                                                         </td>
-                                                        <td className="py-3 text-[#475569]">{deal.owner}</td>
-                                                        <td className="py-3 text-right text-[#94A3B8]">{deal.closeDate}</td>
+                                                        <td className="py-3 text-ink-2">{deal.owner}</td>
+                                                        <td className="py-3 text-right text-muted-foreground">{deal.closeDate}</td>
                                                     </tr>
                                                 ))}
                                             </tbody>
@@ -757,20 +757,20 @@ export default function AnalyticsPage() {
                         {activeTab === "pipeline" && (
                             <>
                                 {/* Funnel Visualization */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
+                                <div className="bg-card rounded-lg card-shadow p-6">
                                     <div className="flex items-center justify-between mb-5">
                                         <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Pipeline Funnel</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Deal progression through pipeline stages</p>
+                                            <h3 className="font-semibold text-foreground">Pipeline Funnel</h3>
+                                            <p className="text-xs text-muted-foreground mt-0.5">Deal progression through pipeline stages</p>
                                         </div>
-                                        <button onClick={() => handleExport("pipeline")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("pipeline")} disabled={!canExportAnalytics} className="text-xs text-primary font-medium hover:text-primary/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="space-y-3">
                                         {pipelineStages.map((stage, i) => (
                                             <div key={stage.name} className="flex items-center gap-4">
-                                                <span className="text-xs font-medium text-[#0F172A] w-24">{stage.name}</span>
+                                                <span className="text-xs font-medium text-foreground w-24">{stage.name}</span>
                                                 <div className="flex-1 relative">
-                                                    <div className="h-10 rounded-lg overflow-hidden bg-[#F1F5F9]">
+                                                    <div className="h-10 rounded-lg overflow-hidden bg-soft">
                                                         <div
                                                             className="h-full rounded-lg flex items-center px-3 transition-all"
                                                             style={{
@@ -782,39 +782,39 @@ export default function AnalyticsPage() {
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <span className="text-xs text-[#94A3B8] w-16 text-right">{stage.conversion}%</span>
+                                                <span className="text-xs text-muted-foreground w-16 text-right">{stage.conversion}%</span>
                                             </div>
                                         ))}
                                     </div>
-                                    <div className="mt-4 p-3 bg-[#6c5ce7]/5 rounded-lg border border-[#6c5ce7]/10">
-                                        <p className="text-xs text-[#6c5ce7] flex items-center gap-2"><Info size={14} /> <strong>AI Insight:</strong> Proposal-to-Negotiation is the biggest drop-off (27.5% → 15.2%). Consider improving proposal quality or follow-up cadence.</p>
+                                    <div className="mt-4 p-3 bg-primary/5 rounded-lg border border-primary/10">
+                                        <p className="text-xs text-primary flex items-center gap-2"><Info size={14} /> <strong>AI Insight:</strong> Proposal-to-Negotiation is the biggest drop-off (27.5% → 15.2%). Consider improving proposal quality or follow-up cadence.</p>
                                     </div>
                                 </div>
 
                                 {/* Stage Details */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {pipelineStages.map((stage) => (
-                                        <div key={stage.name} className="bg-white rounded-lg card-shadow p-5">
+                                        <div key={stage.name} className="bg-card rounded-lg card-shadow p-5">
                                             <div className="flex items-center gap-2 mb-3">
                                                 <span className="w-3 h-3 rounded-full" style={{ backgroundColor: stage.color }} />
-                                                <h4 className="font-semibold text-sm text-[#0F172A]">{stage.name}</h4>
+                                                <h4 className="font-semibold text-sm text-foreground">{stage.name}</h4>
                                             </div>
                                             <div className="grid grid-cols-2 gap-4 text-xs">
                                                 <div>
-                                                    <p className="text-[#94A3B8]">Deals</p>
-                                                    <p className="text-lg font-bold text-[#0F172A]">{stage.count}</p>
+                                                    <p className="text-muted-foreground">Deals</p>
+                                                    <p className="text-lg font-bold text-foreground">{stage.count}</p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-[#94A3B8]">Value</p>
-                                                    <p className="text-lg font-bold text-[#0F172A]">{stage.value}</p>
+                                                    <p className="text-muted-foreground">Value</p>
+                                                    <p className="text-lg font-bold text-foreground">{stage.value}</p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-[#94A3B8]">Conversion</p>
+                                                    <p className="text-muted-foreground">Conversion</p>
                                                     <p className="text-lg font-bold" style={{ color: stage.color }}>{stage.conversion}%</p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-[#94A3B8]">Avg Days</p>
-                                                    <p className="text-lg font-bold text-[#0F172A]">{stage.avgDays}d</p>
+                                                    <p className="text-muted-foreground">Avg Days</p>
+                                                    <p className="text-lg font-bold text-foreground">{stage.avgDays}d</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -827,57 +827,57 @@ export default function AnalyticsPage() {
                         {activeTab === "team" && (
                             <>
                                 {/* Leaderboard */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
+                                <div className="bg-card rounded-lg card-shadow p-6">
                                     <div className="flex items-center justify-between mb-4">
                                         <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Team Leaderboard</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Performance ranking by revenue generated</p>
+                                            <h3 className="font-semibold text-foreground">Team Leaderboard</h3>
+                                            <p className="text-xs text-muted-foreground mt-0.5">Performance ranking by revenue generated</p>
                                         </div>
-                                        <button onClick={() => handleExport("team-performance")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("team-performance")} disabled={!canExportAnalytics} className="text-xs text-primary font-medium hover:text-primary/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
                                     <div className="responsive-table">
                                         <table className="w-full text-xs">
                                             <thead>
                                                 <tr className="border-b border-[rgba(15,23,42,0.08)]">
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Rank</th>
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Rep</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Revenue</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Deals Won</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Win Rate</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Quota %</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Activities</th>
+                                                    <th className="text-left py-2.5 text-muted-foreground font-medium">Rank</th>
+                                                    <th className="text-left py-2.5 text-muted-foreground font-medium">Rep</th>
+                                                    <th className="text-right py-2.5 text-muted-foreground font-medium">Revenue</th>
+                                                    <th className="text-center py-2.5 text-muted-foreground font-medium">Deals Won</th>
+                                                    <th className="text-center py-2.5 text-muted-foreground font-medium">Win Rate</th>
+                                                    <th className="text-center py-2.5 text-muted-foreground font-medium">Quota %</th>
+                                                    <th className="text-center py-2.5 text-muted-foreground font-medium">Activities</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {teamPerformance.map((member, i) => (
-                                                    <tr key={member.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
+                                                    <tr key={member.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-soft">
                                                         <td className="py-3">
                                                             <span className={cn("w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-bold",
-                                                                i === 0 ? "bg-[#F59E0B] text-white" : i === 1 ? "bg-[#94A3B8] text-white" : i === 2 ? "bg-[#B45309] text-white" : "bg-[#F1F5F9] text-[#475569]"
+                                                                i === 0 ? "bg-warning text-white" : i === 1 ? "bg-[#94A3B8] text-white" : i === 2 ? "bg-[#B45309] text-white" : "bg-soft text-ink-2"
                                                             )}>{i + 1}</span>
                                                         </td>
                                                         <td className="py-3">
                                                             <div className="flex items-center gap-2">
-                                                                <div className="w-8 h-8 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center text-[10px] font-bold text-[#6c5ce7]">{member.avatar}</div>
-                                                                <span className="text-[#0F172A] font-medium">{member.name}</span>
+                                                                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">{member.avatar}</div>
+                                                                <span className="text-foreground font-medium">{member.name}</span>
                                                             </div>
                                                         </td>
-                                                        <td className="py-3 text-right font-semibold text-[#0F172A]">{member.revenue}</td>
-                                                        <td className="py-3 text-center text-[#475569]">{member.dealsWon}/{member.dealsClosed}</td>
+                                                        <td className="py-3 text-right font-semibold text-foreground">{member.revenue}</td>
+                                                        <td className="py-3 text-center text-ink-2">{member.dealsWon}/{member.dealsClosed}</td>
                                                         <td className="py-3 text-center">
                                                             <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-semibold",
-                                                                member.winRate >= 70 ? "bg-[#16A34A]/10 text-[#16A34A]" : member.winRate >= 60 ? "bg-[#D97706]/10 text-[#D97706]" : "bg-[#DC2626]/10 text-[#DC2626]"
+                                                                member.winRate >= 70 ? "bg-success/10 text-success-ink" : member.winRate >= 60 ? "bg-warning/10 text-warning-ink" : "bg-destructive/10 text-destructive-ink"
                                                             )}>{member.winRate}%</span>
                                                         </td>
                                                         <td className="py-3 text-center">
                                                             <div className="inline-flex items-center gap-1.5">
-                                                                <div className="w-14 h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+                                                                <div className="w-14 h-1.5 bg-soft-2 rounded-full overflow-hidden">
                                                                     <div className="h-full rounded-full" style={{ width: `${Math.min(member.quota, 100)}%`, backgroundColor: member.quota >= 100 ? "#16A34A" : member.quota >= 75 ? "#D97706" : "#DC2626" }} />
                                                                 </div>
-                                                                <span className={cn("text-[10px] font-semibold", member.quota >= 100 ? "text-[#16A34A]" : "text-[#475569]")}>{member.quota}%</span>
+                                                                <span className={cn("text-[10px] font-semibold", member.quota >= 100 ? "text-success-ink" : "text-ink-2")}>{member.quota}%</span>
                                                             </div>
                                                         </td>
-                                                        <td className="py-3 text-center text-[#475569]">{member.activities}</td>
+                                                        <td className="py-3 text-center text-ink-2">{member.activities}</td>
                                                     </tr>
                                                 ))}
                                             </tbody>
@@ -888,27 +888,27 @@ export default function AnalyticsPage() {
                                 {/* Quota Progress */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {teamPerformance.map((member) => (
-                                        <div key={member.id} className="bg-white rounded-lg card-shadow p-5">
+                                        <div key={member.id} className="bg-card rounded-lg card-shadow p-5">
                                             <div className="flex items-center gap-3 mb-3">
-                                                <div className="w-10 h-10 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center text-xs font-bold text-[#6c5ce7]">{member.avatar}</div>
+                                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">{member.avatar}</div>
                                                 <div>
-                                                    <p className="text-sm font-medium text-[#0F172A]">{member.name}</p>
-                                                    <p className="text-[10px] text-[#94A3B8]">{member.revenue} revenue</p>
+                                                    <p className="text-sm font-medium text-foreground">{member.name}</p>
+                                                    <p className="text-[10px] text-muted-foreground">{member.revenue} revenue</p>
                                                 </div>
                                             </div>
                                             <div className="space-y-2">
                                                 <div>
                                                     <div className="flex justify-between text-[10px] mb-0.5">
-                                                        <span className="text-[#94A3B8]">Quota Attainment</span>
+                                                        <span className="text-muted-foreground">Quota Attainment</span>
                                                         <span className="font-bold" style={{ color: member.quota >= 100 ? "#16A34A" : "#0F172A" }}>{member.quota}%</span>
                                                     </div>
-                                                    <div className="w-full h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                                    <div className="w-full h-2 bg-soft rounded-full overflow-hidden">
                                                         <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(member.quota, 100)}%`, backgroundColor: member.quota >= 100 ? "#16A34A" : member.quota >= 75 ? "#D97706" : "#DC2626" }} />
                                                     </div>
                                                 </div>
                                                 <div className="flex justify-between text-[10px] pt-1">
-                                                    <span className="text-[#94A3B8]">Win Rate: <span className="text-[#0F172A] font-medium">{member.winRate}%</span></span>
-                                                    <span className="text-[#94A3B8]">Activities: <span className="text-[#0F172A] font-medium">{member.activities}</span></span>
+                                                    <span className="text-muted-foreground">Win Rate: <span className="text-foreground font-medium">{member.winRate}%</span></span>
+                                                    <span className="text-muted-foreground">Activities: <span className="text-foreground font-medium">{member.activities}</span></span>
                                                 </div>
                                             </div>
                                         </div>
@@ -921,43 +921,43 @@ export default function AnalyticsPage() {
                         {activeTab === "forecasting" && (
                             <>
                                 {/* Forecast Summary */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
+                                <div className="bg-card rounded-lg card-shadow p-6">
                                     <div className="flex items-center justify-between mb-5">
                                         <div>
-                                            <h3 className="font-semibold text-[#0F172A]">Revenue Forecast</h3>
-                                            <p className="text-xs text-[#94A3B8] mt-0.5">Quarterly revenue projections by confidence level</p>
+                                            <h3 className="font-semibold text-foreground">Revenue Forecast</h3>
+                                            <p className="text-xs text-muted-foreground mt-0.5">Quarterly revenue projections by confidence level</p>
                                         </div>
-                                        <button onClick={() => handleExport("forecast")} disabled={!canExportAnalytics} className="text-xs text-[#6c5ce7] font-medium hover:text-[#6c5ce7]/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
+                                        <button onClick={() => handleExport("forecast")} disabled={!canExportAnalytics} className="text-xs text-primary font-medium hover:text-primary/80 disabled:cursor-not-allowed disabled:opacity-50">Export →</button>
                                     </div>
 
                                     <div className="responsive-table">
                                         <table className="w-full text-xs">
                                             <thead>
                                                 <tr className="border-b border-[rgba(15,23,42,0.08)]">
-                                                    <th className="text-left py-2.5 text-[#94A3B8] font-medium">Quarter</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Target</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Committed</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Best Case</th>
-                                                    <th className="text-right py-2.5 text-[#94A3B8] font-medium">Pipeline</th>
-                                                    <th className="text-center py-2.5 text-[#94A3B8] font-medium">Attainment</th>
+                                                    <th className="text-left py-2.5 text-muted-foreground font-medium">Quarter</th>
+                                                    <th className="text-right py-2.5 text-muted-foreground font-medium">Target</th>
+                                                    <th className="text-right py-2.5 text-muted-foreground font-medium">Committed</th>
+                                                    <th className="text-right py-2.5 text-muted-foreground font-medium">Best Case</th>
+                                                    <th className="text-right py-2.5 text-muted-foreground font-medium">Pipeline</th>
+                                                    <th className="text-center py-2.5 text-muted-foreground font-medium">Attainment</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {forecastData.map((q) => {
                                                     const attainment = Math.round((q.committed / q.target) * 100);
                                                     return (
-                                                        <tr key={q.quarter} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
-                                                            <td className="py-3 font-medium text-[#0F172A]">{q.quarter}</td>
-                                                            <td className="py-3 text-right text-[#475569]">${(q.target / 1000).toFixed(0)}K</td>
-                                                            <td className="py-3 text-right font-semibold text-[#16A34A]">${(q.committed / 1000).toFixed(0)}K</td>
-                                                            <td className="py-3 text-right text-[#D97706]">${(q.bestCase / 1000).toFixed(0)}K</td>
-                                                            <td className="py-3 text-right text-[#7C3AED]">${(q.pipeline / 1000).toFixed(0)}K</td>
+                                                        <tr key={q.quarter} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-soft">
+                                                            <td className="py-3 font-medium text-foreground">{q.quarter}</td>
+                                                            <td className="py-3 text-right text-ink-2">${(q.target / 1000).toFixed(0)}K</td>
+                                                            <td className="py-3 text-right font-semibold text-success-ink">${(q.committed / 1000).toFixed(0)}K</td>
+                                                            <td className="py-3 text-right text-warning-ink">${(q.bestCase / 1000).toFixed(0)}K</td>
+                                                            <td className="py-3 text-right text-primary">${(q.pipeline / 1000).toFixed(0)}K</td>
                                                             <td className="py-3 text-center">
                                                                 <div className="inline-flex items-center gap-1.5">
-                                                                    <div className="w-14 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+                                                                    <div className="w-14 h-2 bg-soft-2 rounded-full overflow-hidden">
                                                                         <div className="h-full rounded-full" style={{ width: `${Math.min(attainment, 100)}%`, backgroundColor: attainment >= 90 ? "#16A34A" : attainment >= 60 ? "#D97706" : "#DC2626" }} />
                                                                     </div>
-                                                                    <span className={cn("font-semibold", attainment >= 90 ? "text-[#16A34A]" : attainment >= 60 ? "text-[#D97706]" : "text-[#DC2626]")}>{attainment}%</span>
+                                                                    <span className={cn("font-semibold", attainment >= 90 ? "text-success-ink" : attainment >= 60 ? "text-warning-ink" : "text-destructive-ink")}>{attainment}%</span>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -969,24 +969,24 @@ export default function AnalyticsPage() {
                                 </div>
 
                                 {/* Forecast Bars */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <h3 className="font-semibold text-[#0F172A] mb-4">Quarterly Forecast Breakdown</h3>
+                                <div className="bg-card rounded-lg card-shadow p-6">
+                                    <h3 className="font-semibold text-foreground mb-4">Quarterly Forecast Breakdown</h3>
                                     <div className="space-y-6">
                                         {forecastData.map((q) => {
                                             const maxVal = Math.max(q.pipeline, q.target);
                                             return (
                                                 <div key={q.quarter}>
-                                                    <p className="text-sm font-medium text-[#0F172A] mb-2">{q.quarter}</p>
+                                                    <p className="text-sm font-medium text-foreground mb-2">{q.quarter}</p>
                                                     <div className="space-y-1.5">
                                                         {[
-                                                            { label: "Committed", val: q.committed, color: "#16A34A" },
-                                                            { label: "Best Case", val: q.bestCase, color: "#D97706" },
-                                                            { label: "Pipeline", val: q.pipeline, color: "#7C3AED" },
-                                                            { label: "Target", val: q.target, color: "#6c5ce7" },
+                                                            { label: "Committed", val: q.committed, color: "hsl(var(--success-ink))" },
+                                                            { label: "Best Case", val: q.bestCase, color: "hsl(var(--warning-ink))" },
+                                                            { label: "Pipeline", val: q.pipeline, color: "hsl(var(--primary))" },
+                                                            { label: "Target", val: q.target, color: "hsl(var(--primary))" },
                                                         ].map((row) => (
                                                             <div key={row.label} className="flex items-center gap-3">
-                                                                <span className="text-[10px] text-[#94A3B8] w-16">{row.label}</span>
-                                                                <div className="flex-1 h-5 bg-[#F1F5F9] rounded overflow-hidden">
+                                                                <span className="text-[10px] text-muted-foreground w-16">{row.label}</span>
+                                                                <div className="flex-1 h-5 bg-soft rounded overflow-hidden">
                                                                     <div className="h-full rounded flex items-center pl-2" style={{ width: `${(row.val / maxVal) * 100}%`, backgroundColor: row.color }}>
                                                                         <span className="text-[9px] text-white font-bold">${(row.val / 1000).toFixed(0)}K</span>
                                                                     </div>
@@ -1001,8 +1001,8 @@ export default function AnalyticsPage() {
                                 </div>
 
                                 {/* AI Insights */}
-                                <div className="bg-white rounded-lg card-shadow p-6">
-                                    <h3 className="font-semibold text-[#0F172A] mb-4">AI Forecast Insights</h3>
+                                <div className="bg-card rounded-lg card-shadow p-6">
+                                    <h3 className="font-semibold text-foreground mb-4">AI Forecast Insights</h3>
                                     <div className="space-y-3">
                                         {[
                                             { type: "success" as const, text: "Q1 is trending 91% to target — on track to exceed. Committed deals worth $820K provide a strong floor." },
@@ -1011,9 +1011,9 @@ export default function AnalyticsPage() {
                                             { type: "success" as const, text: "Best-case scenario for Q1-Q2 combined: $1.93M, which is 5% above the combined target of $1.85M." },
                                         ].map((insight, i) => (
                                             <div key={i} className={cn("p-3 rounded-lg border text-xs flex items-start gap-2",
-                                                insight.type === "success" ? "bg-[#16A34A]/5 border-[#16A34A]/10 text-[#16A34A]" :
-                                                    insight.type === "warning" ? "bg-[#D97706]/5 border-[#D97706]/10 text-[#D97706]" :
-                                                        "bg-[#6c5ce7]/5 border-[#6c5ce7]/10 text-[#6c5ce7]"
+                                                insight.type === "success" ? "bg-success/5 border-[#16A34A]/10 text-success-ink" :
+                                                    insight.type === "warning" ? "bg-warning/5 border-warning/10 text-warning-ink" :
+                                                        "bg-primary/5 border-primary/10 text-primary"
                                             )}>
                                                 {insight.type === "success" ? <TrendingUp size={14} className="flex-shrink-0 mt-0.5" /> : <Info size={14} className="flex-shrink-0 mt-0.5" />}
                                                 <span>{insight.text}</span>

@@ -32,8 +32,8 @@ export function StatsCards({
       subtitle: "Hours tracked",
       icon: Clock,
       color: "teal",
-      bgColor: "bg-[#6c5ce7]/10",
-      iconColor: "text-[#6c5ce7]",
+      bgColor: "bg-primary/10",
+      iconColor: "text-primary",
     },
     {
       title: "This Week",
@@ -69,8 +69,8 @@ export function StatsCards({
       subtitle: "This week",
       icon: DollarSign,
       color: "gold",
-      bgColor: "bg-[#D97706]/10",
-      iconColor: "text-[#D97706]",
+      bgColor: "bg-warning/10",
+      iconColor: "text-warning-ink",
     },
   ];
 
@@ -82,21 +82,21 @@ export function StatsCards({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.1 }}
-          className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-5 hover:shadow-lg transition-shadow"
+          className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-5 hover:shadow-lg transition-shadow"
         >
           <div className="flex items-start justify-between mb-3">
             <div className={cn("p-2.5 rounded-md", stat.bgColor)}>
               <stat.icon size={20} className={stat.iconColor} />
             </div>
             {stat.progress !== undefined && (
-              <span className="text-xs font-medium text-[#475569]">
+              <span className="text-xs font-medium text-ink-2">
                 {stat.progress.toFixed(0)}%
               </span>
             )}
           </div>
           
-          <h3 className="text-2xl font-bold text-[#0F172A] mb-1">{stat.value}</h3>
-          <p className="text-sm text-[#475569]">{stat.title}</p>
+          <h3 className="text-2xl font-bold text-foreground mb-1">{stat.value}</h3>
+          <p className="text-sm text-ink-2">{stat.title}</p>
           
           {stat.progress !== undefined && (
             <div className="mt-3">
@@ -111,7 +111,7 @@ export function StatsCards({
             </div>
           )}
           
-          <p className="text-xs text-[#94A3B8] mt-2">{stat.subtitle}</p>
+          <p className="text-xs text-muted-foreground mt-2">{stat.subtitle}</p>
         </motion.div>
       ))}
     </div>

@@ -23,17 +23,18 @@ type Inspection = { id:string; client:string; address:string; time:string; date:
 type Payment = { id:string; number:string; client:string; amount:number; dueDate:string; overdue:boolean };
 type ViewData = { projectsCount:number; jobs:Job[]; clients:Client[]; estimates:Estimate[]; inspections:Inspection[]; payments:Payment[] };
 
+// Planora tokens (src/index.css) — follow light/dark and the accent presets.
 const accents:Record<Tone,{color:string;background:string}> = {
-  purple:{color:"#6c5ce7",background:"#f3f0ff"}, red:{color:"#ea5455",background:"#fff0f0"},
-  orange:{color:"#ff9f43",background:"#fff8eb"}, green:{color:"#28c76f",background:"#e8f8ef"},
-  blue:{color:"#00a9c4",background:"#e6f7ff"},
+  purple:{color:"hsl(var(--primary))",background:"hsl(var(--primary-soft))"}, red:{color:"hsl(var(--destructive-ink))",background:"hsl(var(--destructive-soft))"},
+  orange:{color:"hsl(var(--warning-ink))",background:"hsl(var(--warning-soft))"}, green:{color:"hsl(var(--success-ink))",background:"hsl(var(--success-soft))"},
+  blue:{color:"hsl(var(--info-ink))",background:"hsl(var(--info-soft))"},
 };
 const accessibleAccentText: Record<Tone, string> = {
-  purple: "#5546c7",
-  red: "#b42324",
-  orange: "#9a4d00",
-  green: "#157347",
-  blue: "#087990",
+  purple: "hsl(var(--primary))",
+  red: "hsl(var(--destructive-ink))",
+  orange: "hsl(var(--warning-ink))",
+  green: "hsl(var(--success-ink))",
+  blue: "hsl(var(--info-ink))",
 };
 const sparks = ["M0 28C30 28 38 22 58 24S88 13 108 17s29-8 49-2 28-8 45-3 25-2 38-7","M0 12c25-7 42 4 62 8s38-5 58 3 39-7 58-4 32-8 43-3","M0 26c25-9 38-5 57-13s36 8 57 0 36 14 57 5 39-5 69-6","M0 30c24-6 40-5 60-14s32 2 52-5 37 14 58 5 44 0 70-7","M0 20c22 0 38-15 58-9s34-8 53-2 38-3 58 3 38 12 71 1"];
 const money = (value:number) => new Intl.NumberFormat("en-CA",{style:"currency",currency:"CAD",maximumFractionDigits:0}).format(value);
@@ -156,7 +157,7 @@ export default function Index(){
   };
   return <div className="zrd-page" data-testid="roofing-dashboard">
     <header className="zrd-topbar"><div className="zrd-grid-button" aria-hidden="true"><img src="/assets/zodo-reference/squire-block-icon.svg" alt="" /></div>
-      <div className="zrd-search"><Search size={20} strokeWidth={2.2} style={{ color: "#62627a" }} /><input data-guidance="dashboard-search" ref={searchRef} value={query} onFocus={()=>setSearchOpen(true)} onChange={(e)=>{setQuery(e.target.value);setSearchOpen(true)}} placeholder="Search jobs, clients, codes..." aria-label="Search dashboard"/><kbd className="zrd-search-kbd" aria-label="Press Ctrl or Command plus K to search">{/mac|iphone|ipad|ipod/i.test(navigator.platform||navigator.userAgent)?"⌘K":"Ctrl K"}</kbd>
+      <div className="zrd-search"><Search size={20} strokeWidth={2.2} style={{ color: "hsl(var(--muted-foreground))" }} /><input data-guidance="dashboard-search" ref={searchRef} value={query} onFocus={()=>setSearchOpen(true)} onChange={(e)=>{setQuery(e.target.value);setSearchOpen(true)}} placeholder="Search jobs, clients, codes..." aria-label="Search dashboard"/><kbd className="zrd-search-kbd" aria-label="Press Ctrl or Command plus K to search">{/mac|iphone|ipad|ipod/i.test(navigator.platform||navigator.userAgent)?"⌘K":"Ctrl K"}</kbd>
         <AnimatePresence>{searchOpen&&query.trim()?<motion.div data-guidance="search-results" className="zrd-search-results" initial={{opacity:0,y:-5}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}}>{results.length?results.map((result)=><button key={result.id} onClick={()=>{navigate(result.path);setSearchOpen(false)}}><result.icon size={15}/><span><strong>{result.label}</strong><small>{result.detail}</small></span></button>):<p>No matching accessible records.</p>}</motion.div>:null}</AnimatePresence>
       </div>
       <div className="zrd-top-actions">{canViewProjects?<label className="zrd-filter"><SlidersHorizontal size={15}/><select value={priority} onChange={(e)=>setPriority(e.target.value)} aria-label="Filter jobs by priority"><option value="all">All Priorities</option><option value="at-risk">At Risk</option><option value="delayed">Delayed</option><option value="on-track">On Track</option><option value="completed">Completed</option></select><ChevronDown size={12}/></label>:null}{canCreateProjects?<button className="zrd-create" aria-label="Create Roofing Job" title="Create Roofing Job" onClick={()=>navigate(route("/projects/add"))}><Plus size={15}/><span>Create Roofing Job</span></button>:null}<WorkspaceThemeToggle className="zrd-theme-toggle" />

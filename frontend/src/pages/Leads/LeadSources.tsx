@@ -290,7 +290,7 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg  transition-all overflow-hidden group"
+      className="relative bg-card rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg  transition-all overflow-hidden group"
     >
       <div
         className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all"
@@ -299,8 +299,8 @@ const StatCard = ({
 
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+          <p className="text-sm text-muted-foreground mb-1">{title}</p>
+          <p className="text-xl sm:text-2xl font-bold text-foreground">
             {prefix}
             {typeof value === "number" ? formatNumber(value) : value}
             {suffix}
@@ -320,7 +320,7 @@ const StatCard = ({
               >
                 {Math.abs(change)}%
               </span>
-              <span className="text-xs text-[#475569]">vs last month</span>
+              <span className="text-xs text-ink-2">vs last month</span>
             </div>
           )}
         </div>
@@ -364,9 +364,9 @@ const SourceCard = ({
       transition={{ delay }}
       whileHover={{ y: -4 }}
       className={cn(
-        "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
+        "relative bg-card rounded-md border overflow-hidden transition-all group cursor-pointer",
         source.isActive
-          ? "border-[rgba(15,23,42,0.06)] hover:border-[#1264ff]/30 hover:shadow-lg "
+          ? "border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg "
           : "border-[rgba(15,23,42,0.06)] opacity-60"
       )}
       onClick={onView}
@@ -378,7 +378,7 @@ const SourceCard = ({
             "px-2 py-1 rounded-md text-xs font-medium",
             source.isActive
               ? "bg-green-100 text-green-600"
-              : "bg-white/5 text-[#94A3B8]"
+              : "bg-white/5 text-muted-foreground"
           )}
         >
           {source.isActive ? "Active" : "Inactive"}
@@ -396,7 +396,7 @@ const SourceCard = ({
             <SourceIcon size={28} style={{ color: source.color }} />
           </div>
           <div>
-            <h3 className="font-semibold text-[#0F172A] group-hover:text-[#1264ff] transition-colors">
+            <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
               {source.name}
             </h3>
             <span
@@ -410,20 +410,20 @@ const SourceCard = ({
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 gap-3 mb-4">
-          <div className="p-3 bg-[#F7F7FB] rounded-md">
-            <p className="text-xs text-[#475569] mb-1">Total Leads</p>
-            <p className="text-lg font-bold text-[#0F172A]">{source.totalLeads}</p>
+          <div className="p-3 bg-soft rounded-md">
+            <p className="text-xs text-ink-2 mb-1">Total Leads</p>
+            <p className="text-lg font-bold text-foreground">{source.totalLeads}</p>
           </div>
-          <div className="p-3 bg-[#F7F7FB] rounded-md">
-            <p className="text-xs text-[#475569] mb-1">Conversion</p>
-            <p className="text-lg font-bold text-[#1264ff]">{formatPercent(source.conversionRate)}</p>
+          <div className="p-3 bg-soft rounded-md">
+            <p className="text-xs text-ink-2 mb-1">Conversion</p>
+            <p className="text-lg font-bold text-primary">{formatPercent(source.conversionRate)}</p>
           </div>
-          <div className="p-3 bg-[#F7F7FB] rounded-md">
-            <p className="text-xs text-[#475569] mb-1">Revenue</p>
-            <p className="text-lg font-bold text-[#0F172A]">{formatCurrency(source.totalRevenue)}</p>
+          <div className="p-3 bg-soft rounded-md">
+            <p className="text-xs text-ink-2 mb-1">Revenue</p>
+            <p className="text-lg font-bold text-foreground">{formatCurrency(source.totalRevenue)}</p>
           </div>
-          <div className="p-3 bg-[#F7F7FB] rounded-md">
-            <p className="text-xs text-[#475569] mb-1">ROI</p>
+          <div className="p-3 bg-soft rounded-md">
+            <p className="text-xs text-ink-2 mb-1">ROI</p>
             <p className="text-lg font-bold text-green-500">
               {source.roi === Infinity ? "∞" : `${formatNumber(source.roi)}%`}
             </p>
@@ -447,7 +447,7 @@ const SourceCard = ({
               {source.trend >= 0 ? "+" : ""}
               {source.trend}%
             </span>
-            <span className="text-xs text-[#475569]">this month</span>
+            <span className="text-xs text-ink-2">this month</span>
           </div>
 
           <DropdownMenu>
@@ -516,7 +516,7 @@ const SourceRow = ({
   const typeColor = getTypeColor(source.type);
 
   return (
-    <TableRow className={cn("group hover:bg-[#F7F7FB]", !source.isActive && "opacity-60")}>
+    <TableRow className={cn("group hover:bg-soft", !source.isActive && "opacity-60")}>
       <TableCell>
         <div className="flex items-center gap-3 cursor-pointer" onClick={onView}>
           <div
@@ -526,10 +526,10 @@ const SourceRow = ({
             <SourceIcon size={20} style={{ color: source.color }} />
           </div>
           <div>
-            <p className="font-medium text-[#0F172A] group-hover:text-[#1264ff] transition-colors">
+            <p className="font-medium text-foreground group-hover:text-primary transition-colors">
               {source.name}
             </p>
-            <p className="text-xs text-[#94A3B8]">{source.description}</p>
+            <p className="text-xs text-muted-foreground">{source.description}</p>
           </div>
         </div>
       </TableCell>
@@ -542,8 +542,8 @@ const SourceRow = ({
         </span>
       </TableCell>
       <TableCell>
-        <span className="font-semibold text-[#0F172A]">{source.totalLeads}</span>
-        <span className="text-[#475569] text-sm ml-1">
+        <span className="font-semibold text-foreground">{source.totalLeads}</span>
+        <span className="text-ink-2 text-sm ml-1">
           ({source.convertedLeads} converted)
         </span>
       </TableCell>
@@ -560,16 +560,16 @@ const SourceRow = ({
               }
             />
           </div>
-          <span className="text-sm font-medium text-[#0F172A]">
+          <span className="text-sm font-medium text-foreground">
             {formatPercent(source.conversionRate)}
           </span>
         </div>
       </TableCell>
       <TableCell>
-        <span className="font-semibold text-[#0F172A]">{formatCurrency(source.totalRevenue)}</span>
+        <span className="font-semibold text-foreground">{formatCurrency(source.totalRevenue)}</span>
       </TableCell>
       <TableCell>
-        <span className="text-sm text-[#475569]">{formatCurrency(source.avgDealSize)}</span>
+        <span className="text-sm text-ink-2">{formatCurrency(source.avgDealSize)}</span>
       </TableCell>
       <TableCell>
         <span
@@ -609,7 +609,7 @@ const SourceRow = ({
         <Switch
           checked={source.isActive}
           onCheckedChange={onToggle}
-          className="data-[state=checked]:bg-[#1264ff]"
+          className="data-[state=checked]:bg-primary"
         />
       </TableCell>
       <TableCell>
@@ -618,7 +618,7 @@ const SourceRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onView}>
-                  <Eye size={16} className="text-[#475569]" />
+                  <Eye size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>View Details</TooltipContent>
@@ -626,7 +626,7 @@ const SourceRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
-                  <Pencil size={16} className="text-[#475569]" />
+                  <Pencil size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Edit</TooltipContent>
@@ -635,7 +635,7 @@ const SourceRow = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
+                <MoreVertical size={16} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -750,7 +750,7 @@ const SourceFormDialog = ({
         <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Source Name */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
+            <Label className="text-sm font-medium text-ink-2">
               Source Name <span className="text-red-500">*</span>
             </Label>
             <Input
@@ -765,7 +765,7 @@ const SourceFormDialog = ({
           {/* Type & Icon */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Type</Label>
+              <Label className="text-sm font-medium text-ink-2">Type</Label>
               <Select
                 value={formData.type}
                 onValueChange={(val) => setFormData({ ...formData, type: val as LeadSource["type"] })}
@@ -782,7 +782,7 @@ const SourceFormDialog = ({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Icon</Label>
+              <Label className="text-sm font-medium text-ink-2">Icon</Label>
               <Select
                 value={formData.icon}
                 onValueChange={(val) => setFormData({ ...formData, icon: val })}
@@ -811,7 +811,7 @@ const SourceFormDialog = ({
 
           {/* Color */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Color</Label>
+            <Label className="text-sm font-medium text-ink-2">Color</Label>
             <div className="flex items-center gap-2">
               {sourceColors.map((color) => (
                 <button
@@ -820,7 +820,7 @@ const SourceFormDialog = ({
                   onClick={() => setFormData({ ...formData, color })}
                   className={cn(
                     "w-8 h-8 rounded-md transition-all",
-                    formData.color === color && "ring-2 ring-offset-2 ring-[#1264ff]"
+                    formData.color === color && "ring-2 ring-offset-2 ring-primary"
                   )}
                   style={{ backgroundColor: color }}
                 />
@@ -830,7 +830,7 @@ const SourceFormDialog = ({
 
           {/* Description */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Description</Label>
+            <Label className="text-sm font-medium text-ink-2">Description</Label>
             <Input
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -841,9 +841,9 @@ const SourceFormDialog = ({
 
           {/* Tracking URL */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Tracking URL</Label>
+            <Label className="text-sm font-medium text-ink-2">Tracking URL</Label>
             <div className="relative">
-              <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
               <Input
                 value={formData.trackingUrl}
                 onChange={(e) => setFormData({ ...formData, trackingUrl: e.target.value })}
@@ -855,9 +855,9 @@ const SourceFormDialog = ({
 
           {/* Monthly Cost */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Monthly Cost ($)</Label>
+            <Label className="text-sm font-medium text-ink-2">Monthly Cost ($)</Label>
             <div className="relative">
-              <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
               <Input
                 type="number"
                 value={formData.cost}
@@ -869,15 +869,15 @@ const SourceFormDialog = ({
           </div>
 
           {/* Active Toggle */}
-          <div className="flex items-center justify-between p-4 bg-[#F7F7FB] rounded-md">
+          <div className="flex items-center justify-between p-4 bg-soft rounded-md">
             <div>
-              <p className="font-medium text-[#0F172A]">Active Source</p>
-              <p className="text-sm text-[#94A3B8]">Enable lead tracking for this source</p>
+              <p className="font-medium text-foreground">Active Source</p>
+              <p className="text-sm text-muted-foreground">Enable lead tracking for this source</p>
             </div>
             <Switch
               checked={formData.isActive}
               onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-              className="data-[state=checked]:bg-[#1264ff]"
+              className="data-[state=checked]:bg-primary"
             />
           </div>
 
@@ -1070,7 +1070,7 @@ const LeadSources = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7FB]">
+    <div className="min-h-screen bg-background">
 
       <main className="flex-1">
         {/* Header */}
@@ -1078,18 +1078,18 @@ const LeadSources = () => {
           <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
             <div className="flex items-center justify-between">
               <div>
-                <div className="hidden sm:flex items-center gap-2 text-sm text-[#94A3B8] mb-1">
-                  <Link to="/dashboard" className="hover:text-[#1264ff]">
+                <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                  <Link to="/dashboard" className="hover:text-primary">
                     Dashboard
                   </Link>
                   <ChevronRight size={14} />
-                  <Link to="/leads" className="hover:text-[#1264ff]">
+                  <Link to="/leads" className="hover:text-primary">
                     Leads
                   </Link>
                   <ChevronRight size={14} />
-                  <span className="text-[#0F172A] font-medium">Sources</span>
+                  <span className="text-foreground font-medium">Sources</span>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Lead Sources</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">Lead Sources</h1>
               </div>
 
               <div className="flex items-center gap-3">
@@ -1109,7 +1109,7 @@ const LeadSources = () => {
                     setCurrentSource(null);
                     setIsFormOpen(true);
                   }}
-                  className="bg-[#1264ff] hover:bg-[#1264ff]/90 text-white rounded-md gap-2 md:hidden"
+                  className="bg-primary hover:bg-primary/90 text-white rounded-md gap-2 md:hidden"
                 >
                   <Plus size={18} />
                   Add Source
@@ -1165,14 +1165,14 @@ const LeadSources = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+            className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
           >
             {/* Filters */}
             <div className="p-4 border-b border-[rgba(15,23,42,0.06)]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="relative">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                     <Input
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -1194,14 +1194,14 @@ const LeadSources = () => {
                     </SelectContent>
                   </Select>
 
-                  <div className="flex items-center gap-2 px-3 py-2 bg-[#F7F7FB] rounded-md">
+                  <div className="flex items-center gap-2 px-3 py-2 bg-soft rounded-md">
                     <Switch
                       id="active-only"
                       checked={showActiveOnly}
                       onCheckedChange={setShowActiveOnly}
-                      className="data-[state=checked]:bg-[#1264ff]"
+                      className="data-[state=checked]:bg-primary"
                     />
-                    <Label htmlFor="active-only" className="text-sm text-[#475569] cursor-pointer">
+                    <Label htmlFor="active-only" className="text-sm text-ink-2 cursor-pointer">
                       Active only
                     </Label>
                   </div>
@@ -1234,9 +1234,9 @@ const LeadSources = () => {
                 <div className="p-3 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
                   {filteredSources.length === 0 ? (
                     <div className="col-span-3 text-center py-12">
-                      <Target size={48} className="text-[#475569] mx-auto mb-3" />
-                      <p className="text-[#94A3B8] font-medium">No sources found</p>
-                      <p className="text-[#475569] text-sm">Try adjusting your filters</p>
+                      <Target size={48} className="text-ink-2 mx-auto mb-3" />
+                      <p className="text-muted-foreground font-medium">No sources found</p>
+                      <p className="text-ink-2 text-sm">Try adjusting your filters</p>
                     </div>
                   ) : (
                     filteredSources.map((source, index) => (
@@ -1286,9 +1286,9 @@ const LeadSources = () => {
                         <TableRow>
                           <TableCell colSpan={10} className="text-center py-12">
                             <div className="flex flex-col items-center">
-                              <Target size={48} className="text-[#475569] mb-3" />
-                              <p className="text-[#94A3B8] font-medium">No sources found</p>
-                              <p className="text-[#475569] text-sm">Try adjusting your filters</p>
+                              <Target size={48} className="text-ink-2 mb-3" />
+                              <p className="text-muted-foreground font-medium">No sources found</p>
+                              <p className="text-ink-2 text-sm">Try adjusting your filters</p>
                             </div>
                           </TableCell>
                         </TableRow>
@@ -1328,12 +1328,12 @@ const LeadSources = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="mt-8 bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-6"
+            className="mt-8 bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-6"
           >
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h3 className="font-semibold text-[#0F172A]">Source Performance</h3>
-                <p className="text-sm text-[#94A3B8]">Lead generation by source over time</p>
+                <h3 className="font-semibold text-foreground">Source Performance</h3>
+                <p className="text-sm text-muted-foreground">Lead generation by source over time</p>
               </div>
               <Select defaultValue="30">
                 <SelectTrigger className="w-[140px] h-9 rounded-md">
@@ -1349,11 +1349,11 @@ const LeadSources = () => {
             </div>
 
             {/* Chart Placeholder */}
-            <div className="h-64 bg-[#F7F7FB] rounded-md flex items-center justify-center">
+            <div className="h-64 bg-soft rounded-md flex items-center justify-center">
               <div className="text-center">
-                <BarChart3 size={48} className="text-[#475569] mx-auto mb-3" />
-                <p className="text-[#94A3B8] font-medium">Performance Chart</p>
-                <p className="text-[#475569] text-sm">Integrate with your charting library</p>
+                <BarChart3 size={48} className="text-ink-2 mx-auto mb-3" />
+                <p className="text-muted-foreground font-medium">Performance Chart</p>
+                <p className="text-ink-2 text-sm">Integrate with your charting library</p>
               </div>
             </div>
 
@@ -1364,7 +1364,7 @@ const LeadSources = () => {
                 return (
                   <div
                     key={source.id}
-                    className="p-4 bg-[#F7F7FB] rounded-md flex items-center gap-3"
+                    className="p-4 bg-soft rounded-md flex items-center gap-3"
                   >
                     <div
                       className="w-10 h-10 rounded-md flex items-center justify-center"
@@ -1373,10 +1373,10 @@ const LeadSources = () => {
                       <SourceIcon size={20} style={{ color: source.color }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-[#0F172A] truncate">
+                      <p className="text-sm font-medium text-foreground truncate">
                         {source.name}
                       </p>
-                      <p className="text-xs text-[#94A3B8]">
+                      <p className="text-xs text-muted-foreground">
                         {source.totalLeads} leads · {formatPercent(source.conversionRate)}
                       </p>
                     </div>

@@ -168,21 +168,21 @@ export default function TimeTrackingPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#F8FAFC]">
+    <div className="flex h-screen bg-soft">
 
       <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
         {/* Header */}
-        <header className="crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4">
+        <header className="crm-module-header bg-card border-b border-[rgba(15,23,42,0.06)] px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Time Tracking</h1>
-              <p className="text-sm text-[#475569] mt-1">Track and manage your work hours</p>
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground">Time Tracking</h1>
+              <p className="text-sm text-ink-2 mt-1">Track and manage your work hours</p>
             </div>
 
             <div className="flex items-center gap-3">
               {/* View Toggle */}
               <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
-                <TabsList className="bg-[#F8FAFC]">
+                <TabsList className="bg-soft">
                   <TabsTrigger value="list" className="gap-2">
                     <List size={16} />
                     List
@@ -223,7 +223,7 @@ export default function TimeTrackingPage() {
                   setEditingEntry(null);
                   setShowAddDialog(true);
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-[#6c5ce7] text-white rounded-md font-medium hover:bg-[#6c5ce7]/90 transition-all "
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-md font-medium hover:bg-primary/90 transition-all "
               >
                 <Plus size={18} />
                 Add Entry

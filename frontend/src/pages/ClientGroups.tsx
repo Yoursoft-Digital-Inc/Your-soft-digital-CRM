@@ -259,16 +259,16 @@ const groupIcons: { [key: string]: LucideIcon } = {
 };
 
 const groupColors = [
-  { id: "blue", color: "#3B82F6", name: "Blue" },
-  { id: "purple", color: "#8B5CF6", name: "Purple" },
-  { id: "green", color: "#10B981", name: "Green" },
-  { id: "yellow", color: "#F59E0B", name: "Yellow" },
-  { id: "red", color: "#EF4444", name: "Red" },
-  { id: "pink", color: "#EC4899", name: "Pink" },
-  { id: "teal", color: "#8b5cf6", name: "Teal" },
-  { id: "orange", color: "#F97316", name: "Orange" },
-  { id: "indigo", color: "#6366F1", name: "Indigo" },
-  { id: "gray", color: "#64748B", name: "Gray" },
+  { id: "blue", color: "hsl(var(--info-ink))", name: "Blue" },
+  { id: "purple", color: "hsl(var(--primary))", name: "Purple" },
+  { id: "green", color: "hsl(var(--success-ink))", name: "Green" },
+  { id: "yellow", color: "hsl(var(--warning-ink))", name: "Yellow" },
+  { id: "red", color: "hsl(var(--destructive-ink))", name: "Red" },
+  { id: "pink", color: "hsl(var(--pink))", name: "Pink" },
+  { id: "teal", color: "hsl(var(--primary))", name: "Teal" },
+  { id: "orange", color: "hsl(var(--warning-ink))", name: "Orange" },
+  { id: "indigo", color: "hsl(var(--primary))", name: "Indigo" },
+  { id: "gray", color: "hsl(var(--muted-foreground))", name: "Gray" },
 ];
 
 const groupTypes = [
@@ -429,7 +429,7 @@ const initialGroups: ClientGroup[] = [
     id: "group_1",
     name: "Enterprise Clients",
     description: "High-value enterprise customers with annual contracts over $100k",
-    color: "#8B5CF6",
+    color: "hsl(var(--primary))",
     icon: "crown",
     type: "tier",
     members: sampleClients.filter((c) => c.tags?.includes("enterprise")),
@@ -448,7 +448,7 @@ const initialGroups: ClientGroup[] = [
     id: "group_2",
     name: "Startup Partners",
     description: "Early-stage startups and emerging businesses",
-    color: "#10B981",
+    color: "hsl(var(--success-ink))",
     icon: "zap",
     type: "segment",
     members: sampleClients.filter((c) => c.tags?.includes("startup")),
@@ -464,7 +464,7 @@ const initialGroups: ClientGroup[] = [
     id: "group_3",
     name: "Healthcare Sector",
     description: "Clients in healthcare and medical technology industries",
-    color: "#3B82F6",
+    color: "hsl(var(--info-ink))",
     icon: "heart",
     type: "industry",
     members: sampleClients.filter((c) => c.tags?.includes("healthcare")),
@@ -483,7 +483,7 @@ const initialGroups: ClientGroup[] = [
     id: "group_4",
     name: "VIP Clients",
     description: "Top-tier clients requiring premium support and services",
-    color: "#F59E0B",
+    color: "hsl(var(--warning-ink))",
     icon: "gem",
     type: "tier",
     members: sampleClients.filter((c) => c.totalRevenue > 150000),
@@ -502,7 +502,7 @@ const initialGroups: ClientGroup[] = [
     id: "group_5",
     name: "Creative & Design",
     description: "Clients in creative industries including design and media",
-    color: "#EC4899",
+    color: "hsl(var(--pink))",
     icon: "star",
     type: "industry",
     members: sampleClients.filter((c) => c.tags?.includes("creative") || c.tags?.includes("design")),
@@ -518,7 +518,7 @@ const initialGroups: ClientGroup[] = [
     id: "group_6",
     name: "New Clients (2024)",
     description: "Clients who joined in 2024",
-    color: "#8b5cf6",
+    color: "hsl(var(--primary))",
     icon: "users",
     type: "segment",
     members: sampleClients.filter((c) => c.joinedDate >= new Date("2024-01-01")),
@@ -537,7 +537,7 @@ const initialGroups: ClientGroup[] = [
     id: "group_7",
     name: "All Clients",
     description: "Default group containing all clients",
-    color: "#64748B",
+    color: "hsl(var(--muted-foreground))",
     icon: "folder",
     type: "custom",
     members: sampleClients,
@@ -623,12 +623,12 @@ const StatCard = ({
   delay?: number;
 }) => {
   const colorClasses = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#eef8fd]", text: "text-[#6c5ce7]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#fff8eb]", text: "text-[#D97706]" },
-    navy: { bg: "bg-[#F8FAFC]", light: "bg-[#F8FAFC]", text: "text-[#0F172A]" },
-    purple: { bg: "bg-purple-500", light: "bg-[#f3f0ff]", text: "text-[#6c5ce7]" },
-    green: { bg: "bg-emerald-500", light: "bg-[#e8f8ef]", text: "text-[#009e47]" },
-    red: { bg: "bg-red-500", light: "bg-[#feefef]", text: "text-[#ea5455]" },
+    teal: { bg: "bg-primary", light: "bg-info-soft", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning-soft", text: "text-warning-ink" },
+    navy: { bg: "bg-soft", light: "bg-soft", text: "text-foreground" },
+    purple: { bg: "bg-purple-500", light: "bg-primary-soft", text: "text-primary" },
+    green: { bg: "bg-emerald-500", light: "bg-success-soft", text: "text-success-ink" },
+    red: { bg: "bg-red-500", light: "bg-destructive-soft", text: "text-destructive-ink" },
   };
 
   const colors = colorClasses[color] || colorClasses.purple;
@@ -639,20 +639,20 @@ const StatCard = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="client-directory-stat client-groups-stat-card relative min-w-0 flex-1 bg-white rounded-2xl p-4 sm:p-5 border border-[#ececf4] hover:border-[#d9d4f8] hover:shadow-lg transition-all overflow-hidden group"
+      className="client-directory-stat client-groups-stat-card relative min-w-0 flex-1 bg-card rounded-2xl p-4 sm:p-5 border border-border hover:border-primary/20 hover:shadow-lg transition-all overflow-hidden group"
     >
       <div className="relative flex items-center gap-2.5">
         <div className={cn("grid h-9 w-9 flex-none place-items-center rounded-xl", colors.light)}>
           <Icon size={18} className={colors.text} />
         </div>
-        <p className="text-[13px] font-semibold text-[#3e3e3e] truncate">{title}</p>
+        <p className="text-[13px] font-semibold text-ink-2 truncate">{title}</p>
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-1">
-        <p className="min-w-0 truncate text-xl sm:text-2xl font-bold text-[#1e1e3f]">{value}</p>
+        <p className="min-w-0 truncate text-xl sm:text-2xl font-bold text-foreground">{value}</p>
         {growth != null ? (
           <span
-            className={cn("shrink-0 text-[11px] font-semibold", growth < 0 ? "text-[#ea5455]" : "text-[#009e47]")}
+            className={cn("shrink-0 text-[11px] font-semibold", growth < 0 ? "text-destructive-ink" : "text-success-ink")}
             title={growthTitle || "Change from previous period"}
           >
             {growth < 0 ? "↓" : "↑"} {Math.abs(growth)}%
@@ -660,7 +660,7 @@ const StatCard = ({
         ) : null}
       </div>
 
-      {subtitle && <p className="mt-1 text-[11px] text-[#777] truncate">{subtitle}</p>}
+      {subtitle && <p className="mt-1 text-[11px] text-muted-foreground truncate">{subtitle}</p>}
 
       <svg className="mt-2.5 h-8 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
@@ -705,7 +705,7 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="client-groups-card relative bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-[#4413f6]/30 hover:shadow-lg transition-all group cursor-pointer"
+      className="client-groups-card relative bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-primary/30 hover:shadow-lg transition-all group cursor-pointer"
       onClick={onClick}
     >
       {/* Color Header */}
@@ -724,7 +724,7 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm hover:bg-white"
+              className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm hover:bg-card"
             >
               <MoreHorizontal size={16} />
             </Button>
@@ -775,11 +775,11 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-semibold text-[#0F172A] truncate group-hover:text-[#4413f6] transition-colors">
+              <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
                 {group.name}
               </h3>
               {group.isDefault && (
-                <span className="px-2 py-0.5 bg-white/5 text-[#94A3B8] text-xs font-medium rounded">
+                <span className="px-2 py-0.5 bg-white/5 text-muted-foreground text-xs font-medium rounded">
                   Default
                 </span>
               )}
@@ -787,7 +787,7 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
                 <Zap size={14} className="text-yellow-500" aria-label="Auto-updated"><title>Auto-updated</title></Zap>
               )}
             </div>
-            <p className="text-sm text-[#94A3B8] line-clamp-2">{group.description}</p>
+            <p className="text-sm text-muted-foreground line-clamp-2">{group.description}</p>
           </div>
         </div>
 
@@ -804,17 +804,17 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
 
         {/* Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
-          <div className="text-center p-3 bg-[#F8FAFC] rounded-md">
-            <p className="text-lg font-bold text-[#0F172A]">{group.memberCount}</p>
-            <p className="text-xs text-[#94A3B8]">Members</p>
+          <div className="text-center p-3 bg-soft rounded-md">
+            <p className="text-lg font-bold text-foreground">{group.memberCount}</p>
+            <p className="text-xs text-muted-foreground">Members</p>
           </div>
-          <div className="text-center p-3 bg-[#F8FAFC] rounded-md">
-            <p className="text-lg font-bold text-[#4413f6]">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
-            <p className="text-xs text-[#94A3B8]">Total Revenue</p>
+          <div className="text-center p-3 bg-soft rounded-md">
+            <p className="text-lg font-bold text-primary">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</p>
+            <p className="text-xs text-muted-foreground">Total Revenue</p>
           </div>
-          <div className="text-center p-3 bg-[#F8FAFC] rounded-md">
-            <p className="text-lg font-bold text-[#D97706]">{group.memberDetailsAvailable ? formatCurrency(group.avgRevenue) : "—"}</p>
-            <p className="text-xs text-[#94A3B8]">Avg Revenue</p>
+          <div className="text-center p-3 bg-soft rounded-md">
+            <p className="text-lg font-bold text-warning-ink">{group.memberDetailsAvailable ? formatCurrency(group.avgRevenue) : "—"}</p>
+            <p className="text-xs text-muted-foreground">Avg Revenue</p>
           </div>
         </div>
 
@@ -830,12 +830,12 @@ const GroupCard = React.forwardRef<HTMLDivElement, {
               </Avatar>
             ))}
             {group.memberCount > 5 && (
-              <div className="h-8 w-8 rounded-full bg-white/5 border-2 border-white flex items-center justify-center text-xs font-medium text-[#475569]">
+              <div className="h-8 w-8 rounded-full bg-white/5 border-2 border-white flex items-center justify-center text-xs font-medium text-ink-2">
                 +{group.memberCount - 5}
               </div>
             )}
           </div>
-          <span className="text-xs text-[#475569]">
+          <span className="text-xs text-ink-2">
             Updated {getRelativeTime(group.updatedAt || group.createdAt)}
           </span>
         </div>
@@ -863,7 +863,7 @@ const MobileGroupCard = ({
     return (
       <SwipeActionCard onView={onView} onDelete={onDelete}>
         <div
-          className="client-groups-mobile-card rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-3.5"
+          className="client-groups-mobile-card rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-3.5"
           onClick={onView}
           style={{ ["--card-accent" as any]: group.color }}
         >
@@ -876,7 +876,7 @@ const MobileGroupCard = ({
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-semibold text-[#0F172A]">{group.name}</p>
+                <p className="truncate text-sm font-semibold text-foreground">{group.name}</p>
                 <span
                   className="flex-none rounded-full px-2 py-0.5 text-[10px] font-semibold"
                   style={{ backgroundColor: `${group.color}10`, color: group.color }}
@@ -884,13 +884,13 @@ const MobileGroupCard = ({
                   {typeInfo.name}
                 </span>
               </div>
-              <p className="truncate text-xs text-[#64748B] mt-0.5">{group.description || typeInfo.name}</p>
-              <div className="mt-2 flex items-center gap-4 text-xs text-[#0F172A]">
+              <p className="truncate text-xs text-muted-foreground mt-0.5">{group.description || typeInfo.name}</p>
+              <div className="mt-2 flex items-center gap-4 text-xs text-foreground">
                 <span>
-                  <strong className="font-semibold">{group.memberCount}</strong> <span className="text-[#94A3B8] text-[11px]">members</span>
+                  <strong className="font-semibold">{group.memberCount}</strong> <span className="text-muted-foreground text-[11px]">members</span>
                 </span>
                 <span>
-                  <strong className="font-semibold">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</strong> <span className="text-[#94A3B8] text-[11px]">revenue</span>
+                  <strong className="font-semibold">{group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}</strong> <span className="text-muted-foreground text-[11px]">revenue</span>
                 </span>
               </div>
             </div>
@@ -903,7 +903,7 @@ const MobileGroupCard = ({
   return (
     <SwipeActionCard onView={onView} onDelete={onDelete}>
       <div
-        className="client-groups-mobile-card relative flex flex-col justify-between rounded-xl border border-[rgba(15,23,42,0.06)] bg-white p-3 h-full transition-all hover:shadow-md"
+        className="client-groups-mobile-card relative flex flex-col justify-between rounded-xl border border-[rgba(15,23,42,0.06)] bg-card p-3 h-full transition-all hover:shadow-md"
         onClick={onView}
         style={{ ["--card-accent" as any]: group.color }}
       >
@@ -925,23 +925,23 @@ const MobileGroupCard = ({
           </div>
 
           {/* Group Name & Description */}
-          <p className="truncate text-[13px] font-semibold text-[#0F172A] leading-tight" title={group.name}>
+          <p className="truncate text-[13px] font-semibold text-foreground leading-tight" title={group.name}>
             {group.name}
           </p>
-          <p className="truncate text-[11px] text-[#64748B] mt-0.5 leading-tight">
+          <p className="truncate text-[11px] text-muted-foreground mt-0.5 leading-tight">
             {group.description || typeInfo.name}
           </p>
         </div>
 
         {/* Metrics: Members & Revenue (2 in a row inside card) */}
         <div className="mt-2.5 pt-2 border-t border-[rgba(15,23,42,0.06)] grid grid-cols-2 gap-1.5 text-center">
-          <div className="rounded-md bg-[#F8FAFC] py-1 px-1">
-            <p className="text-[9px] uppercase tracking-wider text-[#94A3B8] font-medium">Members</p>
-            <p className="text-xs font-semibold text-[#0F172A] leading-tight mt-0.5">{group.memberCount}</p>
+          <div className="rounded-md bg-soft py-1 px-1">
+            <p className="text-[9px] uppercase tracking-wider text-muted-foreground font-medium">Members</p>
+            <p className="text-xs font-semibold text-foreground leading-tight mt-0.5">{group.memberCount}</p>
           </div>
-          <div className="rounded-md bg-[#F8FAFC] py-1 px-1">
-            <p className="text-[9px] uppercase tracking-wider text-[#94A3B8] font-medium">Revenue</p>
-            <p className="text-xs font-semibold text-[#0F172A] leading-tight mt-0.5 truncate">
+          <div className="rounded-md bg-soft py-1 px-1">
+            <p className="text-[9px] uppercase tracking-wider text-muted-foreground font-medium">Revenue</p>
+            <p className="text-xs font-semibold text-foreground leading-tight mt-0.5 truncate">
               {group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}
             </p>
           </div>
@@ -979,7 +979,7 @@ const GroupTableRow = ({
   const { isTablet } = useIsMobile();
 
   return (
-    <TableRow className="group hover:bg-[#F8FAFC] cursor-pointer" onClick={onClick}>
+    <TableRow className="group hover:bg-soft cursor-pointer" onClick={onClick}>
       <TableCell>
         <div className="flex items-center gap-3">
           <div
@@ -990,11 +990,11 @@ const GroupTableRow = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <p className="font-medium text-[#0F172A] group-hover:text-[#4413f6] transition-colors">
+              <p className="font-medium text-foreground group-hover:text-primary transition-colors">
                 {group.name}
               </p>
               {group.isDefault && (
-                <span className="px-1.5 py-0.5 bg-white/5 text-[#94A3B8] text-[10px] font-medium rounded">
+                <span className="px-1.5 py-0.5 bg-white/5 text-muted-foreground text-[10px] font-medium rounded">
                   Default
                 </span>
               )}
@@ -1002,7 +1002,7 @@ const GroupTableRow = ({
                 <Zap size={12} className="text-yellow-500" />
               )}
             </div>
-            <p className="text-sm text-[#94A3B8] truncate max-w-[250px]">
+            <p className="text-sm text-muted-foreground truncate max-w-[250px]">
               {group.description}
             </p>
           </div>
@@ -1028,24 +1028,24 @@ const GroupTableRow = ({
               </Avatar>
             ))}
           </div>
-          <span className="text-sm font-medium text-[#0F172A]">{group.memberCount}</span>
+          <span className="text-sm font-medium text-foreground">{group.memberCount}</span>
         </div>
       </TableCell>
       <TableCell>
-        <span className="font-semibold text-[#0F172A]">
+        <span className="font-semibold text-foreground">
           {group.memberDetailsAvailable ? formatCurrency(group.totalRevenue) : "—"}
         </span>
       </TableCell>
       {!isTablet && (
         <TableCell>
-          <span className="text-sm text-[#475569]">
+          <span className="text-sm text-ink-2">
             {group.memberDetailsAvailable ? formatCurrency(group.avgRevenue) : "—"}
           </span>
         </TableCell>
       )}
       {!isTablet && (
         <TableCell>
-          <span className="text-sm text-[#94A3B8]">
+          <span className="text-sm text-muted-foreground">
             {formatDate(group.createdAt)}
           </span>
         </TableCell>
@@ -1059,7 +1059,7 @@ const GroupTableRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onClick}>
-                  <Eye size={16} className="text-[#475569]" />
+                  <Eye size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>View Details</TooltipContent>
@@ -1067,7 +1067,7 @@ const GroupTableRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onManageMembers} disabled={!group.memberDetailsAvailable} title={!group.memberDetailsAvailable ? "Member details are unavailable from the group API" : undefined}>
-                  <Users size={16} className="text-[#475569]" />
+                  <Users size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Manage Members</TooltipContent>
@@ -1075,7 +1075,7 @@ const GroupTableRow = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
-                  <Pencil size={16} className="text-[#475569]" />
+                  <Pencil size={16} className="text-ink-2" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Edit</TooltipContent>
@@ -1084,7 +1084,7 @@ const GroupTableRow = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-[#475569]" />
+                <MoreVertical size={16} className="text-ink-2" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
@@ -1131,7 +1131,7 @@ const GroupFormDialog = ({
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    color: "#3B82F6",
+    color: "hsl(var(--info-ink))",
     icon: "users",
     type: "custom" as ClientGroup["type"],
     isAutomatic: false,
@@ -1151,7 +1151,7 @@ const GroupFormDialog = ({
       setFormData({
         name: "",
         description: "",
-        color: "#3B82F6",
+        color: "hsl(var(--info-ink))",
         icon: "users",
         type: "custom",
         isAutomatic: false,
@@ -1191,7 +1191,7 @@ const GroupFormDialog = ({
         <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Group Name */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
+            <Label className="text-sm font-medium text-ink-2">
               Group Name <span className="text-red-500">*</span>
             </Label>
             <Input
@@ -1205,7 +1205,7 @@ const GroupFormDialog = ({
 
           {/* Description */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Description</Label>
+            <Label className="text-sm font-medium text-ink-2">Description</Label>
             <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -1217,7 +1217,7 @@ const GroupFormDialog = ({
 
           {/* Type */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Group Type</Label>
+            <Label className="text-sm font-medium text-ink-2">Group Type</Label>
             <Select
               value={formData.type}
               onValueChange={(val) => setFormData({ ...formData, type: val as ClientGroup["type"] })}
@@ -1230,7 +1230,7 @@ const GroupFormDialog = ({
                   <SelectItem key={type.id} value={type.id} className="rounded-md">
                     <div>
                       <p className="font-medium">{type.name}</p>
-                      <p className="text-xs text-[#94A3B8]">{type.description}</p>
+                      <p className="text-xs text-muted-foreground">{type.description}</p>
                     </div>
                   </SelectItem>
                 ))}
@@ -1240,7 +1240,7 @@ const GroupFormDialog = ({
 
           {/* Icon Selection */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Icon</Label>
+            <Label className="text-sm font-medium text-ink-2">Icon</Label>
             <div className="flex flex-wrap gap-2">
               {Object.entries(groupIcons).map(([key, Icon]) => (
                 <button
@@ -1250,7 +1250,7 @@ const GroupFormDialog = ({
                   className={cn(
                     "w-10 h-10 rounded-md flex items-center justify-center transition-all",
                     formData.icon === key
-                      ? "ring-2 ring-[#4413f6] ring-offset-2"
+                      ? "ring-2 ring-primary ring-offset-2"
                       : "hover:bg-white/10"
                   )}
                   style={{
@@ -1259,7 +1259,7 @@ const GroupFormDialog = ({
                 >
                   <Icon
                     size={20}
-                    style={{ color: formData.icon === key ? formData.color : "#64748B" }}
+                    style={{ color: formData.icon === key ? formData.color : "hsl(var(--muted-foreground))" }}
                   />
                 </button>
               ))}
@@ -1268,7 +1268,7 @@ const GroupFormDialog = ({
 
           {/* Color Selection */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Color</Label>
+            <Label className="text-sm font-medium text-ink-2">Color</Label>
             <div className="flex flex-wrap gap-2">
               {groupColors.map((c) => (
                 <button
@@ -1277,7 +1277,7 @@ const GroupFormDialog = ({
                   onClick={() => setFormData({ ...formData, color: c.color })}
                   className={cn(
                     "w-8 h-8 rounded-md transition-all",
-                    formData.color === c.color && "ring-2 ring-offset-2 ring-[#4413f6]"
+                    formData.color === c.color && "ring-2 ring-offset-2 ring-primary"
                   )}
                   style={{ backgroundColor: c.color }}
                   title={c.name}
@@ -1287,8 +1287,8 @@ const GroupFormDialog = ({
           </div>
 
           {/* Preview */}
-          <div className="p-4 bg-[#F8FAFC] rounded-md">
-            <p className="text-xs text-[#475569] mb-3">Preview</p>
+          <div className="p-4 bg-soft rounded-md">
+            <p className="text-xs text-ink-2 mb-3">Preview</p>
             <div className="flex items-center gap-3">
               <div
                 className="w-12 h-12 rounded-md flex items-center justify-center"
@@ -1297,7 +1297,7 @@ const GroupFormDialog = ({
                 <SelectedIcon size={24} style={{ color: formData.color }} />
               </div>
               <div>
-                <p className="font-semibold text-[#0F172A]">
+                <p className="font-semibold text-foreground">
                   {formData.name || "Group Name"}
                 </p>
                 <span
@@ -1311,20 +1311,20 @@ const GroupFormDialog = ({
           </div>
 
           {/* Auto-update Toggle */}
-          <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#F8FAFC] rounded-xl border border-[rgba(15,23,42,0.06)]">
+          <div className="flex items-center justify-between p-3.5 sm:p-4 bg-soft rounded-xl border border-[rgba(15,23,42,0.06)]">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-amber-50 text-amber-500">
                 <Zap size={18} />
               </div>
               <div>
-                <p className="text-sm font-medium text-[#0F172A]">Auto-update Members</p>
-                <p className="text-xs text-[#94A3B8]">Automatically add clients based on rules</p>
+                <p className="text-sm font-medium text-foreground">Auto-update Members</p>
+                <p className="text-xs text-muted-foreground">Automatically add clients based on rules</p>
               </div>
             </div>
             <Switch
               checked={formData.isAutomatic}
               onCheckedChange={(checked) => setFormData({ ...formData, isAutomatic: checked })}
-              className="data-[state=checked]:bg-[#4413f6] shrink-0 touch-exempt"
+              className="data-[state=checked]:bg-primary shrink-0 touch-exempt"
             />
           </div>
 
@@ -1436,10 +1436,10 @@ const ManageMembersDialog = ({
                 <IconComponent size={24} style={{ color: group.color }} />
               </div>
               <div>
-                <DrawerTitle className="text-xl font-bold text-[#0F172A]">
+                <DrawerTitle className="text-xl font-bold text-foreground">
                   Manage Members
                 </DrawerTitle>
-                <DrawerDescription className="text-[#94A3B8]">
+                <DrawerDescription className="text-muted-foreground">
                   {group.name} • {selectedMembers.size} members selected
                 </DrawerDescription>
               </div>
@@ -1455,10 +1455,10 @@ const ManageMembersDialog = ({
                 <IconComponent size={24} style={{ color: group.color }} />
               </div>
               <div>
-                <DialogTitle className="text-xl font-bold text-[#0F172A]">
+                <DialogTitle className="text-xl font-bold text-foreground">
                   Manage Members
                 </DialogTitle>
-                <DialogDescription className="text-[#94A3B8]">
+                <DialogDescription className="text-muted-foreground">
                   {group.name} • {selectedMembers.size} members selected
                 </DialogDescription>
               </div>
@@ -1469,7 +1469,7 @@ const ManageMembersDialog = ({
 
       <div className="p-4 border-b border-[rgba(15,23,42,0.06)]">
         <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -1491,14 +1491,14 @@ const ManageMembersDialog = ({
                 className={cn(
                   "flex items-center gap-3 p-3 rounded-md cursor-pointer transition-all",
                   isSelected
-                    ? "bg-[#4413f6]/10 border border-[#4413f6]/30"
-                    : "hover:bg-[#F8FAFC] border border-transparent"
+                    ? "bg-primary/10 border border-primary/30"
+                    : "hover:bg-soft border border-transparent"
                 )}
               >
                 <Checkbox
                   checked={isSelected}
                   onCheckedChange={() => toggleMember(client.id)}
-                  className="data-[state=checked]:bg-[#4413f6] data-[state=checked]:border-[#4413f6]"
+                  className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                 />
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={client.avatar} />
@@ -1507,19 +1507,19 @@ const ManageMembersDialog = ({
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-[#0F172A]">{client.name}</p>
-                  <p className="text-sm text-[#94A3B8] truncate">{client.company}</p>
+                  <p className="font-medium text-foreground">{client.name}</p>
+                  <p className="text-sm text-muted-foreground truncate">{client.company}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-[#0F172A]">
+                  <p className="text-sm font-medium text-foreground">
                     {formatCurrency(client.totalRevenue)}
                   </p>
-                  <p className="text-xs text-[#475569]">
+                  <p className="text-xs text-ink-2">
                     {client.projectsCount} projects
                   </p>
                 </div>
                 {isSelected && (
-                  <Check size={16} className="text-[#4413f6]" />
+                  <Check size={16} className="text-primary" />
                 )}
               </div>
             );
@@ -1527,15 +1527,15 @@ const ManageMembersDialog = ({
 
           {filteredClients.length === 0 && (
             <div className="text-center py-8">
-              <Users size={32} className="text-[#475569] mx-auto mb-2" />
-              <p className="text-[#94A3B8]">No clients found</p>
+              <Users size={32} className="text-ink-2 mx-auto mb-2" />
+              <p className="text-muted-foreground">No clients found</p>
             </div>
           )}
         </div>
       </div>
 
       <div className="p-6 pt-4 border-t border-[rgba(15,23,42,0.06)]">
-        <div className="flex-1 text-sm text-[#94A3B8]">
+        <div className="flex-1 text-sm text-muted-foreground">
           {selectedMembers.size} of {allClients.length} clients selected
         </div>
         <div className="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -1544,7 +1544,7 @@ const ManageMembersDialog = ({
           </Button>
           <Button
             onClick={handleSave}
-            className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md"
+            className="bg-primary hover:bg-primary text-white rounded-md"
           >
             <Check size={16} className="mr-2" />
             Save Changes
@@ -1557,7 +1557,7 @@ const ManageMembersDialog = ({
   if (isMobile) {
     return (
       <Drawer open={isOpen} onOpenChange={onClose}>
-        <DrawerContent className="max-h-[90vh] rounded-t-[24px] border-none bg-white">
+        <DrawerContent className="max-h-[90vh] rounded-t-[24px] border-none bg-card">
           <div className="overflow-y-auto">{content}</div>
         </DrawerContent>
       </Drawer>
@@ -1702,7 +1702,7 @@ const GroupDetailsDialog = ({
               <div className="zf-table-wrap mt-2">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-[#F8FAFC]">
+                    <TableRow className="bg-soft">
                       <TableHead>Client</TableHead>
                       <TableHead>Company</TableHead>
                       <TableHead>Revenue</TableHead>
@@ -1712,7 +1712,7 @@ const GroupDetailsDialog = ({
                   </TableHeader>
                   <TableBody>
                     {group.members.slice(0, 5).map((member) => (
-                      <TableRow key={member.id} className="hover:bg-[#F8FAFC]">
+                      <TableRow key={member.id} className="hover:bg-soft">
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <Avatar className="h-8 w-8">
@@ -1722,16 +1722,16 @@ const GroupDetailsDialog = ({
                               </AvatarFallback>
                             </Avatar>
                             <div>
-                              <p className="font-medium text-[#0F172A]">{member.name}</p>
-                              <p className="text-xs text-[#94A3B8]">{member.email}</p>
+                              <p className="font-medium text-foreground">{member.name}</p>
+                              <p className="text-xs text-muted-foreground">{member.email}</p>
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="text-sm text-[#475569]">{member.company}</TableCell>
-                        <TableCell className="font-medium text-[#0F172A]">
+                        <TableCell className="text-sm text-ink-2">{member.company}</TableCell>
+                        <TableCell className="font-medium text-foreground">
                           {formatCurrency(member.totalRevenue)}
                         </TableCell>
-                        <TableCell className="text-sm text-[#475569]">{member.projectsCount}</TableCell>
+                        <TableCell className="text-sm text-ink-2">{member.projectsCount}</TableCell>
                         <TableCell>
                           <span
                             className={cn(
@@ -1800,7 +1800,7 @@ const GroupDetailsDialog = ({
   if (isMobile) {
     return (
       <Drawer open={isOpen} onOpenChange={onClose}>
-        <DrawerContent className="max-h-[92vh] rounded-t-[24px] border-none bg-white">
+        <DrawerContent className="max-h-[92vh] rounded-t-[24px] border-none bg-card">
           <div className="overflow-y-auto">{content}</div>
         </DrawerContent>
       </Drawer>
@@ -2062,7 +2062,7 @@ const ClientGroupsPage = () => {
         const description = typeof definition.description === "string" ? definition.description : undefined;
         if (description && description.length > 500) throw new Error(`Group "${name}" exceeds the 500-character description limit.`);
         ignoredPresentationFields ||= "icon" in definition || "type" in definition;
-        candidates.push({ name, description, color: typeof definition.color === "string" && /^#[0-9a-f]{6}$/i.test(definition.color) ? definition.color : "#8B5CF6" });
+        candidates.push({ name, description, color: typeof definition.color === "string" && /^#[0-9a-f]{6}$/i.test(definition.color) ? definition.color : "hsl(var(--primary))" });
         existing.add(name.toLowerCase());
       }
       for (const candidate of candidates) {
@@ -2186,7 +2186,7 @@ const ClientGroupsPage = () => {
     Boolean(searchQuery) || selectedType !== "all" || sortBy !== "name";
 
   return (
-    <div className="client-groups-reference-page min-h-screen bg-[#F8FAFC]" {...handlers}>
+    <div className="client-groups-reference-page min-h-screen bg-background" {...handlers}>
       {isMobile ? (
         <PullToRefreshIndicator
           pullDistance={pullDistance}
@@ -2201,24 +2201,24 @@ const ClientGroupsPage = () => {
           <div className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
             <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div>
-                <div className="hidden sm:flex items-center gap-2 text-sm text-[#94A3B8] mb-1">
-                  <Link to="/dashboard" className="hover:text-[#4413f6]">
+                <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                  <Link to="/dashboard" className="hover:text-primary">
                     Dashboard
                   </Link>
                   <ChevronRight size={14} />
-                  <Link to="/clients" className="hover:text-[#4413f6]">
+                  <Link to="/clients" className="hover:text-primary">
                     Clients
                   </Link>
                   <ChevronRight size={14} />
-                  <span className="text-[#0F172A]">Groups</span>
+                  <span className="text-foreground">Groups</span>
                 </div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h1 className="client-groups-page-title text-xl sm:text-2xl font-bold text-[#1e1e3f]">
-                      Client <span className="text-[#6c5ce7]">Groups</span>
+                    <h1 className="client-groups-page-title text-xl sm:text-2xl font-bold text-foreground">
+                      Client <span className="text-primary">Groups</span>
                     </h1>
-                    <p className="text-[#777] mt-1 text-xs sm:text-sm">
-                      Manage your client relationships. You have <span className="font-semibold text-[#6c5ce7]">{stats.totalGroups} groups</span> in your database.
+                    <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
+                      Manage your client relationships. You have <span className="font-semibold text-primary">{stats.totalGroups} groups</span> in your database.
                     </p>
                   </div>
 
@@ -2227,23 +2227,23 @@ const ClientGroupsPage = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="rounded-xl border border-[#ececf4] bg-white h-9 px-3.5 text-xs font-semibold text-[#1e1e3f] shadow-sm hover:bg-[#f8f9fc]"
+                        className="rounded-xl border border-border bg-card h-9 px-3.5 text-xs font-semibold text-foreground shadow-sm hover:bg-info-soft"
                         onClick={handleExportGroups}
                       >
-                        <Download size={14} className="mr-1.5 text-[#6c5ce7]" /> Export
+                        <Download size={14} className="mr-1.5 text-primary" /> Export
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
-                        className="rounded-xl border border-[#ececf4] bg-white h-9 px-3.5 text-xs font-semibold text-[#1e1e3f] shadow-sm hover:bg-[#f8f9fc]"
+                        className="rounded-xl border border-border bg-card h-9 px-3.5 text-xs font-semibold text-foreground shadow-sm hover:bg-info-soft"
                         onClick={() => importInputRef.current?.click()}
                       >
-                        <Upload size={14} className="mr-1.5 text-[#6c5ce7]" /> Import
+                        <Upload size={14} className="mr-1.5 text-primary" /> Import
                       </Button>
                       <Button
                         size="sm"
                         onClick={handleCreateGroup}
-                        className="rounded-xl bg-[#4413f6] hover:bg-[#3410c7] text-white h-9 px-3.5 text-xs font-semibold shadow-sm"
+                        className="rounded-xl bg-primary hover:bg-primary text-white h-9 px-3.5 text-xs font-semibold shadow-sm"
                       >
                         <Plus size={14} className="mr-1.5" /> Create Group
                       </Button>
@@ -2258,25 +2258,25 @@ const ClientGroupsPage = () => {
                       variant="outline"
                       size="sm"
                       onClick={handleExportGroups}
-                      className="rounded-xl border border-[#ececf4] bg-white h-9 px-3 text-xs font-semibold text-[#1e1e3f] shadow-sm hover:bg-[#f8f9fc] flex items-center gap-1.5"
+                      className="rounded-xl border border-border bg-card h-9 px-3 text-xs font-semibold text-foreground shadow-sm hover:bg-info-soft flex items-center gap-1.5"
                     >
-                      <Download size={14} className="text-[#6c5ce7]" />
+                      <Download size={14} className="text-primary" />
                       Export
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => importInputRef.current?.click()}
-                      className="rounded-xl border border-[#ececf4] bg-white h-9 px-3 text-xs font-semibold text-[#1e1e3f] shadow-sm hover:bg-[#f8f9fc] flex items-center gap-1.5"
+                      className="rounded-xl border border-border bg-card h-9 px-3 text-xs font-semibold text-foreground shadow-sm hover:bg-info-soft flex items-center gap-1.5"
                     >
-                      <Upload size={14} className="text-[#6c5ce7]" />
+                      <Upload size={14} className="text-primary" />
                       Import
                     </Button>
                     <div className="ml-auto flex items-center gap-1.5">
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-9 w-9 rounded-xl border border-[#ececf4] bg-white text-[#475569] shadow-sm hover:text-[#4413f6]"
+                        className="h-9 w-9 rounded-xl border border-border bg-card text-ink-2 shadow-sm hover:text-primary"
                         onClick={fetchData}
                         aria-label="Refresh groups"
                       >
@@ -2285,7 +2285,7 @@ const ClientGroupsPage = () => {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-9 w-9 rounded-xl border border-[#ececf4] bg-white text-[#475569] shadow-sm hover:text-[#4413f6]"
+                        className="h-9 w-9 rounded-xl border border-border bg-card text-ink-2 shadow-sm hover:text-primary"
                         onClick={() => setIsFilterDrawerOpen(true)}
                         aria-label="Open filters"
                       >
@@ -2365,13 +2365,13 @@ const ClientGroupsPage = () => {
                     <div className="relative flex-1">
                       <Search
                         size={16}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2"
                       />
                       <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search groups..."
-                        className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pl-9 focus:border-[#4413f6] focus:ring-[#4413f6]/20"
+                        className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pl-9 focus:border-primary focus:ring-primary/20"
                       />
                     </div>
                     <Button
@@ -2385,7 +2385,7 @@ const ClientGroupsPage = () => {
                     </Button>
                   </div>
                   <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                    <Badge className="rounded-full bg-[#4413f6]/10 px-3 py-1 text-[#4413f6]">
+                    <Badge className="rounded-full bg-primary/10 px-3 py-1 text-primary">
                       {filteredGroups.length} groups
                     </Badge>
                     {selectedType !== "all" && (
@@ -2407,7 +2407,7 @@ const ClientGroupsPage = () => {
                           setSelectedType("all");
                           setSortBy("name");
                         }}
-                        className="h-8 rounded-full px-3 text-[#94A3B8]"
+                        className="h-8 rounded-full px-3 text-muted-foreground"
                       >
                         <X size={14} className="mr-1" />
                         Clear
@@ -2422,20 +2422,20 @@ const ClientGroupsPage = () => {
                     <div className={cn("relative w-full", isTablet ? "max-w-sm" : "xl:w-80 xl:max-w-sm")}>
                       <Search
                         size={16}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2"
                       />
                       <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search groups..."
-                        className="pl-9 h-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-[#4413f6] focus:ring-[#4413f6]/20"
+                        className="pl-9 h-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-primary/20"
                       />
                     </div>
 
                     {/* Type Filter */}
                     <Select value={selectedType} onValueChange={setSelectedType}>
                       <SelectTrigger className="h-10 w-full rounded-md sm:w-44">
-                        <Filter size={14} className="mr-2 text-[#475569]" />
+                        <Filter size={14} className="mr-2 text-ink-2" />
                         <SelectValue placeholder="Filter by type" />
                       </SelectTrigger>
                       <SelectContent className="rounded-md">
@@ -2481,7 +2481,7 @@ const ClientGroupsPage = () => {
                           setSelectedType("all");
                           setSortBy("name");
                         }}
-                        className="rounded-md text-[#94A3B8]"
+                        className="rounded-md text-muted-foreground"
                       >
                         <X size={14} className="mr-1" />
                         Clear
@@ -2497,7 +2497,7 @@ const ClientGroupsPage = () => {
                       onClick={() => setViewMode("grid")}
                       className={cn(
                         "rounded-md h-8 w-8 p-0",
-                        viewMode === "grid" && "bg-white"
+                        viewMode === "grid" && "bg-card"
                       )}
                     >
                       <LayoutGrid size={16} />
@@ -2508,7 +2508,7 @@ const ClientGroupsPage = () => {
                       onClick={() => setViewMode("list")}
                       className={cn(
                         "rounded-md h-8 w-8 p-0",
-                        viewMode === "list" && "bg-white"
+                        viewMode === "list" && "bg-card"
                       )}
                     >
                       <List size={16} />
@@ -2531,13 +2531,13 @@ const ClientGroupsPage = () => {
           {loading ? (
             <ListCardSkeleton rows={isMobile ? 4 : 6} />
           ) : loadError ? (
-            <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[rgba(15,23,42,0.08)] bg-white px-6 py-16 text-center">
+            <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[rgba(15,23,42,0.08)] bg-card px-6 py-16 text-center">
               <div className="mb-4 rounded-full bg-red-50 p-4 text-red-500">
                 <AlertCircle size={28} />
               </div>
-              <h3 className="text-lg font-semibold text-[#0F172A]">Couldn&apos;t load client groups</h3>
-              <p className="mt-2 max-w-md text-sm text-[#475569]">{loadError}</p>
-              <Button onClick={fetchData} className="mt-5 bg-[#4413f6] text-white hover:bg-[#3410c7]">
+              <h3 className="text-lg font-semibold text-foreground">Couldn&apos;t load client groups</h3>
+              <p className="mt-2 max-w-md text-sm text-ink-2">{loadError}</p>
+              <Button onClick={fetchData} className="mt-5 bg-primary text-white hover:bg-primary">
                 <RefreshCw size={16} className="mr-2" />
                 Retry
               </Button>
@@ -2549,12 +2549,12 @@ const ClientGroupsPage = () => {
               className="flex flex-col items-center justify-center py-20"
             >
               <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-4">
-                <Folder size={32} className="text-[#475569]" />
+                <Folder size={32} className="text-ink-2" />
               </div>
-              <h3 className="text-lg font-semibold text-[#0F172A] mb-2">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 {hasActiveFilters ? "No matching groups" : "No groups found"}
               </h3>
-              <p className="text-[#94A3B8] mb-6 text-center max-w-md">
+              <p className="text-muted-foreground mb-6 text-center max-w-md">
                 {hasActiveFilters
                   ? "Try adjusting your search or filters to find a group."
                   : "Create your first client group to start organizing your clients."}
@@ -2575,7 +2575,7 @@ const ClientGroupsPage = () => {
                 )}
                 <Button
                   onClick={handleCreateGroup}
-                  className="bg-[#4413f6] hover:bg-[#3410c7] text-white rounded-md gap-2"
+                  className="bg-primary hover:bg-primary text-white rounded-md gap-2"
                 >
                   <Plus size={16} />
                   Create Group
@@ -2617,11 +2617,11 @@ const ClientGroupsPage = () => {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+              className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
             >
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-[#F8FAFC]">
+                  <TableRow className="bg-soft">
                     <TableHead className="font-semibold">Group</TableHead>
                     <TableHead className="font-semibold">Type</TableHead>
                     <TableHead className="font-semibold">Members</TableHead>
@@ -2652,7 +2652,7 @@ const ClientGroupsPage = () => {
 
           {/* Results Count */}
           {filteredGroups.length > 0 && (
-            <div className="mt-6 text-center text-sm text-[#94A3B8]">
+            <div className="mt-6 text-center text-sm text-muted-foreground">
               Showing {filteredGroups.length} of {groups.length} groups
             </div>
           )}
@@ -2663,7 +2663,7 @@ const ClientGroupsPage = () => {
         <Button
           onClick={handleCreateGroup}
           size="icon"
-          className="mobile-create-fab fixed bottom-20 right-4 z-40 h-12 w-12 rounded-full bg-[#6c5ce7] text-white shadow-lg hover:bg-[#5b4bd5] flex items-center justify-center"
+          className="mobile-create-fab fixed bottom-20 right-4 z-40 h-12 w-12 rounded-full bg-primary text-white shadow-lg hover:bg-primary flex items-center justify-center"
           aria-label="Create group"
         >
           <Plus size={20} />
@@ -2671,7 +2671,7 @@ const ClientGroupsPage = () => {
       )}
 
       <Drawer open={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen}>
-        <DrawerContent className="rounded-t-[24px] border-none bg-white">
+        <DrawerContent className="rounded-t-[24px] border-none bg-card">
           <DrawerHeader>
             <DrawerTitle>Filter Client Groups</DrawerTitle>
             <DrawerDescription>
@@ -2724,7 +2724,7 @@ const ClientGroupsPage = () => {
               Clear
             </Button>
             <Button
-              className="flex-1 bg-[#4413f6] text-white hover:bg-[#3410c7]"
+              className="flex-1 bg-primary text-white hover:bg-primary"
               onClick={() => setIsFilterDrawerOpen(false)}
             >
               Apply

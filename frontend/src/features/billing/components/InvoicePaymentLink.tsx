@@ -78,9 +78,9 @@ export function InvoicePaymentLink({ invoice, onRefresh }: { invoice: InvoiceEnt
 
   if (!canUpdate && !demo) return null;
   return (
-    <section aria-labelledby="invoice-online-payment" className="border-y border-[#E2E8F0] py-5">
+    <section aria-labelledby="invoice-online-payment" className="border-y border-border py-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 id="invoice-online-payment" className="text-base font-semibold text-[#0F172A]">Online payment</h2><p className="mt-1 text-sm leading-6 text-[#475569]">Stripe confirms online payments automatically. Recording a payment manually does not charge a card.</p></div>
+        <div><h2 id="invoice-online-payment" className="text-base font-semibold text-foreground">Online payment</h2><p className="mt-1 text-sm leading-6 text-ink-2">Stripe confirms online payments automatically. Recording a payment manually does not charge a card.</p></div>
         <Button variant="outline" size="icon" aria-label="Refresh invoice payment status" disabled={busy} onClick={() => {
           void onRefresh().catch(failure => setError(stripeErrorMessage(failure)));
         }}><RefreshCw size={16} /></Button>
@@ -89,11 +89,11 @@ export function InvoicePaymentLink({ invoice, onRefresh }: { invoice: InvoiceEnt
         <Button variant="outline" onClick={() => void run()} disabled={busy}><Link2 size={16} className="mr-2" />Create payment link</Button>
         <Button onClick={() => void run(true)} disabled={busy || !recipient}><Mail size={16} className="mr-2" />Email invoice with payment link</Button>
         {busy && <Loader2 size={20} className="animate-spin" aria-label="Preparing invoice payment" />}
-      </div> : <p className="mt-4 text-sm text-[#475569]">This invoice has no payable balance.</p>}
-      {payable && !recipient && <p className="mt-3 text-sm text-[#64748B]">Add a client email address before emailing this invoice.</p>}
-      {(canViewSettings || demo) && <Link to={`${demo ? "/demo" : ""}/workspace/integrations/stripe`} className="mt-3 inline-flex min-h-11 items-center text-sm text-[#6c5ce7]">Manage Stripe connection</Link>}
+      </div> : <p className="mt-4 text-sm text-ink-2">This invoice has no payable balance.</p>}
+      {payable && !recipient && <p className="mt-3 text-sm text-muted-foreground">Add a client email address before emailing this invoice.</p>}
+      {(canViewSettings || demo) && <Link to={`${demo ? "/demo" : ""}/workspace/integrations/stripe`} className="mt-3 inline-flex min-h-11 items-center text-sm text-primary">Manage Stripe connection</Link>}
       {url && <div className="mt-3 flex min-w-0 gap-2"><Input aria-label="Invoice payment link" value={url} readOnly onFocus={event => event.target.select()} /><Button variant="outline" size="icon" aria-label="Copy payment link" onClick={() => void copy()}><Copy size={16} /></Button></div>}
-      {feedback && <p role="status" className="mt-3 text-sm text-[#475569]">{feedback}</p>}
+      {feedback && <p role="status" className="mt-3 text-sm text-ink-2">{feedback}</p>}
       {error && <p role="alert" className="mt-3 break-words text-sm text-red-700">{error}</p>}
       {confirmationDialog}
     </section>

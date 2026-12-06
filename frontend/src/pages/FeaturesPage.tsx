@@ -154,7 +154,7 @@ function FeatureCommandCenter() {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-5">
           {stages.map((stage, index) => (
-            <div key={stage} className="rounded-2xl border border-border/60 bg-white p-3">
+            <div key={stage} className="rounded-2xl border border-border/60 bg-card p-3">
               <div className="flex items-center gap-2">
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
@@ -175,7 +175,7 @@ function FeatureCommandCenter() {
         <div className="mt-5 grid gap-4 md:grid-cols-[1fr_0.8fr]">
           <div className="rounded-2xl border border-brand-cyan/15 bg-brand-cyan/[0.06] p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-card">
                 <Bot className="h-5 w-5 text-brand-cyan" />
               </div>
               <div>
@@ -188,7 +188,7 @@ function FeatureCommandCenter() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border/60 bg-white p-4">
+          <div className="rounded-2xl border border-border/60 bg-card p-4">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-700">Automation</p>
             <div className="mt-4 space-y-3">
               {["Quote emailed", "Project updated", "Invoice ready"].map((item) => (
@@ -271,7 +271,7 @@ export default function FeaturesPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.45, delay: index * 0.04 }}
-                  className="flex h-full flex-col rounded-[1.6rem] border border-border/60 bg-white p-6 shadow-[0_16px_42px_rgba(15,23,42,0.05)]"
+                  className="flex h-full flex-col rounded-[1.6rem] border border-border/60 bg-card p-6 shadow-[0_16px_42px_rgba(15,23,42,0.05)]"
                 >
                   <div className={`flex h-12 w-12 items-center justify-center rounded-2xl border ${item.iconWrap}`}>
                     <Icon className={`h-5 w-5 ${item.iconColor}`} />
@@ -317,7 +317,7 @@ export default function FeaturesPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-60px" }}
                     transition={{ duration: 0.45, delay: index * 0.06 }}
-                    className="rounded-[1.6rem] border border-border/60 bg-white p-6 shadow-[0_16px_42px_rgba(15,23,42,0.05)]"
+                    className="rounded-[1.6rem] border border-border/60 bg-card p-6 shadow-[0_16px_42px_rgba(15,23,42,0.05)]"
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-brand-cyan/15 bg-brand-cyan/[0.06]">
@@ -355,7 +355,7 @@ export default function FeaturesPage() {
             </p>
           </div>
 
-          <div className="rounded-[2rem] border border-border/60 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] md:p-8">
+          <div className="rounded-[2rem] border border-border/60 bg-card p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] md:p-8">
             <div className="grid gap-4">
               {automationItems.map((item, index) => (
                 <motion.div
@@ -389,7 +389,7 @@ export default function FeaturesPage() {
               workspace context.
             </p>
           </div>
-          <div className="rounded-[2rem] border border-border/60 bg-white p-8 shadow-[0_18px_50px_rgba(15,23,42,0.06)] md:p-10">
+          <div className="rounded-[2rem] border border-border/60 bg-card p-8 shadow-[0_18px_50px_rgba(15,23,42,0.06)] md:p-10">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-800">Next step</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               See the complete workflow with your roofing team.

@@ -735,7 +735,7 @@ export default function RoofPolygonEditor({
   }, []);
 
   return (
-    <div className="flex min-h-[620px] w-full flex-col rounded-xl border bg-white">
+    <div className="flex min-h-[620px] w-full flex-col rounded-xl border bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b bg-slate-50/80 px-4 py-3">
         <Button type="button" variant="outline" size="sm" onClick={handleUndo} disabled={historyRef.current.length === 0 || readOnly}>
           Undo
@@ -1033,7 +1033,7 @@ export default function RoofPolygonEditor({
       <div
         className={cn(
           "border-t px-4 py-2 text-xs",
-          readOnly ? "bg-slate-50 text-slate-500" : "bg-white text-slate-600",
+          readOnly ? "bg-slate-50 text-slate-500" : "bg-card text-slate-600",
         )}
       >
         Coordinates are maintained in source image pixel space for accurate backend area conversion.

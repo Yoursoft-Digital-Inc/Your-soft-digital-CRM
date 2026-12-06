@@ -252,7 +252,7 @@ const StatCard = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay }}
         whileHover={{ y: -4 }}
-        className="inspection-list-stat-card relative min-w-[220px] sm:min-w-0 bg-white rounded-lg p-5 border border-gray-100 hover:border-cyan-200 hover:shadow-lg transition-all overflow-hidden group"
+        className="inspection-list-stat-card relative min-w-[220px] sm:min-w-0 bg-card rounded-lg p-5 border border-gray-100 hover:border-cyan-200 hover:shadow-lg transition-all overflow-hidden group"
     >
         <div
             className="absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all"
@@ -689,7 +689,7 @@ const InspectionList = () => {
                             variant="ghost"
                             size="icon"
                             className={cn(
-                                "rounded-lg hover:bg-blue-50 hover:text-[#1E40AF]",
+                                "rounded-lg hover:bg-blue-50 hover:text-info-ink",
                                 compact ? "h-8 w-8" : "h-7 w-7"
                             )}
                             onClick={() => void handlePreviewReport(inspection)}
@@ -712,7 +712,7 @@ const InspectionList = () => {
                             variant="ghost"
                             size="icon"
                             className={cn(
-                                "rounded-lg hover:bg-blue-50 hover:text-[#1E40AF]",
+                                "rounded-lg hover:bg-blue-50 hover:text-info-ink",
                                 compact ? "h-8 w-8" : "h-7 w-7"
                             )}
                             onClick={() => navigate(`/inspections/${inspection.id}`)}
@@ -758,14 +758,14 @@ const InspectionList = () => {
     );
 
     return (
-        <div className="inspection-list-page min-h-screen bg-[#F9FAFB]">
+        <div className="inspection-list-page min-h-screen bg-background">
             {/* Header */}
-            <header className="crm-module-header bg-white border-b border-gray-100 sticky top-0 z-10">
+            <header className="crm-module-header bg-card border-b border-gray-100 sticky top-0 z-10">
                 <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
                     <div className="crm-toolbar-row">
                         <div className="crm-toolbar-meta">
                             <h1 className="crm-toolbar-title flex items-center gap-2 text-gray-900">
-                                <ClipboardList size={24} className="text-[#1E40AF]" />
+                                <ClipboardList size={24} className="text-info-ink" />
                                 Inspections
                             </h1>
                             <p className="crm-toolbar-copy">Manage roof inspections and damage assessments</p>
@@ -797,11 +797,11 @@ const InspectionList = () => {
             <div className="p-4 sm:p-6 lg:p-8">
                 <div className="inspection-list-reference-heading mb-5 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6c5ce7]">Reports</p>
-                        <h2 className="mt-1 text-2xl font-bold text-[#0F172A]">Inspection List</h2>
-                        <p className="mt-1 text-sm text-[#64748B]">Manage reports, damage assessments, and client information.</p>
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Reports</p>
+                        <h2 className="mt-1 text-2xl font-bold text-foreground">Inspection List</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">Manage reports, damage assessments, and client information.</p>
                     </div>
-                    <span className="rounded-full bg-[#eef8fb] px-3 py-1 text-xs font-semibold text-[#087c9b]">{stats.total} total</span>
+                    <span className="rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-[#087c9b]">{stats.total} total</span>
                 </div>
                 {loadError && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">Inspections could not be loaded. Refresh the page to try again.</div>}
                 {/* Stats Cards */}
@@ -824,7 +824,7 @@ const InspectionList = () => {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="inspection-list-workspace bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm"
+                    className="inspection-list-workspace bg-card rounded-xl border border-gray-100 overflow-hidden shadow-sm"
                 >
                     {/* Tabs */}
                     <div className="px-4 pt-4 border-b border-gray-100">
@@ -834,14 +834,14 @@ const InspectionList = () => {
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id)}
                                     className={`px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap border-b-2 ${activeTab === tab.id
-                                            ? "text-[#1E40AF] border-[#1E40AF] bg-blue-50/50"
+                                            ? "text-info-ink border-info bg-blue-50/50"
                                             : "text-gray-500 border-transparent hover:text-gray-700 hover:bg-gray-50"
                                         }`}
                                 >
                                     {tab.label}
                                     {tab.count !== null && (
                                         <span
-                                            className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${activeTab === tab.id ? "bg-[#1E40AF] text-white" : "bg-gray-100 text-gray-600"
+                                            className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${activeTab === tab.id ? "bg-info text-white" : "bg-gray-100 text-gray-600"
                                                 }`}
                                         >
                                             {tab.count}
@@ -927,7 +927,7 @@ const InspectionList = () => {
                                 exit={{ height: 0, opacity: 0 }}
                                 className="px-4 py-3 bg-blue-50 border-b border-blue-100 flex flex-wrap items-center gap-2 sm:gap-3"
                             >
-                                <span className="text-sm font-medium text-[#1E40AF]">
+                                <span className="text-sm font-medium text-info-ink">
                                     {selectedRows.size} selected
                                 </span>
                                 <Button size="sm" variant="outline" className="rounded-lg text-xs h-7" onClick={() => setSelectedRows(new Set())}>
@@ -952,7 +952,7 @@ const InspectionList = () => {
                                     <Checkbox
                                         checked={selectedRows.size === filteredInspections.length && filteredInspections.length > 0}
                                         onCheckedChange={toggleSelectAll}
-                                        className="data-[state=checked]:bg-[#1E40AF] data-[state=checked]:border-[#1E40AF]"
+                                        className="data-[state=checked]:bg-info data-[state=checked]:border-info"
                                     />
                                     <span className="text-xs text-gray-500">Select all</span>
                                 </div>
@@ -960,7 +960,7 @@ const InspectionList = () => {
 
                             {loading ? (
                                 <div className="flex flex-col items-center rounded-xl border border-dashed border-gray-200 px-4 py-16 text-center">
-                                    <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-[#1E40AF] border-t-transparent" />
+                                    <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-info border-t-transparent" />
                                     <p className="text-gray-400">Loading inspections...</p>
                                 </div>
                             ) : filteredInspections.length === 0 ? (
@@ -978,14 +978,14 @@ const InspectionList = () => {
                                         <motion.div
                                             key={inspection.id}
                                             whileHover={isMobile ? undefined : { y: -2 }}
-                                            className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+                                            className="rounded-xl border border-gray-100 bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
                                         >
                                             <div className="flex items-start gap-3">
                                                 <div onClick={(e) => e.stopPropagation()} className="pt-1">
                                                     <Checkbox
                                                         checked={selectedRows.has(inspection.id)}
                                                         onCheckedChange={() => toggleSelectRow(inspection.id)}
-                                                        className="data-[state=checked]:bg-[#1E40AF] data-[state=checked]:border-[#1E40AF]"
+                                                        className="data-[state=checked]:bg-info data-[state=checked]:border-info"
                                                     />
                                                 </div>
                                                 <button
@@ -998,7 +998,7 @@ const InspectionList = () => {
                                                             <p className="mb-2 truncate text-xs font-semibold text-[#6153c6]" title={inspection.id}>Inspection {inspection.id}</p>
                                                             <div className="flex items-center gap-3">
                                                                 <Avatar className="h-10 w-10">
-                                                                    <AvatarFallback className="bg-blue-50 text-[#1E40AF] font-medium text-xs">
+                                                                    <AvatarFallback className="bg-blue-50 text-info-ink font-medium text-xs">
                                                                         {getInitials(inspection.customerName)}
                                                                     </AvatarFallback>
                                                                 </Avatar>
@@ -1080,7 +1080,7 @@ const InspectionList = () => {
                                         <Checkbox
                                             checked={selectedRows.size === filteredInspections.length && filteredInspections.length > 0}
                                             onCheckedChange={toggleSelectAll}
-                                            className="data-[state=checked]:bg-[#1E40AF] data-[state=checked]:border-[#1E40AF]"
+                                            className="data-[state=checked]:bg-info data-[state=checked]:border-info"
                                         />
                                     </TableHead>
                                     <TableHead className="font-semibold text-gray-600">Inspection ID</TableHead>
@@ -1099,7 +1099,7 @@ const InspectionList = () => {
                                     <TableRow>
                                         <TableCell colSpan={10} className="text-center py-16">
                                             <div className="flex flex-col items-center">
-                                                <div className="w-8 h-8 border-2 border-[#1E40AF] border-t-transparent rounded-full animate-spin mb-3" />
+                                                <div className="w-8 h-8 border-2 border-info border-t-transparent rounded-full animate-spin mb-3" />
                                                 <p className="text-gray-400">Loading inspections...</p>
                                             </div>
                                         </TableCell>
@@ -1128,7 +1128,7 @@ const InspectionList = () => {
                                                     <Checkbox
                                                         checked={selectedRows.has(inspection.id)}
                                                         onCheckedChange={() => toggleSelectRow(inspection.id)}
-                                                        className="data-[state=checked]:bg-[#1E40AF] data-[state=checked]:border-[#1E40AF]"
+                                                        className="data-[state=checked]:bg-info data-[state=checked]:border-info"
                                                     />
                                                 </TableCell>
                                                 <TableCell className="whitespace-nowrap text-sm font-semibold text-[#4338CA]" title={inspection.id}>
@@ -1137,12 +1137,12 @@ const InspectionList = () => {
                                                 <TableCell>
                                                     <div className="flex items-center gap-3">
                                                         <Avatar className="h-9 w-9">
-                                                            <AvatarFallback className="bg-blue-50 text-[#1E40AF] font-medium text-xs">
+                                                            <AvatarFallback className="bg-blue-50 text-info-ink font-medium text-xs">
                                                                 {getInitials(inspection.customerName)}
                                                             </AvatarFallback>
                                                         </Avatar>
                                                         <div>
-                                                            <p className="font-medium text-gray-900 group-hover:text-[#1E40AF] transition-colors">
+                                                            <p className="font-medium text-gray-900 group-hover:text-info-ink transition-colors">
                                                                 {inspection.customerName}
                                                             </p>
                                                             <p className="text-xs text-gray-400">{inspection.customerPhone}</p>
@@ -1165,7 +1165,7 @@ const InspectionList = () => {
                                                         <span className="text-sm text-gray-700">{inspection.inspectorName}</span>
                                                     </div>
                                                 </TableCell>
-                                                <TableCell><Badge variant="secondary" className="whitespace-nowrap rounded-full bg-[#f2efff] text-[#6153c6]">{inspection.inspectionType}</Badge></TableCell>
+                                                <TableCell><Badge variant="secondary" className="whitespace-nowrap rounded-full bg-primary-soft text-[#6153c6]">{inspection.inspectionType}</Badge></TableCell>
                                                 <TableCell>
                                                     <div>
                                                         <p className="text-sm font-medium text-gray-700">{formatDate(inspection.date)}</p>

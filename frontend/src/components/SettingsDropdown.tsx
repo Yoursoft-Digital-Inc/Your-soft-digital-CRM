@@ -100,11 +100,11 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="relative h-10 w-10 rounded-full ring-2 ring-white shadow-sm hover:ring-[#8b5cf6]/20"
+          className="relative h-10 w-10 rounded-full ring-2 ring-white shadow-sm hover:ring-primary/20"
         >
           <Avatar className="h-10 w-10">
             <AvatarImage src={user.avatar} alt={user.name} />
-            <AvatarFallback className="bg-[#F1F5F9] text-[#0F172A] font-semibold">
+            <AvatarFallback className="bg-soft text-foreground font-semibold">
               {getInitials(user.name)}
             </AvatarFallback>
           </Avatar>
@@ -115,14 +115,14 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
         <div className="flex items-center gap-3 p-3 mb-2">
           <Avatar className="h-12 w-12 border-2 border-white shadow-md">
             <AvatarImage src={user.avatar} alt={user.name} />
-            <AvatarFallback className="bg-[#F1F5F9] text-[#0F172A] font-semibold">
+            <AvatarFallback className="bg-soft text-foreground font-semibold">
               {getInitials(user.name)}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-[#0F172A] truncate">{user.name}</p>
-            <p className="text-sm text-[#94A3B8] truncate">{user.email}</p>
-            <p className="truncate text-xs text-[#6c5ce7] font-medium" title={user.role}>{user.role}</p>
+            <p className="font-semibold text-foreground truncate">{user.name}</p>
+            <p className="text-sm text-muted-foreground truncate">{user.email}</p>
+            <p className="truncate text-xs text-primary font-medium" title={user.role}>{user.role}</p>
           </div>
         </div>
 
@@ -137,7 +137,7 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
             <div className="w-10 h-10 bg-blue-100 rounded-md flex items-center justify-center">
               <User size={18} className="text-blue-600" />
             </div>
-            <span className="text-xs text-[#475569]">Profile</span>
+            <span className="text-xs text-ink-2">Profile</span>
           </button>
           <button
             className="flex flex-col items-center gap-1 p-3 rounded-md hover:bg-white/5 transition-colors"
@@ -146,20 +146,20 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
             <div className="w-10 h-10 bg-purple-100 rounded-md flex items-center justify-center">
               <Bell size={18} className="text-purple-600" />
             </div>
-            <span className="text-xs text-[#475569]">Notifications</span>
+            <span className="text-xs text-ink-2">Notifications</span>
           </button>
           <button className="flex flex-col items-center gap-1 p-3 rounded-md hover:bg-white/5 transition-colors">
             <div className="w-10 h-10 bg-amber-100 rounded-md flex items-center justify-center">
               <Sun size={18} className="text-amber-600" />
             </div>
-            <span className="text-xs text-[#475569]">Theme</span>
+            <span className="text-xs text-ink-2">Theme</span>
           </button>
         </div>
 
         <DropdownMenuSeparator />
 
         {/* Settings Menu */}
-        <DropdownMenuLabel className="text-xs text-[#475569] font-normal px-3 py-2">
+        <DropdownMenuLabel className="text-xs text-ink-2 font-normal px-3 py-2">
           Settings
         </DropdownMenuLabel>
         <DropdownMenuGroup>
@@ -171,13 +171,13 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
             >
               <div className="flex items-center gap-3 flex-1">
                 <div className="w-9 h-9 bg-white/5 rounded-md flex items-center justify-center">
-                  <item.icon size={16} className="text-[#94A3B8]" />
+                  <item.icon size={16} className="text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-[#0F172A]">{item.label}</p>
-                  <p className="text-xs text-[#475569] truncate">{item.description}</p>
+                  <p className="text-sm font-medium text-foreground">{item.label}</p>
+                  <p className="text-xs text-ink-2 truncate">{item.description}</p>
                 </div>
-                <ChevronRight size={16} className="text-[#475569]" />
+                <ChevronRight size={16} className="text-ink-2" />
               </div>
             </DropdownMenuItem>
           ))}
@@ -188,13 +188,13 @@ export const SettingsDropdown: React.FC<SettingsDropdownProps> = ({ user: suppli
         {/* Help & Support */}
         <DropdownMenuGroup>
           <DropdownMenuItem className="rounded-md p-3 cursor-pointer">
-            <HelpCircle size={16} className="mr-3 text-[#475569]" />
+            <HelpCircle size={16} className="mr-3 text-ink-2" />
             <span className="text-sm">Help & Support</span>
           </DropdownMenuItem>
           <DropdownMenuItem className="rounded-md p-3 cursor-pointer">
-            <Keyboard size={16} className="mr-3 text-[#475569]" />
+            <Keyboard size={16} className="mr-3 text-ink-2" />
             <span className="text-sm">Keyboard Shortcuts</span>
-            <span className="ml-auto text-xs text-[#475569] bg-white/5 px-2 py-0.5 rounded">
+            <span className="ml-auto text-xs text-ink-2 bg-white/5 px-2 py-0.5 rounded">
               ⌘K
             </span>
           </DropdownMenuItem>

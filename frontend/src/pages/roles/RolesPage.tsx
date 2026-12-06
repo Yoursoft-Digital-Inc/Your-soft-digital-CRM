@@ -319,7 +319,7 @@ export default function RolesPage() {
         .sort((a, b) => b.count - a.count);
     const permissionGroups = sortedPermissionGroups.slice(0, 5);
     const otherCount = sortedPermissionGroups.slice(5).reduce((total, group) => total + group.count, 0);
-    if (otherCount) permissionGroups.push({ module: "Other", count: otherCount, color: "#94A3B8" });
+    if (otherCount) permissionGroups.push({ module: "Other", count: otherCount, color: "hsl(var(--muted-foreground))" });
     let permissionCursor = 0;
     const permissionGradient = permissionGroups.length
         ? `conic-gradient(${permissionGroups.map((group) => {
@@ -347,8 +347,8 @@ export default function RolesPage() {
 
     if (loading) {
         return (
-            <div className="flex min-h-screen bg-[#F8FAFC] items-center justify-center">
-                <div className="flex items-center gap-3 text-[#94A3B8]">
+            <div className="flex min-h-screen bg-background items-center justify-center">
+                <div className="flex items-center gap-3 text-muted-foreground">
                     <Loader2 size={24} className="animate-spin" />
                     <span className="text-sm font-medium">Loading roles…</span>
                 </div>
@@ -366,14 +366,14 @@ export default function RolesPage() {
     }
 
     return (
-        <div className="roles-reference-page flex min-h-screen bg-[#F8FAFC]" data-workspace-create-event="zodo:roles-create">
+        <div className="roles-reference-page flex min-h-screen bg-background" data-workspace-create-event="zodo:roles-create">
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Header */}
-                <header className="roles-reference-mobile-header crm-module-header bg-white border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
+                <header className="roles-reference-mobile-header crm-module-header bg-card border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
                     <div className="crm-toolbar-row">
                         <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-[#6c5ce7]/10 flex items-center justify-center">
-                                <Shield size={20} className="text-[#6c5ce7]" />
+                            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                                <Shield size={20} className="text-primary" />
                             </div>
                             <div className="crm-toolbar-meta">
                                 <h1 className="crm-toolbar-title">Roles & Permissions</h1>
@@ -436,23 +436,23 @@ export default function RolesPage() {
                             <>
                                 {/* Create Role Form */}
                                 {showRoleForm && (
-                                    <div className="bg-white rounded-lg card-shadow p-6">
-                                        <h3 className="font-semibold text-[#0F172A] mb-4">Create New Role</h3>
+                                    <div className="bg-card rounded-lg card-shadow p-6">
+                                        <h3 className="font-semibold text-foreground mb-4">Create New Role</h3>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div>
-                                                <label className="text-xs font-medium text-[#475569] mb-1 block">Role Name *</label>
-                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#6c5ce7]/20" placeholder="e.g. Account Executive" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} />
+                                                <label className="text-xs font-medium text-ink-2 mb-1 block">Role Name *</label>
+                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="e.g. Account Executive" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} />
                                             </div>
                                             <div>
-                                                <label className="text-xs font-medium text-[#475569] mb-1 block">Description</label>
-                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#6c5ce7]/20" placeholder="Brief role description" value={newRoleDesc} onChange={(e) => setNewRoleDesc(e.target.value)} />
+                                                <label className="text-xs font-medium text-ink-2 mb-1 block">Description</label>
+                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Brief role description" value={newRoleDesc} onChange={(e) => setNewRoleDesc(e.target.value)} />
                                             </div>
                                         </div>
                                         <div className="flex gap-2 mt-4">
-                                            <button onClick={handleCreateRole} className="flex items-center gap-2 px-4 py-2 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90">
+                                            <button onClick={handleCreateRole} className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90">
                                                 <Plus size={14} /> Create Role
                                             </button>
-                                            <button onClick={() => setShowRoleForm(false)} className="px-4 py-2 border border-[rgba(15,23,42,0.12)] text-[#475569] rounded-lg text-sm font-medium hover:bg-[#F8FAFC]">
+                                            <button onClick={() => setShowRoleForm(false)} className="px-4 py-2 border border-[rgba(15,23,42,0.12)] text-ink-2 rounded-lg text-sm font-medium hover:bg-soft">
                                                 Cancel
                                             </button>
                                         </div>
@@ -485,11 +485,11 @@ export default function RolesPage() {
                                         const RoleIcon = role.name === "Owner" || role.name === "Admin" ? Crown : role.name === "Manager" ? BriefcaseBusiness : role.name === "Viewer" ? Eye : UserRound;
                                         const usersCount = role.employeesCount || 0;
                                         return (
-                                            <div key={role.id} className="roles-reference-role-card bg-white rounded-lg card-shadow p-5 hover:shadow-md transition-shadow">
+                                            <div key={role.id} className="roles-reference-role-card bg-card rounded-lg card-shadow p-5 hover:shadow-md transition-shadow">
                                                 <div className="roles-module-card-head mb-3">
                                                     <span className="roles-module-card-icon" style={{ color, backgroundColor: `${color}1c` }}><RoleIcon size={23} strokeWidth={2.3} /></span>
                                                     <div className="roles-module-card-identity">
-                                                        <div className="flex items-center gap-2"><h4 className="font-semibold text-sm text-[#0F172A]">{role.name}</h4>{role.isSystemRole && <span className="roles-module-system">System</span>}</div>
+                                                        <div className="flex items-center gap-2"><h4 className="font-semibold text-sm text-foreground">{role.name}</h4>{role.isSystemRole && <span className="roles-module-system">System</span>}</div>
                                                         <p className="roles-module-card-description">{role.description || "No description"}</p>
                                                     </div>
                                                 </div>
@@ -497,10 +497,10 @@ export default function RolesPage() {
                                                 {/* Permission count bar */}
                                                 <div className="roles-module-card-access mb-3">
                                                     <div className="flex justify-between text-[10px] mb-1">
-                                                        <span className="text-[#94A3B8]">Access Level</span>
-                                                        <span className="text-[#0F172A] font-medium">{maxPerms > 0 ? Math.round(permCount / maxPerms * 100) : 0}%</span>
+                                                        <span className="text-muted-foreground">Access Level</span>
+                                                        <span className="text-foreground font-medium">{maxPerms > 0 ? Math.round(permCount / maxPerms * 100) : 0}%</span>
                                                     </div>
-                                                    <div className="w-full h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                                    <div className="w-full h-1.5 bg-soft rounded-full overflow-hidden">
                                                         <div className="h-full rounded-full" style={{ width: `${maxPerms > 0 ? (permCount / maxPerms) * 100 : 0}%`, backgroundColor: color }} />
                                                     </div>
                                                 </div>
@@ -512,14 +512,14 @@ export default function RolesPage() {
                                                 </div>
 
                                                 <div className="flex items-center gap-1.5 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                                                    <button onClick={() => { setMatrixRole(role.id); setActiveTab("permissions"); }} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-[#6c5ce7] bg-[#6c5ce7]/10 rounded-lg hover:bg-[#6c5ce7]/20">
+                                                    <button onClick={() => { setMatrixRole(role.id); setActiveTab("permissions"); }} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20">
                                                         <Lock size={11} /> Permissions
                                                     </button>
-                                                    <button onClick={() => handleDuplicateRole(role)} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-[#475569] border border-[rgba(15,23,42,0.12)] rounded-lg hover:bg-[#F8FAFC]">
+                                                    <button onClick={() => handleDuplicateRole(role)} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-ink-2 border border-[rgba(15,23,42,0.12)] rounded-lg hover:bg-soft">
                                                         <Copy size={11} /> Duplicate
                                                     </button>
                                                     {!role.isSystemRole && (
-                                                        <button onClick={() => handleDeleteRole(role)} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-[#DC2626] border border-[#DC2626]/20 rounded-lg hover:bg-[#DC2626]/5 ml-auto">
+                                                        <button onClick={() => handleDeleteRole(role)} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-destructive-ink border border-destructive/20 rounded-lg hover:bg-destructive/5 ml-auto">
                                                             <Trash2 size={11} /> Delete
                                                         </button>
                                                     )}
@@ -536,21 +536,21 @@ export default function RolesPage() {
                             <>
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h3 className="font-semibold text-[#0F172A]">Permission Matrix</h3>
-                                        <p className="text-xs text-[#94A3B8] mt-0.5">Configure granular CRUD permissions for each module</p>
+                                        <h3 className="font-semibold text-foreground">Permission Matrix</h3>
+                                        <p className="text-xs text-muted-foreground mt-0.5">Configure granular CRUD permissions for each module</p>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <select className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-sm text-[#475569] focus:outline-none" value={matrixRole} onChange={(e) => setMatrixRole(e.target.value)}>
+                                        <select className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-sm text-ink-2 focus:outline-none" value={matrixRole} onChange={(e) => setMatrixRole(e.target.value)}>
                                             {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                                         </select>
-                                        <button onClick={handleSaveMatrix} disabled={savingMatrix} className="flex items-center gap-2 px-4 py-2 bg-[#6c5ce7] text-white rounded-lg text-sm font-medium hover:bg-[#6c5ce7]/90 disabled:opacity-50">
+                                        <button onClick={handleSaveMatrix} disabled={savingMatrix} className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-50">
                                             {savingMatrix ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Save Changes
                                         </button>
                                     </div>
                                 </div>
 
                                 {currentMatrixRole && (
-                                    <div className="bg-white rounded-lg card-shadow overflow-hidden">
+                                    <div className="bg-card rounded-lg card-shadow overflow-hidden">
                                         {isMobile ? (
                                             <div className="space-y-3 p-4">
                                                 {moduleNames.map((mod) => {
@@ -560,7 +560,7 @@ export default function RolesPage() {
                                                         <div key={mod} className="rounded-2xl border border-[rgba(15,23,42,0.06)] p-4">
                                                             <div className="mb-3 flex items-center gap-2">
                                                                 <div className="h-2 w-2 rounded-full" style={{ backgroundColor: MODULE_COLORS[mod] || "#94A3B8" }} />
-                                                                <span className="font-medium capitalize text-[#0F172A]">{mod.replace(/-/g, " ")}</span>
+                                                                <span className="font-medium capitalize text-foreground">{mod.replace(/-/g, " ")}</span>
                                                             </div>
                                                             <div className="grid grid-cols-2 gap-2">
                                                                 {actions.map((action) => (
@@ -570,8 +570,8 @@ export default function RolesPage() {
                                                                         className={cn(
                                                                             "flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium capitalize",
                                                                             perms.includes(action)
-                                                                                ? "border-[#6c5ce7]/20 bg-[#6c5ce7] text-white"
-                                                                                : "border-[rgba(15,23,42,0.08)] bg-[#F8FAFC] text-[#475569]"
+                                                                                ? "border-primary/20 bg-primary text-white"
+                                                                                : "border-[rgba(15,23,42,0.08)] bg-soft text-ink-2"
                                                                         )}
                                                                     >
                                                                         <span>{action === "update" ? "edit" : action}</span>
@@ -587,12 +587,12 @@ export default function RolesPage() {
                                             <div className="responsive-table overflow-x-auto">
                                                 <table className="w-full text-xs">
                                                     <thead>
-                                                        <tr className="bg-[#F8FAFC] border-b border-[rgba(15,23,42,0.08)]">
-                                                            <th className="text-left py-3 px-4 text-[#475569] font-semibold w-48">Module</th>
-                                                            <th className="text-center py-3 px-4 text-[#475569] font-semibold">View</th>
-                                                            <th className="text-center py-3 px-4 text-[#475569] font-semibold">Create</th>
-                                                            <th className="text-center py-3 px-4 text-[#475569] font-semibold">Edit / Update</th>
-                                                            <th className="text-center py-3 px-4 text-[#475569] font-semibold">Delete</th>
+                                                        <tr className="bg-soft border-b border-[rgba(15,23,42,0.08)]">
+                                                            <th className="text-left py-3 px-4 text-ink-2 font-semibold w-48">Module</th>
+                                                            <th className="text-center py-3 px-4 text-ink-2 font-semibold">View</th>
+                                                            <th className="text-center py-3 px-4 text-ink-2 font-semibold">Create</th>
+                                                            <th className="text-center py-3 px-4 text-ink-2 font-semibold">Edit / Update</th>
+                                                            <th className="text-center py-3 px-4 text-ink-2 font-semibold">Delete</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -600,11 +600,11 @@ export default function RolesPage() {
                                                             const perms = editedPerms[mod] || [];
                                                             const actions = ["view", "create", "update", "delete"];
                                                             return (
-                                                                <tr key={mod} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
+                                                                <tr key={mod} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-soft">
                                                                     <td className="py-3 px-4">
                                                                         <div className="flex items-center gap-2">
                                                                             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: MODULE_COLORS[mod] || "#94A3B8" }} />
-                                                                            <span className="font-medium text-[#0F172A] capitalize">{mod.replace(/-/g, " ")}</span>
+                                                                            <span className="font-medium text-foreground capitalize">{mod.replace(/-/g, " ")}</span>
                                                                         </div>
                                                                     </td>
                                                                     {actions.map((action) => (
@@ -614,8 +614,8 @@ export default function RolesPage() {
                                                                                 className={cn(
                                                                                     "w-7 h-7 rounded-lg flex items-center justify-center transition-all",
                                                                                     perms.includes(action)
-                                                                                        ? "bg-[#6c5ce7] text-white"
-                                                                                        : "bg-[#F1F5F9] text-[#CBD5E1] hover:bg-[#E2E8F0]"
+                                                                                        ? "bg-primary text-white"
+                                                                                        : "bg-soft text-faint hover:bg-soft-2"
                                                                                 )}
                                                                             >
                                                                                 {perms.includes(action) ? <Check size={14} /> : <X size={14} />}
@@ -629,12 +629,12 @@ export default function RolesPage() {
                                                 </table>
                                             </div>
                                         )}
-                                        <div className="px-4 py-3 bg-[#F8FAFC] border-t border-[rgba(15,23,42,0.06)] flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
-                                            <span className="text-[#94A3B8]">
-                                                <strong className="text-[#0F172A]">{Object.values(editedPerms).reduce((s, a) => s + a.length, 0)}</strong> permissions active across <strong className="text-[#0F172A]">{moduleNames.length}</strong> modules
+                                        <div className="px-4 py-3 bg-soft border-t border-[rgba(15,23,42,0.06)] flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
+                                            <span className="text-muted-foreground">
+                                                <strong className="text-foreground">{Object.values(editedPerms).reduce((s, a) => s + a.length, 0)}</strong> permissions active across <strong className="text-foreground">{moduleNames.length}</strong> modules
                                             </span>
                                             {currentMatrixRole.isSystemRole && (
-                                                <span className="flex items-center gap-1 text-[#D97706]">
+                                                <span className="flex items-center gap-1 text-warning-ink">
                                                     <Info size={12} /> System role — changes apply globally
                                                 </span>
                                             )}
@@ -643,21 +643,21 @@ export default function RolesPage() {
                                 )}
 
                                 {/* Permission Legend */}
-                                <div className="bg-white rounded-lg card-shadow p-5">
-                                    <h4 className="font-semibold text-sm text-[#0F172A] mb-3">Permission Levels</h4>
+                                <div className="bg-card rounded-lg card-shadow p-5">
+                                    <h4 className="font-semibold text-sm text-foreground mb-3">Permission Levels</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                         {[
-                                            { perm: "View", desc: "Read-only access to view records & data in the module", color: "#6c5ce7" },
-                                            { perm: "Create", desc: "Ability to create new records, entries, or configurations", color: "#16A34A" },
-                                            { perm: "Edit / Update", desc: "Ability to modify existing records and update fields", color: "#D97706" },
-                                            { perm: "Delete", desc: "Ability to permanently remove records (most restrictive)", color: "#DC2626" },
+                                            { perm: "View", desc: "Read-only access to view records & data in the module", color: "hsl(var(--primary))" },
+                                            { perm: "Create", desc: "Ability to create new records, entries, or configurations", color: "hsl(var(--success-ink))" },
+                                            { perm: "Edit / Update", desc: "Ability to modify existing records and update fields", color: "hsl(var(--warning-ink))" },
+                                            { perm: "Delete", desc: "Ability to permanently remove records (most restrictive)", color: "hsl(var(--destructive-ink))" },
                                         ].map((item) => (
                                             <div key={item.perm} className="p-3 rounded-lg border border-[rgba(15,23,42,0.06)]">
                                                 <div className="flex items-center gap-2 mb-1">
                                                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                                                    <span className="text-xs font-semibold text-[#0F172A]">{item.perm}</span>
+                                                    <span className="text-xs font-semibold text-foreground">{item.perm}</span>
                                                 </div>
-                                                <p className="text-[10px] text-[#94A3B8]">{item.desc}</p>
+                                                <p className="text-[10px] text-muted-foreground">{item.desc}</p>
                                             </div>
                                         ))}
                                     </div>
@@ -676,23 +676,23 @@ export default function RolesPage() {
                             <>
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h3 className="font-semibold text-[#0F172A]">User Assignments</h3>
-                                        <p className="text-xs text-[#94A3B8] mt-0.5">Manage role assignments and user access</p>
+                                        <h3 className="font-semibold text-foreground">User Assignments</h3>
+                                        <p className="text-xs text-muted-foreground mt-0.5">Manage role assignments and user access</p>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs text-[#475569]">{filteredEmployees.length} of {employees.length} users</span>
+                                        <span className="text-xs text-ink-2">{filteredEmployees.length} of {employees.length} users</span>
                                         <div className="relative">
-                                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
-                                            <input className="h-9 pl-9 pr-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#6c5ce7]/20 w-52" placeholder="Search users…" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
+                                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                                            <input className="h-9 pl-9 pr-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 w-52" placeholder="Search users…" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
                                         </div>
-                                        <select className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-xs text-[#475569] focus:outline-none" value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)}>
+                                        <select className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-xs text-ink-2 focus:outline-none" value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)}>
                                             <option value="all">All Roles</option>
                                             {roles.map((r) => <option key={r.id} value={r.name}>{r.name}</option>)}
                                         </select>
                                     </div>
                                 </div>
 
-                                <div className="bg-white rounded-lg card-shadow overflow-hidden">
+                                <div className="bg-card rounded-lg card-shadow overflow-hidden">
                                     {isMobile ? (
                                         <div className="space-y-3 p-4">
                                             {filteredEmployees.map((emp) => {
@@ -702,39 +702,39 @@ export default function RolesPage() {
                                                     <div key={emp.id} className="rounded-2xl border border-[rgba(15,23,42,0.06)] p-4">
                                                         <div className="flex items-start justify-between gap-3">
                                                             <div className="flex items-center gap-3">
-                                                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#6c5ce7]/10 text-[10px] font-bold text-[#6c5ce7]">{initials}</div>
+                                                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">{initials}</div>
                                                                 <div>
-                                                                    <p className="font-medium text-[#0F172A]">{emp.user?.firstName} {emp.user?.lastName}</p>
-                                                                    <p className="text-xs text-[#94A3B8]">{emp.user?.email}</p>
+                                                                    <p className="font-medium text-foreground">{emp.user?.firstName} {emp.user?.lastName}</p>
+                                                                    <p className="text-xs text-muted-foreground">{emp.user?.email}</p>
                                                                 </div>
                                                             </div>
                                                             <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold",
-                                                                status === "active" ? "bg-[#16A34A]/10 text-[#16A34A]" : "bg-[#DC2626]/10 text-[#DC2626]"
+                                                                status === "active" ? "bg-success/10 text-success-ink" : "bg-destructive/10 text-destructive-ink"
                                                             )}>
                                                                 {status === "active" ? <CheckCircle2 size={10} /> : <XCircle size={10} />}
                                                                 {status.charAt(0).toUpperCase() + status.slice(1)}
                                                             </span>
                                                         </div>
                                                         <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-                                                            <div className="rounded-xl bg-[#F8FAFC] p-3">
-                                                                <p className="text-[#94A3B8]">Department</p>
-                                                                <p className="mt-1 font-medium text-[#0F172A]">{emp.department || emp.position || "—"}</p>
+                                                            <div className="rounded-xl bg-soft p-3">
+                                                                <p className="text-muted-foreground">Department</p>
+                                                                <p className="mt-1 font-medium text-foreground">{emp.department || emp.position || "—"}</p>
                                                             </div>
-                                                            <div className="rounded-xl bg-[#F8FAFC] p-3">
-                                                                <p className="text-[#94A3B8]">Last Login</p>
-                                                                <p className="mt-1 font-medium text-[#0F172A]">{emp.user?.lastLoginAt ? new Date(emp.user.lastLoginAt).toLocaleDateString() : "Never"}</p>
+                                                            <div className="rounded-xl bg-soft p-3">
+                                                                <p className="text-muted-foreground">Last Login</p>
+                                                                <p className="mt-1 font-medium text-foreground">{emp.user?.lastLoginAt ? new Date(emp.user.lastLoginAt).toLocaleDateString() : "Never"}</p>
                                                             </div>
                                                         </div>
                                                         <div className="mt-3 space-y-2">
                                                             <select
-                                                                className="h-10 w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] px-3 text-sm text-[#475569] focus:outline-none"
+                                                                className="h-10 w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-soft px-3 text-sm text-ink-2 focus:outline-none"
                                                                 value={emp.role?.id || ""}
                                                                 onChange={(e) => handleChangeUserRole(emp.id, e.target.value)}
                                                             >
                                                                 {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                                                             </select>
                                                             <button onClick={() => handleToggleUserStatus(emp.id)} className={cn("w-full rounded-xl px-3 py-2 text-sm font-medium",
-                                                                emp.isActive ? "text-[#DC2626] border border-[#DC2626]/20 hover:bg-[#DC2626]/5" : "text-[#16A34A] border border-[#16A34A]/20 hover:bg-[#16A34A]/5"
+                                                                emp.isActive ? "text-destructive-ink border border-destructive/20 hover:bg-destructive/5" : "text-success-ink border border-[#16A34A]/20 hover:bg-success/5"
                                                             )}>
                                                                 {emp.isActive ? "Suspend" : "Activate"}
                                                             </button>
@@ -747,13 +747,13 @@ export default function RolesPage() {
                                     <div className="responsive-table overflow-x-auto">
                                         <table className="w-full text-xs">
                                             <thead>
-                                                <tr className="bg-[#F8FAFC] border-b border-[rgba(15,23,42,0.08)]">
-                                                    <th className="text-left py-3 px-4 text-[#94A3B8] font-medium">User</th>
-                                                    <th className="text-left py-3 px-4 text-[#94A3B8] font-medium">Department</th>
-                                                    <th className="text-center py-3 px-4 text-[#94A3B8] font-medium">Role</th>
-                                                    <th className="text-center py-3 px-4 text-[#94A3B8] font-medium">Status</th>
-                                                    <th className="text-left py-3 px-4 text-[#94A3B8] font-medium">Last Login</th>
-                                                    <th className="text-center py-3 px-4 text-[#94A3B8] font-medium">Actions</th>
+                                                <tr className="bg-soft border-b border-[rgba(15,23,42,0.08)]">
+                                                    <th className="text-left py-3 px-4 text-muted-foreground font-medium">User</th>
+                                                    <th className="text-left py-3 px-4 text-muted-foreground font-medium">Department</th>
+                                                    <th className="text-center py-3 px-4 text-muted-foreground font-medium">Role</th>
+                                                    <th className="text-center py-3 px-4 text-muted-foreground font-medium">Status</th>
+                                                    <th className="text-left py-3 px-4 text-muted-foreground font-medium">Last Login</th>
+                                                    <th className="text-center py-3 px-4 text-muted-foreground font-medium">Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -761,20 +761,20 @@ export default function RolesPage() {
                                                     const initials = `${(emp.user?.firstName || "?")[0]}${(emp.user?.lastName || "?")[0]}`.toUpperCase();
                                                     const status = emp.isActive ? "active" : "suspended";
                                                     return (
-                                                        <tr key={emp.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-[#F8FAFC]">
+                                                        <tr key={emp.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-soft">
                                                             <td className="py-3 px-4">
                                                                 <div className="flex items-center gap-2">
-                                                                    <div className="w-8 h-8 rounded-full bg-[#6c5ce7]/10 flex items-center justify-center text-[10px] font-bold text-[#6c5ce7]">{initials}</div>
+                                                                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">{initials}</div>
                                                                     <div>
-                                                                        <p className="font-medium text-[#0F172A]">{emp.user?.firstName} {emp.user?.lastName}</p>
-                                                                        <p className="text-[10px] text-[#94A3B8]">{emp.user?.email}</p>
+                                                                        <p className="font-medium text-foreground">{emp.user?.firstName} {emp.user?.lastName}</p>
+                                                                        <p className="text-[10px] text-muted-foreground">{emp.user?.email}</p>
                                                                     </div>
                                                                 </div>
                                                             </td>
-                                                            <td className="py-3 px-4 text-[#475569]">{emp.department || emp.position || "—"}</td>
+                                                            <td className="py-3 px-4 text-ink-2">{emp.department || emp.position || "—"}</td>
                                                             <td className="py-3 px-4 text-center">
                                                                 <select
-                                                                    className="h-7 px-2 rounded border border-[rgba(15,23,42,0.12)] bg-[#F8FAFC] text-[10px] text-[#475569] focus:outline-none"
+                                                                    className="h-7 px-2 rounded border border-[rgba(15,23,42,0.12)] bg-soft text-[10px] text-ink-2 focus:outline-none"
                                                                     value={emp.role?.id || ""}
                                                                     onChange={(e) => handleChangeUserRole(emp.id, e.target.value)}
                                                                 >
@@ -783,18 +783,18 @@ export default function RolesPage() {
                                                             </td>
                                                             <td className="py-3 px-4 text-center">
                                                                 <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold",
-                                                                    status === "active" ? "bg-[#16A34A]/10 text-[#16A34A]" : "bg-[#DC2626]/10 text-[#DC2626]"
+                                                                    status === "active" ? "bg-success/10 text-success-ink" : "bg-destructive/10 text-destructive-ink"
                                                                 )}>
                                                                     {status === "active" ? <CheckCircle2 size={10} /> : <XCircle size={10} />}
                                                                     {status.charAt(0).toUpperCase() + status.slice(1)}
                                                                 </span>
                                                             </td>
-                                                            <td className="py-3 px-4 text-[#94A3B8]">
+                                                            <td className="py-3 px-4 text-muted-foreground">
                                                                 {emp.user?.lastLoginAt ? new Date(emp.user.lastLoginAt).toLocaleDateString() : "Never"}
                                                             </td>
                                                             <td className="py-3 px-4 text-center">
                                                                 <button onClick={() => handleToggleUserStatus(emp.id)} className={cn("px-2.5 py-1 rounded-lg text-[10px] font-medium",
-                                                                    emp.isActive ? "text-[#DC2626] border border-[#DC2626]/20 hover:bg-[#DC2626]/5" : "text-[#16A34A] border border-[#16A34A]/20 hover:bg-[#16A34A]/5"
+                                                                    emp.isActive ? "text-destructive-ink border border-destructive/20 hover:bg-destructive/5" : "text-success-ink border border-[#16A34A]/20 hover:bg-success/5"
                                                                 )}>
                                                                     {emp.isActive ? "Suspend" : "Activate"}
                                                                 </button>
@@ -807,7 +807,7 @@ export default function RolesPage() {
                                     </div>
                                     )}
                                     {filteredEmployees.length === 0 && (
-                                        <p className="text-center text-sm text-[#94A3B8] py-8">No users match your search criteria.</p>
+                                        <p className="text-center text-sm text-muted-foreground py-8">No users match your search criteria.</p>
                                     )}
                                 </div>
                             </>
@@ -818,18 +818,18 @@ export default function RolesPage() {
                             <>
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h3 className="font-semibold text-[#0F172A]">Permission Audit Log</h3>
-                                        <p className="text-xs text-[#94A3B8] mt-0.5">Track all role and permission changes</p>
+                                        <h3 className="font-semibold text-foreground">Permission Audit Log</h3>
+                                        <p className="text-xs text-muted-foreground mt-0.5">Track all role and permission changes</p>
                                     </div>
-                                    <button onClick={handleExport} className="flex items-center gap-2 h-9 px-4 border border-[rgba(15,23,42,0.12)] bg-white text-[#475569] rounded-lg text-sm font-medium hover:bg-[#F8FAFC]">
+                                    <button onClick={handleExport} className="flex items-center gap-2 h-9 px-4 border border-[rgba(15,23,42,0.12)] bg-card text-ink-2 rounded-lg text-sm font-medium hover:bg-soft">
                                         <Download size={14} /> Export Log
                                     </button>
                                 </div>
 
-                                <div className="bg-white rounded-lg card-shadow p-8 text-center">
-                                    <Info size={32} className="mx-auto text-[#94A3B8] mb-3" />
-                                    <h4 className="text-sm font-semibold text-[#0F172A] mb-1">Audit Log</h4>
-                                    <p className="text-xs text-[#94A3B8]">Permission change history is tracked via the Activity Log system. Check the activity logs for role and permission change history.</p>
+                                <div className="bg-card rounded-lg card-shadow p-8 text-center">
+                                    <Info size={32} className="mx-auto text-muted-foreground mb-3" />
+                                    <h4 className="text-sm font-semibold text-foreground mb-1">Audit Log</h4>
+                                    <p className="text-xs text-muted-foreground">Permission change history is tracked via the Activity Log system. Check the activity logs for role and permission change history.</p>
                                 </div>
                             </>
                         )}

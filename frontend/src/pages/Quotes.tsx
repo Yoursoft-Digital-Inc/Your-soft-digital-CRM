@@ -85,31 +85,31 @@ const StatCard = ({ title, value, subtitle, icon: Icon, color, trend, delay = 0 
   color: "teal" | "gold" | "purple" | "green" | "red" | "blue"; trend?: { value: number; positive: boolean }; delay?: number;
 }) => {
   const colorClasses: Record<string, { bg: string; light: string; text: string }> = {
-    teal: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-[#6c5ce7]" },
-    gold: { bg: "bg-[#D97706]", light: "bg-[#D97706]/10", text: "text-[#D97706]" },
+    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
     purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
     green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
     red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
-    blue: { bg: "bg-[#6c5ce7]", light: "bg-[#6c5ce7]/10", text: "text-blue-500" },
+    blue: { bg: "bg-primary", light: "bg-primary/10", text: "text-blue-500" },
   };
   const colors = colorClasses[color];
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
       whileHover={{ y: -4 }}
-      className="relative bg-white rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all overflow-hidden group">
+      className="relative bg-card rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg transition-all overflow-hidden group">
       <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="text-sm text-[#94A3B8] mb-1">{title}</p>
+          <p className="text-sm text-muted-foreground mb-1">{title}</p>
           <div className="flex items-baseline gap-2">
-            <p className="text-xl sm:text-2xl font-bold text-[#0F172A]">{value}</p>
+            <p className="text-xl sm:text-2xl font-bold text-foreground">{value}</p>
             {trend && (
               <span className={cn("flex items-center text-xs font-semibold", trend.positive ? "text-green-600" : "text-red-600")}>
                 {trend.positive ? <ArrowUp size={12} /> : <ArrowDown size={12} />}{trend.value}%
               </span>
             )}
           </div>
-          <p className="text-xs text-[#475569] mt-1">{subtitle}</p>
+          <p className="text-xs text-ink-2 mt-1">{subtitle}</p>
         </div>
         <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
           <Icon size={18} className={colors.text} />
@@ -134,44 +134,44 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
 
   return (
     <motion.tr initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className={cn("group hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0", isSelected && "bg-[#6c5ce7]/5")}
+      className={cn("group hover:bg-soft/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0", isSelected && "bg-primary/5")}
       onClick={onView}>
       <td className="py-4 px-4" onClick={e => e.stopPropagation()}>
-        <Checkbox checked={isSelected} onCheckedChange={onSelect} className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
+        <Checkbox checked={isSelected} onCheckedChange={onSelect} className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
       </td>
       <td className="py-4 px-4">
         <div className="flex items-center gap-3">
-          <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", expired ? "bg-red-100" : "bg-[#6c5ce7]/10")}>
-            <FileStack size={18} className={expired ? "text-red-600" : "text-[#6c5ce7]"} />
+          <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", expired ? "bg-red-100" : "bg-primary/10")}>
+            <FileStack size={18} className={expired ? "text-red-600" : "text-primary"} />
           </div>
           <div>
-            <p className="font-semibold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">{quote.quoteNumber}</p>
-            <p className="text-xs text-[#475569] truncate max-w-[200px]">{quote.title || "Untitled estimate"}</p>
+            <p className="font-semibold text-foreground group-hover:text-primary transition-colors">{quote.quoteNumber}</p>
+            <p className="text-xs text-ink-2 truncate max-w-[200px]">{quote.title || "Untitled estimate"}</p>
           </div>
         </div>
       </td>
       <td className="py-4 px-4">
         <div className="flex items-center gap-3">
           <div className={cn("w-8 h-8 rounded-md flex items-center justify-center text-xs font-semibold",
-            quote.leadId ? "bg-[#D97706]/10 text-[#D97706]" : "bg-[#F1F5F9] text-[#0F172A]")}>
+            quote.leadId ? "bg-warning/10 text-warning-ink" : "bg-soft text-foreground")}>
             {getInitials(quote.leadId ? (quote.leadName || quote.clientName) : quote.clientName)}
           </div>
           <div>
-            <p className="text-sm font-medium text-[#0F172A]">{quote.leadId ? (quote.leadName || quote.clientName) : quote.clientName}</p>
+            <p className="text-sm font-medium text-foreground">{quote.leadId ? (quote.leadName || quote.clientName) : quote.clientName}</p>
             <span className={cn("inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5",
-              quote.leadId ? "bg-[#D97706]/10 text-[#D97706]" : "bg-[#6c5ce7]/10 text-[#6c5ce7]")}>
+              quote.leadId ? "bg-warning/10 text-warning-ink" : "bg-primary/10 text-primary")}>
               {quote.leadId ? "Lead" : "Client"}
             </span>
           </div>
         </div>
       </td>
       <td className="py-4 px-4">
-        <div className={cn("flex items-center gap-2", expired ? "text-red-600" : "text-[#475569]")}>
-          <CalendarDays size={14} className={expired ? "text-red-400" : "text-[#475569]"} />
+        <div className={cn("flex items-center gap-2", expired ? "text-red-600" : "text-ink-2")}>
+          <CalendarDays size={14} className={expired ? "text-red-400" : "text-ink-2"} />
           <div>
             <p className="text-sm">{formatDate(quote.validUntil)}</p>
             {daysLeft !== null && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) && (
-              <p className={cn("text-xs", expired ? "text-red-500 font-semibold" : "text-[#475569]")}>
+              <p className={cn("text-xs", expired ? "text-red-500 font-semibold" : "text-ink-2")}>
                 {expired ? `Expired ${Math.abs(daysLeft)} days ago` : daysLeft === 0 ? "Expires today" : `${daysLeft} days left`}
               </p>
             )}
@@ -187,14 +187,14 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
         </span>
       </td>
       <td className="py-4 px-4 text-right">
-        <p className="font-bold text-[#0F172A]">{formatCurrency(quote.total)}</p>
-        <p className="text-xs text-[#475569]">{quote.items.length} items</p>
+        <p className="font-bold text-foreground">{formatCurrency(quote.total)}</p>
+        <p className="text-xs text-ink-2">{quote.items.length} items</p>
       </td>
       <td className="py-4 px-4" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           {canSendForSignature(quote.status) && (
             <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={onSend}
-              className="p-2 rounded-md hover:bg-[#6c5ce7]/10 text-[#6c5ce7] transition-colors" title="Send for Signature">
+              className="p-2 rounded-md hover:bg-primary/10 text-primary transition-colors" title="Send for Signature">
               <Send size={16} />
             </motion.button>
           )}
@@ -206,7 +206,7 @@ const QuoteRow = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSen
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="p-2 rounded-md hover:bg-white/10 text-[#475569] transition-colors"><MoreVertical size={16} /></button>
+              <button className="p-2 rounded-md hover:bg-white/10 text-ink-2 transition-colors"><MoreVertical size={16} /></button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-md">
               <DropdownMenuItem onClick={onView} className="rounded-md"><Eye size={14} className="mr-2" />View Quote</DropdownMenuItem>
@@ -244,23 +244,23 @@ const QuoteCard = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSe
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }}
       whileHover={{ y: -4 }}
-      className={cn("bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden cursor-pointer group",
-        "hover:border-[#8b5cf6]/30 hover:shadow-lg transition-all",
-        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5", expired && "border-amber-200")}
+      className={cn("bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden cursor-pointer group",
+        "hover:border-primary/30 hover:shadow-lg transition-all",
+        isSelected && "border-primary bg-primary/5", expired && "border-amber-200")}
       onClick={onView}>
       <div className={cn("h-1", expired ? "bg-amber-500" : statusConfig.dot)} />
       <div className="p-5">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
             <Checkbox checked={isSelected} onCheckedChange={onSelect} onClick={e => e.stopPropagation()}
-              className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
-            <div className={cn("w-11 h-11 rounded-md flex items-center justify-center", expired ? "bg-amber-100" : "bg-[#F1F5F9]")}>
-              <FileStack size={20} className={expired ? "text-amber-600" : "text-[#6c5ce7]"} />
+              className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
+            <div className={cn("w-11 h-11 rounded-md flex items-center justify-center", expired ? "bg-amber-100" : "bg-soft")}>
+              <FileStack size={20} className={expired ? "text-amber-600" : "text-primary"} />
             </div>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
-              <button className="p-1.5 rounded-md hover:bg-white/10 text-[#475569] opacity-0 group-hover:opacity-100 transition-all">
+              <button className="p-1.5 rounded-md hover:bg-white/10 text-ink-2 opacity-0 group-hover:opacity-100 transition-all">
                 <MoreHorizontal size={16} />
               </button>
             </DropdownMenuTrigger>
@@ -278,7 +278,7 @@ const QuoteCard = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSe
         </div>
         <div className="mb-3">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-bold text-[#0F172A] group-hover:text-[#6c5ce7] transition-colors">{quote.quoteNumber}</h3>
+            <h3 className="font-bold text-foreground group-hover:text-primary transition-colors">{quote.quoteNumber}</h3>
             <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold",
               expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "bg-amber-100 text-amber-600" : statusConfig.bg,
               expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "" : statusConfig.text)}>
@@ -286,27 +286,27 @@ const QuoteCard = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSe
               {expired && !isSignedQuote(quote.status) && !isRejectedQuote(quote.status) ? "Expired" : quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}
             </span>
           </div>
-          <p className="text-xs text-[#475569] truncate">{quote.title || "Untitled estimate"}</p>
+          <p className="text-xs text-ink-2 truncate">{quote.title || "Untitled estimate"}</p>
         </div>
         <div className="flex items-center gap-2 mb-4">
-          <div className="w-7 h-7 rounded-md bg-white/5 flex items-center justify-center text-[#475569] text-xs font-semibold">
+          <div className="w-7 h-7 rounded-md bg-white/5 flex items-center justify-center text-ink-2 text-xs font-semibold">
             {getInitials(quote.clientName)}
           </div>
-          <span className="text-sm text-[#475569]">{quote.clientName}</span>
+          <span className="text-sm text-ink-2">{quote.clientName}</span>
         </div>
         <div className="flex items-center justify-between pt-4 border-t border-[rgba(15,23,42,0.06)]">
           <div>
-            <p className="text-xs text-[#475569]">Total</p>
-            <p className="text-lg font-bold text-[#0F172A]">{formatCurrency(quote.total)}</p>
+            <p className="text-xs text-ink-2">Total</p>
+            <p className="text-lg font-bold text-foreground">{formatCurrency(quote.total)}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-[#475569]">Valid Until</p>
-            <p className={cn("text-sm font-medium", expired ? "text-amber-600" : "text-[#475569]")}>{formatDate(quote.validUntil)}</p>
+            <p className="text-xs text-ink-2">Valid Until</p>
+            <p className={cn("text-sm font-medium", expired ? "text-amber-600" : "text-ink-2")}>{formatDate(quote.validUntil)}</p>
           </div>
         </div>
         <div className="flex gap-2 mt-4 pt-4 border-t border-[rgba(15,23,42,0.06)]" onClick={e => e.stopPropagation()}>
           {canSendForSignature(quote.status) ? (
-            <Button size="sm" onClick={onSend} className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md h-9">
+            <Button size="sm" onClick={onSend} className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-md h-9">
               <Send size={14} className="mr-1.5" />Send for Signature
             </Button>
           ) : isSignedQuote(quote.status) && !quote.linkedProjectId ? (
@@ -314,7 +314,7 @@ const QuoteCard = ({ quote, isSelected, onSelect, onView, onEdit, onDelete, onSe
               <ArrowRight size={14} className="mr-1.5" />Convert to Job
             </Button>
           ) : (
-            <Button size="sm" onClick={onView} className="flex-1 bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md h-9">
+            <Button size="sm" onClick={onView} className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-md h-9">
               <Eye size={14} className="mr-1.5" />View
             </Button>
           )}
@@ -358,25 +358,25 @@ const MobileQuoteCard = ({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "w-full rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 text-left shadow-sm transition-all",
-        isSelected && "border-[#8b5cf6] bg-[#6c5ce7]/5"
+        "w-full rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-4 text-left shadow-sm transition-all",
+        isSelected && "border-primary bg-primary/5"
       )}
     >
       <button
         type="button"
         onClick={onTap}
         aria-label={`View quote ${quote.quoteNumber} for ${quote.leadId ? quote.leadName || quote.clientName : quote.clientName}`}
-        className="block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c5ce7] focus-visible:ring-offset-2"
+        className="block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex items-start gap-3">
-            <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", expired ? "bg-amber-100" : "bg-[#6c5ce7]/10")}>
-              <FileStack size={18} className={expired ? "text-amber-600" : "text-[#6c5ce7]"} />
+            <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", expired ? "bg-amber-100" : "bg-primary/10")}>
+              <FileStack size={18} className={expired ? "text-amber-600" : "text-primary"} />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[#0F172A]">{quote.quoteNumber}</p>
-              <p className="truncate text-sm text-[#475569]">{quote.leadId ? quote.leadName || quote.clientName : quote.clientName}</p>
-              <div className="mt-1 inline-flex rounded-full bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#475569]">
+              <p className="truncate text-sm font-semibold text-foreground">{quote.quoteNumber}</p>
+              <p className="truncate text-sm text-ink-2">{quote.leadId ? quote.leadName || quote.clientName : quote.clientName}</p>
+              <div className="mt-1 inline-flex rounded-full bg-soft px-2 py-1 text-[11px] font-medium text-ink-2">
                 {recipientLabel}
               </div>
             </div>
@@ -388,13 +388,13 @@ const MobileQuoteCard = ({
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-            <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Amount</p>
-            <p className="mt-1 text-base font-semibold text-[#0F172A]">{formatCurrency(quote.total)}</p>
+          <div className="rounded-xl bg-soft px-3 py-2">
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Amount</p>
+            <p className="mt-1 text-base font-semibold text-foreground">{formatCurrency(quote.total)}</p>
           </div>
-          <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-            <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">Valid Until</p>
-            <p className={cn("mt-1 text-sm font-semibold", expired ? "text-amber-600" : "text-[#0F172A]")}>
+          <div className="rounded-xl bg-soft px-3 py-2">
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Valid Until</p>
+            <p className={cn("mt-1 text-sm font-semibold", expired ? "text-amber-600" : "text-foreground")}>
               {formatDate(quote.validUntil)}
             </p>
           </div>
@@ -403,8 +403,8 @@ const MobileQuoteCard = ({
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3">
         <div>
-          <p className="text-xs text-[#94A3B8]">Created</p>
-          <p className="text-sm font-medium text-[#475569]">{formatDate(quote.createdAt)}</p>
+          <p className="text-xs text-muted-foreground">Created</p>
+          <p className="text-sm font-medium text-ink-2">{formatDate(quote.createdAt)}</p>
         </div>
         <Button
           type="button"
@@ -413,7 +413,7 @@ const MobileQuoteCard = ({
             event.stopPropagation();
             onQuickAction();
           }}
-          className="h-9 rounded-xl bg-[#6c5ce7] px-3 text-white hover:bg-[#6c5ce7]/90"
+          className="h-9 rounded-xl bg-primary px-3 text-white hover:bg-primary/90"
         >
           {quickLabel}
         </Button>
@@ -590,16 +590,16 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                 <button type="button"
                   className={cn("px-4 py-1.5 rounded-full text-sm font-medium transition-all",
                     recipientType === "client"
-                      ? "bg-[#6c5ce7] text-white shadow-sm"
-                      : "bg-gray-100 text-[#475569] hover:bg-gray-200")}
+                      ? "bg-primary text-white shadow-sm"
+                      : "bg-gray-100 text-ink-2 hover:bg-gray-200")}
                   onClick={() => setRecipientType("client")}>
                   <Users className="inline w-3.5 h-3.5 mr-1.5" />Client
                 </button>
                 <button type="button"
                   className={cn("px-4 py-1.5 rounded-full text-sm font-medium transition-all",
                     recipientType === "lead"
-                      ? "bg-[#D97706] text-white shadow-sm"
-                      : "bg-gray-100 text-[#475569] hover:bg-gray-200")}
+                      ? "bg-warning text-white shadow-sm"
+                      : "bg-gray-100 text-ink-2 hover:bg-gray-200")}
                   onClick={() => setRecipientType("lead")}>
                   <Target className="inline w-3.5 h-3.5 mr-1.5" />Lead
                 </button>
@@ -609,7 +609,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
             {/* Client / Lead Selector */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <Label className="text-xs text-[#475569]">
+                <Label className="text-xs text-ink-2">
                   {recipientType === "client" ? "Client Name *" : "Lead Name *"}
                 </Label>
                 <div className="relative mt-1">
@@ -628,7 +628,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                     required
                   />
                   {recipientSearch && (
-                    <div className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg">
+                    <div className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-200 bg-card shadow-lg">
                       {recipientType === "client" ? (
                         <>
                           {clients
@@ -649,13 +649,13 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                                     setFormData(p => ({ ...p, clientId: cId, clientName: cName, clientEmail: cEmail, clientCompany: cCompany }));
                                     setRecipientSearch("");
                                   }}>
-                                  <p className="font-medium text-[#0F172A]">{cName}</p>
-                                  {cEmail && <p className="text-xs text-[#94A3B8]">{cEmail}</p>}
+                                  <p className="font-medium text-foreground">{cName}</p>
+                                  {cEmail && <p className="text-xs text-muted-foreground">{cEmail}</p>}
                                 </button>
                               );
                             })}
                           {clients.filter(c => String(c.clientName || "").toLowerCase().includes(recipientSearch.toLowerCase())).length === 0 && (
-                            <p className="px-3 py-2 text-sm text-[#94A3B8]">No clients found</p>
+                            <p className="px-3 py-2 text-sm text-muted-foreground">No clients found</p>
                           )}
                         </>
                       ) : (
@@ -678,9 +678,9 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                                     setFormData(p => ({ ...p, leadId: lId, leadName: lName, clientEmail: lEmail, clientCompany: lCompany }));
                                     setRecipientSearch("");
                                   }}>
-                                  <p className="font-medium text-[#0F172A]">{lName}</p>
-                                  {lEmail && <p className="text-xs text-[#94A3B8]">{lEmail}</p>}
-                                  {lCompany && <p className="text-xs text-[#CBD5E1]">{lCompany}</p>}
+                                  <p className="font-medium text-foreground">{lName}</p>
+                                  {lEmail && <p className="text-xs text-muted-foreground">{lEmail}</p>}
+                                  {lCompany && <p className="text-xs text-faint">{lCompany}</p>}
                                 </button>
                               );
                             })}
@@ -688,7 +688,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                             const name = [l.firstName, l.lastName].filter(Boolean).join(" ") || String(l.companyName || "");
                             return name.toLowerCase().includes(recipientSearch.toLowerCase());
                           }).length === 0 && (
-                              <p className="px-3 py-2 text-sm text-[#94A3B8]">No leads found</p>
+                              <p className="px-3 py-2 text-sm text-muted-foreground">No leads found</p>
                             )}
                         </>
                       )}
@@ -721,7 +721,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
             {/* Line Items */}
             <div>
               <div className="mb-3 flex items-center justify-between gap-3">
-                <Label className="text-sm font-semibold text-[#0F172A]">Line Items</Label>
+                <Label className="text-sm font-semibold text-foreground">Line Items</Label>
                 <Button type="button" variant="outline" size="sm" onClick={addItem} className="h-8 rounded-md text-xs shrink-0">
                   <Plus size={14} className="mr-1" />Add Item
                 </Button>
@@ -729,14 +729,14 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
               {isMobile ? (
                 <div className="space-y-3">
                   {formData.items.map((item, idx) => (
-                    <div key={item.id} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-[#FCFDFE] p-3">
+                    <div key={item.id} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-info-soft p-3">
                       <div className="mb-3 flex items-start justify-between gap-3">
-                        <Label className="text-xs font-medium text-[#475569]">Line Item {idx + 1}</Label>
+                        <Label className="text-xs font-medium text-ink-2">Line Item {idx + 1}</Label>
                         {formData.items.length > 1 && (
                           <button
                             type="button"
                             onClick={() => removeItem(idx)}
-                            className="rounded p-1 text-[#94A3B8] hover:bg-red-50 hover:text-red-500"
+                            className="rounded p-1 text-muted-foreground hover:bg-red-50 hover:text-red-500"
                           >
                             <X size={14} />
                           </button>
@@ -774,9 +774,9 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                             />
                           </div>
                         </div>
-                        <div className="flex items-center justify-between rounded-md bg-[#F8FAFC] px-3 py-2">
-                          <span className="text-xs font-medium text-[#475569]">Amount</span>
-                          <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-[#0F172A]">{formatCurrency(item.amount)}</span>
+                        <div className="flex items-center justify-between rounded-md bg-soft px-3 py-2">
+                          <span className="text-xs font-medium text-ink-2">Amount</span>
+                          <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">{formatCurrency(item.amount)}</span>
                         </div>
                       </div>
                     </div>
@@ -785,7 +785,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
               ) : (
                 <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-x-auto">
                   <table className="w-full min-w-[640px] text-sm">
-                    <thead><tr className="bg-[#F8FAFC] text-[#475569]">
+                    <thead><tr className="bg-soft text-ink-2">
                       <th className="text-left px-3 py-2 text-xs font-medium">Description</th>
                       <th className="text-center px-3 py-2 text-xs font-medium w-20">Qty</th>
                       <th className="text-right px-3 py-2 text-xs font-medium w-32">Rate</th>
@@ -801,10 +801,10 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                             className="h-8 rounded-md text-sm text-center" min={1} /></td>
                           <td className="px-3 py-2"><Input type="number" value={item.rate} onChange={e => updateItem(idx, "rate", Number(e.target.value))}
                             className="h-8 rounded-md text-sm text-right tabular-nums" min={0} /></td>
-                          <td className="px-3 py-2 text-right font-medium text-[#0F172A] whitespace-nowrap tabular-nums">{formatCurrency(item.amount)}</td>
+                          <td className="px-3 py-2 text-right font-medium text-foreground whitespace-nowrap tabular-nums">{formatCurrency(item.amount)}</td>
                           <td className="px-2 py-2">
                             {formData.items.length > 1 && (
-                              <button type="button" onClick={() => removeItem(idx)} className="p-1 rounded hover:bg-red-50 text-[#94A3B8] hover:text-red-500"><X size={14} /></button>
+                              <button type="button" onClick={() => removeItem(idx)} className="p-1 rounded hover:bg-red-50 text-muted-foreground hover:text-red-500"><X size={14} /></button>
                             )}
                           </td>
                         </tr>
@@ -816,20 +816,20 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
               {/* Totals */}
               <div className="mt-3 flex justify-end">
                 <div className="w-full space-y-2 sm:w-64">
-                  <div className="flex justify-between text-sm"><span className="text-[#475569]">Subtotal</span><span className="font-medium">{formatCurrency(subtotal)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink-2">Subtotal</span><span className="font-medium">{formatCurrency(subtotal)}</span></div>
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-[#475569]">Tax (%)</span>
+                    <span className="text-ink-2">Tax (%)</span>
                     <Input type="number" value={formData.tax} onChange={e => setFormData(p => ({ ...p, tax: Number(e.target.value) }))}
                       className="w-16 h-7 text-xs text-center rounded-md" min={0} max={100} step="any" />
                     <span className="font-medium w-20 text-right">{formatCurrency(taxAmount)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-[#475569]">Discount</span>
+                    <span className="text-ink-2">Discount</span>
                     <Input type="number" value={formData.discount} onChange={e => setFormData(p => ({ ...p, discount: Number(e.target.value) }))}
                       className="w-20 h-7 text-xs text-center rounded-md" min={0} />
                   </div>
                   <div className="flex justify-between text-base font-bold pt-2 border-t border-[rgba(15,23,42,0.06)]">
-                    <span>Total</span><span className="text-[#6c5ce7]">{formatCurrency(total)}</span>
+                    <span>Total</span><span className="text-primary">{formatCurrency(total)}</span>
                   </div>
                 </div>
               </div>
@@ -857,7 +857,7 @@ const QuoteFormDialog = ({ isOpen, onClose, quote, onSubmit }: {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-[10px] text-[#94A3B8] mt-1">This PDF will be attached when the quote is sent via email.</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">This PDF will be attached when the quote is sent via email.</p>
                 </div>
               ) : null;
             })()}
@@ -909,56 +909,56 @@ const QuoteDetailDialog = ({ isOpen, onClose, quote, onEdit, onDelete, onSend, o
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent data-guidance="estimate-preview" className="sm:max-w-[600px] p-0 rounded-md overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[#6c5ce7]/5 to-transparent">
+        <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-primary/5 to-transparent">
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-xl font-bold text-[#0F172A]">{quote.quoteNumber}</h2>
+                <h2 className="text-xl font-bold text-foreground">{quote.quoteNumber}</h2>
                 <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold", statusConfig.bg, statusConfig.text)}>
                   <StatusIcon size={12} />{quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}
                 </span>
                 {quote.priority === "high" && <span className="px-2 py-0.5 bg-red-100 text-red-600 rounded-full text-xs font-semibold">High Priority</span>}
               </div>
-              <p className="text-sm text-[#475569]">{quote.title || "Untitled estimate"}</p>
+              <p className="text-sm text-ink-2">{quote.title || "Untitled estimate"}</p>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-[#6c5ce7]">{formatCurrency(quote.total)}</p>
+            <p className="text-xl sm:text-2xl font-bold text-primary">{formatCurrency(quote.total)}</p>
           </div>
         </div>
         <div className="p-6 space-y-5">
           {/* Client Info */}
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-md bg-[#F1F5F9] flex items-center justify-center text-sm font-semibold text-[#0F172A]">
+            <div className="w-10 h-10 rounded-md bg-soft flex items-center justify-center text-sm font-semibold text-foreground">
               {getInitials(quote.clientName)}
             </div>
-            <div><p className="font-medium text-[#0F172A]">{quote.clientName}</p>
-              {quote.clientCompany && <p className="text-xs text-[#475569]">{quote.clientCompany}</p>}
-              {quote.clientEmail && <p className="text-xs text-[#94A3B8]">{quote.clientEmail}</p>}
+            <div><p className="font-medium text-foreground">{quote.clientName}</p>
+              {quote.clientCompany && <p className="text-xs text-ink-2">{quote.clientCompany}</p>}
+              {quote.clientEmail && <p className="text-xs text-muted-foreground">{quote.clientEmail}</p>}
             </div>
           </div>
           {/* Dates */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Created</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.createdAt)}</p></div>
-            <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Valid Until</p>
-              <p className={cn("text-sm font-medium", expired ? "text-amber-600" : "text-[#0F172A]")}>{formatDate(quote.validUntil)}</p>
+            <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Created</p><p className="text-sm font-medium text-foreground">{formatDate(quote.createdAt)}</p></div>
+            <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Valid Until</p>
+              <p className={cn("text-sm font-medium", expired ? "text-amber-600" : "text-foreground")}>{formatDate(quote.validUntil)}</p>
             </div>
-            {quote.sentAt && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Sent</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.sentAt)}</p></div>}
-            {quote.viewCount !== undefined && quote.viewCount > 0 && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Viewed</p><p className="text-sm font-medium text-[#0F172A]">{quote.viewCount} time{quote.viewCount === 1 ? "" : "s"}</p></div>}
-            {quote.lastViewedAt && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Last Viewed</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.lastViewedAt)}</p></div>}
-            {quote.acceptedAt && !quote.signedAt && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Accepted On</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.acceptedAt)}</p></div>}
-            {quote.signedAt && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Signed On</p><p className="text-sm font-medium text-[#0F172A]">{formatDate(quote.signedAt)}</p></div>}
+            {quote.sentAt && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Sent</p><p className="text-sm font-medium text-foreground">{formatDate(quote.sentAt)}</p></div>}
+            {quote.viewCount !== undefined && quote.viewCount > 0 && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Viewed</p><p className="text-sm font-medium text-foreground">{quote.viewCount} time{quote.viewCount === 1 ? "" : "s"}</p></div>}
+            {quote.lastViewedAt && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Last Viewed</p><p className="text-sm font-medium text-foreground">{formatDate(quote.lastViewedAt)}</p></div>}
+            {quote.acceptedAt && !quote.signedAt && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Accepted On</p><p className="text-sm font-medium text-foreground">{formatDate(quote.acceptedAt)}</p></div>}
+            {quote.signedAt && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Signed On</p><p className="text-sm font-medium text-foreground">{formatDate(quote.signedAt)}</p></div>}
           </div>
           {(quote.publicToken || quote.signedBy) && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {quote.publicToken && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Share Link</p><p className="text-sm font-medium text-[#0F172A] break-all">{`${window.location.origin}/estimate/sign/${quote.publicToken}`}</p></div>}
-              {quote.signedBy && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8]">Signed By</p><p className="text-sm font-medium text-[#0F172A]">{quote.signedBy}</p></div>}
+              {quote.publicToken && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Share Link</p><p className="text-sm font-medium text-foreground break-all">{`${window.location.origin}/estimate/sign/${quote.publicToken}`}</p></div>}
+              {quote.signedBy && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Signed By</p><p className="text-sm font-medium text-foreground">{quote.signedBy}</p></div>}
             </div>
           )}
           {/* Line Items */}
           <div>
-            <p className="text-sm font-semibold text-[#0F172A] mb-2">Line Items ({quote.items.length})</p>
+            <p className="text-sm font-semibold text-foreground mb-2">Line Items ({quote.items.length})</p>
             <div className="border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
               <table className="w-full text-sm">
-                <thead><tr className="bg-[#F8FAFC] text-[#475569]">
+                <thead><tr className="bg-soft text-ink-2">
                   <th className="text-left px-3 py-2 text-xs font-medium">Description</th>
                   <th className="text-center px-3 py-2 text-xs font-medium">Qty</th>
                   <th className="text-right px-3 py-2 text-xs font-medium">Rate</th>
@@ -967,25 +967,25 @@ const QuoteDetailDialog = ({ isOpen, onClose, quote, onEdit, onDelete, onSend, o
                 <tbody>
                   {quote.items.map(item => (
                     <tr key={item.id} className="border-t border-[rgba(15,23,42,0.06)]">
-                      <td className="px-3 py-2 text-[#0F172A]">{item.description}</td>
-                      <td className="px-3 py-2 text-center text-[#475569]">{item.quantity}</td>
-                      <td className="px-3 py-2 text-right text-[#475569]">{formatCurrency(item.rate)}</td>
-                      <td className="px-3 py-2 text-right font-medium text-[#0F172A]">{formatCurrency(item.amount)}</td>
+                      <td className="px-3 py-2 text-foreground">{item.description}</td>
+                      <td className="px-3 py-2 text-center text-ink-2">{item.quantity}</td>
+                      <td className="px-3 py-2 text-right text-ink-2">{formatCurrency(item.rate)}</td>
+                      <td className="px-3 py-2 text-right font-medium text-foreground">{formatCurrency(item.amount)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <div className="px-3 py-2 bg-[#F8FAFC] space-y-1">
-                <div className="flex justify-between text-sm"><span className="text-[#475569]">Subtotal</span><span>{formatCurrency(quote.subtotal)}</span></div>
-                <div className="flex justify-between text-sm"><span className="text-[#475569]">Tax</span><span>{formatCurrency(quote.tax)}</span></div>
-                {quote.discount > 0 && <div className="flex justify-between text-sm"><span className="text-[#475569]">Discount</span><span className="text-green-600">-{formatCurrency(quote.discount)}</span></div>}
-                <div className="flex justify-between text-base font-bold pt-1 border-t border-[rgba(15,23,42,0.06)]"><span>Total</span><span className="text-[#6c5ce7]">{formatCurrency(quote.total)}</span></div>
+              <div className="px-3 py-2 bg-soft space-y-1">
+                <div className="flex justify-between text-sm"><span className="text-ink-2">Subtotal</span><span>{formatCurrency(quote.subtotal)}</span></div>
+                <div className="flex justify-between text-sm"><span className="text-ink-2">Tax</span><span>{formatCurrency(quote.tax)}</span></div>
+                {quote.discount > 0 && <div className="flex justify-between text-sm"><span className="text-ink-2">Discount</span><span className="text-green-600">-{formatCurrency(quote.discount)}</span></div>}
+                <div className="flex justify-between text-base font-bold pt-1 border-t border-[rgba(15,23,42,0.06)]"><span>Total</span><span className="text-primary">{formatCurrency(quote.total)}</span></div>
               </div>
             </div>
           </div>
           {/* Notes & Terms */}
-          {quote.notes && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8] mb-1">Notes</p><p className="text-sm text-[#475569]">{quote.notes}</p></div>}
-          {quote.terms && <div className="p-3 bg-[#F8FAFC] rounded-md"><p className="text-xs text-[#94A3B8] mb-1">Terms & Conditions</p><p className="text-sm text-[#475569]">{quote.terms}</p></div>}
+          {quote.notes && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground mb-1">Notes</p><p className="text-sm text-ink-2">{quote.notes}</p></div>}
+          {quote.terms && <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground mb-1">Terms & Conditions</p><p className="text-sm text-ink-2">{quote.terms}</p></div>}
           {quote.tags && quote.tags.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">
               {quote.tags.map(tag => <Badge key={tag} variant="secondary" className="rounded-md text-xs">{tag}</Badge>)}
@@ -997,9 +997,9 @@ const QuoteDetailDialog = ({ isOpen, onClose, quote, onEdit, onDelete, onSend, o
             <Trash2 size={16} className="mr-2" />Delete
           </Button>
           <div className="flex-1" />
-          {canSendForSignature(quote.status) && <Button onClick={onSend} className="rounded-md bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"><Send size={16} className="mr-2" />Send for Signature</Button>}
+          {canSendForSignature(quote.status) && <Button onClick={onSend} className="rounded-md bg-primary hover:bg-primary/90 text-white"><Send size={16} className="mr-2" />Send for Signature</Button>}
           {isSignedQuote(quote.status) && !quote.linkedProjectId && <Button onClick={onConvert} className="rounded-md bg-green-600 hover:bg-green-700 text-white"><ArrowRight size={16} className="mr-2" />Convert to Job</Button>}
-          {!isSignedQuote(quote.status) && <Button onClick={onEdit} className="rounded-md bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white"><Pencil size={16} className="mr-2" />Edit</Button>}
+          {!isSignedQuote(quote.status) && <Button onClick={onEdit} className="rounded-md bg-primary hover:bg-primary/90 text-white"><Pencil size={16} className="mr-2" />Edit</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1427,7 +1427,7 @@ const QuotesPage = () => {
   };
 
   return (
-    <div className="flex h-screen min-w-0 overflow-x-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen min-w-0 overflow-x-hidden bg-soft">
       <div
         className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden"
         onTouchStart={isMobile ? handlers.onTouchStart : undefined}
@@ -1451,12 +1451,12 @@ const QuotesPage = () => {
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className={cn("mb-6 flex items-center justify-between gap-4", isMobile && "flex-wrap items-start")}>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#6c5ce7]/10">
-                  <FileStack size={20} className="text-[#6c5ce7]" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                  <FileStack size={20} className="text-primary" />
                 </div>
                 <div className="min-w-0">
-                  <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">Quotes</h1>
-                  <p className="text-sm text-[#94A3B8] break-words">{stats.totalCount} quotes · Pipeline value {formatCurrency(stats.totalValue)}</p>
+                  <h1 className="text-xl sm:text-2xl font-bold text-foreground">Quotes</h1>
+                  <p className="text-sm text-muted-foreground break-words">{stats.totalCount} quotes · Pipeline value {formatCurrency(stats.totalValue)}</p>
                 </div>
               </div>
             </div>
@@ -1473,7 +1473,7 @@ const QuotesPage = () => {
                   <Button variant="outline" size="sm" className="rounded-md border-[rgba(15,23,42,0.06)]" onClick={handleExport}>
                     <Download size={16} className="mr-2" />Export
                   </Button>
-                  <Button size="sm" className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+                  <Button size="sm" className="bg-primary hover:bg-primary/90 text-white rounded-md"
                     onClick={() => { setCurrentQuote(null); setIsFormOpen(true); }}>
                     <Plus size={16} className="mr-2" />New Quote
                   </Button>
@@ -1488,9 +1488,9 @@ const QuotesPage = () => {
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
                 className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-[#6c5ce7]/10 to-purple-500/10 rounded-full">
-                    <Sparkles size={12} className="text-[#6c5ce7]" />
-                    <span className="text-xs font-semibold text-[#6c5ce7]">AI Insights</span>
+                  <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-primary/10 to-purple-500/10 rounded-full">
+                    <Sparkles size={12} className="text-primary" />
+                    <span className="text-xs font-semibold text-primary">AI Insights</span>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1511,11 +1511,11 @@ const QuotesPage = () => {
                         {insight.type === "danger" && <XCircle size={16} className="text-red-600" />}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-[#0F172A]">{insight.title}</p>
-                        <p className="text-xs text-[#475569]">{insight.message}</p>
+                        <p className="text-xs font-semibold text-foreground">{insight.title}</p>
+                        <p className="text-xs text-ink-2">{insight.message}</p>
                       </div>
                       <button onClick={() => setDismissedInsights(p => [...p, insight.id])}
-                        className="p-1 rounded hover:bg-white/50 text-[#94A3B8] opacity-0 group-hover:opacity-100 transition-opacity">
+                        className="p-1 rounded hover:bg-white/50 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
                         <X size={12} />
                       </button>
                     </motion.div>
@@ -1544,9 +1544,9 @@ const QuotesPage = () => {
 
           {isMobile ? (
             <div className="space-y-4">
-              <div className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-4 shadow-sm">
+              <div className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-4 shadow-sm">
                 <div className="relative">
-                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
@@ -1554,7 +1554,7 @@ const QuotesPage = () => {
                     className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] pl-10"
                   />
                   {searchQuery && (
-                    <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                    <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                       <X size={14} />
                     </button>
                   )}
@@ -1563,7 +1563,7 @@ const QuotesPage = () => {
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     <Tabs value={mobileStatusTab} onValueChange={(value) => setMobileStatusTab(value as (typeof mobileQuoteTabs)[number]["value"])}>
-                      <TabsList className="inline-flex w-max rounded-2xl bg-[#F8FAFC] p-1">
+                      <TabsList className="inline-flex w-max rounded-2xl bg-soft p-1">
                         {mobileQuoteTabs.map((tab) => (
                           <TabsTrigger key={tab.value} value={tab.value} className="rounded-xl px-4 text-xs">
                             {tab.label}
@@ -1578,17 +1578,17 @@ const QuotesPage = () => {
                   </Button>
                 </div>
 
-                <p className="text-xs text-[#94A3B8]">
+                <p className="text-xs text-muted-foreground">
                   Swipe right to view, swipe left to delete, and long press a quote to start multi-select.
                 </p>
               </div>
 
               {selectedQuotes.size > 0 && (
-                <div className="sticky top-4 z-20 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-3 shadow-sm">
+                <div className="sticky top-4 z-20 rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-3 shadow-sm">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium text-[#0F172A]">{selectedQuotes.size} selected</span>
+                    <span className="text-sm font-medium text-foreground">{selectedQuotes.size} selected</span>
                     <div className="flex items-center gap-2">
-                      <Button size="sm" onClick={handleBulkSend} className="h-9 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90">
+                      <Button size="sm" onClick={handleBulkSend} className="h-9 rounded-xl bg-primary text-white hover:bg-primary/90">
                         <Send size={14} className="mr-1.5" />
                         Send
                       </Button>
@@ -1604,12 +1604,12 @@ const QuotesPage = () => {
               {loading ? (
                 <ListCardSkeleton rows={4} />
               ) : filteredQuotes.length === 0 ? (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white p-10 text-center shadow-sm">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#F1F5F9]">
-                    <FileStack size={32} className="text-[#94A3B8]" />
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-10 text-center shadow-sm">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-soft">
+                    <FileStack size={32} className="text-muted-foreground" />
                   </div>
-                  <h3 className="text-lg font-semibold text-[#0F172A]">No quotes found</h3>
-                  <p className="mt-2 text-sm text-[#94A3B8]">Create a quote to start building your pipeline.</p>
+                  <h3 className="text-lg font-semibold text-foreground">No quotes found</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">Create a quote to start building your pipeline.</p>
                 </motion.div>
               ) : (
                 <div className="space-y-3">
@@ -1641,7 +1641,7 @@ const QuotesPage = () => {
                 </div>
               )}
 
-              <div className="flex items-center justify-between rounded-2xl border border-[rgba(15,23,42,0.06)] bg-white px-4 py-3 text-sm text-[#475569] shadow-sm">
+              <div className="flex items-center justify-between rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card px-4 py-3 text-sm text-ink-2 shadow-sm">
                 <span>
                   Showing {filteredQuotes.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}-
                   {Math.min(currentPage * itemsPerPage, filteredQuotes.length)} of {filteredQuotes.length}
@@ -1661,7 +1661,7 @@ const QuotesPage = () => {
               <Button
                 type="button"
                 onClick={() => { setCurrentQuote(null); setIsFormOpen(true); }}
-                className="mobile-create-fab fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full bg-[#6c5ce7] p-0 text-white shadow-lg hover:bg-[#6c5ce7]/90"
+                className="mobile-create-fab fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full bg-primary p-0 text-white shadow-lg hover:bg-primary/90"
               >
                 <Plus size={22} />
               </Button>
@@ -1670,15 +1670,15 @@ const QuotesPage = () => {
           <>
           {/* Toolbar */}
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-4 mb-6">
+            className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4 mb-6">
             <div className="flex items-center gap-3 flex-wrap">
               {/* Search */}
               <div className="relative flex-1 min-w-[240px]">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                   placeholder="Search quotes..." className="pl-10 rounded-md border-[rgba(15,23,42,0.06)] h-10" />
                 {searchQuery && (
-                  <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A]">
+                  <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                     <X size={14} />
                   </button>
                 )}
@@ -1699,8 +1699,8 @@ const QuotesPage = () => {
               </Select>
               {/* View Toggle */}
               <div className="flex border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
-                <button onClick={() => setViewMode("list")} className={cn("p-2.5 transition-colors", viewMode === "list" ? "bg-[#6c5ce7] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}><List size={16} /></button>
-                <button onClick={() => setViewMode("grid")} className={cn("p-2.5 transition-colors", viewMode === "grid" ? "bg-[#6c5ce7] text-white" : "text-[#475569] hover:bg-[#F8FAFC]")}><LayoutGrid size={16} /></button>
+                <button onClick={() => setViewMode("list")} className={cn("p-2.5 transition-colors", viewMode === "list" ? "bg-primary text-white" : "text-ink-2 hover:bg-soft")}><List size={16} /></button>
+                <button onClick={() => setViewMode("grid")} className={cn("p-2.5 transition-colors", viewMode === "grid" ? "bg-primary text-white" : "text-ink-2 hover:bg-soft")}><LayoutGrid size={16} /></button>
               </div>
             </div>
             {/* Bulk Actions */}
@@ -1708,7 +1708,7 @@ const QuotesPage = () => {
               {selectedQuotes.size > 0 && (
                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
                   className="flex items-center gap-3 mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                  <span className="text-sm text-[#475569]">{selectedQuotes.size} selected</span>
+                  <span className="text-sm text-ink-2">{selectedQuotes.size} selected</span>
                   <Button size="sm" variant="outline" className="rounded-md h-8 text-xs" onClick={handleBulkSend}>
                     <Send size={14} className="mr-1" />Send for Signature
                   </Button>
@@ -1726,41 +1726,41 @@ const QuotesPage = () => {
           {/* Content */}
           {loading ? (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-16 text-center">
-              <RefreshCw size={32} className="text-[#6c5ce7] animate-spin mx-auto mb-4" />
-              <p className="text-[#94A3B8]">Loading quotes...</p>
+              className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-16 text-center">
+              <RefreshCw size={32} className="text-primary animate-spin mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading quotes...</p>
             </motion.div>
           ) : filteredQuotes.length === 0 ? (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-16 text-center">
-              <div className="w-16 h-16 rounded-full bg-[#F1F5F9] flex items-center justify-center mx-auto mb-4">
-                <FileStack size={32} className="text-[#94A3B8]" />
+              className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-16 text-center">
+              <div className="w-16 h-16 rounded-full bg-soft flex items-center justify-center mx-auto mb-4">
+                <FileStack size={32} className="text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-[#0F172A] mb-2">No quotes found</h3>
-              <p className="text-[#94A3B8] mb-6">Create your first quote to get started</p>
-              <Button className="bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white rounded-md"
+              <h3 className="text-lg font-semibold text-foreground mb-2">No quotes found</h3>
+              <p className="text-muted-foreground mb-6">Create your first quote to get started</p>
+              <Button className="bg-primary hover:bg-primary/90 text-white rounded-md"
                 onClick={() => { setCurrentQuote(null); setIsFormOpen(true); }}>
                 <Plus size={16} className="mr-2" />Create Quote
               </Button>
             </motion.div>
           ) : viewMode === "list" ? (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
+              className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
               <div className="responsive-table">
                 <table className="w-full">
                   <thead>
-                    <tr className="bg-[#F8FAFC] border-b border-[rgba(15,23,42,0.06)]">
+                    <tr className="bg-soft border-b border-[rgba(15,23,42,0.06)]">
                       <th className="py-3 px-4 text-left">
                         <Checkbox checked={selectedQuotes.size === paginatedQuotes.length && paginatedQuotes.length > 0}
                           onCheckedChange={toggleSelectAll}
-                          className="border-slate-300 data-[state=checked]:bg-[#6c5ce7] data-[state=checked]:border-[#8b5cf6]" />
+                          className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
                       </th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Quote</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Client / Lead</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Valid Until</th>
-                      <th className="py-3 px-4 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">Status</th>
-                      <th className="py-3 px-4 text-right text-xs font-semibold text-[#475569] uppercase tracking-wider">Amount</th>
-                      <th className="py-3 px-4 text-right text-xs font-semibold text-[#475569] uppercase tracking-wider">Actions</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold text-ink-2 uppercase tracking-wider">Quote</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold text-ink-2 uppercase tracking-wider">Client / Lead</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold text-ink-2 uppercase tracking-wider">Valid Until</th>
+                      <th className="py-3 px-4 text-left text-xs font-semibold text-ink-2 uppercase tracking-wider">Status</th>
+                      <th className="py-3 px-4 text-right text-xs font-semibold text-ink-2 uppercase tracking-wider">Amount</th>
+                      <th className="py-3 px-4 text-right text-xs font-semibold text-ink-2 uppercase tracking-wider">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1788,7 +1788,7 @@ const QuotesPage = () => {
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-between p-4 border-t border-[rgba(15,23,42,0.06)]">
-                  <p className="text-sm text-[#94A3B8]">
+                  <p className="text-sm text-muted-foreground">
                     Showing {(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, filteredQuotes.length)} of {filteredQuotes.length}
                   </p>
                   <div className="flex items-center gap-2">
@@ -1797,7 +1797,7 @@ const QuotesPage = () => {
                     {Array.from({ length: totalPages }, (_, i) => (
                       <Button key={i} variant={currentPage === i + 1 ? "default" : "outline"} size="sm"
                         onClick={() => setCurrentPage(i + 1)}
-                        className={cn("rounded-md h-8 w-8", currentPage === i + 1 && "bg-[#6c5ce7] hover:bg-[#6c5ce7]/90 text-white")}>
+                        className={cn("rounded-md h-8 w-8", currentPage === i + 1 && "bg-primary hover:bg-primary/90 text-white")}>
                         {i + 1}
                       </Button>
                     ))}
@@ -1832,16 +1832,16 @@ const QuotesPage = () => {
           )}
 
           <Drawer open={isMobile && filtersOpen} onOpenChange={setFiltersOpen}>
-            <DrawerContent className="max-h-[85dvh] rounded-t-[24px] border-none bg-white px-0">
+            <DrawerContent className="max-h-[85dvh] rounded-t-[24px] border-none bg-card px-0">
               <DrawerHeader className="px-5 pb-2 text-left">
-                <DrawerTitle className="text-[#0F172A]">Filter Quotes</DrawerTitle>
+                <DrawerTitle className="text-foreground">Filter Quotes</DrawerTitle>
                 <DrawerDescription>
                   Refine the mobile quotes list by date range or export the current results.
                 </DrawerDescription>
               </DrawerHeader>
               <div className="space-y-5 px-5 pb-6 pt-2">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-[#475569]">Date range</label>
+                  <label className="text-sm font-medium text-ink-2">Date range</label>
                   <Select value={dateFilter} onValueChange={setDateFilter}>
                     <SelectTrigger className="h-11 rounded-xl border-[rgba(15,23,42,0.06)]">
                       <SelectValue />
@@ -1857,18 +1857,18 @@ const QuotesPage = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-[#475569]">Export</label>
+                  <label className="text-sm font-medium text-ink-2">Export</label>
                   <Button type="button" variant="outline" onClick={handleExport} className="h-11 w-full rounded-xl border-[rgba(15,23,42,0.06)]">
                     <Download size={16} className="mr-2" />
                     Export current results
                   </Button>
                 </div>
               </div>
-              <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] bg-white px-5 pb-6 pt-4">
+              <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] bg-card px-5 pb-6 pt-4">
                 <Button type="button" variant="outline" className="h-11 rounded-xl" onClick={() => { setDateFilter("all"); setFiltersOpen(false); }}>
                   Clear filters
                 </Button>
-                <Button type="button" className="h-11 rounded-xl bg-[#6c5ce7] text-white hover:bg-[#6c5ce7]/90" onClick={() => setFiltersOpen(false)}>
+                <Button type="button" className="h-11 rounded-xl bg-primary text-white hover:bg-primary/90" onClick={() => setFiltersOpen(false)}>
                   Apply
                 </Button>
               </DrawerFooter>

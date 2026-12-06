@@ -29,8 +29,8 @@
   margin: 0 8px 10px 34px;
   padding: 9px 11px;
   border-radius: 9px;
-  background: #f8f6ff;
-  color: #697386;
+  background: hsl(var(--soft));
+  color: hsl(var(--muted-foreground));
   font-size: 12px;
   line-height: 1.6;
 }
@@ -41,8 +41,8 @@
   padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border: 1px solid #eceafb;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--primary) / 0.2);
   border-radius: 16px;
   box-shadow: 0 10px 24px rgba(31, 41, 64, 0.06);
   max-height: 360px;
@@ -57,8 +57,8 @@
   padding: 4px 8px 8px;
   font-size: 11px;
   font-weight: 700;
-  color: #8a94a6;
-  border-bottom: 1px solid #f2f0fb;
+  color: hsl(var(--muted-foreground));
+  border-bottom: 1px solid hsl(var(--border));
 }
 
 .hc-search-group {
@@ -67,7 +67,7 @@
   font-weight: 800;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: #8a6cf6;
+  color: hsl(var(--primary));
 }
 
 .hc-search-item {
@@ -86,12 +86,12 @@
 }
 
 .hc-search-item:hover {
-  background: #f6f4ff;
+  background: hsl(var(--soft));
 }
 
 .hc-search-item > i {
   margin-top: 2px;
-  color: #8a6cf6;
+  color: hsl(var(--primary));
   font-size: 12px;
 }
 
@@ -103,7 +103,7 @@
   display: block;
   font-size: 12.5px;
   font-weight: 600;
-  color: #1f2940;
+  color: hsl(var(--foreground));
 }
 
 .hc-search-item small {
@@ -113,20 +113,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11.5px;
-  color: #8a94a6;
+  color: hsl(var(--muted-foreground));
 }
 
 /* Honest unavailable state inside the reference status card */
 .hc-status-pill.muted {
-  background: #eef0f4;
-  color: #6b7280;
+  background: hsl(var(--soft-2));
+  color: hsl(var(--muted-foreground));
 }
 
 .hc-status-note {
   padding: 4px 6px 12px;
   font-size: 12.5px;
   line-height: 1.6;
-  color: #697386;
+  color: hsl(var(--muted-foreground));
 }
 
 /* Optional feedback note */
@@ -135,10 +135,10 @@
   width: 100%;
   max-width: 420px;
   padding: 10px 12px;
-  border: 1px solid #e5e1f6;
+  border: 1px solid hsl(var(--primary) / 0.2);
   border-radius: 11px;
-  background: #fff;
-  color: #1f2940;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
   font: inherit;
   font-size: 12.5px;
   resize: vertical;
@@ -146,7 +146,7 @@
 }
 
 .hc-fb-text:focus {
-  border-color: #4413f6;
+  border-color: hsl(var(--primary));
   box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
 }
 

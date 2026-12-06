@@ -9,7 +9,7 @@
   align-items: stretch;
   gap: 20px;
   padding: 22px 24px;
-  border: 1px solid #ddd7f9;
+  border: 1px solid hsl(var(--primary) / 0.2);
   border-radius: 18px;
   background: linear-gradient(135deg, #f0edff, #ebe7fb);
   overflow: hidden;
@@ -32,21 +32,21 @@
 .leave-reference-page .leave-reference-stats > div > div {
   min-height: 118px;
   padding: 14px 16px;
-  border-color: #eceaf6;
+  border-color: hsl(var(--border));
   border-radius: 14px;
   box-shadow: 0 5px 14px rgba(40, 32, 100, 0.045);
 }
 
 .leave-reference-page .leave-reference-stats p:first-child {
   max-width: 110px;
-  color: #5f5f75;
+  color: hsl(var(--ink-2));
   font-size: 11.5px;
   line-height: 1.25;
 }
 
 .leave-reference-page .leave-reference-stats p:nth-child(2) {
   margin-top: 10px;
-  color: #141428;
+  color: hsl(var(--foreground));
   font-size: 24px;
   font-weight: 800;
   line-height: 1.1;
@@ -199,7 +199,7 @@
     margin: 0;
     padding: 36px 0 0 18px;
     border-top: 0;
-    border-left: 1px solid #eceaf6;
+    border-left: 1px solid hsl(var(--border));
   }
 
   .leave-reference-admin .leave-reference-aside {

@@ -31,9 +31,9 @@ export const categories: IntegrationCategory[] = [
 
 // The catalog describes capabilities, never tenant connections or activity.
 export const integrations: Integration[] = [
-    { id: "smtp", name: "Email (SMTP)", description: "Outgoing email configuration for your mailbox", icon: Mail, category: "Communication", status: "loading", color: "text-[#6c5ce7]", bgColor: "bg-[#6c5ce7]/10", settingsKey: "smtp" },
-    { id: "imap", name: "Email (IMAP)", description: "Incoming email configuration for your mailbox", icon: Mail, category: "Communication", status: "loading", color: "text-[#16A34A]", bgColor: "bg-[#16A34A]/10", settingsKey: "imap" },
-    { id: "whatsapp", name: "WhatsApp Business", description: "Customer messaging through Meta or Twilio", icon: MessageSquare, category: "Communication", status: "coming_soon", color: "text-[#16A34A]", bgColor: "bg-[#16A34A]/10" },
+    { id: "smtp", name: "Email (SMTP)", description: "Outgoing email configuration for your mailbox", icon: Mail, category: "Communication", status: "loading", color: "text-primary", bgColor: "bg-primary/10", settingsKey: "smtp" },
+    { id: "imap", name: "Email (IMAP)", description: "Incoming email configuration for your mailbox", icon: Mail, category: "Communication", status: "loading", color: "text-success-ink", bgColor: "bg-success/10", settingsKey: "imap" },
+    { id: "whatsapp", name: "WhatsApp Business", description: "Customer messaging through Meta or Twilio", icon: MessageSquare, category: "Communication", status: "coming_soon", color: "text-success-ink", bgColor: "bg-success/10" },
     // Communication
     { id: "slack", name: "Slack", description: "Send notifications and updates to Slack channels", icon: MessageSquare, category: "Communication", status: "coming_soon", color: "text-[#E01E5A]", bgColor: "bg-[#E01E5A]/10" },
     { id: "teams", name: "Microsoft Teams", description: "Collaborate with your team via Teams integration", icon: Users, category: "Communication", status: "coming_soon", color: "text-[#6264A7]", bgColor: "bg-[#6264A7]/10" },
@@ -64,7 +64,7 @@ export const integrations: Integration[] = [
     // Developer
     { id: "github", name: "GitHub", description: "Link repositories, track issues and PRs", icon: Github, category: "Developer", status: "coming_soon", color: "text-[#333333]", bgColor: "bg-[#333333]/10" },
     { id: "jira", name: "Jira", description: "Sync tasks and sprints with Jira projects", icon: FolderKanban, category: "Developer", status: "coming_soon", color: "text-[#0052CC]", bgColor: "bg-[#0052CC]/10" },
-    { id: "webhooks", name: "Custom Webhooks", description: "Send real-time event data to any endpoint", icon: Webhook, category: "Developer", status: "coming_soon", color: "text-[#6c5ce7]", bgColor: "bg-[#6c5ce7]/10" },
+    { id: "webhooks", name: "Custom Webhooks", description: "Send real-time event data to any endpoint", icon: Webhook, category: "Developer", status: "coming_soon", color: "text-primary", bgColor: "bg-primary/10" },
 
     // AI & Analytics
     { id: "openai", name: "OpenAI", description: "Workspace-managed OpenAI provider connection", icon: Sparkles, category: "AI & Analytics", status: "coming_soon", color: "text-[#10A37F]", bgColor: "bg-[#10A37F]/10" },

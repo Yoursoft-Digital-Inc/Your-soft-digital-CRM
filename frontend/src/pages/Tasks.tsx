@@ -225,30 +225,30 @@ interface TaskCategory {
 // ============================================
 
 const taskStatuses = [
-  { id: "todo", name: "To Do", color: "#64748B", bgColor: "#F1F5F9", icon: Circle },
-  { id: "in_progress", name: "In Progress", color: "#3B82F6", bgColor: "#EFF6FF", icon: Play },
-  { id: "in_review", name: "In Review", color: "#F59E0B", bgColor: "#FFFBEB", icon: Eye },
-  { id: "completed", name: "Completed", color: "#10B981", bgColor: "#ECFDF5", icon: CheckCircle2 },
-  { id: "cancelled", name: "Cancelled", color: "#EF4444", bgColor: "#FEF2F2", icon: X },
+  { id: "todo", name: "To Do", color: "hsl(var(--muted-foreground))", bgColor: "#F1F5F9", icon: Circle },
+  { id: "in_progress", name: "In Progress", color: "hsl(var(--info-ink))", bgColor: "#EFF6FF", icon: Play },
+  { id: "in_review", name: "In Review", color: "hsl(var(--warning-ink))", bgColor: "#FFFBEB", icon: Eye },
+  { id: "completed", name: "Completed", color: "hsl(var(--success-ink))", bgColor: "#ECFDF5", icon: CheckCircle2 },
+  { id: "cancelled", name: "Cancelled", color: "hsl(var(--destructive-ink))", bgColor: "#FEF2F2", icon: X },
 ];
 
 const taskPriorities = [
-  { id: "low", name: "Low", color: "#64748B", bgColor: "#F1F5F9", icon: Flag },
-  { id: "medium", name: "Medium", color: "#3B82F6", bgColor: "#EFF6FF", icon: Flag },
-  { id: "high", name: "High", color: "#F59E0B", bgColor: "#FFFBEB", icon: Flag },
-  { id: "urgent", name: "Urgent", color: "#EF4444", bgColor: "#FEF2F2", icon: Flame },
+  { id: "low", name: "Low", color: "hsl(var(--muted-foreground))", bgColor: "#F1F5F9", icon: Flag },
+  { id: "medium", name: "Medium", color: "hsl(var(--info-ink))", bgColor: "#EFF6FF", icon: Flag },
+  { id: "high", name: "High", color: "hsl(var(--warning-ink))", bgColor: "#FFFBEB", icon: Flag },
+  { id: "urgent", name: "Urgent", color: "hsl(var(--destructive-ink))", bgColor: "#FEF2F2", icon: Flame },
 ];
 
 const taskCategories: TaskCategory[] = [
-  { id: "roof_inspection", name: "Roof Inspection", icon: ClipboardCheck, color: "#3B82F6" },
-  { id: "roof_repair", name: "Roof Repair", icon: Settings, color: "#EF4444" },
-  { id: "roof_replacement", name: "Roof Replacement", icon: Upload, color: "#10B981" },
-  { id: "gutters_fascia", name: "Gutters & Fascia", icon: ArrowDownRight, color: "#5b4bd5" },
-  { id: "insurance_claim", name: "Insurance Claim", icon: AlertTriangle, color: "#F59E0B" },
-  { id: "materials_delivery", name: "Materials & Delivery", icon: Inbox, color: "#8B5CF6" },
-  { id: "permits_paperwork", name: "Permits & Paperwork", icon: FolderOpen, color: "#64748B" },
-  { id: "customer_follow_up", name: "Customer Follow-up", icon: MessageSquare, color: "#EC4899" },
-  { id: "other", name: "Other", icon: FolderOpen, color: "#5b4bd5" },
+  { id: "roof_inspection", name: "Roof Inspection", icon: ClipboardCheck, color: "hsl(var(--info-ink))" },
+  { id: "roof_repair", name: "Roof Repair", icon: Settings, color: "hsl(var(--destructive-ink))" },
+  { id: "roof_replacement", name: "Roof Replacement", icon: Upload, color: "hsl(var(--success-ink))" },
+  { id: "gutters_fascia", name: "Gutters & Fascia", icon: ArrowDownRight, color: "hsl(var(--primary))" },
+  { id: "insurance_claim", name: "Insurance Claim", icon: AlertTriangle, color: "hsl(var(--warning-ink))" },
+  { id: "materials_delivery", name: "Materials & Delivery", icon: Inbox, color: "hsl(var(--primary))" },
+  { id: "permits_paperwork", name: "Permits & Paperwork", icon: FolderOpen, color: "hsl(var(--muted-foreground))" },
+  { id: "customer_follow_up", name: "Customer Follow-up", icon: MessageSquare, color: "hsl(var(--pink))" },
+  { id: "other", name: "Other", icon: FolderOpen, color: "hsl(var(--primary))" },
 ];
 
 const PROJECT_COLORS = ["#3B82F6", "#10B981", "#8B5CF6", "#F59E0B", "#EC4899", "#EF4444", "#5b4bd5", "#F97316"];
@@ -506,18 +506,18 @@ const TaskOverview = ({
 }) => {
   const safeTotal = Math.max(total, 1);
   const stops = [
-    { label: "To Do", value: todo, color: "#3f8cf3" },
-    { label: "In Progress", value: inProgress, color: "#5b4bd5" },
-    { label: "Overdue", value: overdue, color: "#e5484d" },
-    { label: "Completed", value: completed, color: "#28c76f" },
+    { label: "To Do", value: todo, color: "hsl(var(--info-ink))" },
+    { label: "In Progress", value: inProgress, color: "hsl(var(--primary))" },
+    { label: "Overdue", value: overdue, color: "hsl(var(--destructive-ink))" },
+    { label: "Completed", value: completed, color: "hsl(var(--success-ink))" },
   ];
   // Overdue overlaps status totals in the legend, so the chart uses exclusive slices.
   const chartStops = [
-    { value: tasks.filter(isOverdue).length, color: "#e5484d" },
-    { value: tasks.filter((task) => task.status === "todo" && !isOverdue(task)).length, color: "#3f8cf3" },
-    { value: tasks.filter((task) => task.status === "in_progress" && !isOverdue(task)).length, color: "#5b4bd5" },
-    { value: tasks.filter((task) => task.status === "in_review" && !isOverdue(task)).length, color: "#8b5cf6" },
-    { value: completed, color: "#28c76f" },
+    { value: tasks.filter(isOverdue).length, color: "hsl(var(--destructive-ink))" },
+    { value: tasks.filter((task) => task.status === "todo" && !isOverdue(task)).length, color: "hsl(var(--info-ink))" },
+    { value: tasks.filter((task) => task.status === "in_progress" && !isOverdue(task)).length, color: "hsl(var(--primary))" },
+    { value: tasks.filter((task) => task.status === "in_review" && !isOverdue(task)).length, color: "hsl(var(--primary))" },
+    { value: completed, color: "hsl(var(--success-ink))" },
   ];
   const chartTotal = Math.max(1, chartStops.reduce((sum, item) => sum + item.value, 0));
   let cursor = 0;
@@ -587,7 +587,7 @@ const TaskListItem = ({
           <span className="tk-row-title">{task.title}</span>
           {canUpdate && <button type="button" className={cn("tk-star", task.isStarred && "starred show")} aria-label={task.isStarred ? "Remove star" : "Star task"} aria-pressed={task.isStarred}
             onClick={(event) => { event.stopPropagation(); onToggleStar(); }}><Star size={14} fill={task.isStarred ? "currentColor" : "none"}/></button>}
-          {task.isRecurring && <Repeat size={12} className="text-[#8a8aa8]" aria-label="Recurring task" />}
+          {task.isRecurring && <Repeat size={12} className="text-muted-foreground" aria-label="Recurring task" />}
         </div>
         <div className="tk-row-badges">
           {task.project && <span className="tk-badge project"><Hash size={10}/>{task.project}</span>}
@@ -658,10 +658,10 @@ const TaskCard = ({
       transition={{ delay }}
       whileHover={{ y: -4 }}
       className={cn(
-        "relative bg-white rounded-md border overflow-hidden transition-all group cursor-pointer",
+        "relative bg-card rounded-md border overflow-hidden transition-all group cursor-pointer",
         task.status === "completed"
           ? "border-[rgba(15,23,42,0.06)] opacity-70"
-          : "border-[rgba(15,23,42,0.06)] hover:border-[#6637F4]/30 hover:shadow-lg "
+          : "border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg "
       )}
       onClick={onClick}
     >
@@ -679,18 +679,18 @@ const TaskCard = ({
         {canUpdate ? (
           <button
             onClick={onToggleStar}
-            className="p-1.5 rounded-md bg-white/80 backdrop-blur-sm hover:bg-white"
+            className="p-1.5 rounded-md bg-white/80 backdrop-blur-sm hover:bg-card"
           >
             {task.isStarred ? (
               <Star size={14} className="text-yellow-500 fill-yellow-500" />
             ) : (
-              <Star size={14} className="text-[#475569]" />
+              <Star size={14} className="text-ink-2" />
             )}
           </button>
         ) : null}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md bg-white/80 backdrop-blur-sm hover:bg-white">
+            <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md bg-white/80 backdrop-blur-sm hover:bg-card">
               <MoreHorizontal size={14} />
             </Button>
           </DropdownMenuTrigger>
@@ -749,16 +749,16 @@ const TaskCard = ({
             className={cn(
               "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all flex-shrink-0 mt-0.5",
               task.status === "completed"
-                ? "bg-green-500 border-green-500 text-[#0F172A]"
-                : "border-slate-300 hover:border-[#6637F4]"
+                ? "bg-green-500 border-green-500 text-foreground"
+                : "border-slate-300 hover:border-primary"
             )}
           >
             {task.status === "completed" && <Check size={12} />}
           </button>
           <h3
             className={cn(
-              "font-semibold text-[#0F172A] line-clamp-2",
-              task.status === "completed" && "line-through text-[#475569]"
+              "font-semibold text-foreground line-clamp-2",
+              task.status === "completed" && "line-through text-ink-2"
             )}
           >
             {task.title}
@@ -767,7 +767,7 @@ const TaskCard = ({
 
         {/* Description */}
         {task.description && (
-          <p className="text-sm text-[#94A3B8] line-clamp-2 mb-3">
+          <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
             {task.description}
           </p>
         )}
@@ -776,8 +776,8 @@ const TaskCard = ({
         {task.subtasks && task.subtasks.length > 0 && (
           <div className="mb-3">
             <div className="flex items-center justify-between text-xs mb-1">
-              <span className="text-[#94A3B8]">Subtasks</span>
-              <span className="font-medium text-[#0F172A]">
+              <span className="text-muted-foreground">Subtasks</span>
+              <span className="font-medium text-foreground">
                 {task.subtasks.filter((st) => st.completed).length}/{task.subtasks.length}
               </span>
             </div>
@@ -793,7 +793,7 @@ const TaskCard = ({
                 "inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium",
                 overdue && "bg-red-100 text-red-600",
                 dueToday && !overdue && "bg-yellow-100 text-yellow-600",
-                !overdue && !dueToday && "bg-white/5 text-[#475569]"
+                !overdue && !dueToday && "bg-white/5 text-ink-2"
               )}
             >
               <CalendarIcon size={12} />
@@ -837,14 +837,14 @@ const TaskCard = ({
               </Avatar>
             ))}
             {task.assignees && task.assignees.length > 4 && (
-              <div className="h-6 w-6 rounded-full bg-white/5 border-2 border-white flex items-center justify-center text-[10px] font-medium text-[#475569]">
+              <div className="h-6 w-6 rounded-full bg-white/5 border-2 border-white flex items-center justify-center text-[10px] font-medium text-ink-2">
                 +{task.assignees.length - 4}
               </div>
             )}
           </div>
 
           {/* Meta */}
-          <div className="flex items-center gap-3 text-[#475569]">
+          <div className="flex items-center gap-3 text-ink-2">
             {task.attachments && task.attachments > 0 && (
               <span className="flex items-center gap-1 text-xs">
                 <Paperclip size={12} />
@@ -910,8 +910,8 @@ const KanbanColumn = ({
               <StatusIcon size={16} style={{ color: status.color }} />
             </div>
             <div>
-              <h3 className="font-semibold text-[#0F172A] text-sm">{status.name}</h3>
-              <p className="text-xs text-[#94A3B8]">{tasks.length} tasks</p>
+              <h3 className="font-semibold text-foreground text-sm">{status.name}</h3>
+              <p className="text-xs text-muted-foreground">{tasks.length} tasks</p>
             </div>
           </div>
           <span
@@ -927,7 +927,7 @@ const KanbanColumn = ({
       <div
         className={cn(
           "min-h-[400px] max-h-[calc(100vh-350px)] overflow-y-auto p-3 space-y-3 rounded-b-xl border border-t-0 transition-all duration-200",
-          isDragOver ? "bg-[#6637F4]/5 ring-2 ring-[#6637F4] ring-inset" : "bg-[#F7F7FB]/50"
+          isDragOver ? "bg-primary/5 ring-2 ring-primary ring-inset" : "bg-soft/50"
         )}
         style={{ borderColor: `${status.color}20` }}
         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setIsDragOver(true); }}
@@ -964,7 +964,7 @@ const KanbanColumn = ({
                   transition={{ delay: index * 0.05 }}
                   whileHover={{ y: -2 }}
                   onClick={() => onTaskClick(task)}
-                  className="bg-white rounded-md border border-[rgba(15,23,42,0.06)] p-3 hover:shadow-md hover:border-slate-300 transition-all group"
+                  className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-3 hover:shadow-md hover:border-slate-300 transition-all group"
                 >
                   {/* Priority Bar */}
                   <div
@@ -982,9 +982,9 @@ const KanbanColumn = ({
                       className={cn(
                         "w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all flex-shrink-0 mt-0.5",
                         task.status === "completed"
-                          ? "bg-green-500 border-green-500 text-[#0F172A]"
+                          ? "bg-green-500 border-green-500 text-foreground"
                           : canUpdate
-                            ? "border-slate-300 hover:border-[#6637F4]"
+                            ? "border-slate-300 hover:border-primary"
                             : "border-slate-300 cursor-default"
                       )}
                     >
@@ -992,8 +992,8 @@ const KanbanColumn = ({
                     </button>
                     <h4
                       className={cn(
-                        "font-medium text-[#0F172A] text-sm line-clamp-2",
-                        task.status === "completed" && "line-through text-[#475569]"
+                        "font-medium text-foreground text-sm line-clamp-2",
+                        task.status === "completed" && "line-through text-ink-2"
                       )}
                     >
                       {task.title}
@@ -1022,7 +1022,7 @@ const KanbanColumn = ({
                           "inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium",
                           overdue && "bg-red-100 text-red-600",
                           dueToday && !overdue && "bg-yellow-100 text-yellow-600",
-                          !overdue && !dueToday && "bg-white/5 text-[#94A3B8]"
+                          !overdue && !dueToday && "bg-white/5 text-muted-foreground"
                         )}
                       >
                         <CalendarIcon size={10} />
@@ -1034,7 +1034,7 @@ const KanbanColumn = ({
                   {/* Subtasks */}
                   {task.subtasks && task.subtasks.length > 0 && (
                     <div className="mb-2">
-                      <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <ListChecks size={12} />
                         <span>
                           {task.subtasks.filter((st) => st.completed).length}/{task.subtasks.length}
@@ -1074,14 +1074,14 @@ const KanbanColumn = ({
                           {task.isStarred ? (
                             <Star size={12} className="text-yellow-500 fill-yellow-500" />
                           ) : (
-                            <Star size={12} className="text-[#475569]" />
+                            <Star size={12} className="text-ink-2" />
                           )}
                         </button>
                       ) : null}
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                           <button className="p-1 rounded hover:bg-white/10">
-                            <MoreHorizontal size={12} className="text-[#475569]" />
+                            <MoreHorizontal size={12} className="text-ink-2" />
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-40 rounded-md">
@@ -1107,16 +1107,16 @@ const KanbanColumn = ({
 
         {tasks.length === 0 && (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <StatusIcon size={24} className="text-[#475569] mb-2" />
-            <p className="text-sm text-[#94A3B8]">No tasks</p>
-            <p className="text-xs text-[#CBD5E1] mt-0.5">Drag tasks here</p>
+            <StatusIcon size={24} className="text-ink-2 mb-2" />
+            <p className="text-sm text-muted-foreground">No tasks</p>
+            <p className="text-xs text-faint mt-0.5">Drag tasks here</p>
           </div>
         )}
 
         {/* Drop indicator */}
         {isDragOver && (
-          <div className="border-2 border-dashed border-[#6637F4] rounded-lg p-3 flex items-center justify-center">
-            <p className="text-xs text-[#6637F4] font-medium">Drop to move to {status.name}</p>
+          <div className="border-2 border-dashed border-primary rounded-lg p-3 flex items-center justify-center">
+            <p className="text-xs text-primary font-medium">Drop to move to {status.name}</p>
           </div>
         )}
       </div>
@@ -1296,7 +1296,7 @@ const TaskFormDialog = ({
         <form onSubmit={handleSubmit} className="zf-body space-y-5">
           {/* Title */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">
+            <Label className="text-sm font-medium text-ink-2">
               Task Title <span className="text-red-500">*</span>
             </Label>
             <Input
@@ -1310,7 +1310,7 @@ const TaskFormDialog = ({
 
           {/* Description */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Description</Label>
+            <Label className="text-sm font-medium text-ink-2">Description</Label>
             <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -1323,7 +1323,7 @@ const TaskFormDialog = ({
           {/* Status & Priority */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Status</Label>
+              <Label className="text-sm font-medium text-ink-2">Status</Label>
               <Select
                 value={formData.status}
                 onValueChange={(val) => setFormData({ ...formData, status: val as Task["status"] })}
@@ -1344,7 +1344,7 @@ const TaskFormDialog = ({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Priority</Label>
+              <Label className="text-sm font-medium text-ink-2">Priority</Label>
               <Select
                 value={formData.priority}
                 onValueChange={(val) => setFormData({ ...formData, priority: val as Task["priority"] })}
@@ -1369,7 +1369,7 @@ const TaskFormDialog = ({
           {/* Project & Category */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Project</Label>
+              <Label className="text-sm font-medium text-ink-2">Project</Label>
               <Select
                 value={formData.project}
                 onValueChange={(val) => setFormData({ ...formData, project: val })}
@@ -1394,7 +1394,7 @@ const TaskFormDialog = ({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Category</Label>
+              <Label className="text-sm font-medium text-ink-2">Category</Label>
               <Select
                 value={formData.category}
                 onValueChange={(val) => setFormData({ ...formData, category: val })}
@@ -1419,7 +1419,7 @@ const TaskFormDialog = ({
           {/* Due Date & Estimated Time */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Due Date</Label>
+              <Label className="text-sm font-medium text-ink-2">Due Date</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -1444,9 +1444,9 @@ const TaskFormDialog = ({
               </Popover>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-[#475569]">Estimated Time (minutes)</Label>
+              <Label className="text-sm font-medium text-ink-2">Estimated Time (minutes)</Label>
               <div className="relative">
-                <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+                <Clock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <Input
                   type="number"
                   value={formData.estimatedTime}
@@ -1460,7 +1460,7 @@ const TaskFormDialog = ({
 
           {/* Assignees */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Assignees</Label>
+            <Label className="text-sm font-medium text-ink-2">Assignees</Label>
             <div className="border border-[rgba(15,23,42,0.06)] rounded-md p-3">
               {/* Selected Assignees */}
               {selectedAssignees.length > 0 && (
@@ -1468,7 +1468,7 @@ const TaskFormDialog = ({
                   {selectedAssignees.map((assignee) => (
                     <div
                       key={assignee.id}
-                      className="flex items-center gap-2 px-2 py-1 bg-[#6637F4]/10 rounded-md"
+                      className="flex items-center gap-2 px-2 py-1 bg-primary/10 rounded-md"
                     >
                       <Avatar className="h-5 w-5">
                         <AvatarImage src={assignee.avatar} />
@@ -1476,11 +1476,11 @@ const TaskFormDialog = ({
                           {getInitials(assignee.name)}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="text-sm text-[#0F172A]">{assignee.name}</span>
+                      <span className="text-sm text-foreground">{assignee.name}</span>
                       <button
                         type="button"
                         onClick={() => toggleAssignee(assignee)}
-                        className="text-[#475569] hover:text-red-500"
+                        className="text-ink-2 hover:text-red-500"
                       >
                         <X size={14} />
                       </button>
@@ -1491,13 +1491,13 @@ const TaskFormDialog = ({
 
               {/* Search input */}
               <div className="relative mb-2">
-                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   value={assigneeSearch}
                   onChange={(e) => setAssigneeSearch(e.target.value)}
                   placeholder="Search team members..."
-                  className="w-full h-8 pl-8 pr-3 rounded-md bg-[#F7F7FB] border border-[rgba(15,23,42,0.06)] text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#6637F4]/30 transition-colors"
+                  className="w-full h-8 pl-8 pr-3 rounded-md bg-soft border border-[rgba(15,23,42,0.06)] text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 transition-colors"
                 />
               </div>
 
@@ -1505,8 +1505,8 @@ const TaskFormDialog = ({
               <div className="max-h-[160px] overflow-y-auto space-y-0.5">
                 {loadingUsers ? (
                   <div className="flex items-center justify-center py-4">
-                    <RefreshCw size={14} className="animate-spin text-[#94A3B8] mr-2" />
-                    <span className="text-xs text-[#94A3B8]">Loading team members...</span>
+                    <RefreshCw size={14} className="animate-spin text-muted-foreground mr-2" />
+                    <span className="text-xs text-muted-foreground">Loading team members...</span>
                   </div>
                 ) : (() => {
                   const filtered = availableUsers.filter(
@@ -1516,7 +1516,7 @@ const TaskFormDialog = ({
                   );
                   if (filtered.length === 0) {
                     return (
-                      <div className="text-xs text-[#94A3B8] py-3 text-center">
+                      <div className="text-xs text-muted-foreground py-3 text-center">
                         {availableUsers.length === 0 ? "No team members found" : "No matching members"}
                       </div>
                     );
@@ -1531,8 +1531,8 @@ const TaskFormDialog = ({
                         className={cn(
                           "flex items-center gap-3 w-full px-2.5 py-2 rounded-md text-left transition-colors",
                           isSelected
-                            ? "bg-[#6637F4]/8 border border-[#6637F4]/20"
-                            : "hover:bg-[#F7F7FB] border border-transparent"
+                            ? "bg-primary/8 border border-primary/20"
+                            : "hover:bg-soft border border-transparent"
                         )}
                       >
                         <Avatar className="h-7 w-7">
@@ -1542,11 +1542,11 @@ const TaskFormDialog = ({
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-[#0F172A] truncate">{user.name}</p>
-                          <p className="text-[10px] text-[#94A3B8] truncate">{user.email}</p>
+                          <p className="text-sm font-medium text-foreground truncate">{user.name}</p>
+                          <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
                         </div>
                         {isSelected && (
-                          <CheckCircle2 size={16} className="text-[#6637F4] flex-shrink-0" />
+                          <CheckCircle2 size={16} className="text-primary flex-shrink-0" />
                         )}
                       </button>
                     );
@@ -1558,7 +1558,7 @@ const TaskFormDialog = ({
 
           {/* Subtasks */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Subtasks</Label>
+            <Label className="text-sm font-medium text-ink-2">Subtasks</Label>
             <div className="border border-[rgba(15,23,42,0.06)] rounded-md p-3">
               {/* Existing Subtasks */}
               {subtasks.length > 0 && (
@@ -1566,7 +1566,7 @@ const TaskFormDialog = ({
                   {subtasks.map((subtask) => (
                     <div
                       key={subtask.id}
-                      className="flex items-center gap-3 p-2 bg-[#F7F7FB] rounded-md"
+                      className="flex items-center gap-3 p-2 bg-soft rounded-md"
                     >
                       <button
                         type="button"
@@ -1574,7 +1574,7 @@ const TaskFormDialog = ({
                         className={cn(
                           "w-4 h-4 rounded border flex items-center justify-center transition-all",
                           subtask.completed
-                            ? "bg-green-500 border-green-500 text-[#0F172A]"
+                            ? "bg-green-500 border-green-500 text-foreground"
                             : "border-slate-300"
                         )}
                       >
@@ -1583,7 +1583,7 @@ const TaskFormDialog = ({
                       <span
                         className={cn(
                           "flex-1 text-sm",
-                          subtask.completed && "line-through text-[#475569]"
+                          subtask.completed && "line-through text-ink-2"
                         )}
                       >
                         {subtask.title}
@@ -1591,7 +1591,7 @@ const TaskFormDialog = ({
                       <button
                         type="button"
                         onClick={() => removeSubtask(subtask.id)}
-                        className="text-[#475569] hover:text-red-500"
+                        className="text-ink-2 hover:text-red-500"
                       >
                         <X size={14} />
                       </button>
@@ -1629,9 +1629,9 @@ const TaskFormDialog = ({
 
           {/* Tags */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-[#475569]">Tags</Label>
+            <Label className="text-sm font-medium text-ink-2">Tags</Label>
             <div className="relative">
-              <Tag size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]" />
+              <Tag size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
               <Input
                 value={formData.tags}
                 onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
@@ -1642,18 +1642,18 @@ const TaskFormDialog = ({
           </div>
 
           {/* Recurring Toggle */}
-          <div className="flex items-center justify-between p-3 bg-[#F7F7FB] rounded-md">
+          <div className="flex items-center justify-between p-3 bg-soft rounded-md">
             <div className="flex items-center gap-3">
-              <Repeat size={18} className="text-[#94A3B8]" />
+              <Repeat size={18} className="text-muted-foreground" />
               <div>
-                <span className="font-medium text-[#0F172A]">Recurring Task</span>
-                <p className="text-xs text-[#94A3B8]">This task repeats on a schedule</p>
+                <span className="font-medium text-foreground">Recurring Task</span>
+                <p className="text-xs text-muted-foreground">This task repeats on a schedule</p>
               </div>
             </div>
             <Switch
               checked={formData.isRecurring}
               onCheckedChange={(checked) => setFormData({ ...formData, isRecurring: checked })}
-              className="data-[state=checked]:bg-[#6637F4]"
+              className="data-[state=checked]:bg-primary"
             />
           </div>
 
@@ -1745,7 +1745,7 @@ const TaskDetailsDialog = ({
                   task.status === "completed"
                     ? "bg-green-500 border-green-500 text-white"
                     : canUpdate
-                      ? "border-slate-300 hover:border-[#6637F4]"
+                      ? "border-slate-300 hover:border-primary"
                       : "border-slate-300 cursor-default"
                 )}
               >
@@ -1945,7 +1945,7 @@ const TaskDetailsDialog = ({
                           <span
                             className={cn(
                               "flex-1 text-sm",
-                              subtask.completed && "line-through text-[#475569]"
+                              subtask.completed && "line-through text-ink-2"
                             )}
                           >
                             {subtask.title}
@@ -2063,7 +2063,7 @@ const TaskSidebar = ({
               "tk-qf-item",
               !selectedProject && !selectedCategory && !quickFilter && !showStarredOnly
                 ? "active"
-                : "hover:bg-[#F7F7FB] text-[#475569]"
+                : "hover:bg-soft text-ink-2"
             )}
           >
             <div className="flex items-center gap-2">
@@ -2078,7 +2078,7 @@ const TaskSidebar = ({
               "tk-qf-item",
               showStarredOnly
                 ? "active"
-                : "hover:bg-[#F7F7FB] text-[#475569]"
+                : "hover:bg-soft text-ink-2"
             )}
           >
             <div className="flex items-center gap-2">
@@ -2093,7 +2093,7 @@ const TaskSidebar = ({
               "tk-qf-item",
               quickFilter === "today"
                 ? "active"
-                : "hover:bg-[#F7F7FB] text-[#475569]"
+                : "hover:bg-soft text-ink-2"
             )}
           >
             <div className="flex items-center gap-2">
@@ -2108,7 +2108,7 @@ const TaskSidebar = ({
               "tk-qf-item",
               quickFilter === "upcoming"
                 ? "active"
-                : "hover:bg-[#F7F7FB] text-[#475569]"
+                : "hover:bg-soft text-ink-2"
             )}
           >
             <div className="flex items-center gap-2">
@@ -2152,7 +2152,7 @@ const TaskSidebar = ({
                 "tk-proj-item",
                 selectedProject === project.id
                   ? "active"
-                  : "hover:bg-[#F7F7FB] text-[#475569]"
+                  : "hover:bg-soft text-ink-2"
               )}
             >
               <div className="flex items-center gap-2">
@@ -2170,7 +2170,7 @@ const TaskSidebar = ({
 
       {/* Categories */}
       <div className="tk-side-card tk-advanced-card">
-        <h3 className="font-semibold text-[#0F172A] mb-3">Categories</h3>
+        <h3 className="font-semibold text-foreground mb-3">Categories</h3>
         <div className="space-y-1">
           {taskCategories.map((category) => (
             <button
@@ -2180,7 +2180,7 @@ const TaskSidebar = ({
                 "w-full flex items-center gap-2 px-3 py-2 rounded-md transition-colors",
                 selectedCategory === category.id
                   ? "active"
-                  : "hover:bg-[#F7F7FB] text-[#475569]"
+                  : "hover:bg-soft text-ink-2"
               )}
             >
               <category.icon size={16} style={{ color: category.color }} />
@@ -2192,14 +2192,14 @@ const TaskSidebar = ({
 
       {/* Options */}
       <div className="tk-side-card tk-advanced-card">
-        <h3 className="font-semibold text-[#0F172A] mb-3">Options</h3>
+        <h3 className="font-semibold text-foreground mb-3">Options</h3>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-[#475569]">Show Completed</span>
+            <span className="text-sm text-ink-2">Show Completed</span>
             <Switch
               checked={showCompleted}
               onCheckedChange={onToggleShowCompleted}
-              className="data-[state=checked]:bg-[#6637F4]"
+              className="data-[state=checked]:bg-primary"
             />
           </div>
         </div>
@@ -2821,14 +2821,14 @@ const TasksPage = () => {
                     >
                       {isLoading ? (
                         <div className="p-12 text-center">
-                          <RefreshCw size={32} className="text-[#94A3B8] mx-auto mb-3 animate-spin" />
-                          <p className="text-[#94A3B8] font-medium">Loading tasks...</p>
+                          <RefreshCw size={32} className="text-muted-foreground mx-auto mb-3 animate-spin" />
+                          <p className="text-muted-foreground font-medium">Loading tasks...</p>
                         </div>
                       ) : filteredTasks.length === 0 ? (
                         <div className="p-12 text-center">
-                          <ListTodo size={48} className="text-[#475569] mx-auto mb-3" />
-                          <p className="text-[#94A3B8] font-medium">No tasks found</p>
-                          <p className="text-[#475569] text-sm">Try adjusting your filters or create a new task</p>
+                          <ListTodo size={48} className="text-ink-2 mx-auto mb-3" />
+                          <p className="text-muted-foreground font-medium">No tasks found</p>
+                          <p className="text-ink-2 text-sm">Try adjusting your filters or create a new task</p>
                         </div>
                       ) : (
                         <div>
@@ -2869,14 +2869,14 @@ const TasksPage = () => {
                     >
                       {isLoading ? (
                         <div className="text-center py-12">
-                          <RefreshCw size={32} className="text-[#94A3B8] mx-auto mb-3 animate-spin" />
-                          <p className="text-[#94A3B8] font-medium">Loading tasks...</p>
+                          <RefreshCw size={32} className="text-muted-foreground mx-auto mb-3 animate-spin" />
+                          <p className="text-muted-foreground font-medium">Loading tasks...</p>
                         </div>
                       ) : filteredTasks.length === 0 ? (
                         <div className="text-center py-12">
-                          <ListTodo size={48} className="text-[#475569] mx-auto mb-3" />
-                          <p className="text-[#94A3B8] font-medium">No tasks found</p>
-                          <p className="text-[#475569] text-sm">Try adjusting your filters</p>
+                          <ListTodo size={48} className="text-ink-2 mx-auto mb-3" />
+                          <p className="text-muted-foreground font-medium">No tasks found</p>
+                          <p className="text-ink-2 text-sm">Try adjusting your filters</p>
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -2965,7 +2965,7 @@ const TasksPage = () => {
                 <h2 className="tk-side-head">Focus Time</h2>
                 <div className="tk-focus-body">
                   <div><div className="tk-focus-value"><strong>{availableFocusHours.toFixed(1)}h</strong> / 10h</div><span className="tk-focus-sub">available this week</span></div>
-                  <svg className="tk-ring big" viewBox="0 0 60 60" role="img" aria-label={`${availableFocusPercent}% focus time available`}><circle cx="30" cy="30" r="26" fill="none" stroke="#e9e9f2" strokeWidth="5"/><circle cx="30" cy="30" r="26" fill="none" stroke="#28c76f" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${availableFocusPercent * 1.634} 163.4`} transform="rotate(-90 30 30)"/><text x="30" y="34" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="12" fontWeight="700" fill="#141428">{availableFocusPercent}%</text></svg>
+                  <svg className="tk-ring big" viewBox="0 0 60 60" role="img" aria-label={`${availableFocusPercent}% focus time available`}><circle cx="30" cy="30" r="26" fill="none" stroke="#e9e9f2" strokeWidth="5"/><circle cx="30" cy="30" r="26" fill="none" stroke="#28c76f" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${availableFocusPercent * 1.634} 163.4`} transform="rotate(-90 30 30)"/><text x="30" y="34" textAnchor="middle" fontSize="12" fontWeight="700" fill="#141428">{availableFocusPercent}%</text></svg>
                 </div>
                 <div className="tk-focus-bar"><span style={{ width: `${availableFocusPercent}%` }}/></div>
                 <div className="tk-focus-quote"><span>“Focus on progress, not perfection.”</span></div>

@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "scope:css": "node scripts/scope-zodo-css.cjs",
     "build": "vite build && node scripts/generate-public-shells.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",

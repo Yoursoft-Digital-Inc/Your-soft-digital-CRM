@@ -80,3 +80,22 @@ Legend: ⏳ not done · 👁 not checked · 🔒 left unchanged on purpose (need
 | E4 | Never run `vite build` while e2e is running (the webServer serves `dist/`) |
 | E5 | Codemod scripts copied to `frontend/scripts/theme/` (`hex-codemod.py`, `neutral-codemod.py`, `css-tokenize.py`, `inline-style-codemod.py`, `regen-all.sh`). `regen-all.sh` still points at the session scratchpad for its backup extracts — repoint it at `../.backup-pre-sprint1/` tarballs before reusing |
 | E6 | Sprint 5 tokenizer fix: pale slate greys (`#f8fafc`, `#f5f6fc`, `#cbd5e1`, …) had been read as blue, because saturation is large at extreme lightness. Now anything with RGB spread under 0.045 is grey, and custom properties (`--x: #hex`) are tokenized by name. All sprint 3–5 sheets were regenerated from backups with the fixed rule |
+
+## F. Full Planora port — step A (shell) notes
+
+The Planora shell (dock rail, top-bar tabs, page stage) was ported from the Sales CRM's `redesign/planora-foundation` branch. The Sales repo was only read, never changed. Roofing-specific versions:
+
+| # | Item | Status |
+|---|---|---|
+| F1 | `components/shell/navigation.ts`: roofing menu (9 groups: Home, CRM, Jobs, Finance, Business, Communication, Team, Analytics, Settings) with the old sidebar's feature/permission rules; no tenant-module gating (roofing backend has none) | done |
+| F2 | Demo workspace: `/demo/...` matched as the workspace path, every module shown, fixed demo badges, links built with `hrefFor` | done |
+| F3 | Nav badges: `services/navBadgesService.ts` calls the same list endpoints the old sidebar did (no `/nav/badges` endpoint in roofing) | 👁 not checked signed-in (A3) |
+| F4 | `lib/live-events.ts` is a stub (no `/live/stream` in roofing); badges poll every 60s | ⏳ backend work if live updates are wanted |
+| F5 | Top-bar route actions use the roofing table (moved from `WorkspaceCommandBar.tsx`), so page events stay wired | done |
+| F6 | Old `Sidebar.tsx`, `WorkspaceCommandBar.tsx`, `MobileBottomNav.tsx`, `Layout.tsx` sidebar import are no longer mounted | ⏳ delete after step B–D, once nothing imports them |
+| F7 | Bootstrap loading skeleton (index.html / route fallback) still draws the old sidebar layout | ⏳ redraw as rail + top bar |
+| F8 | Demo CTA bar ("Book Live Demo / Start Free Trial") sits right above the mobile dock | 👁 decide spacing in step E/F |
+| F9 | Page-level command bars hidden via `styles/planora/roofing-shell.css` (was `.main-content` ≥768px in `crm-reference-system.css`) | done; drop when pages are redesigned |
+| F10 | Settings "Plans & billing" link in the account menu points at `/settings/billing` | 👁 check in demo |
+| F11 | `support-queue.spec.ts:189` (tenant logo) and `ticket-sep26.spec.ts:210` (brand name / collapse button) assert the old sidebar; they run only in the signed-in e2e project (A3), so they were not updated | ⏳ rewrite against `.pl-rail-logo` when A3 runs |
+| F12 | Tour card can sit under the privacy banner (bottom-left) on the Invoices step; the e2e test now answers the banner first | 👁 consider moving the banner or the card |

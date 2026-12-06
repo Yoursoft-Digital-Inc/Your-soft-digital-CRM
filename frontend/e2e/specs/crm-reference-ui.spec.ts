@@ -606,8 +606,8 @@ async function expectReferenceShell(page: Page, route: string) {
   await expect(page).toHaveURL(new RegExp(`${expectedRoute.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[/?#]|$)`));
   await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
   await expect(page.getByTestId("not-found-page"), `${route} should render its CRM module`).toHaveCount(0);
-  await expect(page.locator("aside.zodo-reference-sidebar")).toBeVisible();
-  await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("width", "240px");
+  // Planora shell: dock rail beside (desktop) or under (mobile) the page.
+  await expect(page.locator(".pl-rail")).toBeVisible();
 
   await expect.poll(async () => page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -708,9 +708,10 @@ test("shared navigation and task CRUD keep their production API contracts", asyn
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/tasks", { waitUntil: "domcontentloaded" });
 
-  const sidebar = page.locator("aside.zodo-reference-sidebar");
-  await expect(sidebar.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current", "page");
-  await expect(sidebar.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
+  // The Home group's modules are tabs in the shell's top bar.
+  const tabs = page.getByTestId("workspace-command-bar").getByRole("navigation");
+  await expect(tabs.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current", "page");
+  await expect(tabs.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText("Inspect Johnson Residence", { exact: true }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Add Task" }).first().click();
@@ -757,7 +758,7 @@ test("shared navigation and task CRUD keep their production API contracts", asyn
   await expect(page.getByText("Task Deleted", { exact: true })).toBeVisible();
   await expect(createdTask).toBeHidden();
 
-  await sidebar.getByRole("link", { name: "Calendar" }).click();
+  await tabs.getByRole("link", { name: "Calendar" }).click();
   await expect(page).toHaveURL(/\/calendar$/);
   await expect(page.getByTestId("crm-reference-workspace")).toBeVisible();
 });
@@ -846,7 +847,7 @@ test("employee create actions open the form instead of Calendar and retain submi
   const mutations = await seedEmployeeDirectory(page);
   await page.goto("/employees");
   await expect(page.getByRole("heading", { name: "Alex Morgan" })).toBeVisible();
-  await page.locator(".workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true }).click();
+  await page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Add New Employee" });
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/\/employees$/);
@@ -918,7 +919,7 @@ for (const width of [390, 640, 768, 1280, 1440]) {
     await testInfo.attach(`employees-${width}.png`, { body: await page.screenshot(), contentType: "image/png" });
     const add = width < 768
       ? page.getByTestId("employees-page").getByRole("button", { name: "Add Employee", exact: true }).filter({ visible: true })
-      : page.locator(".workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true });
+      : page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true });
     await add.click();
     const dialog = page.getByRole("dialog", { name: "Add New Employee" });
     await expect(dialog).toBeVisible();

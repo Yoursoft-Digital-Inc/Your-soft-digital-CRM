@@ -1,8 +1,9 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { CalendarDays, Download, FileText, Mail, Pencil, Plus, Settings2, Trash2, Upload, UserPlus, X, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { PL_CLOSE_BTN, PL_MODAL_DESC, PL_MODAL_SURFACE, PL_MODAL_TITLE, PL_VEIL } from "./planora";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -19,13 +20,26 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[#141836]/45 backdrop-blur-[3px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      PL_VEIL,
       className,
     )}
     {...props}
   />
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
+
+/* template Forms.jsx: an invalid submit shakes the modal (once per submit) */
+let lastShake = 0;
+function shakeOnInvalid(event: React.FormEvent<HTMLElement>) {
+  const now = Date.now();
+  if (now - lastShake < 300) return;
+  lastShake = now;
+  const el = event.currentTarget;
+  el.classList.remove("pl-shake");
+  void el.offsetWidth;
+  el.classList.add("pl-shake");
+  window.setTimeout(() => el.classList.remove("pl-shake"), 400);
+}
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
@@ -36,14 +50,19 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-border/70 bg-card p-6 shadow-pop duration-200 ease-theme data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-2xl",
+        PL_MODAL_SURFACE,
+        "pl-dialog fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-[calc(18px*var(--pl-z))]",
         className,
       )}
+      onInvalidCapture={(event) => {
+        shakeOnInvalid(event);
+        props.onInvalidCapture?.(event);
+      }}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-soft text-ink-2 opacity-80 hover:bg-soft-2 ring-offset-background transition-opacity data-[state=open]:bg-accent data-[state=open]:text-muted-foreground hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
-        <X className="h-4 w-4" />
+      <DialogPrimitive.Close className={cn(PL_CLOSE_BTN, "pl-dialog-x")}>
+        <X />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
@@ -51,13 +70,75 @@ const DialogContent = React.forwardRef<
 ));
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
-const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-1.5 text-center sm:text-left", className)} {...props} />
-);
+/** Plain text of a React subtree, used to pick the head icon from the title. */
+function textOf(node: React.ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join(" ");
+  if (React.isValidElement(node)) return textOf((node.props as { children?: React.ReactNode }).children);
+  return "";
+}
+
+const HEAD_ICONS: [RegExp, LucideIcon][] = [
+  [/\b(delete|remove|discard|archive|disconnect|cancel)\b/i, Trash2],
+  [/\b(edit|update|rename|change|modify|reschedule)\b/i, Pencil],
+  [/\b(import|upload)\b/i, Upload],
+  [/\b(export|download)\b/i, Download],
+  [/\b(email|mail|send|compose|reply|forward)\b/i, Mail],
+  [/\b(invite|user|member|employee|contact|team)\b/i, UserPlus],
+  [/\b(meeting|event|schedule|calendar|booking|leave)\b/i, CalendarDays],
+  [/\b(settings|configure|setup|preferences)\b/i, Settings2],
+  [/\b(add|new|create|log)\b/i, Plus],
+];
+
+/**
+ * Template modal head (.modal-head): icon tile + title + line. Pass `icon` to
+ * choose the tile, or `icon={false}` for none; otherwise it follows the title.
+ */
+const DialogHeader = ({
+  className,
+  children,
+  icon,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & { icon?: React.ReactNode | false }) => {
+  // Roofing: a header that brings its own layout (icon tile, badges, rows) is
+  // rendered as written, so its icon is not doubled by the automatic tile.
+  // The roofing form system (zf-header-text) draws its icon tile beside the header.
+  const ownsIcon = /\bzf-header-text\b/.test(className ?? "");
+  const customLayout = ownsIcon || (icon === undefined && React.Children.toArray(children).some(
+    (child) => React.isValidElement(child) && child.type !== DialogTitle && child.type !== DialogDescription,
+  ));
+  if (customLayout) {
+    return (
+      <div className={cn(ownsIcon ? "flex flex-col text-left" : "pl-modal-head pr-[calc(40px*var(--pl-z))] text-left", className)} {...props}>
+        {children}
+      </div>
+    );
+  }
+  let tile: React.ReactNode = null;
+  if (icon !== false) {
+    if (icon) tile = icon;
+    else {
+      const text = textOf(children);
+      const Found = HEAD_ICONS.find(([re]) => re.test(text))?.[1] ?? FileText;
+      tile = <Found />;
+    }
+  }
+  return (
+    <div className={cn("pl-modal-head pr-[calc(40px*var(--pl-z))] text-left", className)} {...props}>
+      {tile ? (
+        <span className="pl-modal-ic" aria-hidden="true">
+          {tile}
+        </span>
+      ) : null}
+      <div className="flex flex-col gap-[calc(4px*var(--pl-z))]">{children}</div>
+    </div>
+  );
+};
 DialogHeader.displayName = "DialogHeader";
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+  <div className={cn("pl-modal-foot flex flex-col-reverse gap-[calc(10px*var(--pl-z))] pt-[calc(4px*var(--pl-z))] sm:flex-row sm:justify-end", className)} {...props} />
 );
 DialogFooter.displayName = "DialogFooter";
 
@@ -67,7 +148,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-bold leading-tight tracking-[-0.02em]", className)}
+    className={cn(PL_MODAL_TITLE, className)}
     {...props}
   />
 ));
@@ -77,7 +158,7 @@ const DialogDescription = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Description>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
+  <DialogPrimitive.Description ref={ref} className={cn(PL_MODAL_DESC, className)} {...props} />
 ));
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 

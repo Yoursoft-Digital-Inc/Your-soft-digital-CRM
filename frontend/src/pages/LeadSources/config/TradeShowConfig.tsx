@@ -1,3 +1,4 @@
+import AddressAutocompleteInput from "@/components/address/AddressAutocompleteInput";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -54,8 +55,25 @@ const TradeShowConfig = ({ formData, setFormData }: SourceConfigProps) => {
                             <Input value={cfg.venue_name || ""} onChange={(e) => update("venue_name", e.target.value)} placeholder="NRG Center" className="h-10 rounded-xl" />
                         </div>
                         <div className="space-y-1">
-                            <Label className="text-sm text-ink-2">Address</Label>
-                            <Input value={cfg.venue_address || ""} onChange={(e) => update("venue_address", e.target.value)} placeholder="1 NRG Park" className="h-10 rounded-xl" />
+                            <Label className="text-sm text-muted-foreground">Address</Label>
+                            <AddressAutocompleteInput
+                                value={cfg.venue_address || ""}
+                                onValueChange={(v) => update("venue_address", v)}
+                                onSelectAddress={(place) =>
+                                    setFormData({
+                                        ...formData,
+                                        integrationConfig: {
+                                            ...cfg,
+                                            venue_address: place.addressLine1 || place.formattedAddress,
+                                            venue_city: place.city || cfg.venue_city,
+                                            venue_state: usStates.includes(place.state) ? place.state : cfg.venue_state,
+                                            venue_zip: place.postalCode || cfg.venue_zip,
+                                        },
+                                    })
+                                }
+                                placeholder="1 NRG Park"
+                                className="h-10 rounded-xl"
+                            />
                         </div>
                     </div>
                     <div className="grid grid-cols-3 gap-3">
@@ -103,8 +121,8 @@ const TradeShowConfig = ({ formData, setFormData }: SourceConfigProps) => {
                             className={cn(
                                 "flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all",
                                 cfg.collection_method === opt.value
-                                    ? "bg-cyan-50 border-cyan-200"
-                                    : "border-[rgba(15,23,42,0.06)] hover:bg-soft"
+                                    ? "bg-info/10 border-info"
+                                    : "border-border hover:bg-background"
                             )}
                         >
                             <input type="radio" name="collection" checked={cfg.collection_method === opt.value} onChange={() => update("collection_method", opt.value)} className="mt-1 accent-cyan-600" />
@@ -117,13 +135,13 @@ const TradeShowConfig = ({ formData, setFormData }: SourceConfigProps) => {
                 </div>
 
                 {cfg.collection_method === "qr_code" && (
-                    <div className="mt-3 p-3 bg-cyan-50 rounded-xl text-xs text-cyan-700 space-y-1">
+                    <div className="mt-3 p-3 bg-info/10 rounded-xl text-xs text-info space-y-1">
                         <p className="font-medium">A QR code and form URL will be generated after creation.</p>
                         <p>You'll be able to download the QR code and share the form link.</p>
                     </div>
                 )}
                 {cfg.collection_method === "badge_scanner" && (
-                    <div className="mt-3 p-3 bg-blue-50 rounded-xl text-xs text-blue-700 space-y-1">
+                    <div className="mt-3 p-3 bg-info/10 rounded-xl text-xs text-info space-y-1">
                         <p className="font-medium">After the event, import your badge scan CSV file.</p>
                         <p>Go to Import → Upload CSV to add leads in bulk.</p>
                     </div>

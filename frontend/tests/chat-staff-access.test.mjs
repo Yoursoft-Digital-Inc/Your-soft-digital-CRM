@@ -62,7 +62,7 @@ async function compile(source) {
   const result = await build({
     absWorkingDir: frontend,
     ...(source ? { stdin: { contents: source, resolveDir: frontend, sourcefile: 'baseline-chat.tsx', loader: 'tsx' } } : { entryPoints: ['src/pages/Chat.tsx'] }),
-    bundle: true, write: false, format: 'cjs', platform: 'node', target: 'node20', tsconfig: 'tsconfig.app.json',
+    bundle: true, write: false, format: 'cjs', platform: 'node', target: 'node20', tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' },
     external: ['react', 'react/jsx-runtime', 'axios'],
     plugins: [{ name: 'mock-chat-boundaries', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) => path in mocks ? { path, namespace: 'mock' } : undefined);

@@ -90,14 +90,12 @@ test.describe("public CRM demo", () => {
     await page.goto("/demo");
 
     await expect(page.getByTestId("roofing-dashboard")).toBeVisible();
-    await expect(page.locator(".zrd-kpi")).toHaveCount(5);
+    await expect(page.locator(".pl-tpl .kpi")).toHaveCount(5);
     await expect(page.getByText("Active Jobs", { exact: true })).toBeVisible();
     await expect(page.getByText("Recent Clients", { exact: true })).toBeVisible();
-    await page.getByLabel("Search dashboard").fill("Sarah");
     await expect(page.getByText("Sarah Johnson", { exact: true }).first()).toBeVisible();
-    await page.getByLabel("Search dashboard").fill("");
-    await page.getByLabel("Filter jobs by priority").selectOption("at-risk");
-    await expect(page.locator(".zrd-job")).toHaveCount(1);
+    await page.getByRole("tablist", { name: "Filter jobs by priority" }).getByRole("tab", { name: "At risk" }).click();
+    await expect(page.getByTestId("dashboard-job")).toHaveCount(1);
 
     const protectedPage = await page.context().newPage();
     await protectedPage.goto("/dashboard");
@@ -105,7 +103,7 @@ test.describe("public CRM demo", () => {
     await protectedPage.close();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByRole("heading", { name: /Good (Morning|Afternoon|Evening), Demo/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Hi, Demo!/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Create Roofing Job" })).toBeVisible();
     const overflow = await page.evaluate(() => document.body.scrollWidth - window.innerWidth);
     expect(overflow).toBe(0);
@@ -117,16 +115,14 @@ test.describe("public CRM demo", () => {
     await page.getByTestId("guidance-card").getByRole("button", { name: "Skip tour", exact: true }).click();
     await page.goto("/demo");
 
+    // Planora top bar: a Light / Dark segmented switch.
     const dashboardToggle = page.getByTestId("workspace-theme-toggle");
-    await expect(dashboardToggle).toHaveAttribute("aria-label", "Switch to dark mode");
-    await dashboardToggle.click();
+    await dashboardToggle.getByRole("button", { name: "Dark" }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveClass(/zodo-reference-sidebar-dark/);
-    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("background-color", "rgb(14, 16, 37)"); // Planora --sidebar-background (dark)
+    await expect(dashboardToggle).toHaveAttribute("data-value", "dark");
 
     await page.goto("/demo/kanban");
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveClass(/zodo-reference-sidebar-dark/);
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
 
@@ -136,11 +132,10 @@ test.describe("public CRM demo", () => {
 
     await page.goto("/demo/kanban");
     const kanbanToggle = page.getByTestId("workspace-theme-toggle");
-    await expect(kanbanToggle).toHaveAttribute("aria-label", "Switch to light mode");
-    await kanbanToggle.click();
+    await expect(kanbanToggle).toHaveAttribute("data-value", "dark");
+    await kanbanToggle.getByRole("button", { name: "Light" }).click();
     await expect(page.locator("html")).toHaveClass(/light/);
-    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveClass(/zodo-reference-sidebar-light/);
-    await expect(page.locator("aside.zodo-reference-sidebar")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(kanbanToggle).toHaveAttribute("data-value", "light");
   });
 
   test("opens publicly, supports local interactions, and blocks production mutations", async ({ page }) => {
@@ -171,12 +166,10 @@ test.describe("public CRM demo", () => {
     await expect(page.getByTestId("demo-metric-active-leads")).toContainText("42");
     await expect(page.getByTestId("demo-metric-pipeline")).toContainText("$84,500");
     await expect(page.getByTestId("roofing-dashboard")).toBeVisible();
-    await expect(page.locator(".zrd-kpi")).toHaveCount(5);
-    await page.getByLabel("Search dashboard").fill("Sarah");
+    await expect(page.locator(".pl-tpl .kpi")).toHaveCount(5);
     await expect(page.getByText("Sarah Johnson", { exact: true }).first()).toBeVisible();
-    await page.getByLabel("Search dashboard").fill("");
-    await page.getByLabel("Filter jobs by priority").selectOption("at-risk");
-    await expect(page.locator(".zrd-job")).toHaveCount(1);
+    await page.getByRole("tablist", { name: "Filter jobs by priority" }).getByRole("tab", { name: "At risk" }).click();
+    await expect(page.getByTestId("dashboard-job")).toHaveCount(1);
 
     await page.goto("/demo/leads");
     await expect(page.locator("[data-testid='demo-leads-table'] tbody tr")).toHaveCount(4);
@@ -377,6 +370,10 @@ test.describe("public CRM demo", () => {
   test("finishes a configured tour on the conversion screen", async ({ page }) => {
     await page.goto("/demo");
     await page.getByTestId("demo-experience-finance").click();
+    // Answer the privacy banner, as a visitor would: it sits over the lower-left
+    // of the page where the tour card can land on narrower steps.
+    const rejectOptional = page.getByRole("button", { name: "Reject optional" });
+    await rejectOptional.waitFor({ state: "visible", timeout: 5000 }).then(() => rejectOptional.click(), () => undefined);
 
     await expect(page.getByTestId("guidance-card")).toBeVisible();
     for (let step = 0; step < 4; step++) {

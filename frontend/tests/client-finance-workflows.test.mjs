@@ -81,6 +81,8 @@ function mockedRequire(name) {
   if (name === '@/lib/utils') return { cn: (...parts) => parts.filter(Boolean).join(' ') };
   // All services are intercepted, including mutation functions. No HTTP client is loaded.
   if (name.startsWith('@/features/') || name.startsWith('@/services/')) return moduleProxy((key) => (...args) => api(key, ...args));
+  // Planora template kit (the dashboard's cards): presentational only, never rendered here.
+  if (name.startsWith('@/components/planora/')) return moduleProxy(component);
   if (name.startsWith('@/')) throw new Error(`Unmocked module: ${name}`);
   return require(name);
 }

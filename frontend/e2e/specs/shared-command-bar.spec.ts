@@ -31,13 +31,14 @@ test("workspace command controls stay aligned across modules", async ({ page }) 
     // Planora top bar: the search sits after the module tabs and the action
     // cluster is pinned to the right edge, so on every route the search keeps
     // a usable width and the actions end at the same place.
-    const slots = await bar.evaluate((element) => {
+    const measure = () => bar.evaluate((element) => {
       const search = element.querySelector(".pl-searchbar")?.getBoundingClientRect();
       const actions = element.querySelector(".pl-top-actions")?.getBoundingClientRect();
       return { searchWidth: Math.round(search?.width || 0), actionsRight: Math.round(actions?.right || 0) };
     });
-    expect(slots.searchWidth, `${route} should keep the search usable`).toBeGreaterThanOrEqual(200);
-    if (!baseline) baseline = [slots.actionsRight];
-    expect(Math.abs(slots.actionsRight - baseline[0]), `${route} should keep the action cluster pinned right`).toBeLessThanOrEqual(4);
+    // The page stage animates in, so read the slots once the bar has settled.
+    if (!baseline) baseline = [(await measure()).actionsRight];
+    await expect.poll(async () => Math.abs((await measure()).actionsRight - baseline![0]), { message: `${route} should keep the action cluster pinned right` }).toBeLessThanOrEqual(2);
+    expect((await measure()).searchWidth, `${route} should keep the search usable`).toBeGreaterThanOrEqual(200);
   }
 });

@@ -103,3 +103,8 @@
 .pl-tpl :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select, [contenteditable]):focus-visible {
   outline: none;
 }
+
+/* Absolutely positioned helpers (sr-only labels, menus) stay inside the table scroller. */
+.pl-tpl .table-wrap {
+  position: relative;
+}

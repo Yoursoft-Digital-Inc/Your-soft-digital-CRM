@@ -1,7 +1,26 @@
 import { demoActionCompleted } from "@/features/guidance/events";
 import { CoachMark } from "@/features/guidance/CoachMark";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import "./all-leads-reference.css";
+import "./all-leads-planora.css";
+import TplIcon from "@/components/planora/tpl/Icon";
+import {
+  Avatar as TAvatar,
+  Card,
+  CardHead,
+  Checkbox as TCheckbox,
+  Chip,
+  CountUp,
+  Empty,
+  Menu,
+  PageHead,
+  Progress as TProgress,
+  SearchInput,
+  Segmented,
+  Select as TSelect,
+} from "@/components/planora/tpl/ui";
+import { AreaChart, Donut } from "@/components/planora/tpl/Charts";
+import { hueOf } from "@/components/planora/tpl/format";
+import { KpiRow, SRC_COLORS, TONE_COLOR, TplError, TplLoading, TplNotice, TplPage, TplPager, toneOfStatus } from "./tpl-kit";
 import { matchesLeadSearch } from "./lead-search";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { getLeads, createLead, updateLead, deleteLead, updateLeadStatus, checkDuplicates, mergeLeads, type LeadEntity } from "@/features/leads";
@@ -14,15 +33,13 @@ import { getEmployees } from "@/features/users";
 import api from "@/lib/axios";
 // import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
 import { AiInsightBadge, getLeadInsights } from "@/components/ai/AiInsightBadge";
-import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Select,
   SelectContent,
@@ -30,13 +47,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -58,25 +68,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import {
   Sheet,
   SheetContent,
@@ -109,7 +105,6 @@ import {
   normalizeWhitespace,
 } from "@contracts/contact";
 import {
-  ListCardSkeleton,
   PullToRefreshIndicator,
   SwipeActionCard,
   usePullToRefresh,
@@ -118,20 +113,9 @@ import {
   Search,
   Plus,
   Filter,
-  Download,
-  Upload,
-  MoreVertical,
-  MoreHorizontal,
-  LayoutGrid,
   List,
-  ChevronRight,
-  ChevronDown,
-  ChevronUp,
-  Eye,
   Pencil,
-  Trash2,
   Copy,
-  X,
   Check,
   CheckCircle2,
   AlertCircle,
@@ -162,14 +146,10 @@ import {
   Target,
   TrendingUp,
   TrendingDown,
-  ArrowUpRight,
-  ArrowDownRight,
   RefreshCw,
   Settings,
-  PieChart,
   BarChart3,
   Activity,
-  Zap,
   Sparkles,
   MessageSquare,
   Send,
@@ -189,10 +169,6 @@ import {
   MapPinOff,
   CalendarClock,
   FileX2,
-  Bell,
-  Grid2X2,
-  CircleDot,
-  type LucideIcon,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
@@ -588,146 +564,19 @@ const getScoreColor = (score: number): string => {
 };
 
 // ============================================
-// STAT CARD COMPONENT
+// LEAD ROW / CARD (Planora template: Contacts.jsx table row, company card)
 // ============================================
 
-const StatCard = ({
-  title,
-  value,
-  change,
-  changeLabel,
-  icon: Icon,
-  color,
-  tone = "purple",
-  prefix = "",
-  suffix = "",
-  delay = 0,
-  sparklineData,
-}: {
-  title: string;
-  value: string | number;
-  change?: number;
-  changeLabel?: string;
-  icon: LucideIcon;
-  color: string;
-  tone?: string;
-  prefix?: string;
-  suffix?: string;
-  delay?: number;
-  sparklineData?: number[];
-}) => {
-  // Generate a smooth (catmull-rom) sparkline path from data
-  const sparklinePath = useMemo(() => {
-    const data = sparklineData || [];
-    if (data.length < 2) return "";
-    const max = Math.max(...data);
-    const min = Math.min(...data);
-    const range = max - min || 1;
-    const width = 96;
-    const height = 30;
-    const step = width / (data.length - 1);
-    const pts = data.map(
-      (v, i) => [i * step, height - ((v - min) / range) * (height - 6) - 3] as const
-    );
-    let path = `M ${pts[0][0]} ${pts[0][1]}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[Math.min(pts.length - 1, i + 2)];
-      path += ` C ${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${
-        p2[0] - (p3[0] - p1[0]) / 6
-      } ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`;
-    }
-    return path;
-  }, [sparklineData]);
+const TEMP_TONE: Record<string, string> = { HOT: "red", WARM: "amber", COLD: "blue" };
+const TEMP_LABEL: Record<string, string> = { HOT: "Hot", WARM: "Warm", COLD: "Cold" };
+const scoreTone = (score: number | null | undefined) =>
+  score == null ? "var(--faint)" : score >= 80 ? "var(--green)" : score >= 40 ? "var(--amber)" : "var(--red)";
+const leadName = (lead: Lead) => `${lead.firstName || ""} ${lead.lastName || ""}`.trim() || lead.email || "Lead";
+/** Roofing: the job site (property address) when known, otherwise the contact location. */
+const leadProperty = (lead: Lead) =>
+  lead.propertyAddress ? [lead.propertyAddress, lead.city].filter(Boolean).join(", ") : lead.location || "";
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className="al-kpi-card group"
-    >
-      <div className="al-kpi-top">
-        <div className="al-kpi-text">
-          <p className="kpi-title">{title}</p>
-          <p className="kpi-value">
-            {prefix}
-            {typeof value === "number" ? value.toLocaleString() : value}
-            {suffix}
-          </p>
-          {change !== undefined ? (
-            <div className="kpi-trend up">
-              {change >= 0 ? (
-                <ArrowUpRight size={12} />
-              ) : (
-                <ArrowDownRight size={12} />
-              )}
-              <span>{Math.abs(change)}%</span>
-              {changeLabel && <span className="kpi-trend-label">{changeLabel}</span>}
-            </div>
-          ) : null}
-        </div>
-        <span className={`al-kpi-chip tone-${tone}`}>
-          <Icon size={19} />
-        </span>
-      </div>
-
-      {/* Soft gradient sparkline + caption footer */}
-      <div className="al-kpi-foot">
-        {change === undefined && changeLabel ? (
-          <p className="al-kpi-caption">{changeLabel}</p>
-        ) : (
-          <span />
-        )}
-        {sparklinePath && (
-          <svg className="al-kpi-spark" viewBox="0 0 96 30" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id={`sparkGrad-${title.replace(/\s+/g, "")}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={color} stopOpacity="0.22" />
-                <stop offset="100%" stopColor={color} stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d={sparklinePath + ` L 96 30 L 0 30 Z`}
-              fill={`url(#sparkGrad-${title.replace(/\s+/g, "")})`}
-            />
-            <path
-              d={sparklinePath}
-              fill="none"
-              stroke={color}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
-      </div>
-    </motion.div>
-  );
-};
-
-// ============================================
-// LEAD CARD COMPONENT (GRID VIEW)
-// ============================================
-
-const LeadCard = ({
-  lead,
-  isSelected,
-  onSelect,
-  onView,
-  onEdit,
-  onDelete,
-  onEmail,
-  onCall,
-  onStatusChange,
-  canCreate,
-  canUpdate,
-  canDelete,
-  delay = 0,
-}: {
+type LeadActionProps = {
   lead: Lead;
   isSelected: boolean;
   onSelect: () => void;
@@ -736,219 +585,193 @@ const LeadCard = ({
   onDelete: () => void;
   onEmail: () => void;
   onCall: () => void;
+  onDuplicate?: () => void;
+  onScheduleFollowUp?: () => void;
   onStatusChange: (status: Lead["status"]) => void;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
-  delay?: number;
-}) => {
-  const statusInfo = getStatusInfo(lead.status);
-  const sourceInfo = getSourceInfo(lead.leadSourceName);
-  const tempInfo = getTemperatureInfo(lead.temperature);
-  const TempIcon = tempInfo.icon;
-  const SourceIcon = sourceInfo.icon;
+};
 
+const leadMenuItems = (p: LeadActionProps, editLabel = "Edit") =>
+  [
+    { label: "View Details", icon: "eye", run: p.onView },
+    p.canUpdate ? { label: editLabel, icon: "edit", run: p.onEdit } : null,
+    p.canCreate && p.onDuplicate ? { label: "Duplicate", icon: "copy", run: p.onDuplicate } : null,
+    "divider",
+    { label: "Send Email", icon: "mail", run: p.onEmail },
+    { label: "Call", icon: "phone", run: p.onCall },
+    p.canUpdate && p.onScheduleFollowUp ? { label: "Schedule Follow-up", icon: "calendar", run: p.onScheduleFollowUp } : null,
+    ...(p.canDelete ? ["divider", { label: "Delete", icon: "trash", tone: "danger", run: p.onDelete }] : []),
+  ].filter(Boolean);
+
+const LeadScore = ({ lead, withTemp = true }: { lead: Lead; withTemp?: boolean }) => (
+  <span className="lp-score">
+    <TProgress value={lead.displayScore ?? 0} color={scoreTone(lead.displayScore)} thin />
+    <b style={{ color: scoreTone(lead.displayScore) }}>{lead.leadScore ?? "—"}</b>
+    {withTemp && TEMP_TONE[lead.temperature] ? (
+      <Chip tone={TEMP_TONE[lead.temperature]} className="sm">
+        {TEMP_LABEL[lead.temperature]}
+      </Chip>
+    ) : null}
+  </span>
+);
+
+const LeadRow = (p: LeadActionProps & { index: number }) => {
+  const { lead } = p;
+  const statusInfo = getStatusInfo(lead.status);
+  const name = leadName(lead);
+  const property = leadProperty(lead);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className={cn(
-        "relative bg-card rounded-md border overflow-hidden transition-all group cursor-pointer",
-        isSelected
-          ? "border-primary ring-2 ring-primary/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg "
-      )}
-      onClick={onView}
+    <tr className={cn("click", p.isSelected && "sel")} style={{ "--i": p.index } as React.CSSProperties} onClick={p.onView}>
+      <td className="th-check" onClick={(event) => event.stopPropagation()}>
+        <TCheckbox checked={p.isSelected} onChange={p.onSelect} label={`Select ${name}`} />
+      </td>
+      <td className="td-person">
+        <div className="person" data-guidance="lead-open">
+          <TAvatar name={name} hue={hueOf(name)} size={38} />
+          <div>
+            <strong>{name}</strong>
+            <small>{lead.email || "—"}</small>
+          </div>
+        </div>
+      </td>
+      <td className="hide-sm lp-hide-lg">
+        <span className="ct-co">
+          <span>
+            <strong>{lead.companyName || "—"}</strong>
+            <small>{lead.jobTitle || getSourceInfo(lead.leadSourceName).name}</small>
+          </span>
+        </span>
+      </td>
+      <td className="hide-md nowrap">
+        {lead.phone ? (
+          <a href={`tel:${lead.phone}`} className="muted" onClick={(event) => event.stopPropagation()}>
+            {lead.phone}
+          </a>
+        ) : (
+          <span className="muted">—</span>
+        )}
+      </td>
+      <td className="hide-md">
+        <span className="lp-prop">
+          <strong>{property || "—"}</strong>
+          {lead.serviceType ? <small>{lead.serviceType}</small> : null}
+        </span>
+      </td>
+      <td>
+        <Chip tone={toneOfStatus(lead.status)} dot>
+          {statusInfo.name}
+        </Chip>
+      </td>
+      <td className="hide-sm">
+        <LeadScore lead={lead} />
+      </td>
+      <td className="num">{formatCurrency(lead.potentialValue, lead.currency)}</td>
+      <td className="hide-md">
+        {lead.assignedTo ? (
+          <span className="lp-owner" title={lead.assignedTo}>
+            <TAvatar name={lead.assignedTo} hue={hueOf(lead.assignedTo)} size={26} />
+            <span>{lead.assignedTo}</span>
+          </span>
+        ) : (
+          <span className="muted">Unassigned</span>
+        )}
+      </td>
+      <td className="muted hide-md lp-hide-lg nowrap">{getRelativeTime(lead.createdAt)}</td>
+      <td className="td-menu" onClick={(event) => event.stopPropagation()}>
+        <span className="lp-acts">
+          {p.canUpdate ? (
+            <button type="button" className="icon-btn sm" onClick={p.onEdit} aria-label={`Edit ${name}`} data-tip="Edit">
+              <TplIcon name="edit" size={16} />
+            </button>
+          ) : null}
+          <button type="button" className="icon-btn sm" onClick={p.onEmail} aria-label={`Email ${name}`} data-tip="Send Email">
+            <TplIcon name="mail" size={16} />
+          </button>
+          <Menu label={`Actions for ${name}`} items={leadMenuItems(p)} />
+        </span>
+      </td>
+    </tr>
+  );
+};
+
+const LeadCard = (p: LeadActionProps & { index: number }) => {
+  const { lead } = p;
+  const statusInfo = getStatusInfo(lead.status);
+  const name = leadName(lead);
+  const insights = getLeadInsights(lead);
+  const property = leadProperty(lead);
+  return (
+    <Card
+      as="article"
+      className={cn("co-card", p.isSelected && "hl")}
+      style={{ "--i": p.index, "--lc": TONE_COLOR[toneOfStatus(lead.status)] } as React.CSSProperties}
+      role="button"
+      tabIndex={0}
+      onClick={p.onView}
+      onKeyDown={(event: React.KeyboardEvent) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        p.onView();
+      }}
       data-guidance="lead-open"
     >
-      {/* Selection & Actions */}
-      <div className="absolute top-4 left-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={() => {
-            onSelect();
-          }}
-          onClick={(e) => e.stopPropagation()}
-          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary bg-card"
-        />
-      </div>
-
-      <div
-        className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 rounded-md bg-white/80 backdrop-blur-sm hover:bg-card"
-            >
-              <MoreHorizontal size={16} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-md">
-            <DropdownMenuItem onClick={onView} className="rounded-md">
-              <Eye size={14} className="mr-2" /> View Details
-            </DropdownMenuItem>
-            {canUpdate ? (
-              <DropdownMenuItem onClick={onEdit} className="rounded-md">
-                <Pencil size={14} className="mr-2" /> Edit Lead
-              </DropdownMenuItem>
-            ) : null}
-            <DropdownMenuItem onClick={onEmail} className="rounded-md">
-              <Mail size={14} className="mr-2" /> Send Email
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onCall} className="rounded-md">
-              <Phone size={14} className="mr-2" /> Call
-            </DropdownMenuItem>
-            {canDelete ? (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
-                  <Trash2 size={14} className="mr-2" /> Delete
-                </DropdownMenuItem>
-              </>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      {/* Temperature Badge */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
-        <span
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
-          style={{ backgroundColor: tempInfo.bg, color: tempInfo.color }}
-        >
-          <TempIcon size={12} />
-          {tempInfo.label}
+      <span className="co-band" />
+      <div className="co-top">
+        <TAvatar name={name} hue={hueOf(name)} size={46} />
+        <div className="co-name">
+          <h4>{name}</h4>
+          <small>{[lead.jobTitle, lead.companyName].filter(Boolean).join(" · ") || lead.email || "—"}</small>
+        </div>
+        <span onClick={(event) => event.stopPropagation()}>
+          <TCheckbox checked={p.isSelected} onChange={p.onSelect} label={`Select ${name}`} />
+        </span>
+        <span onClick={(event) => event.stopPropagation()}>
+          <Menu icon="dotsV" size={18} label={`Actions for ${name}`} items={leadMenuItems(p, "Edit Lead")} />
         </span>
       </div>
-
-      {/* Card Content */}
-      <div className="p-5 pt-12">
-        {/* Avatar & Basic Info */}
-        <div className="text-center mb-4">
-          <div className="relative inline-block mb-3">
-            <Avatar className="h-16 w-16 border-2 border-white card-shadow">
-              <AvatarImage src={lead.avatar} />
-              <AvatarFallback className="bg-soft/70 text-foreground font-bold">
-                {getInitials(lead.firstName, lead.lastName)}
-              </AvatarFallback>
-            </Avatar>
-            <div
-              className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center border-2 border-white"
-              style={{ backgroundColor: sourceInfo.color }}
-            >
-              <SourceIcon size={12} className="text-foreground" />
-            </div>
-          </div>
-          <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
-            {lead.firstName} {lead.lastName}
-          </h3>
-          <p className="text-sm text-muted-foreground">{lead.jobTitle}</p>
-          <p className="text-xs text-ink-2">{lead.companyName}</p>
-        </div>
-
-        {/* Score */}
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-muted-foreground">Lead Score</span>
-            <span className="text-sm font-bold" style={{ color: getScoreColor(lead.leadScore) }}>
-              {lead.leadScore}%
-            </span>
-          </div>
-          <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${lead.leadScore}%` }}
-              transition={{ duration: 1, ease: "easeOut" }}
-              className="h-full rounded-full"
-              style={{ backgroundColor: getScoreColor(lead.leadScore) }}
-            />
-          </div>
-        </div>
-
-        {/* Value */}
-        <div className="text-center mb-4">
-          <span className="text-xl sm:text-2xl font-bold text-foreground">
-            {formatCurrency(lead.potentialValue, lead.currency)}
-          </span>
-          <p className="text-xs text-ink-2">Potential Value</p>
-        </div>
-
-        {/* Status */}
-        <div className="flex items-center justify-center mb-4">
-          <span
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium"
-            style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
-          >
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: statusInfo.color }}
-            />
-            {statusInfo.name}
-          </span>
-        </div>
-
-        {/* Contact Info */}
-        <div className="space-y-2 mb-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Mail size={14} className="text-ink-2" />
-            <span className="truncate">{lead.email}</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin size={14} className="text-ink-2" />
-            <span className="truncate">{lead.location}</span>
-          </div>
-        </div>
-
-        {/* Tags */}
-        {lead.tags && lead.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1 mb-4">
-            {lead.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="px-2 py-0.5 bg-white/5 text-muted-foreground rounded-md text-xs"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* AI Insight Badges */}
-        {(() => {
-          const insights = getLeadInsights(lead);
-          return insights.length > 0 ? (
-            <div className="flex flex-wrap gap-1 mb-4 justify-center">
-              {insights.map((type) => (
-                <AiInsightBadge key={type} type={type} />
-              ))}
-            </div>
-          ) : null;
-        })()}
-
-        {/* Footer */}
-        <div className="flex items-center justify-between pt-4 border-t border-[rgba(15,23,42,0.06)]">
-          <div className="flex items-center gap-2">
-            {lead.assignedTo ? (
-              <>
-                <Avatar className="h-6 w-6 shrink-0">
-                  <AvatarFallback className="text-xs bg-soft">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
-                </Avatar>
-                <span className="text-xs text-ink-2 truncate max-w-[120px]" title={lead.assignedTo}>{lead.assignedTo}</span>
-              </>
-            ) : (
-              <span className="text-xs text-muted-foreground italic">Unassigned</span>
-            )}
-          </div>
-          <span className="text-xs text-ink-2">{getRelativeTime(lead.createdAt)}</span>
-        </div>
+      <div className="lp-chips" style={{ margin: "14px 0 0" }}>
+        <Chip tone={toneOfStatus(lead.status)} dot>
+          {statusInfo.name}
+        </Chip>
+        {TEMP_TONE[lead.temperature] ? <Chip tone={TEMP_TONE[lead.temperature]}>{TEMP_LABEL[lead.temperature]}</Chip> : null}
+        {lead.serviceType ? <Chip tone="teal">{lead.serviceType}</Chip> : null}
+        {(lead.tags || []).slice(0, 3).map((tag) => (
+          <Chip key={tag} tone="muted">
+            {tag}
+          </Chip>
+        ))}
+        {insights.map((type) => (
+          <AiInsightBadge key={type} type={type} />
+        ))}
       </div>
-    </motion.div>
+      <dl className="co-stats">
+        <div>
+          <dt>Value</dt>
+          <dd>{formatCurrency(lead.potentialValue, lead.currency)}</dd>
+        </div>
+        <div>
+          <dt>Score</dt>
+          <dd style={{ color: scoreTone(lead.displayScore) }}>{lead.leadScore ?? "—"}</dd>
+        </div>
+        <div>
+          <dt>Source</dt>
+          <dd>{getSourceInfo(lead.leadSourceName).name}</dd>
+        </div>
+        <div>
+          <dt>Property</dt>
+          <dd>{property || "—"}</dd>
+        </div>
+      </dl>
+      <div className="co-foot">
+        <span className="co-owner">
+          {lead.assignedTo ? <TAvatar name={lead.assignedTo} hue={hueOf(lead.assignedTo)} size={26} /> : null}
+          {lead.assignedTo || "Unassigned"}
+        </span>
+        <span className="muted">{getRelativeTime(lead.createdAt)}</span>
+      </div>
+    </Card>
   );
 };
 
@@ -970,81 +793,43 @@ const MobileLeadCard = ({
   canUpdate: boolean;
 }) => {
   const statusInfo = getStatusInfo(lead.status);
-  const tempInfo = getTemperatureInfo(lead.temperature);
-  const TempIcon = tempInfo.icon;
-
-  const avatarColors = [
-    { bg: "#ede9fe", fg: "#4413f6" },
-    { bg: "#e0f2fe", fg: "#0284c7" },
-    { bg: "#dcfce7", fg: "#16a34a" },
-    { bg: "#fff7ed", fg: "#ea580c" },
-    { bg: "#fce7f3", fg: "#db2777" },
-  ];
-  const colorIdx = ((lead.firstName || "").charCodeAt(0) + (lead.lastName || "").charCodeAt(0)) % avatarColors.length;
-  const av = avatarColors[colorIdx];
+  const name = leadName(lead);
+  const property = leadProperty(lead);
 
   const content = (
-      <div
-        className={cn(
-          "al-mobile-card",
-          isSelected && "al-mobile-card-selected"
-        )}
-        onClick={onOpen}
-        data-guidance="lead-open"
-      >
-        <div className="al-mobile-head">
-          <div
-            className="al-mobile-avatar"
-            style={{ backgroundColor: av.bg, color: av.fg }}
-          >
-            {getInitials(lead.firstName, lead.lastName)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="al-mobile-name">
-              {lead.firstName} {lead.lastName}
-            </p>
-            <p className="al-mobile-company">
-              {lead.companyName || "No company"}
-            </p>
-          </div>
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={onSelect}
-            onClick={(event) => event.stopPropagation()}
-            className="al-mobile-check data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-          />
+    <div
+      className={cn("lp-mcard", isSelected && "sel")}
+      style={{ "--lc": TONE_COLOR[toneOfStatus(lead.status)] } as React.CSSProperties}
+      onClick={onOpen}
+      data-guidance="lead-open"
+    >
+      <div className="lp-mcard-head">
+        <TAvatar name={name} hue={hueOf(name)} size={42} />
+        <div className="lp-mcard-name">
+          <strong>{name}</strong>
+          <small>{lead.companyName || property || "No company"}</small>
         </div>
-
-        <div className="al-mobile-badges">
-          <span
-            className="al-mobile-badge"
-            style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
-          >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: statusInfo.color }} />
-            {statusInfo.name}
-          </span>
-          <span
-            className="al-mobile-badge"
-            style={{ backgroundColor: tempInfo.bg, color: tempInfo.color }}
-          >
-            <TempIcon size={11} />
-            {tempInfo.label}
-          </span>
-        </div>
-
-        <div className="al-mobile-meta">
-          <div className="al-mobile-meta-item">
-            <span className="al-mobile-meta-label">Value</span>
-            <span className="al-mobile-meta-value">
-              {formatCurrency(lead.potentialValue, lead.currency)}
-            </span>
-          </div>
-          <div className="al-mobile-meta-item">
-            <span className="al-mobile-meta-label">Stage</span>
-            <span className="al-mobile-meta-value">{statusInfo.name}</span>
-          </div>
-        </div>
+        <TCheckbox checked={isSelected} onChange={onSelect} label={`Select ${name}`} />
       </div>
+
+      <div className="lp-chips">
+        <Chip tone={toneOfStatus(lead.status)} dot>
+          {statusInfo.name}
+        </Chip>
+        {TEMP_TONE[lead.temperature] ? <Chip tone={TEMP_TONE[lead.temperature]}>{TEMP_LABEL[lead.temperature]}</Chip> : null}
+      </div>
+
+      <dl className="lp-kv">
+        <div>
+          <dt>Value</dt>
+          <dd>{formatCurrency(lead.potentialValue, lead.currency)}</dd>
+        </div>
+        <div>
+          <dt>Stage</dt>
+          <dd>{statusInfo.name}</dd>
+        </div>
+      </dl>
+    </div>
   );
 
   return canUpdate ? (
@@ -1061,228 +846,6 @@ const MobileLeadCard = ({
     </SwipeActionCard>
   ) : (
     content
-  );
-};
-
-// ============================================
-// LEAD ROW COMPONENT (TABLE VIEW)
-// ============================================
-
-const LeadRow = ({
-  lead,
-  isSelected,
-  onSelect,
-  onView,
-  onEdit,
-  onDelete,
-  onEmail,
-  onCall,
-  onDuplicate,
-  onScheduleFollowUp,
-  onStatusChange,
-  canCreate,
-  canUpdate,
-  canDelete,
-}: {
-  lead: Lead;
-  isSelected: boolean;
-  onSelect: () => void;
-  onView: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-  onEmail: () => void;
-  onCall: () => void;
-  onDuplicate: () => void;
-  onScheduleFollowUp: () => void;
-  onStatusChange: (status: Lead["status"]) => void;
-  canCreate: boolean;
-  canUpdate: boolean;
-  canDelete: boolean;
-}) => {
-  const statusInfo = getStatusInfo(lead.status);
-  const sourceInfo = getSourceInfo(lead.leadSourceName);
-  const tempInfo = getTemperatureInfo(lead.temperature);
-  const TempIcon = tempInfo.icon;
-  const SourceIcon = sourceInfo.icon;
-
-  return (
-    <TableRow className="group hover:bg-primary-soft transition-colors cursor-pointer border-l-2 border-l-transparent hover:border-l-[#6637F4]">
-      <TableCell>
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={onSelect}
-          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-        />
-      </TableCell>
-      <TableCell>
-        <button type="button" className="flex items-center gap-3 cursor-pointer text-left" onClick={onView} data-guidance="lead-open">
-          <div className="relative">
-            <Avatar className="h-10 w-10">
-              <AvatarImage src={lead.avatar} />
-              <AvatarFallback className="bg-soft/70 text-foreground font-medium text-sm">
-                {getInitials(lead.firstName, lead.lastName)}
-              </AvatarFallback>
-            </Avatar>
-            <div
-              className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center border border-white"
-              style={{ backgroundColor: sourceInfo.color }}
-            >
-              <SourceIcon size={10} className="text-foreground" />
-            </div>
-          </div>
-          <div>
-            <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-              {lead.firstName} {lead.lastName}
-            </p>
-            <p className="text-sm text-muted-foreground">{lead.email}</p>
-          </div>
-        </button>
-      </TableCell>
-      <TableCell>
-        <div>
-          <p className="font-medium text-foreground">{lead.companyName || <span className="text-faint">—</span>}</p>
-          <p className="text-sm text-muted-foreground">{lead.jobTitle}</p>
-        </div>
-      </TableCell>
-      <TableCell>
-        {lead.phone ? (
-          <a href={`tel:${lead.phone}`} className="whitespace-nowrap text-sm text-ink-2 hover:text-primary transition-colors">
-            {lead.phone}
-          </a>
-        ) : (
-          <span className="text-sm text-faint">—</span>
-        )}
-      </TableCell>
-      <TableCell>
-        <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium"
-          style={{ backgroundColor: statusInfo.bgColor, color: statusInfo.color }}
-        >
-          {statusInfo.icon && <statusInfo.icon size={12} />}
-          {statusInfo.name}
-        </span>
-      </TableCell>
-      <TableCell>
-        <div className="flex items-center gap-2">
-          <div className="flex-1 max-w-[80px]">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-sm font-medium" style={{ color: getScoreColor(lead.leadScore) }}>
-                {lead.leadScore}
-              </span>
-            </div>
-            <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all"
-                style={{
-                  width: `${lead.leadScore}%`,
-                  backgroundColor: getScoreColor(lead.leadScore),
-                }}
-              />
-            </div>
-          </div>
-          <span
-            className="p-1 rounded-md"
-            style={{ backgroundColor: tempInfo.bg }}
-          >
-            <TempIcon size={14} style={{ color: tempInfo.color }} />
-          </span>
-        </div>
-      </TableCell>
-      <TableCell>
-        <span className="font-semibold text-foreground">
-          {formatCurrency(lead.potentialValue, lead.currency)}
-        </span>
-      </TableCell>
-      <TableCell>
-        {lead.assignedTo ? (
-          <div className="flex items-center gap-2 min-w-0">
-            <Avatar className="h-6 w-6 shrink-0">
-              <AvatarFallback className="text-xs bg-soft">{lead.assignedTo.split(" ").map((n: string) => n[0]).join("")}</AvatarFallback>
-            </Avatar>
-            <span className="text-sm text-ink-2 truncate max-w-[130px]" title={lead.assignedTo}>{lead.assignedTo}</span>
-          </div>
-        ) : (
-          <span className="text-sm text-muted-foreground italic">Unassigned</span>
-        )}
-      </TableCell>
-      <TableCell>
-        <span className="text-sm text-muted-foreground">{getRelativeTime(lead.createdAt)}</span>
-      </TableCell>
-      <TableCell>
-        <div className="flex items-center gap-1">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onView}>
-                  <Eye size={16} className="text-ink-2" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>View Details</TooltipContent>
-            </Tooltip>
-            {canUpdate ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEdit}>
-                    <Pencil size={16} className="text-ink-2" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Edit</TooltipContent>
-              </Tooltip>
-            ) : null}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onEmail}>
-                  <Mail size={16} className="text-ink-2" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Send Email</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
-                <MoreVertical size={16} className="text-ink-2" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 rounded-md">
-              <DropdownMenuItem onClick={onView} className="rounded-md">
-                <Eye size={14} className="mr-2" /> View Details
-              </DropdownMenuItem>
-              {canUpdate ? (
-                <DropdownMenuItem onClick={onEdit} className="rounded-md">
-                  <Pencil size={14} className="mr-2" /> Edit
-                </DropdownMenuItem>
-              ) : null}
-              {canCreate ? (
-                <DropdownMenuItem onClick={onDuplicate} className="rounded-md">
-                  <Copy size={14} className="mr-2" /> Duplicate
-                </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={onEmail} className="rounded-md">
-                <Mail size={14} className="mr-2" /> Send Email
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onCall} className="rounded-md">
-                <Phone size={14} className="mr-2" /> Call
-              </DropdownMenuItem>
-              {canUpdate ? (
-                <DropdownMenuItem onClick={onScheduleFollowUp} className="rounded-md">
-                  <CalendarDays size={14} className="mr-2" /> Schedule Follow-up
-                </DropdownMenuItem>
-              ) : null}
-              {canDelete ? (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
-                    <Trash2 size={14} className="mr-2" /> Delete
-                  </DropdownMenuItem>
-                </>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </TableCell>
-    </TableRow>
   );
 };
 
@@ -5160,24 +4723,11 @@ const AllLeads = () => {
     }, {})
   ).sort(([, left], [, right]) => right - left);
   const leadSourceSummary = leadSourceCounts.slice(0, 4);
-  const sourceChart = leadSourceSummary.map(([source, count]) => ({
-    label: getSourceInfo(source).name,
-    count,
-    color: getSourceInfo(source).color,
-  }));
+  const sourceChart = leadSourceSummary.map(([source, count]) => ({ label: getSourceInfo(source).name, count }));
   const otherSourceCount = leadSourceCounts.slice(4).reduce((sum, [, count]) => sum + count, 0);
-  if (otherSourceCount) sourceChart.push({ label: "Other", count: otherSourceCount, color: "hsl(var(--muted-foreground))" });
-  let sourceOffset = 0;
-  const sourceGradient = sourceChart.map(({ count, color }) => {
-    const start = sourceOffset;
-    sourceOffset += leads.length ? (count / leads.length) * 100 : 0;
-    return `${color} ${start}% ${sourceOffset}%`;
-  }).join(", ");
+  if (otherSourceCount) sourceChart.push({ label: "Other", count: otherSourceCount });
   const wonRate = leads.length ? Math.round((wonCount / leads.length) * 100) : 0;
   const openCount = Math.max(0, leads.length - wonCount - lostCount);
-  const conversionGradient = leads.length
-    ? `#28c76f 0% ${(wonCount / leads.length) * 100}%, #5b8def ${(wonCount / leads.length) * 100}% ${((wonCount + openCount) / leads.length) * 100}%, #ea5455 ${((wonCount + openCount) / leads.length) * 100}% 100%`
-    : "#e8e8f2 0% 100%";
   const activityDays = Array.from({ length: 7 }, (_, index) => {
     const day = new Date();
     day.setHours(0, 0, 0, 0);
@@ -5189,8 +4739,6 @@ const AllLeads = () => {
       return created >= day && created < nextDay;
     }).length };
   });
-  const activityMax = Math.max(1, ...activityDays.map((day) => day.count));
-  const activityPoints = activityDays.map((day, index) => `${8 + index * 40.7},${82 - (day.count / activityMax) * 66}`).join(" ");
   const recentLeads = [...leads].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 3);
   const monthlyBuckets = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
@@ -5210,904 +4758,552 @@ const AllLeads = () => {
     selectedStatus !== "all" ||
     selectedTemperature !== "all";
 
+  const clearLeadFilters = () => {
+    setSearchQuery("");
+    setSelectedSource("all");
+    setSelectedStatus("all");
+    setSelectedTemperature("all");
+  };
+  const openNewLead = () => {
+    setCurrentLead(null);
+    setIsFormOpen(true);
+  };
+  const openLeadPanel = (lead: Lead) => {
+    setSidePanelLead(lead);
+    setIsSidePanelOpen(true);
+  };
+  const leadActionProps = (lead: Lead): LeadActionProps => ({
+    lead,
+    isSelected: selectedLeads.has(lead.id),
+    onSelect: () => toggleSelectLead(lead.id),
+    onView: () => openLeadPanel(lead),
+    onEdit: () => {
+      setCurrentLead(lead);
+      setIsFormOpen(true);
+    },
+    onDelete: () => {
+      setLeadToDelete(lead);
+      setIsDeleteAlertOpen(true);
+    },
+    onEmail: () => openLeadEmailComposer(lead),
+    onCall: () => handleCallLead(lead),
+    onStatusChange: (status: Lead["status"]) => handleStatusChange(lead, status),
+    canCreate: canCreateLeads,
+    canUpdate: canUpdateLeads,
+    canDelete: canDeleteLeads,
+  });
+  const quickTabs = [
+    { value: "all", label: "All Leads", short: "All", count: leads.length, icon: "target" },
+    { value: "new", label: "New", short: "New", count: newCount, icon: "sparkle" },
+    { value: "qualified", label: "Qualified", short: "Qualified", count: qualifiedCount, icon: "star" },
+    { value: "hot", label: "Hot", short: "Hot", count: hotCount, icon: "bolt" },
+    { value: "won", label: "Won", short: "Won", count: wonCount, icon: "trophy" },
+    { value: "lost", label: "Lost", short: "Lost", count: lostCount, icon: "close" },
+  ];
+  const allSelected = selectedLeads.size === filteredLeads.length && filteredLeads.length > 0;
+  const someSelected = selectedLeads.size > 0 && !allSelected;
+  const sourceDonut = sourceChart.map(({ label, count }) => ({ name: label, v: count }));
+  const conversionColors = ["var(--green)", "var(--blue)", "var(--red)"];
+  const conversionDonut = [
+    { name: "Won", v: wonCount },
+    { name: "Open", v: openCount },
+    { name: "Lost", v: lostCount },
+  ];
+  const sortOptions = [
+    { value: "date", label: "Date Added", icon: "calendar" },
+    { value: "score", label: "Lead Score", icon: "target" },
+    { value: "value", label: "Value", icon: "dollar" },
+    { value: "name", label: "Name", icon: "user" },
+  ];
+  const sourceOptions = [
+    { value: "all", label: "All Sources", icon: "globe" },
+    ...Object.keys(sourceIconMap).map((key) => ({ value: key, label: getSourceInfo(key).name })),
+  ];
+  const statusOptions = [{ value: "all", label: "All Statuses", icon: "tag" }, ...leadStatuses.map((status) => ({ value: status.id, label: status.name }))];
+  const temperatureOptions = [
+    { value: "all", label: "All Temperatures", icon: "bolt" },
+    { value: "hot", label: "Hot" },
+    { value: "warm", label: "Warm" },
+    { value: "cold", label: "Cold" },
+  ];
+  const activeChips: Array<{ key: string; label: string; clear: () => void }> = [
+    searchQuery ? { key: "q", label: `“${searchQuery}”`, clear: () => setSearchQuery("") } : null,
+    selectedSource !== "all" ? { key: "source", label: `Source: ${getSourceInfo(selectedSource).name}`, clear: () => setSelectedSource("all") } : null,
+    selectedStatus !== "all" ? { key: "status", label: `Status: ${leadStatuses.find((s) => s.id === selectedStatus)?.name}`, clear: () => setSelectedStatus("all") } : null,
+    selectedTemperature !== "all"
+      ? { key: "temp", label: `Temp: ${selectedTemperature.charAt(0).toUpperCase() + selectedTemperature.slice(1)}`, clear: () => setSelectedTemperature("all") }
+      : null,
+  ].filter(Boolean) as Array<{ key: string; label: string; clear: () => void }>;
+  const aiMessage =
+    hotCount > 0
+      ? `${hotCount} hot lead${hotCount > 1 ? "s" : ""} waiting on follow-up — work these first today.`
+      : qualifiedCount > 0
+        ? `${qualifiedCount} qualified lead${qualifiedCount > 1 ? "s" : ""} ready to be converted into deals.`
+        : leads.length === 0
+          ? "Add your first lead to unlock AI pipeline insights."
+          : "Your pipeline looks balanced today.";
+
+  let leadBody: React.ReactNode;
+  if (loading) {
+    leadBody = <TplLoading rows={isMobile ? 4 : 5} />;
+  } else if (loadError) {
+    leadBody = <TplError title="Couldn’t load leads" body={loadError} onRetry={() => void loadLeads()} />;
+  } else if (isMobile) {
+    leadBody = filteredLeads.length ? (
+      <div className="lp-stack" style={{ gap: 12 }}>
+        <p className="lp-muted" style={{ marginTop: 0 }}>
+          Swipe right to qualify, swipe left to archive, long press to multi-select.
+        </p>
+        {filteredLeads.map((lead) => (
+          <MobileLeadCard
+            key={lead.id}
+            lead={lead}
+            isSelected={selectedLeads.has(lead.id)}
+            onSelect={() => toggleSelectLead(lead.id)}
+            onOpen={() => openLeadPanel(lead)}
+            onQualify={() => handleStatusChange(lead, LeadStatus.QUALIFIED)}
+            onArchive={() => handleArchiveLead(lead)}
+            canUpdate={canUpdateLeads}
+          />
+        ))}
+      </div>
+    ) : (
+      <Empty
+        icon="target"
+        title={hasActiveFilters ? "No matching leads" : "No leads yet"}
+        body={hasActiveFilters ? "Try clearing a filter or changing your search." : "Add your first lead to start building the pipeline."}
+        action={
+          hasActiveFilters ? (
+            <button type="button" className="btn sm soft" onClick={clearLeadFilters}>
+              Clear Filters
+            </button>
+          ) : null
+        }
+      />
+    );
+  } else if (viewMode === "list") {
+    leadBody = (
+      <div className="table-wrap rv" style={{ "--i": 2 } as React.CSSProperties}>
+        <table className="table ct-table" data-testid="demo-leads-table">
+          <thead>
+            <tr>
+              <th className="th-check">
+                <TCheckbox checked={allSelected} mixed={someSelected} onChange={toggleSelectAll} label="Select all leads" />
+              </th>
+              <th>Lead</th>
+              <th className="hide-sm lp-hide-lg">Company</th>
+              <th className="hide-md">Phone</th>
+              <th className="hide-md">Property</th>
+              <th>Status</th>
+              <th className="hide-sm">Score</th>
+              <th className="num">Value</th>
+              <th className="hide-md">Assigned To</th>
+              <th className="hide-md lp-hide-lg">Created</th>
+              <th aria-label="Actions" />
+            </tr>
+          </thead>
+          <tbody key={`${activeTab}-${sortBy}-${sortOrder}`}>
+            {filteredLeads.map((lead, index) => (
+              <LeadRow
+                key={lead.id}
+                index={index}
+                {...leadActionProps(lead)}
+                onDuplicate={() => void handleDuplicateLead(lead)}
+                onScheduleFollowUp={() => handleScheduleFollowUp(lead)}
+              />
+            ))}
+          </tbody>
+        </table>
+        {filteredLeads.length === 0 ? (
+          <Empty
+            icon="target"
+            title="No leads found"
+            body="Try adjusting your filters"
+            action={
+              hasActiveFilters ? (
+                <button type="button" className="btn sm soft" onClick={clearLeadFilters}>
+                  Clear Filters
+                </button>
+              ) : null
+            }
+          />
+        ) : null}
+      </div>
+    );
+  } else {
+    leadBody = filteredLeads.length ? (
+      <div className="co-grid">
+        {filteredLeads.map((lead, index) => (
+          <LeadCard key={lead.id} index={index} {...leadActionProps(lead)} />
+        ))}
+      </div>
+    ) : (
+      <Empty
+        icon="target"
+        title="No leads found"
+        body="Try adjusting your filters"
+        action={
+          hasActiveFilters ? (
+            <button type="button" className="btn sm soft" onClick={clearLeadFilters}>
+              Clear Filters
+            </button>
+          ) : null
+        }
+      />
+    );
+  }
+
   return (
-    <div
-      className="all-leads-reference min-h-screen bg-background"
-      data-testid="all-leads-page"
-      {...(isMobile ? handlers : {})}
-    >
+    <TplPage root="lp-page all-leads-page" testId="all-leads-page" {...(isMobile ? handlers : {})}>
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
 
-      <main className="flex-1 pb-24 md:pb-0">
-        <div className="all-leads-command-bar" data-testid="all-leads-command-bar">
-          <button type="button" className="all-leads-command-icon" aria-label="Open app launcher">
-            <Grid2X2 size={17} />
+      <PageHead title="All Leads" eyebrow="Leads" sub="Manage your leads and grow your business">
+        <CoachMark label="About capturing leads">Save contact details and the request before assigning follow-up work. Converting a qualified lead is a separate confirmed action.</CoachMark>
+        {canCreateLeads ? (
+          <button
+            type="button"
+            className="btn outline lp-hide-sm"
+            onClick={() => importFileInputRef.current?.click()}
+            disabled={bulkActionLoading === "import"}
+            aria-label="Import Leads"
+          >
+            <TplIcon name="upload" size={17} /> Import
           </button>
-          <label className="all-leads-command-search">
-            <Search size={16} aria-hidden />
-            <input
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search leads, clients, companies..."
-              aria-label="Search leads, clients, companies"
-            />
-            <kbd>Ctrl + K</kbd>
-          </label>
-          <label className="all-leads-priority-filter">
-            <Zap size={15} aria-hidden />
-            <select
-              value={selectedTemperature}
-              onChange={(event) => setSelectedTemperature(event.target.value)}
-              aria-label="Lead priority"
-            >
-              <option value="all">All Priorities</option>
-              <option value="hot">Hot</option>
-              <option value="warm">Warm</option>
-              <option value="cold">Cold</option>
-            </select>
-          </label>
-          <Link to="/notifications" className="all-leads-command-icon all-leads-notification" aria-label="Notifications">
-            <Bell size={18} />
-          </Link>
-          <Link to="/profile" className="all-leads-profile" aria-label="Open profile">{profile.initials}</Link>
-        </div>
+        ) : null}
+        <button
+          type="button"
+          className="btn outline lp-hide-sm"
+          onClick={() => exportLeadRecords(filteredLeads, "leads")}
+          disabled={bulkActionLoading === "export"}
+          aria-label="Export Leads"
+        >
+          <TplIcon name="download" size={17} /> Export CSV
+        </button>
+        {canCreateLeads ? (
+          <button type="button" className="btn accent" data-testid="demo-create-lead-toolbar" onClick={openNewLead}>
+            <TplIcon name="userPlus" size={17} />
+            <span className="lp-hide-sm">Add lead</span>
+            <span className="lp-show-sm">Add</span>
+          </button>
+        ) : null}
+      </PageHead>
 
-        {/* Header */}
-        <header className="all-leads-page-header crm-module-header bg-transparent">
-          <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-            <div className="crm-toolbar-row">
-              <div className="crm-toolbar-meta">
-                <div className="crm-toolbar-breadcrumb hidden sm:flex mb-1">
-                  <Link to="/dashboard" className="hover:text-primary">
-                    Dashboard
-                  </Link>
-                  <ChevronRight size={14} />
-                  <span className="crm-toolbar-breadcrumb-current">Leads</span>
-                </div>
-                <h1 className="crm-toolbar-title text-lg sm:text-[clamp(1.35rem,1.12rem+0.48vw,1.75rem)]">All <span className="al-title-accent">Leads</span></h1>
-                <p className="all-leads-page-subtitle">Manage your leads and grow your business</p>
-              </div>
+      {isOffline ? <TplNotice>You’re offline. Showing the latest cached leads until the connection comes back.</TplNotice> : null}
 
-              <div className="crm-toolbar-actions gap-2 sm:gap-3">
-                <CoachMark label="About capturing leads">Save contact details and the request before assigning follow-up work. Converting a qualified lead is a separate confirmed action.</CoachMark>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      {canCreateLeads ? (
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="crm-toolbar-button crm-toolbar-button-secondary crm-toolbar-icon-button hidden sm:inline-flex"
-                          onClick={() => importFileInputRef.current?.click()}
-                          disabled={bulkActionLoading === "import"}
-                        >
-                          <Upload size={18} />
-                        </Button>
-                      ) : (
-                        <span />
-                      )}
-                    </TooltipTrigger>
-                    <TooltipContent>Import Leads</TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="crm-toolbar-button crm-toolbar-button-secondary crm-toolbar-icon-button hidden sm:inline-flex"
-                        onClick={() => exportLeadRecords(filteredLeads, "leads")}
-                        disabled={bulkActionLoading === "export"}
-                      >
-                        <Download size={18} />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Export Leads</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+      {/* Stats Cards */}
+      <KpiRow
+        className="all-leads-stats"
+        cards={[
+          { id: "total", label: "Total Leads", icon: "target", value: leads.length, note: "Created by month", color: "var(--accent)", spark: monthlySeries(() => true), onClick: () => setActiveTab("all") },
+          { id: "hot", label: "Hot Leads", icon: "bolt", value: hotCount, note: "Created by month", color: "var(--red)", bars: monthlySeries((lead) => lead.temperature === "HOT"), onClick: () => setActiveTab("hot") },
+          { id: "qualified", label: "Qualified", icon: "star", value: qualifiedCount, note: "Created by month", color: "var(--amber)", spark: monthlySeries((lead) => lead.status === "QUALIFIED"), onClick: () => setActiveTab("qualified") },
+          { id: "won", label: "Won Deals", icon: "trophy", value: wonCount, note: "Created by month", color: "var(--green)", bars: monthlySeries((lead) => lead.status === "WON"), ring: leads.length ? wonCount / leads.length : 0, onClick: () => setActiveTab("won") },
+          { id: "value", label: "Total Value", icon: "dollar", value: totalValue, fmt: (n) => formatCurrency(n), note: "Potential value by month", color: "var(--teal)", spark: monthlySeries(() => true, true) },
+        ]}
+      />
 
-                {canCreateLeads ? (
-                  <Button
-                    data-testid="demo-create-lead-toolbar"
-                    onClick={() => {
-                      setCurrentLead(null);
-                      setIsFormOpen(true);
-                    }}
-                    className="crm-toolbar-button crm-toolbar-button-primary gap-2 md:hidden"
-                    size="sm"
-                  >
-                    <UserPlus size={16} />
-                    <span className="hidden sm:inline">Add Lead</span>
-                    <span className="sm:hidden">Add</span>
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </header>
+      <div className="lp-split">
+        <aside className="lp-rail" aria-label="Lead filters and source summary">
+          <Card className="lp-ai" d={120}>
+            <CardHead title="AI Lead Intelligence" sub="Where to focus today">
+              <Chip tone="accent">AI</Chip>
+            </CardHead>
+            <p className="lp-ai-text">
+              <TplIcon name="sparkle" size={16} />
+              <span>{aiMessage}</span>
+            </p>
+          </Card>
 
-        <div className="all-leads-content p-4 sm:p-6 lg:p-8">
-          {isOffline && (
-            <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              You’re offline. Showing the latest cached leads until the connection comes back.
-            </div>
-          )}
-
-          {/* Stats Cards */}
-          <div
-            className={cn(
-              "all-leads-stats mb-4 lg:mb-8",
-              isMobile
-                ? "flex gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none]"
-                : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 lg:gap-6"
-            )}
-          >
-            {[
-              {
-                title: "Total Leads",
-                value: leads.length,
-                changeLabel: "Created by month",
-                sparklineData: monthlySeries(() => true),
-                icon: Target,
-                color: "hsl(var(--primary))",
-                tone: "purple",
-              },
-              {
-                title: "Hot Leads",
-                value: hotCount,
-                changeLabel: "Created by month",
-                sparklineData: monthlySeries((lead) => lead.temperature === "HOT"),
-                icon: Flame,
-                color: "hsl(var(--destructive-ink))",
-                tone: "red",
-                delay: 0.1,
-              },
-              {
-                title: "Qualified",
-                value: qualifiedCount,
-                changeLabel: "Created by month",
-                sparklineData: monthlySeries((lead) => lead.status === "QUALIFIED"),
-                icon: UserCheck,
-                color: "hsl(var(--warning-ink))",
-                tone: "amber",
-                delay: 0.2,
-              },
-              {
-                title: "Won Deals",
-                value: wonCount,
-                changeLabel: "Created by month",
-                sparklineData: monthlySeries((lead) => lead.status === "WON"),
-                icon: CheckCircle2,
-                color: "hsl(var(--success-ink))",
-                tone: "green",
-                delay: 0.3,
-              },
-              {
-                title: "Total Value",
-                value: formatCurrency(totalValue),
-                changeLabel: "Created by month",
-                sparklineData: monthlySeries(() => true, true),
-                icon: DollarSign,
-                color: "hsl(var(--info-ink))",
-                tone: "blue",
-                delay: 0.4,
-              },
-            ].map((card) => (
-              <div key={card.title} className={cn(isMobile && "min-w-[220px] flex-shrink-0")}>
-                <StatCard {...card} />
-              </div>
-            ))}
-          </div>
-
-          <div className="all-leads-workspace-grid">
-            <aside className="all-leads-filter-rail" aria-label="Lead filters and source summary">
-              <section className="all-leads-ai-panel">
-                <div><strong><Sparkles size={15} /> AI Lead Intelligence</strong><span>AI</span></div>
-                <p>
-                  {hotCount > 0
-                    ? `${hotCount} hot lead${hotCount > 1 ? "s" : ""} waiting on follow-up — work these first today.`
-                    : qualifiedCount > 0
-                      ? `${qualifiedCount} qualified lead${qualifiedCount > 1 ? "s" : ""} ready to be converted into deals.`
-                      : leads.length === 0
-                        ? "Add your first lead to unlock AI pipeline insights."
-                        : "Your pipeline looks balanced today."}
-                </p>
-                <div className="all-leads-ai-art" aria-hidden="true">
-                  <svg viewBox="0 0 100 90">
-                    <path d="M24 16 H76 L59 42 V64 L41 72 V42 Z" fill="#fff" opacity=".92" />
-                    <circle cx="50" cy="28" r="4.5" fill="#7c6af0" />
-                    <circle cx="50" cy="50" r="3" fill="#a78bfa" />
-                    <path d="M84 14 l2.7 5.6 6.1 .9 -4.4 4.3 1 6.1 -5.4 -2.9 -5.4 2.9 1 -6.1 -4.4 -4.3 6.1 -.9 Z" fill="#fff" opacity=".85" />
-                    <circle cx="16" cy="46" r="3" fill="#fff" opacity=".7" />
-                    <circle cx="86" cy="52" r="2.5" fill="#fff" opacity=".55" />
-                    <circle cx="24" cy="70" r="2" fill="#fff" opacity=".45" />
-                  </svg>
-                </div>
-              </section>
-              <section className="all-leads-rail-card">
-                <h2><Filter size={15} /> Quick Filters</h2>
-                {[
-                  ["all", "All Leads", leads.length, Target],
-                  ["new", "New", newCount, CircleDot],
-                  ["qualified", "Qualified", qualifiedCount, Star],
-                  ["hot", "Hot", hotCount, Flame],
-                  ["won", "Won", wonCount, CheckCircle2],
-                  ["lost", "Lost", lostCount, X],
-                ].map(([id, label, count, Icon]) => (
-                  <button
-                    key={String(id)}
-                    type="button"
-                    className={cn("all-leads-quick-filter", activeTab === id && "is-active")}
-                    onClick={() => setActiveTab(String(id))}
-                  >
-                    <span className="al-qf-chip">{React.createElement(Icon as LucideIcon, { size: 14 })}</span>
-                    <span>{String(label)}</span>
-                    <strong>{String(count)}</strong>
-                  </button>
-                ))}
-              </section>
-
-              <section className="all-leads-rail-card all-leads-source-card">
-                <div className="all-leads-source-heading">
-                  <h2><PieChart size={15} /> Leads by Source</h2>
-                </div>
-                <div className="all-leads-source-donut-row">
-                  <div className="al-live-donut" role="img" aria-label={`Leads by source: ${sourceChart.map(({ label, count }) => `${label} ${count}`).join(", ") || "No leads"}`} style={{ background: sourceGradient ? `conic-gradient(${sourceGradient})` : "#e8e8f2" }}>
-                    <div className="al-live-donut-center"><strong>{leads.length}</strong><span>Total</span></div>
-                  </div>
-                </div>
-                {leadSourceSummary.length > 0 ? leadSourceSummary.map(([source, count]) => {
-                  const sourceInfo = getSourceInfo(source);
-                  const SourceIcon = sourceInfo.icon;
-                  const percentage = leads.length ? Math.round((count / leads.length) * 100) : 0;
-                  return (
-                    <button
-                      type="button"
-                      key={source}
-                      className="all-leads-source-row"
-                      onClick={() => setSelectedSource(source)}
-                    >
-                      <span className="all-leads-source-icon" style={{ color: sourceInfo.color }}><SourceIcon size={14} /></span>
-                      <span>{sourceInfo.name}</span>
-                      <strong>{count} ({percentage}%)</strong>
-                    </button>
-                  );
-                }) : <p className="all-leads-source-empty">Sources appear as leads are added.</p>}
-              </section>
-            </aside>
-
-          {/* Main Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="all-leads-main-card bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
-          >
-            {/* Tabs & Filters */}
-            <div className="p-3 sm:p-4 border-b border-[rgba(15,23,42,0.06)]">
-              <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <div className="flex items-center justify-between mb-3 sm:mb-4 gap-2">
-                  <div className="overflow-x-auto -mx-1 px-1 flex-1 min-w-0">
-                    <TabsList className="bg-white/5 rounded-md p-1 inline-flex w-max">
-                      <TabsTrigger value="all" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
-                        All ({leads.length})
-                      </TabsTrigger>
-                      <TabsTrigger value="new" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
-                        New ({newCount})
-                      </TabsTrigger>
-                      <TabsTrigger value="qualified" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
-                        <span className="hidden sm:inline">Qualified</span><span className="sm:hidden">Qual</span> ({qualifiedCount})
-                      </TabsTrigger>
-                      <TabsTrigger value="hot" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
-                        <Flame size={14} className="mr-1 text-red-500" />
-                        Hot ({hotCount})
-                      </TabsTrigger>
-                      <TabsTrigger value="won" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
-                        Won ({wonCount})
-                      </TabsTrigger>
-                      <TabsTrigger value="lost" className="rounded-md data-[state=active]:bg-card text-xs sm:text-sm px-2 sm:px-3">
-                        Lost ({lostCount})
-                      </TabsTrigger>
-                    </TabsList>
-                  </div>
-
-                  <div className={cn("flex items-center gap-1 sm:gap-2 flex-shrink-0", isMobile && "hidden")}>
-                    <Button
-                      variant={viewMode === "list" ? "secondary" : "ghost"}
-                      size="icon"
-                      className="rounded-md h-8 w-8 sm:h-9 sm:w-9"
-                      onClick={() => setViewMode("list")}
-                    >
-                      <List size={16} />
-                    </Button>
-                    <Button
-                      variant={viewMode === "grid" ? "secondary" : "ghost"}
-                      size="icon"
-                      className="rounded-md h-8 w-8 sm:h-9 sm:w-9"
-                      onClick={() => setViewMode("grid")}
-                    >
-                      <LayoutGrid size={16} />
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Search & Filters */}
-                {isMobile ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <div className="relative flex-1">
-                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
-                        <Input
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder="Search leads..."
-                          className="h-10 rounded-md border-[rgba(15,23,42,0.06)] pl-9"
-                        />
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-10 w-10 rounded-md border-[rgba(15,23,42,0.06)]"
-                        onClick={() => setIsFilterDrawerOpen(true)}
-                      >
-                        <Filter size={16} />
-                      </Button>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Swipe right to qualify, swipe left to archive, long press to multi-select.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="all-leads-filter-toolbar flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                    <div className="all-leads-search-field relative flex-1 sm:max-w-md">
-                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
-                      <Input
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search leads..."
-                        className="pl-9 h-10 rounded-md border-[rgba(15,23,42,0.06)] w-full"
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-2 overflow-x-auto">
-                      <Select value={selectedSource} onValueChange={setSelectedSource}>
-                        <SelectTrigger className="w-[120px] sm:w-[150px] h-9 sm:h-10 rounded-md border-[rgba(15,23,42,0.06)] text-xs sm:text-sm flex-shrink-0">
-                          <SelectValue placeholder="Source" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-md">
-                          <SelectItem value="all" className="rounded-md">All Sources</SelectItem>
-                          {Object.entries(sourceIconMap).map(([key, { icon: Icon, color }]) => (
-                            <SelectItem key={key} value={key} className="rounded-md">
-                              <div className="flex items-center gap-2">
-                                <Icon size={14} style={{ color }} />
-                                {key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-
-                      <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                        <SelectTrigger className="w-[110px] sm:w-[140px] h-9 sm:h-10 rounded-md border-[rgba(15,23,42,0.06)] text-xs sm:text-sm flex-shrink-0">
-                          <SelectValue placeholder="Status" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-md">
-                          <SelectItem value="all" className="rounded-md">All Statuses</SelectItem>
-                          {leadStatuses.map((status) => (
-                            <SelectItem key={status.id} value={status.id} className="rounded-md">
-                              <div className="flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: status.color }} />
-                                {status.name}
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-
-                      <Select value={selectedTemperature} onValueChange={setSelectedTemperature}>
-                        <SelectTrigger className="hidden sm:flex w-[130px] h-10 rounded-md border-[rgba(15,23,42,0.06)]">
-                          <SelectValue placeholder="Temperature" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-md">
-                          <SelectItem value="all" className="rounded-md">All</SelectItem>
-                          <SelectItem value="hot" className="rounded-md">
-                            <div className="flex items-center gap-2">
-                              <Flame size={14} className="text-red-500" /> Hot
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="warm" className="rounded-md">
-                            <div className="flex items-center gap-2">
-                              <ThermometerSun size={14} className="text-yellow-500" /> Warm
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="cold" className="rounded-md">
-                            <div className="flex items-center gap-2">
-                              <Snowflake size={14} className="text-blue-500" /> Cold
-                            </div>
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" className="rounded-md gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-shrink-0">
-                            <Filter size={14} />
-                            <span className="hidden sm:inline">Sort</span>
-                            {sortOrder === "asc" ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48 rounded-md">
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSortBy("date");
-                              setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-                            }}
-                            className="rounded-md"
-                          >
-                            <Calendar size={14} className="mr-2" />
-                            Date Added
-                            {sortBy === "date" && <Check size={14} className="ml-auto text-primary" />}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSortBy("score");
-                              setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-                            }}
-                            className="rounded-md"
-                          >
-                            <Target size={14} className="mr-2" />
-                            Lead Score
-                            {sortBy === "score" && <Check size={14} className="ml-auto text-primary" />}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSortBy("value");
-                              setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-                            }}
-                            className="rounded-md"
-                          >
-                            <DollarSign size={14} className="mr-2" />
-                            Value
-                            {sortBy === "value" && <Check size={14} className="ml-auto text-primary" />}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSortBy("name");
-                              setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-                            }}
-                            className="rounded-md"
-                          >
-                            <User size={14} className="mr-2" />
-                            Name
-                            {sortBy === "name" && <Check size={14} className="ml-auto text-primary" />}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </div>
-                )}
-
-                {/* Active Filter Chips */}
-                {(selectedSource !== "all" || selectedStatus !== "all" || selectedTemperature !== "all" || searchQuery) && (
-                  <div className="flex items-center gap-2 mt-3 flex-wrap">
-                    <span className="text-xs text-muted-foreground font-medium">Active filters:</span>
-                    {searchQuery && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-soft text-ink-2 rounded-md text-xs">
-                        <Search size={10} />
-                        "{searchQuery}"
-                        <button onClick={() => setSearchQuery("")} className="ml-0.5 hover:text-red-500 transition-colors"><X size={12} /></button>
-                      </span>
-                    )}
-                    {selectedSource !== "all" && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-soft text-ink-2 rounded-md text-xs">
-                        Source: {getSourceInfo(selectedSource).name}
-                        <button onClick={() => setSelectedSource("all")} className="ml-0.5 hover:text-red-500 transition-colors"><X size={12} /></button>
-                      </span>
-                    )}
-                    {selectedStatus !== "all" && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-soft text-ink-2 rounded-md text-xs">
-                        Status: {leadStatuses.find(s => s.id === selectedStatus)?.name}
-                        <button onClick={() => setSelectedStatus("all")} className="ml-0.5 hover:text-red-500 transition-colors"><X size={12} /></button>
-                      </span>
-                    )}
-                    {selectedTemperature !== "all" && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-soft text-ink-2 rounded-md text-xs">
-                        Temp: {selectedTemperature.charAt(0).toUpperCase() + selectedTemperature.slice(1)}
-                        <button onClick={() => setSelectedTemperature("all")} className="ml-0.5 hover:text-red-500 transition-colors"><X size={12} /></button>
-                      </span>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-xs text-muted-foreground hover:text-red-500 h-7 px-2"
-                      onClick={() => {
-                        setSearchQuery("");
-                        setSelectedSource("all");
-                        setSelectedStatus("all");
-                        setSelectedTemperature("all");
-                      }}
-                    >
-                      <X size={12} className="mr-1" />
-                      Clear all
-                    </Button>
-                  </div>
-                )}
-
-                {/* Bulk Actions */}
-                {selectedLeads.size > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3 sm:mt-4 p-2 sm:p-3 bg-primary/10 rounded-md"
-                  >
-                    <span className="text-sm font-medium text-foreground">
-                      {selectedLeads.size} selected
-                    </span>
-                    <div className="flex-1" />
-                    <Button size="sm" variant="outline" className="rounded-md" onClick={handleBulkEmail}>
-                      <Mail size={14} className="mr-1" />
-                      Email
-                    </Button>
-                    {canUpdateLeads ? (
-                      <Button size="sm" variant="outline" className="rounded-md" onClick={() => setIsBulkTagsOpen(true)}>
-                        <Tag size={14} className="mr-1" />
-                        Add Tags
-                      </Button>
-                    ) : null}
-                    {canUpdateLeads ? (
-                      <Button size="sm" variant="outline" className="rounded-md" onClick={() => setIsBulkAssignOpen(true)}>
-                        <UserCheck size={14} className="mr-1" />
-                        Assign
-                      </Button>
-                    ) : null}
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button size="sm" variant="outline" className="rounded-md" disabled={bulkActionLoading === "status" || !canUpdateLeads}>
-                          <RefreshCw size={14} className="mr-1" />
-                          Status
-                          <ChevronDown size={12} className="ml-1" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="rounded-md">
-                        {leadStatuses.map((status) => (
-                          <DropdownMenuItem
-                            key={status.id}
-                            className="rounded-md"
-                            onClick={() => void handleBulkStatusUpdate(status.id as Lead["status"])}
-                          >
-                            <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: status.color }} />
-                            {status.name}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button size="sm" variant="outline" className="rounded-md" disabled={bulkActionLoading === "temperature" || !canUpdateLeads}>
-                          <Thermometer size={14} className="mr-1" />
-                          Temp
-                          <ChevronDown size={12} className="ml-1" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="rounded-md">
-                        <DropdownMenuItem className="rounded-md" onClick={() => void handleBulkTemperatureUpdate(LeadTemperature.HOT)}>
-                          <Flame size={14} className="mr-2 text-red-500" /> Hot
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="rounded-md" onClick={() => void handleBulkTemperatureUpdate(LeadTemperature.WARM)}>
-                          <ThermometerSun size={14} className="mr-2 text-yellow-500" /> Warm
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="rounded-md" onClick={() => void handleBulkTemperatureUpdate(LeadTemperature.COLD)}>
-                          <Snowflake size={14} className="mr-2 text-blue-500" /> Cold
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <Button size="sm" variant="outline" className="rounded-md" onClick={handleBulkExport}>
-                      <Download size={14} className="mr-1" />
-                      Export
-                    </Button>
-                    {canDeleteLeads ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="rounded-md text-red-600 border-red-200 hover:bg-red-50"
-                        onClick={() => void handleBulkDelete()}
-                      >
-                        <Trash2 size={14} className="mr-1" />
-                        Delete
-                      </Button>
-                    ) : null}
-                  </motion.div>
-                )}
-              </Tabs>
-            </div>
-
-            {/* Content */}
-            {loading ? (
-              <div className="p-3 sm:p-6">
-                <ListCardSkeleton rows={isMobile ? 4 : 3} />
-              </div>
-            ) : loadError ? (
-              <div className="p-6">
-                <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center">
-                  <AlertCircle size={28} className="mx-auto mb-3 text-red-500" />
-                  <p className="font-semibold text-red-900">Couldn’t load leads</p>
-                  <p className="mt-1 text-sm text-red-700">{loadError}</p>
-                  <Button className="mt-4 rounded-md" onClick={() => void loadLeads()}>
-                    Try Again
-                  </Button>
-                </div>
-              </div>
-            ) : isMobile ? (
-              <div className="p-3 space-y-3">
-                {filteredLeads.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.12)] bg-soft px-4 py-12 text-center">
-                    <Target size={40} className="mx-auto mb-3 text-muted-foreground" />
-                    <p className="font-semibold text-foreground">
-                      {hasActiveFilters ? "No matching leads" : "No leads yet"}
-                    </p>
-                    <p className="mt-1 text-sm text-ink-2">
-                      {hasActiveFilters
-                        ? "Try clearing a filter or changing your search."
-                        : "Add your first lead to start building the pipeline."}
-                    </p>
-                    <div className="mt-4 flex items-center justify-center gap-2">
-                      {hasActiveFilters && (
-                        <Button
-                          variant="outline"
-                          className="rounded-md"
-                          onClick={() => {
-                            setSearchQuery("");
-                            setSelectedSource("all");
-                            setSelectedStatus("all");
-                            setSelectedTemperature("all");
-                          }}
-                        >
-                          Clear Filters
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  filteredLeads.map((lead) => (
-                    <MobileLeadCard
-                      key={lead.id}
-                      lead={lead}
-                      isSelected={selectedLeads.has(lead.id)}
-                      onSelect={() => toggleSelectLead(lead.id)}
-                      onOpen={() => {
-                        setSidePanelLead(lead);
-                        setIsSidePanelOpen(true);
-                      }}
-                      onQualify={() => handleStatusChange(lead, LeadStatus.QUALIFIED)}
-                      onArchive={() => handleArchiveLead(lead)}
-                      canUpdate={canUpdateLeads}
-                    />
-                  ))
-                )}
-              </div>
-            ) : (
-              <AnimatePresence mode="wait">
-                {viewMode === "list" ? (
-                <div className="responsive-table">
-                  <Table data-testid="demo-leads-table">
-                    <TableHeader>
-                      <TableRow className="hover:bg-transparent">
-                        <TableHead className="w-12">
-                          <Checkbox
-                            checked={
-                              selectedLeads.size === filteredLeads.length && filteredLeads.length > 0
-                            }
-                            onCheckedChange={toggleSelectAll}
-                            className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                          />
-                        </TableHead>
-                        <TableHead>Lead</TableHead>
-                        <TableHead>Company</TableHead>
-                        <TableHead>Phone</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Score</TableHead>
-                        <TableHead>Value</TableHead>
-                        <TableHead>Assigned To</TableHead>
-                        <TableHead>Created</TableHead>
-                        <TableHead className="w-32">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredLeads.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={10} className="text-center py-12">
-                            <div className="al-empty-state">
-                              <svg className="al-empty-art" viewBox="0 0 200 130" aria-hidden="true">
-                                <ellipse cx="100" cy="114" rx="64" ry="9" fill="#edeafd" />
-                                <path d="M62 24 H138 L112 60 V90 L88 100 V60 Z" fill="#f3f0ff" stroke="#c4b5fd" strokeWidth="2.5" strokeLinejoin="round" />
-                                <circle cx="100" cy="40" r="5" fill="#a78bfa" />
-                                <circle cx="100" cy="68" r="3.5" fill="#c4b5fd" />
-                                <circle cx="147" cy="42" r="15" fill="#fff" stroke="#c4b5fd" strokeWidth="2.5" />
-                                <path d="M158 53 L169 64" stroke="#c4b5fd" strokeWidth="4.5" strokeLinecap="round" />
-                                <path d="M40 30 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8 Z" fill="#f5c518" opacity=".9" />
-                                <circle cx="50" cy="78" r="3" fill="#c4b5fd" />
-                                <circle cx="152" cy="88" r="4" fill="#edeafd" />
-                              </svg>
-                              <p className="al-empty-title">No leads found</p>
-                              <p className="al-empty-sub">Try adjusting your filters</p>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        filteredLeads.map((lead) => (
-                          <LeadRow
-                            key={lead.id}
-                            lead={lead}
-                            isSelected={selectedLeads.has(lead.id)}
-                            onSelect={() => toggleSelectLead(lead.id)}
-                            onView={() => {
-                              setSidePanelLead(lead);
-                              setIsSidePanelOpen(true);
-                            }}
-                            onEdit={() => {
-                              setCurrentLead(lead);
-                              setIsFormOpen(true);
-                            }}
-                            onDelete={() => {
-                              setLeadToDelete(lead);
-                              setIsDeleteAlertOpen(true);
-                            }}
-                            onEmail={() => openLeadEmailComposer(lead)}
-                            onCall={() => handleCallLead(lead)}
-                            onDuplicate={() => void handleDuplicateLead(lead)}
-                            onScheduleFollowUp={() => handleScheduleFollowUp(lead)}
-                            onStatusChange={(status) => handleStatusChange(lead, status)}
-                            canCreate={canCreateLeads}
-                            canUpdate={canUpdateLeads}
-                            canDelete={canDeleteLeads}
-                          />
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-                ) : (
-                  <div className="p-3 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
-                    {filteredLeads.length === 0 ? (
-                      <div className="col-span-3">
-                        <div className="al-empty-state">
-                          <svg className="al-empty-art" viewBox="0 0 200 130" aria-hidden="true">
-                            <ellipse cx="100" cy="114" rx="64" ry="9" fill="#edeafd" />
-                            <path d="M62 24 H138 L112 60 V90 L88 100 V60 Z" fill="#f3f0ff" stroke="#c4b5fd" strokeWidth="2.5" strokeLinejoin="round" />
-                            <circle cx="100" cy="40" r="5" fill="#a78bfa" />
-                            <circle cx="100" cy="68" r="3.5" fill="#c4b5fd" />
-                            <circle cx="147" cy="42" r="15" fill="#fff" stroke="#c4b5fd" strokeWidth="2.5" />
-                            <path d="M158 53 L169 64" stroke="#c4b5fd" strokeWidth="4.5" strokeLinecap="round" />
-                            <path d="M40 30 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8 Z" fill="#f5c518" opacity=".9" />
-                            <circle cx="50" cy="78" r="3" fill="#c4b5fd" />
-                            <circle cx="152" cy="88" r="4" fill="#edeafd" />
-                          </svg>
-                          <p className="al-empty-title">No leads found</p>
-                          <p className="al-empty-sub">Try adjusting your filters</p>
-                        </div>
-                      </div>
-                    ) : (
-                      filteredLeads.map((lead, index) => (
-                        <LeadCard
-                          key={lead.id}
-                          lead={lead}
-                          isSelected={selectedLeads.has(lead.id)}
-                          onSelect={() => toggleSelectLead(lead.id)}
-                          onView={() => {
-                            setSidePanelLead(lead);
-                            setIsSidePanelOpen(true);
-                          }}
-                          onEdit={() => {
-                            setCurrentLead(lead);
-                            setIsFormOpen(true);
-                          }}
-                          onDelete={() => {
-                            setLeadToDelete(lead);
-                            setIsDeleteAlertOpen(true);
-                          }}
-                          onEmail={() => openLeadEmailComposer(lead)}
-                          onCall={() => handleCallLead(lead)}
-                          onStatusChange={(status) => handleStatusChange(lead, status)}
-                          canCreate={canCreateLeads}
-                          canUpdate={canUpdateLeads}
-                          canDelete={canDeleteLeads}
-                          delay={index * 0.05}
-                        />
-                      ))
-                    )}
-                  </div>
-                )}
-              </AnimatePresence>
-            )}
-          </motion.div>
-          </div>
-
-          <section className="all-leads-analytics-grid" aria-label="Lead analytics">
-            <article className="all-leads-analytics-card">
-              <div className="all-leads-analytics-head"><h2>Lead Activity</h2><span>Last 7 days</span></div>
-              <svg className="all-leads-activity-chart" viewBox="0 0 260 96" preserveAspectRatio="none" role="img" aria-label={`Leads created in the last seven days: ${activityDays.map((day) => `${day.label} ${day.count}`).join(", ")}`}>
-                <defs><linearGradient id="al-live-activity-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6c5ce7" stopOpacity="0.16"/><stop offset="100%" stopColor="#6c5ce7" stopOpacity="0"/></linearGradient></defs>
-                <polygon points={`8,96 ${activityPoints} 252,96`} fill="url(#al-live-activity-fill)"/>
-                <polyline points={activityPoints} fill="none" stroke="#6c5ce7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                {activityDays.map((day, index) => <circle key={index} cx={8 + index * 40.7} cy={82 - (day.count / activityMax) * 66} r="3" fill="white" stroke="#6c5ce7" strokeWidth="2"/>)}
-              </svg>
-              <div className="all-leads-activity-labels">{activityDays.map((day, index) => <span key={index}>{day.label}</span>)}</div>
-            </article>
-
-            <article className="all-leads-analytics-card">
-              <div className="all-leads-analytics-head"><h2>Conversion Rate</h2></div>
-              <div className="all-leads-conversion-body">
-                <div className="al-live-donut" role="img" aria-label={`${wonRate}% won, ${wonCount} won, ${openCount} open, ${lostCount} lost`} style={{ background: `conic-gradient(${conversionGradient})` }}><div className="al-live-donut-center"><strong>{wonRate}%</strong><span>Won</span></div></div>
-                <ul className="all-leads-conversion-list">
-                  <li><i style={{ background: "hsl(var(--success))" }}/><strong>{wonCount}</strong> Won</li>
-                  <li><i style={{ background: "hsl(var(--info))" }}/><strong>{openCount}</strong> Open</li>
-                  <li><i style={{ background: "hsl(var(--destructive))" }}/><strong>{lostCount}</strong> Lost</li>
-                </ul>
-              </div>
-            </article>
-
-            <article className="all-leads-analytics-card">
-              <div className="all-leads-analytics-head"><h2>Top Sources</h2></div>
-              <div className="all-leads-top-sources">{leadSourceSummary.length ? leadSourceSummary.slice(0, 3).map(([source, count]) => {
-                const sourceInfo = getSourceInfo(source);
-                const SourceIcon = sourceInfo.icon;
-                const percentage = leads.length ? Math.round(count / leads.length * 100) : 0;
-                return <button type="button" key={source} className="all-leads-top-source" onClick={() => setSelectedSource(source)}><span className="all-leads-top-source-icon" style={{ background: sourceInfo.color }}><SourceIcon size={16}/></span><span className="all-leads-top-source-detail"><span><b>{sourceInfo.name}</b><small>{count} ({percentage}%)</small></span><i><em style={{ width: `${percentage}%`, background: sourceInfo.color }}/></i></span></button>;
-              }) : <p className="all-leads-source-empty">Sources appear as leads are added.</p>}</div>
-            </article>
-
-            <article className="all-leads-analytics-card">
-              <div className="all-leads-analytics-head"><h2>Recent Leads</h2><button type="button" onClick={() => { setActiveTab("all"); setSearchQuery(""); }}>View All</button></div>
-              <div className="all-leads-recent-list">{recentLeads.length ? recentLeads.map((lead) => <button type="button" key={lead.id} className="all-leads-recent-row" onClick={() => { setSidePanelLead(lead); setIsSidePanelOpen(true); }}><span className="all-leads-recent-avatar">{(lead.firstName?.[0] || "").toUpperCase()}{(lead.lastName?.[0] || "").toUpperCase()}</span><strong>{lead.firstName} {lead.lastName}</strong><span className="all-leads-recent-status">{lead.status.replace(/_/g, " ")}</span><time>{new Date(lead.createdAt).toLocaleDateString()}</time></button>) : <p className="all-leads-source-empty">Recent leads appear here.</p>}</div>
-            </article>
-
-            {canCreateLeads && <article className="all-leads-grow-card"><h2>Grow your business</h2><p>Capture more leads and close more deals with ZODO CRM.</p><button type="button" onClick={() => { setCurrentLead(null); setIsFormOpen(true); }}>Add New Lead <ArrowRight size={15}/></button><Target className="all-leads-grow-mark" size={92} strokeWidth={1.25}/></article>}
-          </section>
-        </div>
-      </main>
-
-      {isMobile && (
-        <>
-          {selectedLeads.size > 0 && (
-            <div className="fixed inset-x-4 bottom-4 z-40 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/95 p-3 shadow-2xl backdrop-blur">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-semibold text-foreground">
-                  {selectedLeads.size} selected
-                </span>
-                <button
-                  onClick={() => setSelectedLeads(new Set())}
-                  className="text-xs font-medium text-muted-foreground"
-                >
-                  Clear
+          <Card d={180}>
+            <CardHead title="Quick Filters" sub="Jump to a slice of your leads" />
+            <div className="lp-quick">
+              {quickTabs.map((tab) => (
+                <button key={tab.value} type="button" className={cn(activeTab === tab.value && "on")} onClick={() => setActiveTab(tab.value)}>
+                  <TplIcon name={tab.icon} size={16} />
+                  <span>{tab.label}</span>
+                  <b>{tab.count}</b>
                 </button>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <Button size="sm" variant="outline" className="rounded-xl" onClick={handleBulkEmail}>
-                  <Mail size={14} className="mr-1" />
-                  Email
-                </Button>
-                {canUpdateLeads ? (
-                  <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setIsBulkAssignOpen(true)}>
-                    <UserCheck size={14} className="mr-1" />
-                    Assign
-                  </Button>
-                ) : null}
-                {canDeleteLeads ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="rounded-xl text-red-600 border-red-200"
-                    onClick={() => void handleBulkDelete()}
-                  >
-                    <Trash2 size={14} className="mr-1" />
-                    Delete
-                  </Button>
-                ) : null}
-              </div>
+              ))}
             </div>
+          </Card>
+
+          <Card d={240}>
+            <CardHead title="Leads by Source" sub="Where your leads come from" />
+            {sourceDonut.length ? (
+              <>
+                <div className="lp-donut" role="img" aria-label={`Leads by source: ${sourceChart.map(({ label, count }) => `${label} ${count}`).join(", ")}`}>
+                  <Donut data={sourceDonut} colors={SRC_COLORS} size={168} stroke={22}>
+                    <span className="donut-txt">
+                      <small>Total</small>
+                      <strong>
+                        <CountUp value={leads.length} delay={300} />
+                      </strong>
+                      <em>leads</em>
+                    </span>
+                  </Donut>
+                </div>
+                <ul className="lp-rows">
+                  {leadSourceSummary.map(([source, count], index) => {
+                    const percentage = leads.length ? Math.round((count / leads.length) * 100) : 0;
+                    return (
+                      <li key={source}>
+                        <button type="button" className="lp-row" onClick={() => setSelectedSource(source)}>
+                          <i className="lp-dot" style={{ background: SRC_COLORS[index % SRC_COLORS.length] }} />
+                          <span>{getSourceInfo(source).name}</span>
+                          <b>{count}</b>
+                          <em>{percentage}%</em>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            ) : (
+              <p className="lp-muted">Sources appear as leads are added.</p>
+            )}
+          </Card>
+        </aside>
+
+        <Card className="ct-table-card all-leads-main-card" d={300}>
+          <div className="toolbar rv" style={{ "--i": 0 } as React.CSSProperties} data-testid="all-leads-command-bar">
+            <SearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Search leads..." />
+            <span className="grow" />
+            {isMobile ? (
+              <button type="button" className="icon-btn" onClick={() => setIsFilterDrawerOpen(true)} aria-label="Filter leads" data-tip="Filters">
+                <TplIcon name="filter" size={17} />
+              </button>
+            ) : (
+              <>
+                <TSelect value={selectedSource} onChange={setSelectedSource} label="Source" options={sourceOptions} />
+                <TSelect value={selectedStatus} onChange={setSelectedStatus} label="Status" options={statusOptions} />
+                <TSelect value={selectedTemperature} onChange={setSelectedTemperature} label="Temperature" options={temperatureOptions} />
+                <TSelect value={sortBy} onChange={(value: string) => setSortBy(value as typeof sortBy)} icon="sort" label="Sort by" align="end" options={sortOptions} />
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))}
+                  aria-label={sortOrder === "asc" ? "Sort descending" : "Sort ascending"}
+                  data-tip={sortOrder === "asc" ? "Ascending" : "Descending"}
+                >
+                  <TplIcon name={sortOrder === "asc" ? "arrowUp" : "arrowDown"} size={17} />
+                </button>
+                <Segmented
+                  size="sm"
+                  iconOnly
+                  label="Lead view"
+                  value={viewMode}
+                  onChange={setViewMode}
+                  items={[
+                    { value: "list", label: "List", icon: "list" },
+                    { value: "grid", label: "Cards", icon: "grid" },
+                  ]}
+                />
+              </>
+            )}
+          </div>
+
+          <div className="ct-status rv" style={{ "--i": 1 } as React.CSSProperties}>
+            <Segmented size="sm" label="Lead status" value={activeTab} onChange={setActiveTab} items={quickTabs.map(({ value, short, count }) => ({ value, label: short, count }))} />
+          </div>
+
+          {activeChips.length ? (
+            <div className="lp-chips">
+              {activeChips.map((chip) => (
+                <button key={chip.key} type="button" className="filter-chip" onClick={chip.clear}>
+                  {chip.label}
+                  <TplIcon name="close" size={13} stroke={2.4} />
+                </button>
+              ))}
+              <button type="button" className="btn sm ghost" onClick={clearLeadFilters}>
+                Clear all
+              </button>
+            </div>
+          ) : null}
+
+          {selectedLeads.size > 0 && !isMobile ? (
+            <div className="bulkbar">
+              <TCheckbox checked mixed={!allSelected} onChange={() => setSelectedLeads(new Set())} label="Clear selection" />
+              <span className="grow">{selectedLeads.size} selected</span>
+              <button type="button" className="btn sm outline" onClick={handleBulkEmail}>
+                <TplIcon name="mail" size={15} /> Email
+              </button>
+              {canUpdateLeads ? (
+                <button type="button" className="btn sm outline" onClick={() => setIsBulkTagsOpen(true)}>
+                  <TplIcon name="tag" size={15} /> Add Tags
+                </button>
+              ) : null}
+              {canUpdateLeads ? (
+                <button type="button" className="btn sm outline" onClick={() => setIsBulkAssignOpen(true)}>
+                  <TplIcon name="userPlus" size={15} /> Assign
+                </button>
+              ) : null}
+              {canUpdateLeads ? (
+                <TSelect
+                  value=""
+                  align="end"
+                  label="Change status"
+                  onChange={(value: string) => value && bulkActionLoading !== "status" && void handleBulkStatusUpdate(value as Lead["status"])}
+                  options={[{ value: "", label: "Status", icon: "refresh" }, ...leadStatuses.map((status) => ({ value: status.id, label: status.name }))]}
+                />
+              ) : null}
+              {canUpdateLeads ? (
+                <TSelect
+                  value=""
+                  align="end"
+                  label="Change temperature"
+                  onChange={(value: string) => value && bulkActionLoading !== "temperature" && void handleBulkTemperatureUpdate(value as LeadTemperature)}
+                  options={[
+                    { value: "", label: "Temp", icon: "bolt" },
+                    { value: LeadTemperature.HOT, label: "Hot" },
+                    { value: LeadTemperature.WARM, label: "Warm" },
+                    { value: LeadTemperature.COLD, label: "Cold" },
+                  ]}
+                />
+              ) : null}
+              <button type="button" className="btn sm outline" onClick={handleBulkExport}>
+                <TplIcon name="download" size={15} /> Export
+              </button>
+              {canDeleteLeads ? (
+                <button type="button" className="btn sm danger" onClick={() => void handleBulkDelete()}>
+                  <TplIcon name="trash" size={15} /> Delete
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {leadBody}
+
+          <TplPager
+            page={1}
+            pages={1}
+            onPage={() => undefined}
+            disabled={loading}
+            summary={
+              <>
+                Showing <b>{filteredLeads.length}</b> of <b>{leads.length}</b> lead{leads.length === 1 ? "" : "s"}
+              </>
+            }
+          />
+        </Card>
+      </div>
+
+      <section className="lp-insights" aria-label="Lead analytics">
+        <Card d={420}>
+          <CardHead title="Lead Activity" sub="Last 7 days" />
+          {activityDays.some((day) => day.count > 0) ? (
+            <div role="img" aria-label={`Leads created in the last seven days: ${activityDays.map((day) => `${day.label} ${day.count}`).join(", ")}`}>
+              <AreaChart labels={activityDays.map((day) => day.label)} series={[{ name: "Leads", values: activityDays.map((day) => day.count), color: "var(--accent)", fill: true }]} height={150} zero />
+            </div>
+          ) : (
+            <Empty icon="chart" title="No new leads this week" body="New leads appear here day by day." />
           )}
+        </Card>
 
-        </>
+        <Card d={480}>
+          <CardHead title="Conversion Rate" sub="Won, open and lost leads" />
+          <div className="src-body" role="img" aria-label={`${wonRate}% won, ${wonCount} won, ${openCount} open, ${lostCount} lost`}>
+            <Donut data={conversionDonut} colors={conversionColors} size={132} stroke={18}>
+              <span className="donut-txt">
+                <small>Won</small>
+                <strong>{wonRate}%</strong>
+              </span>
+            </Donut>
+            <ul className="src-legend">
+              {conversionDonut.map((item, index) => (
+                <li key={item.name} style={{ "--i": index } as React.CSSProperties}>
+                  <i className="sw" style={{ background: conversionColors[index] }} />
+                  <span>{item.name}</span>
+                  <b>{item.v}</b>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Card>
+
+        <Card d={540}>
+          <CardHead title="Top Sources" sub="Where most leads come from" />
+          {leadSourceSummary.length ? (
+            <ul className="lp-rows">
+              {leadSourceSummary.slice(0, 3).map(([source, count], index) => {
+                const percentage = leads.length ? Math.round((count / leads.length) * 100) : 0;
+                return (
+                  <li key={source}>
+                    <button type="button" className="lp-row" onClick={() => setSelectedSource(source)} style={{ "--kc": SRC_COLORS[index % SRC_COLORS.length] } as React.CSSProperties}>
+                      <span className="lp-ic">
+                        <TplIcon name="globe" size={16} />
+                      </span>
+                      <span>
+                        <strong>{getSourceInfo(source).name}</strong>
+                        <TProgress value={percentage} color={SRC_COLORS[index % SRC_COLORS.length]} thin />
+                      </span>
+                      <b>{count}</b>
+                      <em>{percentage}%</em>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="lp-muted">Sources appear as leads are added.</p>
+          )}
+        </Card>
+
+        <Card d={600}>
+          <CardHead title="Recent Leads" sub="The newest enquiries">
+            <button type="button" className="btn sm ghost" onClick={() => { setActiveTab("all"); setSearchQuery(""); }}>
+              View All
+            </button>
+            {canCreateLeads ? (
+              <button type="button" className="icon-btn sm" onClick={openNewLead} aria-label="Add New Lead" data-tip="Add New Lead">
+                <TplIcon name="plus" size={16} />
+              </button>
+            ) : null}
+          </CardHead>
+          {recentLeads.length ? (
+            <ul className="lp-rows">
+              {recentLeads.map((lead) => {
+                const name = leadName(lead);
+                return (
+                  <li key={lead.id}>
+                    <button type="button" className="lp-row" onClick={() => openLeadPanel(lead)}>
+                      <TAvatar name={name} hue={hueOf(name)} size={32} />
+                      <span>
+                        <strong>{name}</strong>
+                        <small>{getStatusInfo(lead.status).name}</small>
+                      </span>
+                      <em>{new Date(lead.createdAt).toLocaleDateString()}</em>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="lp-muted">Recent leads appear here.</p>
+          )}
+        </Card>
+      </section>
+
+      {isMobile && selectedLeads.size > 0 && (
+        <div className="bulkbar lp-mobile-bulk">
+          <span className="grow">{selectedLeads.size} selected</span>
+          <button type="button" className="btn sm outline" onClick={handleBulkEmail}>
+            <TplIcon name="mail" size={15} /> Email
+          </button>
+          {canUpdateLeads ? (
+            <button type="button" className="btn sm outline" onClick={() => setIsBulkAssignOpen(true)}>
+              <TplIcon name="userPlus" size={15} /> Assign
+            </button>
+          ) : null}
+          {canDeleteLeads ? (
+            <button type="button" className="btn sm danger" onClick={() => void handleBulkDelete()}>
+              <TplIcon name="trash" size={15} /> Delete
+            </button>
+          ) : null}
+          <button type="button" className="icon-btn sm" onClick={() => setSelectedLeads(new Set())} aria-label="Clear selection">
+            <TplIcon name="close" size={15} />
+          </button>
+        </div>
       )}
-
       {/* Dialogs */}
       <input
         ref={importFileInputRef}
@@ -6584,7 +5780,7 @@ const AllLeads = () => {
         defaultRecipientName={emailComposerTarget?.name || null}
         leadId={emailComposerTarget?.leadId}
       />
-    </div>
+    </TplPage>
   );
 };
 

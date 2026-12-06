@@ -21,6 +21,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
+import { isDemoPath } from "@/features/demo/DemoContext";
+import { DemoNotificationBell } from "./DemoNotificationBell";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { setDeviceFollowsSystemTheme, syncLegacyThemeStorage } from "@/lib/workspace-theme";
@@ -237,7 +239,7 @@ export function WorkspaceTopBar({ onOpenSearch, onCreate, onSave, onExport }: Wo
 
       <div className="pl-top-actions">
         <ThemeSwitch />
-        <NotificationBell buttonClassName="pl-bell" />
+        {isDemoPath(location.pathname) ? <DemoNotificationBell buttonClassName="pl-bell" /> : <NotificationBell buttonClassName="pl-bell" />}
         <Link to={hrefFor("/settings")} className="pl-icon-btn is-gear" aria-label="Settings" style={{ "--i": 2 } as React.CSSProperties}>
           <Settings size={22} strokeWidth={1.9} aria-hidden />
         </Link>

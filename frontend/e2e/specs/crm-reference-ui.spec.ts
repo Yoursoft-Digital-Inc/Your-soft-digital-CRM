@@ -1110,6 +1110,9 @@ for (const width of [390, 768, 1366]) {
       return route.fallback();
     });
     await page.goto("/letterbox");
+    // On phones the first-visit privacy banner covers the lower part of the screen; answer it first.
+    const rejectOptional = page.getByRole("button", { name: "Reject optional" });
+    if (await rejectOptional.isVisible({ timeout: 3000 }).catch(() => false)) await rejectOptional.click();
     await page.getByText("Inspection schedule", { exact: true }).first().click();
     for (const name of ["Reply", "Reply All", "Forward"]) {
       const button = page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();

@@ -12,6 +12,8 @@ const frontend = fileURLToPath(new URL('../', import.meta.url));
 const proxy = (get) => new Proxy({}, { get: (_, key) => key === '__esModule' ? true : get(key) });
 let state;
 let mounted;
+// The Planora kit has no app imports of its own, so the real components are bundled in below.
+const planoraKit = {};
 
 function mockedRequire(name) {
   if (name === 'framer-motion') return { motion: proxy((tag) => tag), AnimatePresence: ({ children }) => children };
@@ -33,6 +35,7 @@ function mockedRequire(name) {
       return Promise.resolve().then(() => state.api[method](...args));
     });
   }
+  if (name in planoraKit) return planoraKit[name];
   if (name.startsWith('@/')) throw new Error(`Unmocked module: ${name}`);
   return require(name);
 }
@@ -40,7 +43,7 @@ function mockedRequire(name) {
 async function compile(entry, exports = []) {
   const result = await build({
     absWorkingDir: frontend, entryPoints: [entry], bundle: true, write: false,
-    format: 'cjs', platform: 'node', tsconfig: 'tsconfig.app.json',
+    format: 'cjs', platform: 'node', tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' },
     external: ['react', 'react/jsx-runtime', 'react-router-dom', 'framer-motion', 'recharts', '@/*'],
     plugins: [{ name: 'test-only-exports', setup(builder) {
       if (!exports.length) return;
@@ -57,6 +60,11 @@ async function compile(entry, exports = []) {
 const { default: IntegrationsPage } = await compile('src/pages/integrations/IntegrationsPage.tsx');
 const { default: WhatsAppIntegrationPage } = await compile('src/pages/integrations/WhatsAppIntegrationPage.tsx');
 const { getIntegrationCatalog, integrations } = await compile('src/pages/integrations/data.ts');
+for (const file of ['Icon.tsx', 'ui.tsx', 'Charts.tsx', 'format.ts']) {
+  const kit = await compile(`src/components/planora/tpl/${file}`);
+  // esbuild hands a default import over as the module itself, so a module with a default export is also that component.
+  planoraKit[`@/components/planora/tpl/${file.replace(/\.tsx?$/, '')}`] = kit.default ? Object.assign((props) => kit.default(props), kit) : kit;
+}
 const { default: ReportsPage } = await compile('src/pages/reports/ReportsPage.tsx');
 const help = await compile('src/pages/HelpCenter.tsx', ['kbArticles', 'faqItems', 'quickStartCards', 'keyboardShortcuts', 'roofingWorkflows']);
 const emptySummary = { totalProjects: 0, completedProjects: 0, cancelledProjects: 0, openProjects: 0, totalRevenue: 0, winRate: 0, avgDealCycle: 0, avgDealSize: 0 };

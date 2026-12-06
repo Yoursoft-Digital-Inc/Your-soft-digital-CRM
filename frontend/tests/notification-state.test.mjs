@@ -32,6 +32,7 @@ async function compile(entry) {
     plugins: [{ name: 'notification-mocks', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) => path in mocks ? { path, namespace: 'mock' } : undefined);
       builder.onLoad({ filter: /.*/, namespace: 'mock' }, ({ path }) => ({ contents: mocks[path], loader: 'js' }));
+      builder.onLoad({ filter: /\.css$/ }, () => ({ contents: '', loader: 'js' }));
       builder.onLoad({ filter: /\/Notifications\.tsx$/ }, async ({ path }) => ({
         contents: `${await readFile(path, 'utf8')}\nexport { normalise };`, loader: 'tsx',
       }));

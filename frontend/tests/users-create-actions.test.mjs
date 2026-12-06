@@ -47,13 +47,14 @@ const mocks = {
     export const motion = new Proxy({}, { get: (_, tag) => tag });`,
   'react-router-dom': `import React from 'react';
     export const useLocation = () => ({ pathname: globalThis.usersActionTest.path });
+    export const useInRouterContext = () => true;
     export const Link = ({ to, ...props }) => React.createElement('a', { href: to, ...props });`,
 };
 async function compile(entry) {
   const result = await build({
     absWorkingDir: fileURLToPath(new URL('../', import.meta.url)), entryPoints: [entry],
     bundle: true, write: false, format: 'cjs', platform: 'node', target: 'node20',
-    tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime'],
+    tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' }, external: ['react', 'react/jsx-runtime'],
     plugins: [{ name: 'users-action-mocks', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) =>
         path in mocks || path.startsWith('@/components/ui/') ? { path, namespace: 'mock' } : undefined);
@@ -81,6 +82,8 @@ beforeEach(() => {
     setItem: (key, value) => memory.set(key, String(value)) };
   globalThis.window = new EventTarget();
   window.localStorage = localStorage;
+  window.setTimeout = () => 0;
+  window.clearTimeout = () => {};
   localStorage.setItem('employee', JSON.stringify({ id: 'qa-admin', role: { name: 'admin' } }));
   globalThis.usersActionTest = {
     path: '/users', mobile: false, calls: [], toasts: [], genericCreates: 0, failure: false, sent: true,

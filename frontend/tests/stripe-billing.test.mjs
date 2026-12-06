@@ -71,7 +71,16 @@ function mockedRequire(name) {
   return require(name);
 }
 async function compile(entry) {
-  const result = await build({ absWorkingDir: frontend, entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'cjs', tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime', 'axios', 'react-router-dom', 'framer-motion', 'lucide-react', 'next-themes', '@/*'] });
+  const result = await build({ absWorkingDir: frontend, entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'cjs', tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime', 'axios', 'react-router-dom', 'framer-motion', 'lucide-react', 'next-themes', '@/*'],
+    loader: { '.css': 'empty' },
+    plugins: [{ name: 'planora-kit', setup(builder) {
+      // The Planora kit only imports itself, so bundle it for real instead of mocking it.
+      builder.onResolve({ filter: /^@\/components\/planora\// }, async ({ path: spec }) => {
+        const result = await builder.resolve(spec.replace(/^@\//, './src/'), { resolveDir: frontend, kind: 'import-statement' });
+        return { path: result.path };
+      });
+    } }],
+  });
   const module = { exports: {} };
   new Function('require', 'module', 'exports', result.outputFiles[0].text)(mockedRequire, module, module.exports);
   return module.exports;

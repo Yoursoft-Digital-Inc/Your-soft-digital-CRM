@@ -20,7 +20,7 @@ test('actual account status is preserved independently of legacy invitation gues
 });
 
 test('invitation panel is honest when the backend has no invitation-history contract', () => {
-  const panel = source.slice(source.indexOf('<h3>Recent Invites</h3>'), source.indexOf('<section className="user-management-reference-help">'));
+  const panel = source.slice(source.indexOf('title="Recent Invites"'), source.indexOf('className="tm-side-card tm-help"'));
   assert.match(panel, /Invitation history is not available\./);
   assert.doesNotMatch(panel, /Demo Admin|pendingInvites|View All Invites|>Pending</);
   assert.doesNotMatch(source, /Pending Invites/);

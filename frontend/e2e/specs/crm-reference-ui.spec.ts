@@ -914,9 +914,8 @@ for (const width of [390, 640, 768, 1280, 1440]) {
     expect(await cards.locator(":scope > *").first().evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(240);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);
     await testInfo.attach(`employees-${width}.png`, { body: await page.screenshot(), contentType: "image/png" });
-    const add = width < 768
-      ? page.getByTestId("employees-page").getByRole("button", { name: "Add Employee", exact: true }).filter({ visible: true })
-      : page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true });
+    // The Planora top bar keeps the page's Add Employee action at every width.
+    const add = page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Employee", exact: true });
     await add.click();
     const dialog = page.getByRole("dialog", { name: "Add New Employee" });
     await expect(dialog).toBeVisible();

@@ -1,0 +1,521 @@
+/* File Manager on the Planora template.
+   Layout: template Inbox folders card (views, file types, storage) beside a
+   template Contacts-style card (toolbar, bulkbar, table / tile grid).
+   Fresh `fmx-` prefix so the old `.file-manager-*` reference rules in
+   crm-reference-system.css never bleed in. Tokens only (light + dark). */
+
+.pl-tpl .fmx-crumbs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.pl-tpl .fmx-crumbs button {
+  font-weight: 500;
+  color: inherit;
+  transition: color 0.2s;
+}
+.pl-tpl .fmx-crumbs button:hover,
+.pl-tpl .fmx-crumbs button.on {
+  color: var(--accent);
+}
+.pl-tpl .fmx-crumbs button.on {
+  font-weight: 700;
+}
+.pl-tpl .fmx-crumb-note {
+  color: var(--muted);
+}
+
+/* ---------- two-card body ---------- */
+.pl-tpl .fmx {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  min-width: 0;
+}
+.pl-tpl .fmx > * {
+  min-width: 0;
+}
+.pl-tpl .fmx-side {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 18px;
+}
+.pl-tpl .fmx-nav {
+  margin-top: 0;
+}
+.pl-tpl .fmx-storage {
+  margin-top: 16px;
+}
+.pl-tpl .fmx-storage-line {
+  margin: 8px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pl-tpl .fmx-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.pl-tpl .fmx-breakdown li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  min-width: 0;
+}
+.pl-tpl .fmx-breakdown i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--lt);
+  flex-shrink: 0;
+}
+.pl-tpl .fmx-breakdown span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .fmx-breakdown b {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.pl-tpl .fmx-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 6px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.pl-tpl .fmx-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pl-tpl .fmx-owner > div {
+  min-width: 0;
+  display: grid;
+}
+.pl-tpl .fmx-owner strong,
+.pl-tpl .fmx-owner small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .fmx-owner strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.pl-tpl .fmx-owner small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ---------- main card ---------- */
+.pl-tpl .fmx-main {
+  padding: 0;
+  overflow: hidden;
+  min-height: 460px;
+}
+.pl-tpl .fmx-toolbar {
+  padding: 18px 20px 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pl-tpl .fmx-toolbar .search-input {
+  flex: 1 1 240px;
+  max-width: 380px;
+  min-width: 0;
+}
+.pl-tpl .fmx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px 12px;
+}
+.pl-tpl .fmx-bulk {
+  margin: 0 20px 12px;
+}
+.pl-tpl .fmx-body {
+  padding: 4px 20px 22px;
+}
+.pl-tpl .fmx-section + .fmx-section {
+  margin-top: 22px;
+}
+.pl-tpl .fmx-sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.pl-tpl .fmx-sec h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pl-tpl .fmx-sec span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- tiles ---------- */
+.pl-tpl .fmx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+.pl-tpl .fmx-tile {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--r-md, 18px);
+  border: 1px solid var(--line);
+  background: var(--card);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    border-color 0.2s;
+}
+.pl-tpl .fmx-tile:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  box-shadow: var(--shadow-lift);
+}
+.pl-tpl .fmx-tile.sel {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.pl-tpl .fmx-tile.trash {
+  cursor: default;
+}
+.pl-tpl .fmx-cover {
+  position: relative;
+  height: 118px;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  overflow: hidden;
+}
+.pl-tpl .fmx-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pl-tpl .fmx-folder .fmx-cover:not(.office) img {
+  object-fit: contain;
+  padding: 10px 18px 0;
+  background: linear-gradient(180deg, var(--accent-soft), var(--soft));
+}
+.pl-tpl .fmx-cover-ic {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ft, var(--accent)) 14%, var(--card));
+  color: var(--ft, var(--accent));
+}
+.pl-tpl .fmx-ext {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: var(--card);
+  color: var(--ft, var(--accent));
+}
+.pl-tpl .fmx-check,
+.pl-tpl .fmx-menu {
+  position: absolute;
+  top: 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pl-tpl .fmx-check {
+  left: 10px;
+}
+.pl-tpl .fmx-menu {
+  right: 8px;
+  border-radius: 10px;
+  background: var(--card);
+}
+.pl-tpl .fmx-tile:hover .fmx-check,
+.pl-tpl .fmx-tile:hover .fmx-menu,
+.pl-tpl .fmx-tile:focus-within .fmx-check,
+.pl-tpl .fmx-tile:focus-within .fmx-menu,
+.pl-tpl .fmx-tile.sel .fmx-check {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pl-tpl .fmx-check,
+  .pl-tpl .fmx-menu {
+    opacity: 1;
+  }
+}
+.pl-tpl .fmx-tile-body {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px 12px;
+  min-width: 0;
+}
+.pl-tpl .fmx-tile-body strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .fmx-tile-body small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pl-tpl .fmx-tile-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  min-width: 0;
+}
+.pl-tpl .fmx-tile-foot .grow {
+  flex: 1;
+}
+.pl-tpl .fmx-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--ct) 13%, var(--card));
+  color: var(--ct);
+}
+.pl-tpl .fmx-star {
+  color: var(--muted);
+}
+.pl-tpl .fmx-star.on {
+  color: var(--amber);
+}
+.pl-tpl .fmx-star.on svg {
+  fill: currentColor;
+}
+
+/* ---------- list view ---------- */
+.pl-tpl .fmx-table .fmx-name > div {
+  min-width: 0;
+}
+.pl-tpl .fmx-table .fmx-name strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .fmx-thumb {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: contain;
+  background: var(--accent-soft);
+}
+.pl-tpl .fmx-thumb.ic {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ft) 14%, var(--card));
+  color: var(--ft);
+}
+.pl-tpl .fmx-starred {
+  color: var(--amber);
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.pl-tpl .fmx-muted {
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.pl-tpl .fmx-row-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.pl-tpl .fmx-row-actions > * {
+  vertical-align: middle;
+}
+
+/* ---------- empty ---------- */
+.pl-tpl .fmx-empty {
+  padding: 34px 16px 40px;
+}
+.pl-tpl .fmx-empty-art {
+  width: 170px;
+  height: auto;
+  margin-bottom: 6px;
+}
+.pl-tpl .fmx-empty p {
+  max-width: 440px;
+}
+.pl-tpl .fmx-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- drag overlay (outside .pl-tpl, shadcn tokens) ---------- */
+.fmx-drag-card {
+  padding: 44px 48px;
+  border-radius: 28px;
+  border: 2px dashed hsl(var(--primary));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+.fmx-drag-card h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.fmx-drag-card p {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+}
+.fmx-drag-ic {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .pl-tpl .fmx {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The template hides .ib-folders below 1082px (Inbox has a select instead);
+     here the card stays and turns into a compact strip. */
+  .pl-tpl .fmx > .fmx-side.ib-folders {
+    display: grid !important;
+  }
+  .pl-tpl .fmx-side {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px 18px;
+  }
+  .pl-tpl .fmx-side > .ib-sec {
+    display: none;
+  }
+  .pl-tpl .fmx-nav {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pl-tpl .fmx-nav .ib-folder {
+    flex-shrink: 0;
+  }
+  .pl-tpl .fmx-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-content: start;
+  }
+  .pl-tpl .fmx-labels .ib-label {
+    background: var(--soft);
+  }
+  .pl-tpl .fmx-storage {
+    margin-top: 0;
+  }
+  .pl-tpl .fmx-owner {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .pl-tpl .fmx-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Usage is already in the Storage Used KPI ring above. */
+  .pl-tpl .fmx-storage {
+    display: none;
+  }
+  .pl-tpl .fmx-toolbar {
+    padding: 14px 14px 10px;
+  }
+  .pl-tpl .fmx-toolbar .search-input {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .pl-tpl .fmx-toolbar .grow {
+    display: none;
+  }
+  .pl-tpl .fmx-toolbar .select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .pl-tpl .fmx-toolbar .select span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pl-tpl .fmx-filters {
+    padding: 0 14px 10px;
+  }
+  .pl-tpl .fmx-bulk {
+    margin: 0 14px 10px;
+    flex-wrap: wrap;
+  }
+  .pl-tpl .fmx-body {
+    padding: 4px 14px 18px;
+  }
+  .pl-tpl .fmx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pl-tpl .fmx-cover {
+    height: 96px;
+  }
+  .pl-tpl .fmx-table .fmx-name strong {
+    max-width: 170px;
+  }
+}
+@media (max-width: 420px) {
+  .pl-tpl .fmx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

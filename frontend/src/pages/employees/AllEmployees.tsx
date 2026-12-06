@@ -1,20 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import {
-  Plus,
-  Download,
-  Upload,
-  Trash2,
-  Users,
-  Mail,
-  UserPlus,
-  Filter,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Building2,
-} from 'lucide-react';
+import { format } from 'date-fns';
+import { Avatar, Card, Checkbox as TplCheckbox, Chip, Menu, Ring } from '@/components/planora/tpl/ui';
+import Illustration from '@/components/planora/tpl/Illustrations';
+import { hueFrom } from '@/components/planora/utils';
+import { Icon, TplEmpty, TplKpis, TplLoading, TplPage } from '@/pages/workspace-tpl/parts';
+import { TeamCardHead, TeamHead } from './team-kit';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useCanPerformAction } from '@/hooks/usePermissionAccess';
@@ -29,8 +20,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  EmployeeStats,
-  EmployeeCard,
   EmployeeTable,
   EmployeeFilters,
   AddEmployeeDialog,
@@ -39,6 +28,8 @@ import {
   Employee,
   EmployeeStatus,
   EmploymentType,
+  getEmployeeStatusConfig,
+  getEmploymentTypeConfig,
 } from '@/components/employees';
 import {
   PullToRefreshIndicator,
@@ -49,7 +40,7 @@ import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/au
 import { getDepartments, getEmployees } from '@/features/users';
 import { isDemoPath } from '@/features/demo/demo-safety';
 import { demoEmployees } from '@/features/demo/demo-data';
-import './all-employees-rail.css';
+import './team-planora.css';
 import api from '@/lib/axios';
 import { API_ORIGIN } from '@/services/api/config';
 import {
@@ -242,28 +233,98 @@ const getErrorMessage = (error: unknown, fallback: string) => {
   return fallback;
 };
 
-const EmployeeReferencePeopleArt = () => (
-  <svg viewBox="0 0 200 130" fill="none" aria-hidden="true">
-    <circle cx="52" cy="46" r="16" fill="#6c5ce7" /><path d="M28 96q4-26 24-26t24 26Z" fill="#6c5ce7" /><circle cx="128" cy="50" r="13" fill="#8a6cf6" /><path d="M108 92q4-22 20-22t20 22Z" fill="#8a6cf6" /><circle cx="96" cy="42" r="26" fill="#fff" opacity=".35" /><circle cx="96" cy="42" r="20" fill="#b7a8f7" /><circle cx="96" cy="42" r="20" stroke="#5b48d6" strokeWidth="6" /><path d="m112 58 22 24" stroke="#5b48d6" strokeWidth="9" strokeLinecap="round" /><circle cx="90" cy="36" r="5" fill="#fff" opacity=".7" />
-  </svg>
-);
+const STATUS_TONE: Record<EmployeeStatus, string> = {
+  active: 'green',
+  inactive: 'muted',
+  'on-leave': 'amber',
+  probation: 'blue',
+};
 
-const EmployeeReferenceBriefcaseArt = () => (
-  <svg viewBox="0 0 200 140" fill="none" aria-hidden="true">
-    <path d="M20 40q14-18 34-8 16-12 28 4 14 2 10 16H16q-6-8 4-12ZM120 24q12-16 30-7 14-10 24 4 12 2 9 14h-66q-6-7 3-11Z" fill="#fff" opacity=".5" /><rect x="42" y="52" width="96" height="66" rx="10" fill="#6c5ce7" /><rect x="42" y="42" width="96" height="18" rx="9" fill="#8a6cf6" /><path d="M74 42q0-12 16-12t16 12" stroke="#5b48d6" strokeWidth="7" strokeLinecap="round" /><rect x="60" y="76" width="16" height="12" rx="3" fill="#b7a8f7" /><rect x="104" y="76" width="16" height="12" rx="3" fill="#b7a8f7" /><rect x="82" y="70" width="16" height="10" rx="3" fill="#dcd4f8" /><path d="M156 118V88q0-5 5-5h3q5 0 5 5v30Z" fill="#8a6cf6" /><path d="M163 84q-3-24 12-32 5 17-6 27Z" fill="#3aa85c" /><path d="M163 84q3-20-10-28-5 15 5 24Z" fill="#59c96f" /><path d="M163 86V66" stroke="#2f8f4e" strokeWidth="2.5" strokeLinecap="round" />
-  </svg>
-);
+const DEPARTMENT_TONES = ['var(--accent)', 'var(--teal)', 'var(--amber)', 'var(--pink)', 'var(--blue)', 'var(--green)'];
 
-const departmentRailTones = [
-  { background: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))', icon: 'fa-solid fa-code' },
-  { background: 'hsl(var(--success-soft))', color: 'hsl(var(--success-ink))', icon: 'fa-solid fa-pen-ruler' },
-  { background: 'hsl(var(--warning-soft))', color: 'hsl(var(--warning-ink))', icon: 'fa-solid fa-briefcase' },
-  { background: 'hsl(var(--pink-soft))', color: 'hsl(var(--pink))', icon: 'fa-solid fa-headset' },
-  { background: 'hsl(var(--info-soft))', color: 'hsl(var(--info-ink))', icon: 'fa-solid fa-chart-line' },
-  { background: 'hsl(var(--warning-soft))', color: 'hsl(var(--warning-ink))', icon: 'fa-solid fa-bullhorn' },
-];
+/** Template company card (Companies.jsx `.co-card`) for one crew or office employee. */
+const EmployeeDirectoryCard = ({
+  employee,
+  index,
+  selected,
+  onSelect,
+  onView,
+  onEdit,
+  onDelete,
+}: {
+  employee: Employee;
+  index: number;
+  selected: boolean;
+  onSelect: (selected: boolean) => void;
+  onView: (employee: Employee) => void;
+  onEdit: (employee: Employee) => void;
+  onDelete: (employee: Employee) => void;
+}) => {
+  const fullName = `${employee.firstName} ${employee.lastName}`.trim() || 'Unnamed employee';
+  const status = getEmployeeStatusConfig(employee.status);
+  const employment = getEmploymentTypeConfig(employee.employmentType);
+  const joined = employee.joinDate instanceof Date && !Number.isNaN(employee.joinDate.getTime())
+    ? format(employee.joinDate, 'MMM d, yyyy')
+    : '—';
+  const hue = hueFrom(fullName);
+  return (
+    <Card
+      as="article"
+      className={`co-card tm-emp-card${selected ? ' hl' : ''}`}
+      d={240 + Math.min(index, 8) * 50}
+      style={{ '--lc': `hsl(${hue} 70% 58%)` } as React.CSSProperties}
+      data-testid="employee-card"
+    >
+      <span className="co-band" aria-hidden="true" />
+      <div className="co-top rv" style={{ '--i': 0 } as React.CSSProperties}>
+        {employee.avatar ? (
+          <span className="avatar tm-emp-photo">
+            <img src={employee.avatar} alt={fullName} />
+          </span>
+        ) : (
+          <Avatar name={fullName} hue={hue} size={50} online={employee.status === 'active'} />
+        )}
+        <div className="co-name">
+          <h3>{fullName}</h3>
+          <small>{employee.position || 'Crew member'}</small>
+        </div>
+        <span className="tm-emp-tools">
+          <TplCheckbox checked={selected} onChange={onSelect} label={`Select ${fullName}`} />
+          <Menu
+            icon="dotsV"
+            label={`Actions for ${fullName}`}
+            items={[
+              { label: 'View Profile', icon: 'eye', run: () => onView(employee) },
+              { label: 'Edit Employee', icon: 'pencil', run: () => onEdit(employee) },
+              'divider',
+              { label: 'Delete', icon: 'trash', tone: 'danger', run: () => onDelete(employee) },
+            ]}
+          />
+        </span>
+      </div>
+      <div className="wtp-row rv" style={{ '--i': 1 } as React.CSSProperties}>
+        <span className="co-tag" style={{ '--hc': 'var(--accent)' } as React.CSSProperties}><i /> {employee.departmentName || 'Unassigned'}</span>
+        <Chip tone={STATUS_TONE[employee.status] || 'muted'} dot>{status?.label || employee.status}</Chip>
+      </div>
+      <ul className="tm-emp-contact rv" style={{ '--i': 2 } as React.CSSProperties}>
+        <li title={employee.email}><Icon name="mail" size={14} /><span>{employee.email || 'No email'}</span></li>
+        <li title={employee.phone}><Icon name="phone" size={14} /><span>{employee.phone || 'No phone'}</span></li>
+      </ul>
+      <dl className="co-stats rv" style={{ '--i': 3 } as React.CSSProperties}>
+        <div><dt>Joined</dt><dd>{joined}</dd></div>
+        <div><dt>Type</dt><dd>{employment?.label || '—'}</dd></div>
+      </dl>
+      <div className="co-foot rv" style={{ '--i': 4 } as React.CSSProperties}>
+        <span className="co-owner wtp-muted wtp-ellipsis">{employee.employeeId || 'No staff ID'}</span>
+        <button type="button" className="co-go tm-link" onClick={() => onView(employee)}>
+          View profile <Icon name="arrowRight" size={14} stroke={2.2} />
+        </button>
+      </div>
+    </Card>
+  );
+};
 
-const EmployeeReferenceOverview = ({
+const EmployeeOverviewRail = ({
   employees,
   departments,
   onViewDepartments,
@@ -280,120 +341,82 @@ const EmployeeReferenceOverview = ({
 }) => {
   const active = employees.filter((employee) => employee.status === 'active').length;
   const onLeave = employees.filter((employee) => employee.status === 'on-leave').length;
-  const activeShare = employees.length ? Math.round(active / employees.length * 100) : 0;
-  const leaveShare = employees.length ? Math.round(onLeave / employees.length * 100) : 0;
-  const presentDash = `${(activeShare * 2.764).toFixed(1)} 277`;
-  const leaveDash = `${(leaveShare * 2.764).toFixed(1)} 277`;
-  const leaveOffset = `${-(activeShare * 2.764).toFixed(1)}`;
+  const activeShare = employees.length ? active / employees.length : 0;
 
   return (
-    <aside className="ae-rail" aria-label="Employee overview">
-      <div className="ae-rail-card">
-        <h3 className="ae-rail-title">Team Overview</h3>
-        <div className="ae-overview">
-          <div className="ae-overview-rows">
-            <div>
-              <span className="ae-ov-ico" style={{ background: 'hsl(var(--primary-soft))', color: 'hsl(var(--primary))' }}><i className="fa-solid fa-users" aria-hidden="true" /></span>
-              <small>Total Employees</small>
-              <strong>{employees.length}</strong>
-            </div>
-            <div>
-              <span className="ae-ov-ico" style={{ background: 'hsl(var(--info-soft))', color: 'hsl(var(--info-ink))' }}><i className="fa-regular fa-user" aria-hidden="true" /></span>
-              <small>Active Employees</small>
-              <strong>{active}</strong>
-            </div>
-            <div>
-              <span className="ae-ov-ico" style={{ background: 'hsl(var(--success-soft))', color: 'hsl(var(--success-ink))' }}><i className="fa-regular fa-square-check" aria-hidden="true" /></span>
-              <small>Departments</small>
-              <strong>{departments.length}</strong>
-            </div>
-            <div>
-              <span className="ae-ov-ico" style={{ background: 'hsl(var(--warning-soft))', color: 'hsl(var(--warning-ink))' }}><i className="fa-regular fa-circle-check" aria-hidden="true" /></span>
-              <small>On Leave</small>
-              <strong>{onLeave}</strong>
-            </div>
-          </div>
-          <div className="ae-donut" aria-hidden="true">
-            <svg viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="44" fill="none" stroke="#ece9fb" strokeWidth="14" />
-              <circle cx="60" cy="60" r="44" fill="none" stroke="#6c5ce7" strokeWidth="14" strokeLinecap="round" strokeDasharray={presentDash} transform="rotate(-90 60 60)" />
-              <circle cx="60" cy="60" r="44" fill="none" stroke="#38bdf8" strokeWidth="14" strokeLinecap="round" strokeDasharray={leaveDash} strokeDashoffset={leaveOffset} transform="rotate(-90 60 60)" />
-              <circle cx="60" cy="60" r="30" fill="#ffffff" />
-              <text x="60" y="58" textAnchor="middle" fontSize="16" fontWeight="800" fill="#1f2a4a">{activeShare}%</text>
-              <text x="60" y="72" textAnchor="middle" fontSize="8" fontWeight="600" fill="#8a93a6">Active</text>
-            </svg>
-          </div>
+    <aside className="tm-stack tm-aside" aria-label="Employee overview">
+      <Card className="tm-side-card" d={260}>
+        <TeamCardHead title="Team Overview" sub="Crew and office headcount" />
+        <div className="tm-overview-body">
+          <Ring value={activeShare} size={92} stroke={9} color="var(--accent)">
+            <b className="tm-ring-val">{Math.round(activeShare * 100)}%</b>
+            <small className="tm-ring-sub">Active</small>
+          </Ring>
+          <ul className="tm-legend">
+            <li><i style={{ background: 'var(--accent)' }} />Total Employees <b>{employees.length}</b></li>
+            <li><i style={{ background: 'var(--green)' }} />Active Employees <b>{active}</b></li>
+            <li><i style={{ background: 'var(--teal)' }} />Departments <b>{departments.length}</b></li>
+            <li><i style={{ background: 'var(--amber)' }} />On Leave <b>{onLeave}</b></li>
+          </ul>
         </div>
-      </div>
+      </Card>
 
-      <div className="ae-rail-card">
-        <div className="ae-rail-head">
-          <h3 className="ae-rail-title">Departments</h3>
-          <button type="button" onClick={onViewDepartments} className="ae-view-all" style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            View All <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+      <Card className="tm-side-card" d={320}>
+        <TeamCardHead title="Departments">
+          <button type="button" className="link-btn" onClick={onViewDepartments}>
+            View All <Icon name="arrowRight" size={14} />
           </button>
-        </div>
-        <div className="ae-dept-list">
+        </TeamCardHead>
+        <div className="tm-dept-list">
           {departments.slice(0, 6).map((department, index) => {
-            const tone = departmentRailTones[index % departmentRailTones.length];
+            const count = department.employeeCount || 0;
             return (
               <button
                 key={department.id}
                 type="button"
-                className="ae-dept-row"
+                className="tm-dept-row"
+                aria-label={`${department.name} ${count} employees`}
                 onClick={() => onSelectDepartment(department.id)}
+                style={{ '--dc': DEPARTMENT_TONES[index % DEPARTMENT_TONES.length] } as React.CSSProperties}
               >
-                <span className="ae-dept-ico" style={{ background: tone.background, color: tone.color }}>
-                  <i className={tone.icon} aria-hidden="true" />
-                </span>
-                <small>{department.name}</small>
-                <em>{department.employeeCount || 0} employees</em>
-                <i className="fa-solid fa-chevron-right ae-dept-chev" aria-hidden="true" />
+                <span className="tm-dept-ic"><Icon name="briefcase" size={15} /></span>
+                <span className="tm-dept-name">{department.name}</span>
+                <em>{count} employees</em>
+                <Icon name="chevRight" size={14} />
               </button>
             );
           })}
-          {departments.length === 0 && <p style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>No departments yet.</p>}
+          {departments.length === 0 && <p className="tm-muted-note">No departments yet.</p>}
         </div>
-      </div>
+      </Card>
 
-      <div className="ae-rail-card">
-        <h3 className="ae-rail-title">Quick Actions</h3>
-        <div className="ae-quick">
-          <button type="button" className="ae-quick-btn" onClick={onAddEmployee}>
-            <i className="fa-regular fa-user-plus" aria-hidden="true" /> Add New Employee
+      <Card className="tm-side-card" d={380}>
+        <TeamCardHead title="Quick Actions" />
+        <div className="tm-quick">
+          <button type="button" className="tm-quick-btn" onClick={onAddEmployee}>
+            <Icon name="userPlus" size={16} /> <span>Add New Employee</span>
           </button>
-          <button type="button" className="ae-quick-btn" onClick={onExport}>
-            <i className="fa-regular fa-circle-down" aria-hidden="true" /> Download Directory
+          <button type="button" className="tm-quick-btn" onClick={onExport}>
+            <Icon name="download" size={16} /> <span>Download Directory</span>
           </button>
         </div>
-      </div>
+      </Card>
 
-      <div className="ae-help-card">
-        <div className="ae-help-art" aria-hidden="true">
-          <svg viewBox="0 0 70 70" fill="none">
-            <path d="M15 40a20 20 0 0 1 40 0" stroke="#6c5ce7" strokeWidth="6" strokeLinecap="round" fill="none" />
-            <rect x="11" y="38" width="10" height="16" rx="5" fill="#6c5ce7" />
-            <rect x="49" y="38" width="10" height="16" rx="5" fill="#6c5ce7" />
-            <path d="M55 52q0 10-14 10" stroke="#6c5ce7" strokeWidth="4" strokeLinecap="round" fill="none" />
-            <circle cx="40" cy="62" r="4" fill="#8a6cf6" />
-            <circle cx="26" cy="30" r="3" fill="#b7a8f7" />
-            <circle cx="44" cy="28" r="3" fill="#b7a8f7" />
-          </svg>
-        </div>
-        <div className="ae-help-tt">
+      <Card className="tm-side-card tm-help" d={440}>
+        <Illustration name="crewLadder" className="tm-help-art" />
+        <div>
           <strong>Need Help?</strong>
           <small>Contact HR Support</small>
         </div>
         <a
-          className="ae-help-btn"
+          className="icon-btn"
           href={`mailto:support@zodo.com?subject=${encodeURIComponent('HR support request')}`}
           title="Contact HR Support"
           aria-label="Contact HR Support"
-          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
         >
-          <i className="fa-solid fa-headset" aria-hidden="true" />
+          <Icon name="help" size={18} />
         </a>
-      </div>
+      </Card>
     </aside>
   );
 };
@@ -905,228 +928,185 @@ const AllEmployeesPage: React.FC = () => {
     },
   });
 
+  const hasActiveFilters = filters.departments.length > 0
+    || filters.statuses.length > 0
+    || filters.employmentTypes.length > 0;
+
   return (
-    <div className="content-area ae-page" data-testid="employees-page" data-workspace-create-event="zodo:employees-create" {...pullHandlers}>
-      <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
-      <div className="ae-body">
-        <div className="ae-main">
-        <section className="ae-hero">
-          <div className="ae-hero-art-left"><EmployeeReferencePeopleArt /></div>
-          <div className="ae-hero-copy">
-            <h1>All Employees</h1>
-            <p>Manage your team members and their information</p>
-          </div>
-          <div className="ae-hero-art-right"><EmployeeReferenceBriefcaseArt /></div>
-        </section>
+    <TplPage rootClass="tm-page tm-employees" testId="employees-page">
+      <div className="tm-pull" data-workspace-create-event="zodo:employees-create" {...pullHandlers}>
+        <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
+        <TeamHead title="All Employees" eyebrow="Team" sub="Crew leads, installers and office staff in one directory." />
 
-      <EmployeeFilters
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        viewMode={effectiveViewMode}
-        onViewModeChange={setViewMode}
-        departments={departments}
-        filters={filters}
-        onFiltersChange={setFilters}
-        sortBy={sortBy}
-        onSortChange={setSortBy}
-        toolbarActions={(
-          <>
-            <button type="button" className="ae-filters-btn" onClick={handleExport}>
-              <i className="fa-solid fa-download" aria-hidden="true" /> Export
-            </button>
-            <button type="button" className="ae-primary" onClick={openCreateEmployee}>
-              <i className="fa-solid fa-plus" aria-hidden="true" /> Add Employee
-            </button>
-          </>
-        )}
-      />
-
-      <div className="all-employees-reference-stats">
-        <EmployeeStats
-          totalEmployees={stats.totalEmployees}
-          activeEmployees={stats.activeEmployees}
-          onLeave={stats.onLeave}
-          departmentCount={departments.length}
+        <TplKpis
+          tiles={[
+            { id: 'total', label: 'Total Employees', value: stats.totalEmployees, icon: 'users', tone: 'accent', note: `${stats.newHires} new in 30 days` },
+            { id: 'active', label: 'Active', value: stats.activeEmployees, icon: 'checkCircle', tone: 'green' },
+            { id: 'leave', label: 'On Leave', value: stats.onLeave, icon: 'calendar', tone: 'amber' },
+            { id: 'departments', label: 'Departments', value: departments.length, icon: 'building', tone: 'teal' },
+          ]}
         />
-      </div>
 
-      {selectedIds.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          className="rounded-md border border-primary/20 bg-primary/10 p-4"
-        >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/20">
-              <Users className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <p className="font-medium text-foreground">
-                {selectedIds.length} employee{selectedIds.length !== 1 ? 's' : ''} selected
-              </p>
-              <p className="text-sm text-ink-2">
-                Select actions to perform on selected employees
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setSelectedIds([])}>
-              Clear Selection
-            </Button>
-            <Button variant="outline" size="sm" className="gap-1" onClick={handleBulkEmail}>
-              <Mail className="w-4 h-4" />
-              Send Email
-            </Button>
-            <Button variant="outline" size="sm" className="gap-1" onClick={handleExport}>
-              <Download className="w-4 h-4" />
-              Export
-            </Button>
-            <Button variant="destructive" size="sm" className="gap-1" onClick={handleBulkDelete}>
-              <Trash2 className="w-4 h-4" />
-              Delete
-            </Button>
-          </div>
-          </div>
-        </motion.div>
-      )}
+        <div className="tm-split">
+          <div className="tm-stack">
+            <Card className="tm-toolbar-card tm-ae-filters" d={200}>
+              <EmployeeFilters
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                viewMode={effectiveViewMode}
+                onViewModeChange={setViewMode}
+                departments={departments}
+                filters={filters}
+                onFiltersChange={setFilters}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                toolbarActions={(
+                  <button type="button" className="btn outline sm" onClick={handleExport}>
+                    <Icon name="download" size={15} /> Export
+                  </button>
+                )}
+              />
+            </Card>
 
-      {!isLoading && filteredEmployees.length > 0 ? (
-        effectiveViewMode === 'grid' ? (
-          <div className="ae-employee-grid" data-testid="employee-card-grid">
-            {filteredEmployees.map((employee, index) => (
-              isMobile ? (
-                <SwipeActionCard
-                  key={employee.id}
-                  onView={() => handleViewEmployee(employee)}
-                  onDelete={() => handleDeleteEmployee(employee)}
-                  onLongPress={() => handleSelectOne(employee.id, !selectedIds.includes(employee.id))}
-                  className={selectedIds.includes(employee.id) ? 'rounded-2xl ring-2 ring-primary/30' : undefined}
-                  primaryLabel="View"
-                  secondaryLabel="Delete"
-                >
-                  <EmployeeCard
-                    employee={employee}
+            {selectedIds.length > 0 && (
+              <div className="tm-bulk" role="region" aria-label="Selected employees">
+                <span className="tm-bulk-ic"><Icon name="users" size={18} /></span>
+                <div className="tm-bulk-copy">
+                  <strong>
+                    {selectedIds.length} employee{selectedIds.length !== 1 ? 's' : ''} selected
+                  </strong>
+                  <small>Select actions to perform on selected employees</small>
+                </div>
+                <div className="tm-bulk-actions">
+                  <button type="button" className="btn ghost sm" onClick={() => setSelectedIds([])}>Clear Selection</button>
+                  <button type="button" className="btn outline sm" onClick={handleBulkEmail}>
+                    <Icon name="mail" size={15} /> Send Email
+                  </button>
+                  <button type="button" className="btn outline sm" onClick={handleExport}>
+                    <Icon name="download" size={15} /> Export
+                  </button>
+                  <button type="button" className="btn sm tm-danger" onClick={handleBulkDelete}>
+                    <Icon name="trash" size={15} /> Delete
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {isLoading ? (
+              <Card d={240}>
+                <TplLoading label="Loading employees…" />
+              </Card>
+            ) : null}
+
+            {!isLoading && filteredEmployees.length > 0 ? (
+              effectiveViewMode === 'grid' ? (
+                <div className="co-grid tm-emp-grid" data-testid="employee-card-grid">
+                  {filteredEmployees.map((employee, index) => {
+                    const card = (
+                      <EmployeeDirectoryCard
+                        key={employee.id}
+                        employee={employee}
+                        index={index}
+                        selected={selectedIds.includes(employee.id)}
+                        onSelect={(selected) => handleSelectOne(employee.id, selected)}
+                        onView={handleViewEmployee}
+                        onEdit={handleEditEmployee}
+                        onDelete={handleDeleteEmployee}
+                      />
+                    );
+                    return isMobile ? (
+                      <SwipeActionCard
+                        key={employee.id}
+                        onView={() => handleViewEmployee(employee)}
+                        onDelete={() => handleDeleteEmployee(employee)}
+                        onLongPress={() => handleSelectOne(employee.id, !selectedIds.includes(employee.id))}
+                        primaryLabel="View"
+                        secondaryLabel="Delete"
+                      >
+                        {card}
+                      </SwipeActionCard>
+                    ) : card;
+                  })}
+                </div>
+              ) : (
+                <Card className="tm-list-card" d={240}>
+                  <EmployeeTable
+                    employees={filteredEmployees}
+                    selectedIds={selectedIds}
+                    onSelectAll={handleSelectAll}
+                    onSelectOne={handleSelectOne}
                     onView={handleViewEmployee}
                     onEdit={handleEditEmployee}
                     onDelete={handleDeleteEmployee}
-                    index={index}
                   />
-                </SwipeActionCard>
-              ) : (
-                <EmployeeCard
-                  key={employee.id}
-                  employee={employee}
-                  onView={handleViewEmployee}
-                  onEdit={handleEditEmployee}
-                  onDelete={handleDeleteEmployee}
-                  index={index}
-                />
+                </Card>
               )
-            ))}
+            ) : !isLoading ? (
+              <Card d={240}>
+                <TplEmpty
+                  icon="users"
+                  title="No employees found"
+                  body={searchQuery || hasActiveFilters
+                    ? 'No employees match your current filters. Try adjusting your search criteria.'
+                    : 'Get started by adding your first crew or office team member.'}
+                  action={searchQuery || hasActiveFilters ? (
+                    <button
+                      type="button"
+                      className="btn outline sm"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setFilters({ departments: [], statuses: [], employmentTypes: [] });
+                      }}
+                    >
+                      <Icon name="filter" size={15} /> Clear All Filters
+                    </button>
+                  ) : (
+                    <button type="button" className="btn accent sm" onClick={openCreateEmployee}>
+                      <Icon name="userPlus" size={15} /> Add Your First Employee
+                    </button>
+                  )}
+                />
+              </Card>
+            ) : null}
+
+            {!isLoading && filteredEmployees.length > 0 && (
+              <div className="tm-results">
+                <p>
+                  Showing {filteredEmployees.length} of {employees.length} employees
+                </p>
+                {hasActiveFilters ? (
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    onClick={() => setFilters({ departments: [], statuses: [], employmentTypes: [] })}
+                  >
+                    Clear filters
+                  </button>
+                ) : null}
+              </div>
+            )}
           </div>
-        ) : (
-          <EmployeeTable
-            employees={filteredEmployees}
-            selectedIds={selectedIds}
-            onSelectAll={handleSelectAll}
-            onSelectOne={handleSelectOne}
-            onView={handleViewEmployee}
-            onEdit={handleEditEmployee}
-            onDelete={handleDeleteEmployee}
+
+          <EmployeeOverviewRail
+            employees={employees}
+            departments={departments}
+            onViewDepartments={() => navigate(demoMode ? '/demo/employees/departments' : '/employees/departments')}
+            onSelectDepartment={(id) => setFilters((current) => ({ ...current, departments: [id] }))}
+            onAddEmployee={openCreateEmployee}
+            onExport={handleExport}
           />
-        )
-      ) : !isLoading ? (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center py-16 bg-card rounded-md border border-[rgba(15,23,42,0.06)]"
-        >
-          <div className="w-20 h-20 bg-soft rounded-full flex items-center justify-center mx-auto mb-4">
-            <Users className="w-10 h-10 text-muted-foreground" />
-          </div>
-          <h3 className="text-xl font-semibold text-foreground mb-2">
-            No employees found
-          </h3>
-          <p className="text-ink-2 mb-6 max-w-md mx-auto">
-            {searchQuery
-            || filters.departments.length > 0
-            || filters.statuses.length > 0
-            || filters.employmentTypes.length > 0
-              ? 'No employees match your current filters. Try adjusting your search criteria.'
-              : 'Get started by adding your first team member to the organization.'}
-          </p>
-          {!searchQuery
-          && filters.departments.length === 0
-          && filters.statuses.length === 0
-          && filters.employmentTypes.length === 0 && (
-            <Button
-              onClick={openCreateEmployee}
-              className="gap-2 bg-primary hover:bg-primary/90 text-white"
-            >
-              <UserPlus className="w-4 h-4" />
-              Add Your First Employee
-            </Button>
-          )}
-          {(searchQuery
-            || filters.departments.length > 0
-            || filters.statuses.length > 0
-            || filters.employmentTypes.length > 0) && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearchQuery('');
-                setFilters({ departments: [], statuses: [], employmentTypes: [] });
-              }}
-              className="gap-2"
-            >
-              <Filter className="w-4 h-4" />
-              Clear All Filters
-            </Button>
-          )}
-        </motion.div>
-      ) : null}
-
-      {!isLoading && filteredEmployees.length > 0 && (
-        <div className="flex items-center justify-between text-sm text-ink-2">
-          <p>
-            Showing {filteredEmployees.length} of {employees.length} employees
-          </p>
-          {filters.departments.length > 0
-          || filters.statuses.length > 0
-          || filters.employmentTypes.length > 0 ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setFilters({ departments: [], statuses: [], employmentTypes: [] })}
-            >
-              Clear filters
-            </Button>
-          ) : null}
         </div>
-      )}
-
-      </div>
-      <EmployeeReferenceOverview
-        employees={employees}
-        departments={departments}
-        onViewDepartments={() => navigate(demoMode ? '/demo/employees/departments' : '/employees/departments')}
-        onSelectDepartment={(id) => setFilters((current) => ({ ...current, departments: [id] }))}
-        onAddEmployee={openCreateEmployee}
-        onExport={handleExport}
-      />
       </div>
 
       {isMobile && (
-        <Button
+        <button
+          type="button"
           onClick={openCreateEmployee}
-          size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-primary text-white shadow-lg hover:bg-primary/90 md:hidden"
+          className="btn accent mobile-create-fab wtp-fab"
           aria-label="Add Employee"
         >
-          <Plus className="h-5 w-5" />
-        </Button>
+          <Icon name="plus" size={20} />
+        </button>
       )}
 
       <AddEmployeeDialog
@@ -1173,7 +1153,7 @@ const AllEmployeesPage: React.FC = () => {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteEmployee}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete Employee
             </AlertDialogAction>
@@ -1197,14 +1177,14 @@ const AllEmployeesPage: React.FC = () => {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmBulkDelete}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete {selectedIds.length} Employee{selectedIds.length !== 1 ? 's' : ''}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </TplPage>
   );
 };
 

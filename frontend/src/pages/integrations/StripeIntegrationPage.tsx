@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ArrowLeft, CreditCard, ExternalLink, Loader2, RefreshCw, Unplug } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useHasPermission } from "@/hooks/usePermissionAccess";
 import { isDemoPath, showDemoBlockedToast } from "@/features/demo/demo-safety";
 import { useSettingsConfirmation } from "@/features/settings/components/useSettingsConfirmation";
@@ -97,38 +96,55 @@ export default function StripeIntegrationPage() {
   const status = demo ? "Demo preview" : loading ? "Checking Stripe" : !canView ? "Access restricted"
     : !connection ? "Status unavailable" : !connection.available ? "Platform setup required"
       : !connection.connected ? "Not connected" : connection.readyForPayments ? "Ready to accept payments" : "Account needs attention";
+  const statusTone = demo ? "accent" : loading ? "blue" : !canView || !connection ? "muted"
+    : !connection.available ? "amber" : !connection.connected ? "muted" : connection.readyForPayments ? "green" : "amber";
+  const note: CSSProperties = { fontSize: 13, lineHeight: 1.55, color: "var(--muted)", marginTop: 10 };
+  // Planora template markup (`.page-head`, `.card`, `.chip`, `.btn`) from the
+  // global template styles, so this page needs no page stylesheet of its own.
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="crm-module-header border-b border-border bg-card px-4 py-4 sm:px-6">
-        <div className="crm-toolbar-row">
-          <div className="flex min-w-0 items-center gap-3"><CreditCard className="shrink-0 text-[#635BFF]" size={22} /><h1 className="crm-toolbar-title">Stripe Payments</h1></div>
-          <Link to={`${demo ? "/demo" : ""}/workspace/integrations`} className="crm-toolbar-button"><ArrowLeft size={16} />Integrations</Link>
+    <div className="pl-tpl">
+      <div className="main quick settled" style={{ "--base": "0ms", "--stagger": 0.32, paddingBottom: 34 } as CSSProperties}>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 22, maxWidth: 880 }}>
+          <header className="page-head">
+            <div>
+              <span className="page-eyebrow">Integrations / Payments</span>
+              <h1>Stripe Payments</h1>
+              <p>Collect homeowner and insurance invoice payments through your company&apos;s own Stripe account.</p>
+            </div>
+            <div className="page-actions">
+              <Link to={`${demo ? "/demo" : ""}/workspace/integrations`} className="btn outline"><ArrowLeft size={16} />Integrations</Link>
+            </div>
+          </header>
+          <section className="card" aria-labelledby="stripe-connection-heading" style={{ background: "linear-gradient(150deg, color-mix(in srgb, #635BFF 11%, var(--card)), var(--card) 62%)" }}>
+            <header className="card-head">
+              <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
+                <span className="logo" style={{ width: 48, height: 48, "--lc": "#635BFF" } as CSSProperties} aria-hidden="true"><CreditCard size={22} /></span>
+                <div style={{ minWidth: 0 }}>
+                  <h3 id="stripe-connection-heading">Customer invoice payments</h3>
+                  <p role="status"><span className={`chip sm ${statusTone}`}>{status}</span></p>
+                </div>
+              </div>
+              {!demo && canView && <div className="card-actions"><button type="button" className="icon-btn" aria-label="Refresh Stripe status" disabled={loading || busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={16} className={loading ? "spin" : ""} /></button></div>}
+            </header>
+            {connection?.mode === "test" && <p style={{ ...note, color: "var(--amber)", fontWeight: 650 }}>Test mode. Test payments do not transfer real money.</p>}
+            {connection?.accountId && <p style={{ ...note, wordBreak: "break-all" }}>Stripe account: {connection.accountId}</p>}
+            {connection?.connected && <p style={note}>Payouts: {connection.payoutsEnabled ? "Enabled" : "Not enabled. Review requirements in Stripe."}</p>}
+            {connection?.reason && <p style={note}>{connection.reason}</p>}
+            {callback.error && <p style={note}>Stripe authorization was not completed. Check the connection status before trying again.</p>}
+            {error && <p role="alert" style={{ ...note, color: "var(--red)", fontWeight: 650, overflowWrap: "anywhere" }}>{error}</p>}
+            <p style={note}>Customer payments go directly to your connected Stripe account. Your ZODO subscription and estimator wallet are billed separately.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 18 }}>
+              {(canManage || demo) && (connection?.connected
+                ? <a href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer" className="btn outline"><ExternalLink size={16} />Open Stripe Dashboard</a>
+                : <button type="button" className="btn accent" onClick={() => void act()} disabled={busy || loading || (!demo && !connection?.available)}><ExternalLink size={16} />{busy ? "Please wait..." : "Connect Stripe"}</button>)}
+              {!demo && canManage && connection?.connected && <button type="button" className="btn outline" onClick={() => void act(true)} disabled={busy || loading}><Unplug size={16} />Disconnect</button>}
+              {loading && <Loader2 size={20} className="spin" aria-label="Loading Stripe status" />}
+            </div>
+            {!demo && !canManage && <p style={note}>A workspace administrator with settings update permission must manage this connection.</p>}
+          </section>
+          <Link to={`${demo ? "/demo" : ""}/invoice`} className="link-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6, justifySelf: "start" }}>View invoices<ExternalLink size={16} /></Link>
         </div>
-      </header>
-      <main className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
-        <section className="border-b border-border pb-6" aria-labelledby="stripe-connection-heading">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h2 id="stripe-connection-heading" className="text-lg font-semibold">Customer invoice payments</h2><p role="status" className="mt-2 text-sm text-ink-2">{status}</p></div>
-            {!demo && canView && <Button variant="outline" size="icon" aria-label="Refresh Stripe status" disabled={loading || busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={16} className={loading ? "animate-spin" : ""} /></Button>}
-          </div>
-          {connection?.mode === "test" && <p className="mt-3 text-sm font-medium text-warning-ink">Test mode. Test payments do not transfer real money.</p>}
-          {connection?.accountId && <p className="mt-3 break-all text-sm text-ink-2">Stripe account: {connection.accountId}</p>}
-          {connection?.connected && <p className="mt-2 text-sm text-ink-2">Payouts: {connection.payoutsEnabled ? "Enabled" : "Not enabled. Review requirements in Stripe."}</p>}
-          {connection?.reason && <p className="mt-3 text-sm text-ink-2">{connection.reason}</p>}
-          {callback.error && <p className="mt-3 text-sm text-ink-2">Stripe authorization was not completed. Check the connection status before trying again.</p>}
-          {error && <p role="alert" className="mt-4 break-words text-sm text-red-700">{error}</p>}
-          <p className="mt-4 text-sm leading-6 text-ink-2">Customer payments go directly to your connected Stripe account. Your ZODO subscription and estimator wallet are billed separately.</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            {(canManage || demo) && (connection?.connected
-              ? <a href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer" className="crm-toolbar-button"><ExternalLink size={16} />Open Stripe Dashboard</a>
-              : <Button onClick={() => void act()} disabled={busy || loading || (!demo && !connection?.available)}><ExternalLink size={16} className="mr-2" />{busy ? "Please wait..." : "Connect Stripe"}</Button>)}
-            {!demo && canManage && connection?.connected && <Button variant="outline" onClick={() => void act(true)} disabled={busy || loading}><Unplug size={16} className="mr-2" />Disconnect</Button>}
-            {loading && <Loader2 size={20} className="animate-spin" aria-label="Loading Stripe status" />}
-          </div>
-          {!demo && !canManage && <p className="mt-4 text-sm text-muted-foreground">A workspace administrator with settings update permission must manage this connection.</p>}
-        </section>
-        <Link to={`${demo ? "/demo" : ""}/invoice`} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">View invoices<ExternalLink size={16} /></Link>
-      </main>
+      </div>
       {confirmationDialog}
     </div>
   );

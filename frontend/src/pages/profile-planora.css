@@ -1,0 +1,163 @@
+/* My Profile — Planora template parts (Contacts company card, KPI strip,
+   workspace-tpl stacks) arranged for the employee profile. Template tokens
+   only, so light and dark mode follow the theme. */
+
+/* The legacy reference classes stay on the KPI tiles and art (the e2e suite
+   finds them); neutralise their old look so the template tile wins. */
+.pl-tpl .pfp .profile-reference-stat-card {
+  flex-direction: row;
+  border: 0;
+  padding: 20px 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.pl-tpl .pfp .profile-reference-stat-card:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.pl-tpl .pfp-state {
+  max-width: 760px;
+}
+
+/* Identity card */
+.pl-tpl .pfp-hero {
+  flex-direction: row;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 28px;
+}
+.pl-tpl .pfp-hero:hover {
+  transform: none;
+}
+.pl-tpl .pfp-hero .co-band {
+  transform: scaleX(1);
+}
+.pl-tpl .pfp-hero-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+.pl-tpl .pfp-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .pfp-hero .co-name small {
+  font-size: 13px;
+  white-space: normal;
+}
+.pl-tpl .pfp-facts dd {
+  overflow-wrap: anywhere;
+}
+.pl-tpl .pfp-hero-art {
+  width: 190px;
+  height: 154px;
+  flex-shrink: 0;
+}
+.pl-tpl .pfp-photo {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 50%;
+}
+.pl-tpl .pfp-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Info tiles */
+.pl-tpl .pfp-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 18px;
+  align-items: center;
+}
+.pl-tpl .pfp-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.pl-tpl .pfp-tiles-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pl-tpl .pfp-tiles > * {
+  min-width: 0;
+}
+.pl-tpl .pfp-tile-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pl-tpl .pfp-tile strong,
+.pl-tpl .pfp-address strong {
+  overflow-wrap: anywhere;
+}
+.pl-tpl .pfp-address {
+  margin-top: 12px;
+}
+.pl-tpl .pfp-address em {
+  display: block;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .pfp-art {
+  width: 100%;
+  max-width: 180px;
+  height: 146px;
+  margin: 0 auto;
+}
+.pl-tpl .pfp-cap {
+  text-transform: capitalize;
+}
+
+/* Closing card */
+.pl-tpl .pfp-promo {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  background: var(--accent-soft);
+}
+.pl-tpl .pfp-promo-art {
+  width: 130px;
+  height: 106px;
+}
+.pl-tpl .pfp-promo strong {
+  font-size: 14.5px;
+}
+.pl-tpl .pfp-promo small {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+@media (max-width: 1100px) {
+  .pl-tpl .pfp-hero-art {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .pl-tpl .pfp-hero {
+    padding: 20px;
+  }
+  .pl-tpl .pfp-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-tpl .pfp-work,
+  .pl-tpl .pfp-tiles,
+  .pl-tpl .pfp-tiles-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

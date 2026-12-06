@@ -1,13 +1,13 @@
 // src/pages/Documents.tsx
-import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-// import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
+// Roofing document library on the Planora template: Contacts-style KPI strip,
+// quick-access category cards, a toolbar + table / card grid inside one
+// template card, and the template empty state with roofing artwork.
+import { useState, useMemo, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -16,23 +16,21 @@ import {
 } from "@/components/ui/dialog";
 import { FormAside } from "@/components/forms/FormShell";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import {
-  FileText, Search, Plus, X, Eye, Pencil, Trash2, MoreVertical, RefreshCw,
-  Sparkles, Download, Upload, FolderOpen, File, FileSpreadsheet, FileImage,
-  FileVideo, FileArchive, Star, StarOff, Share2, Copy, Link2,
-  Clock, User, HardDrive, LayoutGrid, List, Filter, SortAsc,
-  CheckCircle2, AlertTriangle, Zap, TrendingUp, FolderPlus, Tag,
-  ChevronRight, ChevronLeft, Globe, Lock,
+  FileText, Upload, File, FileSpreadsheet, FileImage,
+  FileVideo, FileArchive, Download, Share2, Link2, Trash2, Globe, Lock,
   type LucideIcon,
 } from "lucide-react";
+import { Card, Checkbox as TplCheckbox, Menu, SearchInput, Segmented, Select as TplSelect } from "@/components/planora/tpl/ui";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import { Icon, TplKpis, TplPage, cx } from "./field/TplPage";
+import { houseFor } from "./dashboard/Roofing";
+import "./documents-planora.css";
 
 // ============================================
 // TYPES
@@ -46,7 +44,7 @@ interface Document {
 }
 
 interface Folder {
-  id: string; name: string; count: number; icon: LucideIcon; color: string;
+  id: string; name: string; icon: string; tone: string;
 }
 
 // ============================================
@@ -55,56 +53,71 @@ interface Folder {
 const now = new Date();
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86400000).toISOString();
 
-const fileIcons: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
-  pdf: { icon: FileText, color: "text-red-600", bg: "bg-red-100" },
-  doc: { icon: FileText, color: "text-blue-600", bg: "bg-blue-100" },
-  spreadsheet: { icon: FileSpreadsheet, color: "text-green-600", bg: "bg-green-100" },
-  image: { icon: FileImage, color: "text-purple-600", bg: "bg-purple-100" },
-  video: { icon: FileVideo, color: "text-orange-600", bg: "bg-orange-100" },
-  archive: { icon: FileArchive, color: "text-amber-600", bg: "bg-amber-100" },
-  other: { icon: File, color: "text-ink-2", bg: "bg-soft" },
+/** Dialog glyphs (rendered outside the template scope, so shadcn tokens). */
+const fileIcons: Record<string, { icon: LucideIcon; tone: string }> = {
+  pdf: { icon: FileText, tone: "text-destructive bg-destructive/10" },
+  doc: { icon: FileText, tone: "text-primary bg-primary/10" },
+  spreadsheet: { icon: FileSpreadsheet, tone: "text-success bg-success/10" },
+  image: { icon: FileImage, tone: "text-primary bg-primary/10" },
+  video: { icon: FileVideo, tone: "text-warning bg-warning/10" },
+  archive: { icon: FileArchive, tone: "text-muted-foreground bg-muted" },
+  other: { icon: File, tone: "text-muted-foreground bg-muted" },
+};
+
+/** Template glyph + tone per type (inside the template scope, tokens only). */
+const typeGlyph: Record<Document["type"], { icon: string; tone: string; label: string }> = {
+  pdf: { icon: "file", tone: "var(--red)", label: "PDF" },
+  doc: { icon: "file", tone: "var(--blue)", label: "Document" },
+  spreadsheet: { icon: "grid", tone: "var(--green)", label: "Spreadsheet" },
+  image: { icon: "image", tone: "var(--accent)", label: "Image" },
+  video: { icon: "video", tone: "var(--pink)", label: "Video" },
+  archive: { icon: "archive", tone: "var(--amber)", label: "Archive" },
+  other: { icon: "paperclip", tone: "var(--muted)", label: "File" },
 };
 
 const mockFolders: Folder[] = [
-  { id: "f1", name: "Contracts", count: 12, icon: FileText, color: "text-primary" },
-  { id: "f2", name: "Proposals", count: 8, icon: FileText, color: "text-purple-600" },
-  { id: "f3", name: "Invoices", count: 24, icon: FileSpreadsheet, color: "text-green-600" },
-  { id: "f4", name: "Marketing", count: 15, icon: FileImage, color: "text-orange-600" },
-  { id: "f5", name: "Reports", count: 6, icon: FileText, color: "text-blue-600" },
-  { id: "f6", name: "Templates", count: 10, icon: FolderOpen, color: "text-amber-600" },
+  { id: "f1", name: "Contracts", icon: "file", tone: "var(--accent)" },
+  { id: "f2", name: "Estimates", icon: "receipt", tone: "var(--amber)" },
+  { id: "f3", name: "Inspection Reports", icon: "shield", tone: "var(--blue)" },
+  { id: "f4", name: "Site Photos", icon: "image", tone: "var(--teal)" },
+  { id: "f5", name: "Insurance Claims", icon: "briefcase", tone: "var(--pink)" },
+  { id: "f6", name: "Invoices", icon: "dollar", tone: "var(--green)" },
+  { id: "f7", name: "Templates", icon: "layers", tone: "var(--muted)" },
 ];
 
 const mockDocuments: Document[] = [
-  { id: "d1", name: "Master Service Agreement - Maple Leaf Digital.pdf", type: "pdf", size: 2450000, category: "Contracts",
-    tags: ["contract", "active"], uploadedBy: "Admin", uploadedAt: daysAgo(2), updatedAt: daysAgo(1),
-    starred: true, shared: true, version: 3, description: "Master service agreement for Maple Leaf website redesign project.",
-    linkedEntity: { type: "Client", name: "Maple Leaf Digital" } },
-  { id: "d2", name: "Q1 2026 Revenue Report.xlsx", type: "spreadsheet", size: 1240000, category: "Reports",
-    tags: ["report", "finance", "q1"], uploadedBy: "Sarah Chen", uploadedAt: daysAgo(5), updatedAt: daysAgo(3),
-    starred: true, shared: false, version: 2, description: "Quarterly revenue breakdown with projections." },
-  { id: "d3", name: "Website Redesign Proposal - NLS.pdf", type: "pdf", size: 3890000, category: "Proposals",
-    tags: ["proposal", "design"], uploadedBy: "Admin", uploadedAt: daysAgo(7), updatedAt: daysAgo(7),
-    starred: false, shared: true, version: 1, linkedEntity: { type: "Client", name: "Northern Lights Studios" } },
-  { id: "d4", name: "Brand Guidelines 2026.pdf", type: "pdf", size: 8920000, category: "Marketing",
-    tags: ["brand", "design"], uploadedBy: "Design Team", uploadedAt: daysAgo(10), updatedAt: daysAgo(8),
-    starred: false, shared: true, version: 4 },
-  { id: "d5", name: "Employee Handbook v5.docx", type: "doc", size: 1560000, category: "Templates",
-    tags: ["hr", "template"], uploadedBy: "Admin", uploadedAt: daysAgo(15), updatedAt: daysAgo(5),
-    starred: false, shared: false, version: 5 },
-  { id: "d6", name: "Client Meeting Recording - Feb.mp4", type: "video", size: 45000000, category: "Marketing",
-    tags: ["meeting", "recording"], uploadedBy: "Admin", uploadedAt: daysAgo(3), updatedAt: daysAgo(3),
-    starred: false, shared: true, version: 1 },
-  { id: "d7", name: "Project Invoice - PCV Holdings.pdf", type: "pdf", size: 980000, category: "Invoices",
+  { id: "d1", name: "Roof Replacement Contract - Johnson Residence.pdf", type: "pdf", size: 2450000, category: "Contracts",
+    tags: ["contract", "signed"], uploadedBy: "Admin", uploadedAt: daysAgo(2), updatedAt: daysAgo(1),
+    starred: true, shared: true, version: 3, description: "Signed full tear-off and architectural shingle replacement agreement.",
+    linkedEntity: { type: "Job", name: "Johnson Residence" } },
+  { id: "d2", name: "Material Takeoff - Northview Plaza.xlsx", type: "spreadsheet", size: 1240000, category: "Estimates",
+    tags: ["takeoff", "commercial"], uploadedBy: "Ava Thompson", uploadedAt: daysAgo(5), updatedAt: daysAgo(3),
+    starred: true, shared: false, version: 2, description: "TPO membrane, insulation and flashing quantities for the flat roof.",
+    linkedEntity: { type: "Job", name: "Northview Plaza" } },
+  { id: "d3", name: "Storm Damage Inspection - Wilson Property.pdf", type: "pdf", size: 3890000, category: "Inspection Reports",
+    tags: ["inspection", "hail"], uploadedBy: "Marcus Reed", uploadedAt: daysAgo(7), updatedAt: daysAgo(7),
+    starred: false, shared: true, version: 1, linkedEntity: { type: "Job", name: "Wilson Property" } },
+  { id: "d4", name: "Northview Plaza Site Photos.zip", type: "archive", size: 28000000, category: "Site Photos",
+    tags: ["photos", "before"], uploadedBy: "Crew A", uploadedAt: daysAgo(4), updatedAt: daysAgo(4),
+    starred: false, shared: true, version: 1, linkedEntity: { type: "Job", name: "Northview Plaza" } },
+  { id: "d5", name: "Hail Claim Supplement - Patel Family Homes.pdf", type: "pdf", size: 1560000, category: "Insurance Claims",
+    tags: ["claim", "supplement"], uploadedBy: "Admin", uploadedAt: daysAgo(6), updatedAt: daysAgo(5),
+    starred: false, shared: false, version: 2, description: "Supplement for drip edge, ice & water shield and code upgrades.",
+    linkedEntity: { type: "Claim", name: "Patel Family Homes" } },
+  { id: "d6", name: "Drone Roof Survey - Johnson Residence.mp4", type: "video", size: 45000000, category: "Site Photos",
+    tags: ["drone", "survey"], uploadedBy: "Marcus Reed", uploadedAt: daysAgo(3), updatedAt: daysAgo(3),
+    starred: false, shared: true, version: 1, linkedEntity: { type: "Job", name: "Johnson Residence" } },
+  { id: "d7", name: "Final Invoice - Patel Family Homes.pdf", type: "pdf", size: 980000, category: "Invoices",
     tags: ["invoice", "paid"], uploadedBy: "Admin", uploadedAt: daysAgo(8), updatedAt: daysAgo(6),
-    starred: false, shared: false, version: 1, linkedEntity: { type: "Client", name: "PCV Holdings" } },
-  { id: "d8", name: "CRM Data Export - Dec 2025.csv", type: "spreadsheet", size: 4560000, category: "Reports",
-    tags: ["export", "data"], uploadedBy: "System", uploadedAt: daysAgo(20), updatedAt: daysAgo(20),
-    starred: false, shared: false, version: 1 },
-  { id: "d9", name: "Product Screenshots Pack.zip", type: "archive", size: 28000000, category: "Marketing",
-    tags: ["screenshots", "product"], uploadedBy: "Design Team", uploadedAt: daysAgo(4), updatedAt: daysAgo(4),
-    starred: false, shared: true, version: 1 },
-  { id: "d10", name: "NDA Template.docx", type: "doc", size: 320000, category: "Templates",
-    tags: ["legal", "template", "nda"], uploadedBy: "Legal", uploadedAt: daysAgo(30), updatedAt: daysAgo(12),
+    starred: false, shared: false, version: 1, linkedEntity: { type: "Client", name: "Patel Family Homes" } },
+  { id: "d8", name: "Architectural Shingle Estimate - Chen Properties.pdf", type: "pdf", size: 860000, category: "Estimates",
+    tags: ["estimate", "residential"], uploadedBy: "Ava Thompson", uploadedAt: daysAgo(20), updatedAt: daysAgo(20),
+    starred: false, shared: false, version: 1, linkedEntity: { type: "Job", name: "Chen Properties" } },
+  { id: "d9", name: "Back Slope Damage Photo.jpg", type: "image", size: 3400000, category: "Site Photos",
+    tags: ["photo", "damage"], uploadedBy: "Crew A", uploadedAt: daysAgo(4), updatedAt: daysAgo(4),
+    starred: false, shared: true, version: 1, linkedEntity: { type: "Job", name: "Johnson Residence" } },
+  { id: "d10", name: "Workmanship Warranty Template.docx", type: "doc", size: 320000, category: "Templates",
+    tags: ["warranty", "template"], uploadedBy: "Office", uploadedAt: daysAgo(40), updatedAt: daysAgo(35),
     starred: true, shared: false, version: 2 },
 ];
 
@@ -116,13 +129,14 @@ const formatFileSize = (bytes: number) => {
 };
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
-const getInitials = (name: string) => name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
 const timeAgo = (d: string) => {
   const diff = (now.getTime() - new Date(d).getTime()) / 86400000;
   if (diff < 1) return "Today";
   if (diff < 2) return "Yesterday";
   return `${Math.floor(diff)}d ago`;
 };
+
+const folderTone = (category: string) => mockFolders.find((f) => f.name === category)?.tone ?? "var(--muted)";
 
 // ============================================
 // MAIN COMPONENT
@@ -139,6 +153,7 @@ const DocumentsPage = () => {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [currentDoc, setCurrentDoc] = useState<Document | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   // Upload form
   const [uploadForm, setUploadForm] = useState({ name: "", description: "", category: "Contracts", tags: "" });
 
@@ -150,16 +165,32 @@ const DocumentsPage = () => {
     starredFiles: documents.filter(d => d.starred).length,
   }), [documents]);
 
+  // Job folders: every job with linked paperwork, shown with its house.
+  const jobNames = useMemo(
+    () => Array.from(new Set(documents.filter((d) => d.linkedEntity?.type === "Job").map((d) => d.linkedEntity!.name))),
+    [documents],
+  );
+  const houseOf = (doc: Document) => {
+    const index = doc.linkedEntity ? jobNames.indexOf(doc.linkedEntity.name) : -1;
+    return index >= 0 ? houseFor(index) : null;
+  };
+
   // AI insights
   const aiInsights = useMemo(() => {
-    const insights: { icon: LucideIcon; text: string; type: string }[] = [];
+    const insights: { icon: string; text: string; tone: string }[] = [];
     const largeFiles = documents.filter(d => d.size > 10000000).length;
-    if (largeFiles > 0) insights.push({ icon: HardDrive, text: `${largeFiles} large file${largeFiles > 1 ? 's' : ''} (>10MB) — consider archiving.`, type: "info" });
+    if (largeFiles > 0) insights.push({ icon: "archive", text: `${largeFiles} large file${largeFiles > 1 ? 's' : ''} (>10MB) — consider archiving.`, tone: "var(--blue)" });
     const oldFiles = documents.filter(d => (now.getTime() - new Date(d.updatedAt).getTime()) > 2592000000).length;
-    if (oldFiles > 0) insights.push({ icon: Clock, text: `${oldFiles} file${oldFiles > 1 ? 's' : ''} not updated in 30+ days.`, type: "warning" });
+    if (oldFiles > 0) insights.push({ icon: "clock", text: `${oldFiles} file${oldFiles > 1 ? 's' : ''} not updated in 30+ days.`, tone: "var(--amber)" });
     const contractCount = documents.filter(d => d.category === "Contracts").length;
-    if (contractCount > 0) insights.push({ icon: FileText, text: `${contractCount} active contract${contractCount > 1 ? 's' : ''} on file.`, type: "success" });
+    if (contractCount > 0) insights.push({ icon: "file", text: `${contractCount} active contract${contractCount > 1 ? 's' : ''} on file.`, tone: "var(--green)" });
     return insights;
+  }, [documents]);
+
+  const folderCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    documents.forEach((d) => { counts[d.category] = (counts[d.category] || 0) + 1; });
+    return counts;
   }, [documents]);
 
   // Filtered
@@ -197,6 +228,7 @@ const DocumentsPage = () => {
   const handleDelete = () => {
     if (!deleteId) return;
     setDocuments(prev => prev.filter(d => d.id !== deleteId));
+    setSelectedIds(prev => { const next = new Set(prev); next.delete(deleteId); return next; });
     setDeleteId(null); setIsDetailOpen(false);
     toast({ title: "Document Deleted" });
   };
@@ -204,276 +236,268 @@ const DocumentsPage = () => {
     setDocuments(prev => prev.filter(d => !selectedIds.has(d.id)));
     toast({ title: `${selectedIds.size} documents deleted` });
     setSelectedIds(new Set());
+    setBulkDeleteOpen(false);
   };
   const handleDownload = (doc: Document) => toast({ title: "Downloading", description: `${doc.name} download started.` });
   const handleCopyLink = (doc: Document) => {
     navigator.clipboard?.writeText(`${window.location.origin}/documents/${doc.id}`);
     toast({ title: "Link Copied" });
   };
+  const openDetail = (doc: Document) => { setCurrentDoc(doc); setIsDetailOpen(true); };
+  const toggleSelected = (id: string, checked: boolean) => {
+    const nextIds = new Set(selectedIds);
+    if (checked) nextIds.add(id);
+    else nextIds.delete(id);
+    setSelectedIds(nextIds);
+  };
 
   const allCategories = ["all", ...Array.from(new Set(mockDocuments.map(d => d.category)))];
+  const allOn = filtered.length > 0 && filtered.every((d) => selectedIds.has(d.id));
+  const someOn = selectedIds.size > 0;
+
+  const docMenu = (doc: Document) => [
+    { label: "View Details", icon: "eye", run: () => openDetail(doc) },
+    { label: "Download", icon: "download", run: () => handleDownload(doc) },
+    { label: "Copy Link", icon: "link", run: () => handleCopyLink(doc) },
+    { label: doc.shared ? "Unshare" : "Share", icon: "share", run: () => toggleShare(doc.id) },
+    "divider",
+    { label: "Delete", icon: "trash", tone: "danger", run: () => setDeleteId(doc.id) },
+  ];
 
   return (
-    <div className="flex h-screen bg-soft">
-      <div className="flex-1 overflow-auto">
-        <div className="p-6 max-w-[1400px] mx-auto">
-          {/* Header */}
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center"><FileText size={20} className="text-primary" /></div>
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-foreground">Documents</h1>
-                <p className="text-sm text-muted-foreground">{stats.totalFiles} files · {formatFileSize(stats.totalSize)} total</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" className="rounded-md border-[rgba(15,23,42,0.06)]"
-                onClick={() => { setDocuments([...mockDocuments]); toast({ title: "Refreshed" }); }}>
-                <RefreshCw size={16} className="mr-2" />Refresh
-              </Button>
-              <Button size="sm" className="bg-primary hover:bg-primary/90 text-white rounded-md" onClick={() => setIsUploadOpen(true)}>
-                <Upload size={16} className="mr-2" />Upload
-              </Button>
-            </div>
-          </motion.div>
+    <>
+      <TplPage
+        page="/documents"
+        title="Documents"
+        sub={`${stats.totalFiles} files · ${formatFileSize(stats.totalSize)} total — contracts, estimates, inspection reports and site photos for every job.`}
+        eyebrow="Jobs"
+        className="dcx-page"
+        actions={<>
+          <button type="button" className="btn outline"
+            onClick={() => { setDocuments([...mockDocuments]); toast({ title: "Refreshed" }); }}>
+            <Icon name="refresh" size={17} />Refresh
+          </button>
+          <button type="button" className="btn accent" onClick={() => setIsUploadOpen(true)}>
+            <Icon name="upload" size={17} />Upload
+          </button>
+        </>}
+      >
+        <TplKpis tiles={[
+          { id: "total", label: "Total Files", value: stats.totalFiles, icon: "file", note: "in the document library" },
+          { id: "storage", label: "Storage Used", value: formatFileSize(stats.totalSize), icon: "layers", tone: "var(--blue)", note: "across all jobs" },
+          { id: "shared", label: "Shared Files", value: stats.sharedFiles, icon: "share", tone: "var(--green)", note: "with homeowners & adjusters" },
+          { id: "starred", label: "Starred", value: stats.starredFiles, icon: "star", tone: "var(--amber)", note: "marked important" },
+        ]} />
 
-          {/* AI Insights */}
-          {aiInsights.length > 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-primary/10 to-purple-500/10 rounded-full">
-                  <Sparkles size={12} className="text-primary" /><span className="text-xs font-semibold text-primary">AI Insights</span>
+        {/* AI Insights */}
+        {aiInsights.length > 0 && (
+          <div className="dcx-insights">
+            <span className="dcx-ai-tag"><Icon name="sparkle" size={13} />AI Insights</span>
+            <div className="dcx-insight-row">
+              {aiInsights.map((ins, i) => (
+                <div key={i} className="dcx-insight rv" style={{ "--i": i, "--it": ins.tone } as CSSProperties}>
+                  <span className="dcx-insight-ic"><Icon name={ins.icon} size={16} /></span>
+                  <p>{ins.text}</p>
                 </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {aiInsights.map((ins, i) => {
-                  const InsIcon = ins.icon;
-                  return (
-                    <div key={i} className={cn("p-3 rounded-md border flex items-center gap-3",
-                      ins.type === "info" && "bg-blue-50 border-blue-200",
-                      ins.type === "warning" && "bg-amber-50 border-amber-200",
-                      ins.type === "success" && "bg-green-50 border-green-200")}>
-                      <InsIcon size={16} className={cn(ins.type === "info" && "text-blue-600", ins.type === "warning" && "text-amber-600", ins.type === "success" && "text-green-600")} />
-                      <p className="text-xs text-ink-2">{ins.text}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
+              ))}
+            </div>
+          </div>
+        )}
 
-          {/* Stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-            {[
-              { label: "Total Files", value: stats.totalFiles, icon: FileText, color: "text-primary", bg: "bg-primary/10" },
-              { label: "Storage Used", value: formatFileSize(stats.totalSize), icon: HardDrive, color: "text-purple-600", bg: "bg-purple-100" },
-              { label: "Shared Files", value: stats.sharedFiles, icon: Share2, color: "text-green-600", bg: "bg-green-100" },
-              { label: "Starred", value: stats.starredFiles, icon: Star, color: "text-amber-600", bg: "bg-amber-100" },
-            ].map((s, i) => (
-              <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                whileHover={{ y: -4 }}
-                className="bg-card rounded-md p-4 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg transition-all">
-                <div className="flex items-center justify-between">
-                  <div><p className="text-xs text-muted-foreground">{s.label}</p><p className="text-xl sm:text-2xl font-bold text-foreground">{s.value}</p></div>
-                  <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", s.bg)}><s.icon size={18} className={s.color} /></div>
-                </div>
-              </motion.div>
+        {/* Folders Quick Access */}
+        <Card className="dcx-folders" d={380}>
+          <div className="dcx-sec">
+            <h2>Quick Access Folders</h2>
+            {categoryFilter !== "all" ? (
+              <button type="button" className="link-btn" onClick={() => setCategoryFilter("all")}>Show all</button>
+            ) : null}
+          </div>
+          <div className="dcx-folder-row">
+            {mockFolders.map((folder, i) => (
+              <button
+                key={folder.id}
+                type="button"
+                className={cx("dcx-folder rv", categoryFilter === folder.name && "on")}
+                style={{ "--i": i, "--ft": folder.tone } as CSSProperties}
+                aria-pressed={categoryFilter === folder.name}
+                onClick={() => setCategoryFilter(categoryFilter === folder.name ? "all" : folder.name)}
+              >
+                <span className="dcx-folder-ic"><Icon name={folder.icon} size={18} /></span>
+                <strong>{folder.name}</strong>
+                <small>{folderCounts[folder.name] || 0} files</small>
+              </button>
             ))}
           </div>
+        </Card>
 
-          {/* Folders Quick Access */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6">
-            <p className="text-sm font-semibold text-foreground mb-3">Quick Access Folders</p>
-            <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
-              {mockFolders.map(folder => {
-                const FolderIcon = folder.icon;
-                return (
-                  <motion.button key={folder.id} whileHover={{ y: -2 }}
-                    onClick={() => setCategoryFilter(folder.name)}
-                    className={cn("bg-card rounded-md p-3 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow transition-all text-left",
-                      categoryFilter === folder.name && "border-primary bg-primary/5")}>
-                    <FolderOpen size={20} className={folder.color} />
-                    <p className="text-sm font-medium text-foreground mt-2">{folder.name}</p>
-                    <p className="text-xs text-muted-foreground">{folder.count} files</p>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </motion.div>
+        {/* Library */}
+        <Card className="dcx-library" d={460}>
+          <div className="toolbar dcx-toolbar">
+            <SearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Search documents..." />
+            <span className="grow" />
+            <TplSelect
+              value={categoryFilter}
+              onChange={setCategoryFilter}
+              icon="filter"
+              label="Category"
+              options={allCategories.map((c) => ({ value: c, label: c === "all" ? "All Categories" : c }))}
+            />
+            <TplSelect
+              value={typeFilter}
+              onChange={setTypeFilter}
+              label="Type"
+              align="end"
+              options={[
+                { value: "all", label: "All Types" },
+                { value: "pdf", label: "PDF" },
+                { value: "doc", label: "Documents" },
+                { value: "spreadsheet", label: "Spreadsheets" },
+                { value: "image", label: "Images" },
+                { value: "video", label: "Videos" },
+                { value: "archive", label: "Archives" },
+              ]}
+            />
+            <Segmented
+              iconOnly
+              size="sm"
+              label="Document layout"
+              value={viewMode}
+              onChange={(value: string) => setViewMode(value as "list" | "grid")}
+              items={[{ value: "list", label: "List view", icon: "list" }, { value: "grid", label: "Grid view", icon: "grid" }]}
+            />
+          </div>
 
-          {/* Toolbar */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4 mb-6">
-            <div className="flex items-center gap-3 flex-wrap">
-              <div className="relative flex-1 min-w-[200px]">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search documents..." className="pl-10 rounded-md border-[rgba(15,23,42,0.06)] h-10" />
-                {searchQuery && <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"><X size={14} /></button>}
-              </div>
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-[150px] rounded-md border-[rgba(15,23,42,0.06)] h-10"><SelectValue placeholder="Category" /></SelectTrigger>
-                <SelectContent>{allCategories.map(c => <SelectItem key={c} value={c} className="capitalize">{c === "all" ? "All Categories" : c}</SelectItem>)}</SelectContent>
-              </Select>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-[130px] rounded-md border-[rgba(15,23,42,0.06)] h-10"><SelectValue placeholder="Type" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="pdf">PDF</SelectItem><SelectItem value="doc">Documents</SelectItem>
-                  <SelectItem value="spreadsheet">Spreadsheets</SelectItem><SelectItem value="image">Images</SelectItem>
-                  <SelectItem value="video">Videos</SelectItem><SelectItem value="archive">Archives</SelectItem>
-                </SelectContent>
-              </Select>
-              <div className="flex border border-[rgba(15,23,42,0.06)] rounded-md overflow-hidden">
-                <button onClick={() => setViewMode("list")} className={cn("p-2.5 transition-colors", viewMode === "list" ? "bg-primary text-white" : "text-ink-2 hover:bg-soft")}><List size={16} /></button>
-                <button onClick={() => setViewMode("grid")} className={cn("p-2.5 transition-colors", viewMode === "grid" ? "bg-primary text-white" : "text-ink-2 hover:bg-soft")}><LayoutGrid size={16} /></button>
-              </div>
+          {/* Bulk */}
+          {someOn ? (
+            <div className="bulkbar dcx-bulk">
+              <TplCheckbox checked mixed={!allOn} onChange={() => setSelectedIds(new Set())} label="Clear selection" />
+              <span className="grow">{selectedIds.size} selected</span>
+              <button type="button" className="btn sm outline" onClick={() => { selectedIds.forEach(id => { const doc = documents.find(d => d.id === id); if (doc) handleDownload(doc); }); setSelectedIds(new Set()); }}>
+                <Icon name="download" size={15} />Download
+              </button>
+              <button type="button" className="btn sm danger" onClick={() => setBulkDeleteOpen(true)}>
+                <Icon name="trash" size={15} />Delete
+              </button>
+              <button type="button" className="btn sm ghost" onClick={() => setSelectedIds(new Set())}>Clear</button>
             </div>
-            {/* Bulk */}
-            <AnimatePresence>
-              {selectedIds.size > 0 && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
-                  className="flex items-center gap-3 mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                  <span className="text-sm text-ink-2">{selectedIds.size} selected</span>
-                  <Button size="sm" variant="outline" className="h-7 text-xs rounded-md" onClick={() => { selectedIds.forEach(id => handleDownload(documents.find(d => d.id === id)!)); setSelectedIds(new Set()); }}>
-                    <Download size={14} className="mr-1" />Download
-                  </Button>
-                  <Button size="sm" variant="outline" className="h-7 text-xs rounded-md text-red-600 border-red-200" onClick={bulkDelete}>
-                    <Trash2 size={14} className="mr-1" />Delete
-                  </Button>
-                  <Button size="sm" variant="ghost" className="h-7 text-xs rounded-md" onClick={() => setSelectedIds(new Set())}>Clear</Button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+          ) : null}
 
           {/* Content */}
           {filtered.length === 0 ? (
-            <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-16 text-center">
-              <FolderOpen size={48} className="text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">No documents found</h3>
-              <p className="text-muted-foreground mb-4">Upload your first document to get started</p>
-              <Button className="bg-primary hover:bg-primary/90 text-white rounded-md" onClick={() => setIsUploadOpen(true)}>
-                <Upload size={16} className="mr-2" />Upload Document
-              </Button>
+            <div className="empty dcx-empty">
+              <Illustration name="estimateSheet" className="dcx-empty-art" />
+              <strong>No documents found</strong>
+              <p>Upload your first document to get started</p>
+              <button type="button" className="btn accent" onClick={() => setIsUploadOpen(true)}>
+                <Icon name="upload" size={16} />Upload Document
+              </button>
             </div>
           ) : viewMode === "list" ? (
-            <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
-              <table className="w-full">
+            <div className="table-wrap">
+              <table className="table ct-table dcx-table">
                 <thead>
-                  <tr className="bg-soft border-b border-[rgba(15,23,42,0.06)]">
-                    <th className="py-3 px-4 text-left w-8">
-                      <Checkbox checked={selectedIds.size === filtered.length && filtered.length > 0}
-                        onCheckedChange={(c) => setSelectedIds(c ? new Set(filtered.map(d => d.id)) : new Set())}
-                        className="border-slate-300 data-[state=checked]:bg-primary" />
+                  <tr>
+                    <th className="th-check">
+                      <TplCheckbox checked={allOn} mixed={!allOn && someOn}
+                        onChange={(c: boolean) => setSelectedIds(c ? new Set(filtered.map(d => d.id)) : new Set())}
+                        label="Select all documents" />
                     </th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold text-ink-2 uppercase tracking-wider">Name</th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold text-ink-2 uppercase tracking-wider">Category</th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold text-ink-2 uppercase tracking-wider">Size</th>
-                    <th className="py-3 px-4 text-left text-xs font-semibold text-ink-2 uppercase tracking-wider">Modified</th>
-                    <th className="py-3 px-4 text-right text-xs font-semibold text-ink-2 uppercase tracking-wider">Actions</th>
+                    <th>Name</th>
+                    <th className="hide-sm">Category</th>
+                    <th className="hide-md">Size</th>
+                    <th className="hide-sm">Modified</th>
+                    <th aria-label="Actions" />
                   </tr>
                 </thead>
                 <tbody>
-                  <AnimatePresence>
-                    {filtered.map(doc => {
-                      const fi = fileIcons[doc.type] || fileIcons.other;
-                      const FileIcon = fi.icon;
-                      return (
-                        <motion.tr key={doc.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                          className="border-b border-[rgba(15,23,42,0.06)] hover:bg-soft transition-colors group cursor-pointer"
-                          onClick={() => { setCurrentDoc(doc); setIsDetailOpen(true); }}>
-                          <td className="py-3 px-4" onClick={e => e.stopPropagation()}>
-                            <Checkbox checked={selectedIds.has(doc.id)}
-                              onCheckedChange={(checked) => {
-                                const nextIds = new Set(selectedIds);
-                                if (checked) nextIds.add(doc.id);
-                                else nextIds.delete(doc.id);
-                                setSelectedIds(nextIds);
-                              }}
-                              className="border-slate-300 data-[state=checked]:bg-primary" />
-                          </td>
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-3">
-                              <div className={cn("w-10 h-10 rounded-md flex items-center justify-center shrink-0", fi.bg)}><FileIcon size={18} className={fi.color} /></div>
-                              <div className="min-w-0">
-                                <p className="text-sm font-medium text-foreground truncate max-w-[300px] group-hover:text-primary transition-colors">{doc.name}</p>
-                                <div className="flex items-center gap-2 mt-0.5">
-                                  {doc.starred && <Star size={10} className="text-amber-500 fill-amber-500" />}
-                                  {doc.shared && <Globe size={10} className="text-green-500" />}
-                                  <span className="text-xs text-muted-foreground">{doc.uploadedBy}</span>
-                                </div>
-                              </div>
+                  {filtered.map((doc, i) => {
+                    const g = typeGlyph[doc.type] || typeGlyph.other;
+                    const house = houseOf(doc);
+                    return (
+                      <tr key={doc.id} className={cx("click", selectedIds.has(doc.id) && "sel")} style={{ "--i": Math.min(i, 12) } as CSSProperties}
+                        onClick={() => openDetail(doc)}>
+                        <td>
+                          <TplCheckbox checked={selectedIds.has(doc.id)} onChange={(c: boolean) => toggleSelected(doc.id, c)} label={`Select ${doc.name}`} />
+                        </td>
+                        <td>
+                          <div className="person dcx-name">
+                            <span className="dcx-thumb" style={{ "--ft": g.tone } as CSSProperties}>
+                              <Icon name={g.icon} size={18} />
+                            </span>
+                            <div>
+                              <strong title={doc.name}>{doc.name}</strong>
+                              <small>
+                                {doc.starred ? <Icon name="star" size={11} className="dcx-starred" /> : null}
+                                {doc.shared ? <Icon name="globe" size={11} className="dcx-shared" /> : null}
+                                {doc.linkedEntity ? (
+                                  <span className="dcx-link">
+                                    {house ? <img src={house} alt="" loading="lazy" /> : null}
+                                    {doc.linkedEntity.name}
+                                  </span>
+                                ) : doc.uploadedBy}
+                              </small>
                             </div>
-                          </td>
-                          <td className="py-3 px-4"><Badge variant="secondary" className="text-[10px] rounded-md">{doc.category}</Badge></td>
-                          <td className="py-3 px-4 text-sm text-ink-2">{formatFileSize(doc.size)}</td>
-                          <td className="py-3 px-4 text-sm text-ink-2">{timeAgo(doc.updatedAt)}</td>
-                          <td className="py-3 px-4" onClick={e => e.stopPropagation()}>
-                            <div className="flex items-center justify-end gap-1">
-                              <button onClick={() => toggleStar(doc.id)} className="p-1.5 rounded-md hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all">
-                                {doc.starred ? <Star size={14} className="text-amber-500 fill-amber-500" /> : <StarOff size={14} className="text-muted-foreground" />}
-                              </button>
-                              <button onClick={() => handleDownload(doc)} className="p-1.5 rounded-md hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all">
-                                <Download size={14} className="text-muted-foreground" />
-                              </button>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <button className="p-1.5 rounded-md hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all"><MoreVertical size={14} className="text-muted-foreground" /></button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48 rounded-md">
-                                  <DropdownMenuItem onClick={() => { setCurrentDoc(doc); setIsDetailOpen(true); }} className="rounded-md"><Eye size={14} className="mr-2" />View Details</DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleDownload(doc)} className="rounded-md"><Download size={14} className="mr-2" />Download</DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleCopyLink(doc)} className="rounded-md"><Link2 size={14} className="mr-2" />Copy Link</DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => toggleShare(doc.id)} className="rounded-md"><Share2 size={14} className="mr-2" />{doc.shared ? "Unshare" : "Share"}</DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => setDeleteId(doc.id)} className="rounded-md text-red-600"><Trash2 size={14} className="mr-2" />Delete</DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
-                          </td>
-                        </motion.tr>
-                      );
-                    })}
-                  </AnimatePresence>
+                          </div>
+                        </td>
+                        <td className="hide-sm">
+                          <span className="dcx-cat" style={{ "--ct": folderTone(doc.category) } as CSSProperties}>{doc.category}</span>
+                        </td>
+                        <td className="hide-md dcx-muted">{formatFileSize(doc.size)}</td>
+                        <td className="hide-sm dcx-muted">{timeAgo(doc.updatedAt)}</td>
+                        <td className="dcx-row-actions" onClick={e => e.stopPropagation()}>
+                          <button type="button" className={cx("icon-btn sm dcx-star", doc.starred && "on")}
+                            aria-label={doc.starred ? `Unstar ${doc.name}` : `Star ${doc.name}`} onClick={() => toggleStar(doc.id)}>
+                            <Icon name="star" size={15} />
+                          </button>
+                          <button type="button" className="icon-btn sm" aria-label={`Download ${doc.name}`} onClick={() => handleDownload(doc)}>
+                            <Icon name="download" size={15} />
+                          </button>
+                          <Menu items={docMenu(doc)} label={`Actions for ${doc.name}`} size={18} />
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              <AnimatePresence>
-                {filtered.map(doc => {
-                  const fi = fileIcons[doc.type] || fileIcons.other;
-                  const FileIcon = fi.icon;
-                  return (
-                    <motion.div key={doc.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-                      whileHover={{ y: -4 }}
-                      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4 hover:border-primary/30 hover:shadow-lg transition-all cursor-pointer group"
-                      onClick={() => { setCurrentDoc(doc); setIsDetailOpen(true); }}>
-                      <div className="flex items-start justify-between mb-3">
-                        <div className={cn("w-12 h-12 rounded-md flex items-center justify-center", fi.bg)}><FileIcon size={22} className={fi.color} /></div>
-                        <div className="flex items-center gap-1">
-                          {doc.starred && <Star size={14} className="text-amber-500 fill-amber-500" />}
-                          {doc.shared && <Globe size={14} className="text-green-500" />}
-                        </div>
+            <div className="dcx-grid">
+              {filtered.map((doc, i) => {
+                const g = typeGlyph[doc.type] || typeGlyph.other;
+                const house = houseOf(doc);
+                return (
+                  <article key={doc.id} className={cx("dcx-card rv", selectedIds.has(doc.id) && "sel")}
+                    style={{ "--i": Math.min(i, 10), "--ft": g.tone } as CSSProperties}
+                    onClick={() => openDetail(doc)}>
+                    <div className={cx("dcx-cover", house && "house")}>
+                      {house ? <img src={house} alt="" loading="lazy" /> : <span className="dcx-cover-ic"><Icon name={g.icon} size={28} /></span>}
+                      <span className="dcx-ext">{g.label}</span>
+                      <span className="dcx-flags">
+                        {doc.starred ? <Icon name="star" size={14} className="dcx-starred" /> : null}
+                        {doc.shared ? <Icon name="globe" size={14} className="dcx-shared" /> : null}
+                      </span>
+                      <span className="dcx-check" onClick={(e) => e.stopPropagation()}>
+                        <TplCheckbox checked={selectedIds.has(doc.id)} onChange={(c: boolean) => toggleSelected(doc.id, c)} label={`Select ${doc.name}`} />
+                      </span>
+                    </div>
+                    <div className="dcx-card-body">
+                      <strong title={doc.name}>{doc.name}</strong>
+                      <div className="dcx-card-meta">
+                        <span className="dcx-cat" style={{ "--ct": folderTone(doc.category) } as CSSProperties}>{doc.category}</span>
+                        <small>{formatFileSize(doc.size)}</small>
                       </div>
-                      <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">{doc.name}</p>
-                      <div className="flex items-center gap-2 mt-2">
-                        <Badge variant="secondary" className="text-[10px] rounded-md">{doc.category}</Badge>
-                        <span className="text-xs text-muted-foreground">{formatFileSize(doc.size)}</span>
+                      <div className="dcx-card-foot">
+                        <small><Icon name="user" size={12} />{doc.linkedEntity?.name ?? doc.uploadedBy}</small>
+                        <small>{timeAgo(doc.updatedAt)}</small>
                       </div>
-                      <div className="flex items-center justify-between mt-3 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                        <span className="text-xs text-muted-foreground flex items-center gap-1"><User size={10} />{doc.uploadedBy}</span>
-                        <span className="text-xs text-muted-foreground">{timeAgo(doc.updatedAt)}</span>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
-        </div>
-      </div>
+        </Card>
+      </TplPage>
 
       {/* Upload Dialog */}
       <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
@@ -489,23 +513,23 @@ const DocumentsPage = () => {
           </div>
           <div className="zf-body space-y-4">
             {/* Drop zone */}
-            <div className="border-2 border-dashed border-[rgba(15,23,42,0.1)] rounded-md p-8 text-center hover:border-primary/30 transition-colors cursor-pointer">
+            <div className="border-2 border-dashed border-border rounded-md p-8 text-center hover:border-primary/40 transition-colors cursor-pointer">
               <Upload size={32} className="text-muted-foreground mx-auto mb-3" />
               <p className="text-sm font-medium text-foreground">Drop files here or click to browse</p>
               <p className="text-xs text-muted-foreground mt-1">Supports PDF, DOCX, XLSX, PNG, JPG, MP4, ZIP</p>
             </div>
-            <div><Label className="text-xs text-ink-2">Document Name *</Label>
+            <div><Label className="text-xs text-muted-foreground">Document Name *</Label>
               <Input value={uploadForm.name} onChange={e => setUploadForm(p => ({ ...p, name: e.target.value }))} placeholder="Enter file name" className="mt-1 rounded-md" /></div>
-            <div><Label className="text-xs text-ink-2">Description</Label>
+            <div><Label className="text-xs text-muted-foreground">Description</Label>
               <Textarea value={uploadForm.description} onChange={e => setUploadForm(p => ({ ...p, description: e.target.value }))} placeholder="Brief description..." className="mt-1 rounded-md h-20" /></div>
             <div className="grid grid-cols-2 gap-4">
-              <div><Label className="text-xs text-ink-2">Category</Label>
+              <div><Label className="text-xs text-muted-foreground">Category</Label>
                 <Select value={uploadForm.category} onValueChange={v => setUploadForm(p => ({ ...p, category: v }))}>
                   <SelectTrigger className="mt-1 rounded-md"><SelectValue /></SelectTrigger>
                   <SelectContent>{mockFolders.map(f => <SelectItem key={f.id} value={f.name}>{f.name}</SelectItem>)}</SelectContent>
                 </Select></div>
-              <div><Label className="text-xs text-ink-2">Tags (comma separated)</Label>
-                <Input value={uploadForm.tags} onChange={e => setUploadForm(p => ({ ...p, tags: e.target.value }))} placeholder="contract, active" className="mt-1 rounded-md" /></div>
+              <div><Label className="text-xs text-muted-foreground">Tags (comma separated)</Label>
+                <Input value={uploadForm.tags} onChange={e => setUploadForm(p => ({ ...p, tags: e.target.value }))} placeholder="contract, signed" className="mt-1 rounded-md" /></div>
             </div>
           </div>
           <div className="zf-footer">
@@ -527,10 +551,15 @@ const DocumentsPage = () => {
         <DialogContent className="sm:max-w-[550px] p-0 rounded-md overflow-hidden">
           {currentDoc && (() => {
             const fi = fileIcons[currentDoc.type] || fileIcons.other; const FileIcon = fi.icon;
+            const house = houseOf(currentDoc);
             return (<>
-              <div className="p-6 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-primary/5 to-transparent">
+              <div className="p-6 border-b border-border bg-gradient-to-r from-primary/5 to-transparent">
                 <div className="flex items-center gap-4">
-                  <div className={cn("w-14 h-14 rounded-md flex items-center justify-center", fi.bg)}><FileIcon size={28} className={fi.color} /></div>
+                  {house ? (
+                    <img src={house} alt="" className="w-14 h-14 rounded-md object-contain bg-primary/10 p-1" />
+                  ) : (
+                    <div className={cn("w-14 h-14 rounded-md flex items-center justify-center", fi.tone)}><FileIcon size={28} /></div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <h2 className="text-lg font-bold text-foreground truncate">{currentDoc.name}</h2>
                     <div className="flex items-center gap-3 mt-1">
@@ -542,15 +571,15 @@ const DocumentsPage = () => {
                 </div>
               </div>
               <div className="p-6 space-y-4">
-                {currentDoc.description && <div><p className="text-xs text-muted-foreground mb-1">Description</p><p className="text-sm text-ink-2">{currentDoc.description}</p></div>}
+                {currentDoc.description && <div><p className="text-xs text-muted-foreground mb-1">Description</p><p className="text-sm text-foreground/80">{currentDoc.description}</p></div>}
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div><p className="text-xs text-muted-foreground">Uploaded By</p><p className="text-foreground font-medium">{currentDoc.uploadedBy}</p></div>
                   <div><p className="text-xs text-muted-foreground">Upload Date</p><p className="text-foreground">{formatDate(currentDoc.uploadedAt)}</p></div>
                   <div><p className="text-xs text-muted-foreground">Last Modified</p><p className="text-foreground">{formatDate(currentDoc.updatedAt)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Access</p><p className="text-foreground flex items-center gap-1">{currentDoc.shared ? <><Globe size={12} className="text-green-500" /> Shared</> : <><Lock size={12} className="text-muted-foreground" /> Private</>}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Access</p><p className="text-foreground flex items-center gap-1">{currentDoc.shared ? <><Globe size={12} className="text-success" /> Shared</> : <><Lock size={12} className="text-muted-foreground" /> Private</>}</p></div>
                 </div>
                 {currentDoc.linkedEntity && (
-                  <div className="p-3 bg-soft rounded-md"><p className="text-xs text-muted-foreground">Linked To</p>
+                  <div className="p-3 bg-muted rounded-md"><p className="text-xs text-muted-foreground">Linked To</p>
                     <p className="text-sm text-primary font-medium">{currentDoc.linkedEntity.type}: {currentDoc.linkedEntity.name}</p></div>
                 )}
                 {currentDoc.tags.length > 0 && (
@@ -561,8 +590,8 @@ const DocumentsPage = () => {
                   <Button variant="outline" size="sm" className="rounded-md flex-1" onClick={() => { toggleShare(currentDoc.id); setCurrentDoc(p => p ? { ...p, shared: !p.shared } : null); }}>
                     <Share2 size={14} className="mr-2" />{currentDoc.shared ? "Unshare" : "Share"}
                   </Button>
-                  <Button variant="outline" size="sm" className="rounded-md" onClick={() => handleCopyLink(currentDoc)}><Link2 size={14} /></Button>
-                  <Button variant="outline" size="sm" className="rounded-md text-red-600 border-red-200 hover:bg-red-50" onClick={() => { setDeleteId(currentDoc.id); setIsDetailOpen(false); }}>
+                  <Button variant="outline" size="sm" className="rounded-md" aria-label="Copy link" onClick={() => handleCopyLink(currentDoc)}><Link2 size={14} /></Button>
+                  <Button variant="outline" size="sm" className="rounded-md text-destructive hover:bg-destructive/10" aria-label="Delete document" onClick={() => { setDeleteId(currentDoc.id); setIsDetailOpen(false); }}>
                     <Trash2 size={14} />
                   </Button>
                 </div>
@@ -576,10 +605,19 @@ const DocumentsPage = () => {
         <AlertDialogContent className="rounded-md"><AlertDialogHeader><AlertDialogTitle>Delete Document</AlertDialogTitle>
           <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 rounded-md">Delete</AlertDialogAction></AlertDialogFooter>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md">Delete</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+
+      {/* Bulk delete */}
+      <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
+        <AlertDialogContent className="rounded-md"><AlertDialogHeader><AlertDialogTitle>Delete {selectedIds.size} document{selectedIds.size === 1 ? "" : "s"}?</AlertDialogTitle>
+          <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={bulkDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md">Delete</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
 

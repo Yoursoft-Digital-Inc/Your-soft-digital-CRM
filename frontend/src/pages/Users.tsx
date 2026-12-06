@@ -49,8 +49,13 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { NotificationBell } from "@/components/NotificationBell";
 import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
+import { Avatar as TplAvatar, Card as TplCard, Checkbox as TplCheckbox, Chip, Menu as TplMenu, SearchInput as TplSearchInput, Segmented, Select as TplSelect } from "@/components/planora/tpl/ui";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import { hueFrom } from "@/components/planora/utils";
+import { Icon as TplIcon, TplEmpty, TplLoading, TplPage } from "@/pages/workspace-tpl/parts";
+import { TeamCardHead, TeamHead } from "@/pages/employees/team-kit";
+import "@/pages/employees/team-planora.css";
 import { AddDepartmentDialog } from "@/components/employees/AddDepartmentDialog";
 import type {
   Department as DepartmentDialogEntity,
@@ -456,67 +461,39 @@ function toDepartmentDialogEntity(
   };
 }
 
+const STAT_TONE = { teal: "var(--accent)", gold: "var(--amber)", green: "var(--green)", blue: "var(--blue)" } as const;
+
+/** Template Contacts KPI tile (`.ct-kpi`). */
 const StatCard = ({
   title,
   value,
-  change,
-  changeLabel,
   icon: Icon,
   color,
   delay = 0,
 }: {
   title: string;
   value: string | number;
-  change?: number;
-  changeLabel?: string;
   icon: LucideIcon;
   color: "teal" | "gold" | "green" | "blue";
   delay?: number;
-}) => {
-  const colorClasses = {
-    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
-    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
-    green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
-    blue: { bg: "bg-blue-500", light: "bg-blue-500/10", text: "text-blue-500" },
-  } as const;
+}) => (
+  <TplCard className="ct-kpi" d={Math.round(delay * 1000) + 120} style={{ "--kc": STAT_TONE[color] } as React.CSSProperties}>
+    <span className="ct-kpi-ic"><Icon size={20} strokeWidth={2} /></span>
+    <div>
+      <small>{title}</small>
+      <strong>{value}</strong>
+    </div>
+  </TplCard>
+);
 
-  const colors = colorClasses[color];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className="relative overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-5 transition-all hover:border-primary/30 hover:shadow-lg"
-    >
-      <div className={cn("absolute -right-4 -top-4 h-20 w-20 rounded-full opacity-10", colors.bg)} />
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="mb-1 text-sm text-muted-foreground">{title}</p>
-          <p className="text-xl font-bold text-foreground sm:text-2xl">{value}</p>
-          {change !== undefined && (
-            <div className="mt-2 flex items-center gap-1">
-              {change >= 0 ? (
-                <ArrowUpRight size={14} className="text-green-500" />
-              ) : (
-                <ArrowDownRight size={14} className="text-red-500" />
-              )}
-              <span className={cn("text-xs font-semibold", change >= 0 ? "text-green-600" : "text-red-600")}>
-                {Math.abs(change)}%
-              </span>
-              {changeLabel && <span className="text-xs text-ink-2">{changeLabel}</span>}
-            </div>
-          )}
-        </div>
-        <div className={cn("flex h-12 w-12 items-center justify-center rounded-md", colors.light)}>
-          <Icon size={22} className={colors.text} />
-        </div>
-      </div>
-    </motion.div>
-  );
+const USER_STATUS_TONE: Record<UserStatus, string> = {
+  active: "green",
+  inactive: "muted",
+  suspended: "red",
+  pending: "amber",
 };
 
+/** Template company card (Companies.jsx `.co-card`) for one workspace user. */
 const UserCard = ({
   user,
   metrics,
@@ -528,7 +505,6 @@ const UserCard = ({
   onSendEmail,
   onResetPassword,
   onStatusChange,
-  isMobile = false,
   delay = 0,
 }: {
   user: UserRecord;
@@ -544,153 +520,61 @@ const UserCard = ({
   isMobile?: boolean;
   delay?: number;
 }) => {
-  const statusColors = getStatusColor(user.status);
   const roleVisual = getRoleVisual(user.roleName);
+  const name = user.fullName || user.email || "?";
+  const items: Array<"divider" | { label: string; icon: string; run: () => void; tone?: string }> = [
+    { label: "View Profile", icon: "eye", run: onView },
+    { label: "Edit User", icon: "pencil", run: onEdit },
+    { label: "Send Email", icon: "mail", run: onSendEmail },
+    { label: "Reset Password", icon: "key", run: onResetPassword },
+    "divider",
+    ...STATUS_OPTIONS.map((option) => ({ label: `Set ${option.label}`, icon: "refresh", run: () => onStatusChange(option.value) })),
+    "divider",
+    { label: "Suspend User", icon: "lock", tone: "danger", run: onDelete },
+  ];
+  const statusLabel = STATUS_OPTIONS.find((option) => option.value === user.status)?.label || user.status;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className={cn(
-        "group relative overflow-hidden rounded-md border bg-card transition-all",
-        isSelected
-          ? "border-primary ring-2 ring-primary/20"
-          : "border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg",
-      )}
+    <TplCard
+      as="article"
+      className={cn("co-card tm-user-card", isSelected && "hl")}
+      d={Math.round(delay * 1000) + 240}
+      style={{ "--lc": roleVisual.color } as React.CSSProperties}
     >
-      <div
-        className={cn(
-          "absolute left-4 top-4 z-10 transition-opacity",
-          isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100",
-        )}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={() => onSelect()}
-          className="border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
-        />
-      </div>
-
-      <div
-        className={cn(
-          "absolute right-4 top-4 z-10 transition-opacity",
-          isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100",
-        )}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md bg-white/80 hover:bg-card">
-              <MoreHorizontal size={16} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-md">
-            <DropdownMenuItem onClick={onView} className="rounded-md">
-              <Eye size={14} className="mr-2" />
-              View Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onEdit} className="rounded-md">
-              <Pencil size={14} className="mr-2" />
-              Edit User
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onSendEmail} className="rounded-md">
-              <Mail size={14} className="mr-2" />
-              Send Email
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onResetPassword} className="rounded-md">
-              <Key size={14} className="mr-2" />
-              Reset Password
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger className="rounded-md">
-                <UserCog size={14} className="mr-2" />
-                Change Status
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="rounded-md">
-                {STATUS_OPTIONS.map((option) => (
-                  <DropdownMenuItem
-                    key={option.value}
-                    onClick={() => onStatusChange(option.value)}
-                    className="rounded-md"
-                  >
-                    <div className={cn("mr-2 h-2 w-2 rounded-full", getStatusColor(option.value).dot)} />
-                    {option.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
-              <ShieldOff size={14} className="mr-2" />
-              Suspend User
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      <div className="cursor-pointer p-6 pt-12 text-center" onClick={onView}>
-        <div className="relative mb-4 inline-block">
-          {user.avatarUrl ? (
-            <img
-              src={user.avatarUrl}
-              alt={user.fullName}
-              className="mx-auto h-20 w-20 rounded-md object-cover"
-            />
-          ) : (
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-md bg-soft text-xl font-bold text-foreground sm:text-2xl">
-              {getInitials(user.fullName)}
-            </div>
-          )}
-          {user.isOnline && (
-            <span className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-4 border-white bg-green-500" />
-          )}
-        </div>
-
-        <h3 className="mb-1 font-semibold text-foreground transition-colors group-hover:text-primary">
-          {user.fullName}
-        </h3>
-        <p className="mb-3 text-sm text-muted-foreground">{user.position || "Team Member"}</p>
-
-        <div className="mb-4 flex items-center justify-center gap-2">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium"
-            style={{ backgroundColor: `${roleVisual.color}15`, color: roleVisual.color }}
-          >
-            <roleVisual.icon size={12} />
-            {user.roleName}
+      <span className="co-band" aria-hidden="true" />
+      <div className="co-top rv" style={{ "--i": 0 } as React.CSSProperties}>
+        {user.avatarUrl ? (
+          <span className="avatar tm-emp-photo">
+            <img src={user.avatarUrl} alt={user.fullName} />
           </span>
-        </div>
-
-        <div className="flex items-center justify-center gap-3 text-xs">
-          <span className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5", statusColors.bg, statusColors.text)}>
-            <span className={cn("h-1.5 w-1.5 rounded-full", statusColors.dot)} />
-            {user.status}
-          </span>
-          {user.department && <span className="text-ink-2">{user.department}</span>}
-        </div>
+        ) : (
+          <TplAvatar name={name} hue={hueFrom(name)} size={50} online={user.isOnline} />
+        )}
+        <button type="button" className="co-name tm-name-btn" onClick={onView}>
+          <h3>{user.fullName}</h3>
+          <small>{[user.position || "Team Member", user.department].filter(Boolean).join(" · ")}</small>
+        </button>
+        <span className="tm-emp-tools">
+          <TplCheckbox checked={isSelected} onChange={() => onSelect()} label={`Select ${user.fullName}`} />
+          <TplMenu items={items} icon="dotsV" label={`${user.fullName} actions`} />
+        </span>
       </div>
-
-      <div className="border-t border-[rgba(15,23,42,0.06)] bg-soft/50 px-6 py-4">
-        <div className="flex items-center justify-between text-xs">
-          <div className="text-center">
-            <p className="font-semibold text-foreground">{metrics.tasksCompleted}</p>
-            <p className="text-ink-2">Task Logs</p>
-          </div>
-          <div className="text-center">
-            <p className="font-semibold text-foreground">{metrics.projectsCount}</p>
-            <p className="text-ink-2">Project Logs</p>
-          </div>
-          <div className="text-center">
-            <p className="font-semibold text-foreground">{metrics.loginCount}</p>
-            <p className="text-ink-2">Logins</p>
-          </div>
-        </div>
+      <div className="wtp-row rv" style={{ "--i": 1 } as React.CSSProperties}>
+        <span className="co-tag" style={{ "--hc": roleVisual.color } as React.CSSProperties}><i /> {user.roleName}</span>
+        <Chip tone={USER_STATUS_TONE[user.status] || "muted"} dot>{statusLabel}</Chip>
       </div>
-    </motion.div>
+      <dl className="co-stats rv" style={{ "--i": 2 } as React.CSSProperties}>
+        <div><dt>Task Logs</dt><dd>{metrics.tasksCompleted}</dd></div>
+        <div><dt>Project Logs</dt><dd>{metrics.projectsCount}</dd></div>
+        <div><dt>Logins</dt><dd>{metrics.loginCount}</dd></div>
+      </dl>
+      <div className="co-foot rv" style={{ "--i": 3 } as React.CSSProperties}>
+        <span className="co-owner wtp-muted wtp-ellipsis">{user.email}</span>
+        <button type="button" className="co-go tm-link" onClick={onView}>
+          View profile <TplIcon name="arrowRight" size={14} stroke={2.2} />
+        </button>
+      </div>
+    </TplCard>
   );
 };
 
@@ -2505,7 +2389,7 @@ export default function UsersPage() {
   }, [users]);
 
   const roleDistribution = useMemo(() => {
-    const colors = ["#ef4444", "#6c5ce7", "#2563eb", "#f59e0b", "#22c55e"];
+    const colors = ["var(--accent)", "var(--teal)", "var(--amber)", "var(--blue)", "var(--pink)"];
     const roleItems = roles
       .map((role, index) => ({
         id: role.id,
@@ -2536,48 +2420,9 @@ export default function UsersPage() {
 
     return {
       items: roleItems,
-      gradient: gradientParts.length ? `conic-gradient(${gradientParts.join(", ")})` : "#e7e5f4",
+      gradient: gradientParts.length ? `conic-gradient(${gradientParts.join(", ")})` : "var(--soft-2)",
     };
   }, [roles, users]);
-
-  const heroStats = [
-    {
-      title: "Total Users",
-      value: stats.totalUsers,
-      icon: UserPlus,
-      tone: "purple",
-      footer: "12%",
-      footerDetail: "vs last month",
-      footerTone: "up",
-    },
-    {
-      title: "Active Users",
-      value: stats.activeUsers,
-      icon: UserCheck,
-      tone: "green",
-      footer: "8%",
-      footerDetail: "vs last month",
-      footerTone: "up",
-    },
-    {
-      title: "Online Now",
-      value: stats.onlineUsers,
-      icon: Activity,
-      tone: "blue",
-      footer: `${stats.onlineUsers} users online`,
-      footerDetail: "",
-      footerTone: "blue",
-    },
-    {
-      title: "Pending Accounts",
-      value: stats.pendingUsers,
-      icon: Clock,
-      tone: "orange",
-      footer: "Pending verification",
-      footerDetail: "",
-      footerTone: "orange",
-    },
-  ];
 
   const departmentDialogEmployees = useMemo(
     () => employees.map(mapEmployeeForDepartmentDialog),
@@ -3015,135 +2860,40 @@ export default function UsersPage() {
     }
   };
 
+  const teamTabs = [
+    { value: "users", label: "All Users", icon: "users", count: users.length },
+    { value: "roles", label: "Roles", icon: "shield", count: roles.length },
+    { value: "departments", label: "Departments", icon: "building", count: departments.length },
+    { value: "activity", label: "Activity Log", icon: "clock" },
+  ];
+
   return (
-    <div className="user-management-reference-page min-h-screen bg-background" data-workspace-create-event="zodo:users-create">
+    <TplPage rootClass="tm-page tm-users" testId="users-page">
+      <div className="tm-pull" data-workspace-create-event="zodo:users-create">
       {suspendTargets.length > 0 && <SuspendUsersDialog users={suspendTargets} onClose={() => setSuspendTargets([])} onSuspended={async () => { setSelectedUsers([]); await loadPageData(); }} />}
-      <main className="flex-1 transition-all duration-300">
-        <header className="user-management-reference-header crm-module-header sticky top-0 z-30 border-b border-[rgba(15,23,42,0.06)] bg-white/80 backdrop-blur-md">
-          <div className="px-6 py-4">
-            <div className="crm-toolbar-row">
-              <div className="crm-toolbar-meta">
-                <div className="crm-toolbar-breadcrumb mb-1 hidden sm:flex">
-                  <span>Dashboard</span>
-                  <ChevronRight size={14} />
-                  <span className="crm-toolbar-breadcrumb-current">Users</span>
-                </div>
-                <h1 className="crm-toolbar-title">User Management</h1>
-                <p className="user-management-page-subtitle">Manage your team members, roles, departments and access permissions</p>
-              </div>
+        <TeamHead title="User Management" eyebrow="Team" sub="Manage your team members, roles, departments and access permissions">
+          <button type="button" className="btn outline" onClick={handleOpenInvite}>
+            <TplIcon name="mail" size={16} /> Invite Users
+          </button>
+        </TeamHead>
 
-              <div className="user-management-top-search hidden lg:flex">
-                <Search size={16} aria-hidden="true" />
-                <input
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  type="search"
-                  placeholder="Search by name, email or role..."
-                  aria-label="Search users"
-                />
-                <span><kbd>⌘</kbd><kbd>K</kbd></span>
-              </div>
+        <div className="toolbar tm-toolbar tm-tabs-bar">
+          <Segmented items={teamTabs} value={activeTab} onChange={setActiveTab} label="User management sections" />
+        </div>
 
-              <div className="crm-toolbar-actions hidden sm:flex">
-                <Button
-                  variant="outline"
-                  onClick={handleOpenInvite}
-                  className="crm-toolbar-button crm-toolbar-button-secondary"
-                >
-                  <MailPlus size={16} className="mr-2" />
-                  Invite Users
-                </Button>
-                <Button onClick={handleCreateUser} className="crm-toolbar-button crm-toolbar-button-primary md:hidden">
-                  <UserPlus size={16} className="mr-2" />
-                  Add User
-                </Button>
-
-                <NotificationBell
-                  buttonClassName="border-0 bg-white/5 p-2.5 hover:bg-slate-200"
-                  iconClassName="text-ink-2"
-                  iconSize={20}
-                />
-
-                <div className="flex items-center gap-3 border-l border-[rgba(15,23,42,0.06)] pl-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-soft font-bold text-foreground">
-                    {profile.initials}
-                  </div>
-                  <div className="hidden sm:block">
-                    <p className="max-w-40 truncate text-sm font-semibold text-foreground" title={profile.name}>{profile.name}</p>
-                    <p className="max-w-40 truncate text-xs text-muted-foreground" title={profile.role}>{profile.role}</p>
-                  </div>
-                  <ChevronDown size={16} className="text-ink-2" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <div className="user-management-reference-content p-6">
-          <div className="user-management-reference-layout">
-            <div className="user-management-reference-main">
-              <section className="user-management-reference-hero" aria-labelledby="user-management-hero-title">
-                <div className="user-management-reference-hero-copy">
-                  <h2 id="user-management-hero-title">Control Access, Empower Your Team</h2>
-                  <p>Manage users, roles, departments and permissions in one secure place.</p>
-                  <div className="user-management-reference-stats">
-                    {heroStats.map((metric) => {
-                      const MetricIcon = metric.icon;
-                      return (
-                        <article key={metric.title} className="user-management-reference-stat">
-                          <div className="user-management-reference-stat-top">
-                            <span>{metric.title}</span>
-                            <span className={`user-management-reference-stat-icon ${metric.tone}`}>
-                              <MetricIcon size={15} />
-                            </span>
-                          </div>
-                          <strong>{metric.value}</strong>
-                          <div className={`user-management-reference-stat-foot ${metric.footerTone}`}>
-                            {metric.footerTone === "up" ? <ArrowUpRight size={13} /> : <span className="user-management-stat-dot" />}
-                            <span>{metric.footer}</span>
-                            {metric.footerDetail && <em>{metric.footerDetail}</em>}
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className="user-management-reference-hero-art">
-                  <UserManagementHeroArt />
-                </div>
-              </section>
-
-              <nav className="user-management-reference-tabs" aria-label="User management sections">
-                {[
-                  { id: "users", label: "All Users", icon: Users },
-                  { id: "roles", label: "Roles", icon: Shield },
-                  { id: "departments", label: "Departments", icon: Building2 },
-                  { id: "activity", label: "Activity Log", icon: Activity },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={cn("user-management-reference-tab", activeTab === tab.id && "active")}
-                    aria-current={activeTab === tab.id ? "page" : undefined}
-                  >
-                    <tab.icon size={16} />
-                    {tab.label}
-                  </button>
-                ))}
-              </nav>
-
+        <div className="tm-split">
+          <div className="tm-stack">
           {activeTab === "users" && (
-            <div className="space-y-6">
-              <div className="user-management-legacy-stats grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatCard title="Total Users" value={stats.totalUsers} change={12} changeLabel="vs last month" icon={Users} color="teal" delay={0} />
-                <StatCard title="Active Users" value={stats.activeUsers} change={8} changeLabel="vs last month" icon={UserCheck} color="green" delay={0.08} />
+            <div className="tm-stack">
+              <div className="ct-kpis wtp-kpis">
+                <StatCard title="Total Users" value={stats.totalUsers} icon={Users} color="teal" delay={0} />
+                <StatCard title="Active Users" value={stats.activeUsers} icon={UserCheck} color="green" delay={0.08} />
                 <StatCard title="Online Now" value={stats.onlineUsers} icon={Activity} color="blue" delay={0.16} />
                 <StatCard title="Pending Accounts" value={stats.pendingUsers} icon={Clock} color="gold" delay={0.24} />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-4">
-                <div className="flex flex-wrap items-center gap-3">
+              <div className="card toolbar tm-users-bar">
+                <div className="tm-users-bar-left">
                   <Checkbox
                     checked={allVisibleSelected}
                     onCheckedChange={handleSelectAll}
@@ -3151,15 +2901,7 @@ export default function UsersPage() {
                     className="border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
                   />
 
-                  <div className="relative w-full sm:w-auto">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
-                    <Input
-                      value={searchTerm}
-                      onChange={(event) => setSearchTerm(event.target.value)}
-                      placeholder="Search users..."
-                      className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] pl-9 focus:border-primary focus:ring-2 focus:ring-primary/20 sm:w-64"
-                    />
-                  </div>
+                  <TplSearchInput value={searchTerm} onChange={setSearchTerm} placeholder="Search users..." />
 
                   <AnimatePresence>
                     {selectedUsers.length > 0 && (
@@ -3167,10 +2909,10 @@ export default function UsersPage() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
-                        className="flex items-center gap-2 rounded-md bg-primary/10 px-3 py-1.5"
+                        className="tm-selection"
                       >
-                        <span className="text-sm font-medium text-primary">{selectedUsers.length} selected</span>
-                        <div className="h-4 w-px bg-primary/30" />
+                        <span>{selectedUsers.length} selected</span>
+                        <i aria-hidden="true" />
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm" className="h-7 rounded-md text-primary">
@@ -3192,90 +2934,61 @@ export default function UsersPage() {
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
-                        <button onClick={() => setSelectedUsers([])} className="rounded-md p-1 hover:bg-primary/20">
-                          <X size={14} className="text-primary" />
+                        <button type="button" onClick={() => setSelectedUsers([])} className="icon-btn sm" aria-label="Clear selection">
+                          <X size={14} />
                         </button>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <Select value={filterRole} onValueChange={setFilterRole}>
-                    <SelectTrigger className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] sm:w-36">
-                      <SelectValue placeholder="Role" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-md">
-                      <SelectItem value="all" className="rounded-md">All Roles</SelectItem>
-                      {roles.map((role) => (
-                        <SelectItem key={role.id} value={role.id} className="rounded-md">
-                          {role.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={filterStatus} onValueChange={setFilterStatus}>
-                    <SelectTrigger className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] sm:w-36">
-                      <SelectValue placeholder="Status" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-md">
-                      <SelectItem value="all" className="rounded-md">All Status</SelectItem>
-                      {STATUS_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value} className="rounded-md">
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={filterDepartment} onValueChange={setFilterDepartment}>
-                    <SelectTrigger className="h-10 w-full rounded-md border-[rgba(15,23,42,0.06)] sm:w-44">
-                      <SelectValue placeholder="Department" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-md">
-                      <SelectItem value="all" className="rounded-md">All Departments</SelectItem>
-                      {departments.map((department) => (
-                        <SelectItem key={department.id} value={department.name} className="rounded-md">
-                          {department.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <div className="hidden items-center rounded-md bg-soft p-1 sm:flex">
-                    <button
-                      onClick={() => setViewMode("grid")}
-                      className={cn(
-                        "rounded-md p-2 transition-all",
-                        viewMode === "grid" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-ink-2",
-                      )}
-                    >
-                      <LayoutGrid size={18} />
-                    </button>
-                    <button
-                      onClick={() => setViewMode("list")}
-                      className={cn(
-                        "rounded-md p-2 transition-all",
-                        viewMode === "list" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-ink-2",
-                      )}
-                    >
-                      <List size={18} />
-                    </button>
-                  </div>
-
-                  <Button variant="outline" onClick={() => void loadPageData()} className="rounded-md border-[rgba(15,23,42,0.06)]">
-                    <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-                  </Button>
+                <div className="tm-users-bar-right">
+                  <TplSelect
+                    value={filterRole}
+                    onChange={setFilterRole}
+                    icon="shield"
+                    label="Role"
+                    align="end"
+                    options={[{ value: "all", label: "All Roles" }, ...roles.map((role) => ({ value: role.id, label: role.name }))]}
+                  />
+                  <TplSelect
+                    value={filterStatus}
+                    onChange={setFilterStatus}
+                    icon="filter"
+                    label="Status"
+                    align="end"
+                    options={[{ value: "all", label: "All Status" }, ...STATUS_OPTIONS.map((option) => ({ value: option.value, label: option.label }))]}
+                  />
+                  <TplSelect
+                    value={filterDepartment}
+                    onChange={setFilterDepartment}
+                    icon="building"
+                    label="Department"
+                    align="end"
+                    options={[{ value: "all", label: "All Departments" }, ...departments.map((department) => ({ value: department.name, label: department.name }))]}
+                  />
+                  <Segmented
+                    className="tm-view-seg hide-sm"
+                    iconOnly
+                    size="sm"
+                    label="View"
+                    value={viewMode}
+                    onChange={(value: string) => setViewMode(value as typeof viewMode)}
+                    items={[
+                      { value: "grid", label: "Grid view", icon: "grid" },
+                      { value: "list", label: "List view", icon: "list" },
+                    ]}
+                  />
+                  <button type="button" className="icon-btn" onClick={() => void loadPageData()} aria-label="Refresh users">
+                    <TplIcon name="refresh" size={17} className={loading ? "wtp-spin" : undefined} />
+                  </button>
                 </div>
               </div>
 
               {loading ? (
-                <div className="flex items-center justify-center py-20">
-                  <RefreshCw size={32} className="animate-spin text-primary" />
-                </div>
+                <section className="card"><TplLoading label="Loading users…" /></section>
               ) : isMobile || viewMode === "grid" ? (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="co-grid tm-user-grid">
                   <AnimatePresence>
                     {filteredUsers.map((user, index) => (
                       <UserCard
@@ -3297,14 +3010,15 @@ export default function UsersPage() {
                   </AnimatePresence>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-card">
+                <div className="card tm-list-card tm-legacy-table">
                   <Table>
                     <TableHeader>
-                      <TableRow className="bg-soft">
+                      <TableRow>
                         <TableHead className="w-12">
                           <Checkbox
                             checked={allVisibleSelected}
                             onCheckedChange={handleSelectAll}
+                            aria-label="Select all users in table"
                             className="border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
                           />
                         </TableHead>
@@ -3338,23 +3052,18 @@ export default function UsersPage() {
               )}
 
               {!loading && filteredUsers.length === 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col items-center justify-center rounded-md border border-[rgba(15,23,42,0.06)] bg-card py-20"
-                >
-                  <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-md bg-soft">
-                    <Users size={40} className="text-ink-2" />
-                  </div>
-                  <h3 className="mb-2 text-lg font-semibold text-foreground">No users found</h3>
-                  <p className="mb-6 text-center text-muted-foreground">
-                    {searchTerm ? `No users match "${searchTerm}"` : "Add your first user to get started"}
-                  </p>
-                  <Button onClick={handleCreateUser} className="rounded-md bg-primary text-white hover:bg-primary/90">
-                    <UserPlus size={16} className="mr-2" />
-                    Add User
-                  </Button>
-                </motion.div>
+                <section className="card">
+                  <TplEmpty
+                    icon="users"
+                    title="No users found"
+                    body={searchTerm ? `No users match "${searchTerm}"` : "Add your first user to get started"}
+                    action={(
+                      <button type="button" className="btn accent sm" onClick={handleCreateUser}>
+                        <TplIcon name="userPlus" size={15} /> Add User
+                      </button>
+                    )}
+                  />
+                </section>
               )}
             </div>
           )}
@@ -3403,88 +3112,79 @@ export default function UsersPage() {
               isMobile={isMobile}
             />
           )}
-            </div>
+          </div>
 
-            <aside className="user-management-reference-rail" aria-label="User management summary">
-              <section className="user-management-reference-card user-management-reference-quick-actions">
-                <h3>Quick Actions</h3>
-                <div className="user-management-reference-quick-art">
-                  <UserQuickActionsArt />
-                </div>
-                <button type="button" onClick={handleCreateUser}>
-                  <UserPlus size={15} /> Add New User <ChevronRight size={14} />
+          <aside className="tm-stack tm-aside" aria-label="User management summary">
+            <TplCard className="tm-side-card" d={260}>
+              <TeamCardHead title="Quick Actions" sub={<span className="tm-signed" title={profile.role}>Signed in as {profile.name}</span>} />
+              <div className="tm-quick">
+                <button type="button" className="tm-quick-btn" onClick={handleCreateUser}>
+                  <TplIcon name="userPlus" size={16} /> <span>Add New User</span> <TplIcon name="chevRight" size={14} />
                 </button>
-                <button type="button" onClick={handleOpenInvite}>
-                  <MailPlus size={15} /> Invite Users <ChevronRight size={14} />
+                <button type="button" className="tm-quick-btn" onClick={handleOpenInvite}>
+                  <TplIcon name="mail" size={16} /> <span>Invite Users</span> <TplIcon name="chevRight" size={14} />
                 </button>
-                <button type="button" onClick={() => setActiveTab("roles")}>
-                  <UserCog size={15} /> Manage Roles <ChevronRight size={14} />
+                <button type="button" className="tm-quick-btn" onClick={() => setActiveTab("roles")}>
+                  <TplIcon name="shield" size={16} /> <span>Manage Roles</span> <TplIcon name="chevRight" size={14} />
                 </button>
-                <button type="button" onClick={() => setActiveTab("departments")}>
-                  <Building2 size={15} /> Manage Departments <ChevronRight size={14} />
+                <button type="button" className="tm-quick-btn" onClick={() => setActiveTab("departments")}>
+                  <TplIcon name="building" size={16} /> <span>Manage Departments</span> <TplIcon name="chevRight" size={14} />
                 </button>
-              </section>
+              </div>
+            </TplCard>
 
-              <section className="user-management-reference-card">
-                <h3>User Role Distribution</h3>
-                <div className="user-management-reference-donut-wrap">
-                  <div className="user-management-reference-donut" style={{ background: roleDistribution.gradient }}>
+            <TplCard className="tm-side-card" d={320}>
+              <TeamCardHead title="User Role Distribution" />
+              <div className="tm-overview-body">
+                <div className="tm-donut" style={{ background: roleDistribution.gradient }}>
+                  <span>
                     <strong>{users.length}</strong>
                     <small>Total Users</small>
-                  </div>
-                  <div className="user-management-reference-legend">
-                    {roleDistribution.items.slice(0, 4).map((role) => (
-                      <div key={role.id}>
-                        <i style={{ backgroundColor: role.color }} />
-                        <span>{role.name}</span>
-                        <strong>{role.count} ({users.length ? ((role.count / users.length) * 100).toFixed(1) : "0.0"}%)</strong>
-                      </div>
-                    ))}
-                  </div>
+                  </span>
                 </div>
-                <button type="button" className="user-management-reference-soft-button" onClick={() => setActiveTab("roles")}>
-                  View Role Reports <ArrowUpRight size={14} />
-                </button>
-              </section>
+                <ul className="tm-legend">
+                  {roleDistribution.items.slice(0, 4).map((role) => (
+                    <li key={role.id}>
+                      <i style={{ backgroundColor: role.color }} />
+                      <span className="wtp-ellipsis">{role.name}</span>
+                      <b>{role.count} ({users.length ? ((role.count / users.length) * 100).toFixed(1) : "0.0"}%)</b>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button type="button" className="btn soft sm tm-block-btn" onClick={() => setActiveTab("roles")}>
+                View Role Reports <TplIcon name="arrowUpRight" size={14} />
+              </button>
+            </TplCard>
 
-              <section className="user-management-reference-card">
-                <h3>Recent Invites</h3>
-                <div className="user-management-reference-invites">
-                  <p className="user-management-reference-empty-invites">Invitation history is not available.</p>
-                </div>
-              </section>
+            <TplCard className="tm-side-card" d={380}>
+              <TeamCardHead title="Recent Invites" />
+              <p className="tm-muted-note">Invitation history is not available.</p>
+            </TplCard>
 
-              <section className="user-management-reference-help">
-                <div>
-                  <h3>Need Help?</h3>
-                  <p>Learn how to manage users, roles and permissions.</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      window.location.href = window.location.pathname.startsWith("/demo") ? "/demo/help" : "/help";
-                    }}
-                  >
-                    View Help Center
-                  </button>
-                </div>
-                <svg viewBox="0 0 120 100" fill="none" aria-hidden="true">
-                  <path d="M28 62q0-34 32-34t32 34" stroke="#6c5ce7" strokeWidth="9" strokeLinecap="round" />
-                  <rect x="20" y="58" width="15" height="26" rx="7.5" fill="#7c5cf0" />
-                  <rect x="85" y="58" width="15" height="26" rx="7.5" fill="#7c5cf0" />
-                  <path d="M92 84q0 10-14 10" stroke="#6c5ce7" strokeWidth="4" strokeLinecap="round" />
-                  <circle cx="76" cy="94" r="4" fill="#6c5ce7" />
-                  <rect x="92" y="70" width="24" height="16" rx="8" fill="#f472b6" />
-                  <path d="m98 86-3 8 8-5Z" fill="#f472b6" />
-                  <g fill="#ffffff"><circle cx="99" cy="78" r="1.6" /><circle cx="104" cy="78" r="1.6" /><circle cx="109" cy="78" r="1.6" /></g>
-                </svg>
-              </section>
-            </aside>
-          </div>
+            <TplCard className="tm-side-card tm-help" d={440}>
+              <Illustration name="crewLadder" className="tm-help-art" />
+              <div>
+                <strong>Need Help?</strong>
+                <small>Learn how to manage users, roles and permissions.</small>
+              </div>
+              <button
+                type="button"
+                className="btn outline sm"
+                onClick={() => {
+                  window.location.href = window.location.pathname.startsWith("/demo") ? "/demo/help" : "/help";
+                }}
+              >
+                View Help Center
+              </button>
+            </TplCard>
+          </aside>
         </div>
-      </main>
+      </div>
 
       {isMobile && (
-        <Button
+        <button
+          type="button"
           onClick={() => {
             if (activeTab === "users") {
               handleCreateUser();
@@ -3500,12 +3200,11 @@ export default function UsersPage() {
               setShowDepartmentDialog(true);
             }
           }}
-          size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-primary text-white shadow-lg hover:bg-primary/90 sm:hidden"
+          className="btn accent mobile-create-fab wtp-fab"
           aria-label="Create Team Item"
         >
           <Plus size={20} />
-        </Button>
+        </button>
       )}
 
       <UserFormDialog
@@ -3588,13 +3287,13 @@ export default function UsersPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-md">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void confirmDelete()} className="rounded-md bg-red-500 text-white hover:bg-red-600">
+            <AlertDialogAction onClick={() => void confirmDelete()} className="rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90">
               <Trash2 size={16} className="mr-2" />
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </TplPage>
   );
 }

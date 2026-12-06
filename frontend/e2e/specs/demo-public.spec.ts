@@ -9,8 +9,8 @@ test.describe("public CRM demo", () => {
     await page.goto("/demo/profile");
     await expect(page.getByRole("heading", { name: "Demo Admin", exact: true })).toBeVisible();
     await expect(page.locator(".profile-reference-stat-card")).toHaveCount(4);
-    const statRows = await page.locator(".profile-reference-stat-card").evaluateAll((cards) => new Set(cards.map((card) => Math.round(card.getBoundingClientRect().top))).size);
-    expect(statRows).toBe(1);
+    // The cards rise in one after another; poll until the entrance animation settles.
+    await expect.poll(() => page.locator(".profile-reference-stat-card").evaluateAll((cards) => new Set(cards.map((card) => Math.round(card.getBoundingClientRect().top))).size)).toBe(1);
     await expect(page.locator(".profile-reference-office-art")).toBeVisible();
     await page.getByRole("button", { name: "Edit Profile" }).click();
     await expect(page.getByRole("dialog", { name: "Edit Employee" })).toBeVisible();

@@ -16,6 +16,7 @@ const ui = components([
   'DialogFooter', 'DialogHeader', 'DialogTitle', 'AlertDialog', 'AlertDialogAction',
   'AlertDialogCancel', 'AlertDialogContent', 'AlertDialogDescription', 'AlertDialogFooter',
   'AlertDialogHeader', 'AlertDialogTitle',
+  'DropdownMenu', 'DropdownMenuContent', 'DropdownMenuItem', 'DropdownMenuTrigger',
 ]) + `
   export const Button = props => React.createElement('button', props, props.children);
   export const Input = props => React.createElement('input', props);
@@ -47,6 +48,7 @@ const mocks = {
     export const motion = new Proxy({}, { get: (_, tag) => tag });`,
   'react-router-dom': `import React from 'react';
     export const useLocation = () => ({ pathname: globalThis.employeeHeaderTest.path });
+    export const useInRouterContext = () => true;
     export const useNavigate = () => globalThis.employeeHeaderTest.navigate;
     export const useSearchParams = () => [globalThis.employeeHeaderTest.searchParams];
     export const Link = ({ to, ...props }) => React.createElement('a', { href: to, ...props });
@@ -56,7 +58,7 @@ async function compile(entry) {
   const result = await build({
     absWorkingDir: fileURLToPath(new URL('../', import.meta.url)), entryPoints: [entry],
     bundle: true, write: false, format: 'cjs', platform: 'node', target: 'node20',
-    tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime'],
+    tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' }, external: ['react', 'react/jsx-runtime'],
     plugins: [{ name: 'employee-header-mocks', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) =>
         path in mocks || path.startsWith('@/components/ui/') ? { path, namespace: 'mock' } : undefined);
@@ -89,6 +91,8 @@ beforeEach(() => {
   };
   globalThis.window = new EventTarget();
   window.localStorage = localStorage;
+  window.setTimeout = () => 0;
+  window.clearTimeout = () => {};
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
   localStorage.setItem('employee', JSON.stringify({ id: 'employee-test', role: { name: 'admin' } }));
   localStorage.setItem('permissions', JSON.stringify(['employees.view', 'employees.create']));

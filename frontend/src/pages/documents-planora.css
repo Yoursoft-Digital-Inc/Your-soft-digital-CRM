@@ -1,0 +1,386 @@
+/* Documents on the Planora template (fresh `dcx-` prefix; tokens only). */
+
+.pl-tpl .dcx-page > * {
+  min-width: 0;
+}
+
+/* ---------- AI insights strip ---------- */
+.pl-tpl .dcx-insights {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.pl-tpl .dcx-ai-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pl-tpl .dcx-insight-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.pl-tpl .dcx-insight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--it) 10%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--it) 22%, var(--line));
+}
+.pl-tpl .dcx-insight-ic {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--it) 16%, var(--card));
+  color: var(--it);
+}
+.pl-tpl .dcx-insight p {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* ---------- quick access folders ---------- */
+.pl-tpl .dcx-folders {
+  margin-bottom: 22px;
+}
+.pl-tpl .dcx-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.pl-tpl .dcx-sec h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pl-tpl .dcx-folder-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+.pl-tpl .dcx-folder {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--card);
+  text-align: left;
+  transition:
+    transform 0.25s var(--ease),
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.pl-tpl .dcx-folder:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ft) 40%, var(--line));
+}
+.pl-tpl .dcx-folder.on {
+  border-color: var(--ft);
+  background: color-mix(in srgb, var(--ft) 8%, var(--card));
+}
+.pl-tpl .dcx-folder-ic {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ft) 14%, var(--card));
+  color: var(--ft);
+}
+.pl-tpl .dcx-folder strong {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .dcx-folder small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- library card ---------- */
+.pl-tpl .dcx-toolbar .search-input {
+  flex: 1 1 240px;
+  max-width: 360px;
+  min-width: 0;
+}
+.pl-tpl .dcx-bulk {
+  margin-bottom: 14px;
+}
+.pl-tpl .dcx-table .dcx-name > div {
+  min-width: 0;
+}
+.pl-tpl .dcx-table .dcx-name strong {
+  display: block;
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .dcx-table .dcx-name small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pl-tpl .dcx-thumb {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ft) 14%, var(--card));
+  color: var(--ft);
+}
+.pl-tpl .dcx-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .dcx-link img {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  object-fit: contain;
+  background: var(--accent-soft);
+}
+.pl-tpl .dcx-starred {
+  color: var(--amber);
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.pl-tpl .dcx-shared {
+  color: var(--green);
+  flex-shrink: 0;
+}
+.pl-tpl .dcx-cat {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--ct) 13%, var(--card));
+  color: var(--ct);
+}
+.pl-tpl .dcx-muted {
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.pl-tpl .dcx-row-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.pl-tpl .dcx-row-actions > * {
+  vertical-align: middle;
+}
+.pl-tpl .dcx-star {
+  color: var(--muted);
+}
+.pl-tpl .dcx-star.on {
+  color: var(--amber);
+}
+.pl-tpl .dcx-star.on svg {
+  fill: currentColor;
+}
+
+/* ---------- grid ---------- */
+.pl-tpl .dcx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.pl-tpl .dcx-card {
+  min-width: 0;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--card);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    border-color 0.2s;
+}
+.pl-tpl .dcx-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  box-shadow: var(--shadow-lift);
+}
+.pl-tpl .dcx-card.sel {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.pl-tpl .dcx-cover {
+  position: relative;
+  height: 110px;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+}
+.pl-tpl .dcx-cover.house {
+  background: linear-gradient(180deg, var(--accent-soft), var(--soft));
+}
+.pl-tpl .dcx-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px 18px 0;
+}
+.pl-tpl .dcx-cover-ic {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ft) 14%, var(--card));
+  color: var(--ft);
+}
+.pl-tpl .dcx-ext {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: var(--card);
+  color: var(--ft);
+}
+.pl-tpl .dcx-flags {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  gap: 4px;
+}
+.pl-tpl .dcx-check {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pl-tpl .dcx-card:hover .dcx-check,
+.pl-tpl .dcx-card:focus-within .dcx-check,
+.pl-tpl .dcx-card.sel .dcx-check {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pl-tpl .dcx-check {
+    opacity: 1;
+  }
+}
+.pl-tpl .dcx-card-body {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.pl-tpl .dcx-card-body > strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .dcx-card-meta,
+.pl-tpl .dcx-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.pl-tpl .dcx-card-foot {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.pl-tpl .dcx-card small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- empty ---------- */
+.pl-tpl .dcx-empty {
+  padding: 30px 16px 38px;
+}
+.pl-tpl .dcx-empty-art {
+  width: 170px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .pl-tpl .dcx-insight-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .pl-tpl .dcx-toolbar .search-input {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .pl-tpl .dcx-toolbar .grow {
+    display: none;
+  }
+  .pl-tpl .dcx-toolbar .select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .pl-tpl .dcx-folder-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-tpl .dcx-bulk {
+    flex-wrap: wrap;
+  }
+  .pl-tpl .dcx-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .pl-tpl .dcx-table .dcx-name strong {
+    max-width: 180px;
+  }
+}

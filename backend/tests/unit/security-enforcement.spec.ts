@@ -23,6 +23,7 @@ import { AuthService } from '../../src/modules/auth/auth.service';
 import { authenticate, optionalAuthenticate } from '../../src/common/middleware/auth.middleware';
 import { SessionsService } from '../../src/modules/sessions/sessions.service';
 import { getSecurityPolicy } from '../../src/modules/settings/security-policy';
+import { forgetSecurityPolicy } from '../../src/modules/settings/security-policy-cache';
 import { twoStepService } from '../../src/modules/auth/two-step.service';
 
 const repo = authRepository as unknown as Record<string, jest.Mock>;
@@ -41,6 +42,7 @@ describe('Security enforcement (mock database, real signed JWTs)', () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: initialTime });
     jest.resetAllMocks();
+    forgetSecurityPolicy();
     ensure.mockResolvedValue({ integrations: { securitySettings: { enforce2FA: true, sessionTimeoutMinutes: 5 } } });
     user = { id: 'user-a', email: 'staff@example.com', firstName: 'Staff', lastName: 'Member', passwordHash: 'hash', status: 'ACTIVE', emailVerified: true, employees: [{ id: 'employee-a', tenantId: 'tenant-a', isActive: true, role: { id: 'role-a', name: 'Staff', permissions: [] }, tenant: { id: 'tenant-a', name: 'Workspace', slug: 'workspace', status: 'ACTIVE', settings: {}, subscription: null } }] };
     session = { id: 'session-a', userId: 'user-a', createdAt: new Date(), lastSeenAt: new Date(), expiresAt: new Date(Date.now() + 30 * 60_000), revokedAt: null, forceLogoutAt: null, token: generateRefreshToken(context), user };
@@ -106,6 +108,7 @@ describe('Security enforcement (mock database, real signed JWTs)', () => {
   });
 
   function activate() {
+    forgetSecurityPolicy(); // a real policy change clears the request cache
     ensure.mockResolvedValue({ mfaActivationId: 'version-a', mfaActivatedAt: new Date(), mfaActivatedBy: 'admin-a', integrations: { securitySettings: { enforce2FA: true, sessionTimeoutMinutes: 5 } } });
     (twoStepService.start as jest.Mock).mockResolvedValue({ twoStepRequired: true, challengeId: 'challenge-a' });
     (twoStepService.consume as jest.Mock).mockResolvedValue({ userId: user.id, tenantId: 'tenant-a', email: user.email, policyVersion: 'version-a' });

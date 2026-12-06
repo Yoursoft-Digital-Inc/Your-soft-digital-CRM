@@ -241,6 +241,9 @@ test('booking dialog renders a disabled, nonempty other-clients select item', ()
     select: ['Select', 'SelectContent', 'SelectItem', 'SelectTrigger', 'SelectValue'],
     popover: ['Popover', 'PopoverContent', 'PopoverTrigger'], calendar: ['Calendar'],
   })) stubs[`@/components/ui/${module}`] = Object.fromEntries(components.map((name) => [name, name]));
+  stubs['@/components/forms/FormShell'] = Object.fromEntries(
+    ['FormField', 'FormActions', 'FormSecondaryButton', 'FormPrimaryButton', 'FormAside'].map((name) => [name, name]),
+  );
   const { AddBookingDialog } = evaluate(readSource('components/booking/AddBookingDialog.tsx'), stubs);
   let renderer;
   try {

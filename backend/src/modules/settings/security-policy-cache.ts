@@ -10,8 +10,6 @@
  * policy directly.
  */
 const TTL_MS = 5_000;
-// Unit tests swap settings between requests under frozen clocks; they read fresh.
-const DEFAULT_TTL_MS = process.env.NODE_ENV === 'test' ? 0 : TTL_MS;
 const MAX_ENTRIES = 1_000;
 
 const entries = new Map<string, { loadedAt: number; value: Promise<unknown> }>();
@@ -20,7 +18,7 @@ export function cachedSecurityPolicy<T>(
   tenantId: string,
   load: () => Promise<T>,
   now = Date.now(),
-  ttlMs = DEFAULT_TTL_MS,
+  ttlMs = TTL_MS,
 ): Promise<T> {
   const hit = entries.get(tenantId);
   if (hit && now - hit.loadedAt < ttlMs) return hit.value as Promise<T>;

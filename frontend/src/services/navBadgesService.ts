@@ -2,7 +2,7 @@
 // aggregate `/nav/badges` endpoint, so the counts come from the same list
 // endpoints the old sidebar called. One failing (or forbidden) source leaves
 // its badge out instead of failing the rest.
-import { getTasks, type TaskEntity } from "@/features/tasks/services/tasks-service";
+import { getSharedTaskList, type TaskEntity } from "@/features/tasks/services/tasks-service";
 import { getNotificationCounts } from "@/features/notifications";
 import { getEmails } from "@/features/emails/services/emails-service";
 import { getTicketStats } from "@/services/supportTicketsService";
@@ -49,7 +49,7 @@ function isRecentLead(lead: LeadEntity): boolean {
 }
 
 const LOADERS: Record<NavBadgeSource, (options: NavBadgeOptions) => Promise<NavBadges>> = {
-  tasks: async () => ({ tasksPending: (await getTasks({ limit: 200 })).filter(isPendingTask).length }),
+  tasks: async () => ({ tasksPending: (await getSharedTaskList()).filter(isPendingTask).length }),
   leads: async () => ({
     leadsRecent: (await getLeads({ limit: 20, sortBy: "createdAt", sortOrder: "desc" })).some(isRecentLead),
   }),

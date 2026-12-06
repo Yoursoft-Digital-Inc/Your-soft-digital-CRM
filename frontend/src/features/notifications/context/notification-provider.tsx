@@ -23,6 +23,8 @@ type NotificationContextValue = {
 };
 
 const NotificationContext = createContext<NotificationContextValue | null>(null);
+const NOTIFICATION_POLL_MS = 30_000;
+
 export function useNotifications() {
   const value = useContext(NotificationContext);
   if (!value) throw new Error("NotificationBell requires NotificationProvider");
@@ -190,7 +192,14 @@ function NotificationSession({ children, scope }: { children: ReactNode; scope: 
   useEffect(() => {
     if (!scope) return;
     void refresh(true);
-    const timer = window.setInterval(() => { void refresh(true); }, 15000);
+    // No push channel yet, so new notifications arrive by polling: only while the
+    // tab is visible, plus straight away when the user comes back to it.
+    const visible = () => typeof document === "undefined" || document.visibilityState === "visible";
+    const timer = window.setInterval(() => {
+      if (visible()) void refresh(true);
+    }, NOTIFICATION_POLL_MS);
+    const onVisible = () => { if (visible()) void refresh(true); };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
     const changed = () => {
       // A poll started before the mutation may contain old state; refresh after it settles.
       const epoch = generation.current;
@@ -202,6 +211,7 @@ function NotificationSession({ children, scope }: { children: ReactNode; scope: 
     window.addEventListener("zodo:notifications-changed", changed);
     return () => {
       window.clearInterval(timer);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("zodo:notifications-changed", changed);
     };
   }, [scope, refresh]);

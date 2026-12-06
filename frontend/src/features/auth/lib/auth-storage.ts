@@ -51,22 +51,21 @@ function dispatchAccessUpdated(): void {
   }
 }
 
-function writeStoredValue(key: string, value: unknown): void {
+/** Writes one stored value and says whether it changed. */
+function writeStoredValue(key: string, value: unknown): boolean {
   if (value === undefined) {
-    return;
+    return false;
   }
 
+  const previous = localStorage.getItem(key);
   if (value === null) {
     localStorage.removeItem(key);
-    return;
+    return previous !== null;
   }
 
-  if (typeof value === "string") {
-    localStorage.setItem(key, value);
-    return;
-  }
-
-  localStorage.setItem(key, JSON.stringify(value));
+  const next = typeof value === "string" ? value : JSON.stringify(value);
+  localStorage.setItem(key, next);
+  return previous !== next;
 }
 
 export function getAccessToken(): string | null {
@@ -90,12 +89,16 @@ export function setAuthSession(session: AuthSessionInput): void {
   dispatchAccessUpdated();
 }
 
+/** Stores a refreshed access context. Listeners (branding, badges, notifications)
+ * refetch on the update event, so it only fires when something really changed. */
 export function updateStoredAccessContext(context: StoredAccessContext): void {
-  writeStoredValue(AUTH_STORAGE_KEYS.user, context.user);
-  writeStoredValue(AUTH_STORAGE_KEYS.employee, context.employee);
-  writeStoredValue(AUTH_STORAGE_KEYS.tenant, context.tenant);
-  writeStoredValue(AUTH_STORAGE_KEYS.permissions, context.permissions);
-  dispatchAccessUpdated();
+  const changed = [
+    writeStoredValue(AUTH_STORAGE_KEYS.user, context.user),
+    writeStoredValue(AUTH_STORAGE_KEYS.employee, context.employee),
+    writeStoredValue(AUTH_STORAGE_KEYS.tenant, context.tenant),
+    writeStoredValue(AUTH_STORAGE_KEYS.permissions, context.permissions),
+  ].some(Boolean);
+  if (changed) dispatchAccessUpdated();
 }
 
 export function clearAuthSession(): void {

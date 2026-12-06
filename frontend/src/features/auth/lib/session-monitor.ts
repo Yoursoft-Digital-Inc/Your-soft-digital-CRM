@@ -16,6 +16,10 @@ interface SessionMonitorOptions<T extends MonitoredSession> {
   onLogout: () => void;
 }
 
+/** How often a visible tab asks the server whether its session is still live.
+ * Every API request is checked server-side anyway; this only drives the warning. */
+const SESSION_CHECK_INTERVAL_MS = 30_000;
+
 /** The server owns the shared deadline; a stale tab may check it, never end it locally. */
 export class SessionMonitor<T extends MonitoredSession> {
   private expiresAt: number | null = null;
@@ -49,7 +53,7 @@ export class SessionMonitor<T extends MonitoredSession> {
     if (!this.current()) return;
     if (this.checking) return this.checking;
     const revision = this.revision;
-    this.nextCheckAt = this.options.now() + 5000;
+    this.nextCheckAt = this.options.now() + SESSION_CHECK_INTERVAL_MS;
     if (this.expired()) this.options.onLocked(true);
     this.checking = (async () => {
       try {

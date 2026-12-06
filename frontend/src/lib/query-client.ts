@@ -24,6 +24,8 @@ export const sharedKeys = {
   notificationCounts: ["notification-counts"] as const,
   bellNotifications: ["notifications", "bell"] as const,
   navBadges: ["nav-badges"] as const,
+  /** `/tasks?limit=200`, read by the dashboard and the nav badge count. */
+  taskList: ["tasks", "list", 200] as const,
   accessContext: ["access-context"] as const,
   branding: (tenantId: string) => ["workspace-branding", tenantId] as const,
 };

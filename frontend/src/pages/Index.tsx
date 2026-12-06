@@ -6,7 +6,7 @@ import { Children, useCallback, useEffect, useMemo, useState, type ReactNode } f
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchDashboardData, type DashboardAccessOptions, type DashboardClient, type DashboardInspection, type DashboardInvoice, type DashboardLead, type DashboardPayload, type DashboardProject, type DashboardQuote } from "@/features/dashboard";
 import { deleteNotification, getNotifications, markAllAsRead, markNotificationAsRead } from "@/features/notifications";
-import { getTasks, updateTaskStatus } from "@/features/tasks";
+import { getSharedTaskList, updateTaskStatus } from "@/features/tasks";
 import { getCalendarEvents } from "@/features/calendar";
 import { DEMO_COMPANY, demoCalendarEvents, demoDashboardMetrics, demoEstimates, demoInvoices, demoTasks, initialDemoClients, initialDemoJobs, initialDemoLeads } from "@/features/demo/demo-data";
 import { isDemoPath } from "@/features/demo/DemoContext";
@@ -240,7 +240,7 @@ export default function Index() {
     setEvents([]);
     if (demoMode) { setTasks(demoTaskRows()); setEvents(demoEventRows()); return; }
     let cancelled = false;
-    if (canViewTasks) getTasks({ limit: 200 }).then((rows) => { if (!cancelled) setTasks(rows.map(mapTask)); }).catch(() => undefined);
+    if (canViewTasks) getSharedTaskList().then((rows) => { if (!cancelled) setTasks(rows.map(mapTask)); }).catch(() => undefined);
     if (canViewCalendar) getCalendarEvents({ limit: 200 }).then((rows) => { if (!cancelled) setEvents(rows.map(mapEvent).filter(Boolean) as DashEvent[]); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [demoMode, canViewTasks, canViewCalendar]);

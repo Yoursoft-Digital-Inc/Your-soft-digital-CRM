@@ -66,6 +66,7 @@ function mockedRequire(name) {
   if (name.endsWith('/use-toast')) return { useToast: () => ({ toast }) };
   if (name === '@/features/tasks') return {
     getTasks: async (params) => (await http.get('/tasks', { params })).data,
+    getSharedTaskList: async () => (await http.get('/tasks', { params: { limit: 200 } })).data,
     updateTaskStatus: async () => { throw new Error('Unexpected task mutation'); },
   };
   if (name === '@/features/calendar') return { getCalendarEvents: async (params) => (await http.get('/calendar/events', { params })).data };

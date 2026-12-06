@@ -35,6 +35,7 @@ export const SidebarSuppressionContext = createContext<boolean>(false);
 
 const META_REFRESH_MS = 60_000;
 const META_FALLBACK_MS = 5 * 60_000;
+const BADGES_START_DELAY_MS = 2_500;
 const BADGES_STORAGE_PREFIX = "zodo.shell.badges:";
 
 function readStoredBadges(key: string): NavBadges | undefined {
@@ -160,6 +161,14 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
   }, [demoMode, enabledFeatureSet, userPermissions]);
   const canManageLeave = isOwnerOrAdmin && hasModulePermission("employees", userPermissions, false);
 
+  // Badge counts are seven list requests. They wait until the page's own data has
+  // had a head start; the last counts from this session show meanwhile.
+  const [badgesDue, setBadgesDue] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setBadgesDue(true), BADGES_START_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const badgesKey = `${BADGES_STORAGE_PREFIX}${readBadgeScope()}:${badgeSources.join(",")}:${canManageLeave ? 1 : 0}`;
   const badgesQuery = useQuery({
     queryKey: [...sharedKeys.navBadges, readBadgeScope(), badgeSources.join(","), canManageLeave],
@@ -175,7 +184,7 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
     // Last counts from this browser session show instantly; the request refreshes them.
     initialData: () => readStoredBadges(badgesKey),
     initialDataUpdatedAt: 0,
-    enabled: badgeSources.length > 0,
+    enabled: badgesDue && badgeSources.length > 0,
     staleTime: META_REFRESH_MS / 2,
     // Settings › Appearance › Live data turns background refreshes off. With the
     // live stream connected, changes arrive as signals and polling is only a safety net.
@@ -183,10 +192,10 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
     placeholderData: keepPreviousData,
   });
 
-  // Moving to another page refreshes counts that are more than 15s old (one light request).
+  // Moving to another page refreshes counts that are more than a minute old.
   const { dataUpdatedAt: badgesUpdatedAt, refetch: refetchBadges } = badgesQuery;
   useEffect(() => {
-    if (badgesUpdatedAt && Date.now() - badgesUpdatedAt > 15_000) void refetchBadges();
+    if (badgesUpdatedAt && Date.now() - badgesUpdatedAt > META_REFRESH_MS) void refetchBadges();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 

@@ -156,6 +156,27 @@ server {
         self.assertIn('zodo-security-headers.conf', privacy)
         self.assertEqual(MODULE.harden_config(hardened), hardened)
 
+    def test_tls_hosts_get_http2_once(self) -> None:
+        tls = '''server {
+            listen 443 ssl; # managed by Certbot
+            server_name roofing.zodo.ca;
+            root /var/www/zodo-crm/frontend/dist;
+            location / { try_files $uri /index.html; }
+        }'''
+        hardened = MODULE.harden_config(tls)
+        self.assertEqual(hardened.count('http2 on;'), 1)
+        self.assertEqual(MODULE.harden_config(hardened), hardened)
+
+        legacy = tls.replace('listen 443 ssl;', 'listen 443 ssl http2;')
+        self.assertNotIn('http2 on;', MODULE.harden_config(legacy))
+
+        plain = '''server {
+            listen 80;
+            server_name roofing.zodo.ca;
+            return 301 https://$host$request_uri;
+        }'''
+        self.assertNotIn('http2 on;', MODULE.harden_config(plain))
+
     def test_rejects_unbalanced_input(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "Unbalanced"):
             MODULE.harden_config("server { server_name roofing.zodo.ca;")

@@ -30,7 +30,9 @@ initializeUserLocalization();
 applyAppearancePrefs();
 
 const CURRENT_ENTRY_PATH = new URL(import.meta.url).pathname;
-const BUILD_CHECK_INTERVAL_MS = 60_000;
+// The page itself just loaded the newest build, so the first check waits a full
+// interval; returning to the tab also checks.
+const BUILD_CHECK_INTERVAL_MS = 5 * 60_000;
 
 const extractLatestEntryPath = (html: string): string | null => {
   const matches = html.matchAll(/<script[^>]+type="module"[^>]+src="([^"]+)"/gi);
@@ -68,7 +70,6 @@ const startBuildVersionWatcher = () => {
     }
   };
 
-  void checkForNewBuild();
   const intervalId = window.setInterval(() => {
     if (document.visibilityState === "visible") {
       void checkForNewBuild();

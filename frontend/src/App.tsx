@@ -1,7 +1,7 @@
 import { GuidanceRoot } from "@/features/guidance/GuidanceRoot";
 // src/App.tsx
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -208,6 +208,9 @@ const WorkspaceThemeSync = () => {
   return null;
 };
 
+const ACCESS_SYNC_INTERVAL_MS = 60_000;
+const ACCESS_SYNC_MIN_GAP_MS = 30_000;
+
 const SETTINGS_ROUTE_PERMISSIONS = [
   "settings.view",
   "settings.manage-integrations",
@@ -413,10 +416,18 @@ const AppRoutes = () => {
     };
   }, []);
 
+  // Permissions are re-read on page changes, focus and a slow timer. The server
+  // enforces access on every request, so this only keeps menus current; at most
+  // one read per ACCESS_SYNC_MIN_GAP_MS.
+  const lastAccessSyncAt = useRef(0);
   const syncAccessContext = useCallback(async () => {
     if (!getAccessToken() || demoMode) {
       return;
     }
+    if (Date.now() - lastAccessSyncAt.current < ACCESS_SYNC_MIN_GAP_MS) {
+      return;
+    }
+    lastAccessSyncAt.current = Date.now();
 
     try {
       const currentAccessContext = await getCurrentAccessContext();
@@ -502,7 +513,7 @@ const AppRoutes = () => {
       if (document.visibilityState === "visible") {
         void syncAccessContext();
       }
-    }, 10000);
+    }, ACCESS_SYNC_INTERVAL_MS);
 
     window.addEventListener("focus", handleVisibilityOrFocus);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);

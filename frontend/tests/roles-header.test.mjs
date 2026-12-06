@@ -18,6 +18,7 @@ const mocks = {
   'react-router-dom': `
     import React from 'react';
     export const useLocation = () => ({ pathname: globalThis.rolesTest.path });
+    export const useInRouterContext = () => true;
     export const Link = ({to, ...props}) => React.createElement('a', {href: to, ...props});
   `,
 };
@@ -25,7 +26,7 @@ async function compile(entry) {
   const result = await build({
     absWorkingDir: fileURLToPath(new URL('../', import.meta.url)), entryPoints: [entry],
     bundle: true, write: false, format: 'cjs', platform: 'node', target: 'node20',
-    tsconfig: 'tsconfig.app.json', external: ['react', 'react/jsx-runtime'],
+    tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' }, external: ['react', 'react/jsx-runtime'],
     plugins: [{ name: 'roles-mocks', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) => path in mocks ? { path, namespace: 'mock' } : undefined);
       builder.onLoad({ filter: /.*/, namespace: 'mock' }, ({ path }) => ({ contents: mocks[path], loader: 'js' }));
@@ -59,6 +60,8 @@ beforeEach(() => {
   globalThis.localStorage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, String(value)) };
   globalThis.window = new EventTarget();
   window.localStorage = localStorage;
+  window.setTimeout = () => 0;
+  window.clearTimeout = () => {};
   localStorage.setItem('tenant', JSON.stringify({ id: 'tenant-a' }));
   localStorage.setItem('accessToken', 'token-a');
   globalThis.rolesTest = {
@@ -306,12 +309,21 @@ test('storage access failure keeps a neutral usable header', async () => {
   assert.equal(text(profile.findByType('small')), 'Member');
 });
 for (const file of ['components/SettingsDropdown.tsx', 'components/WorkspaceCommandBar.tsx',
-  'pages/LetterBoxPage.tsx', 'pages/Index.tsx', 'pages/Ecommerce.tsx', 'pages/FileManager.tsx',
-  'pages/Users.tsx', 'pages/ClientList.tsx', 'pages/ClientContactList.tsx', 'pages/Kanban.tsx']) {
+  'pages/LetterBoxPage.tsx', 'pages/Ecommerce.tsx', 'pages/FileManager.tsx',
+  'pages/Users.tsx', 'pages/ClientList.tsx', 'pages/ClientContactList.tsx']) {
   test(`${file} profile labels use the display hook, not administrator placeholders`, () => {
     const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
     assert.match(source, /const profile = useWorkspaceProfile\(\)/);
     assert.doesNotMatch(source, /SAdmin|Administrator|["'>]R2["'<]/);
     assert.match(source, /title=\{(?:profile\.role|roleName|user\.role)\}/);
+  });
+}
+
+// The Planora dashboard and Kanban board have no page-level profile chip (the shell's top bar
+// and dock show the signed-in user), so they only have to stay free of placeholder identities.
+for (const file of ['pages/Index.tsx', 'pages/Kanban.tsx']) {
+  test(`${file} shows no administrator placeholder identity`, () => {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /SAdmin|Administrator|["'>]R2["'<]/);
   });
 }

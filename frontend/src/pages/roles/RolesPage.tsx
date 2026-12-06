@@ -4,12 +4,12 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useToast } from "@/hooks/use-toast";
 import { canPerformAction } from "@/lib/access-control";
 import { AUTH_ACCESS_UPDATED_EVENT, AUTH_STORAGE_KEYS } from "@/features/auth/lib/auth-storage";
-import {
-    Shield, Plus, Search, CheckCircle2, XCircle, Clock,
-    Copy, Trash2, Lock, Users,
-    Download, Check, X, Info, Loader2, Crown, UserRound, BriefcaseBusiness, Eye,
-} from "lucide-react";
-import "./roles-reference.css";
+import type { CSSProperties } from "react";
+import { Avatar, Card, Chip, Progress, SearchInput, Segmented, Select as TplSelect, Toggle } from "@/components/planora/tpl/ui";
+import { hueFrom } from "@/components/planora/utils";
+import { Icon, TplAlert, TplEmpty, TplLoading, TplPage } from "@/pages/workspace-tpl/parts";
+import { TeamCardHead, TeamHead } from "../employees/team-kit";
+import "../employees/team-planora.css";
 import {
     rolesTabs,
     type RolesTab,
@@ -347,455 +347,407 @@ export default function RolesPage() {
 
     if (loading) {
         return (
-            <div className="flex min-h-screen bg-background items-center justify-center">
-                <div className="flex items-center gap-3 text-muted-foreground">
-                    <Loader2 size={24} className="animate-spin" />
-                    <span className="text-sm font-medium">Loading roles…</span>
-                </div>
-            </div>
+            <TplPage rootClass="tm-page tm-roles" className="roles-reference-page">
+                <Card d={0}>
+                    <TplLoading label="Loading roles…" />
+                </Card>
+            </TplPage>
         );
     }
 
     if (loadError) {
-        return <div className="p-6" role="alert">
-            <p>Roles and permission totals could not be loaded.</p>
-            <button type="button" className="crm-toolbar-button mt-3" onClick={() => void loadData()}>
-                <Loader2 size={14} /> Retry
-            </button>
-        </div>;
+        return (
+            <TplPage rootClass="tm-page tm-roles" className="roles-reference-page">
+                <TplAlert
+                    action={(
+                        <button type="button" className="btn outline sm" onClick={() => void loadData()}>
+                            Retry
+                        </button>
+                    )}
+                >
+                    Roles and permission totals could not be loaded.
+                </TplAlert>
+            </TplPage>
+        );
     }
 
+    const roleTabIcons: Record<RolesTab, string> = { roles: "shield", permissions: "lock", users: "users", audit: "clock" };
+    const kpis = [
+        { label: "Total Roles", value: roles.length, detail: "Roles created", icon: "shield", tone: "var(--accent)" },
+        { label: "Total Permissions", value: allPermissions.length, detail: "System permissions", icon: "lock", tone: "var(--green)" },
+        { label: "Users Assigned", value: assignedUsers, detail: "Staff with roles", icon: "users", tone: "var(--blue)" },
+        { label: "Custom Roles", value: customRoles, detail: "Custom created", icon: "checkCircle", tone: "var(--amber)" },
+    ];
+    const activePermissionCount = Object.values(editedPerms).reduce((sum, actions) => sum + actions.length, 0);
+    const matrixActions = ["view", "create", "update", "delete"] as const;
+    const actionLabel = (action: string) => (action === "update" ? "Edit / Update" : action.charAt(0).toUpperCase() + action.slice(1));
+
     return (
-        <div className="roles-reference-page flex min-h-screen bg-background" data-workspace-create-event="zodo:roles-create">
-            <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
-                {/* Header */}
-                <header className="roles-reference-mobile-header crm-module-header bg-card border-b border-[rgba(15,23,42,0.06)] px-6 py-4 flex-shrink-0">
-                    <div className="crm-toolbar-row">
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                                <Shield size={20} className="text-primary" />
+        <TplPage rootClass="tm-page tm-roles" className="roles-reference-page">
+            <div className="tm-pull" data-workspace-create-event="zodo:roles-create">
+                <TeamHead title="Roles & Permissions" eyebrow="Team" sub="Define what office staff, crew leads and installers can see and change.">
+                    <button type="button" onClick={handleExport} className="btn outline">
+                        <Icon name="download" size={16} /> Export
+                    </button>
+                </TeamHead>
+
+                <div className="ct-kpis wtp-kpis tm-role-kpis">
+                    {kpis.map((stat, index) => (
+                        <article
+                            key={stat.label}
+                            className="card ct-kpi tm-role-kpi"
+                            style={{ "--kc": stat.tone, "--d": `calc(${120 + index * 70}ms * var(--stagger, 1))` } as CSSProperties}
+                        >
+                            <div>
+                                <span className="tm-kpi-label">{stat.label}</span>
+                                <strong>{stat.value}</strong>
+                                <small>{stat.detail}</small>
                             </div>
-                            <div className="crm-toolbar-meta">
-                                <h1 className="crm-toolbar-title">Roles & Permissions</h1>
-                                <p className="crm-toolbar-copy">Manage access control and team permissions</p>
-                            </div>
-                        </div>
-                        <div className="crm-toolbar-actions">
-                            <button onClick={handleExport} className="crm-toolbar-button crm-toolbar-button-secondary">
-                                <Download size={14} /> Export
-                            </button>
-                            <button onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} className="crm-toolbar-button crm-toolbar-button-primary md:hidden">
-                                <Plus size={14} /> New Role
-                            </button>
-                        </div>
-                    </div>
+                            <i className="ct-kpi-ic" aria-hidden="true"><Icon name={stat.icon} size={19} stroke={2} /></i>
+                        </article>
+                    ))}
+                </div>
 
-                </header>
+                <div className="toolbar tm-toolbar tm-tabs-bar">
+                    <Segmented
+                        label="Roles sections"
+                        value={activeTab}
+                        onChange={(value: string) => setActiveTab(value as RolesTab)}
+                        items={rolesTabs.map((tab) => ({ value: tab.id, label: tab.label, icon: roleTabIcons[tab.id] }))}
+                    />
+                </div>
 
-                {/* Content */}
-                <main className="roles-reference-content flex-1 p-6 overflow-auto">
-                    <div className="roles-reference-tabs">
-                        {rolesTabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                onClick={() => setActiveTab(tab.id)}
-                                className={cn("roles-reference-tab", activeTab === tab.id && "active")}
-                            >
-                                <tab.icon size={16} />
-                                {tab.label}
-                            </button>
-                        ))}
-                    </div>
-
-                    <div className="roles-reference-layout page-enter">
-                      <div className="roles-reference-main space-y-6">
-                        <div className="roles-reference-stats">
-                            {[
-                                { label: "Total Roles", value: roles.length, detail: "Roles created", icon: Shield, tone: "purple" },
-                                { label: "Total Permissions", value: allPermissions.length, detail: "System permissions", icon: Lock, tone: "green" },
-                                { label: "Users Assigned", value: assignedUsers, detail: "Staff with roles", icon: Users, tone: "blue" },
-                                { label: "Custom Roles", value: customRoles, detail: "Custom created", icon: CheckCircle2, tone: "gold" },
-                            ].map((stat) => {
-                                const StatIcon = stat.icon;
-                                return (
-                                    <article key={stat.label} className={`roles-reference-stat ${stat.tone}`}>
-                                        <div>
-                                            <span>{stat.label}</span>
-                                            <strong>{stat.value}</strong>
-                                            <small>{stat.detail}</small>
-                                        </div>
-                                        <span className="roles-reference-stat-art"><StatIcon size={24} /></span>
-                                    </article>
-                                );
-                            })}
-                        </div>
-
+                <div className="tm-split">
+                    <div className="tm-stack">
                         {/* ====================== ROLES ====================== */}
                         {activeTab === "roles" && (
                             <>
-                                {/* Create Role Form */}
                                 {showRoleForm && (
-                                    <div className="bg-card rounded-lg card-shadow p-6">
-                                        <h3 className="font-semibold text-foreground mb-4">Create New Role</h3>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="text-xs font-medium text-ink-2 mb-1 block">Role Name *</label>
-                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="e.g. Account Executive" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} />
-                                            </div>
-                                            <div>
-                                                <label className="text-xs font-medium text-ink-2 mb-1 block">Description</label>
-                                                <input className="w-full h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Brief role description" value={newRoleDesc} onChange={(e) => setNewRoleDesc(e.target.value)} />
-                                            </div>
+                                    <Card className="tm-side-card tm-role-form" d={0}>
+                                        <TeamCardHead title="Create New Role" sub="New roles start with view access to every module." />
+                                        <div className="wtp-form">
+                                            <label className="tm-field">
+                                                <span>Role Name *</span>
+                                                <input className="input" placeholder="e.g. Account Executive" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} />
+                                            </label>
+                                            <label className="tm-field">
+                                                <span>Description</span>
+                                                <input className="input" placeholder="Brief role description" value={newRoleDesc} onChange={(e) => setNewRoleDesc(e.target.value)} />
+                                            </label>
                                         </div>
-                                        <div className="flex gap-2 mt-4">
-                                            <button onClick={handleCreateRole} className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90">
-                                                <Plus size={14} /> Create Role
+                                        <div className="wtp-row tm-form-actions">
+                                            <button type="button" onClick={handleCreateRole} className="btn accent">
+                                                <Icon name="plus" size={15} /> Create Role
                                             </button>
-                                            <button onClick={() => setShowRoleForm(false)} className="px-4 py-2 border border-[rgba(15,23,42,0.12)] text-ink-2 rounded-lg text-sm font-medium hover:bg-soft">
+                                            <button type="button" onClick={() => setShowRoleForm(false)} className="btn outline">
                                                 Cancel
                                             </button>
                                         </div>
-                                    </div>
+                                    </Card>
                                 )}
 
-                                <div className="roles-reference-toolbar">
-                                    <div>
-                                        <Search size={15} />
-                                        <input
-                                            type="search"
-                                            value={roleSearch}
-                                            onChange={(event) => setRoleSearch(event.target.value)}
-                                            placeholder="Search roles..."
-                                            aria-label="Search roles"
-                                        />
+                                <Card className="tm-toolbar-card" d={160}>
+                                    <div className="toolbar tm-toolbar">
+                                        <label className="search-input">
+                                            <Icon name="search" size={17} />
+                                            <input
+                                                type="search"
+                                                value={roleSearch}
+                                                onChange={(event) => setRoleSearch(event.target.value)}
+                                                placeholder="Search roles..."
+                                                aria-label="Search roles"
+                                            />
+                                        </label>
+                                        <span className="grow" />
+                                        <span className="wtp-muted">{filteredRoles.length} of {roles.length} roles</span>
+                                        <button type="button" className="icon-btn" onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} aria-label="Add role" data-tip="Add role">
+                                            <Icon name="plus" size={17} />
+                                        </button>
+                                        <button type="button" className="icon-btn" onClick={() => void loadData()} aria-label="Refresh roles" data-tip="Refresh">
+                                            <Icon name="refresh" size={17} className={loading ? "wtp-spin" : undefined} />
+                                        </button>
                                     </div>
-                                    <button type="button">All Status</button>
-                                    <button type="button" onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))} aria-label="Add role"><Plus size={16} /></button>
-                                    <button type="button" onClick={() => void loadData()} aria-label="Refresh roles"><Loader2 size={16} className={loading ? "animate-spin" : ""} /></button>
-                                    <span>Sort by: Recently Created</span>
-                                </div>
+                                </Card>
 
-                                {/* Role Cards */}
-                                <div className="roles-reference-cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {filteredRoles.map((role) => {
+                                <div className="co-grid tm-role-grid">
+                                    {filteredRoles.map((role, index) => {
                                         const permCount = (role.permissions || []).length;
                                         const maxPerms = allPermissions.length;
-                                        const color = ROLE_COLORS[role.name] || "#6c5ce7";
-                                        const RoleIcon = role.name === "Owner" || role.name === "Admin" ? Crown : role.name === "Manager" ? BriefcaseBusiness : role.name === "Viewer" ? Eye : UserRound;
+                                        const share = maxPerms > 0 ? permCount / maxPerms : 0;
+                                        const color = ROLE_COLORS[role.name] || "var(--accent)";
+                                        const roleIcon = role.name === "Owner" || role.name === "Admin" ? "crown" : role.name === "Manager" ? "briefcase" : role.name === "Viewer" ? "eye" : "user";
                                         const usersCount = role.employeesCount || 0;
                                         return (
-                                            <div key={role.id} className="roles-reference-role-card bg-card rounded-lg card-shadow p-5 hover:shadow-md transition-shadow">
-                                                <div className="roles-module-card-head mb-3">
-                                                    <span className="roles-module-card-icon" style={{ color, backgroundColor: `${color}1c` }}><RoleIcon size={23} strokeWidth={2.3} /></span>
-                                                    <div className="roles-module-card-identity">
-                                                        <div className="flex items-center gap-2"><h4 className="font-semibold text-sm text-foreground">{role.name}</h4>{role.isSystemRole && <span className="roles-module-system">System</span>}</div>
-                                                        <p className="roles-module-card-description">{role.description || "No description"}</p>
+                                            <Card key={role.id} className="co-card tm-role-card" d={200 + Math.min(index, 8) * 50} style={{ "--lc": color } as CSSProperties}>
+                                                <span className="co-band" aria-hidden="true" />
+                                                <div className="co-top rv" style={{ "--i": 0 } as CSSProperties}>
+                                                    <span className="logo tm-role-logo" style={{ width: 46, height: 46, "--lc": color } as CSSProperties}><Icon name={roleIcon} size={21} /></span>
+                                                    <div className="co-name">
+                                                        <h4>{role.name}</h4>
+                                                        <small>{role.description || "No description"}</small>
                                                     </div>
+                                                    {role.isSystemRole && <Chip tone="accent">System</Chip>}
                                                 </div>
-
-                                                {/* Permission count bar */}
-                                                <div className="roles-module-card-access mb-3">
-                                                    <div className="flex justify-between text-[10px] mb-1">
-                                                        <span className="text-muted-foreground">Access Level</span>
-                                                        <span className="text-foreground font-medium">{maxPerms > 0 ? Math.round(permCount / maxPerms * 100) : 0}%</span>
-                                                    </div>
-                                                    <div className="w-full h-1.5 bg-soft rounded-full overflow-hidden">
-                                                        <div className="h-full rounded-full" style={{ width: `${maxPerms > 0 ? (permCount / maxPerms) * 100 : 0}%`, backgroundColor: color }} />
-                                                    </div>
+                                                <div className="tm-access rv" style={{ "--i": 1 } as CSSProperties}>
+                                                    <span>Access Level</span>
+                                                    <b>{Math.round(share * 100)}%</b>
+                                                    <Progress value={share * 100} color={color} thin />
                                                 </div>
-
-                                                <div className="roles-module-card-meta mb-3">
-                                                    <span><Users size={12} /> {usersCount} user{usersCount !== 1 ? "s" : ""} assigned</span>
-                                                    <span><Lock size={12} /> {permCount} permissions</span>
-                                                    <span>Created {new Date(role.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-                                                </div>
-
-                                                <div className="flex items-center gap-1.5 pt-3 border-t border-[rgba(15,23,42,0.06)]">
-                                                    <button onClick={() => { setMatrixRole(role.id); setActiveTab("permissions"); }} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20">
-                                                        <Lock size={11} /> Permissions
+                                                <dl className="co-stats rv" style={{ "--i": 2 } as CSSProperties}>
+                                                    <div><dt>Users</dt><dd>{usersCount} user{usersCount !== 1 ? "s" : ""} assigned</dd></div>
+                                                    <div><dt>Permissions</dt><dd>{permCount} permissions</dd></div>
+                                                    <div><dt>Created</dt><dd>{new Date(role.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</dd></div>
+                                                </dl>
+                                                <div className="co-foot rv wtp-row" style={{ "--i": 3 } as CSSProperties}>
+                                                    <button type="button" onClick={() => { setMatrixRole(role.id); setActiveTab("permissions"); }} className="btn soft sm">
+                                                        <Icon name="lock" size={14} /> Permissions
                                                     </button>
-                                                    <button onClick={() => handleDuplicateRole(role)} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-ink-2 border border-[rgba(15,23,42,0.12)] rounded-lg hover:bg-soft">
-                                                        <Copy size={11} /> Duplicate
+                                                    <button type="button" onClick={() => handleDuplicateRole(role)} className="btn outline sm">
+                                                        <Icon name="copy" size={14} /> Duplicate
                                                     </button>
+                                                    <span className="grow" />
                                                     {!role.isSystemRole && (
-                                                        <button onClick={() => handleDeleteRole(role)} className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-destructive-ink border border-destructive/20 rounded-lg hover:bg-destructive/5 ml-auto">
-                                                            <Trash2 size={11} /> Delete
+                                                        <button type="button" onClick={() => handleDeleteRole(role)} className="btn ghost sm tm-danger-text">
+                                                            <Icon name="trash" size={14} /> Delete
                                                         </button>
                                                     )}
                                                 </div>
-                                            </div>
+                                            </Card>
                                         );
                                     })}
                                 </div>
+                                {filteredRoles.length === 0 && (
+                                    <Card d={220}>
+                                        <TplEmpty icon="shield" title="No roles found" body={roleSearch ? "Try another search." : "Create a role for your office staff or crews."} />
+                                    </Card>
+                                )}
                             </>
                         )}
 
                         {/* ====================== PERMISSION MATRIX ====================== */}
                         {activeTab === "permissions" && (
                             <>
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <h3 className="font-semibold text-foreground">Permission Matrix</h3>
-                                        <p className="text-xs text-muted-foreground mt-0.5">Configure granular CRUD permissions for each module</p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <select className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-sm text-ink-2 focus:outline-none" value={matrixRole} onChange={(e) => setMatrixRole(e.target.value)}>
+                                <Card className="tm-perm-card" d={120}>
+                                    <TeamCardHead title="Permission Matrix" sub="Configure granular CRUD permissions for each module">
+                                        <select
+                                            className="tm-native-select"
+                                            aria-label="Selected role"
+                                            value={matrixRole}
+                                            onChange={(e) => setMatrixRole(e.target.value)}
+                                        >
                                             {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                                         </select>
-                                        <button onClick={handleSaveMatrix} disabled={savingMatrix} className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-50">
-                                            {savingMatrix ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Save Changes
+                                        <button type="button" onClick={handleSaveMatrix} disabled={savingMatrix} className="btn accent sm">
+                                            <Icon name={savingMatrix ? "refresh" : "check"} size={15} className={savingMatrix ? "wtp-spin" : undefined} /> Save Changes
                                         </button>
-                                    </div>
-                                </div>
+                                    </TeamCardHead>
 
-                                {currentMatrixRole && (
-                                    <div className="bg-card rounded-lg card-shadow overflow-hidden">
-                                        {isMobile ? (
-                                            <div className="space-y-3 p-4">
-                                                {moduleNames.map((mod) => {
-                                                    const perms = editedPerms[mod] || [];
-                                                    const actions = ["view", "create", "update", "delete"];
-                                                    return (
-                                                        <div key={mod} className="rounded-2xl border border-[rgba(15,23,42,0.06)] p-4">
-                                                            <div className="mb-3 flex items-center gap-2">
-                                                                <div className="h-2 w-2 rounded-full" style={{ backgroundColor: MODULE_COLORS[mod] || "#94A3B8" }} />
-                                                                <span className="font-medium capitalize text-foreground">{mod.replace(/-/g, " ")}</span>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2">
-                                                                {actions.map((action) => (
-                                                                    <button
-                                                                        key={action}
-                                                                        onClick={() => handleTogglePermission(mod, action)}
-                                                                        className={cn(
-                                                                            "flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium capitalize",
-                                                                            perms.includes(action)
-                                                                                ? "border-primary/20 bg-primary text-white"
-                                                                                : "border-[rgba(15,23,42,0.08)] bg-soft text-ink-2"
-                                                                        )}
-                                                                    >
-                                                                        <span>{action === "update" ? "edit" : action}</span>
-                                                                        {perms.includes(action) ? <Check size={13} /> : <X size={13} />}
-                                                                    </button>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    );
-                                                })}
-                                        </div>
-                                        ) : (
-                                            <div className="responsive-table overflow-x-auto">
-                                                <table className="w-full text-xs">
-                                                    <thead>
-                                                        <tr className="bg-soft border-b border-[rgba(15,23,42,0.08)]">
-                                                            <th className="text-left py-3 px-4 text-ink-2 font-semibold w-48">Module</th>
-                                                            <th className="text-center py-3 px-4 text-ink-2 font-semibold">View</th>
-                                                            <th className="text-center py-3 px-4 text-ink-2 font-semibold">Create</th>
-                                                            <th className="text-center py-3 px-4 text-ink-2 font-semibold">Edit / Update</th>
-                                                            <th className="text-center py-3 px-4 text-ink-2 font-semibold">Delete</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {moduleNames.map((mod) => {
-                                                            const perms = editedPerms[mod] || [];
-                                                            const actions = ["view", "create", "update", "delete"];
-                                                            return (
-                                                                <tr key={mod} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-soft">
-                                                                    <td className="py-3 px-4">
-                                                                        <div className="flex items-center gap-2">
-                                                                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: MODULE_COLORS[mod] || "#94A3B8" }} />
-                                                                            <span className="font-medium text-foreground capitalize">{mod.replace(/-/g, " ")}</span>
-                                                                        </div>
-                                                                    </td>
-                                                                    {actions.map((action) => (
-                                                                        <td key={action} className="py-3 px-4 text-center">
-                                                                            <button
-                                                                                onClick={() => handleTogglePermission(mod, action)}
-                                                                                className={cn(
-                                                                                    "w-7 h-7 rounded-lg flex items-center justify-center transition-all",
-                                                                                    perms.includes(action)
-                                                                                        ? "bg-primary text-white"
-                                                                                        : "bg-soft text-faint hover:bg-soft-2"
-                                                                                )}
-                                                                            >
-                                                                                {perms.includes(action) ? <Check size={14} /> : <X size={14} />}
-                                                                            </button>
-                                                                        </td>
-                                                                    ))}
-                                                                </tr>
-                                                            );
-                                                        })}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        )}
-                                        <div className="px-4 py-3 bg-soft border-t border-[rgba(15,23,42,0.06)] flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
-                                            <span className="text-muted-foreground">
-                                                <strong className="text-foreground">{Object.values(editedPerms).reduce((s, a) => s + a.length, 0)}</strong> permissions active across <strong className="text-foreground">{moduleNames.length}</strong> modules
-                                            </span>
-                                            {currentMatrixRole.isSystemRole && (
-                                                <span className="flex items-center gap-1 text-warning-ink">
-                                                    <Info size={12} /> System role — changes apply globally
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Permission Legend */}
-                                <div className="bg-card rounded-lg card-shadow p-5">
-                                    <h4 className="font-semibold text-sm text-foreground mb-3">Permission Levels</h4>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                                        {[
-                                            { perm: "View", desc: "Read-only access to view records & data in the module", color: "hsl(var(--primary))" },
-                                            { perm: "Create", desc: "Ability to create new records, entries, or configurations", color: "hsl(var(--success-ink))" },
-                                            { perm: "Edit / Update", desc: "Ability to modify existing records and update fields", color: "hsl(var(--warning-ink))" },
-                                            { perm: "Delete", desc: "Ability to permanently remove records (most restrictive)", color: "hsl(var(--destructive-ink))" },
-                                        ].map((item) => (
-                                            <div key={item.perm} className="p-3 rounded-lg border border-[rgba(15,23,42,0.06)]">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                                                    <span className="text-xs font-semibold text-foreground">{item.perm}</span>
-                                                </div>
-                                                <p className="text-[10px] text-muted-foreground">{item.desc}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </>
-                        )}
-
-                        {/* ====================== USER ASSIGNMENTS ====================== */}
-                        {activeTab === "users" && employeesError && (
-                            <div role="alert">
-                                <p>{employeesError}</p>
-                                <button type="button" className="crm-toolbar-button mt-3" onClick={() => void loadData()}><Loader2 size={14} /> Refresh users</button>
-                            </div>
-                        )}
-                        {activeTab === "users" && !employeesError && (
-                            <>
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <h3 className="font-semibold text-foreground">User Assignments</h3>
-                                        <p className="text-xs text-muted-foreground mt-0.5">Manage role assignments and user access</p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-xs text-ink-2">{filteredEmployees.length} of {employees.length} users</span>
-                                        <div className="relative">
-                                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                                            <input className="h-9 pl-9 pr-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 w-52" placeholder="Search users…" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
-                                        </div>
-                                        <select className="h-9 px-3 rounded-lg border border-[rgba(15,23,42,0.12)] bg-soft text-xs text-ink-2 focus:outline-none" value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)}>
-                                            <option value="all">All Roles</option>
-                                            {roles.map((r) => <option key={r.id} value={r.name}>{r.name}</option>)}
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="bg-card rounded-lg card-shadow overflow-hidden">
-                                    {isMobile ? (
-                                        <div className="space-y-3 p-4">
-                                            {filteredEmployees.map((emp) => {
-                                                const initials = `${(emp.user?.firstName || "?")[0]}${(emp.user?.lastName || "?")[0]}`.toUpperCase();
-                                                const status = emp.isActive ? "active" : "suspended";
+                                    {currentMatrixRole && (isMobile ? (
+                                        <div className="tm-perm-list">
+                                            {moduleNames.map((mod) => {
+                                                const perms = editedPerms[mod] || [];
                                                 return (
-                                                    <div key={emp.id} className="rounded-2xl border border-[rgba(15,23,42,0.06)] p-4">
-                                                        <div className="flex items-start justify-between gap-3">
-                                                            <div className="flex items-center gap-3">
-                                                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">{initials}</div>
-                                                                <div>
-                                                                    <p className="font-medium text-foreground">{emp.user?.firstName} {emp.user?.lastName}</p>
-                                                                    <p className="text-xs text-muted-foreground">{emp.user?.email}</p>
-                                                                </div>
-                                                            </div>
-                                                            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold",
-                                                                status === "active" ? "bg-success/10 text-success-ink" : "bg-destructive/10 text-destructive-ink"
-                                                            )}>
-                                                                {status === "active" ? <CheckCircle2 size={10} /> : <XCircle size={10} />}
-                                                                {status.charAt(0).toUpperCase() + status.slice(1)}
-                                                            </span>
+                                                    <div key={mod} className="tm-perm-item">
+                                                        <div className="tm-perm-mod">
+                                                            <i style={{ backgroundColor: MODULE_COLORS[mod] || "var(--muted)" }} />
+                                                            <strong>{mod.replace(/-/g, " ")}</strong>
+                                                            <small>{perms.length} of {matrixActions.length}</small>
                                                         </div>
-                                                        <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-                                                            <div className="rounded-xl bg-soft p-3">
-                                                                <p className="text-muted-foreground">Department</p>
-                                                                <p className="mt-1 font-medium text-foreground">{emp.department || emp.position || "—"}</p>
-                                                            </div>
-                                                            <div className="rounded-xl bg-soft p-3">
-                                                                <p className="text-muted-foreground">Last Login</p>
-                                                                <p className="mt-1 font-medium text-foreground">{emp.user?.lastLoginAt ? new Date(emp.user.lastLoginAt).toLocaleDateString() : "Never"}</p>
-                                                            </div>
-                                                        </div>
-                                                        <div className="mt-3 space-y-2">
-                                                            <select
-                                                                className="h-10 w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-soft px-3 text-sm text-ink-2 focus:outline-none"
-                                                                value={emp.role?.id || ""}
-                                                                onChange={(e) => handleChangeUserRole(emp.id, e.target.value)}
-                                                            >
-                                                                {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                                                            </select>
-                                                            <button onClick={() => handleToggleUserStatus(emp.id)} className={cn("w-full rounded-xl px-3 py-2 text-sm font-medium",
-                                                                emp.isActive ? "text-destructive-ink border border-destructive/20 hover:bg-destructive/5" : "text-success-ink border border-[#16A34A]/20 hover:bg-success/5"
-                                                            )}>
-                                                                {emp.isActive ? "Suspend" : "Activate"}
-                                                            </button>
+                                                        <div className="tm-perm-toggles">
+                                                            {matrixActions.map((action) => (
+                                                                <span key={action} className="tm-perm-toggle">
+                                                                    <span>{action === "update" ? "edit" : action}</span>
+                                                                    <Toggle
+                                                                        size="sm"
+                                                                        on={perms.includes(action)}
+                                                                        label={`${actionLabel(action)} ${mod.replace(/-/g, " ")}`}
+                                                                        onChange={() => handleTogglePermission(mod, action)}
+                                                                    />
+                                                                </span>
+                                                            ))}
                                                         </div>
                                                     </div>
                                                 );
                                             })}
                                         </div>
                                     ) : (
-                                    <div className="responsive-table overflow-x-auto">
-                                        <table className="w-full text-xs">
+                                        <div className="table-wrap">
+                                            <table className="table tm-perm-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Module</th>
+                                                        {matrixActions.map((action) => <th key={action} className="tm-center">{actionLabel(action)}</th>)}
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {moduleNames.map((mod) => {
+                                                        const perms = editedPerms[mod] || [];
+                                                        return (
+                                                            <tr key={mod}>
+                                                                <td>
+                                                                    <span className="tm-perm-mod">
+                                                                        <i style={{ backgroundColor: MODULE_COLORS[mod] || "var(--muted)" }} />
+                                                                        <strong>{mod.replace(/-/g, " ")}</strong>
+                                                                        <small>{perms.length} of {matrixActions.length}</small>
+                                                                    </span>
+                                                                </td>
+                                                                {matrixActions.map((action) => (
+                                                                    <td key={action} className="tm-center">
+                                                                        <Toggle
+                                                                            size="sm"
+                                                                            on={perms.includes(action)}
+                                                                            label={`${actionLabel(action)} ${mod.replace(/-/g, " ")}`}
+                                                                            onChange={() => handleTogglePermission(mod, action)}
+                                                                        />
+                                                                    </td>
+                                                                ))}
+                                                            </tr>
+                                                        );
+                                                    })}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    ))}
+                                    {currentMatrixRole && (
+                                        <div className="tm-perm-foot">
+                                            <span>
+                                                <strong>{activePermissionCount}</strong> permissions active across <strong>{moduleNames.length}</strong> modules
+                                            </span>
+                                            {currentMatrixRole.isSystemRole && (
+                                                <span className="chip amber"><Icon name="info" size={13} /> System role — changes apply globally</span>
+                                            )}
+                                        </div>
+                                    )}
+                                </Card>
+
+                                <Card className="tm-side-card" d={200}>
+                                    <TeamCardHead title="Permission Levels" />
+                                    <div className="tm-level-grid">
+                                        {[
+                                            { perm: "View", desc: "Read-only access to view records & data in the module", color: "var(--accent)" },
+                                            { perm: "Create", desc: "Ability to create new records, entries, or configurations", color: "var(--green)" },
+                                            { perm: "Edit / Update", desc: "Ability to modify existing records and update fields", color: "var(--amber)" },
+                                            { perm: "Delete", desc: "Ability to permanently remove records (most restrictive)", color: "var(--red)" },
+                                        ].map((item) => (
+                                            <div key={item.perm} className="wtp-box tm-level">
+                                                <b><i style={{ backgroundColor: item.color }} />{item.perm}</b>
+                                                <p>{item.desc}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </Card>
+                            </>
+                        )}
+
+                        {/* ====================== USER ASSIGNMENTS ====================== */}
+                        {activeTab === "users" && employeesError && (
+                            <TplAlert
+                                tone="amber"
+                                action={(
+                                    <button type="button" className="btn outline sm" onClick={() => void loadData()}>
+                                        <Icon name="refresh" size={14} /> Refresh users
+                                    </button>
+                                )}
+                            >
+                                {employeesError}
+                            </TplAlert>
+                        )}
+                        {activeTab === "users" && !employeesError && (
+                            <Card className="tm-list-card tm-assign-card" d={120}>
+                                <TeamCardHead title="User Assignments" sub="Manage role assignments and user access">
+                                    <span className="wtp-muted">{filteredEmployees.length} of {employees.length} users</span>
+                                </TeamCardHead>
+                                <div className="toolbar tm-toolbar tm-pad">
+                                    <SearchInput value={userSearch} onChange={setUserSearch} placeholder="Search users…" />
+                                    <span className="grow" />
+                                    <TplSelect
+                                        value={userRoleFilter}
+                                        onChange={setUserRoleFilter}
+                                        icon="shield"
+                                        label="Role filter"
+                                        align="end"
+                                        options={[{ value: "all", label: "All Roles" }, ...roles.map((r) => ({ value: r.name, label: r.name }))]}
+                                    />
+                                </div>
+                                {isMobile ? (
+                                    <div className="tm-perm-list">
+                                        {filteredEmployees.map((emp) => {
+                                            const fullName = `${emp.user?.firstName || ""} ${emp.user?.lastName || ""}`.trim() || emp.user?.email || "?";
+                                            return (
+                                                <div key={emp.id} className="tm-perm-item">
+                                                    <span className="person">
+                                                        <Avatar name={fullName} hue={hueFrom(fullName)} size={36} />
+                                                        <span>
+                                                            <strong>{emp.user?.firstName} {emp.user?.lastName}</strong>
+                                                            <small>{emp.user?.email}</small>
+                                                        </span>
+                                                        <Chip tone={emp.isActive ? "green" : "red"} dot>{emp.isActive ? "Active" : "Suspended"}</Chip>
+                                                    </span>
+                                                    <div className="tm-assign-meta">
+                                                        <span><small>Department</small><b>{emp.department || emp.position || "—"}</b></span>
+                                                        <span><small>Last Login</small><b>{emp.user?.lastLoginAt ? new Date(emp.user.lastLoginAt).toLocaleDateString() : "Never"}</b></span>
+                                                    </div>
+                                                    <select
+                                                        className="tm-native-select"
+                                                        aria-label={`Role for ${fullName}`}
+                                                        value={emp.role?.id || ""}
+                                                        onChange={(e) => handleChangeUserRole(emp.id, e.target.value)}
+                                                    >
+                                                        {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                                                    </select>
+                                                    <button type="button" onClick={() => handleToggleUserStatus(emp.id)} className={cn("btn sm", emp.isActive ? "outline tm-danger-text" : "soft")}>
+                                                        {emp.isActive ? "Suspend" : "Activate"}
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    <div className="table-wrap">
+                                        <table className="table">
                                             <thead>
-                                                <tr className="bg-soft border-b border-[rgba(15,23,42,0.08)]">
-                                                    <th className="text-left py-3 px-4 text-muted-foreground font-medium">User</th>
-                                                    <th className="text-left py-3 px-4 text-muted-foreground font-medium">Department</th>
-                                                    <th className="text-center py-3 px-4 text-muted-foreground font-medium">Role</th>
-                                                    <th className="text-center py-3 px-4 text-muted-foreground font-medium">Status</th>
-                                                    <th className="text-left py-3 px-4 text-muted-foreground font-medium">Last Login</th>
-                                                    <th className="text-center py-3 px-4 text-muted-foreground font-medium">Actions</th>
+                                                <tr>
+                                                    <th>User</th>
+                                                    <th>Department</th>
+                                                    <th>Role</th>
+                                                    <th>Status</th>
+                                                    <th>Last Login</th>
+                                                    <th className="tm-center">Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {filteredEmployees.map((emp) => {
-                                                    const initials = `${(emp.user?.firstName || "?")[0]}${(emp.user?.lastName || "?")[0]}`.toUpperCase();
-                                                    const status = emp.isActive ? "active" : "suspended";
+                                                    const fullName = `${emp.user?.firstName || ""} ${emp.user?.lastName || ""}`.trim() || emp.user?.email || "?";
                                                     return (
-                                                        <tr key={emp.id} className="border-b border-[rgba(15,23,42,0.04)] hover:bg-soft">
-                                                            <td className="py-3 px-4">
-                                                                <div className="flex items-center gap-2">
-                                                                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">{initials}</div>
-                                                                    <div>
-                                                                        <p className="font-medium text-foreground">{emp.user?.firstName} {emp.user?.lastName}</p>
-                                                                        <p className="text-[10px] text-muted-foreground">{emp.user?.email}</p>
-                                                                    </div>
-                                                                </div>
+                                                        <tr key={emp.id}>
+                                                            <td>
+                                                                <span className="person">
+                                                                    <Avatar name={fullName} hue={hueFrom(fullName)} size={34} />
+                                                                    <span>
+                                                                        <strong>{emp.user?.firstName} {emp.user?.lastName}</strong>
+                                                                        <small>{emp.user?.email}</small>
+                                                                    </span>
+                                                                </span>
                                                             </td>
-                                                            <td className="py-3 px-4 text-ink-2">{emp.department || emp.position || "—"}</td>
-                                                            <td className="py-3 px-4 text-center">
+                                                            <td className="wtp-muted">{emp.department || emp.position || "—"}</td>
+                                                            <td>
                                                                 <select
-                                                                    className="h-7 px-2 rounded border border-[rgba(15,23,42,0.12)] bg-soft text-[10px] text-ink-2 focus:outline-none"
+                                                                    className="tm-native-select sm"
+                                                                    aria-label={`Role for ${fullName}`}
                                                                     value={emp.role?.id || ""}
                                                                     onChange={(e) => handleChangeUserRole(emp.id, e.target.value)}
                                                                 >
                                                                     {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                                                                 </select>
                                                             </td>
-                                                            <td className="py-3 px-4 text-center">
-                                                                <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold",
-                                                                    status === "active" ? "bg-success/10 text-success-ink" : "bg-destructive/10 text-destructive-ink"
-                                                                )}>
-                                                                    {status === "active" ? <CheckCircle2 size={10} /> : <XCircle size={10} />}
-                                                                    {status.charAt(0).toUpperCase() + status.slice(1)}
-                                                                </span>
+                                                            <td>
+                                                                <Chip tone={emp.isActive ? "green" : "red"} dot>{emp.isActive ? "Active" : "Suspended"}</Chip>
                                                             </td>
-                                                            <td className="py-3 px-4 text-muted-foreground">
+                                                            <td className="wtp-muted">
                                                                 {emp.user?.lastLoginAt ? new Date(emp.user.lastLoginAt).toLocaleDateString() : "Never"}
                                                             </td>
-                                                            <td className="py-3 px-4 text-center">
-                                                                <button onClick={() => handleToggleUserStatus(emp.id)} className={cn("px-2.5 py-1 rounded-lg text-[10px] font-medium",
-                                                                    emp.isActive ? "text-destructive-ink border border-destructive/20 hover:bg-destructive/5" : "text-success-ink border border-[#16A34A]/20 hover:bg-success/5"
-                                                                )}>
+                                                            <td className="tm-center">
+                                                                <button type="button" onClick={() => handleToggleUserStatus(emp.id)} className={cn("btn sm", emp.isActive ? "outline tm-danger-text" : "soft")}>
                                                                     {emp.isActive ? "Suspend" : "Activate"}
                                                                 </button>
                                                             </td>
@@ -805,44 +757,37 @@ export default function RolesPage() {
                                             </tbody>
                                         </table>
                                     </div>
-                                    )}
-                                    {filteredEmployees.length === 0 && (
-                                        <p className="text-center text-sm text-muted-foreground py-8">No users match your search criteria.</p>
-                                    )}
-                                </div>
-                            </>
+                                )}
+                                {filteredEmployees.length === 0 && (
+                                    <TplEmpty icon="users" title="No users match your search criteria." />
+                                )}
+                            </Card>
                         )}
 
                         {/* ====================== AUDIT LOG ====================== */}
                         {activeTab === "audit" && (
-                            <>
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <h3 className="font-semibold text-foreground">Permission Audit Log</h3>
-                                        <p className="text-xs text-muted-foreground mt-0.5">Track all role and permission changes</p>
-                                    </div>
-                                    <button onClick={handleExport} className="flex items-center gap-2 h-9 px-4 border border-[rgba(15,23,42,0.12)] bg-card text-ink-2 rounded-lg text-sm font-medium hover:bg-soft">
-                                        <Download size={14} /> Export Log
+                            <Card className="tm-side-card" d={120}>
+                                <TeamCardHead title="Permission Audit Log" sub="Track all role and permission changes">
+                                    <button type="button" onClick={handleExport} className="btn outline sm">
+                                        <Icon name="download" size={15} /> Export Log
                                     </button>
-                                </div>
-
-                                <div className="bg-card rounded-lg card-shadow p-8 text-center">
-                                    <Info size={32} className="mx-auto text-muted-foreground mb-3" />
-                                    <h4 className="text-sm font-semibold text-foreground mb-1">Audit Log</h4>
-                                    <p className="text-xs text-muted-foreground">Permission change history is tracked via the Activity Log system. Check the activity logs for role and permission change history.</p>
-                                </div>
-                            </>
+                                </TeamCardHead>
+                                <TplEmpty
+                                    icon="info"
+                                    title="Audit Log"
+                                    body="Permission change history is tracked via the Activity Log system. Check the activity logs for role and permission change history."
+                                />
+                            </Card>
                         )}
+                    </div>
 
-                      </div>
-
-                      <aside className="roles-reference-rail">
-                        <section className="roles-reference-rail-card">
-                            <h3>Permissions Overview</h3>
-                            <div className="roles-reference-donut" style={{ background: permissionGradient }}>
+                    <aside className="tm-stack tm-aside" aria-label="Roles summary">
+                        <Card className="tm-side-card" d={260}>
+                            <TeamCardHead title="Permissions Overview" />
+                            <div className="roles-reference-donut tm-donut" style={{ background: permissionGradient }}>
                                 <span><strong>{allPermissions.length}</strong><small>Total</small></span>
                             </div>
-                            <div className="roles-reference-legend">
+                            <div className="roles-reference-legend tm-legend-list">
                                 {permissionGroups.map((group) => (
                                     <div key={group.module}>
                                         <i style={{ backgroundColor: group.color }} />
@@ -851,25 +796,29 @@ export default function RolesPage() {
                                     </div>
                                 ))}
                             </div>
-                            <button type="button" onClick={() => setActiveTab("permissions")}>View Permission Matrix</button>
-                        </section>
+                            <button type="button" className="btn soft sm tm-block-btn" onClick={() => setActiveTab("permissions")}>View Permission Matrix</button>
+                        </Card>
 
-                        <section className="roles-reference-rail-card roles-reference-quick-actions">
-                            <h3>Quick Actions</h3>
-                            <button type="button" onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))}><Plus size={15} /> New Role</button>
-                            <button type="button" onClick={() => setActiveTab("permissions")}><Lock size={15} /> Edit Permissions</button>
-                            <button type="button" onClick={() => setActiveTab("users")}><Users size={15} /> Assign Users</button>
-                            <button type="button" onClick={handleExport}><Download size={15} /> Export Roles</button>
-                        </section>
+                        <Card className="tm-side-card" d={320}>
+                            <TeamCardHead title="Quick Actions" />
+                            <div className="tm-quick">
+                                <button type="button" className="tm-quick-btn" onClick={() => window.dispatchEvent(new Event("zodo:roles-create"))}><Icon name="plus" size={16} /> <span>New Role</span></button>
+                                <button type="button" className="tm-quick-btn" onClick={() => setActiveTab("permissions")}><Icon name="lock" size={16} /> <span>Edit Permissions</span></button>
+                                <button type="button" className="tm-quick-btn" onClick={() => setActiveTab("users")}><Icon name="users" size={16} /> <span>Assign Users</span></button>
+                                <button type="button" className="tm-quick-btn" onClick={handleExport}><Icon name="download" size={16} /> <span>Export Roles</span></button>
+                            </div>
+                        </Card>
 
-                        <section className="roles-reference-status-card">
-                            <span><CheckCircle2 size={20} /></span>
-                            <div><h3>Data Status</h3><p>{employeesError ? "User list unavailable. Role totals loaded." : "Roles, permissions and users loaded."}</p></div>
-                        </section>
-                      </aside>
-                    </div>
-                </main>
+                        <Card className="tm-side-card tm-status" d={380}>
+                            <span className="tm-signal-ic"><Icon name="checkCircle" size={18} /></span>
+                            <div>
+                                <strong>Data Status</strong>
+                                <p>{employeesError ? "User list unavailable. Role totals loaded." : "Roles, permissions and users loaded."}</p>
+                            </div>
+                        </Card>
+                    </aside>
+                </div>
             </div>
-        </div>
+        </TplPage>
     );
 }

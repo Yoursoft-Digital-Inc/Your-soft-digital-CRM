@@ -1,0 +1,1168 @@
+/* ============================================================
+   Support (tickets / knowledge base / FAQ) — roofing parts the
+   template has no page for. Layout follows the template Inbox
+   (folders + list + reader) and Contacts card grid. Scoped to
+   .pl-tpl, prefix rsp-.
+   ============================================================ */
+
+.pl-tpl .rsp > *,
+.pl-tpl .rsp-panel > * {
+  min-width: 0;
+}
+.pl-tpl .rsp-panel {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ---------------- section switcher ---------------- */
+.pl-tpl .rsp-tabs-row {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pl-tpl .rsp-tabs-row::-webkit-scrollbar {
+  display: none;
+}
+.pl-tpl .rsp .seg button.on {
+  background: var(--card);
+  box-shadow: 0 2px 8px -2px rgba(30, 30, 80, 0.16);
+}
+.pl-tpl .rsp-tabs button {
+  height: 38px;
+}
+
+/* ---------------- tickets: folders + queue ---------------- */
+.pl-tpl .rsp-desk {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.pl-tpl .rsp-desk > * {
+  min-width: 0;
+}
+.pl-tpl .rsp-folders {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px;
+}
+.pl-tpl .rsp-folders .ib-fnav {
+  margin-top: 0;
+}
+.pl-tpl .rsp-folders .ib-health {
+  margin-top: 18px;
+}
+.pl-tpl .rsp-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+}
+.pl-tpl .rsp-queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pl-tpl .rsp-queue-head h3 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.pl-tpl .rsp-queue-head small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .rsp-views {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pl-tpl .rsp-queue-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pl-tpl .rsp-search {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* ticket rows (template Inbox › .ib-item) */
+.pl-tpl .rsp-tickets {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-tpl .rsp-tickets.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+.pl-tpl .rsp-tickets > li {
+  min-width: 0;
+  animation: tpl-popIn 0.4s var(--spring) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+.pl-tpl .rsp-ticket {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  min-width: 0;
+  height: 100%;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.25s,
+    transform 0.25s var(--spring);
+}
+.pl-tpl .rsp-ticket:hover,
+.pl-tpl .rsp-ticket:focus-visible {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-lift);
+  outline: none;
+}
+.pl-tpl .rsp-ticket::before {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: transparent;
+}
+.pl-tpl .rsp-ticket.p-urgent::before {
+  background: var(--red);
+}
+.pl-tpl .rsp-ticket.p-high::before {
+  background: var(--amber);
+}
+.pl-tpl .rsp-ticket-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  color: var(--kc, var(--accent));
+  background: color-mix(in srgb, var(--kc, var(--accent)) 13%, var(--card));
+}
+.pl-tpl .rsp-ticket-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.pl-tpl .rsp-ticket-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pl-tpl .rsp-ticket-row1 time,
+.pl-tpl .rsp-kcard-foot time {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pl-tpl .rsp-ticket-no {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pl-tpl .rsp-ticket-subj {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .rsp-ticket-prev {
+  font-size: 12.5px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .rsp-ticket-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.pl-tpl .rsp-ticket-cat,
+.pl-tpl .rsp-ticket-count,
+.pl-tpl .rsp-ticket-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.pl-tpl .rsp-ini {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 9.5px;
+  font-weight: 750;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.pl-tpl .rsp-ini.lg {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+.pl-tpl .rsp-ticket-acts {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.pl-tpl .rsp-ticket:hover .rsp-ticket-acts,
+.pl-tpl .rsp-ticket:focus-within .rsp-ticket-acts {
+  opacity: 1;
+}
+.pl-tpl .icon-btn.danger:hover {
+  color: var(--red);
+}
+
+/* compact view: one line per ticket */
+.pl-tpl .rsp-tickets.compact {
+  gap: 4px;
+}
+.pl-tpl .rsp-tickets.compact .rsp-ticket {
+  padding: 9px 12px;
+  align-items: center;
+}
+.pl-tpl .rsp-tickets.compact .rsp-ticket-ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+.pl-tpl .rsp-tickets.compact .rsp-ticket-prev,
+.pl-tpl .rsp-tickets.compact .rsp-ticket-meta {
+  display: none;
+}
+.pl-tpl .rsp-tickets.compact .rsp-ticket-main {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.pl-tpl .rsp-tickets.compact .rsp-ticket-row1 {
+  order: 2;
+}
+.pl-tpl .rsp-tickets.compact .rsp-ticket-subj {
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* grid view: column card */
+.pl-tpl .rsp-tickets.grid .rsp-ticket {
+  flex-direction: column;
+}
+.pl-tpl .rsp-tickets.grid .rsp-ticket-main {
+  width: 100%;
+}
+.pl-tpl .rsp-tickets.grid .rsp-ticket-acts {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+/* empty */
+.pl-tpl .rsp-empty {
+  display: grid;
+  justify-items: center;
+  padding: 10px 0 18px;
+}
+.pl-tpl .rsp-empty .rsp-empty-art {
+  width: 150px;
+  height: auto;
+}
+.pl-tpl .rsp-empty .empty {
+  padding-top: 4px;
+}
+
+/* ---------------- kanban (template Deals board look) ---------------- */
+.pl-tpl .rsp-board-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.pl-tpl .rsp-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(220px, 1fr));
+  gap: 12px;
+  min-width: 1120px;
+}
+.pl-tpl .rsp-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 380px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--soft);
+  border: 1.5px dashed transparent;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.pl-tpl .rsp-lane.drop {
+  border-color: var(--kc, var(--accent));
+  background: color-mix(in srgb, var(--kc, var(--accent)) 8%, var(--card));
+}
+.pl-tpl .rsp-lane-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+}
+.pl-tpl .rsp-lane-head strong {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.pl-tpl .rsp-lane-head em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 22px;
+  height: 20px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: var(--muted);
+}
+.pl-tpl .rsp-lane-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--kc, var(--accent));
+}
+.pl-tpl .rsp-lane-body {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.pl-tpl .rsp-kcard {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  cursor: grab;
+  min-width: 0;
+  transition:
+    box-shadow 0.2s,
+    transform 0.25s var(--spring);
+}
+.pl-tpl .rsp-kcard:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+.pl-tpl .rsp-kcard.dragging {
+  opacity: 0.55;
+}
+.pl-tpl .rsp-kcard:active {
+  cursor: grabbing;
+}
+.pl-tpl .rsp-kcard-top,
+.pl-tpl .rsp-kcard-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.pl-tpl .rsp-kcard-foot .rsp-ticket-who {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+}
+.pl-tpl .rsp-kcard .rsp-ticket-subj {
+  font-size: 13.5px;
+}
+.pl-tpl .rsp-lane-empty {
+  padding: 26px 10px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--line-2);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pl-tpl .rsp-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------------- KB / FAQ hero ---------------- */
+.pl-tpl .rsp-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: center;
+  gap: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--accent-soft) 0%, transparent 60%),
+    var(--card);
+}
+.pl-tpl .rsp-hero-body {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.pl-tpl .rsp-hero h2 {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.pl-tpl .rsp-hero p {
+  font-size: 13.5px;
+  color: var(--muted);
+  max-width: 560px;
+}
+.pl-tpl .rsp-hero .rsp-search {
+  max-width: 560px;
+  background: var(--card);
+  border-color: var(--line);
+}
+.pl-tpl .rsp-hero-art {
+  display: grid;
+  place-items: center;
+}
+.pl-tpl .rsp-hero-art .il {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+}
+.pl-tpl .rsp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pl-tpl .rsp-chips .filter-chip {
+  height: 32px;
+  padding: 0 13px;
+  background: var(--soft);
+  color: var(--ink-2);
+}
+.pl-tpl .rsp-chips .filter-chip.on {
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+}
+
+/* ---------------- KB article cards (template Contacts › .co-card) ---------------- */
+.pl-tpl .rsp-articles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+}
+.pl-tpl .rsp-article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  animation: tpl-popIn 0.45s var(--spring) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition:
+    box-shadow 0.25s,
+    transform 0.3s var(--spring);
+}
+.pl-tpl .rsp-article:hover,
+.pl-tpl .rsp-article:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+  outline: none;
+}
+.pl-tpl .rsp-article-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--kc, var(--accent));
+}
+.pl-tpl .rsp-article-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pl-tpl .rsp-article-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--kc, var(--accent));
+  background: color-mix(in srgb, var(--kc, var(--accent)) 14%, var(--card));
+}
+.pl-tpl .rsp-article-ic.sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.pl-tpl .rsp-article-go {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--muted);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.pl-tpl .rsp-article:hover .rsp-article-go {
+  background: var(--accent);
+  color: #fff;
+}
+.pl-tpl .rsp-article h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.pl-tpl .rsp-article p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pl-tpl .rsp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.pl-tpl .rsp-tags span {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--soft);
+  color: var(--ink-2);
+}
+
+/* ---------------- FAQ ---------------- */
+.pl-tpl .rsp-faq {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.pl-tpl .rsp-faq > *,
+.pl-tpl .rsp-faq-side,
+.pl-tpl .rsp-faq-main {
+  min-width: 0;
+}
+.pl-tpl .rsp-faq-side,
+.pl-tpl .rsp-faq-main {
+  display: grid;
+  gap: 20px;
+}
+.pl-tpl .rsp-side-card .card-head {
+  margin-bottom: 10px;
+}
+.pl-tpl .rsp-side-card .card-head h3 {
+  font-size: 16px;
+}
+.pl-tpl .rsp-faq-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-tpl .rsp-faq-item {
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.pl-tpl .rsp-faq-item.open {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+}
+.pl-tpl .rsp-faq-q {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--ink);
+}
+.pl-tpl .rsp-faq-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pl-tpl .rsp-faq-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.pl-tpl .rsp-faq-text strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.pl-tpl .rsp-faq-text small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.pl-tpl .rsp-faq-chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.3s var(--spring);
+}
+.pl-tpl .rsp-faq-item.open .rsp-faq-chev {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.pl-tpl .rsp-faq-a {
+  padding: 0 16px 14px 58px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  animation: tpl-popIn 0.3s var(--spring) both;
+}
+.pl-tpl .rsp-contact {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background:
+    radial-gradient(120% 160% at 0% 100%, var(--accent-soft) 0%, transparent 60%),
+    var(--card);
+}
+.pl-tpl .rsp-contact-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--accent);
+  color: #fff;
+}
+.pl-tpl .rsp-contact-text {
+  flex: 1;
+  min-width: 200px;
+}
+.pl-tpl .rsp-contact-text strong {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.pl-tpl .rsp-contact-text p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pl-tpl .rsp-contact-text a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.pl-tpl .rsp-contact-acts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------------- dialogs (portaled; inner .pl-tpl.pl-tpl-portal scope) ---------------- */
+.rsp-dlg-head.pl-modal-head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.rsp-dlg.rsp-dlg-scroll {
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+.pl-tpl .rsp-dlg-in,
+.pl-tpl.rsp-dlg-in {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  z-index: auto;
+  color: var(--ink);
+}
+.pl-tpl .rsp-dlg-eyebrow,
+.pl-tpl.rsp-dlg-in .rsp-dlg-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pl-tpl.rsp-dlg-in .rsp-dlg-text {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.pl-tpl.rsp-dlg-in .rsp-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.pl-tpl.rsp-dlg-in .rsp-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-field.full {
+  grid-column: 1 / -1;
+}
+.pl-tpl.rsp-dlg-in .rsp-field > label {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.pl-tpl.rsp-dlg-in .rsp-req {
+  color: var(--red);
+}
+.pl-tpl.rsp-dlg-in .rsp-input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-2);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13.5px;
+  transition: border-color 0.2s;
+}
+.pl-tpl.rsp-dlg-in .rsp-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.pl-tpl.rsp-dlg-in .rsp-input.invalid {
+  border-color: var(--red);
+}
+.pl-tpl.rsp-dlg-in .rsp-textarea {
+  height: auto;
+  min-height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.pl-tpl.rsp-dlg-in .rsp-error {
+  font-size: 12px;
+  color: var(--red);
+}
+.pl-tpl.rsp-dlg-in .rsp-requester {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.pl-tpl.rsp-dlg-in .rsp-requester > div {
+  display: grid;
+  min-width: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-requester small {
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.pl-tpl.rsp-dlg-in .rsp-requester strong {
+  font-size: 13.5px;
+}
+
+/* reader */
+.pl-tpl.rsp-dlg-in .rsp-reader-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.pl-tpl.rsp-dlg-in .rsp-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.pl-tpl.rsp-dlg-in .rsp-facts > div {
+  min-width: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-facts dt {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pl-tpl.rsp-dlg-in .rsp-facts dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pl-tpl.rsp-dlg-in .rsp-block {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-block-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pl-tpl.rsp-dlg-in .rsp-link {
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.pl-tpl.rsp-dlg-in .rsp-files {
+  display: grid;
+  gap: 6px;
+}
+.pl-tpl.rsp-dlg-in .rsp-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  text-align: left;
+  transition: border-color 0.2s;
+}
+.pl-tpl.rsp-dlg-in .rsp-file:hover {
+  border-color: var(--accent-line);
+}
+.pl-tpl.rsp-dlg-in .rsp-file:disabled {
+  opacity: 0.55;
+}
+.pl-tpl.rsp-dlg-in .rsp-file-ic {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pl-tpl.rsp-dlg-in .rsp-file-text {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-file-text strong {
+  font-size: 13px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl.rsp-dlg-in .rsp-file-text small {
+  font-size: 11.5px;
+}
+.pl-tpl.rsp-dlg-in .rsp-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl.rsp-dlg-in .rsp-status-row > span {
+  flex: 1;
+  min-width: 200px;
+}
+.pl-tpl.rsp-dlg-in .rsp-note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl.rsp-dlg-in .rsp-note.center {
+  text-align: center;
+}
+.pl-tpl.rsp-dlg-in .rsp-thread {
+  display: grid;
+  gap: 10px;
+}
+.pl-tpl.rsp-dlg-in .rsp-msg {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-msg .rsp-ini {
+  width: 30px;
+  height: 30px;
+  font-size: 10.5px;
+}
+.pl-tpl.rsp-dlg-in .rsp-msg-body {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 4px 14px 14px 14px;
+  background: var(--soft);
+}
+.pl-tpl.rsp-dlg-in .rsp-msg.staff .rsp-msg-body {
+  background: var(--accent-soft);
+}
+.pl-tpl.rsp-dlg-in .rsp-msg.staff .rsp-ini {
+  background: var(--accent);
+  color: #fff;
+}
+.pl-tpl.rsp-dlg-in .rsp-msg-from {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+.pl-tpl.rsp-dlg-in .rsp-msg-from time {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+.pl-tpl.rsp-dlg-in .rsp-msg-body p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pl-tpl.rsp-dlg-in .rsp-activity {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-act {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 14px;
+}
+.pl-tpl.rsp-dlg-in .rsp-act::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.pl-tpl.rsp-dlg-in .rsp-act:last-child::before {
+  display: none;
+}
+.pl-tpl.rsp-dlg-in .rsp-act-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pl-tpl.rsp-dlg-in .rsp-act.internal_note .rsp-act-dot {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.pl-tpl.rsp-dlg-in .rsp-act > div {
+  min-width: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-act-head {
+  font-size: 13px;
+}
+.pl-tpl.rsp-dlg-in .rsp-act-head small {
+  margin-left: 4px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.pl-tpl.rsp-dlg-in .rsp-act-text {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pl-tpl.rsp-dlg-in .rsp-act time {
+  font-size: 11px;
+  color: var(--muted);
+}
+.pl-tpl.rsp-dlg-in .rsp-compose-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* shared TicketAttachments (shadcn Button + slate utilities) inside the template scope */
+.pl-tpl.rsp-dlg-in .rsp-attach {
+  min-width: 0;
+}
+.pl-tpl.rsp-dlg-in .rsp-attach label {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.pl-tpl.rsp-dlg-in .rsp-attach .border-dashed {
+  border-color: var(--line-2);
+  border-radius: 12px;
+}
+.pl-tpl.rsp-dlg-in .rsp-attach button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 650;
+  background: var(--card);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+}
+.pl-tpl.rsp-dlg-in .rsp-attach li button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.pl-tpl.rsp-dlg-in .rsp-attach li {
+  background: var(--soft);
+  color: var(--ink-2);
+}
+.pl-tpl.rsp-dlg-in .rsp-attach .text-slate-500 {
+  color: var(--muted);
+}
+.pl-tpl.rsp-dlg-in .rsp-attach [role="alert"] {
+  color: var(--red);
+}
+
+/* ---------------- responsive ---------------- */
+@media (max-width: 1080px) {
+  .pl-tpl .rsp-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .rsp-faq-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .pl-tpl .rsp-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .rsp-folders .ib-fnav {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    scrollbar-width: none;
+  }
+  .pl-tpl .rsp-folders .ib-fnav .ib-folder {
+    flex: none;
+  }
+  .pl-tpl .rsp-folders .ib-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pl-tpl .rsp-folders .ib-sec {
+    margin-top: 12px;
+  }
+  .pl-tpl .rsp-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .rsp-hero-art {
+    display: none;
+  }
+  .pl-tpl .rsp-faq-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .pl-tpl .rsp-queue {
+    padding: 14px;
+  }
+  .pl-tpl .rsp-search {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .pl-tpl .rsp-ticket {
+    padding: 12px;
+    gap: 10px;
+  }
+  .pl-tpl .rsp-ticket-ic {
+    width: 34px;
+    height: 34px;
+  }
+  .pl-tpl .rsp-views span {
+    display: none;
+  }
+  .pl-tpl .rsp-tabs button {
+    padding: 0 10px;
+  }
+  .pl-tpl.rsp-dlg-in .rsp-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl.rsp-dlg-in .rsp-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-tpl .rsp-hero h2 {
+    font-size: 20px;
+  }
+}

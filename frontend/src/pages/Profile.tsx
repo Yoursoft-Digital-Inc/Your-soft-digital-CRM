@@ -1,30 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { endOfDay, format, startOfYear } from 'date-fns';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Briefcase,
-  Building2,
-  CalendarDays,
-  Clock3,
-  Download,
-  Edit,
-  HeartHandshake,
-  Loader2,
-  Mail,
-  MapPin,
-  Phone,
-  RefreshCw,
-  Shield,
-  UserCircle2,
-  Wallet,
-} from 'lucide-react';
 import { toast } from 'sonner';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, Card, CardHead, Chip, CountUp } from '@/components/planora/tpl/ui';
+import Illustration from '@/components/planora/tpl/Illustrations';
+import { hueFrom } from '@/components/planora/utils';
+import { Icon, TplEmpty, TplHead, TplLoading, TplPage } from '@/pages/workspace-tpl/parts';
 import {
   AddEmployeeDialog,
   Department,
@@ -34,7 +15,6 @@ import {
   formatCurrency,
   getEmployeeStatusConfig,
   getEmploymentTypeConfig,
-  getInitials,
 } from '@/components/employees';
 import { getStoredEmployee, getStoredEmployeeRoleName } from '@/features/auth/lib/auth-storage';
 import {
@@ -48,6 +28,7 @@ import {
   getMyLeaveRequests,
   updateMyEmployeeProfile,
 } from '@/features/users';
+import './profile-planora.css';
 
 type EmployeeFormPayload = {
   firstName: string;
@@ -327,36 +308,71 @@ const formatMaybeDate = (value?: string | null): string => {
   return format(candidate, 'MMM d, yyyy');
 };
 
-const PROFILE_ART_PATH = '/assets/zodo-reference/profile';
 
-function ProfileInfoTile({ icon: Icon, label, value, tone = 'purple', className = '', detail }: {
-  icon: React.ElementType;
-  label: string;
-  value: React.ReactNode;
-  tone?: 'purple' | 'blue' | 'cyan' | 'green';
-  className?: string;
-  detail?: React.ReactNode;
-}) {
-  return <div className={`profile-reference-info-tile ${className}`}>
-    <span className={`profile-reference-info-icon ${tone}`}><Icon size={16} /></span>
-    <div className="min-w-0"><small>{label}</small><strong>{value}</strong>{detail}</div>
-  </div>;
+const iv = (i: number) => ({ '--i': i }) as CSSProperties;
+
+const EMPLOYEE_STATUS_TONE: Record<string, string> = {
+  active: 'green',
+  probation: 'amber',
+  'on-leave': 'blue',
+  inactive: 'muted',
+};
+
+const LEAVE_STATUS_TONE: Record<string, string> = {
+  approved: 'green',
+  pending: 'amber',
+  rejected: 'red',
+  cancelled: 'muted',
+};
+
+function ProfileInfoTile({ icon, label, value }: { icon: string; label: string; value: React.ReactNode }) {
+  return (
+    <div className="wtp-item pfp-tile">
+      <span className="pfp-tile-ic"><Icon name={icon} size={16} stroke={2} /></span>
+      <div>
+        <small>{label}</small>
+        <strong>{value}</strong>
+      </div>
+    </div>
+  );
 }
 
-function ProfileMetricCard({ index, title, value, description, sparkline, stroke }: {
+function ProfileMetricCard({ index, title, value, unit, description, icon, tone }: {
   index: number;
   title: string;
-  value: string | number;
+  value: number;
+  unit?: string;
   description: string;
-  sparkline: string;
-  stroke: string;
+  icon: string;
+  tone: string;
 }) {
-  return <article className="profile-reference-stat-card">
-    <div className="profile-reference-stat-top"><img src={`${PROFILE_ART_PATH}/stat-${index}.svg`} alt="" /><h3>{title}</h3></div>
-    <p className="profile-reference-stat-number">{value}</p>
-    <p className="profile-reference-stat-description">{description}</p>
-    <svg className="profile-reference-stat-sparkline" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><polyline points={sparkline} fill="none" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" /></svg>
-  </article>;
+  return (
+    <Card className="ct-kpi profile-reference-stat-card" d={160 + index * 80} style={{ '--kc': tone }}>
+      <span className="ct-kpi-ic rv" style={iv(0)}>
+        <Icon name={icon} size={19} stroke={2} />
+      </span>
+      <div>
+        <small className="rv" style={iv(1)}>{title}</small>
+        <strong className="rv" style={iv(2)}>
+          <CountUp value={value} delay={index * 90} />
+          {unit ? <span className="ct-unit">{unit}</span> : null}
+        </strong>
+        <em className="rv" style={iv(3)}>{description}</em>
+      </div>
+    </Card>
+  );
+}
+
+function ProfilePhoto({ name, src, size }: { name: string; src?: string; size: number }) {
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) {
+    return (
+      <span className="avatar pfp-photo" style={{ width: size, height: size }}>
+        <img src={src} alt={name} onError={() => setFailed(true)} />
+      </span>
+    );
+  }
+  return <Avatar name={name} hue={hueFrom(name)} size={size} />;
 }
 
 const ProfilePage: React.FC = () => {
@@ -456,286 +472,195 @@ const ProfilePage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background p-6">
-        <div className="flex min-h-[60vh] items-center justify-center rounded-md border border-[rgba(15,23,42,0.06)] bg-card">
-          <div className="flex items-center gap-3 text-foreground">
-            <Loader2 className="h-5 w-5 animate-spin text-primary" />
-            <span className="text-sm font-medium">Loading profile...</span>
-          </div>
-        </div>
-      </div>
+      <TplPage rootClass="pfp">
+        <Card className="pfp-state"><TplLoading label="Loading profile..." /></Card>
+      </TplPage>
     );
   }
 
   if (!profile || !editableEmployee) {
     return (
-      <div className="min-h-screen bg-background p-6">
-        <Card className="mx-auto max-w-3xl rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-          <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-500">
-              <AlertTriangle className="h-8 w-8" />
-            </div>
-            <div className="space-y-2">
-              <h1 className="text-2xl font-semibold text-foreground">Profile unavailable</h1>
-              <p className="max-w-xl text-sm text-muted-foreground">
-                We couldn&apos;t load the employee profile linked to this account. Please contact your administrator if this user is missing an employee record.
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => { void loadProfile(true); }}
-            >
-              Try again
-            </Button>
-          </CardContent>
+      <TplPage rootClass="pfp">
+        <Card className="pfp-state">
+          <TplEmpty
+            icon="info"
+            title="Profile unavailable"
+            body="We couldn't load the employee profile linked to this account. Please contact your administrator if this user is missing an employee record."
+            action={(
+              <button type="button" className="btn outline" onClick={() => { void loadProfile(true); }}>
+                Try again
+              </button>
+            )}
+          />
         </Card>
-      </div>
+      </TplPage>
     );
   }
 
+  const fullName = `${editableEmployee.firstName} ${editableEmployee.lastName}`.trim();
+  const editButton = (
+    <button type="button" className="btn outline sm" onClick={() => setIsEditDialogOpen(true)}>
+      <Icon name="pencil" size={14} /> Edit
+    </button>
+  );
+  const cityState = [editableEmployee.address.city, editableEmployee.address.state].filter(Boolean).join(', ');
+
   return (
-    <div className="profile-reference-page min-h-screen bg-background p-6">
-      <div className="profile-reference-content mx-auto max-w-7xl space-y-4">
-        <section className="profile-reference-hero">
-          <svg className="profile-reference-hero-deco" viewBox="0 0 900 260" fill="none" preserveAspectRatio="none" aria-hidden="true">
-            <g fill="#fff" opacity=".5"><circle cx="60" cy="46" r="2.4" /><circle cx="80" cy="46" r="2.4" /><circle cx="100" cy="46" r="2.4" /><circle cx="120" cy="46" r="2.4" /><circle cx="60" cy="66" r="2.4" /><circle cx="80" cy="66" r="2.4" /><circle cx="100" cy="66" r="2.4" /><circle cx="120" cy="66" r="2.4" /></g>
-            <path d="M140 210c180-90 340-20 500-120S860 60 900 40M120 230c200-80 400-20 580-120s180-30 200-40" stroke="#fff" strokeOpacity=".2" strokeWidth="1.5" />
-          </svg>
-          <div className="profile-reference-hero-actions">
-            <Button type="button" variant="outline" onClick={() => { void loadProfile(false); }}>
-              {isRefreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Refresh
-            </Button>
-            <Button type="button" onClick={() => setIsEditDialogOpen(true)}><Edit className="h-4 w-4" /> Edit Profile</Button>
-          </div>
-          <div className="profile-reference-identity">
-            <Avatar className="profile-reference-avatar h-28 w-28 border-4 border-white shadow-lg">
-                  <AvatarImage src={editableEmployee.avatar} alt={`${editableEmployee.firstName} ${editableEmployee.lastName}`} />
-                  <AvatarFallback className="bg-[#0f95b3] text-2xl text-white">
-                    {getInitials(editableEmployee.firstName, editableEmployee.lastName)}
-                  </AvatarFallback>
-                  <i className="profile-reference-avatar-dot" aria-hidden="true" />
-                </Avatar>
-            <div className="profile-reference-identity-copy">
-              <h1>{editableEmployee.firstName} {editableEmployee.lastName}</h1>
-              <p>{editableEmployee.position || 'Team Member'}{editableEmployee.departmentName ? ` · ${editableEmployee.departmentName}` : ''}</p>
-              <div className="profile-reference-pills">
-                <span className="active"><i aria-hidden="true" />{statusConfig.label}</span>
-                <span className="employment">{employmentConfig.label}</span>
-                <span className="role">{roleLabel}</span>
-                <span className="employee">{editableEmployee.employeeId}</span>
-              </div>
+    <TplPage rootClass="pfp">
+      <TplHead page="/profile" title="My Profile" eyebrow="Account" sub="Your crew record, attendance, leave, and documents in one place.">
+        <button type="button" className="btn outline" onClick={() => { void loadProfile(false); }} disabled={isRefreshing}>
+          <Icon name="refresh" size={16} className={isRefreshing ? 'spin' : undefined} /> Refresh
+        </button>
+        <button type="button" className="btn accent" onClick={() => setIsEditDialogOpen(true)}>
+          <Icon name="pencil" size={16} /> Edit Profile
+        </button>
+      </TplHead>
+
+      <Card className="co-card pfp-hero" d={120} style={{ '--lc': 'var(--accent)' }}>
+        <span className="co-band" aria-hidden="true" />
+        <div className="pfp-hero-main">
+          <div className="co-top rv" style={iv(0)}>
+            <ProfilePhoto name={fullName || '?'} src={editableEmployee.avatar} size={72} />
+            <div className="co-name">
+              <h2 className="pfp-name">{editableEmployee.firstName} {editableEmployee.lastName}</h2>
+              <small>
+                {editableEmployee.position || 'Team Member'}{editableEmployee.departmentName ? ` · ${editableEmployee.departmentName}` : ''}
+              </small>
             </div>
           </div>
-          <div className="profile-reference-hero-art"><img src={`${PROFILE_ART_PATH}/hero.svg`} alt="" /></div>
-        </section>
+          <div className="wtp-row rv" style={iv(1)}>
+            <Chip tone={EMPLOYEE_STATUS_TONE[editableEmployee.status] ?? 'muted'} dot>{statusConfig.label}</Chip>
+            <Chip tone="muted">{employmentConfig.label}</Chip>
+            <Chip tone="accent">{roleLabel}</Chip>
+            <Chip tone="muted">{editableEmployee.employeeId}</Chip>
+          </div>
+          <dl className="co-stats pfp-facts rv" style={iv(2)}>
+            <div><dt>Email</dt><dd>{editableEmployee.email || 'Not added yet'}</dd></div>
+            <div><dt>Phone</dt><dd>{editableEmployee.phone || 'Not added yet'}</dd></div>
+            <div><dt>Hire Date</dt><dd>{formatMaybeDate(profile.hireDate)}</dd></div>
+            <div><dt>Address</dt><dd>{cityState || 'Not added yet'}</dd></div>
+          </dl>
+        </div>
+        <Illustration name="crewLadder" className="pfp-hero-art" />
+      </Card>
 
-        <section className="profile-reference-summary">
-          <div>
-            <span><i className="indigo"><Mail /></i>Email</span>
-            <strong>{editableEmployee.email || 'Not added yet'}</strong>
-          </div>
-          <div>
-            <span><i className="blue"><Phone /></i>Phone</span>
-            <strong>{editableEmployee.phone || 'Not added yet'}</strong>
-          </div>
-          <div>
-            <span><i className="purple"><CalendarDays /></i>Hire Date</span>
-            <strong>{formatMaybeDate(profile.hireDate)}</strong>
-          </div>
-          <div>
-            <span><i className="violet"><MapPin /></i>Address</span>
-            <strong>{[editableEmployee.address.city, editableEmployee.address.state].filter(Boolean).join(', ') || 'Not added yet'}</strong>
-          </div>
-          <div className="profile-reference-summary-art"><img src={`${PROFILE_ART_PATH}/summary.svg`} alt="" /></div>
-        </section>
+      <div className="ct-kpis wtp-kpis pfp-kpis">
+        <ProfileMetricCard index={0} title="Days Worked This Year" value={daysWorked} description={`${attendanceSummary.totalWorkingDays} scheduled work days tracked this year`} icon="checkCircle" tone="var(--accent)" />
+        <ProfileMetricCard index={1} title="Approved Leave Requests" value={approvedLeaveRequests.length} description={`Pending requests: ${pendingLeaveRequests.length}`} icon="calendar" tone="var(--amber)" />
+        <ProfileMetricCard index={2} title="Leave Days Taken" value={leaveDaysTaken} description="Based on approved leave requests" icon="clock" tone="var(--red)" />
+        <ProfileMetricCard index={3} title="Attendance Rate" value={attendanceRate} unit="%" description={`Avg. work hours: ${attendanceSummary.averageWorkHours.toFixed(1)} per day`} icon="check" tone="var(--green)" />
+      </div>
 
-        <div className="profile-reference-stats">
-          <ProfileMetricCard index={1} title="Days Worked This Year" value={daysWorked} description={`${attendanceSummary.totalWorkingDays} scheduled work days tracked this year`} sparkline="0,30 20,26 40,29 60,20 80,24 100,15 120,19 140,12 160,16 180,8 200,12" stroke="#60a5fa" />
-          <ProfileMetricCard index={2} title="Approved Leave Requests" value={approvedLeaveRequests.length} description={`Pending requests: ${pendingLeaveRequests.length}`} sparkline="0,32 25,30 50,31 75,27 100,29 125,24 150,26 175,20 200,22" stroke="#fb923c" />
-          <ProfileMetricCard index={3} title="Leave Days Taken" value={leaveDaysTaken} description="Based on approved leave requests" sparkline="0,34 25,32 50,33 75,30 100,31 125,26 150,28 175,18 200,10" stroke="#f87171" />
-          <ProfileMetricCard index={4} title="Attendance Rate" value={`${attendanceRate}%`} description={`Avg. work hours: ${attendanceSummary.averageWorkHours.toFixed(1)} per day`} sparkline="0,30 25,24 50,28 75,18 100,24 125,14 150,20 175,10 200,6" stroke="#4ade80" />
+      <div className="wtp-split">
+        <div className="wtp-stack">
+          <Card d={240}>
+            <CardHead title="Work Profile" sub="Your role, compensation, reporting line, and employment setup.">{editButton}</CardHead>
+            <div className="pfp-work">
+              <div className="pfp-tiles">
+                <ProfileInfoTile icon="crown" label="Role" value={roleLabel} />
+                <ProfileInfoTile icon="briefcase" label="Position" value={editableEmployee.position || 'Not added yet'} />
+                <ProfileInfoTile icon="building" label="Department" value={editableEmployee.departmentName || 'Not added yet'} />
+                <ProfileInfoTile icon="dollar" label="Annual Salary" value={editableEmployee.salary > 0 ? formatCurrency(editableEmployee.salary) : 'Not added yet'} />
+                <ProfileInfoTile icon="shield" label="Manager" value={editableEmployee.managerName || 'Not assigned'} />
+                <ProfileInfoTile icon="clock" label="Average Check-In" value={attendanceSummary.averageCheckIn || 'No attendance yet'} />
+              </div>
+              <Illustration name="house" className="profile-reference-office-art pfp-art" />
+            </div>
+          </Card>
+
+          <Card d={300}>
+            <CardHead title="Contact And Address" sub="Primary contact details and the address stored for this employee record.">{editButton}</CardHead>
+            <div className="pfp-tiles pfp-tiles-2">
+              <ProfileInfoTile icon="mail" label="Email Address" value={editableEmployee.email || 'Not added yet'} />
+              <ProfileInfoTile icon="phone" label="Phone Number" value={editableEmployee.phone || 'Not added yet'} />
+            </div>
+            <div className="wtp-item pfp-address">
+              <span className="pfp-tile-ic"><Icon name="pin" size={16} stroke={2} /></span>
+              <div>
+                <small>Street Address</small>
+                <strong>{editableEmployee.address.street || 'Not added yet'}</strong>
+                <em>{[editableEmployee.address.city, editableEmployee.address.state, editableEmployee.address.zipCode].filter(Boolean).join(', ') || 'City, state, and postal code not added yet'}</em>
+                <em>{editableEmployee.address.country || 'Country not added yet'}</em>
+              </div>
+            </div>
+          </Card>
+
+          <Card d={360}>
+            <CardHead title="Emergency Contact" sub="Safety information used if someone needs to be reached urgently.">{editButton}</CardHead>
+            <div className="pfp-tiles pfp-tiles-3">
+              <ProfileInfoTile icon="user" label="Contact Name" value={editableEmployee.emergencyContact.name || 'Not added yet'} />
+              <ProfileInfoTile icon="heart" label="Relationship" value={editableEmployee.emergencyContact.relationship || 'Not added yet'} />
+              <ProfileInfoTile icon="phone" label="Emergency Phone" value={editableEmployee.emergencyContact.phone || 'Not added yet'} />
+            </div>
+          </Card>
         </div>
 
-        <div className="profile-reference-body grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="profile-reference-main space-y-4">
-            <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-              <CardHeader className="flex flex-row items-start justify-between gap-4">
-                <div>
-                  <CardTitle className="text-lg text-foreground">Work Profile</CardTitle>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Your role, compensation, reporting line, and employment setup.
-                  </p>
-                </div>
-                <Button variant="outline" size="sm" onClick={() => setIsEditDialogOpen(true)}>
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit
-                </Button>
-              </CardHeader>
-              <CardContent className="profile-reference-work-wrap">
-                <div className="profile-reference-tiles">
-                  <ProfileInfoTile icon={UserCircle2} label="Role" value={roleLabel} />
-                  <ProfileInfoTile icon={Briefcase} label="Position" value={editableEmployee.position || 'Not added yet'} tone="blue" />
-                  <ProfileInfoTile icon={Building2} label="Department" value={editableEmployee.departmentName || 'Not added yet'} tone="cyan" />
-                  <ProfileInfoTile icon={Wallet} label="Annual Salary" value={editableEmployee.salary > 0 ? formatCurrency(editableEmployee.salary) : 'Not added yet'} tone="green" />
-                  <ProfileInfoTile icon={Shield} label="Manager" value={editableEmployee.managerName || 'Not assigned'} />
-                  <ProfileInfoTile icon={Clock3} label="Average Check-In" value={attendanceSummary.averageCheckIn || 'No attendance yet'} tone="cyan" />
-                </div>
-                <img className="profile-reference-office-art" src={`${PROFILE_ART_PATH}/office.svg`} alt="" />
-              </CardContent>
-            </Card>
+        <div className="wtp-stack">
+          <Card d={280}>
+            <CardHead title="Skills" />
+            {editableEmployee.skills.length > 0 ? (
+              <div className="wtp-row">
+                {editableEmployee.skills.map((skill) => <Chip key={skill} tone="accent">{skill}</Chip>)}
+              </div>
+            ) : (
+              <p className="wtp-muted">No skills have been added to this profile yet.</p>
+            )}
+          </Card>
 
-            <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-              <CardHeader className="flex flex-row items-start justify-between gap-4">
-                <div>
-                  <CardTitle className="text-lg text-foreground">Contact And Address</CardTitle>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Primary contact details and the address stored for this employee record.
-                  </p>
-                </div>
-                <Button variant="outline" size="sm" onClick={() => setIsEditDialogOpen(true)}>
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit
-                </Button>
-              </CardHeader>
-              <CardContent className="profile-reference-contact-grid">
-                <ProfileInfoTile icon={Mail} label="Email Address" value={editableEmployee.email || 'Not added yet'} />
-                <ProfileInfoTile icon={Phone} label="Phone Number" value={editableEmployee.phone || 'Not added yet'} tone="green" />
-                <div className="profile-reference-address-tile">
-                  <ProfileInfoTile icon={MapPin} label="Street Address" value={editableEmployee.address.street || 'Not added yet'} detail={<><em>{[editableEmployee.address.city, editableEmployee.address.state, editableEmployee.address.zipCode].filter(Boolean).join(', ') || 'City, state, and postal code not added yet'}</em><em>{editableEmployee.address.country || 'Country not added yet'}</em></>} />
-                  <img src={`${PROFILE_ART_PATH}/map.svg`} alt="" />
-                </div>
-              </CardContent>
-            </Card>
+          <Card d={340}>
+            <CardHead title="Leave Snapshot" />
+            {recentLeaveRequests.length > 0 ? (
+              <ul className="wtp-list">
+                {recentLeaveRequests.map((request) => (
+                  <li key={request.id} className="wtp-item">
+                    <div>
+                      <strong className="pfp-cap">{request.leaveType} leave</strong>
+                      <small>{formatRange(request)} · {request.totalDays} day(s)</small>
+                    </div>
+                    <Chip tone={LEAVE_STATUS_TONE[request.status] ?? 'muted'} dot className="pfp-cap">{request.status}</Chip>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="wtp-muted">No leave requests have been recorded for this employee yet.</p>
+            )}
+          </Card>
 
-            <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-              <CardHeader className="flex flex-row items-start justify-between gap-4">
-                <div>
-                  <CardTitle className="text-lg text-foreground">Emergency Contact</CardTitle>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Safety information used if someone needs to be reached urgently.
-                  </p>
-                </div>
-                <Button variant="outline" size="sm" onClick={() => setIsEditDialogOpen(true)}>
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit
-                </Button>
-              </CardHeader>
-              <CardContent className="profile-reference-emergency-content">
-                <div className="profile-reference-emergency-grid">
-                  <ProfileInfoTile icon={UserCircle2} label="Contact Name" value={editableEmployee.emergencyContact.name || 'Not added yet'} />
-                  <ProfileInfoTile icon={HeartHandshake} label="Relationship" value={editableEmployee.emergencyContact.relationship || 'Not added yet'} tone="blue" />
-                  <ProfileInfoTile icon={Phone} label="Emergency Phone" value={editableEmployee.emergencyContact.phone || 'Not added yet'} tone="cyan" />
-                </div>
-                <img className="profile-reference-emergency-art" src={`${PROFILE_ART_PATH}/emergency.svg`} alt="" />
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="profile-reference-rail space-y-4">
-            <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg text-foreground">Skills</CardTitle>
-              </CardHeader>
-              <img className="profile-reference-rail-art" src={`${PROFILE_ART_PATH}/rail-1.svg`} alt="" />
-              <CardContent>
-                {editableEmployee.skills.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {editableEmployee.skills.map((skill) => (
-                      <Badge
-                        key={skill}
-                        variant="secondary"
-                        className="bg-primary/10 text-primary hover:bg-primary/15"
+          <Card d={400}>
+            <CardHead title="Documents" />
+            {profile.documents && profile.documents.length > 0 ? (
+              <ul className="wtp-list">
+                {profile.documents.map((document) => (
+                  <li key={document.id} className="wtp-item">
+                    <span className="pfp-tile-ic"><Icon name="file" size={16} /></span>
+                    <div>
+                      <strong>{document.name || 'Document'}</strong>
+                      <small>{document.uploadedAt ? `Uploaded ${formatMaybeDate(document.uploadedAt)}` : 'Upload date unavailable'}</small>
+                    </div>
+                    {document.fileUrl ? (
+                      <button
+                        type="button"
+                        className="btn outline sm"
+                        onClick={() => window.open(document.fileUrl, '_blank', 'noopener,noreferrer')}
                       >
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No skills have been added to this profile yet.</p>
-                )}
-              </CardContent>
-            </Card>
+                        <Icon name="download" size={14} /> Open
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="wtp-muted">No employee documents have been uploaded yet.</p>
+            )}
+          </Card>
 
-            <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg text-foreground">Leave Snapshot</CardTitle>
-              </CardHeader>
-              <img className="profile-reference-rail-art" src={`${PROFILE_ART_PATH}/rail-2.svg`} alt="" />
-              <CardContent className="space-y-4">
-                {recentLeaveRequests.length > 0 ? (
-                  recentLeaveRequests.map((request) => (
-                    <div
-                      key={request.id}
-                      className="rounded-md border border-[rgba(15,23,42,0.06)] bg-soft p-4"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-medium capitalize text-foreground">{request.leaveType} leave</p>
-                          <p className="mt-1 text-sm text-muted-foreground">{formatRange(request)}</p>
-                          <p className="mt-1 text-xs text-muted-foreground">{request.totalDays} day(s)</p>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className="border-[rgba(15,23,42,0.08)] bg-card capitalize text-ink-2"
-                        >
-                          {request.status}
-                        </Badge>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-muted-foreground">No leave requests have been recorded for this employee yet.</p>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-md border border-[rgba(15,23,42,0.06)] shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg text-foreground">Documents</CardTitle>
-              </CardHeader>
-              <img className="profile-reference-rail-art" src={`${PROFILE_ART_PATH}/rail-3.svg`} alt="" />
-              <CardContent className="space-y-3">
-                {profile.documents && profile.documents.length > 0 ? (
-                  profile.documents.map((document) => (
-                    <div
-                      key={document.id}
-                      className="flex items-center justify-between rounded-md border border-[rgba(15,23,42,0.06)] bg-soft p-4"
-                    >
-                      <div>
-                        <p className="font-medium text-foreground">{document.name || 'Document'}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {document.uploadedAt ? `Uploaded ${formatMaybeDate(document.uploadedAt)}` : 'Upload date unavailable'}
-                        </p>
-                      </div>
-                      {document.fileUrl ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => window.open(document.fileUrl, '_blank', 'noopener,noreferrer')}
-                        >
-                          <Download className="mr-2 h-4 w-4" />
-                          Open
-                        </Button>
-                      ) : null}
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-muted-foreground">No employee documents have been uploaded yet.</p>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          <Card d={460} className="pfp-promo">
+            <Illustration name="roofMeasure" className="pfp-promo-art" />
+            <strong>Everything about this employee, all in one place</strong>
+            <small>Manage your profile, attendance, leave, and documents with ease.</small>
+            <Link to={dashboardPath} className="btn soft sm">Go to Dashboard <Icon name="arrowRight" size={14} /></Link>
+          </Card>
         </div>
-        <section className="profile-reference-promo">
-          <div>
-            <h2>Everything about this employee, all in one place</h2>
-            <p>Manage your profile, attendance, leave, and documents with ease.</p>
-            <Link to={dashboardPath} className="profile-reference-promo-button">Go to Dashboard <ArrowRight className="h-4 w-4" /></Link>
-          </div>
-          <img src={`${PROFILE_ART_PATH}/promo.svg`} alt="" />
-        </section>
       </div>
 
       <AddEmployeeDialog
@@ -745,7 +670,7 @@ const ProfilePage: React.FC = () => {
         onSubmit={handleEditProfile}
         editingEmployee={editableEmployee}
       />
-    </div>
+    </TplPage>
   );
 };
 

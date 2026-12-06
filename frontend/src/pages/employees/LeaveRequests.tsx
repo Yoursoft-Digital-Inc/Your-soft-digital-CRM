@@ -1,29 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { endOfDay, endOfMonth, startOfDay, startOfMonth } from 'date-fns';
-import {
-  Plus,
-  Search,
-  Download,
-  Calendar,
-  LayoutGrid,
-  List,
-  Clock,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useLocation } from 'react-router-dom';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { Avatar, Card, Chip, SearchInput, Segmented, Select as TplSelect } from '@/components/planora/tpl/ui';
+import Illustration from '@/components/planora/tpl/Illustrations';
+import { hueFrom } from '@/components/planora/utils';
+import { Icon, TplEmpty, TplLoading, TplPage } from '@/pages/workspace-tpl/parts';
+import { TeamCardHead, TeamHead } from './team-kit';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import {
@@ -41,7 +24,7 @@ import {
 } from '@/components/employees';
 import { getStoredEmployee, isStoredEmployeeAdmin } from '@/features/auth/lib/auth-storage';
 import { isDemoPath, showDemoBlockedToast } from '@/features/demo/demo-safety';
-import './leave-reference.css';
+import './team-planora.css';
 import {
   AttendanceEntity,
   LeaveRequestEntity,
@@ -63,16 +46,6 @@ const DEFAULT_LEAVE_TOTALS: Record<LeaveType, number> = {
   unpaid: 0,
   bereavement: 3,
 };
-
-const LeaveReferenceArt = () => (
-  <svg viewBox="0 0 300 190" fill="none" className="leave-reference-art hidden md:block" aria-hidden="true">
-    <g fill="#fff" opacity=".55"><ellipse cx="40" cy="26" rx="30" ry="9" /><ellipse cx="262" cy="20" rx="26" ry="8" /></g><path d="m24 60 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff" opacity=".8" />
-    <path d="M96 96q-6-40 16-60 8 36-16 60Z" fill="#4ecb8d" /><path d="M104 96q14-30 34-32-4 30-34 32Z" fill="#2eb877" /><path d="M92 96Q74 74 58 76q6 24 34 20Z" fill="#63d6a4" />
-    <path d="M170 34h86l16 96H162Z" fill="#8a6cf6" /><path d="M176 40h74l13 82h-99Z" fill="#fff" /><g fill="#6c5ce7">{[182,198,214,230,246].map((x) => <circle key={x} cx={x} cy="30" r="4" />)}</g>
-    <g fill="#d9d2f6">{[[184,52],[202,52],[220,52],[238,52],[184,72],[202,72],[220,72],[238,72],[184,92],[202,92],[220,92]].map(([x,y], index) => <rect key={`${x}-${y}`} x={x} y={y} width="12" height="12" rx="3" fill={[2,4,7,9].includes(index) ? '#8a6cf6' : undefined} />)}</g><path d="m222 56 3 3 6-6" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
-    <rect x="252" y="86" width="42" height="58" rx="9" fill="#6c5ce7" /><rect x="262" y="74" width="22" height="14" rx="6" stroke="#4a3f8f" strokeWidth="5" /><rect x="252" y="102" width="42" height="7" fill="#8a6cf6" /><circle cx="258" cy="146" r="4" fill="#3b2f66" /><circle cx="288" cy="146" r="4" fill="#3b2f66" /><ellipse cx="150" cy="176" rx="120" ry="10" fill="#fff" opacity=".4" />
-  </svg>
-);
 
 type LeaveRequestFormValues = {
   leaveType: 'annual' | 'sick' | 'personal' | 'unpaid';
@@ -166,7 +139,8 @@ const LeaveRequestsPage: React.FC = () => {
   const { isMobile } = useIsMobile();
   const storedEmployee = getStoredEmployee();
   const currentEmployeeId = typeof storedEmployee?.id === 'string' ? storedEmployee.id : undefined;
-  const demoMode = typeof window !== 'undefined' && isDemoPath(window.location.pathname);
+  const { pathname } = useLocation();
+  const demoMode = isDemoPath(pathname);
   const isAdminUser = demoMode || isStoredEmployeeAdmin(storedEmployee);
 
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
@@ -407,37 +381,37 @@ const LeaveRequestsPage: React.FC = () => {
       .slice(0, 3)
   ), [leaveRequests]);
 
-  return (
-    <div className={`leave-reference-page min-h-screen space-y-6 bg-background p-4 sm:p-6 ${isAdminUser ? 'leave-reference-admin' : ''}`} data-workspace-create-event="zodo:leave-requests-create">
-      <div className="leave-reference-page-head flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Leave Requests</h1>
-          <p className="text-ink-2 mt-1">
-            {isAdminUser ? 'Manage and approve employee leave requests' : 'Apply for leave and track your approval status'}
-          </p>
-        </div>
-        <div className="hidden items-center gap-3 sm:flex">
-          <Button variant="outline" className="gap-2" onClick={exportRequests} disabled={isLoading || filteredRequests.length === 0}>
-            <Download className="w-4 h-4" />
-            Export
-          </Button>
-          <Button
-            onClick={openCreateLeaveRequest}
-            className="gap-2 bg-primary hover:bg-primary/90 text-white "
-          >
-            <Plus className="w-4 h-4" />
-            Request Leave
-          </Button>
-        </div>
-      </div>
+  const leaveTabs = [
+    { value: 'all', label: 'All', count: getTabCount('all') },
+    { value: 'pending', label: 'Pending', icon: 'clock', count: getTabCount('pending') },
+    { value: 'approved', label: 'Approved', icon: 'checkCircle' },
+    { value: 'rejected', label: 'Rejected', icon: 'close' },
+  ];
 
-      <section className="leave-reference-hero">
-        <div className="leave-reference-hero-left">
-          <div className="hidden md:block">
-            <h2>Manage Leave, Support Your Team</h2>
-            <p>Track, approve, and plan leaves seamlessly in one place.</p>
+  return (
+    <TplPage
+      rootClass={`tm-page tm-leave${isAdminUser ? ' tm-leave-admin' : ''}`}
+      testId="leave-requests-page"
+    >
+      <div className="tm-pull" data-workspace-create-event="zodo:leave-requests-create">
+        <TeamHead
+          title="Leave Requests"
+          eyebrow="Team"
+          sub={isAdminUser ? 'Manage and approve crew and office leave requests' : 'Apply for leave and track your approval status'}
+        >
+          <button type="button" className="btn outline" onClick={exportRequests} disabled={isLoading || filteredRequests.length === 0}>
+            <Icon name="download" size={16} /> Export
+          </button>
+        </TeamHead>
+
+        <section className="tm-hero card" style={{ '--d': '120ms' } as React.CSSProperties}>
+          <div className="tm-hero-copy">
+            <span className="page-eyebrow">Time off</span>
+            <h2>Plan crew coverage before the next roof goes on</h2>
+            <p>Track, approve and plan leave so every job keeps a full crew.</p>
           </div>
-          <div className="leave-reference-stats">
+          <Illustration name="crewLadder" className="tm-hero-art" />
+          <div className="tm-hero-stats">
             <LeaveStats
               pendingRequests={stats.pendingRequests}
               approvedThisMonth={stats.approvedThisMonth}
@@ -445,241 +419,169 @@ const LeaveRequestsPage: React.FC = () => {
               employeesOnLeave={stats.employeesOnLeave}
             />
           </div>
-        </div>
-        <LeaveReferenceArt />
-      </section>
+        </section>
 
-      <div className="leave-reference-content grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="leave-reference-main lg:col-span-3 space-y-6">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-              <TabsList className="w-full justify-start overflow-x-auto bg-card sm:w-auto">
-                <TabsTrigger value="all" className="gap-2">
-                  All
-                  <Badge variant="secondary" className="ml-1">
-                    {getTabCount('all')}
-                  </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="pending" className="gap-2">
-                  <AlertCircle className="w-4 h-4" />
-                  Pending
-                  <Badge className="ml-1 bg-amber-100 text-amber-700">
-                    {getTabCount('pending')}
-                  </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="approved" className="gap-2">
-                  <CheckCircle className="w-4 h-4" />
-                  Approved
-                </TabsTrigger>
-                <TabsTrigger value="rejected" className="gap-2">
-                  <XCircle className="w-4 h-4" />
-                  Rejected
-                </TabsTrigger>
-              </TabsList>
+        <div className="tm-split">
+          <div className="tm-stack">
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <Card className="tm-toolbar-card" d={220}>
+                <div className="toolbar tm-toolbar">
+                  <Segmented items={leaveTabs} value={activeTab} onChange={setActiveTab} label="Leave status" size="sm" />
+                  <span className="grow" />
+                  <Segmented
+                    className="tm-view-seg hide-sm"
+                    iconOnly
+                    size="sm"
+                    label="View"
+                    value={viewMode}
+                    onChange={(value: string) => setViewMode(value as typeof viewMode)}
+                    items={[
+                      { value: 'cards', label: 'Card view', icon: 'grid' },
+                      { value: 'table', label: 'Table view', icon: 'list' },
+                    ]}
+                  />
+                </div>
+                <div className="toolbar tm-toolbar">
+                  <SearchInput
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder={isAdminUser ? 'Search by employee, department, or reason...' : 'Search your leave requests...'}
+                  />
+                  <span className="grow" />
+                  <TplSelect
+                    value={typeFilter}
+                    onChange={(value: string) => setTypeFilter(value as LeaveType | 'all')}
+                    icon="tag"
+                    label="Leave type"
+                    align="end"
+                    options={[
+                      { value: 'all', label: 'All Types' },
+                      { value: 'annual', label: 'Annual Leave' },
+                      { value: 'sick', label: 'Sick Leave' },
+                      { value: 'personal', label: 'Personal Leave' },
+                      { value: 'unpaid', label: 'Unpaid Leave' },
+                    ]}
+                  />
+                  <TplSelect
+                    value={statusFilter}
+                    onChange={(value: string) => setStatusFilter(value as LeaveStatus | 'all')}
+                    icon="filter"
+                    label="Status"
+                    align="end"
+                    options={[
+                      { value: 'all', label: 'All Statuses' },
+                      { value: 'pending', label: 'Pending' },
+                      { value: 'approved', label: 'Approved' },
+                      { value: 'rejected', label: 'Rejected' },
+                    ]}
+                  />
+                </div>
+              </Card>
 
-              <div className="hidden rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-1 sm:flex">
-                <Button
-                  variant={viewMode === 'cards' ? 'default' : 'ghost'}
-                  size="icon"
-                  className={`h-8 w-8 ${
-                    viewMode === 'cards' ? 'bg-primary hover:bg-primary/90' : ''
-                  }`}
-                  onClick={() => setViewMode('cards')}
-                >
-                  <LayoutGrid className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant={viewMode === 'table' ? 'default' : 'ghost'}
-                  size="icon"
-                  className={`h-8 w-8 ${
-                    viewMode === 'table' ? 'bg-primary hover:bg-primary/90' : ''
-                  }`}
-                  onClick={() => setViewMode('table')}
-                >
-                  <List className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder={isAdminUser ? 'Search by employee, department, or reason...' : 'Search your leave requests...'}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-card"
-                />
-              </div>
-
-              <Select
-                value={typeFilter}
-                onValueChange={(value) => setTypeFilter(value as LeaveType | 'all')}
-              >
-                <SelectTrigger className="w-[180px] bg-card">
-                  <SelectValue placeholder="Leave Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="annual">Annual Leave</SelectItem>
-                  <SelectItem value="sick">Sick Leave</SelectItem>
-                  <SelectItem value="personal">Personal Leave</SelectItem>
-                  <SelectItem value="unpaid">Unpaid Leave</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select
-                value={statusFilter}
-                onValueChange={(value) => setStatusFilter(value as LeaveStatus | 'all')}
-              >
-                <SelectTrigger className="w-[180px] bg-card">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="approved">Approved</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {(['all', 'pending', 'approved', 'rejected'] as const).map((tab) => (
-              <TabsContent key={tab} value={tab} className="mt-0">
-                {effectiveViewMode === 'cards' ? (
-                  <div className="leave-reference-cards grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {filteredRequests.map((request, index) => (
-                      <LeaveRequestCard
-                        key={request.id}
-                        request={request}
+              {(['all', 'pending', 'approved', 'rejected'] as const).map((tab) => (
+                <TabsContent key={tab} value={tab} className="mt-0 tm-tab-body">
+                  {effectiveViewMode === 'cards' ? (
+                    <div className="tm-card-grid tm-card-grid-2">
+                      {filteredRequests.map((request, index) => (
+                        <LeaveRequestCard
+                          key={request.id}
+                          request={request}
+                          onApprove={isAdminUser && !demoMode ? handleApprove : undefined}
+                          onReject={isAdminUser && !demoMode ? handleReject : undefined}
+                          onViewDetails={handleViewDetails}
+                          showActions={isAdminUser && !demoMode && request.status === 'pending' && !isActionLoading}
+                          index={index}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <Card className="tm-list-card" d={0}>
+                      <LeaveRequestTable
+                        requests={filteredRequests}
                         onApprove={isAdminUser && !demoMode ? handleApprove : undefined}
                         onReject={isAdminUser && !demoMode ? handleReject : undefined}
                         onViewDetails={handleViewDetails}
-                        showActions={isAdminUser && !demoMode && request.status === 'pending' && !isActionLoading}
-                        index={index}
+                        showActions={isAdminUser && !demoMode && !isActionLoading}
                       />
-                    ))}
-                  </div>
-                ) : (
-                  <LeaveRequestTable
-                    requests={filteredRequests}
-                    onApprove={isAdminUser && !demoMode ? handleApprove : undefined}
-                    onReject={isAdminUser && !demoMode ? handleReject : undefined}
-                    onViewDetails={handleViewDetails}
-                    showActions={isAdminUser && !demoMode && !isActionLoading}
-                  />
-                )}
-              </TabsContent>
-            ))}
-          </Tabs>
-
-          {!isLoading && filteredRequests.length === 0 && (
-            <div className="text-center py-12 bg-card rounded-md border border-[rgba(15,23,42,0.06)]">
-              <div className="w-16 h-16 bg-soft rounded-full flex items-center justify-center mx-auto mb-4">
-                <Calendar className="w-8 h-8 text-muted-foreground" />
-              </div>
-              <h3 className="text-lg font-medium text-foreground mb-1">
-                No leave requests found
-              </h3>
-              <p className="text-ink-2">
-                {searchQuery || typeFilter !== 'all' || statusFilter !== 'all'
-                  ? 'Try adjusting your filters'
-                  : isAdminUser
-                    ? 'Employee leave requests will appear here'
-                    : 'Your leave requests will appear here'}
-              </p>
-            </div>
-          )}
-
-          <div className="mt-6">
-            <h3 className="text-lg font-semibold text-foreground mb-4">
-              Leave Calendar
-            </h3>
-            <LeaveCalendar
-              leaveRequests={leaveRequests}
-              attendanceRecords={calendarAttendance}
-              showAbsences={!isAdminUser}
-              month={calendarMonth}
-              onMonthChange={setCalendarMonth}
-              onRequestClick={handleViewDetails}
-            />
-          </div>
-        </div>
-
-        <div className="leave-reference-aside space-y-6">
-          <LeaveBalanceCard balances={leaveBalances} />
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-6"
-          >
-            <h3 className="text-lg font-semibold text-foreground mb-4">
-              Quick Actions
-            </h3>
-            <div className="space-y-3">
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-2"
-                onClick={openCreateLeaveRequest}
-              >
-                <Plus className="w-4 h-4" />
-                Request Time Off
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-2"
-                onClick={() => setActiveTab('pending')}
-              >
-                <Clock className="w-4 h-4" />
-                View Pending ({stats.pendingRequests})
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-2"
-                onClick={() => setActiveTab('approved')}
-              >
-                <Calendar className="w-4 h-4" />
-                View Approved
-              </Button>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-6"
-          >
-            <h3 className="text-lg font-semibold text-foreground mb-4">
-              Upcoming Leaves
-            </h3>
-            <div className="space-y-3">
-              {upcomingLeaves.map((request) => (
-                <div
-                  key={request.id}
-                  className="flex items-center gap-3 p-3 bg-soft rounded-md"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">
-                      {request.employeeName}
-                    </p>
-                    <p className="text-xs text-ink-2">
-                      {request.startDate.toLocaleDateString()} - {request.endDate.toLocaleDateString()}
-                    </p>
-                  </div>
-                  <Badge variant="outline" className="text-xs">
-                    {request.totalDays}d
-                  </Badge>
-                </div>
+                    </Card>
+                  )}
+                </TabsContent>
               ))}
-              {upcomingLeaves.length === 0 && (
-                <p className="text-sm text-ink-2 text-center py-4">
-                  No upcoming leaves
-                </p>
-              )}
-            </div>
-          </motion.div>
+            </Tabs>
+
+            {isLoading ? (
+              <Card d={260}>
+                <TplLoading label="Loading leave requests…" />
+              </Card>
+            ) : null}
+
+            {!isLoading && filteredRequests.length === 0 && (
+              <Card d={260}>
+                <TplEmpty
+                  icon="calendar"
+                  title="No leave requests found"
+                  body={searchQuery || typeFilter !== 'all' || statusFilter !== 'all'
+                    ? 'Try adjusting your filters'
+                    : isAdminUser
+                      ? 'Crew and office leave requests will appear here'
+                      : 'Your leave requests will appear here'}
+                />
+              </Card>
+            )}
+
+            <Card className="tm-calendar-card" d={300}>
+              <TeamCardHead title="Leave Calendar" sub="Approved and pending time off across the crews" />
+              <LeaveCalendar
+                leaveRequests={leaveRequests}
+                attendanceRecords={calendarAttendance}
+                showAbsences={!isAdminUser}
+                month={calendarMonth}
+                onMonthChange={setCalendarMonth}
+                onRequestClick={handleViewDetails}
+              />
+            </Card>
+          </div>
+
+          <aside className="tm-stack tm-aside" aria-label="Leave summary">
+            <LeaveBalanceCard balances={leaveBalances} />
+
+            <Card className="tm-side-card" d={340}>
+              <TeamCardHead title="Quick Actions" />
+              <div className="tm-quick">
+                <button type="button" className="tm-quick-btn" onClick={openCreateLeaveRequest}>
+                  <Icon name="plus" size={16} />
+                  <span>Request Time Off</span>
+                </button>
+                <button type="button" className="tm-quick-btn" onClick={() => setActiveTab('pending')}>
+                  <Icon name="clock" size={16} />
+                  <span>View Pending ({stats.pendingRequests})</span>
+                </button>
+                <button type="button" className="tm-quick-btn" onClick={() => setActiveTab('approved')}>
+                  <Icon name="calendar" size={16} />
+                  <span>View Approved</span>
+                </button>
+              </div>
+            </Card>
+
+            <Card className="tm-side-card" d={400}>
+              <TeamCardHead title="Upcoming Leaves" />
+              <ul className="wtp-list">
+                {upcomingLeaves.map((request) => (
+                  <li key={request.id} className="wtp-item">
+                    <Avatar name={request.employeeName || '?'} hue={hueFrom(request.employeeName || '?')} size={34} />
+                    <div>
+                      <strong className="wtp-ellipsis">{request.employeeName}</strong>
+                      <small>
+                        {request.startDate.toLocaleDateString()} - {request.endDate.toLocaleDateString()}
+                      </small>
+                    </div>
+                    <Chip tone="accent">{request.totalDays}d</Chip>
+                  </li>
+                ))}
+              </ul>
+              {upcomingLeaves.length === 0 && <p className="tm-muted-note">No upcoming leaves</p>}
+            </Card>
+          </aside>
         </div>
       </div>
 
@@ -691,16 +593,16 @@ const LeaveRequestsPage: React.FC = () => {
       />
 
       {isMobile && (
-        <Button
+        <button
+          type="button"
           onClick={openCreateLeaveRequest}
-          size="icon"
-          className="mobile-create-fab fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full bg-primary text-white shadow-lg hover:bg-primary/90 sm:hidden"
+          className="btn accent mobile-create-fab wtp-fab"
           aria-label="Request Leave"
         >
-          <Plus className="h-5 w-5" />
-        </Button>
+          <Icon name="plus" size={20} />
+        </button>
       )}
-    </div>
+    </TplPage>
   );
 };
 

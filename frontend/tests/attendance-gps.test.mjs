@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const compile = async (entry, mocks = {}) => {
   const result = await build({ absWorkingDir: root, entryPoints: [entry], bundle: true, write: false,
-    format: 'cjs', platform: 'node', target: 'node20', tsconfig: 'tsconfig.app.json',
+    format: 'cjs', platform: 'node', target: 'node20', tsconfig: 'tsconfig.app.json', loader: { '.css': 'empty' },
     external: ['react', 'react/jsx-runtime'], plugins: [{ name: 'synthetic-attendance', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) => path in mocks ? { path, namespace: 'mock' } : undefined);
       builder.onLoad({ filter: /.*/, namespace: 'mock' }, ({ path }) => ({ contents: mocks[path], loader: 'js', resolveDir: root }));
@@ -188,6 +188,8 @@ const mountPage = async (adapter, status = { isCheckedIn: false, isOnBreak: fals
   globalThis.window = new EventTarget();
   window.setInterval = () => 1;
   window.clearInterval = () => {};
+  window.setTimeout = () => 0;
+  window.clearTimeout = () => {};
   globalThis.attendanceGpsTest = { calls: [], toasts: [], async call(name, data) {
     this.calls.push({ name, data });
     if (name.includes('Summary')) return { totalEmployees: 0, presentCount: 0, absentCount: 0, lateCount: 0,

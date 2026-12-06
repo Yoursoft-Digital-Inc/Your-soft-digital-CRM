@@ -1,0 +1,431 @@
+/*
+ * Invoices (/invoice) on the Planora template: Contacts-style KPI strip,
+ * table card and right rail. Shared finance blocks come from
+ * ./finance-tpl/finance-tpl.css; this sheet only adds the invoice bits
+ * (KPI sparkline slot, roofing job/property line, empty-state art).
+ * Printed invoices (features/invoices/utils/invoice-print) keep their own styles.
+ */
+.pl-tpl .inv-page .inv-kpi {
+  position: relative;
+}
+/* Sparkline slot (`mt-4 h-8`): sits at the tile's right edge, never stretches it. */
+.pl-tpl .inv-page .ct-kpi > div[aria-hidden="true"] {
+  flex: 0 0 auto;
+  width: 84px;
+  height: 34px;
+  margin: 0 0 0 auto;
+  align-self: flex-end;
+}
+.pl-tpl .inv-page .ct-kpi > div[aria-hidden="true"]:empty {
+  display: none;
+}
+.pl-tpl .inv-page .inv-kpi-trend {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.pl-tpl .inv-page .inv-kpi-trend.up {
+  color: var(--green);
+}
+.pl-tpl .inv-page .inv-kpi-trend.down {
+  color: var(--red);
+}
+
+/* Toolbar: search grows, filters wrap on narrow cards */
+.pl-tpl .inv-page .toolbar {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.pl-tpl .inv-page .toolbar .search-input {
+  min-width: 0;
+  flex: 1 1 220px;
+  max-width: 340px;
+}
+.pl-tpl .inv-page .toolbar .search-input.grow {
+  max-width: none;
+}
+.pl-tpl .inv-page .grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Roofing job / property line */
+.pl-tpl .inv-page .inv-job {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.pl-tpl .inv-page .inv-job > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.pl-tpl .inv-page .inv-job > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .inv-page .inv-job-card {
+  display: flex;
+  max-width: 100%;
+  margin: 2px 0 0;
+}
+.pl-tpl .inv-page .inv-table .person {
+  min-width: 0;
+}
+.pl-tpl .inv-page .inv-table .inv-job {
+  max-width: 190px;
+}
+.pl-tpl .inv-page .inv-table .person-text small {
+  max-width: 170px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Icon-only view switch: the finance sheet's Radix-tab padding would squash the icons */
+.pl-tpl .inv-page .seg.icons button[role="tab"] {
+  padding: 0;
+}
+
+/* Bulk delete reads red */
+.pl-tpl .inv-page .btn.inv-danger {
+  color: var(--red);
+}
+.pl-tpl .inv-page .btn.inv-danger:hover {
+  box-shadow: inset 0 0 0 1.5px var(--red);
+  color: var(--red);
+}
+
+/* Revenue card: collection ring + collected total */
+.pl-tpl .inv-page .inv-rev {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 4px 0 6px;
+}
+.pl-tpl .inv-page .inv-rev .fin-rev {
+  justify-items: start;
+  padding: 0;
+}
+.pl-tpl .inv-page .inv-rev-of {
+  font-size: 12px;
+}
+
+/* Mobile cards: the whole top is one tap target */
+.pl-tpl .inv-page .inv-m-card {
+  cursor: default;
+}
+.pl-tpl .inv-page .inv-m-tap {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border-radius: 16px;
+}
+.pl-tpl .inv-page .inv-m-card .co-name {
+  min-width: 0;
+}
+
+/* Empty state with the roofing estimate-sheet art */
+.pl-tpl .inv-page .inv-empty {
+  padding: 30px 20px 36px;
+}
+.pl-tpl .inv-page .inv-empty .il {
+  width: 168px;
+  height: 136px;
+  margin-bottom: 4px;
+}
+.pl-tpl .inv-page .inv-empty p {
+  max-width: 360px;
+}
+
+@media (max-width: 640px) {
+  .pl-tpl .inv-page .page-actions {
+    flex-wrap: wrap;
+  }
+  .pl-tpl .inv-page .toolbar .search-input {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .pl-tpl .inv-page .pager {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+/* Phone: cards shrink to the list width instead of their content width */
+.pl-tpl .inv-page .fin-m-list > *,
+.pl-tpl .inv-page .fin-m-list > * > *,
+.pl-tpl .inv-page .inv-m-card,
+.pl-tpl .inv-page .inv-m-card .co-top {
+  min-width: 0;
+  max-width: 100%;
+}
+.pl-tpl .inv-page .inv-m-card .co-name small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .inv-page .inv-m-card .fin-svc-menu {
+  flex-shrink: 0;
+}
+.pl-tpl .inv-page .inv-m-card .co-stats > div {
+  min-width: 0;
+}
+
+/* ---------------- Invoice detail (/invoice/:id) ---------------- */
+.pl-tpl .inv-detail .inv-detail-split {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+}
+@media (max-width: 1100px) {
+  .pl-tpl .inv-detail .inv-detail-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The invoice preview reads like the document the homeowner receives */
+.pl-tpl .inv-detail .inv-doc {
+  display: grid;
+  gap: 18px;
+  padding: 26px 28px;
+}
+.pl-tpl .inv-detail .inv-doc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.pl-tpl .inv-detail .inv-doc-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pl-tpl .inv-detail .inv-doc-title {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: right;
+}
+.pl-tpl .inv-detail .inv-doc-title > span {
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pl-tpl .inv-detail .inv-doc-title > strong {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+.pl-tpl .inv-detail .inv-doc-title > small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pl-tpl .inv-detail .inv-doc-label {
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pl-tpl .inv-detail .inv-doc-parties > section,
+.pl-tpl .inv-detail .inv-doc-notes > section {
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--card-2);
+}
+.pl-tpl .inv-detail .inv-doc-job {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pl-tpl .inv-detail .inv-doc-job > svg {
+  flex-shrink: 0;
+}
+.pl-tpl .inv-detail .inv-doc-job strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pl-tpl .inv-detail .inv-doc .fin-totals {
+  margin-top: 0;
+}
+.pl-tpl .inv-detail .fin-rail > * {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .pl-tpl .inv-detail .inv-doc {
+    padding: 18px;
+  }
+  .pl-tpl .inv-detail .inv-doc-title {
+    justify-items: start;
+    text-align: left;
+  }
+}
+/* Shared Stripe payment-link widget inside the template scope: the template
+   resets bare buttons, so give its CRM buttons the template .btn look back. */
+.pl-tpl .inv-detail .inv-paylink > section {
+  border: 0;
+  padding: 0;
+}
+.pl-tpl .inv-detail .inv-paylink h2 {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+.pl-tpl .inv-detail .inv-paylink button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 650;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  transition: box-shadow 0.2s, color 0.2s, background-color 0.2s;
+}
+.pl-tpl .inv-detail .inv-paylink button:hover:not(:disabled) {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent-line);
+}
+.pl-tpl .inv-detail .inv-paylink button.bg-pl-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-accent);
+}
+.pl-tpl .inv-detail .inv-paylink button.bg-pl-accent:hover:not(:disabled) {
+  background: var(--accent-deep);
+  color: var(--on-accent);
+}
+.pl-tpl .inv-detail .inv-paylink button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pl-tpl .inv-detail .inv-paylink button[aria-label] {
+  width: 40px;
+  padding: 0;
+}
+
+/* ---------------- Invoice editor (/invoice/create, /invoice/:id/edit) ---------------- */
+.pl-tpl .inv-editor .page-actions {
+  flex-wrap: wrap;
+}
+.pl-tpl .inv-editor .inv-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.pl-tpl .inv-editor .inv-editor-grid > * {
+  min-width: 0;
+}
+.pl-tpl .inv-editor .inv-editor-grid > div:first-child {
+  display: grid;
+  gap: 22px;
+}
+.pl-tpl .inv-editor .inv-editor-grid > div:first-child > * {
+  margin: 0;
+}
+@media (min-width: 1180px) {
+  .pl-tpl .inv-editor .inv-editor-grid.with-preview {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.pl-tpl .inv-editor .inv-editor-preview {
+  position: sticky;
+  top: 24px;
+}
+.pl-tpl .inv-editor .card-head p {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .inv-editor .inv-due-chip {
+  gap: 6px;
+}
+.pl-tpl .inv-editor .inv-job-alert-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+.pl-tpl .inv-editor .inv-job-alert-body {
+  color: var(--ink-2);
+}
+/* Line items table: inputs stay usable at their natural width */
+.pl-tpl .inv-editor .fin-items-table table {
+  min-width: 720px;
+}
+.pl-tpl .inv-editor .fin-items-table td {
+  padding: 10px 8px;
+}
+@media (max-width: 640px) {
+  .pl-tpl .inv-editor .page-actions > .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+/* Inputs with a leading icon keep their icon gutter (the form scope's input padding would cover it) */
+.pl-tpl .inv-editor .zf-scope .relative > input.pl-7:not([type="checkbox"]):not([type="radio"]) {
+  padding-left: 1.75rem;
+}
+.pl-tpl .inv-editor .zf-scope .relative > input.pl-9:not([type="checkbox"]):not([type="radio"]) {
+  padding-left: 2.25rem;
+}
+.pl-tpl .inv-editor .zf-scope .relative > input.pl-10:not([type="checkbox"]):not([type="radio"]) {
+  padding-left: 2.5rem;
+}
+/* Tax Province hint: only laid out while shown, so it never widens the page */
+.pl-tpl .inv-editor .inv-tip {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: min(240px, 70vw);
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pl-tpl .inv-editor .group:hover > .inv-tip,
+.pl-tpl .inv-editor .group:focus-within > .inv-tip {
+  display: block;
+}
+@media (max-width: 640px) {
+  .pl-tpl .inv-editor .inv-tip {
+    left: auto;
+    right: -12px;
+    transform: none;
+  }
+}

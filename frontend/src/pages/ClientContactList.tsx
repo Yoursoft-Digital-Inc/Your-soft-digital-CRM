@@ -116,7 +116,28 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
-import "./client-contacts-reference.css";
+import TplIcon from "@/components/planora/tpl/Icon";
+import {
+  Avatar,
+  Card,
+  CardHead,
+  Checkbox as TCheckbox,
+  Chip,
+  Drawer as TDrawer,
+  Empty,
+  Logo,
+  Menu,
+  MenuItem,
+  PageHead,
+  Popover,
+  SearchInput,
+  Segmented,
+  Select as TSelect,
+} from "@/components/planora/tpl/ui";
+import { cx, hueOf } from "@/components/planora/tpl/format";
+import { KpiRow, TplNotice, TplPage, TplPager } from "./Leads/tpl-kit";
+import { houseFor } from "./dashboard/Roofing";
+import "./client-contacts-planora.css";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
   ListCardSkeleton,
@@ -220,6 +241,17 @@ const getInitials = (name: string) => {
     .slice(0, 2);
 };
 
+/** The API stores CLIENT / LEAD; the page filters and the edit form use title case. */
+const toContactTypeLabel = (type?: string | null) => {
+  const value = String(type || "").trim();
+  if (!value) return "Client";
+  const upper = value.toUpperCase();
+  const known = typeOptions.find((option) => option.value.toUpperCase() === upper && option.value !== "all");
+  return known ? known.value : value;
+};
+
+const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+
 const getRelativeTime = (dateString?: string) => {
   if (!dateString) return "Never";
   const date = new Date(dateString);
@@ -230,10 +262,10 @@ const getRelativeTime = (dateString?: string) => {
 
   if (diffInDays === 0) return "Today";
   if (diffInDays === 1) return "Yesterday";
-  if (diffInDays < 7) return `${diffInDays} days ago`;
-  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
-  if (diffInDays < 365) return `${Math.floor(diffInDays / 30)} months ago`;
-  return `${Math.floor(diffInDays / 365)} years ago`;
+  if (diffInDays < 7) return plural(diffInDays, "day");
+  if (diffInDays < 30) return plural(Math.floor(diffInDays / 7), "week");
+  if (diffInDays < 365) return plural(Math.floor(diffInDays / 30), "month");
+  return plural(Math.floor(diffInDays / 365), "year");
 };
 
 const getTypeColor = (type: string) => {
@@ -246,515 +278,259 @@ const getTypeColor = (type: string) => {
   return colors[type] || colors.Client;
 };
 
+
 // ============================================
-// STAT CARD COMPONENT
+// TEMPLATE HELPERS (Planora Contacts.jsx)
 // ============================================
 
-const StatCard = ({
-  title,
-  value,
-  subtitle,
-  icon: Icon,
-  artwork,
-  color,
-  delay = 0,
-}: {
-  title: string;
-  value: string | number;
-  subtitle: string;
-  icon: React.ElementType;
-  artwork?: string;
-  color: "teal" | "gold" | "navy" | "purple";
-  delay?: number;
-}) => {
-  const colorClasses = {
-    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
-    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
-    navy: { bg: "bg-soft", light: "bg-soft/10", text: "text-foreground" },
-    purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
-  };
-
-  const colors = colorClasses[color];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className="relative min-w-[220px] flex-1 bg-card rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg transition-all overflow-hidden group md:min-w-0"
-    >
-      <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
-
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground mb-1">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-foreground">{value}</p>
-          <p className="text-xs text-ink-2 mt-1">{subtitle}</p>
-        </div>
-        <div className={cn("w-10 h-10 rounded-md flex items-center justify-center", colors.light)}>
-          {artwork ? <img src={artwork} alt="" className="h-9 w-9 object-contain" /> : <Icon size={18} className={colors.text} />}
-        </div>
-      </div>
-      <svg className="mt-3 h-8 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
-        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7 L220 32 L0 32 Z" fill="currentColor" className={colors.text} opacity=".06" />
-      </svg>
-    </motion.div>
-  );
+const TYPE_TONE: Record<string, string> = {
+  Client: "green",
+  Lead: "amber",
+  Partner: "accent",
+  Vendor: "blue",
 };
 
+const TYPE_COLOR: Record<string, string> = {
+  Client: "var(--green)",
+  Lead: "var(--amber)",
+  Partner: "var(--accent)",
+  Vendor: "var(--blue)",
+};
+
+/** Roofing reading of the contact types shown under each chip. */
+const TYPE_HINT: Record<string, string> = {
+  Client: "Homeowner or account contact",
+  Lead: "Prospect awaiting an estimate",
+  Partner: "Adjuster, agent or referral partner",
+  Vendor: "Supplier or subcontractor",
+};
+
+/** A contact linked to a client account sits on a property: show the roof thumbnail. */
+const hasProperty = (contact: Contact) => Boolean(contact.clientId);
+
+const indexOfId = (id: string) => {
+  let hash = 0;
+  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) | 0;
+  return Math.abs(hash);
+};
+
+const houseOf = (contact: Contact) => houseFor(indexOfId(contact.clientId || contact.id));
+
+type ContactActions = {
+  onOpen: () => void;
+  onViewClient: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onToggleFavorite: () => void;
+  onSendEmail: () => void;
+  onCall: () => void;
+};
+
+const contactMenuItems = (contact: Contact, a: ContactActions) => [
+  { label: "Open profile", icon: "eye", run: a.onOpen },
+  ...(contact.clientId ? [{ label: "Open client account", icon: "home", run: a.onViewClient }] : []),
+  { label: "Edit contact", icon: "edit", run: a.onEdit },
+  { label: contact.isFavorite ? "Remove from favorites" : "Add to favorites", icon: "star", run: a.onToggleFavorite },
+  "divider",
+  ...(contact.contactEmail ? [{ label: "Send email", icon: "mail", run: a.onSendEmail }] : []),
+  ...(contact.contactNo ? [{ label: "Call", icon: "phone", run: a.onCall }] : []),
+  "divider",
+  { label: "Delete", icon: "trash", tone: "danger", run: a.onDelete },
+];
+
+const HouseThumb = ({ contact, size = 30 }: { contact: Contact; size?: number }) => (
+  <span className="plc-house" style={{ width: size, height: size } as React.CSSProperties} aria-hidden="true">
+    <img src={houseOf(contact)} alt="" loading="lazy" />
+  </span>
+);
+
 // ============================================
-// CONTACT ROW COMPONENT
+// CONTACT ROW COMPONENT (template `.ct-table` row)
 // ============================================
 
 const ContactRow = ({
   contact,
+  index,
   isSelected,
   onSelect,
-  onView,
-  onEdit,
-  onDelete,
-  onToggleFavorite,
-  onSendEmail,
-  onCall,
   columns,
-}: {
+  ...actions
+}: ContactActions & {
   contact: Contact;
+  index: number;
   isSelected: boolean;
   onSelect: (checked: boolean) => void;
-  onView: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-  onToggleFavorite: () => void;
-  onSendEmail: () => void;
-  onCall: () => void;
   columns: ColumnConfig[];
 }) => {
-  const typeColor = getTypeColor(contact.type);
-  const isOverdue = contact.lastContacted
-    ? new Date().getTime() - new Date(contact.lastContacted).getTime() > 30 * 24 * 60 * 60 * 1000
-    : false;
-
+  const visible = (key: string) => columns.some((column) => column.key === key && column.visible);
   return (
-    <motion.tr
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className={cn(
-        "group hover:bg-soft/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
-        isSelected && "bg-primary/5"
-      )}
-      onClick={onView}
-    >
-      {/* Checkbox */}
-      <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={onSelect}
-          className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-        />
+    <tr className={cx("click", isSelected && "sel")} style={{ "--i": index } as React.CSSProperties} onClick={actions.onOpen}>
+      <td>
+        <TCheckbox checked={isSelected} onChange={(on: boolean) => onSelect(on)} label={`Select ${contact.contactPerson || "contact"}`} />
       </td>
-
-      {/* Favorite */}
-      <td className="py-4 px-2" onClick={(e) => e.stopPropagation()}>
-        <button
-          onClick={onToggleFavorite}
-          className="p-1 rounded-md hover:bg-white/10 transition-colors"
-        >
-          {contact.isFavorite ? (
-            <Star size={16} className="text-warning-ink fill-[#FBBF24]" />
-          ) : (
-            <StarOff size={16} className="text-ink-2 group-hover:text-ink-2" />
-          )}
-        </button>
-      </td>
-
-      {/* Contact Person */}
-      {columns.find((c) => c.key === "contactPerson")?.visible && (
-        <td className="py-4 px-4">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              {contact.avatar ? (
-                <img
-                  src={contact.avatar}
-                  alt={contact.contactPerson}
-                  className="w-10 h-10 rounded-md object-cover"
-                />
-              ) : (
-                <div className="w-10 h-10 rounded-md bg-soft flex items-center justify-center text-foreground font-semibold text-sm">
-                  {getInitials(contact.contactPerson)}
-                </div>
-              )}
-              {contact.isPrimary && (
-                <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
-                  <CheckCircle2 size={10} className="text-foreground" />
-                </div>
-              )}
-            </div>
-            <div>
-              <div className="font-semibold text-foreground group-hover:text-primary transition-colors flex items-center gap-2">
-                {contact.contactPerson || "Unknown"}
-                {contact.isPrimary && (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary">
-                    Primary
-                  </span>
-                )}
-              </div>
-              {contact.department && (
-                <div className="text-xs text-ink-2">{contact.department}</div>
-              )}
-            </div>
+      <td className="td-person">
+        <div className="person">
+          <Avatar name={contact.contactPerson || "?"} hue={hueOf(contact.contactPerson || "?")} size={38} />
+          <div>
+            <strong>
+              {contact.contactPerson || "Unknown"}
+              {contact.isPrimary ? (
+                <span className="plc-mark accent" data-tip="Primary contact">
+                  <TplIcon name="checkCircle" size={14} stroke={2.2} />
+                </span>
+              ) : null}
+            </strong>
+            <small>{contact.contactEmail || contact.contactNo || contact.mobile || TYPE_HINT[contact.type] || "—"}</small>
           </div>
-        </td>
-      )}
-
-      {/* Company */}
-      {columns.find((c) => c.key === "clientName")?.visible && (
-        <td className="py-4 px-4">
-          <div className="flex items-center gap-2">
-            <Building2 size={14} className="text-ink-2" />
-            <span className="text-sm text-ink-2 font-medium">
-              {contact.clientName}
-            </span>
-          </div>
-        </td>
-      )}
-
-      {/* Designation */}
-      {columns.find((c) => c.key === "designation")?.visible && (
-        <td className="py-4 px-4">
-          <span className="text-sm text-ink-2">
-            {contact.designation || "-"}
-          </span>
-        </td>
-      )}
-
-      {/* Email */}
-      {columns.find((c) => c.key === "contactEmail")?.visible && (
-        <td className="py-4 px-4">
-          <div className="flex items-center gap-2">
-            <Mail size={14} className="text-ink-2" />
-            <a
-              href={`mailto:${contact.contactEmail}`}
-              onClick={(e) => e.stopPropagation()}
-              className="text-sm text-ink-2 hover:text-primary transition-colors"
-            >
-              {contact.contactEmail || "-"}
-            </a>
-          </div>
-        </td>
-      )}
-
-      {/* Phone */}
-      {columns.find((c) => c.key === "contactNo")?.visible && (
-        <td className="py-4 px-4">
-          <div className="flex items-center gap-2">
-            <Phone size={14} className="text-ink-2" />
-            <a
-              href={`tel:${contact.contactNo}`}
-              onClick={(e) => e.stopPropagation()}
-              className="text-sm text-ink-2 hover:text-primary transition-colors"
-            >
-              {contact.contactNo || "-"}
-            </a>
-          </div>
-        </td>
-      )}
-
-      {/* Last Contacted */}
-      {columns.find((c) => c.key === "lastContacted")?.visible && (
-        <td className="py-4 px-4">
-          <div className={cn(
-            "flex items-center gap-2 text-sm",
-            isOverdue ? "text-red-600" : "text-ink-2"
-          )}>
-            <Clock size={14} className={isOverdue ? "text-red-400" : "text-ink-2"} />
-            <span>{getRelativeTime(contact.lastContacted)}</span>
-            {isOverdue && (
-              <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[10px] font-semibold">
-                OVERDUE
-              </span>
-            )}
-          </div>
-        </td>
-      )}
-
-      {/* Type */}
-      {columns.find((c) => c.key === "type")?.visible && (
-        <td className="py-4 px-4">
-          <span className={cn(
-            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold",
-            typeColor.bg,
-            typeColor.text
-          )}>
-            <span className={cn("w-1.5 h-1.5 rounded-full", typeColor.dot)} />
-            {contact.type}
-          </span>
-        </td>
-      )}
-
-      {/* Actions */}
-      <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          {/* Quick Actions */}
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={onSendEmail}
-            className="p-2 rounded-md hover:bg-primary/10 text-primary transition-colors"
-            title="Send Email"
-          >
-            <Send size={16} />
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={onCall}
-            className="p-2 rounded-md hover:bg-emerald-100 text-emerald-600 transition-colors"
-            title="Call"
-          >
-            <PhoneCall size={16} />
-          </motion.button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="p-2 rounded-md hover:bg-white/10 text-ink-2 transition-colors">
-                <MoreVertical size={16} />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 rounded-md">
-              <DropdownMenuItem onClick={onView} className="rounded-md">
-                <Eye size={14} className="mr-2" />
-                View Details
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onEdit} className="rounded-md">
-                <Pencil size={14} className="mr-2" />
-                Edit Contact
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="rounded-md">
-                <Video size={14} className="mr-2" />
-                Schedule Meeting
-              </DropdownMenuItem>
-              <DropdownMenuItem className="rounded-md">
-                <MessageSquare size={14} className="mr-2" />
-                Send Message
-              </DropdownMenuItem>
-              <DropdownMenuItem className="rounded-md">
-                <Copy size={14} className="mr-2" />
-                Copy Email
-              </DropdownMenuItem>
-              {contact.linkedin && (
-                <DropdownMenuItem className="rounded-md">
-                  <Linkedin size={14} className="mr-2" />
-                  View LinkedIn
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="rounded-md text-red-600 focus:text-red-600 focus:bg-red-50"
-                onClick={onDelete}
-              >
-                <Trash2 size={14} className="mr-2" />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </td>
-    </motion.tr>
+      {visible("clientName") ? (
+        <td className="hide-sm">
+          {contact.clientName ? (
+            <span className="ct-co">
+              {hasProperty(contact) ? <HouseThumb contact={contact} /> : <Logo item={{ name: contact.clientName, color: `hsl(${hueOf(contact.clientName)} 60% 55%)` }} size={30} />}
+              <span>
+                <strong>{contact.clientName}</strong>
+                <small>{hasProperty(contact) ? "Linked account" : "Not linked"}</small>
+              </span>
+            </span>
+          ) : (
+            <span className="lp-muted">—</span>
+          )}
+        </td>
+      ) : null}
+      {visible("designation") ? <td className="hide-md">{contact.designation || <span className="lp-muted">—</span>}</td> : null}
+      {visible("contactEmail") ? (
+        <td className="hide-md plc-ellipsis">
+          {contact.contactEmail ? (
+            <a href={`mailto:${contact.contactEmail}`} onClick={(event) => event.stopPropagation()}>
+              {contact.contactEmail}
+            </a>
+          ) : (
+            <span className="lp-muted">—</span>
+          )}
+        </td>
+      ) : null}
+      {visible("contactNo") ? (
+        <td className="hide-md nowrap">
+          {contact.contactNo || contact.mobile ? (
+            <a href={`tel:${contact.contactNo || contact.mobile}`} onClick={(event) => event.stopPropagation()}>
+              {contact.contactNo || contact.mobile}
+            </a>
+          ) : (
+            <span className="lp-muted">—</span>
+          )}
+        </td>
+      ) : null}
+      {visible("lastContacted") ? <td className="hide-md nowrap lp-muted">{getRelativeTime(contact.lastContacted)}</td> : null}
+      {visible("type") ? (
+        <td>
+          <Chip tone={TYPE_TONE[contact.type] || "muted"} dot>
+            {contact.type}
+          </Chip>
+        </td>
+      ) : null}
+      <td className="td-menu" onClick={(event) => event.stopPropagation()}>
+        <span className="lp-acts">
+          <button
+            type="button"
+            className={cx("icon-btn sm plc-fav", contact.isFavorite && "on")}
+            onClick={actions.onToggleFavorite}
+            aria-label={contact.isFavorite ? `Remove ${contact.contactPerson} from favorites` : `Add ${contact.contactPerson} to favorites`}
+            aria-pressed={Boolean(contact.isFavorite)}
+            data-tip={contact.isFavorite ? "Favorite" : "Add to favorites"}
+          >
+            <TplIcon name="star" size={16} />
+          </button>
+          <Menu label={`Actions for ${contact.contactPerson || "contact"}`} items={contactMenuItems(contact, actions)} />
+        </span>
+      </td>
+    </tr>
   );
 };
 
 // ============================================
-// CONTACT CARD COMPONENT (Grid View)
+// CONTACT CARD COMPONENT (grid view, template `.co-card`)
 // ============================================
 
 const ContactCard = ({
   contact,
+  index,
   isSelected,
   onSelect,
-  onView,
-  onEdit,
-  onDelete,
-  onToggleFavorite,
-  onSendEmail,
-  onCall,
-}: {
+  ...actions
+}: ContactActions & {
   contact: Contact;
+  index: number;
   isSelected: boolean;
-  onSelect: (checked: boolean) => void;
-  onView: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-  onToggleFavorite: () => void;
-  onSendEmail: () => void;
-  onCall: () => void;
-}) => {
-  const typeColor = getTypeColor(contact.type);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      whileHover={{ y: -4 }}
-      className={cn(
-        "bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
-        "hover:border-primary/30 hover:shadow-lg  transition-all",
-        isSelected && "border-primary bg-primary/5"
-      )}
-      onClick={onView}
-    >
-      {/* Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={onSelect}
-            onClick={(e) => e.stopPropagation()}
-            className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-          />
-          <div className="relative">
-            {contact.avatar ? (
-              <img
-                src={contact.avatar}
-                alt={contact.contactPerson}
-                className="w-14 h-14 rounded-md object-cover"
-              />
-            ) : (
-              <div className="w-14 h-14 rounded-md bg-soft flex items-center justify-center text-foreground font-bold text-lg">
-                {getInitials(contact.contactPerson)}
-              </div>
-            )}
-            {contact.isPrimary && (
-              <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                <CheckCircle2 size={12} className="text-foreground" />
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-          <button
-            onClick={onToggleFavorite}
-            className="p-1.5 rounded-md hover:bg-white/10 transition-colors"
-          >
-            {contact.isFavorite ? (
-              <Star size={16} className="text-warning-ink fill-[#FBBF24]" />
-            ) : (
-              <StarOff size={16} className="text-ink-2" />
-            )}
-          </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="p-1.5 rounded-md hover:bg-white/10 text-ink-2">
-                <MoreHorizontal size={16} />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 rounded-md">
-              <DropdownMenuItem onClick={onView} className="rounded-md">
-                <Eye size={14} className="mr-2" />
-                View Details
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onEdit} className="rounded-md">
-                <Pencil size={14} className="mr-2" />
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="rounded-md text-red-600"
-                onClick={onDelete}
-              >
-                <Trash2 size={14} className="mr-2" />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+  onSelect?: (checked: boolean) => void;
+}) => (
+  <article
+    className={cx("card co-card plc-card", isSelected && "hl")}
+    style={{ "--i": index, "--lc": TYPE_COLOR[contact.type] || "var(--accent)", "--d": `calc(${240 + index * 50}ms * var(--stagger, 1))` } as React.CSSProperties}
+    role="button"
+    tabIndex={0}
+    aria-label={`${contact.contactPerson || "Contact"}: open profile`}
+    onClick={actions.onOpen}
+    onKeyDown={(event: React.KeyboardEvent) => {
+      if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      actions.onOpen();
+    }}
+  >
+    <span className="co-band" aria-hidden="true" />
+    {hasProperty(contact) ? (
+      <div className="plc-card-house rv" style={{ "--i": 0 } as React.CSSProperties} aria-hidden="true">
+        <img src={houseOf(contact)} alt="" loading="lazy" />
+        <span>{contact.clientName}</span>
       </div>
-
-      {/* Contact Info */}
-      <div className="mb-4">
-        <div className="flex items-center gap-2 mb-1">
-          <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
-            {contact.contactPerson || "Unknown"}
-          </h3>
-          {contact.isPrimary && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary">
-              Primary
+    ) : null}
+    <div className="co-top rv" style={{ "--i": 1 } as React.CSSProperties}>
+      <Avatar name={contact.contactPerson || "?"} hue={hueOf(contact.contactPerson || "?")} size={46} />
+      <div className="co-name">
+        <h4>
+          {contact.contactPerson || "Unknown"}
+          {contact.isFavorite ? (
+            <span className="plc-mark amber">
+              <TplIcon name="star" size={14} />
             </span>
-          )}
-        </div>
-        <p className="text-sm text-muted-foreground">{contact.designation || "No title"}</p>
-        <div className="flex items-center gap-2 mt-1">
-          <Building2 size={12} className="text-ink-2" />
-          <span className="text-xs text-muted-foreground">{contact.clientName}</span>
-        </div>
+          ) : null}
+        </h4>
+        <small>{[contact.designation, contact.clientName].filter(Boolean).join(" · ") || "No title"}</small>
       </div>
+      <span className="plc-card-acts" onClick={(event) => event.stopPropagation()}>
+        {onSelect ? <TCheckbox checked={isSelected} onChange={onSelect} label={`Select ${contact.contactPerson || "contact"}`} /> : null}
+        <Menu icon="dotsV" size={18} label={`Actions for ${contact.contactPerson || "contact"}`} items={contactMenuItems(contact, actions)} />
+      </span>
+    </div>
+    <div className="lp-chips rv" style={{ "--i": 2 } as React.CSSProperties}>
+      <Chip tone={TYPE_TONE[contact.type] || "muted"} dot>
+        {contact.type}
+      </Chip>
+      {contact.isPrimary ? <Chip tone="accent">Primary</Chip> : null}
+    </div>
+    <dl className="co-stats plc-stats rv" style={{ "--i": 3 } as React.CSSProperties}>
+      <div>
+        <dt>Email</dt>
+        <dd>{contact.contactEmail || "—"}</dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd>{contact.contactNo || contact.mobile || "—"}</dd>
+      </div>
+    </dl>
+    <div className="co-foot rv" style={{ "--i": 4 } as React.CSSProperties}>
+      <span className="lp-muted plc-last">Last contact {getRelativeTime(contact.lastContacted).toLowerCase()}</span>
+      <span className="co-go">
+        Open <TplIcon name="arrowRight" size={14} />
+      </span>
+    </div>
+  </article>
+);
 
-      {/* Contact Details */}
-      <div className="space-y-2 mb-4">
-        <a
-          href={`mailto:${contact.contactEmail}`}
-          onClick={(e) => e.stopPropagation()}
-          className="flex items-center gap-2 text-sm text-ink-2 hover:text-primary transition-colors"
-        >
-          <Mail size={14} className="text-ink-2" />
-          <span className="truncate">{contact.contactEmail || "-"}</span>
-        </a>
-        <a
-          href={`tel:${contact.contactNo}`}
-          onClick={(e) => e.stopPropagation()}
-          className="flex items-center gap-2 text-sm text-ink-2 hover:text-primary transition-colors"
-        >
-          <Phone size={14} className="text-ink-2" />
-          <span>{contact.contactNo || "-"}</span>
-        </a>
-      </div>
-
-      {/* Type Badge */}
-      <div className="flex items-center justify-between mb-4">
-        <span className={cn(
-          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold",
-          typeColor.bg,
-          typeColor.text
-        )}>
-          <span className={cn("w-1.5 h-1.5 rounded-full", typeColor.dot)} />
-          {contact.type}
-        </span>
-        <span className="text-xs text-ink-2">
-          {getRelativeTime(contact.lastContacted)}
-        </span>
-      </div>
-
-      {/* Quick Actions */}
-      <div
-        className="flex gap-2 pt-4 border-t border-[rgba(15,23,42,0.06)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Button
-          size="sm"
-          onClick={onSendEmail}
-          className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-md h-9"
-        >
-          <Send size={14} className="mr-1" />
-          Email
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={onCall}
-          className="flex-1 rounded-md h-9 border-[rgba(15,23,42,0.06)]"
-        >
-          <PhoneCall size={14} className="mr-1" />
-          Call
-        </Button>
-      </div>
-    </motion.div>
-  );
-};
+// ============================================
+// MOBILE CONTACT CARD (swipe to view / delete)
+// ============================================
 
 const MobileContactCard = ({
   contact,
@@ -772,70 +548,185 @@ const MobileContactCard = ({
   onDelete: () => void;
   onSendEmail: () => void;
   onCall: () => void;
-}) => {
-  const typeColor = getTypeColor(contact.type);
+}) => (
+  <SwipeActionCard onView={onView} onDelete={onDelete} onLongPress={() => onSelect(!isSelected)}>
+    <div className={cx("card plc-mobile", isSelected && "sel")} onClick={onView}>
+      <div className="plc-mobile-top">
+        {hasProperty(contact) ? <HouseThumb contact={contact} size={46} /> : <Avatar name={contact.contactPerson || "?"} hue={hueOf(contact.contactPerson || "?")} size={46} />}
+        <div className="co-name">
+          <h4>{contact.contactPerson || "Unknown"}</h4>
+          <small>{contact.clientName || contact.designation || "No account linked"}</small>
+        </div>
+        <Chip tone={TYPE_TONE[contact.type] || "muted"} dot>
+          {contact.type}
+        </Chip>
+      </div>
+      <div className="plc-mobile-acts">
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onCall();
+          }}
+          disabled={!contact.contactNo}
+        >
+          <small>Call</small>
+          <span>{contact.contactNo || "-"}</span>
+        </button>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onSendEmail();
+          }}
+          disabled={!contact.contactEmail}
+        >
+          <small>Email</small>
+          <span>{contact.contactEmail || "-"}</span>
+        </button>
+      </div>
+    </div>
+  </SwipeActionCard>
+);
 
-  return (
-    <SwipeActionCard
-      onView={onView}
-      onDelete={onDelete}
-      onLongPress={() => onSelect(!isSelected)}
-      className="shadow-sm"
-    >
-      <div
-        className={cn(
-          "rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-4",
-          isSelected && "border-primary bg-primary/5"
-        )}
-        onClick={onView}
-      >
-        <div className="flex items-start gap-3">
-          {contact.avatar ? (
-            <img src={contact.avatar} alt={contact.contactPerson} className="h-12 w-12 rounded-2xl object-cover" />
-          ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-soft font-semibold text-foreground">
-              {getInitials(contact.contactPerson)}
-            </div>
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-base font-semibold text-foreground">{contact.contactPerson}</p>
-                <p className="truncate text-sm text-ink-2">{contact.clientName}</p>
-              </div>
-              <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold", typeColor.bg, typeColor.text)}>
-                <span className={cn("h-1.5 w-1.5 rounded-full", typeColor.dot)} />
-                {contact.type}
-              </span>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onCall();
-                }}
-                className="rounded-xl bg-soft px-3 py-2 text-left"
-              >
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Call</p>
-                <p className="mt-1 truncate text-sm font-medium text-foreground">{contact.contactNo || "-"}</p>
-              </button>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onSendEmail();
-                }}
-                className="rounded-xl bg-soft px-3 py-2 text-left"
-              >
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Email</p>
-                <p className="mt-1 truncate text-sm font-medium text-foreground">{contact.contactEmail || "-"}</p>
-              </button>
-            </div>
-          </div>
+// ============================================
+// CONTACT DETAIL DRAWER (template contact drawer)
+// ============================================
+
+const ContactDetailDrawer = ({
+  contact,
+  onClose,
+  ...actions
+}: Omit<ContactActions, "onOpen"> & { contact: Contact; onClose: () => void }) => (
+  <TDrawer
+    open
+    onClose={onClose}
+    title={contact.contactPerson || "Contact"}
+    width={460}
+    head={
+      <div className="dr-head">
+        <Avatar name={contact.contactPerson || "?"} hue={hueOf(contact.contactPerson || "?")} size={54} />
+        <div>
+          <small>{[contact.designation, contact.clientName].filter(Boolean).join(" · ") || "Contact"}</small>
+          <h3>{contact.contactPerson || "Unknown"}</h3>
         </div>
       </div>
-    </SwipeActionCard>
+    }
+    footer={
+      <>
+        <button type="button" className="btn soft" onClick={actions.onDelete}>
+          <TplIcon name="trash" size={17} /> Delete
+        </button>
+        <button type="button" className="btn accent" onClick={actions.onEdit}>
+          <TplIcon name="pencil" size={17} /> Edit contact
+        </button>
+      </>
+    }
+  >
+    <div className="dr-actions">
+      <button type="button" className="btn outline sm" onClick={actions.onSendEmail} disabled={!contact.contactEmail}>
+        <TplIcon name="mail" size={16} /> Email
+      </button>
+      <button type="button" className="btn outline sm" onClick={actions.onCall} disabled={!contact.contactNo}>
+        <TplIcon name="phone" size={16} /> Call
+      </button>
+      <button type="button" className={cx("btn outline sm", contact.isFavorite && "plc-fav on")} onClick={actions.onToggleFavorite} aria-pressed={Boolean(contact.isFavorite)}>
+        <TplIcon name="star" size={16} /> {contact.isFavorite ? "Favorited" : "Favorite"}
+      </button>
+    </div>
+
+    {hasProperty(contact) ? (
+      <button type="button" className="plc-property" onClick={actions.onViewClient}>
+        <img src={houseOf(contact)} alt="" loading="lazy" />
+        <span>
+          <small>Property account</small>
+          <strong>{contact.clientName || "Linked client"}</strong>
+          <em>
+            Open jobs, estimates and invoices <TplIcon name="arrowRight" size={13} />
+          </em>
+        </span>
+      </button>
+    ) : (
+      <p className="notes-empty">Not linked to a client account yet — edit the contact to pick the homeowner or company.</p>
+    )}
+
+    <h4 className="dr-title">Type</h4>
+    <div className="dr-tags">
+      <Chip tone={TYPE_TONE[contact.type] || "muted"} dot>
+        {contact.type}
+      </Chip>
+      {contact.isPrimary ? <Chip tone="accent">Primary contact</Chip> : null}
+      <span className="lp-muted plc-hint">{TYPE_HINT[contact.type] || ""}</span>
+    </div>
+
+    <dl className="dr-grid">
+      <div className="wide">
+        <dt>Email</dt>
+        <dd>{contact.contactEmail || "—"}</dd>
+      </div>
+      <div>
+        <dt>Office phone</dt>
+        <dd>{contact.contactNo || "—"}</dd>
+      </div>
+      <div>
+        <dt>Mobile</dt>
+        <dd>{contact.mobile || "—"}</dd>
+      </div>
+      <div>
+        <dt>Job title</dt>
+        <dd>{contact.designation || "—"}</dd>
+      </div>
+      <div>
+        <dt>Department</dt>
+        <dd>{contact.department || "—"}</dd>
+      </div>
+      <div>
+        <dt>Last updated</dt>
+        <dd>{getRelativeTime(contact.lastContacted)}</dd>
+      </div>
+      <div>
+        <dt>Account</dt>
+        <dd>{contact.clientName || "—"}</dd>
+      </div>
+      {contact.linkedin ? (
+        <div className="wide">
+          <dt>LinkedIn</dt>
+          <dd>
+            <a className="copy-line" href={contact.linkedin} target="_blank" rel="noreferrer">
+              {contact.linkedin.replace(/^https?:\/\/(www\.)?/, "")} <TplIcon name="external" size={14} />
+            </a>
+          </dd>
+        </div>
+      ) : null}
+    </dl>
+
+    {contact.notes ? (
+      <>
+        <h4 className="dr-title">Notes</h4>
+        <p className="plc-notes">{contact.notes}</p>
+      </>
+    ) : null}
+  </TDrawer>
+);
+
+/** Template "Columns" button: a popover of checkbox rows. */
+const ColumnsButton = ({ columns, onToggle }: { columns: ColumnConfig[]; onToggle: (key: string) => void }) => {
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={anchor} type="button" className={cx("select", open && "on")} onClick={() => setOpen((value) => !value)} aria-label="Toggle columns" aria-haspopup="menu">
+        <TplIcon name="sliders" size={16} />
+        <span>Columns</span>
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} align="end" width={210}>
+        {columns.map((column) => (
+          <MenuItem key={column.key} active={column.visible} onClick={() => onToggle(column.key)}>
+            {column.label}
+          </MenuItem>
+        ))}
+      </Popover>
+    </>
   );
 };
 
@@ -1306,7 +1197,7 @@ const ClientContactListPage = () => {
   const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-  const [isHeroCollapsed, setIsHeroCollapsed] = useState(false);
+  const [viewingContactId, setViewingContactId] = useState<Contact["id"] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isOffline, setIsOffline] = useState(
     typeof window !== "undefined" ? !window.navigator.onLine : false
@@ -1343,7 +1234,7 @@ const ClientContactListPage = () => {
       const apiContacts = res.data?.data?.data || res.data?.data || [];
       const mapped = (apiContacts || []).map((c: any) => ({
         id: String(c.id),
-        type: c.type || "Client",
+        type: toContactTypeLabel(c.type),
         clientName: c.company?.clientName || "",
         clientId: c.company?.id ? String(c.company.id) : c.companyId ? String(c.companyId) : undefined,
         contactPerson: c.contactName || "",
@@ -1702,271 +1593,425 @@ const ClientContactListPage = () => {
   // RENDER
   // ============================================
 
-  return (
-    <div
-      className="client-contacts-reference-page min-h-screen bg-background"
-      onTouchStart={handlers.onTouchStart}
-      onTouchMove={handlers.onTouchMove}
-      onTouchEnd={handlers.onTouchEnd}
-    >
+  const hasFilters = Boolean(searchTerm) || filterType !== "all";
+  const pickType = (value: string) => {
+    setFilterType(value);
+    setCurrentPage(1);
+  };
+  const clearFilters = () => {
+    setSearchTerm("");
+    setFilterType("all");
+    setCurrentPage(1);
+  };
+  const typeCounts = typeOptions
+    .filter((option) => option.value !== "all")
+    .map((option) => ({ ...option, count: contacts.filter((contact) => contact.type === option.value).length }));
+  const linkedCount = contacts.filter(hasProperty).length;
+  const pageCount = Math.max(1, totalPages);
+  const viewingContact = viewingContactId ? contacts.find((contact) => contact.id === viewingContactId) ?? null : null;
+  const allOnPage = paginatedContacts.length > 0 && paginatedContacts.every((contact) => selectedContacts.includes(contact.id));
+  const someOnPage = paginatedContacts.some((contact) => selectedContacts.includes(contact.id));
 
-      <main
-        className={cn(
-          "flex-1 transition-all duration-300"
-        )}
-      >
-        <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
-        <input ref={importInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => void handleImportContacts(event)} />
-        {/* Header */}
-        <header className="crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]/50">
-          <div className="flex h-20 items-center justify-between px-6">
-            <div className="flex items-center gap-2 text-sm">
-              <button
-                onClick={() => navigate("/dashboard")}
-                className="text-ink-2 hover:text-primary transition-colors"
-              >
-                Dashboard
-              </button>
-              <ChevronRight size={14} className="text-ink-2" />
-              <span className="font-semibold text-primary">Contacts</span>
-            </div>
+  const actionsFor = (contact: Contact): ContactActions => ({
+    onOpen: () => setViewingContactId(contact.id),
+    onViewClient: () => openContactClientDetail(contact),
+    onEdit: () => {
+      setViewingContactId(null);
+      openEditDialog(contact);
+    },
+    onDelete: () => {
+      setViewingContactId(null);
+      setContactToDelete(contact);
+      setDeleteDialogOpen(true);
+    },
+    onToggleFavorite: () => handleToggleFavorite(contact.id),
+    onSendEmail: () => handleSendEmail(contact),
+    onCall: () => handleCall(contact),
+  });
 
-            <div className="flex items-center gap-3">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={openAddDialog}
-                className="flex items-center gap-2 px-4 py-2.5 bg-primary text-white text-sm font-medium rounded-md  hover:bg-primary/90 transition-colors"
-              >
-                <UserPlus size={16} />
-                <span>{isMobile ? "Add" : "Add Contact"}</span>
-              </motion.button>
+  const segments = (() => {
+    const primary = contacts.filter((contact) => contact.isPrimary).length;
+    const lead = contacts.filter((contact) => !contact.isPrimary && contact.type === "Lead").length;
+    const other = Math.max(contacts.length - primary - lead, 0);
+    return [
+      { label: "Primary", count: primary, color: "var(--accent)" },
+      { label: "Lead", count: lead, color: "var(--amber)" },
+      { label: "Other", count: other, color: "var(--blue)" },
+    ];
+  })();
+  const segmentTotal = contacts.length;
+  const donutBackground = segmentTotal
+    ? `conic-gradient(${segments
+        .reduce<{ parts: string[]; at: number }>(
+          (acc, segment) => {
+            const end = acc.at + (segment.count / segmentTotal) * 100;
+            acc.parts.push(`${segment.color} ${acc.at}% ${end}%`);
+            acc.at = end;
+            return acc;
+          },
+          { parts: [], at: 0 },
+        )
+        .parts.join(", ")})`
+    : "var(--soft-2)";
 
-              <NotificationBell
-                buttonClassName="border-0 bg-white/5 p-2.5 text-ink-2 hover:bg-slate-200"
-                iconSize={18}
+  let body: React.ReactNode;
+  if (isLoading) {
+    body = (
+      <div className="plc-pad">
+        <ListCardSkeleton rows={isMobile ? 4 : 3} />
+      </div>
+    );
+  } else if (loadError) {
+    body = (
+      <div className="empty" role="alert">
+        <span className="empty-ic plc-empty-ic red">
+          <TplIcon name="info" size={22} />
+        </span>
+        <strong>Couldn&apos;t load contacts</strong>
+        <p>{loadError}</p>
+        <button type="button" className="btn sm accent" onClick={fetchContacts}>
+          <TplIcon name="refresh" size={15} /> Retry
+        </button>
+      </div>
+    );
+  } else if (isOffline && contacts.length === 0) {
+    body = <Empty icon="globe" title="You're offline" body="Reconnect to load the latest contact list." />;
+  } else if (filteredContacts.length === 0) {
+    body = (
+      <Empty
+        icon="users"
+        title="No contacts found"
+        body={hasFilters ? "Try adjusting your filters" : "Get started by adding your first contact"}
+        action={
+          hasFilters ? (
+            <button type="button" className="btn sm soft" onClick={clearFilters}>
+              <TplIcon name="close" size={15} /> Clear Filters
+            </button>
+          ) : (
+            <button type="button" className="btn sm accent" onClick={openAddDialog}>
+              <TplIcon name="userPlus" size={15} /> Add Contact
+            </button>
+          )
+        }
+      />
+    );
+  } else if (isMobile) {
+    body = (
+      <div className="plc-mobile-list">
+        {paginatedContacts.map((contact) => (
+          <MobileContactCard
+            key={contact.id}
+            contact={contact}
+            isSelected={selectedContacts.includes(contact.id)}
+            onSelect={(checked) => handleSelectContact(contact.id, checked)}
+            onView={() => setViewingContactId(contact.id)}
+            onDelete={actionsFor(contact).onDelete}
+            onSendEmail={() => handleSendEmail(contact)}
+            onCall={() => handleCall(contact)}
+          />
+        ))}
+      </div>
+    );
+  } else if (viewMode === "table") {
+    const shown = responsiveColumns.filter((column) => column.visible);
+    body = (
+      <div className="table-wrap rv" style={{ "--i": 2 } as React.CSSProperties}>
+        <table className="table ct-table plc-table">
+          <thead>
+            <tr>
+              <th className="th-check">
+                <TCheckbox checked={allOnPage} mixed={!allOnPage && someOnPage} onChange={handleSelectAll} label="Select all on this page" />
+              </th>
+              {[{ key: "contactPerson", label: "Contact", sortable: true }, ...shown.filter((column) => column.key !== "contactPerson")].map((column) => {
+                const hide = column.key === "clientName" ? "hide-sm" : ["designation", "contactEmail", "contactNo", "lastContacted"].includes(column.key) ? "hide-md" : undefined;
+                const on = sortConfig?.key === column.key;
+                return (
+                  <th key={column.key} className={hide} aria-sort={on ? (sortConfig?.direction === "asc" ? "ascending" : "descending") : undefined}>
+                    {column.sortable ? (
+                      <button type="button" className={cx("th-sort", on && "on")} onClick={() => handleSort(column.key)}>
+                        {column.label}
+                        <TplIcon name={on && sortConfig?.direction === "asc" ? "chevUp" : "chevDown"} size={13} stroke={2.2} />
+                      </button>
+                    ) : (
+                      column.label
+                    )}
+                  </th>
+                );
+              })}
+              <th aria-label="Actions" />
+            </tr>
+          </thead>
+          <tbody key={`${filterType}-${currentPage}-${sortConfig?.key}-${sortConfig?.direction}`}>
+            {paginatedContacts.map((contact, index) => (
+              <ContactRow
+                key={contact.id}
+                contact={contact}
+                index={index}
+                isSelected={selectedContacts.includes(contact.id)}
+                onSelect={(checked) => handleSelectContact(contact.id, checked)}
+                columns={responsiveColumns}
+                {...actionsFor(contact)}
               />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="co-grid plc-grid" key={`grid-${filterType}-${currentPage}`}>
+        {paginatedContacts.map((contact, index) => (
+          <ContactCard
+            key={contact.id}
+            contact={contact}
+            index={index}
+            isSelected={selectedContacts.includes(contact.id)}
+            onSelect={(checked) => handleSelectContact(contact.id, checked)}
+            {...actionsFor(contact)}
+          />
+        ))}
+      </div>
+    );
+  }
 
-              <div className="flex items-center gap-3 pl-3 ml-3 border-l border-[rgba(15,23,42,0.06)]">
-                <div className="text-right hidden sm:block">
-                  <p className="max-w-40 truncate text-sm font-semibold text-foreground" title={profile.name}>
-                    {profile.name}
-                  </p>
-                  <p className="max-w-40 truncate text-xs text-ink-2" title={profile.role}>{profile.role}</p>
-                </div>
-                <div className="h-11 w-11 rounded-md bg-primary flex items-center justify-center text-foreground font-bold card-shadow">
-                  {profile.initials}
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
+  return (
+    <TplPage root="lp-page plc-page" testId="client-contacts-page" {...(isMobile ? handlers : {})}>
+      <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
+      <input ref={importInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => void handleImportContacts(event)} />
 
-        {/* Main Content */}
-        <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-          {/* Page Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={cn("relative overflow-hidden rounded-3xl bg-soft", isMobile ? "p-4" : "p-8")}
-          >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-warning/10 rounded-full blur-3xl" />
+      <PageHead
+        title="Client Contacts"
+        eyebrow="Clients"
+        sub={
+          <>
+            Homeowners, property managers, adjusters and partners on every property and account.{" "}
+            <span className="plc-me" title={profile.role}>
+              {stats.total} {stats.total === 1 ? "contact" : "contacts"} in {profile.name ? `${profile.name}'s` : "your"} directory.
+            </span>
+          </>
+        }
+      >
+        <button type="button" className="btn outline" onClick={handleExportContacts} aria-label="Export as CSV">
+          <TplIcon name="download" size={17} /> <span className="plc-hide-sm">Export</span>
+        </button>
+        <button type="button" className="btn outline" disabled={isImporting || !canCreateContacts} onClick={() => importInputRef.current?.click()}>
+          {isImporting ? <Loader2 size={16} className="animate-spin" /> : <TplIcon name="upload" size={17} />}{" "}
+          <span className="plc-hide-sm">{isImporting ? "Importing..." : "Import"}</span>
+        </button>
+        {!isMobile ? (
+          <button type="button" className="btn accent" onClick={openAddDialog}>
+            <TplIcon name="userPlus" size={17} /> Add Contact
+          </button>
+        ) : null}
+      </PageHead>
 
-            <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-              <div>
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="flex items-center gap-2 mb-3"
-                >
-                  <Sparkles size={20} className="text-warning-ink" />
-                  <span className="text-warning-ink text-sm font-medium">
-                    Contact Management
-                  </span>
-                </motion.div>
-                <div className="flex items-center justify-between gap-3">
-                  <h1 className="mb-2 text-2xl font-bold text-foreground lg:text-4xl">
-                    Client <span className="text-primary">Contacts</span>
-                  </h1>
-                  {isMobile ? (
-                    <button
-                      type="button"
-                      onClick={() => setIsHeroCollapsed((value) => !value)}
-                      className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-foreground"
-                    >
-                      {isHeroCollapsed ? "Expand" : "Collapse"}
-                    </button>
-                  ) : null}
-                </div>
-                <p className={cn("max-w-xl text-ink-2", isMobile ? "text-sm" : "text-lg", isHeroCollapsed && isMobile && "hidden")}>
-                  Manage your business contacts. You have{" "}
-                  <span className="text-primary font-semibold">
-                    {stats.total} contacts
-                  </span>{" "}
-                  in your directory.
-                </p>
-              </div>
+      {isOffline && contacts.length > 0 ? <TplNotice>You&apos;re offline. Showing the latest loaded contact data.</TplNotice> : null}
 
-              {/* Quick Actions */}
-              <div className={cn("flex gap-3", isHeroCollapsed && isMobile && "hidden")}>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-sm border border-[rgba(15,23,42,0.06)] text-foreground rounded-md hover:bg-white/20 transition-colors"
-                    >
-                      <Download size={16} />
-                      Export
-                      <ChevronDown size={14} />
-                    </motion.button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="rounded-md">
-                    <DropdownMenuItem onClick={handleExportContacts} className="rounded-md">
-                      <FileText size={14} className="mr-2" />
-                      Export as CSV
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+      <KpiRow
+        className="plc-kpis"
+        cards={[
+          { id: "total", label: "Total Contacts", icon: "users", value: stats.total, note: `${linkedCount} linked to a property account`, color: "var(--accent)", onClick: () => pickType("all") },
+          { id: "clients", label: "Client Contacts", icon: "home", value: stats.clients, note: "Homeowners & active accounts", color: "var(--green)", ring: stats.total ? stats.clients / stats.total : 0, onClick: () => pickType("Client") },
+          { id: "leads", label: "Lead Contacts", icon: "userPlus", value: stats.leads, note: "Prospects awaiting estimates", color: "var(--amber)", ring: stats.total ? stats.leads / stats.total : 0, onClick: () => pickType("Lead") },
+          { id: "primary", label: "Primary Contacts", icon: "star", value: stats.primary, note: "Main contact on their account", color: "var(--pink)", ring: stats.total ? stats.primary / stats.total : 0 },
+        ]}
+      />
 
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+      <div className="lp-split plc-split">
+        <aside className="lp-rail" aria-label="Contact filters and type summary">
+          <Card d={160}>
+            <CardHead title="Quick Filters" sub="Jump to a contact type" />
+            <div className="lp-quick">
+              {[{ value: "all", label: "All Types", count: contacts.length }, ...typeCounts].map((option) => (
+                <button
+                  key={option.value}
                   type="button"
-                  disabled={isImporting || !canCreateContacts}
-                  onClick={() => importInputRef.current?.click()}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-sm border border-[rgba(15,23,42,0.06)] text-foreground rounded-md hover:bg-white/20 transition-colors"
+                  className={cx(filterType === option.value && "on")}
+                  onClick={() => pickType(option.value)}
                 >
-                  {isImporting ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-                  {isImporting ? "Importing..." : "Import"}
-                </motion.button>
-              </div>
+                  <i className="lp-dot" style={{ background: TYPE_COLOR[option.value] || "var(--ink-2)" }} />
+                  <span>{option.label}</span>
+                  <b>{option.count}</b>
+                </button>
+              ))}
             </div>
-          </motion.div>
+          </Card>
 
-          {/* Stats */}
-          <div className="contact-reference-stats grid grid-cols-2 gap-4 xl:grid-cols-4">
-            <StatCard
-              title="Total Contacts"
-              value={stats.total}
-              subtitle="All contacts"
-              icon={Users}
-              artwork="/assets/zodo-reference/client-contract/purple user.svg"
-              color="teal"
-              delay={0}
+          <Card d={220}>
+            <section className="plc-type-summary" aria-label="Contacts by type">
+              <CardHead title="Contacts by Type" sub="Primary, lead and other contacts" />
+              <div className="plc-donut-wrap">
+                <div
+                  className="plc-donut"
+                  role="img"
+                  aria-label={segments.map((segment) => `${segment.label}: ${segment.count}`).join(", ")}
+                  style={{ background: donutBackground }}
+                >
+                  <span>
+                    <strong>{segmentTotal}</strong>
+                    <small>Total</small>
+                  </span>
+                </div>
+              </div>
+              <ul className="lp-rows">
+                {segments.map((segment) => (
+                  <li key={segment.label}>
+                    <span className="lp-row">
+                      <i className="lp-dot" style={{ background: segment.color }} />
+                      <span>{segment.label}</span>
+                      <b>{segment.count}</b>
+                      <em>{segmentTotal ? Math.round((segment.count / segmentTotal) * 100) : 0}%</em>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </Card>
+        </aside>
+
+        <Card className="ct-table-card plc-main" d={300}>
+          <div className="toolbar rv" style={{ "--i": 0 } as React.CSSProperties}>
+            <SearchInput
+              value={searchTerm}
+              onChange={(value: string) => {
+                setSearchTerm(value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search contacts..."
             />
-            <StatCard
-              title="Client Contacts"
-              value={stats.clients}
-              subtitle="Active clients"
-              icon={Building2}
-              artwork="/assets/zodo-reference/client-contract/green-user.svg"
-              color="navy"
-              delay={0.1}
-            />
-            <StatCard
-              title="Lead Contacts"
-              value={stats.leads}
-              subtitle="Potential clients"
-              icon={UserPlus}
-              artwork="/assets/zodo-reference/client-contract/leadcontract.svg"
-              color="gold"
-              delay={0.2}
-            />
-            <StatCard
-              title="Primary Contacts"
-              value={stats.primary}
-              subtitle="Main contacts"
-              icon={Star}
-              artwork="/assets/zodo-reference/client-contract/orange-user.svg"
-              color="purple"
-              delay={0.3}
-            />
+            <span className="grow" />
+            {isMobile ? (
+              <>
+                <button type="button" className="icon-btn" onClick={() => setIsFilterDrawerOpen(true)} aria-label="Filters" data-tip="Filters">
+                  <TplIcon name="filter" size={17} />
+                </button>
+                <button type="button" className="icon-btn" onClick={fetchContacts} disabled={isLoading} aria-label="Refresh contacts" data-tip="Refresh">
+                  <TplIcon name="refresh" size={17} />
+                </button>
+              </>
+            ) : (
+              <>
+                <TSelect
+                  value={filterType}
+                  onChange={pickType}
+                  label="Type"
+                  icon="filter"
+                  options={typeOptions}
+                />
+                {viewMode === "table" ? (
+                  <ColumnsButton
+                    columns={columns}
+                    onToggle={(key) => setColumns((prev) => prev.map((column) => (column.key === key ? { ...column, visible: !column.visible } : column)))}
+                  />
+                ) : null}
+                <Segmented
+                  iconOnly
+                  size="sm"
+                  label="Layout"
+                  value={viewMode}
+                  onChange={setViewMode}
+                  items={[
+                    { value: "table", label: "Table view", icon: "list" },
+                    { value: "grid", label: "Card view", icon: "grid" },
+                  ]}
+                />
+                <button type="button" className="icon-btn" onClick={fetchContacts} disabled={isLoading} aria-label="Refresh contacts" data-tip="Refresh">
+                  <TplIcon name="refresh" size={17} />
+                </button>
+              </>
+            )}
           </div>
 
-          <section className="contact-type-summary" aria-label="Contacts by type">
-            <h2>Contacts by Type</h2>
-            {(() => {
-              const primary = contacts.filter((contact) => contact.isPrimary).length;
-              const lead = contacts.filter((contact) => !contact.isPrimary && contact.type === "Lead").length;
-              const other = Math.max(contacts.length - primary - lead, 0);
-              const total = contacts.length;
-              const primaryEnd = total ? primary / total * 100 : 0;
-              const leadEnd = total ? (primary + lead) / total * 100 : 0;
-              const segments = [
-                { label: "Primary", count: primary, color: "hsl(var(--primary))" },
-                { label: "Lead", count: lead, color: "hsl(var(--warning-ink))" },
-                { label: "Other", count: other, color: "hsl(var(--info-ink))" },
-              ];
-              return <div className="contact-type-summary-body">
-                <div className="contact-type-donut" role="img" aria-label={segments.map((segment) => `${segment.label}: ${segment.count}`).join(", ")} style={{ background: total ? `conic-gradient(#6b59de 0 ${primaryEnd}%, #f1a348 ${primaryEnd}% ${leadEnd}%, #45aeea ${leadEnd}% 100%)` : "#edf0f6" }}><span><strong>{total}</strong><small>Total</small></span></div>
-                <div className="contact-type-legend">{segments.map((segment) => <div key={segment.label}><i style={{ background: segment.color }} /><span>{segment.label}</span><strong>{segment.count} ({total ? Math.round(segment.count / total * 100) : 0}%)</strong></div>)}</div>
-              </div>;
-            })()}
-          </section>
+          <div className="ct-status rv" style={{ "--i": 1 } as React.CSSProperties}>
+            <Segmented
+              size="sm"
+              label="Contact type"
+              value={filterType}
+              onChange={pickType}
+              items={[{ value: "all", label: "All", count: contacts.length }, ...typeCounts.map((option) => ({ value: option.value, label: option.label, count: option.count }))]}
+            />
+            {hasFilters ? (
+              <button type="button" className="btn sm ghost plc-clear" onClick={clearFilters}>
+                <TplIcon name="close" size={14} /> Clear
+              </button>
+            ) : null}
+          </div>
 
-          {/* Toolbar */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4"
+          {selectedContacts.length > 0 ? (
+            <div className="bulkbar">
+              <TCheckbox checked mixed={!allOnPage} onChange={() => setSelectedContacts([])} label="Clear selection" />
+              <span className="grow">{selectedContacts.length} selected</span>
+              <button
+                type="button"
+                className="btn sm outline"
+                onClick={() => {
+                  const emails = contacts.filter((contact) => selectedContacts.includes(contact.id)).map((contact) => contact.contactEmail).filter(Boolean);
+                  if (emails.length) window.location.href = `mailto:?bcc=${encodeURIComponent(emails.join(","))}`;
+                }}
+              >
+                <TplIcon name="mail" size={15} /> Email
+              </button>
+              <button type="button" className="btn sm ghost" onClick={() => setSelectedContacts([])}>
+                <TplIcon name="close" size={15} /> Clear
+              </button>
+            </div>
+          ) : null}
+
+          {body}
+
+          {filteredContacts.length > 0 && !isLoading && !loadError ? (
+            <div className="plc-pager">
+              <TplPager
+                page={Math.min(currentPage, pageCount)}
+                pages={pageCount}
+                onPage={setCurrentPage}
+                summary={
+                  <>
+                    Showing <b>{(currentPage - 1) * pageSize + 1}</b> to <b>{Math.min(currentPage * pageSize, filteredContacts.length)}</b> of{" "}
+                    <b>{filteredContacts.length}</b> contacts
+                  </>
+                }
+              />
+              {!isMobile ? (
+                <TSelect
+                  value={pageSize}
+                  onChange={(value: number) => {
+                    setPageSize(Number(value));
+                    setCurrentPage(1);
+                  }}
+                  label="Rows per page"
+                  align="end"
+                  options={[10, 25, 50, 100].map((size) => ({ value: size, label: `${size} / page` }))}
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </Card>
+      </div>
+
+      {isMobile ? (
+        <>
+          <button
+            type="button"
+            onClick={openAddDialog}
+            className="mobile-create-fab btn accent plc-fab"
+            aria-label="Add Contact"
           >
-            {isMobile ? (
-              <div className="space-y-3">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-2" />
-                  <Input
-                    placeholder="Search contacts..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] pl-10 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsFilterDrawerOpen(true)}
-                    className="h-10 flex-1 rounded-xl border-[rgba(15,23,42,0.06)]"
-                  >
-                    <Filter size={14} className="mr-2" />
-                    Filters
-                  </Button>
-                  <div className="flex items-center rounded-xl bg-soft p-1">
-                    <button
-                      onClick={() => setViewMode("table")}
-                      className={cn("rounded-lg p-2 transition-colors", viewMode === "table" ? "bg-card text-primary shadow-sm" : "text-ink-2")}
-                    >
-                      <List size={16} />
-                    </button>
-                    <button
-                      onClick={() => setViewMode("grid")}
-                      className={cn("rounded-lg p-2 transition-colors", viewMode === "grid" ? "bg-card text-primary shadow-sm" : "text-ink-2")}
-                    >
-                      <LayoutGrid size={16} />
-                    </button>
-                  </div>
-                  <Button variant="outline" size="icon" onClick={fetchContacts} disabled={isLoading} className="h-10 w-10 rounded-xl border-[rgba(15,23,42,0.06)]">
-                    <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} />
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-2" />
-                    <Input
-                      placeholder="Search contacts..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-64 h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
-                    />
-                  </div>
-                  <Select value={filterType} onValueChange={setFilterType}>
-                    <SelectTrigger className="w-36 h-10 rounded-md border-[rgba(15,23,42,0.06)]">
+            <TplIcon name="userPlus" size={22} />
+          </button>
+          <Drawer open={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen}>
+            <DrawerContent className="max-h-[80vh] rounded-t-[24px] border-none bg-card">
+              <DrawerHeader className="px-5 pb-2 text-left">
+                <DrawerTitle className="text-foreground">Filter Contacts</DrawerTitle>
+                <DrawerDescription>
+                  Narrow the contact list by contact type.
+                </DrawerDescription>
+              </DrawerHeader>
+              <div className="space-y-4 px-5 pb-6">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-ink-2">Type</Label>
+                  <Select value={filterType} onValueChange={pickType}>
+                    <SelectTrigger className="h-11 rounded-xl border-[rgba(15,23,42,0.06)]">
                       <SelectValue placeholder="Type" />
                     </SelectTrigger>
                     <SelectContent className="rounded-md">
@@ -1977,496 +2022,40 @@ const ClientContactListPage = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                  {(searchTerm || filterType !== "all") && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setSearchTerm("");
-                        setFilterType("all");
-                      }}
-                      className="h-10 text-muted-foreground hover:text-red-600"
-                    >
-                      <X size={14} className="mr-1" />
-                      Clear
-                    </Button>
-                  )}
-                </div>
-                <div className="flex items-center gap-3">
-                  <AnimatePresence>
-                    {selectedContacts.length > 0 && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-md"
-                      >
-                        <span className="text-sm font-medium text-primary">{selectedContacts.length} selected</span>
-                        <Button size="sm" variant="ghost" className="h-7 text-red-600 hover:bg-red-100">
-                          <Trash2 size={14} className="mr-1" />
-                          Delete
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setSelectedContacts([])} className="h-7">
-                          <X size={14} />
-                        </Button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm" className="h-10 rounded-md border-[rgba(15,23,42,0.06)]">
-                        <Columns size={14} className="mr-2" />
-                        Columns
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-48 rounded-md">
-                      <DropdownMenuLabel>Toggle Columns</DropdownMenuLabel>
-                      {columns.map((col) => (
-                        <DropdownMenuCheckboxItem
-                          key={col.key}
-                          checked={col.visible}
-                          onCheckedChange={(checked) => {
-                            setColumns((prev) =>
-                              prev.map((c) => (c.key === col.key ? { ...c, visible: checked } : c))
-                            );
-                          }}
-                          className="rounded-md"
-                        >
-                          {col.label}
-                        </DropdownMenuCheckboxItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  <div className="flex items-center bg-white/5 rounded-md p-1">
-                    <button
-                      onClick={() => setViewMode("table")}
-                      className={cn("p-2 rounded-md transition-colors", viewMode === "table" ? "bg-card text-primary shadow-sm" : "text-ink-2 hover:text-ink-2")}
-                    >
-                      <List size={16} />
-                    </button>
-                    <button
-                      onClick={() => setViewMode("grid")}
-                      className={cn("p-2 rounded-md transition-colors", viewMode === "grid" ? "bg-card text-primary shadow-sm" : "text-ink-2 hover:text-ink-2")}
-                    >
-                      <LayoutGrid size={16} />
-                    </button>
-                  </div>
-                  <Button variant="outline" size="icon" onClick={fetchContacts} disabled={isLoading} className="h-10 w-10 rounded-md border-[rgba(15,23,42,0.06)]">
-                    <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} />
-                  </Button>
                 </div>
               </div>
-            )}
-          </motion.div>
-
-          {isOffline && contacts.length > 0 ? (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-              You&apos;re offline. Showing the latest loaded contact data.
-            </div>
-          ) : null}
-
-          {/* Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
-          >
-            {isLoading ? (
-              <div className="p-4 md:p-6">
-                <ListCardSkeleton rows={isMobile ? 4 : 3} />
-              </div>
-            ) : loadError ? (
-              <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50">
-                  <Trash2 className="h-8 w-8 text-red-400" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">Couldn&apos;t load contacts</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{loadError}</p>
-                <Button onClick={fetchContacts} className="mt-5 rounded-xl bg-primary text-white hover:bg-primary/90">
-                  Retry
+              <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] px-5 pb-6 pt-4">
+                <Button onClick={() => setIsFilterDrawerOpen(false)} className="h-11 rounded-xl bg-primary text-white hover:bg-primary/90">
+                  Apply Filters
                 </Button>
-              </div>
-            ) : isOffline && contacts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50">
-                  <RefreshCw className="h-8 w-8 text-amber-500" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">You&apos;re offline</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Reconnect to load the latest contact list.</p>
-              </div>
-            ) : filteredContacts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20">
-                <div className="w-20 h-20 rounded-md bg-white/5 flex items-center justify-center mb-4">
-                  <Users size={32} className="text-ink-2" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  No contacts found
-                </h3>
-                <p className="text-muted-foreground mb-4">
-                  {searchTerm || filterType !== "all"
-                    ? "Try adjusting your filters"
-                    : "Get started by adding your first contact"}
-                </p>
                 <Button
-                  onClick={() =>
-                    searchTerm || filterType !== "all"
-                      ? (() => {
-                        setSearchTerm("");
-                        setFilterType("all");
-                      })()
-                      : openAddDialog()
-                  }
-                  className="bg-primary hover:bg-primary/90 text-white rounded-md"
+                  variant="outline"
+                  onClick={() => {
+                    clearFilters();
+                    setIsFilterDrawerOpen(false);
+                  }}
+                  className="h-11 rounded-xl"
                 >
-                  {searchTerm || filterType !== "all" ? (
-                    <>
-                      <X size={16} className="mr-2" />
-                      Clear Filters
-                    </>
-                  ) : (
-                    <>
-                      <UserPlus size={16} className="mr-2" />
-                      Add Contact
-                    </>
-                  )}
+                  Clear Filters
                 </Button>
-              </div>
-            ) : isMobile ? (
-              <div className="space-y-3 p-3">
-                <AnimatePresence>
-                  {paginatedContacts.map((contact) => (
-                    <MobileContactCard
-                      key={contact.id}
-                      contact={contact}
-                      isSelected={selectedContacts.includes(contact.id)}
-                      onSelect={(checked) => handleSelectContact(contact.id, checked)}
-                      onView={() => openContactClientDetail(contact)}
-                      onDelete={() => {
-                        setContactToDelete(contact);
-                        setDeleteDialogOpen(true);
-                      }}
-                      onSendEmail={() => handleSendEmail(contact)}
-                      onCall={() => handleCall(contact)}
-                    />
-                  ))}
-                </AnimatePresence>
-              </div>
-            ) : viewMode === "table" ? (
-              /* Table View */
-              <div className="responsive-table">
-                <table className="w-full">
-                  <thead>
-                    <tr className="bg-soft/80 border-b border-[rgba(15,23,42,0.06)]">
-                      {/* Checkbox Header */}
-                      <th className="py-4 px-4 text-left">
-                        <Checkbox
-                          checked={
-                            paginatedContacts.length > 0 &&
-                            selectedContacts.length === paginatedContacts.length
-                          }
-                          onCheckedChange={handleSelectAll}
-                          className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                        />
-                      </th>
+              </DrawerFooter>
+            </DrawerContent>
+          </Drawer>
+        </>
+      ) : null}
 
-                      {/* Favorite Header */}
-                      <th className="py-4 px-2 text-left">
-                        <Star size={14} className="text-ink-2" />
-                      </th>
-
-                      {/* Dynamic Column Headers */}
-                      {responsiveColumns.filter((c) => c.visible).map((col) => (
-                        <th key={col.key} className="py-4 px-4 text-left">
-                          {col.sortable ? (
-                            <button
-                              onClick={() => handleSort(col.key)}
-                              className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider hover:text-primary transition-colors group"
-                            >
-                              {col.label}
-                              <ArrowUpDown
-                                size={12}
-                                className={cn(
-                                  "transition-colors",
-                                  sortConfig?.key === col.key
-                                    ? "text-primary"
-                                    : "text-ink-2 group-hover:text-ink-2"
-                                )}
-                              />
-                            </button>
-                          ) : (
-                            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                              {col.label}
-                            </span>
-                          )}
-                        </th>
-                      ))}
-
-                      {/* Actions Header */}
-                      <th className="py-4 px-4 text-right">
-                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          Actions
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    <AnimatePresence mode="popLayout">
-                      {paginatedContacts.map((contact) => (
-                        <ContactRow
-                          key={contact.id}
-                          contact={contact}
-                          isSelected={selectedContacts.includes(contact.id)}
-                          onSelect={(checked) => handleSelectContact(contact.id, checked)}
-                          onView={() => openContactClientDetail(contact)}
-                          onEdit={() => openEditDialog(contact)}
-                          onDelete={() => {
-                            setContactToDelete(contact);
-                            setDeleteDialogOpen(true);
-                          }}
-                          onToggleFavorite={() => handleToggleFavorite(contact.id)}
-                          onSendEmail={() => handleSendEmail(contact)}
-                          onCall={() => handleCall(contact)}
-                          columns={responsiveColumns}
-                        />
-                      ))}
-                    </AnimatePresence>
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              /* Grid View */
-              <div className="p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  <AnimatePresence mode="popLayout">
-                    {paginatedContacts.map((contact) => (
-                      <ContactCard
-                        key={contact.id}
-                        contact={contact}
-                        isSelected={selectedContacts.includes(contact.id)}
-                        onSelect={(checked) => handleSelectContact(contact.id, checked)}
-                        onView={() => openContactClientDetail(contact)}
-                        onEdit={() => openEditDialog(contact)}
-                        onDelete={() => {
-                          setContactToDelete(contact);
-                          setDeleteDialogOpen(true);
-                        }}
-                        onToggleFavorite={() => handleToggleFavorite(contact.id)}
-                        onSendEmail={() => handleSendEmail(contact)}
-                        onCall={() => handleCall(contact)}
-                      />
-                    ))}
-                  </AnimatePresence>
-                </div>
-              </div>
-            )}
-
-            {/* Pagination */}
-            {filteredContacts.length > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-[rgba(15,23,42,0.06)] bg-soft/50">
-                {/* Results Info */}
-                <div className="flex items-center gap-4">
-                  <p className="text-sm text-muted-foreground">
-                    Showing{" "}
-                    <span className="font-semibold text-foreground">
-                      {(currentPage - 1) * pageSize + 1}
-                    </span>{" "}
-                    to{" "}
-                    <span className="font-semibold text-foreground">
-                      {Math.min(currentPage * pageSize, filteredContacts.length)}
-                    </span>{" "}
-                    of{" "}
-                    <span className="font-semibold text-foreground">
-                      {filteredContacts.length}
-                    </span>{" "}
-                    contacts
-                  </p>
-
-                  {/* Page Size Selector */}
-                  {!isMobile ? (
-                    <Select
-                      value={String(pageSize)}
-                      onValueChange={(val) => {
-                        setPageSize(Number(val));
-                        setCurrentPage(1);
-                      }}
-                    >
-                      <SelectTrigger className="w-20 h-8 rounded-md border-[rgba(15,23,42,0.06)] text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-md">
-                        {[10, 25, 50, 100].map((size) => (
-                          <SelectItem key={size} value={String(size)} className="rounded-md">
-                            {size}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : null}
-                </div>
-
-                {/* Pagination Controls */}
-                <div className="flex items-center gap-1">
-                  {/* First Page */}
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setCurrentPage(1)}
-                    disabled={currentPage === 1}
-                    className="h-8 w-8 rounded-md border-[rgba(15,23,42,0.06)]"
-                  >
-                    <ChevronsLeft size={14} />
-                  </Button>
-
-                  {/* Previous Page */}
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                    className="h-8 w-8 rounded-md border-[rgba(15,23,42,0.06)]"
-                  >
-                    <ChevronLeft size={14} />
-                  </Button>
-
-                  {/* Page Numbers */}
-                  <div className="flex items-center gap-1 mx-2">
-                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                      let pageNum;
-                      if (totalPages <= 5) {
-                        pageNum = i + 1;
-                      } else if (currentPage <= 3) {
-                        pageNum = i + 1;
-                      } else if (currentPage >= totalPages - 2) {
-                        pageNum = totalPages - 4 + i;
-                      } else {
-                        pageNum = currentPage - 2 + i;
-                      }
-
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() => setCurrentPage(pageNum)}
-                          className={cn(
-                            "h-8 w-8 rounded-md text-sm font-medium transition-colors",
-                            currentPage === pageNum
-                              ? "bg-primary text-white"
-                              : "text-ink-2 hover:bg-white/10"
-                          )}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Next Page */}
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                    className="h-8 w-8 rounded-md border-[rgba(15,23,42,0.06)]"
-                  >
-                    <ChevronRight size={14} />
-                  </Button>
-
-                  {/* Last Page */}
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setCurrentPage(totalPages)}
-                    disabled={currentPage === totalPages}
-                    className="h-8 w-8 rounded-md border-[rgba(15,23,42,0.06)]"
-                  >
-                    <ChevronsRight size={14} />
-                  </Button>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </div>
-
-        {/* Footer */}
-        <footer className="px-6 py-4 border-t border-[rgba(15,23,42,0.06)] bg-card">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-2">
-            <div className="flex items-center gap-2">
-              <span>© {new Date().getFullYear()}</span>
-              <span className="font-semibold text-foreground">Yoursoft</span>
-              <span className="text-primary font-semibold">Digital</span>
-              <span>• All rights reserved</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <a href="/privacy-policy" className="hover:text-primary transition-colors">
-                Privacy
-              </a>
-              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-primary transition-colors">
-                Terms
-              </a>
-              <a href="https://www.zodo.ca/contact" className="hover:text-primary transition-colors">
-                Support
-              </a>
-            </div>
-          </div>
-        </footer>
-
-        {isMobile ? (
-          <>
-            <button
-              type="button"
-              onClick={openAddDialog}
-              className="mobile-create-fab fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-xl transition-transform active:scale-95"
-              aria-label="Add Contact"
-            >
-              <UserPlus size={22} />
-            </button>
-            <Drawer open={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen}>
-              <DrawerContent className="max-h-[80vh] rounded-t-[24px] border-none bg-card">
-                <DrawerHeader className="px-5 pb-2 text-left">
-                  <DrawerTitle className="text-foreground">Filter Contacts</DrawerTitle>
-                  <DrawerDescription>
-                    Narrow the contact list by contact type.
-                  </DrawerDescription>
-                </DrawerHeader>
-                <div className="space-y-4 px-5 pb-6">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-ink-2">Type</Label>
-                    <Select value={filterType} onValueChange={setFilterType}>
-                      <SelectTrigger className="h-11 rounded-xl border-[rgba(15,23,42,0.06)]">
-                        <SelectValue placeholder="Type" />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-md">
-                        {typeOptions.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value} className="rounded-md">
-                            {opt.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] px-5 pb-6 pt-4">
-                  <Button onClick={() => setIsFilterDrawerOpen(false)} className="h-11 rounded-xl bg-primary text-white hover:bg-primary/90">
-                    Apply Filters
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setSearchTerm("");
-                      setFilterType("all");
-                      setIsFilterDrawerOpen(false);
-                    }}
-                    className="h-11 rounded-xl"
-                  >
-                    Clear Filters
-                  </Button>
-                </DrawerFooter>
-              </DrawerContent>
-            </Drawer>
-          </>
-        ) : null}
-      </main>
+      {viewingContact ? (
+        <ContactDetailDrawer
+          contact={viewingContact}
+          onClose={() => setViewingContactId(null)}
+          onViewClient={() => openContactClientDetail(viewingContact)}
+          onEdit={actionsFor(viewingContact).onEdit}
+          onDelete={actionsFor(viewingContact).onDelete}
+          onToggleFavorite={() => handleToggleFavorite(viewingContact.id)}
+          onSendEmail={() => handleSendEmail(viewingContact)}
+          onCall={() => handleCall(viewingContact)}
+        />
+      ) : null}
 
       {/* ============================================ */}
       {/* ADD/EDIT CONTACT DIALOG */}
@@ -2512,7 +2101,7 @@ const ClientContactListPage = () => {
             <AlertDialogAction
               onClick={handleDeleteContact}
               disabled={isDeleting}
-              className="bg-red-600 hover:bg-red-700 text-foreground rounded-md"
+              className="bg-red-600 hover:bg-red-700 text-white rounded-md"
             >
               {isDeleting ? (
                 <>
@@ -2529,30 +2118,7 @@ const ClientContactListPage = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      {/* ============================================ */}
-      {/* CONTACT QUICK VIEW MODAL */}
-      {/* ============================================ */}
-      {/* You can add a quick view modal similar to ClientListPage if needed */}
-
-      {/* Custom Scrollbar Styles */}
-      <style>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
-          height: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(23, 195, 178, 0.3);
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(23, 195, 178, 0.5);
-        }
-      `}</style>
-    </div>
+    </TplPage>
   );
 };
 

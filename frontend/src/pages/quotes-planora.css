@@ -1,0 +1,304 @@
+/* ============================================================
+   Estimates & Quotes in the Planora template (finance kit +
+   roofing touches: job / roof line, house-art cards, estimate art).
+   Page rules are scoped under `.pl-tpl`; the detail dialog portals
+   to <body>, so its few rules use the CRM tokens instead.
+   ============================================================ */
+
+/* KPI strip: six tiles, three per row on laptop widths */
+@media (max-width: 1500px) {
+  .pl-tpl .fin-page .ct-kpis.qt-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1200px) {
+  .pl-tpl .fin-page .ct-kpis.qt-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .pl-tpl .fin-page .ct-kpis.qt-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pl-tpl .fin-page .qt-kpis .ct-kpi {
+    padding: 14px;
+  }
+  .pl-tpl .fin-page .qt-kpis .ct-kpi strong {
+    font-size: 19px;
+  }
+}
+.pl-tpl .qt-page .ct-kpi > div {
+  min-width: 0;
+}
+.pl-tpl .qt-page .ct-kpi strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .qt-page .qt-trend {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.pl-tpl .qt-page .qt-trend.up {
+  color: var(--green);
+}
+.pl-tpl .qt-page .qt-trend.down {
+  color: var(--red);
+}
+.pl-tpl .qt-page .qt-insight-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Icon-only view switch: the kit's Radix-tab rule would pad the template
+   .seg buttons to 2px of content; restore the template sizing. */
+.pl-tpl .qt-page .seg.icons button[role="tab"] {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+/* Table: job & roof column */
+.pl-tpl .qt-page .qt-table {
+  min-width: 1040px;
+}
+.pl-tpl .qt-page .qt-job {
+  max-width: 230px;
+}
+.pl-tpl .qt-page .qt-roof-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* Grid cards: roofing house art band (same art as the dashboard job cards) */
+.pl-tpl .qt-page .qt-card {
+  padding-top: 0;
+}
+.pl-tpl .qt-page .qt-card-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 118px;
+  margin: 0 -22px;
+  background:
+    radial-gradient(120% 90% at 50% 110%, var(--accent-soft) 0%, transparent 60%),
+    var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.pl-tpl .qt-page .qt-card-art img {
+  height: 92px;
+  width: auto;
+  max-width: 80%;
+  object-fit: contain;
+  transition: transform 0.5s var(--spring);
+}
+.pl-tpl .qt-page .qt-card:hover .qt-card-art img {
+  transform: translateY(-3px) scale(1.05);
+}
+.pl-tpl .qt-page .qt-card-art .qt-card-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.pl-tpl .qt-page .qt-card .co-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pl-tpl .qt-page .qt-card .co-stats dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mobile cards */
+.pl-tpl .qt-page .qt-m-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.pl-tpl .qt-page .qt-m-card.hl {
+  box-shadow:
+    0 0 0 2.5px var(--accent),
+    var(--shadow-lift);
+}
+.pl-tpl .qt-page .qt-m-tap {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border-radius: 14px;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+.pl-tpl .qt-page .qt-m-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pl-tpl .qt-page .qt-m-top .fin-svc-ic {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+}
+.pl-tpl .qt-page .qt-m-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pl-tpl .qt-page .qt-m-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.pl-tpl .qt-page .qt-m-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .qt-page .qt-m-status {
+  flex: 0 0 auto;
+  text-transform: capitalize;
+}
+.pl-tpl .qt-page .qt-m-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .qt-page .qt-m-meta .qt-roof-tag {
+  margin-top: 0;
+}
+.pl-tpl .qt-page .qt-m-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.pl-tpl .qt-page .qt-m-stats > span {
+  display: grid;
+  min-width: 0;
+}
+.pl-tpl .qt-page .qt-m-stats small,
+.pl-tpl .qt-page .qt-m-created small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pl-tpl .qt-page .qt-m-stats b,
+.pl-tpl .qt-page .qt-m-created b {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.pl-tpl .qt-page .qt-m-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.pl-tpl .qt-page .qt-m-created {
+  display: grid;
+}
+
+/* Empty state: roofing estimate-sheet art */
+.pl-tpl .qt-page .qt-empty {
+  padding: 30px 20px 40px;
+}
+.pl-tpl .qt-page .qt-empty .il {
+  width: 168px;
+  height: 136px;
+  margin-bottom: 4px;
+}
+.pl-tpl .qt-page .qt-empty p {
+  max-width: 420px;
+}
+.pl-tpl .qt-page .qt-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* Phone: keep the toolbar inside the card */
+@media (max-width: 640px) {
+  .pl-tpl .qt-page .toolbar {
+    flex-wrap: wrap;
+  }
+  .pl-tpl .qt-page .toolbar .search-input {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .pl-tpl .qt-page .page-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- detail dialog (portals outside .pl-tpl) ---------- */
+.qt-detail .qt-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid hsl(var(--border));
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.08), transparent);
+}
+.qt-detail .qt-detail-total {
+  flex: 0 0 auto;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: hsl(var(--primary));
+}
+.qt-detail .qt-detail-roof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--soft));
+}
+.qt-detail .qt-detail-roof img {
+  width: 64px;
+  height: auto;
+  flex: 0 0 auto;
+}
+@media (max-width: 520px) {
+  .qt-detail .qt-detail-head {
+    flex-direction: column;
+  }
+}

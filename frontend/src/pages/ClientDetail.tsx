@@ -1,13 +1,15 @@
+// src/pages/ClientDetail.tsx
+// Client profile in the Planora template look: a header card with the
+// property picture (roofing house art), then template cards for jobs,
+// invoices, inspections, files, emails, tasks, notes and activity.
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import {
-  Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList,
-  BreadcrumbPage, BreadcrumbSeparator
-} from "@/components/ui/breadcrumb";
+import TplIcon from "@/components/planora/tpl/Icon";
+import { Avatar as TAvatar, Card, CardHead, Checkbox as TCheckbox, Chip, Empty, Field, Menu, Modal, PageHead, Select as TSelect } from "@/components/planora/tpl/ui";
+import { hueOf } from "@/components/planora/tpl/format";
+import { TplLoading, TplNotice, TplPage } from "./Leads/tpl-kit";
+import { houseFor } from "./dashboard/Roofing";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { getClientById, updateClient } from "@/services/clientService";
 import { getTasks, createTask, updateTask } from "@/features/tasks/services/tasks-service";
 import { getAllProjects } from "@/features/projects/services/projects-service";
@@ -22,14 +24,8 @@ import { WhatsAppActionButton } from "@/features/whatsapp/components/WhatsAppAct
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import {
-  Mail, Phone, MapPin, Tag, User, Calendar, Plus, MoreHorizontal,
-  Pencil, MessageSquare, FileText, CheckSquare, TrendingUp, FolderOpen,
-  Send, ArrowLeft, Loader2, DollarSign, Clock, Download, X,
-  Home, Shield, AlertTriangle, ChevronDown, Globe, BanIcon,
-  Layers, Ruler, Wrench, Building2, CreditCard, CircleDollarSign,
-  Receipt, PhoneCall, StickyNote, ExternalLink, Upload, ClipboardList, Trash2
-} from "lucide-react";
+import { X } from "lucide-react";
+import "./client-detail-planora.css";
 
 // ── Interfaces ──────────────────────────────────────────────────────
 interface ClientData {
@@ -134,102 +130,77 @@ const sortByNewest = <T extends Record<string, any>>(items: T[], ...fields: stri
     return new Date(bTime || 0).getTime() - new Date(aTime || 0).getTime();
   });
 
-// ── Animated Counter ────────────────────────────────────────────────
-function AnimatedNumber({ value, prefix = "", suffix = "" }: { value: number; prefix?: string; suffix?: string }) {
-  const [display, setDisplay] = useState(0);
-  useEffect(() => {
-    if (value === 0) { setDisplay(0); return; }
-    const duration = 600;
-    const start = Date.now();
-    const tick = () => {
-      const elapsed = Date.now() - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(value * eased));
-      if (progress < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }, [value]);
-  return <>{prefix}{display.toLocaleString()}{suffix}</>;
-}
 
-// ── Card Wrapper ────────────────────────────────────────────────────
-function DashCard({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  return (
-    <div
-      className={`bg-card rounded-xl border border-border p-5 transition-all duration-200
-        hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5
-        shadow-[0_1px_3px_rgba(0,0,0,0.08)] ${className}`}
-      style={{ animation: `fadeSlideUp 0.4s ease ${delay}ms both` }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function CardHeader({ icon, title, count, action, actionLabel = "View All →", onAction }: {
-  icon: React.ReactNode; title: string; count?: number; action?: () => void;
-  actionLabel?: string; onAction?: () => void;
+// ── Template card helpers ───────────────────────────────────────────
+function CardHeader({ title, count, action, actionLabel = "View All" }: {
+  title: string; count?: number; action?: () => void; actionLabel?: string;
 }) {
   return (
-    <div className="flex items-center justify-between mb-3 pb-3 border-b border-border">
-      <div className="flex items-center gap-2">
-        {icon}
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-        {count !== undefined && (
-          <span className="text-xs bg-soft text-muted-foreground px-2 py-0.5 rounded-full font-medium">{count}</span>
-        )}
-      </div>
-      {(action || onAction) && (
-        <button
-          onClick={action || onAction}
-          className="text-xs font-medium text-primary hover:text-teal transition-colors"
-        >
+    <CardHead title={count !== undefined ? `${title} · ${count}` : title}>
+      {action ? (
+        <button type="button" className="link-btn" onClick={action}>
           {actionLabel}
         </button>
-      )}
-    </div>
+      ) : null}
+    </CardHead>
   );
 }
 
-function EmptyState({ icon, title, subtitle, cta, onCta }: {
-  icon: React.ReactNode; title: string; subtitle: string; cta?: string; onCta?: () => void;
+function EmptyState({ title, subtitle, cta, onCta, icon = "inbox" }: {
+  icon?: string; title: string; subtitle: string; cta?: string; onCta?: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-8 text-center">
-      <div className="w-12 h-12 rounded-full bg-soft flex items-center justify-center mb-3">{icon}</div>
-      <h4 className="text-sm font-semibold text-foreground mb-1">{title}</h4>
-      <p className="text-xs text-muted-foreground mb-3 max-w-[220px]">{subtitle}</p>
-      {cta && onCta && (
-        <button onClick={onCta} className="text-xs font-medium text-white bg-primary hover:bg-teal px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
-          <Plus size={14} />{cta}
+    <Empty
+      icon={icon}
+      title={title}
+      body={subtitle}
+      action={cta && onCta ? (
+        <button type="button" className="btn accent sm" onClick={onCta}>
+          <TplIcon name="plus" size={15} /> {cta}
         </button>
-      )}
-    </div>
+      ) : null}
+    />
   );
 }
 
-function InfoField({ label, value, icon: Icon, href, onClick }: { label: string; value?: string | null; icon?: any; href?: string; onClick?: () => void }) {
+function InfoField({ label, value, href, onClick }: { label: string; value?: string | null; href?: string; onClick?: () => void }) {
   if (!value) return null;
   const content = onClick ? (
-    <button type="button" onClick={onClick} className="text-sm text-primary hover:underline font-medium break-all text-left">
+    <button type="button" onClick={onClick} className="lp-link cdd-break">
       {value}
     </button>
   ) : href ? (
-    <a href={href} className="text-sm text-primary hover:underline font-medium break-all">{value}</a>
+    <a href={href} className="lp-link">{value}</a>
   ) : (
-    <p className="text-sm font-medium text-foreground break-words">{value}</p>
+    value
   );
   return (
-    <div className="flex items-start gap-2.5 py-1.5">
-      {Icon && <div className="p-1 bg-soft rounded mt-0.5"><Icon className="h-3.5 w-3.5 text-muted-foreground" /></div>}
-      <div className="flex-1 min-w-0">
-        <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-0.5">{label}</p>
-        {content}
-      </div>
+    <div>
+      <dt>{label}</dt>
+      <dd>{content}</dd>
     </div>
   );
 }
+
+function KvRows({ rows }: { rows: Array<{ label: string; value: React.ReactNode; danger?: boolean }> }) {
+  return (
+    <ul className="cdd-kv">
+      {rows.map((row) => (
+        <li key={row.label}>
+          <span>{row.label}</span>
+          <b className={row.danger ? "danger" : undefined}>{row.value}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const JOB_TONE: Record<string, string> = { COMPLETED: "green", ON_HOLD: "amber", CANCELLED: "red" };
+const PRIORITY_TONE: Record<string, string> = { High: "red", Medium: "amber", Low: "green" };
+const INVOICE_TONE: Record<string, string> = { PAID: "green", OVERDUE: "red", PARTIALLY_PAID: "amber", SENT: "blue", DRAFT: "muted", CANCELLED: "muted" };
+const titleCase = (value: string) => value.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+/** Stable house artwork per client so the same property always shows the same picture. */
+const houseIndex = (key: string) => Array.from(key || "").reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
 
 // ── Main Component ──────────────────────────────────────────────────
 const ClientDetailContent = () => {
@@ -274,8 +245,6 @@ const ClientDetailContent = () => {
   const [newTaskPriority, setNewTaskPriority] = useState<"High" | "Medium" | "Low">("Medium");
   const [savingTask, setSavingTask] = useState(false);
 
-  // More actions dropdown
-  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showComposeEmail, setShowComposeEmail] = useState(false);
 
   // ── Data Fetching ───────────────────────────────────────────────
@@ -471,18 +440,30 @@ const ClientDetailContent = () => {
 
   // ── Render ──────────────────────────────────────────────────────
   if (isLoading) return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <Loader2 className="animate-spin text-primary" size={40} />
-    </div>
+    <TplPage root="lp-page client-detail-page" testId="client-detail-page">
+      <Card>
+        <TplLoading rows={5} />
+      </Card>
+    </TplPage>
   );
   if (!client) return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
-      <p role="alert" className="text-sm text-ink-2">Unable to load this client.</p>
-      <div className="flex gap-2">
-        <Button variant="outline" onClick={() => navigate("/clients")}><ArrowLeft size={16} className="mr-2" />Clients</Button>
-        <Button onClick={fetchClient}>Retry</Button>
-      </div>
-    </div>
+    <TplPage root="lp-page client-detail-page" testId="client-detail-page">
+      <Card>
+        <div className="empty">
+          <span className="empty-ic">
+            <TplIcon name="info" size={22} />
+          </span>
+          <strong>Client unavailable</strong>
+          <p role="alert">Unable to load this client.</p>
+          <div className="cdd-acts">
+            <button type="button" className="btn outline sm" onClick={() => navigate("/clients")}>
+              <TplIcon name="arrowLeft" size={15} />Clients
+            </button>
+            <button type="button" className="btn accent sm" onClick={fetchClient}>Retry</button>
+          </div>
+        </div>
+      </Card>
+    </TplPage>
   );
 
   const address = buildAddress(client);
@@ -523,550 +504,489 @@ const ClientDetailContent = () => {
     actionLabel?: string;
     action?: () => void;
   }>;
+  const lifetimeValue = totalRevenue + paidInvoices.reduce((s: number, i: any) => s + (Number(i.total) || 0), 0);
+  const mapUrl = `https://maps.google.com/?q=${encodeURIComponent(address)}`;
+  const propertyLine = [client.streetAddress, client.suite].filter(Boolean).join(", ");
+  const propertyArea = [client.city, client.province, client.postalCode].filter(Boolean).join(", ");
+  const openNewInspection = () => {
+    setEditingInspection(null);
+    setShowInspectionDialog(true);
+  };
+  const closeInspectionDialog = () => {
+    setShowInspectionDialog(false);
+    setEditingInspection(null);
+  };
 
   return (
-    <div className="min-h-screen bg-background pb-24 md:pb-0">
-      <style>{`
-        @keyframes fadeSlideUp {
-          from { opacity: 0; transform: translateY(12px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+    <TplPage root="lp-page client-detail-page cdd-page" testId="client-detail-page">
+      <div>
+        <button type="button" className="link-btn" onClick={() => navigate('/client-list')}>
+          <TplIcon name="arrowLeft" size={14} /> Clients
+        </button>
+      </div>
 
-      {/* ═══════════ SECTION 1: STICKY PROFILE HEADER ═══════════ */}
-      <header className="crm-module-header sticky top-0 z-30 bg-card border-b border-border shadow-[0_2px_4px_rgba(0,0,0,0.05)]">
-        {/* Breadcrumb */}
-        <div className="px-6 pt-3 pb-1">
-          <Breadcrumb><BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink href="/dashboard" className="text-xs">Dashboard</BreadcrumbLink></BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbLink href="/client-list" className="text-xs">Clients</BreadcrumbLink></BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage className="text-xs font-semibold text-primary">{client.clientName}</BreadcrumbPage></BreadcrumbItem>
-          </BreadcrumbList></Breadcrumb>
+      <PageHead
+        eyebrow={`Client since ${fmtDate(client.createdAt)}${ownerName ? ` · Assigned to ${ownerName}` : ""}`}
+        title={client.clientName}
+      >
+        {client.primaryPhone ? (
+          <a href={`tel:${client.primaryPhone}`} className="btn outline cdd-hide-sm">
+            <TplIcon name="phone" size={16} /> Call
+          </a>
+        ) : null}
+        <button type="button" className="btn outline cdd-hide-sm" onClick={() => setShowComposeEmail(true)}>
+          <TplIcon name="mail" size={16} /> Email
+        </button>
+        <WhatsAppActionButton contactName={client.clientName} phoneNumber={client.primaryPhone} className="btn outline cdd-hide-sm" />
+        <button type="button" className="btn outline cdd-hide-sm" onClick={() => setShowNoteForm(true)}>
+          <TplIcon name="note" size={16} /> Add Note
+        </button>
+        <button type="button" className="btn accent" onClick={() => navigate('/projects/add')}>
+          <TplIcon name="plus" size={16} stroke={2.4} /> Create Job
+        </button>
+        <Menu
+          label="More actions"
+          items={[
+            { label: "Edit Client", icon: "edit", run: () => navigate(`/client-list/${id}/edit`) },
+            { label: "View on Map", icon: "pin", run: () => window.open(mapUrl, '_blank') },
+          ]}
+        />
+      </PageHead>
+
+      {/* ═══════════ HEADER CARD: property picture + client profile ═══════════ */}
+      <Card className="cdd-hero" d={80}>
+        <div className="cdd-hero-art">
+          <img src={houseFor(houseIndex(client.id))} alt={`Property of ${client.clientName}`} />
+          <Chip tone={statusLabel === 'Active' ? "green" : "red"} dot className="cdd-hero-status">
+            {statusLabel}
+          </Chip>
         </div>
-
-        {/* Profile Row */}
-        <div className="px-6 pb-3 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <button onClick={() => navigate('/client-list')} className="p-1.5 rounded-lg hover:bg-soft text-muted-foreground transition-colors flex-shrink-0">
-              <ArrowLeft size={18} />
-            </button>
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-[#0D9488] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
-              {getInitials(client.clientName)}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg font-bold text-foreground truncate">{client.clientName}</h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-soft text-muted-foreground">{typeLabel}</span>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${statusLabel === 'Active' ? 'bg-success-soft text-success-ink' : 'bg-destructive-soft text-destructive-ink'}`}>{statusLabel}</span>
-                {client.doNotContact && <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-destructive-soft text-destructive-ink flex items-center gap-0.5"><BanIcon size={10} />DNC</span>}
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                Client since {fmtDate(client.createdAt)}
-                {ownerName && <> · Assigned to <span className="font-medium text-muted-foreground">{ownerName}</span></>}
-              </p>
+        <div className="cdd-hero-main">
+          <div className="cdd-hero-who">
+            <TAvatar name={client.clientName} hue={hueOf(client.clientName)} size={52} />
+            <div>
+              <h2>{client.clientName}</h2>
+              <p>{client.contactName || client.companyName || typeLabel}</p>
             </div>
           </div>
-
-          {/* Quick Actions */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            {client.primaryPhone && (
-              <a href={`tel:${client.primaryPhone}`} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft hover:border-line-2 transition-all hover:scale-[1.02]">
-                <PhoneCall size={14} className="text-primary" />Call
+          <div className="lp-chips">
+            <Chip tone="muted">{typeLabel}</Chip>
+            {client.propertyType ? <Chip tone="teal">{client.propertyType}</Chip> : null}
+            {client.clientCategory ? <Chip tone="accent">{client.clientCategory}</Chip> : null}
+            {client.isInsuranceClaim && /^(yes|true)$/i.test(client.isInsuranceClaim) ? <Chip tone="blue">Insurance claim</Chip> : null}
+            {client.doNotContact ? <Chip tone="red">DNC</Chip> : null}
+          </div>
+          <div className="cdd-hero-addr">
+            <span className="lp-ic">
+              <TplIcon name="pin" size={16} />
+            </span>
+            <span>
+              <strong>{propertyLine || propertyArea || "No property address on file"}</strong>
+              {propertyLine && propertyArea ? <small>{propertyArea}</small> : null}
+            </span>
+            {address ? (
+              <a href={mapUrl} target="_blank" rel="noreferrer" className="link-btn">
+                View on Map <TplIcon name="external" size={13} />
               </a>
-            )}
-            <button type="button" onClick={() => setShowComposeEmail(true)} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft hover:border-line-2 transition-all hover:scale-[1.02]">
-              <Mail size={14} className="text-primary" />Email
-            </button>
-            <WhatsAppActionButton
-              contactName={client.clientName}
-              phoneNumber={client.primaryPhone}
-              className="hidden sm:inline-flex h-auto px-3 py-2 hover:scale-[1.02]"
-            />
-            <button onClick={() => setShowNoteForm(true)} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-ink-2 hover:bg-soft hover:border-line-2 transition-all hover:scale-[1.02]">
-              <StickyNote size={14} className="text-primary" />Add Note
-            </button>
-            <button onClick={() => navigate('/projects/add')} className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-teal transition-all hover:scale-[1.02] shadow-sm">
-              <DollarSign size={14} />Create Deal
-            </button>
-
-            {/* More Actions */}
-            <div className="relative">
-              <button onClick={() => setShowMoreMenu(!showMoreMenu)} className="p-2 rounded-lg border border-border hover:bg-soft transition-colors">
-                <MoreHorizontal size={16} className="text-muted-foreground" />
-              </button>
-              {showMoreMenu && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setShowMoreMenu(false)} />
-                  <div className="absolute right-0 top-full mt-1 w-48 bg-card rounded-xl border border-border shadow-lg z-50 py-1 animate-in fade-in zoom-in-95 duration-150">
-                    {[
-                      { label: "Edit Client", icon: Pencil, action: () => navigate(`/client-list/${id}/edit`) },
-                      { label: "View on Map", icon: MapPin, action: () => window.open(`https://maps.google.com/?q=${encodeURIComponent(address)}`, '_blank') },
-                    ].map((item, i) => (
-                      <button key={i} onClick={() => { item.action(); setShowMoreMenu(false); }}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-ink-2 hover:bg-soft transition-colors">
-                        <item.icon size={14} className="text-muted-foreground" />{item.label}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
+            ) : null}
           </div>
+          <dl className="cdd-stats">
+            <div>
+              <dt>Roofing Jobs</dt>
+              <dd>{deals.length}</dd>
+            </div>
+            <div>
+              <dt>Open Tasks</dt>
+              <dd>{openTasks}</dd>
+            </div>
+            <div>
+              <dt>Total Revenue</dt>
+              <dd>{fmtCurrency(totalRevenue, client.currency)}</dd>
+            </div>
+            <div>
+              <dt>Last Contacted</dt>
+              <dd className={lastContactedDate ? undefined : "danger"}>{lastContactedDate || "Never"}</dd>
+            </div>
+          </dl>
         </div>
-      </header>
+      </Card>
 
-      {/* ═══════════ MAIN CONTENT ═══════════ */}
-      <div className="p-4 md:p-6 max-w-[1400px] mx-auto space-y-5">
-
-        {/* ═══════════ SECTION 2: KPI STATS ROW ═══════════ */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4" style={{ animation: 'fadeSlideUp 0.35s ease both' }}>
-          {[
-            { icon: <DollarSign size={18} />, iconBg: "bg-teal-soft", iconColor: "text-teal", value: deals.length, label: "Total Deals" },
-            { icon: <CheckSquare size={18} />, iconBg: "bg-warning-soft", iconColor: "text-[#EA580C]", value: openTasks, label: "Open Tasks" },
-            { icon: <TrendingUp size={18} />, iconBg: "bg-success-soft", iconColor: "text-success-ink", value: totalRevenue, label: "Total Revenue", isCurrency: true },
-            { icon: <Clock size={18} />, iconBg: "bg-info-soft", iconColor: "text-info-ink", value: lastContactedDate || "Never", label: "Last Contacted", isText: true },
-          ].map((stat, i) => (
-            <div key={i} className="bg-card rounded-xl border border-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all duration-200 hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] hover:-translate-y-0.5"
-              style={{ animation: `fadeSlideUp 0.4s ease ${100 + i * 80}ms both` }}>
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-lg ${stat.iconBg} flex items-center justify-center ${stat.iconColor}`}>{stat.icon}</div>
-                <div>
-                  <div className={`text-xl font-bold ${stat.isText && stat.value === "Never" ? "text-destructive-ink" : "text-foreground"}`}>
-                    {stat.isCurrency ? fmtCurrency(stat.value as number) : stat.isText ? stat.value : <AnimatedNumber value={stat.value as number} />}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground font-medium">{stat.label}</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* ═══════════ SECTION 3: CARD GRID ═══════════ */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-          {/* ── CARD 1: Contact Information ── */}
-          <DashCard delay={200}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-teal-soft flex items-center justify-center"><User size={14} className="text-teal" /></div>}
-              title="Contact Information"
-              actionLabel="✏️ Edit"
-              action={() => navigate(`/client-list/${id}/edit`)}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5">
-              <InfoField label="Primary Email" value={client.primaryEmail} icon={Mail} onClick={() => setShowComposeEmail(true)} />
-              <InfoField label="Contact Person" value={client.contactName} icon={User} />
-              <InfoField label="Primary Phone" value={fmtPhone(client.primaryPhone)} icon={Phone} href={`tel:${client.primaryPhone}`} />
-              <InfoField label="Direct Line" value={fmtPhone(client.directPhone)} icon={Phone} href={client.directPhone ? `tel:${client.directPhone}` : undefined} />
-              <InfoField label="Alternate Phone" value={fmtPhone(client.secondaryPhone)} icon={Phone} href={client.secondaryPhone ? `tel:${client.secondaryPhone}` : undefined} />
-              <InfoField label="Preferred Contact" value={client.preferredContactMethod} icon={MessageSquare} />
-            </div>
-            <div className="mt-2 pt-2 border-t border-border space-y-0.5">
-              <InfoField label="Best Time to Contact" value={client.bestTimeToContact} icon={Clock} />
-              {address && (
-                <div className="flex items-start gap-2.5 py-1.5">
-                  <div className="p-1 bg-soft rounded mt-0.5"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /></div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-0.5">Address</p>
-                    <p className="text-sm font-medium text-foreground">{address}</p>
-                    <a href={`https://maps.google.com/?q=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer"
-                      className="text-xs text-primary hover:underline flex items-center gap-1 mt-1">
-                      <MapPin size={10} />View on Map <ExternalLink size={10} />
-                    </a>
-                  </div>
-                </div>
-              )}
-            </div>
-          </DashCard>
-
-          {/* ── CARD 2: Deals ── */}
-          <DashCard delay={280}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-teal-soft flex items-center justify-center"><DollarSign size={14} className="text-teal" /></div>}
-              title="Deals"
-              count={deals.length}
-              actionLabel="View All →"
-              action={() => navigate('/projects')}
-            />
-            {loadingDeals ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div>
-            ) : deals.length === 0 ? (
-              <EmptyState icon={<DollarSign size={20} className="text-muted-foreground" />} title="No deals yet" subtitle="Create your first deal to start tracking revenue" cta="Create New Deal" onCta={() => navigate('/projects/add')} />
-            ) : (
-              <div className="space-y-2">
-                {deals.slice(0, 4).map((deal: any) => {
-                  const status = (deal.status || 'IN_PROGRESS').toUpperCase();
-                  const statusColor = status === 'COMPLETED' ? 'bg-success-soft text-success-ink' : status === 'ON_HOLD' ? 'bg-warning-soft text-warning-ink' : status === 'CANCELLED' ? 'bg-destructive-soft text-destructive-ink' : 'bg-info-soft text-info-ink';
-                  const statusLabel = status === 'IN_PROGRESS' ? 'In Progress' : status === 'ON_HOLD' ? 'On Hold' : status.charAt(0) + status.slice(1).toLowerCase();
-                  return (
-                    <div key={deal.id} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-soft transition-colors cursor-pointer" onClick={() => navigate(`/projects/${deal.id}`)}>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-foreground truncate">{deal.name || deal.Name}</p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          {(deal.budget || deal.Budget) && <span className="text-xs text-muted-foreground">{fmtCurrency(Number(deal.budget || deal.Budget))}</span>}
-                          {(deal.dueDate || deal.DueDate) && <span className="text-[10px] text-muted-foreground">{fmtDate(deal.dueDate || deal.DueDate)}</span>}
-                        </div>
-                      </div>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusColor} flex-shrink-0`}>{statusLabel}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </DashCard>
-
-          {/* ── CARD 3: Tasks ── */}
-          <DashCard delay={360}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-warning-soft flex items-center justify-center"><CheckSquare size={14} className="text-[#EA580C]" /></div>}
-              title="Tasks"
-              count={tasks.length}
-              actionLabel="View All →"
-              action={() => navigate('/tasks')}
-            />
-            {loadingTasks ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div>
-            ) : tasks.length === 0 ? (
-              <EmptyState icon={<CheckSquare size={20} className="text-muted-foreground" />} title="No tasks yet" subtitle="Create a task to keep track of to-dos" cta="Add New Task" onCta={() => setIsTaskModalOpen(true)} />
-            ) : (
-              <div className="space-y-1">
-                {tasks.slice(0, 4).map(task => {
-                  const prioColor = task.priority === 'High' ? 'bg-destructive-soft text-destructive-ink' : task.priority === 'Medium' ? 'bg-warning-soft text-warning-ink' : 'bg-success-soft text-success-ink';
-                  const prioIcon = task.priority === 'High' ? '🔴' : task.priority === 'Medium' ? '🟡' : '🟢';
-                  return (
-                    <div key={task.id} className="flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-soft transition-colors group">
-                      <Checkbox id={`t-${task.id}`} checked={task.completed} onCheckedChange={() => toggleTask(task.id)} className="flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <label htmlFor={`t-${task.id}`} className={`text-sm font-medium cursor-pointer block truncate transition-all ${task.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{task.title}</label>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px]">{prioIcon}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${prioColor}`}>{task.priority}</span>
-                          <span className="text-[10px] text-muted-foreground flex items-center gap-0.5"><Clock size={9} />{task.dueDate}</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-                <button onClick={() => setIsTaskModalOpen(true)} className="w-full text-left text-xs font-medium text-primary hover:text-teal py-2 px-2 flex items-center gap-1 transition-colors">
-                  <Plus size={12} />Add New Task
-                </button>
-              </div>
-            )}
-          </DashCard>
-
-          {/* ── CARD 4: Financial Summary ── */}
-          <DashCard delay={440}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-success-soft flex items-center justify-center"><CircleDollarSign size={14} className="text-success-ink" /></div>}
-              title="Financial Summary"
-              actionLabel="View Details →"
-              action={() => navigate('/invoice')}
-            />
-            <div className="space-y-0">
-              {[
-                { label: "Total Revenue", value: fmtCurrency(totalRevenue, client.currency), bold: true },
-                { label: "Open Invoices", value: openInvoices.length.toString() },
-                { label: "Overdue Invoices", value: overdueInvoices.length.toString(), danger: overdueInvoices.length > 0 },
-                { label: "Outstanding Amount", value: fmtCurrency(outstandingAmount, client.currency), danger: outstandingAmount > 0 },
-                { label: "Lifetime Value", value: fmtCurrency(totalRevenue + paidInvoices.reduce((s: number, i: any) => s + (Number(i.total) || 0), 0), client.currency) },
-              ].map((row, i) => (
-                <div key={i} className={`flex items-center justify-between py-2.5 ${i < 4 ? 'border-b border-dashed border-border' : ''}`}>
-                  <span className="text-xs text-muted-foreground">{row.label}</span>
-                  <span className={`text-sm font-semibold ${row.danger ? 'text-destructive-ink' : row.bold ? 'text-foreground' : 'text-ink-2'}`}>{row.value}</span>
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border">
-              <button onClick={() => navigate('/invoice/create')} className="text-xs font-medium text-primary flex items-center gap-1 hover:text-teal transition-colors">
-                <Plus size={12} />Create Invoice
-              </button>
-            </div>
-          </DashCard>
-
-          {/* ── CARD 5: Property Details ── */}
-          <DashCard delay={520}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-warning-soft flex items-center justify-center"><Home size={14} className="text-warning-ink" /></div>}
-              title="Property Details"
-              actionLabel="✏️ Edit"
-              action={() => navigate(`/client-list/${id}/edit`)}
-            />
-            {!client.propertyType && !client.currentRoofMaterial && !client.roofSize ? (
-              <EmptyState icon={<Home size={20} className="text-muted-foreground" />} title="No property details" subtitle="Add property details to this client" cta="Add Property Details" onCta={() => navigate(`/client-list/${id}/edit`)} />
-            ) : (
-              <div className="grid grid-cols-2 gap-x-6 gap-y-0.5">
-                <InfoField label="Property Type" value={client.propertyType} icon={Building2} />
-                <InfoField label="Stories" value={client.numberOfStories} icon={Layers} />
-                <InfoField label="Roof Material" value={client.currentRoofMaterial} icon={Home} />
-                <InfoField label="Roof Age" value={client.roofAge} icon={Clock} />
-                <InfoField label="Roof Size (sqft)" value={client.roofSize} icon={Ruler} />
-                <InfoField label="Roof Pitch" value={client.roofPitch} icon={Layers} />
-                <InfoField label="Service Type" value={client.serviceType} icon={Wrench} />
-                <InfoField label="Homeowner" value={client.isHomeowner} icon={Home} />
-                <InfoField label="HOA" value={client.isHOA} icon={Shield} />
-                {client.hoaRestrictions && <InfoField label="HOA Restrictions" value={client.hoaRestrictions} icon={AlertTriangle} />}
-              </div>
-            )}
-          </DashCard>
-
-          {/* ── CARD 6: Inspections ── */}
-          <DashCard delay={600}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-warning-soft flex items-center justify-center"><ClipboardList size={14} className="text-[#F97316]" /></div>}
-              title="Inspections"
-              count={inspections.length}
-              actionLabel="+ New"
-              action={() => {
-                setEditingInspection(null);
-                setShowInspectionDialog(true);
-              }}
-            />
-            {loadingInspections ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div>
-            ) : inspections.length === 0 ? (
-              <EmptyState
-                icon={<ClipboardList size={20} className="text-muted-foreground" />}
-                title="No inspections yet"
-                subtitle="Add an inspection for this client and keep the history in one place."
-                cta="Add Inspection"
-                onCta={() => {
-                  setEditingInspection(null);
-                  setShowInspectionDialog(true);
-                }}
-              />
-            ) : (
-              <div className="space-y-2">
-                {inspections.slice(0, 4).map((inspection) => (
-                  <div key={inspection.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-soft transition-colors">
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/inspections/${inspection.id}`)}
-                      className="min-w-0 flex-1 text-left"
-                    >
-                      <p className="truncate text-sm font-medium text-foreground">
-                        {inspection.inspectionType || "Inspection"}
-                      </p>
-                      <p className="mt-0.5 text-[10px] text-muted-foreground">
-                        {fmtDate(inspection.inspectionDate || inspection.createdAt)} · {inspection.inspectorName || "Unassigned"}
-                      </p>
-                    </button>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/inspections/${inspection.id}`)}
-                        className="rounded-md p-1 text-muted-foreground hover:bg-info-soft hover:text-info-ink"
-                        aria-label="Open inspection"
-                      >
-                        <FileText size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingInspection(inspection);
-                          setShowInspectionDialog(true);
-                        }}
-                        className="rounded-md p-1 text-muted-foreground hover:bg-soft-2"
-                        aria-label="Edit inspection"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteInspection(inspection.id)}
-                        className="rounded-md p-1 text-destructive-ink hover:bg-destructive-soft"
-                        aria-label="Delete inspection"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </DashCard>
-
-          {/* ── CARD 7: Recent Activity / Timeline ── */}
-          <DashCard delay={600}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-info-soft flex items-center justify-center"><Clock size={14} className="text-info-ink" /></div>}
-              title="Recent Activity"
-            />
-            {activityHighlights.length > 0 ? (
-              <div className="mb-4 space-y-2">
-                {activityHighlights.map((item) => (
-                  <div key={item.id} className="rounded-lg border border-[#DBEAFE] bg-info-soft px-3 py-2.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground">{item.title}</p>
-                        <p className="mt-0.5 text-xs text-ink-2">{item.description}</p>
-                      </div>
-                      <span className="whitespace-nowrap text-[10px] text-muted-foreground">{item.date}</span>
-                    </div>
-                    {item.action ? (
-                      <button
-                        type="button"
-                        onClick={item.action}
-                        className="mt-2 text-xs font-medium text-primary hover:text-teal"
-                      >
-                        {item.actionLabel || "Open"}
-                      </button>
-                    ) : null}
-                  </div>
-                ))}
+      <div className="lp-detail">
+        {/* ═══════════ LEFT COLUMN ═══════════ */}
+        <div className="lp-stack">
+          <Card d={140}>
+            <CardHeader title="Contact Information" actionLabel="Edit" action={() => navigate(`/client-list/${id}/edit`)} />
+            <dl className="lp-kv one">
+              <InfoField label="Primary Email" value={client.primaryEmail} onClick={() => setShowComposeEmail(true)} />
+              <InfoField label="Contact Person" value={client.contactName} />
+              <InfoField label="Primary Phone" value={fmtPhone(client.primaryPhone)} href={`tel:${client.primaryPhone}`} />
+              <InfoField label="Direct Line" value={fmtPhone(client.directPhone)} href={client.directPhone ? `tel:${client.directPhone}` : undefined} />
+              <InfoField label="Alternate Phone" value={fmtPhone(client.secondaryPhone)} href={client.secondaryPhone ? `tel:${client.secondaryPhone}` : undefined} />
+              <InfoField label="Preferred Contact" value={client.preferredContactMethod} />
+              <InfoField label="Best Time to Contact" value={client.bestTimeToContact} />
+            </dl>
+            {address ? (
+              <div className="lp-quote">
+                <small>Address</small>
+                <p>{address}</p>
               </div>
             ) : null}
-            <div className="max-h-[280px] overflow-y-auto -mx-1 px-1">
-              <ActivityTimeline entityType="Client" entityId={id!} />
-            </div>
-          </DashCard>
+          </Card>
 
-          {/* ── CARD 8: Documents ── */}
-          <DashCard delay={680}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-primary-soft flex items-center justify-center"><FolderOpen size={14} className="text-primary" /></div>}
-              title="Documents"
-              count={documents.length}
-            />
-            {loadingDocs ? (
-              <div className="flex items-center justify-center py-8"><Loader2 className="animate-spin text-primary" size={20} /></div>
-            ) : documents.length === 0 ? (
-              <EmptyState icon={<FolderOpen size={20} className="text-muted-foreground" />} title="No documents uploaded" subtitle="Upload certificates, contracts, and files" cta="Upload Document" onCta={() => navigate('/filemanager')} />
+          <Card d={200}>
+            <CardHeader title="Property Details" actionLabel="Edit" action={() => navigate(`/client-list/${id}/edit`)} />
+            {!client.propertyType && !client.currentRoofMaterial && !client.roofSize ? (
+              <EmptyState icon="home" title="No property details" subtitle="Add property details to this client" cta="Add Property Details" onCta={() => navigate(`/client-list/${id}/edit`)} />
             ) : (
-              <div className="space-y-2">
-                {documents.slice(0, 4).map((doc: any) => {
-                  const ext = doc.extension || doc.name?.split('.').pop() || '';
-                  const sizeKb = doc.size ? (Number(doc.size) / 1024).toFixed(1) : '—';
-                  return (
-                    <div key={doc.id} className="flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-soft transition-colors">
-                      <div className="w-8 h-8 rounded-lg bg-primary-soft flex items-center justify-center flex-shrink-0">
-                        <FileText size={14} className="text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">{doc.originalName || doc.name}</p>
-                        <p className="text-[10px] text-muted-foreground">{sizeKb} KB · {ext.toUpperCase()} · {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString() : ''}</p>
-                      </div>
-                      <a href={getDownloadUrl(doc.id)} target="_blank" rel="noreferrer" className="text-primary hover:text-teal p-1"><Download size={14} /></a>
-                    </div>
-                  );
-                })}
-              </div>
+              <dl className="lp-kv">
+                <InfoField label="Property Type" value={client.propertyType} />
+                <InfoField label="Stories" value={client.numberOfStories} />
+                <InfoField label="Roof Material" value={client.currentRoofMaterial} />
+                <InfoField label="Roof Age" value={client.roofAge} />
+                <InfoField label="Roof Size (sqft)" value={client.roofSize} />
+                <InfoField label="Roof Pitch" value={client.roofPitch} />
+                <InfoField label="Service Type" value={client.serviceType} />
+                <InfoField label="Homeowner" value={client.isHomeowner} />
+                <InfoField label="HOA" value={client.isHOA} />
+                <InfoField label="HOA Restrictions" value={client.hoaRestrictions} />
+                <InfoField label="Insurance Company" value={client.insuranceCompanyName} />
+                <InfoField label="Warranty Expires" value={client.warrantyExpiration ? fmtDate(client.warrantyExpiration) : undefined} />
+              </dl>
             )}
-          </DashCard>
+          </Card>
 
-          {/* ── CARD 8: Lead & Source Tracking ── */}
-          <DashCard delay={760}>
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-pink-soft flex items-center justify-center"><TrendingUp size={14} className="text-[#DB2777]" /></div>}
-              title="Lead & Source"
-              actionLabel="✏️ Edit"
-              action={() => navigate(`/client-list/${id}/edit`)}
-            />
-            <div className="space-y-0">
-              {[
+          <Card d={260}>
+            <CardHeader title="Lead & Source" actionLabel="Edit" action={() => navigate(`/client-list/${id}/edit`)} />
+            <KvRows
+              rows={[
                 { label: "Lead Source", value: client.leadSource || "—" },
                 { label: "Category", value: client.clientCategory || "—" },
                 { label: "Budget Range", value: client.budgetRange || "—" },
                 { label: "Urgency Level", value: client.urgencyLevel || "—" },
                 { label: "Lifecycle Stage", value: client.lifecycleStage || "—" },
                 { label: "Conversion Date", value: fmtDate(relatedLeadConvertedAt || client.createdAt) },
-              ].map((row, i) => (
-                <div key={i} className={`flex items-center justify-between py-2.5 ${i < 5 ? 'border-b border-dashed border-border' : ''}`}>
-                  <span className="text-xs text-muted-foreground">{row.label}</span>
-                  <span className="text-sm font-medium text-ink-2">{row.value}</span>
-                </div>
-              ))}
-            </div>
-            {/* Tags */}
+              ]}
+            />
             {tags.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-border">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-2">Tags</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {tags.map((tag, i) => (
-                    <span key={i} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-teal">
-                      <Tag size={10} className="mr-1" />{tag}
-                    </span>
-                  ))}
-                </div>
+              <div className="lp-chips cdd-tags">
+                {tags.map((tag, i) => (
+                  <Chip key={i} tone="accent">
+                    <TplIcon name="tag" size={11} /> {tag}
+                  </Chip>
+                ))}
               </div>
             )}
-          </DashCard>
+          </Card>
+        </div>
 
-          {/* ── CARD 9: Notes (full width) ── */}
-          <DashCard delay={840} className="lg:col-span-2">
-            <CardHeader
-              icon={<div className="w-7 h-7 rounded-lg bg-[#FEF9C3] flex items-center justify-center"><StickyNote size={14} className="text-[#CA8A04]" /></div>}
-              title="Internal Notes"
-              actionLabel="+ Add Note"
-              action={() => setShowNoteForm(!showNoteForm)}
+        {/* ═══════════ RIGHT COLUMN ═══════════ */}
+        <div className="lp-cards">
+          {/* Roofing jobs */}
+          <Card d={180}>
+            <CardHeader title="Roofing Jobs" count={deals.length} action={() => navigate('/projects')} />
+            {loadingDeals ? (
+              <TplLoading rows={3} />
+            ) : deals.length === 0 ? (
+              <EmptyState icon="briefcase" title="No jobs yet" subtitle="Create the first roofing job for this client" cta="Create Job" onCta={() => navigate('/projects/add')} />
+            ) : (
+              <ul className="lp-rows">
+                {deals.slice(0, 4).map((deal: any, index: number) => {
+                  const status = (deal.status || 'IN_PROGRESS').toUpperCase();
+                  const label = status === 'IN_PROGRESS' ? 'In Progress' : status === 'ON_HOLD' ? 'On Hold' : status.charAt(0) + status.slice(1).toLowerCase();
+                  return (
+                    <li key={deal.id}>
+                      <button type="button" className="lp-row" onClick={() => navigate(`/projects/${deal.id}`)}>
+                        <span className="cdd-job-art" aria-hidden="true">
+                          <img src={houseFor(index)} alt="" loading="lazy" />
+                        </span>
+                        <span>
+                          <strong>{deal.name || deal.Name}</strong>
+                          <small>
+                            {[(deal.budget || deal.Budget) ? fmtCurrency(Number(deal.budget || deal.Budget)) : null, (deal.dueDate || deal.DueDate) ? fmtDate(deal.dueDate || deal.DueDate) : null].filter(Boolean).join(" · ") || "—"}
+                          </small>
+                        </span>
+                        <Chip tone={JOB_TONE[status] || "blue"} dot>
+                          {label}
+                        </Chip>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+
+          {/* Invoices + financial summary */}
+          <Card d={240}>
+            <CardHeader title="Invoices" count={invoices.length} actionLabel="View Details" action={() => navigate('/invoice')} />
+            <KvRows
+              rows={[
+                { label: "Total Revenue", value: fmtCurrency(totalRevenue, client.currency) },
+                { label: "Open Invoices", value: openInvoices.length.toString() },
+                { label: "Overdue Invoices", value: overdueInvoices.length.toString(), danger: overdueInvoices.length > 0 },
+                { label: "Outstanding Amount", value: fmtCurrency(outstandingAmount, client.currency), danger: outstandingAmount > 0 },
+                { label: "Lifetime Value", value: fmtCurrency(lifetimeValue, client.currency) },
+              ]}
             />
+            {loadingInvoices ? (
+              <TplLoading rows={2} />
+            ) : invoices.length ? (
+              <ul className="lp-rows cdd-sublist">
+                {invoices.slice(0, 3).map((invoice: any) => {
+                  const status = String(invoice.status || "DRAFT").toUpperCase();
+                  return (
+                    <li key={invoice.id}>
+                      <button type="button" className="lp-row" onClick={() => navigate(`/invoice/${invoice.id}`)}>
+                        <span className="lp-ic">
+                          <TplIcon name="receipt" size={16} />
+                        </span>
+                        <span>
+                          <strong>{invoice.invoiceNumber || invoice.title || "Invoice"}</strong>
+                          <small>{[invoice.title && invoice.invoiceNumber ? invoice.title : null, invoice.dueDate ? `Due ${fmtDate(invoice.dueDate)}` : null].filter(Boolean).join(" · ") || "—"}</small>
+                        </span>
+                        <Chip tone={INVOICE_TONE[status] || "muted"}>{titleCase(status)}</Chip>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+            <button type="button" className="lane-add cdd-add" onClick={() => navigate('/invoice/create')}>
+              <TplIcon name="plus" size={15} stroke={2.4} /> Create Invoice
+            </button>
+          </Card>
+
+          {/* Inspections */}
+          <Card d={300}>
+            <CardHeader title="Inspections" count={inspections.length} actionLabel="+ New" action={openNewInspection} />
+            {loadingInspections ? (
+              <TplLoading rows={3} />
+            ) : inspections.length === 0 ? (
+              <EmptyState icon="shield" title="No inspections yet" subtitle="Add an inspection for this client and keep the history in one place." cta="Add Inspection" onCta={openNewInspection} />
+            ) : (
+              <ul className="lp-rows">
+                {inspections.slice(0, 4).map((inspection) => (
+                  <li key={inspection.id} className="lp-row">
+                    <span className="lp-ic">
+                      <TplIcon name="shield" size={16} />
+                    </span>
+                    <button type="button" className="cdd-row-main" onClick={() => navigate(`/inspections/${inspection.id}`)}>
+                      <strong>{inspection.inspectionType || "Inspection"}</strong>
+                      <small>
+                        {fmtDate(inspection.inspectionDate || inspection.createdAt)} · {inspection.inspectorName || "Unassigned"}
+                      </small>
+                    </button>
+                    <span className="lp-acts">
+                      <button type="button" className="icon-btn sm" onClick={() => navigate(`/inspections/${inspection.id}`)} aria-label="Open inspection">
+                        <TplIcon name="file" size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn sm"
+                        onClick={() => {
+                          setEditingInspection(inspection);
+                          setShowInspectionDialog(true);
+                        }}
+                        aria-label="Edit inspection"
+                      >
+                        <TplIcon name="edit" size={15} />
+                      </button>
+                      <button type="button" className="icon-btn sm cdd-danger" onClick={() => void handleDeleteInspection(inspection.id)} aria-label="Delete inspection">
+                        <TplIcon name="trash" size={15} />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {/* Tasks */}
+          <Card d={360}>
+            <CardHeader title="Tasks" count={tasks.length} action={() => navigate('/tasks')} />
+            {loadingTasks ? (
+              <TplLoading rows={3} />
+            ) : tasks.length === 0 ? (
+              <EmptyState icon="check" title="No tasks yet" subtitle="Create a task to keep track of to-dos" cta="Add New Task" onCta={() => setIsTaskModalOpen(true)} />
+            ) : (
+              <>
+                <ul className="lp-rows">
+                  {tasks.slice(0, 4).map((task) => (
+                    <li key={task.id} className="lp-row">
+                      <TCheckbox checked={task.completed} onChange={() => toggleTask(task.id)} label={`Complete ${task.title}`} />
+                      <span>
+                        <strong className={task.completed ? "cdd-done" : undefined}>{task.title}</strong>
+                        <small>Due {task.dueDate || "—"}</small>
+                      </span>
+                      <Chip tone={PRIORITY_TONE[task.priority] || "muted"}>{task.priority}</Chip>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" className="lane-add cdd-add" onClick={() => setIsTaskModalOpen(true)}>
+                  <TplIcon name="plus" size={15} stroke={2.4} /> Add New Task
+                </button>
+              </>
+            )}
+          </Card>
+
+          {/* Files */}
+          <Card d={420}>
+            <CardHeader title="Documents" count={documents.length} actionLabel="Open Files" action={() => navigate('/filemanager')} />
+            {loadingDocs ? (
+              <TplLoading rows={3} />
+            ) : documents.length === 0 ? (
+              <EmptyState icon="file" title="No documents uploaded" subtitle="Upload certificates, contracts, and files" cta="Upload Document" onCta={() => navigate('/filemanager')} />
+            ) : (
+              <ul className="lp-rows">
+                {documents.slice(0, 4).map((doc: any) => {
+                  const ext = doc.extension || doc.name?.split('.').pop() || '';
+                  const sizeKb = doc.size ? (Number(doc.size) / 1024).toFixed(1) : '—';
+                  return (
+                    <li key={doc.id} className="lp-row">
+                      <span className="lp-ic">
+                        <TplIcon name="file" size={16} />
+                      </span>
+                      <span>
+                        <strong>{doc.originalName || doc.name}</strong>
+                        <small>{sizeKb} KB · {ext.toUpperCase()} · {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString() : ''}</small>
+                      </span>
+                      <a href={getDownloadUrl(doc.id)} target="_blank" rel="noreferrer" className="icon-btn sm" aria-label={`Download ${doc.originalName || doc.name}`}>
+                        <TplIcon name="download" size={15} />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+
+          {/* Emails */}
+          <Card d={480}>
+            <CardHeader title="Emails" count={emails.length} actionLabel="Compose" action={() => setShowComposeEmail(true)} />
+            {loadingEmails ? (
+              <TplLoading rows={3} />
+            ) : emails.length === 0 ? (
+              <EmptyState icon="mail" title="No emails yet" subtitle="Emails sent to or received from this client appear here" cta="Send Email" onCta={() => setShowComposeEmail(true)} />
+            ) : (
+              <ul className="lp-rows">
+                {emails.slice(0, 4).map((email: any) => (
+                  <li key={email.id} className="lp-row">
+                    <span className="lp-ic">
+                      <TplIcon name={email.status === "SENT" || email.sentAt ? "send" : "inbox"} size={16} />
+                    </span>
+                    <span>
+                      <strong>{email.subject || "(No subject)"}</strong>
+                      <small>
+                        {[email.fromName || email.fromAddress, fmtDate(email.sentAt || email.receivedAt || email.createdAt)].filter(Boolean).join(" · ")}
+                      </small>
+                    </span>
+                    {email.hasAttachments ? <TplIcon name="paperclip" size={14} /> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {/* Recent Activity / Timeline */}
+          <Card d={540}>
+            <CardHeader title="Recent Activity" />
+            {activityHighlights.length > 0 ? (
+              <div className="lp-stack cdd-highlights">
+                {activityHighlights.map((item) => (
+                  <TplNotice
+                    key={item.id}
+                    tone="accent"
+                    action={item.action ? (
+                      <button type="button" className="btn ghost sm" onClick={item.action}>
+                        {item.actionLabel || "Open"}
+                      </button>
+                    ) : null}
+                  >
+                    <strong>{item.title}</strong> — {item.description} <span className="muted">({item.date})</span>
+                  </TplNotice>
+                ))}
+              </div>
+            ) : null}
+            <div className="lp-scroll cdd-timeline">
+              <ActivityTimeline entityType="Client" entityId={id!} />
+            </div>
+          </Card>
+
+          {/* Notes */}
+          <Card d={600}>
+            <CardHeader title="Internal Notes" actionLabel="+ Add Note" action={() => setShowNoteForm(!showNoteForm)} />
             {showNoteForm && (
-              <div className="bg-soft p-4 rounded-lg mb-3 border border-border">
-                <Textarea placeholder="Type your note here..." className="resize-none min-h-[80px] bg-card" value={newNote} onChange={(e) => setNewNote(e.target.value)} autoFocus />
-                <div className="flex justify-end gap-2 mt-3">
-                  <Button variant="outline" size="sm" onClick={() => setShowNoteForm(false)}>Cancel</Button>
-                  <Button size="sm" className="bg-primary text-white hover:bg-teal" onClick={handleAddNote} disabled={savingNote || !newNote.trim()}>
-                    {savingNote ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
+              <div className="lp-note-box">
+                <textarea className="input" rows={4} placeholder="Type your note here..." value={newNote} onChange={(e) => setNewNote(e.target.value)} autoFocus />
+                <div className="lp-chips cdd-note-acts">
+                  <button type="button" className="btn ghost sm" onClick={() => setShowNoteForm(false)}>Cancel</button>
+                  <button type="button" className="btn accent sm" onClick={handleAddNote} disabled={savingNote || !newNote.trim()}>
                     {savingNote ? "Saving..." : "Save Note"}
-                  </Button>
+                  </button>
                 </div>
               </div>
             )}
             {!internalNotes && !showNoteForm ? (
-              <EmptyState icon={<StickyNote size={20} className="text-muted-foreground" />} title="No notes yet" subtitle="Add a note to keep track of important information" cta="Add Note" onCta={() => setShowNoteForm(true)} />
+              <EmptyState icon="note" title="No notes yet" subtitle="Add a note to keep track of important information" cta="Add Note" onCta={() => setShowNoteForm(true)} />
             ) : internalNotes ? (
-              <div className="space-y-3 max-h-[300px] overflow-y-auto">
+              <ul className="lp-notes">
                 {internalNotes.split('\n\n---\n\n').map((note, index) => (
-                  <div key={index} className="bg-warning-soft p-3 rounded-lg border border-[#FDE68A]/50">
-                    <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{note}</p>
-                  </div>
+                  <li key={index}>
+                    <p>{note}</p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : null}
-          </DashCard>
+          </Card>
         </div>
       </div>
 
-      {/* ═══════════ TASK MODAL ═══════════ */}
-      {isTaskModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-card rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-center p-5 border-b">
-              <h3 className="font-semibold text-lg text-foreground">Add New Task</h3>
-              <Button variant="ghost" size="icon" onClick={() => setIsTaskModalOpen(false)}><X className="h-4 w-4" /></Button>
-            </div>
-            <div className="p-5 space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-ink-2">Task Title</label>
-                <Input placeholder="Enter task description..." value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} autoFocus />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-ink-2">Due Date</label>
-                  <Input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-ink-2">Priority</label>
-                  <select className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" value={newTaskPriority} onChange={(e) => setNewTaskPriority(e.target.value as any)}>
-                    <option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div className="p-5 bg-soft flex justify-end gap-2 border-t">
-              <Button variant="outline" onClick={() => setIsTaskModalOpen(false)}>Cancel</Button>
-              <Button className="bg-primary hover:bg-teal text-white" onClick={handleAddTask} disabled={savingTask}>
-                {savingTask ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}Add Task
-              </Button>
-            </div>
+      {/* ═══════════ TASK MODAL (template Modal) ═══════════ */}
+      <Modal
+        open={isTaskModalOpen}
+        onClose={() => setIsTaskModalOpen(false)}
+        title="Add New Task"
+        icon="check"
+        width="min(480px, calc(100vw - 32px))"
+        footer={
+          <>
+            <button type="button" className="btn ghost" onClick={() => setIsTaskModalOpen(false)}>Cancel</button>
+            <button type="button" className="btn accent" onClick={handleAddTask} disabled={savingTask}>
+              {savingTask ? "Saving…" : "Add Task"}
+            </button>
+          </>
+        }
+      >
+        <div className="form">
+          <Field label="Task Title">
+            <input className="input" placeholder="Enter task description..." value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} autoFocus={isTaskModalOpen} />
+          </Field>
+          <div className="field-row">
+            <Field label="Due Date">
+              <input className="input" type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} />
+            </Field>
+            <Field label="Priority">
+              <TSelect
+                block
+                label="Priority"
+                value={newTaskPriority}
+                onChange={(value: "High" | "Medium" | "Low") => setNewTaskPriority(value)}
+                options={[
+                  { value: "High", label: "High" },
+                  { value: "Medium", label: "Medium" },
+                  { value: "Low", label: "Low" },
+                ]}
+              />
+            </Field>
           </div>
         </div>
-      )}
+      </Modal>
 
+      {/* ═══════════ INSPECTION EDITOR ═══════════ */}
       {showInspectionDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-card shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="flex items-start justify-between gap-4 border-b p-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-card text-foreground shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="flex items-start justify-between gap-4 border-b border-border p-5">
               <div>
                 <h3 className="text-lg font-semibold text-foreground">
                   {editingInspection ? "Edit Inspection" : "New Inspection"}
@@ -1075,14 +995,7 @@ const ClientDetailContent = () => {
                   Use the same inspection workflow as the standalone inspections module.
                 </p>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setShowInspectionDialog(false);
-                  setEditingInspection(null);
-                }}
-              >
+              <Button variant="ghost" size="icon" onClick={closeInspectionDialog} aria-label="Close inspection editor">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -1090,13 +1003,9 @@ const ClientDetailContent = () => {
               <InspectionEditor
                 initialInspection={editingInspection}
                 lockedClientId={editingInspection ? undefined : id}
-                onCancel={() => {
-                  setShowInspectionDialog(false);
-                  setEditingInspection(null);
-                }}
+                onCancel={closeInspectionDialog}
                 onSuccess={() => {
-                  setShowInspectionDialog(false);
-                  setEditingInspection(null);
+                  closeInspectionDialog();
                   fetchInspections();
                 }}
               />
@@ -1106,37 +1015,22 @@ const ClientDetailContent = () => {
       )}
 
       {isMobile && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur">
-          <div className="mx-auto grid max-w-[640px] grid-cols-3 gap-2">
-            {client.primaryPhone ? (
-              <Button asChild variant="outline" className="h-11 rounded-md">
-                <a href={`tel:${client.primaryPhone}`}>
-                  <PhoneCall size={15} className="mr-2" />
-                  Call
-                </a>
-              </Button>
-            ) : (
-              <Button variant="outline" className="h-11 rounded-md" disabled>
-                <PhoneCall size={15} className="mr-2" />
-                Call
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              className="h-11 rounded-md"
-              onClick={() => setShowComposeEmail(true)}
-            >
-              <Mail size={15} className="mr-2" />
-              Email
-            </Button>
-            <Button
-              className="h-11 rounded-md bg-primary text-white hover:bg-teal"
-              onClick={() => navigate(`/client-list/${id}/edit`)}
-            >
-              <Pencil size={15} className="mr-2" />
-              Edit
-            </Button>
-          </div>
+        <div className="bulkbar lp-mobile-bulk cdd-mobile-bar">
+          {client.primaryPhone ? (
+            <a href={`tel:${client.primaryPhone}`} className="btn outline">
+              <TplIcon name="phone" size={15} /> Call
+            </a>
+          ) : (
+            <button type="button" className="btn outline" disabled>
+              <TplIcon name="phone" size={15} /> Call
+            </button>
+          )}
+          <button type="button" className="btn outline" onClick={() => setShowComposeEmail(true)}>
+            <TplIcon name="mail" size={15} /> Email
+          </button>
+          <button type="button" className="btn accent" onClick={() => navigate(`/client-list/${id}/edit`)}>
+            <TplIcon name="edit" size={15} /> Edit
+          </button>
         </div>
       )}
 
@@ -1148,7 +1042,7 @@ const ClientDetailContent = () => {
         clientId={client.id}
         onSent={fetchEmails}
       />
-    </div>
+    </TplPage>
   );
 };
 

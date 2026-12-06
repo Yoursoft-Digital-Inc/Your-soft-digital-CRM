@@ -8,7 +8,7 @@ export const PL_POPOVER_SURFACE =
 
 /** One row in a menu or list of options. */
 export const PL_MENU_ITEM =
-  "relative flex min-h-[var(--pl-h-menu-item)] w-full cursor-default select-none items-center gap-[calc(11px*var(--pl-z))] rounded-[var(--pl-rz-btn-sm)] px-[calc(12px*var(--pl-z))] text-[length:var(--pl-fs)] font-[550] text-pl-ink-2 outline-none transition-colors duration-150 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 focus:bg-pl-soft focus:text-pl-ink data-[highlighted]:bg-pl-soft data-[highlighted]:text-pl-ink [&_svg]:size-[var(--pl-icon)] [&_svg]:shrink-0 [&_svg]:text-pl-muted [&_svg]:transition-colors focus:[&_svg]:text-pl-accent data-[highlighted]:[&_svg]:text-pl-accent";
+  "relative flex min-h-[var(--pl-h-menu-item)] w-full cursor-default select-none items-center gap-[calc(11px*var(--pl-z))] rounded-[var(--pl-rz-btn-sm)] px-[calc(12px*var(--pl-z))] text-[length:var(--pl-fs)] font-[550] text-pl-ink-2 outline-none transition-colors duration-150 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 focus:bg-pl-soft focus:text-pl-ink data-[highlighted]:bg-pl-soft data-[highlighted]:text-pl-ink [&_svg]:size-[var(--pl-icon)] [&_svg]:shrink-0 [&_svg]:text-pl-muted [&_svg]:transition-colors focus:[&_svg]:text-pl-accent-text data-[highlighted]:[&_svg]:text-pl-accent-text";
 
 /** Small uppercase heading inside a menu. */
 export const PL_MENU_LABEL =

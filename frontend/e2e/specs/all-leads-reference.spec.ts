@@ -103,7 +103,9 @@ test("matches the reference leads workspace and keeps lead controls functional",
 
   await expect(page.getByTestId("all-leads-command-bar").getByRole("button", { name: /Add Lead/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add Lead", exact: true })).toHaveCount(1);
-  await page.getByTestId("demo-create-lead-toolbar").click();
+  // On desktop the workspace header owns "Add Lead"; the page button is mobile-only.
+  await expect(page.getByTestId("demo-create-lead-toolbar")).toBeHidden();
+  await page.getByTestId("workspace-command-bar").getByRole("button", { name: "Add Lead", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Add New Lead" })).toBeVisible();
 });
@@ -116,7 +118,7 @@ test("keeps the critical leads surface within a mobile viewport", async ({ page 
   await expect(page.getByRole("heading", { name: "All Leads", exact: true })).toBeVisible();
   await expect(page.getByLabel("Search leads, clients, companies")).toBeVisible();
   await expect(page.getByTestId("demo-create-lead-toolbar")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add Lead", exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("all-leads-page").getByRole("button", { name: "Add Lead", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add", exact: true })).toHaveCount(1);
 
   const bounds = await page.locator("body").evaluate((element) => ({

@@ -121,6 +121,13 @@
   background: var(--soft);
 }
 
+/* The workspace header owns the desktop create action; keep the page action for mobile. */
+@media (min-width: 768px) {
+  .pl-tpl .all-leads-page .btn.lp-add-mobile {
+    display: none;
+  }
+}
+
 /* page actions: full labels on wide screens, short ones on phones */
 .pl-tpl .all-leads-page .lp-show-sm {
   display: none;

@@ -83,8 +83,13 @@ export const routeCopy = (pathname: string) => {
   if (path.startsWith("/profile")) return { placeholder: "Search or type a command...", action: "", intent: "save" as const, hideAction: true, showPriority: false };
   // Appearance changes apply at once on this device; there is nothing to save.
   if (path.startsWith("/settings/appearance")) return { placeholder: "Search anything...", action: "", intent: "save" as const, hideAction: true, showPriority: false };
+  // WhatsApp settings say plainly that WhatsApp is unavailable; there is nothing to save.
+  if (path === "/settings/integrations" || path.startsWith("/settings/integrations/") || path.startsWith("/integrations/whatsapp")) return { placeholder: "Search anything...", action: "", intent: "save" as const, hideAction: true, showPriority: false };
   if (path.startsWith("/settings")) return { placeholder: "Search anything...", action: "Save Changes", intent: "save" as const, showPriority: false };
-  if (path.includes("integrations")) return { placeholder: "Search integrations, apps...", action: "Connect App", intent: "create" as const };
+  // The catalog page listens for this event and brings the app grid into view;
+  // provider detail pages (e.g. Stripe) carry their own connect button.
+  if (path === "/workspace/integrations" || path === "/integrations") return { placeholder: "Search integrations, apps...", action: "Connect App", intent: "create" as const, primaryEvent: "zodo:integrations-connect", showPriority: false };
+  if (path.includes("integrations")) return { placeholder: "Search integrations, apps...", action: "", intent: "create" as const, hideAction: true, showPriority: false };
   if (path.startsWith("/filemanager")) return {
     placeholder: "Search files and folders...",
     action: "Sync",

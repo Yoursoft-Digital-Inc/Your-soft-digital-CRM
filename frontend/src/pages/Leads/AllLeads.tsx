@@ -4979,8 +4979,9 @@ const AllLeads = () => {
         >
           <TplIcon name="download" size={17} /> Export CSV
         </button>
+        {/* The workspace header owns the desktop "Add Lead" action; this one shows on mobile only. */}
         {canCreateLeads ? (
-          <button type="button" className="btn accent" data-testid="demo-create-lead-toolbar" onClick={openNewLead}>
+          <button type="button" className="btn accent lp-add-mobile" data-testid="demo-create-lead-toolbar" onClick={openNewLead}>
             <TplIcon name="userPlus" size={17} />
             <span className="lp-hide-sm">Add lead</span>
             <span className="lp-show-sm">Add</span>

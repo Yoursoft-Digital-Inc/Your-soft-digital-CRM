@@ -108,3 +108,9 @@
 .pl-tpl .table-wrap {
   position: relative;
 }
+
+/* Zodo theme: tag hues (--hc) are bright logo colours; mix them with ink so
+   the tag text stays readable on its light tint. */
+.pl-tpl .co-tag {
+  color: color-mix(in srgb, var(--hc) 55%, var(--ink));
+}

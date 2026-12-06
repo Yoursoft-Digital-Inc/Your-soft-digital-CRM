@@ -65,9 +65,9 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
 import { getExpenses, createExpense, updateExpense, deleteExpense, approveExpense } from "@/features/expenses";
-import { Card, PageHead, Progress, Ring, Segmented } from "@/components/planora/tpl/ui";
+import { Card, PageHead, Progress, Segmented } from "@/components/planora/tpl/ui";
 import Illustration from "@/components/planora/tpl/Illustrations";
-import { Button as TplButton, FinCard, FinChip, FinLoading, FinPage, FinSearch, FinToolbar, Icon, type FinTone } from "./finance-tpl/kit";
+import { Button as TplButton, FinCard, FinChip, FinEmpty, FinLoading, FinPage, FinSearch, FinToolbar, Icon, type FinTone } from "./finance-tpl/kit";
 import "./expenses-planora.css";
 import {
   Bell,
@@ -171,8 +171,6 @@ interface ExpenseCategory {
   name: string;
   icon: LucideIcon;
   color: string;
-  budget?: number;
-  spent?: number;
 }
 
 interface ExpenseStats {
@@ -187,27 +185,19 @@ interface ExpenseStats {
   profitChange: number;
 }
 
-interface BudgetItem {
-  category: string;
-  budget: number;
-  spent: number;
-  remaining: number;
-  percentage: number;
-}
-
 // ============================================
 // CONSTANTS & DATA
 // ============================================
 
 const expenseCategories: ExpenseCategory[] = [
-  { id: "travel", name: "Travel & Transport", icon: Plane, color: "#3B82F6", budget: 5000, spent: 3200 },
-  { id: "meals", name: "Meals & Entertainment", icon: Utensils, color: "#F97316", budget: 2000, spent: 1450 },
-  { id: "office", name: "Office Supplies", icon: Briefcase, color: "#8B5CF6", budget: 1500, spent: 890 },
-  { id: "software", name: "Software & Tools", icon: Monitor, color: "#1264ff", budget: 3000, spent: 2100 },
-  { id: "utilities", name: "Utilities", icon: Zap, color: "#EAB308", budget: 1000, spent: 750 },
-  { id: "marketing", name: "Marketing", icon: TrendingUp, color: "#EC4899", budget: 4000, spent: 2800 },
-  { id: "rent", name: "Rent & Facilities", icon: Building2, color: "#6B7280", budget: 8000, spent: 8000 },
-  { id: "other", name: "Other", icon: Receipt, color: "#64748B", budget: 1500, spent: 600 },
+  { id: "travel", name: "Travel & Transport", icon: Plane, color: "#3B82F6" },
+  { id: "meals", name: "Meals & Entertainment", icon: Utensils, color: "#F97316" },
+  { id: "office", name: "Office Supplies", icon: Briefcase, color: "#8B5CF6" },
+  { id: "software", name: "Software & Tools", icon: Monitor, color: "#1264ff" },
+  { id: "utilities", name: "Utilities", icon: Zap, color: "#EAB308" },
+  { id: "marketing", name: "Marketing", icon: TrendingUp, color: "#EC4899" },
+  { id: "rent", name: "Rent & Facilities", icon: Building2, color: "#6B7280" },
+  { id: "other", name: "Other", icon: Receipt, color: "#64748B" },
 ];
 
 const paymentMethods = [
@@ -1200,66 +1190,79 @@ const ExpenseDetailsDialog = ({
 // BUDGET OVERVIEW COMPONENT
 // ============================================
 
-const getBudgetSummary = () => {
-  const budgetItems: BudgetItem[] = expenseCategories
-    .filter((c) => c.budget)
-    .map((c) => ({
-      category: c.name,
-      budget: c.budget!,
-      spent: c.spent!,
-      remaining: c.budget! - c.spent!,
-      percentage: Math.round((c.spent! / c.budget!) * 100),
-    }));
-  const totalBudget = budgetItems.reduce((acc, b) => acc + b.budget, 0);
-  const totalSpent = budgetItems.reduce((acc, b) => acc + b.spent, 0);
-  const totalPercentage = Math.round((totalSpent / totalBudget) * 100);
-  return { budgetItems, totalBudget, totalSpent, totalPercentage };
+// No budget is stored for this workspace, so the card shows the current
+// month's spending by category from the loaded expenses (rejected ones
+// excluded) instead of inventing budget limits.
+const currentMonthLabel = (now = new Date()) =>
+  now.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
+
+const getMonthlySpending = (expenses: Expense[], now = new Date()) => {
+  const inMonth = expenses.filter((e) => {
+    if (e.status === "rejected") return false;
+    const date = new Date(e.date);
+    return !Number.isNaN(date.getTime()) && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+  });
+  const totals = new Map<string, number>();
+  for (const e of inMonth) {
+    const id = getCategoryInfo(e.category).id;
+    totals.set(id, (totals.get(id) ?? 0) + (Number(e.amount) || 0));
+  }
+  const totalSpent = Array.from(totals.values()).reduce((acc, value) => acc + value, 0);
+  const items = Array.from(totals.entries())
+    .map(([id, spent]) => ({
+      category: getCategoryInfo(id),
+      spent,
+      share: totalSpent > 0 ? Math.round((spent / totalSpent) * 100) : 0,
+    }))
+    .sort((a, b) => b.spent - a.spent);
+  return { items, totalSpent, count: inMonth.length };
 };
 
-const BudgetOverview = () => {
-  const { budgetItems, totalBudget, totalSpent, totalPercentage } = getBudgetSummary();
-  const tone = totalPercentage > 90 ? "var(--red)" : totalPercentage > 75 ? "var(--amber)" : "var(--green)";
+const BudgetOverview = ({ expenses, loading }: { expenses: Expense[]; loading: boolean }) => {
+  const monthLabel = currentMonthLabel();
+  const { items, totalSpent, count } = getMonthlySpending(expenses);
 
   return (
-    <FinCard title="Monthly Budget Overview" sub="January 2024" className="exp-budget" d={320}>
-      <div className="exp-budget-head">
-        <Ring value={Math.min(totalPercentage, 100) / 100} size={92} stroke={9} color={tone}>
-          <b className="ct-ring-val">{totalPercentage}%</b>
-        </Ring>
-        <div className="exp-budget-total">
-          <strong>{formatCurrency(totalSpent)}</strong>
-          <small>of {formatCurrency(totalBudget)}</small>
-          <span className={cn(totalSpent > totalBudget ? "fin-text-red" : "fin-text-green")}>
-            {formatCurrency(totalBudget - totalSpent)} remaining
-          </span>
-        </div>
-      </div>
-
-      <div className="exp-budget-list">
-        {budgetItems.map((item) => {
-          const category = expenseCategories.find((c) => c.name === item.category)!;
-          const isOverBudget = item.spent > item.budget;
-          const itemTone = isOverBudget ? "var(--red)" : category.color;
-
-          return (
-            <div key={item.category} className="exp-budget-row">
-              <span className="ct-kpi-ic fin-row-ic" style={{ "--kc": category.color } as CSSProperties}>
-                <category.icon size={16} />
-              </span>
-              <div className="exp-budget-body">
-                <div className="exp-budget-line">
-                  <span className="fin-clip">{item.category}</span>
-                  <small>{formatCurrency(item.spent)} / {formatCurrency(item.budget)}</small>
-                </div>
-                <Progress value={Math.min(item.percentage, 100)} color={itemTone} />
-              </div>
-              <FinChip tone={isOverBudget ? "red" : item.percentage > 75 ? "amber" : "green"} dot={false}>
-                {item.percentage}%
-              </FinChip>
+    <FinCard title="Monthly Spending" sub={monthLabel} className="exp-budget" d={320}>
+      {loading ? (
+        <FinLoading label="Loading spending..." />
+      ) : count === 0 ? (
+        <FinEmpty
+          icon="pie"
+          title={`No expenses logged for ${monthLabel}`}
+          body="No budget is set for this workspace. Spending by category appears here once expenses are recorded this month."
+        />
+      ) : (
+        <>
+          <div className="exp-budget-head">
+            <div className="exp-budget-total">
+              <strong>{formatCurrency(totalSpent)}</strong>
+              <small>{count} {count === 1 ? "expense" : "expenses"} this month, rejected excluded</small>
+              <small>No budget is set, so categories show their share of this month's spending.</small>
             </div>
-          );
-        })}
-      </div>
+          </div>
+
+          <div className="exp-budget-list">
+            {items.map(({ category, spent, share }) => (
+              <div key={category.id} className="exp-budget-row">
+                <span className="ct-kpi-ic fin-row-ic" style={{ "--kc": category.color } as CSSProperties}>
+                  <category.icon size={16} />
+                </span>
+                <div className="exp-budget-body">
+                  <div className="exp-budget-line">
+                    <span className="fin-clip">{category.name}</span>
+                    <small>{formatCurrency(spent)}</small>
+                  </div>
+                  <Progress value={share} color={category.color} />
+                </div>
+                <FinChip tone="neutral" dot={false}>
+                  {share}%
+                </FinChip>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </FinCard>
   );
 };
@@ -1626,7 +1629,6 @@ const Expenses = () => {
     const now = new Date();
     return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear() ? sum + (Number(e.amount) || 0) : sum;
   }, 0);
-  const budgetUsed = getBudgetSummary().totalPercentage;
   const openCreate = () => {
     setCurrentExpense(null);
     setIsFormOpen(true);
@@ -1679,7 +1681,7 @@ const Expenses = () => {
           <StatCard title="Total Expenses" value={formatCurrency(loadedTotal)} changeLabel={`${expenses.length} recorded`} icon="receipt" color="teal" />
           <StatCard title="Pending Approvals" value={pendingCount} changeLabel="awaiting review" icon="clock" color="gold" delay={0.08} />
           <StatCard title="This Month" value={formatCurrency(thisMonthTotal)} changeLabel="logged this month" icon="calendar" color="blue" delay={0.16} />
-          <StatCard title="Budget Used" value={`${budgetUsed}%`} changeLabel="of the monthly budget" icon="pie" color="purple" delay={0.24} />
+          <StatCard title="Approved" value={approvedCount} changeLabel="approved expenses" icon="checkCircle" color="purple" delay={0.24} />
         </div>
 
         {/* Main Content */}
@@ -1832,7 +1834,7 @@ const Expenses = () => {
           </FinCard>
 
           {/* Sidebar - Budget Overview */}
-          <BudgetOverview />
+          <BudgetOverview expenses={expenses} loading={loading} />
         </div>
       </FinPage>
 

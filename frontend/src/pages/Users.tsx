@@ -257,17 +257,18 @@ function getRelativeTime(dateString?: string | null): string {
 }
 
 function getStatusColor(status: UserStatus) {
+  // Theme tokens, so the badges read in light and dark mode with any accent.
   switch (status) {
     case "active":
-      return { bg: "bg-green-50", text: "text-green-600", dot: "bg-green-500" };
+      return { bg: "bg-success-soft", text: "text-success-ink", dot: "bg-success" };
     case "inactive":
-      return { bg: "bg-slate-50", text: "text-slate-500", dot: "bg-slate-400" };
+      return { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground" };
     case "pending":
-      return { bg: "bg-amber-50", text: "text-amber-600", dot: "bg-amber-500" };
+      return { bg: "bg-warning-soft", text: "text-warning-ink", dot: "bg-warning" };
     case "suspended":
-      return { bg: "bg-red-50", text: "text-red-600", dot: "bg-red-500" };
+      return { bg: "bg-destructive-soft", text: "text-destructive-ink", dot: "bg-destructive" };
     default:
-      return { bg: "bg-slate-50", text: "text-slate-500", dot: "bg-slate-400" };
+      return { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground" };
   }
 }
 
@@ -291,7 +292,7 @@ function getRoleVisual(roleName?: string | null): {
     || normalized.includes("supervisor")
     || normalized.includes("head")
   ) {
-    return { color: "hsl(var(--primary))", icon: ShieldCheck };
+    return { color: "hsl(var(--primary-ink))", icon: ShieldCheck };
   }
 
   if (
@@ -302,7 +303,7 @@ function getRoleVisual(roleName?: string | null): {
     return { color: "hsl(var(--muted-foreground))", icon: Eye };
   }
 
-  return { color: "hsl(var(--primary))", icon: User };
+  return { color: "hsl(var(--primary-ink))", icon: User };
 }
 
 function toUiStatus(user: WorkspaceUserEntity): UserStatus {

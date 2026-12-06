@@ -32,12 +32,12 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         day: cn(buttonVariants({ variant: "ghost" }), "h-9 w-9 p-0 font-normal aria-selected:opacity-100"),
         day_range_end: "day-range-end",
         day_selected:
-          "bg-pl-accent text-white shadow-accent hover:bg-pl-accent hover:text-white focus:bg-pl-accent focus:text-white",
-        day_today: "bg-pl-accent-soft font-bold text-pl-accent",
+          "bg-pl-accent text-pl-on-accent shadow-accent hover:bg-pl-accent hover:text-pl-on-accent focus:bg-pl-accent focus:text-pl-on-accent",
+        day_today: "bg-pl-accent-soft font-bold text-pl-accent-text",
         day_outside:
           "day-outside text-muted-foreground opacity-50 aria-selected:bg-pl-accent-soft/50 aria-selected:text-pl-muted aria-selected:opacity-30",
         day_disabled: "text-muted-foreground opacity-50",
-        day_range_middle: "aria-selected:bg-pl-accent-soft aria-selected:text-pl-accent",
+        day_range_middle: "aria-selected:bg-pl-accent-soft aria-selected:text-pl-accent-text",
         day_hidden: "invisible",
         ...classNames,
       }}

@@ -153,6 +153,10 @@
   background: var(--red);
   color: #fff;
 }
+.dark .pl-tpl .chip.priority.urgent {
+  /* the dark-mode red is a light shade: dark ink keeps it readable */
+  color: var(--red-950);
+}
 
 /* Filters popover: long lists scroll */
 .pl-tpl .tfilters-pop {

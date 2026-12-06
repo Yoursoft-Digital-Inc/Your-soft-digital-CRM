@@ -1264,7 +1264,7 @@ const InspectionEditor = ({
                         variant={activeTab === tab.id ? "default" : "outline"}
                         size="sm"
                         onClick={() => handleTabSelect(tab.id)}
-                        className={activeTab === tab.id ? "bg-primary text-white hover:bg-primary" : ""}
+                        className={activeTab === tab.id ? "bg-primary text-primary-foreground hover:bg-primary" : ""}
                     >
                         {tab.label}
                     </Button>
@@ -1409,12 +1409,12 @@ const InspectionEditor = ({
                     Save Draft
                 </Button>
                 {isSchedulingTab ? (
-                    <Button type="button" onClick={() => void handleSubmit(true)} disabled={saving} className="gap-2 bg-primary text-white hover:bg-primary">
+                    <Button type="button" onClick={() => void handleSubmit(true)} disabled={saving} className="gap-2 bg-primary text-primary-foreground hover:bg-primary">
                         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                         Save & Complete
                     </Button>
                 ) : (
-                    <Button type="button" onClick={handleNextTab} disabled={saving || activeTabIndex === INSP_TABS.length - 1} className="gap-2 bg-primary text-white hover:bg-primary">
+                    <Button type="button" onClick={handleNextTab} disabled={saving || activeTabIndex === INSP_TABS.length - 1} className="gap-2 bg-primary text-primary-foreground hover:bg-primary">
                         Next
                         <ArrowRight className="h-4 w-4" />
                     </Button>

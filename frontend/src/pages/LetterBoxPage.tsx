@@ -1216,7 +1216,7 @@ const ComposeEmailDialog = ({
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-white rounded-md" onClick={handleSend} disabled={isSending}>
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md" onClick={handleSend} disabled={isSending}>
                   <Send size={16} className="mr-2" />
                   {isSending ? "Sending..." : "Send"}
                   <ChevronDown size={14} className="ml-2" />

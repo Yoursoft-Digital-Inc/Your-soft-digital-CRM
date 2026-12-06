@@ -312,7 +312,7 @@ const normalizeLookupKey = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, " ");
 
 const pickTagColor = (tagName: string): string => {
-  const palette = ["#5b4bd5", "#6637F4", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"];
+  const palette = ["#0979A0", "#01ACE2", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"];
   const hash = [...tagName].reduce((total, char) => total + char.charCodeAt(0), 0);
   return palette[hash % palette.length];
 };
@@ -1531,7 +1531,7 @@ const Pipeline = () => {
         <MobileCreateFab
           onClick={() => openAddLeadDialog(null)}
           ariaLabel="Add Lead"
-          className="bg-primary shadow-[0_16px_36px_rgba(102,55,244,0.35)] hover:bg-primary/90"
+          className="bg-primary shadow-[0_16px_36px_rgba(1,172,226,0.35)] hover:bg-primary/90"
           disabled={!canCreateLeads}
         >
           <Plus size={22} />

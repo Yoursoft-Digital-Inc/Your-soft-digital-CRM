@@ -1005,7 +1005,7 @@ export default function ServicesPage() {
                 <RefreshCw size={16} className="mr-2" /> Refresh
               </Button>
               <Button
-                className="bg-primary hover:bg-primary/90 text-white rounded-md"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                 onClick={() => setShowCreateDialog(true)}
               >
                 <Plus size={16} className="mr-2" /> Add Service
@@ -1124,7 +1124,7 @@ export default function ServicesPage() {
               </p>
               {!searchQuery && statusFilter === "all" && categoryFilter === "all" && (
                 <Button
-                  className="bg-primary hover:bg-primary/90 text-white rounded-md"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                   onClick={() => setShowCreateDialog(true)}
                 >
                   <Plus size={16} className="mr-2" /> Create Service
@@ -1215,7 +1215,7 @@ export default function ServicesPage() {
                         size="icon"
                         className={cn(
                           "h-8 w-8 rounded-md text-xs",
-                          p === page && "bg-primary hover:bg-primary/90 text-white"
+                          p === page && "bg-primary hover:bg-primary/90 text-primary-foreground"
                         )}
                         onClick={() => setPage(p)}
                       >

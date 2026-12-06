@@ -813,7 +813,7 @@ const AddClientPage = () => {
                           onChange={handleImageChange}
                           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         />
-                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center pointer-events-none">
+                        <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary text-primary-foreground rounded-lg flex items-center justify-center pointer-events-none">
                           <Upload size={14} />
                         </div>
                       </div>

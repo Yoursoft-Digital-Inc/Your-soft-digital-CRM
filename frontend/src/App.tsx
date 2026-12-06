@@ -36,6 +36,7 @@ import {
   triggerSaveUiAction,
 } from "@/lib/app-shortcuts";
 import {
+  isDeviceFollowingSystemTheme,
   normalizeWorkspaceTheme,
   readStoredWorkspaceTheme,
   syncLegacyThemeStorage,
@@ -152,6 +153,11 @@ const WorkspaceThemeSync = () => {
   const accessToken = getAccessToken();
 
   useEffect(() => {
+    // Settings › Appearance › System: this device follows the OS colour scheme.
+    if (isDeviceFollowingSystemTheme()) {
+      setTheme("system");
+      return;
+    }
     const storedTheme = readStoredWorkspaceTheme();
     if (!storedTheme) {
       return;
@@ -173,7 +179,7 @@ const WorkspaceThemeSync = () => {
     // A choice made from the workspace header is authoritative on this device.
     // The backend setting remains the fallback for a first visit with no saved
     // browser preference.
-    if (!accessToken || readStoredWorkspaceTheme()) {
+    if (!accessToken || readStoredWorkspaceTheme() || isDeviceFollowingSystemTheme()) {
       return;
     }
 
@@ -1377,7 +1383,7 @@ const AppRoutes = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey={WORKSPACE_THEME_STORAGE_KEY}>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem storageKey={WORKSPACE_THEME_STORAGE_KEY}>
       <TooltipProvider>
         <Toaster />
         <Sonner />

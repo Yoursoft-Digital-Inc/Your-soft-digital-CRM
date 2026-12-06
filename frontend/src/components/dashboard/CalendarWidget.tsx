@@ -176,7 +176,7 @@ export function CalendarWidget() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => navigate("/bookings/new")}
-            className="flex items-center gap-2 px-3 py-1.5 bg-primary text-white text-xs font-medium rounded-lg hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-lg hover:bg-primary/90 transition-colors"
           >
             <Plus size={14} />
             Add Event
@@ -220,7 +220,7 @@ export function CalendarWidget() {
               const hasMeeting = eventDays.has(date);
 
               return (
-                <motion.button key={date} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }} onClick={() => setSelectedDate(date)} className={cn("h-10 w-full flex flex-col items-center justify-center rounded-lg text-sm font-medium transition-all relative", isSelected ? "bg-primary text-white" : isToday ? "bg-primary/10 text-foreground" : "text-ink-2 hover:bg-white/5")}>
+                <motion.button key={date} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }} onClick={() => setSelectedDate(date)} className={cn("h-10 w-full flex flex-col items-center justify-center rounded-lg text-sm font-medium transition-all relative", isSelected ? "bg-primary text-primary-foreground" : isToday ? "bg-primary/10 text-foreground" : "text-ink-2 hover:bg-white/5")}>
                   {date}
                   {hasMeeting && !isSelected && (
                     <div className="absolute bottom-1.5 flex gap-0.5">

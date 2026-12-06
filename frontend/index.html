@@ -51,7 +51,8 @@
       }
       if (!isPublic) {
         try {
-          if (window.localStorage.getItem("zodo-workspace-theme") === "dark") {
+          var followsSystem = window.localStorage.getItem("zodo-device-theme") === "system";
+          if (followsSystem ? window.matchMedia("(prefers-color-scheme: dark)").matches : window.localStorage.getItem("zodo-workspace-theme") === "dark") {
             document.documentElement.classList.add("dark");
           }
         } catch (_error) {

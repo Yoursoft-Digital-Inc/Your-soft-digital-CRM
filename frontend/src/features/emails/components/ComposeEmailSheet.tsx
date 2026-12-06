@@ -550,7 +550,7 @@ export function ComposeEmailSheet({
             </Button>
             <Button
               type="button"
-              className="bg-primary hover:bg-teal text-white gap-2"
+              className="bg-primary hover:bg-teal text-primary-foreground gap-2"
               onClick={handleSend}
               disabled={
                 isSending ||

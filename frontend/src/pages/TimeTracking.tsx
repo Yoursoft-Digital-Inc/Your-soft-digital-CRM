@@ -223,7 +223,7 @@ export default function TimeTrackingPage() {
                   setEditingEntry(null);
                   setShowAddDialog(true);
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-md font-medium hover:bg-primary/90 transition-all "
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md font-medium hover:bg-primary/90 transition-all "
               >
                 <Plus size={18} />
                 Add Entry

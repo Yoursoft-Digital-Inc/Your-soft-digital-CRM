@@ -15,7 +15,7 @@ import "./lead-sources-planora.css";
 // ── LABEL & COLOR MAPS ─────────────────────────────────────────
 const sourceTypeColors: Record<string, string> = {
     COLD_CALL: "#6366F1", EMAIL_CAMPAIGN: "#EC4899", GOOGLE_ADS: "#4285F4", REFERRAL: "#10B981",
-    SOCIAL_MEDIA: "#3B82F6", TRADE_SHOW: "#F59E0B", WALK_IN: "#8B5CF6", WEBSITE: "#6637F4",
+    SOCIAL_MEDIA: "#3B82F6", TRADE_SHOW: "#F59E0B", WALK_IN: "#8B5CF6", WEBSITE: "#01ACE2",
 };
 const sourceTypeLabels: Record<string, string> = {
     COLD_CALL: "Cold Call", EMAIL_CAMPAIGN: "Email Campaign", GOOGLE_ADS: "Google Ads",

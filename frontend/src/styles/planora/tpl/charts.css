@@ -229,7 +229,7 @@
 }
 .pl-tpl .donut-seg.hot {
   stroke-width: 34;
-  filter: drop-shadow(0 6px 10px rgba(30, 30, 80, 0.18));
+  filter: drop-shadow(0 6px 10px rgba(0, 54, 73, 0.18));
 }
 .pl-tpl .donut-center {
   position: absolute;
@@ -476,7 +476,7 @@
   place-items: center;
   background: color-mix(in srgb, var(--accent) calc(var(--o) * 100%), var(--accent-2));
   opacity: calc(0.45 + var(--o) * 0.55);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 13px;
   transform-origin: center;
   animation: tpl-fillIn 1s var(--ease) both;

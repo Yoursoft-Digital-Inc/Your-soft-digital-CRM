@@ -40,7 +40,7 @@
   place-items: center;
   margin-bottom: 10px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .wk-ic.green {
   background: var(--green-bg);
@@ -124,7 +124,7 @@
 }
 .pl-tpl .flow-node.trigger .flow-ic {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--shadow-accent);
 }
 .pl-tpl .flow-node small {
@@ -135,7 +135,7 @@
 }
 .pl-tpl .flow-node.active .flow-ic {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: inset 0 0 0 2px var(--accent);
   transform: scale(1.12);
   --pc: var(--accent);
@@ -322,7 +322,7 @@
   place-items: center;
   flex-shrink: 0;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   transition:
     background-color 0.3s,
     color 0.3s;
@@ -456,12 +456,12 @@
 }
 .pl-tpl .wb-trigger.on {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .pl-tpl .wb-trigger.on span {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .wb-steps {
   list-style: none;
@@ -495,7 +495,7 @@
   font-size: 11px;
   font-weight: 800;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .wb-steps li svg {
   color: var(--muted);
@@ -540,7 +540,7 @@
 }
 .pl-tpl .wb-add button:not(:disabled):hover {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .pl-tpl .wb-add button:not(:disabled):active {

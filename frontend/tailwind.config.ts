@@ -13,6 +13,14 @@ export default {
       },
     },
     extend: {
+      // Zodo logo colours are bright: text in the primary hue uses the darker
+      // --primary-ink shade (blue-700 light, blue-300 dark) to keep AA contrast.
+      textColor: {
+        primary: {
+          DEFAULT: "hsl(var(--primary-ink) / <alpha-value>)",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+      },
       fontFamily: {
         sans: ['var(--font-sans)'],
       },

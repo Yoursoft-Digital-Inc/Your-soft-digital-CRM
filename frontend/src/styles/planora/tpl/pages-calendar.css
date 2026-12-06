@@ -53,7 +53,7 @@
 }
 .pl-tpl .cl-arrow:hover {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cl-arrow:active {
   transform: scale(0.88);
@@ -159,12 +159,12 @@
     transform 0.35s var(--spring);
 }
 .pl-tpl .cl-mc.today .cl-num {
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: inset 0 0 0 1.6px var(--accent);
 }
 .pl-tpl .cl-mc.on .cl-num {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
   transform: scale(1.05);
 }
@@ -266,11 +266,11 @@
     color 0.25s;
 }
 .pl-tpl .cl-wd.today strong {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cl-wd.on strong {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .cl-wbody {
   position: relative;
@@ -321,7 +321,7 @@
   transform: translateY(-1px);
   box-shadow:
     inset 3px 0 0 var(--tc),
-    0 12px 24px -14px rgba(30, 30, 80, 0.45);
+    0 12px 24px -14px rgba(0, 54, 73, 0.45);
 }
 .pl-tpl .cl-wev strong {
   display: block;
@@ -407,7 +407,7 @@
 }
 .pl-tpl .cl-agroup.today .cl-adate {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .cl-agroup.today .cl-adate small {
   color: rgba(255, 255, 255, 0.82);
@@ -439,7 +439,7 @@
 }
 .pl-tpl .cl-ev:hover {
   border-color: color-mix(in srgb, var(--tc) 40%, var(--line));
-  box-shadow: 0 14px 28px -20px rgba(60, 58, 140, 0.45);
+  box-shadow: 0 14px 28px -20px rgba(0, 74, 100, 0.45);
   transform: translateY(-1px);
 }
 .pl-tpl .cl-ev-ic {
@@ -522,7 +522,7 @@
   place-items: center;
   flex-shrink: 0;
   background: var(--card);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cl-free p {
   font-size: 12px;

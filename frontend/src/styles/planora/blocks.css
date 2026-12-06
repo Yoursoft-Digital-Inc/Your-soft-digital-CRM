@@ -198,7 +198,7 @@
   padding: 0 calc(10px * var(--pl-z)) 0 calc(6px * var(--pl-z));
   border-radius: calc(11px * var(--pl-z));
   background: var(--pl-accent-soft);
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
   font-size: var(--pl-fs-sm);
   font-weight: 650;
   transition: background-color 0.2s;
@@ -228,7 +228,7 @@
 [data-state='active'] > .pl-count,
 .is-on > .pl-count {
   background: var(--pl-accent-soft);
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
 }
 
 /* bulk selection bar (ui.css .bulkbar) */
@@ -240,7 +240,7 @@
   margin-bottom: calc(14px * var(--pl-z));
   border-radius: var(--pl-rz-seg);
   background: var(--pl-accent-soft);
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
   font-weight: 650;
   font-size: calc(13px * var(--pl-z));
   animation: pl-rise 0.4s var(--pl-ease) both;
@@ -388,7 +388,7 @@
 }
 .pl-pg.is-on {
   background: var(--pl-accent);
-  color: #fff;
+  color: var(--pl-on-accent);
 }
 .pl-pg-nav:disabled {
   opacity: 0.35;
@@ -414,7 +414,7 @@
   display: grid;
   place-items: center;
   background: var(--pl-accent-soft);
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
   margin-bottom: calc(4px * var(--pl-z));
 }
 .pl-empty-ic svg {
@@ -572,7 +572,7 @@
 }
 .pl-lane-add:hover {
   background: var(--pl-soft);
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
 }
 .pl-lane-add svg {
   width: calc(15px * var(--pl-z));
@@ -589,7 +589,7 @@
   border-radius: calc(18px * var(--pl-z));
   background: var(--pl-card);
   border: 1px solid var(--pl-line);
-  box-shadow: 0 1px 2px rgba(23, 25, 58, 0.03), 0 10px 24px -20px rgba(60, 58, 140, 0.45);
+  box-shadow: 0 1px 2px rgba(16, 26, 33, 0.03), 0 10px 24px -20px rgba(60, 58, 140, 0.45);
   color: var(--pl-ink);
   text-align: left;
   transition: transform 0.4s var(--pl-spring), box-shadow 0.3s var(--pl-ease), opacity 0.2s, border-color 0.2s;
@@ -960,12 +960,12 @@
 }
 .pl-main .crm-toolbar-button-primary {
   background: var(--pl-accent);
-  color: #fff;
+  color: var(--pl-on-accent);
   box-shadow: var(--pl-shadow-accent);
 }
 .pl-main .crm-toolbar-button-primary:hover {
   background: var(--pl-accent-deep);
-  color: #fff;
+  color: var(--pl-on-accent);
 }
 .pl-main .crm-toolbar-button-secondary {
   background: var(--pl-card);
@@ -974,7 +974,7 @@
 }
 .pl-main .crm-toolbar-button-secondary:hover {
   background: var(--pl-card);
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
   box-shadow: inset 0 0 0 1.5px var(--pl-accent-line);
 }
 .pl-main .crm-toolbar-icon-button {
@@ -1097,7 +1097,7 @@
   transform: scaleX(1);
 }
 .pl-step.is-cur {
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
 }
 button.pl-step:hover {
   color: var(--pl-ink);

@@ -18,7 +18,7 @@
 }
 .pl-tpl .fmx-crumbs button:hover,
 .pl-tpl .fmx-crumbs button.on {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .fmx-crumbs button.on {
   font-weight: 700;
@@ -107,7 +107,7 @@
   font-size: 13px;
   font-weight: 800;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .fmx-owner > div {
   min-width: 0;
@@ -231,7 +231,7 @@
   place-items: center;
   border-radius: 20px;
   background: color-mix(in srgb, var(--ft, var(--accent)) 14%, var(--card));
-  color: var(--ft, var(--accent));
+  color: var(--ft, var(--accent-text));
 }
 .pl-tpl .fmx-ext {
   position: absolute;
@@ -243,7 +243,7 @@
   font-weight: 800;
   letter-spacing: 0.4px;
   background: var(--card);
-  color: var(--ft, var(--accent));
+  color: var(--ft, var(--accent-text));
 }
 .pl-tpl .fmx-check,
 .pl-tpl .fmx-menu {

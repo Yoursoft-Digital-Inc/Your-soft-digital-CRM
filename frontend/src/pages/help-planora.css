@@ -33,7 +33,7 @@
   color: var(--ink);
 }
 .pl-tpl .rhc-hero h2 span {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .rhc-hero p {
   font-size: 14px;
@@ -77,7 +77,7 @@
 }
 .pl-tpl .rhc-pill:hover {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .rhc-hero-art {
   display: grid;
@@ -142,7 +142,7 @@
   border-radius: 14px;
   margin-bottom: 6px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .rhc-step strong {
   font-size: 14.5px;
@@ -199,7 +199,7 @@
   background: var(--accent-soft);
 }
 .pl-tpl .rhc-q.open > svg {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .rhc-answer {
   margin: 2px 0 8px;
@@ -247,7 +247,7 @@
   width: 54px;
   height: 44px;
   border-radius: 12px;
-  color: var(--kc, var(--accent));
+  color: var(--kc, var(--accent-text));
   background: color-mix(in srgb, var(--kc, var(--accent)) 14%, var(--card));
 }
 .pl-tpl .rhc-play {
@@ -260,7 +260,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--kc, var(--accent));
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 0 0 2px var(--card);
 }
 .pl-tpl .rhc-video-txt {

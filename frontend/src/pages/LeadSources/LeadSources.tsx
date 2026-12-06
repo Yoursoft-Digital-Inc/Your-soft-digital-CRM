@@ -100,7 +100,7 @@ const sourceTypeColors: Record<string, string> = {
     SOCIAL_MEDIA: "#3B82F6",
     TRADE_SHOW: "#F59E0B",
     WALK_IN: "#8B5CF6",
-    WEBSITE: "#6637F4",
+    WEBSITE: "#01ACE2",
 };
 
 const sourceTypeLabels: Record<string, string> = {
@@ -739,7 +739,7 @@ const LeadSourcesPage = () => {
                 <MobileCreateFab
                     onClick={() => { setSuggestedType(null); setAddDialogOpen(true); }}
                     ariaLabel="Add Lead Source"
-                    className="bg-primary shadow-[0_16px_36px_rgba(102,55,244,0.35)] hover:bg-primary/90"
+                    className="bg-primary shadow-[0_16px_36px_rgba(1,172,226,0.35)] hover:bg-primary/90"
                 >
                     <Plus size={22} />
                 </MobileCreateFab>

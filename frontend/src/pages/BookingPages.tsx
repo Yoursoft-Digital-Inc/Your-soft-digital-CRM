@@ -373,7 +373,7 @@ const WorkspaceBookingCard = ({
         <div className="flex gap-2 mb-5">
           <Button
             onClick={onOpenPage}
-            className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-md h-10"
+            className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-md h-10"
           >
             <ExternalLink size={16} className="mr-2" />
             Open Page
@@ -559,7 +559,7 @@ const UserBookingCard = ({
         <Button
           onClick={onOpenPage}
           size="sm"
-          className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-md h-9"
+          className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-md h-9"
         >
           <ExternalLink size={14} className="mr-1.5" />
           Open Page
@@ -854,7 +854,7 @@ const ShareDialog = ({
                   "rounded-md h-11 px-4 transition-all",
                   copied
                     ? "bg-green-500 hover:bg-green-500 text-foreground"
-                    : "bg-primary hover:bg-primary/90 text-white"
+                    : "bg-primary hover:bg-primary/90 text-primary-foreground"
                 )}
               >
                 {copied ? (

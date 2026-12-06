@@ -50,7 +50,7 @@
   background: var(--accent-soft);
   font-size: 13px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .ntp-bulk .btn {
   gap: 6px;
@@ -94,7 +94,7 @@
 }
 .pl-tpl .tl-ic.accent {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .ntp-item .tl-top strong {
   min-width: 0;

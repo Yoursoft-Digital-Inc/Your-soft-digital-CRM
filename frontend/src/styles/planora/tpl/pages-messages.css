@@ -47,7 +47,7 @@
   font-style: normal;
   font-size: 11px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---------------- conversation list ---------------- */
@@ -165,7 +165,7 @@
   text-overflow: ellipsis;
 }
 .pl-tpl .ms-conv-bot small.typing {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 650;
 }
 .pl-tpl .ms-conv-bot em {
@@ -180,7 +180,7 @@
   font-size: 11px;
   font-weight: 750;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   animation: tpl-popIn 0.4s var(--spring) both;
 }
 .pl-tpl .ms-conv.unread strong {
@@ -221,7 +221,7 @@
   text-overflow: ellipsis;
 }
 .pl-tpl .ms-head-txt small.typing {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 650;
 }
 .pl-tpl .ms-head-acts {
@@ -312,7 +312,7 @@
 }
 .pl-tpl .ms-group.mine .ms-b {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 10px 20px -14px color-mix(in srgb, var(--accent) 80%, transparent);
 }
 .pl-tpl .ms-group.mine .ms-bwrap:last-of-type .ms-b {
@@ -383,12 +383,12 @@
   background: var(--card);
   box-shadow:
     0 0 0 1.5px var(--accent-line),
-    0 4px 10px -6px rgba(30, 30, 80, 0.3);
+    0 4px 10px -6px rgba(0, 54, 73, 0.3);
   animation: tpl-popIn 0.35s var(--spring) both;
 }
 .pl-tpl .ms-rx b {
   font-size: 11px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .ms-dots {
   display: inline-flex;
@@ -450,7 +450,7 @@
   font-size: 12.5px;
   font-weight: 600;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   transition: transform 0.25s var(--spring);
 }
 .pl-tpl .ms-hello-btns button:hover {
@@ -496,7 +496,7 @@
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--shadow-accent);
   transition:
     transform 0.3s var(--spring),
@@ -634,7 +634,7 @@
   place-items: center;
   flex-shrink: 0;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .ms-files li > span:nth-child(2) {
   flex: 1;

@@ -125,7 +125,7 @@
 .pl-tpl .tcard-flag {
   display: inline-grid;
   place-items: center;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Linked job on a task card / list row */
@@ -145,7 +145,7 @@
 .pl-tpl .tl-job {
   margin-top: 3px;
   font-size: 11.5px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Urgent priority reads stronger than High */

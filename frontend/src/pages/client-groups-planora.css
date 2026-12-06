@@ -71,7 +71,7 @@
   margin-left: 10px;
 }
 .pl-tpl .plg-empty-ic {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .plg-empty-ic.red {
   color: var(--red);

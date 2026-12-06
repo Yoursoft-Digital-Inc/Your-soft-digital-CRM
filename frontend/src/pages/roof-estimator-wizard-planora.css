@@ -116,13 +116,13 @@
 .pl-tpl .re-wiz .re-grand {
   display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   margin-top: 6px; padding-top: 10px; border-top: 2px solid var(--accent);
-  font-size: 16px; font-weight: 800; color: var(--accent);
+  font-size: 16px; font-weight: 800; color: var(--accent-text);
 }
 .pl-tpl .re-wiz .re-wallet {
   display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px;
   background: var(--accent-soft); font-size: 12px; color: var(--ink-2);
 }
-.pl-tpl .re-wiz .re-wallet strong { color: var(--accent); }
+.pl-tpl .re-wiz .re-wallet strong { color: var(--accent-text); }
 .pl-tpl .re-wiz .re-wallet-ic {
   width: 32px; height: 32px; border-radius: 10px; flex: 0 0 auto; display: grid; place-items: center;
   background: var(--accent); color: var(--on-accent);

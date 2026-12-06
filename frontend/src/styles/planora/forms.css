@@ -78,7 +78,7 @@
   color: var(--pl-muted);
 }
 :is(.pl-dialog, .pl-sheet, .pl-main form) .relative:has(> input, > textarea):focus-within > svg {
-  color: var(--pl-accent);
+  color: var(--pl-accent-text);
 }
 
 /* ---------- labels (.field-label) ---------- */

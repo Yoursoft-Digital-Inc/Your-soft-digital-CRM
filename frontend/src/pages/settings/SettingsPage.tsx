@@ -5,7 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import AddressAutocompleteInput from "@/components/address/AddressAutocompleteInput";
 import Icon from "@/components/planora/tpl/Icon";
 import Illustration from "@/components/planora/tpl/Illustrations";
-import { Avatar, Card, CardHead, Chip, Empty, Field, PageHead, Progress, Segmented, Select, Toggle } from "@/components/planora/tpl/ui";
+import { Avatar, Card, CardHead, Chip, Empty, Field, PageHead, Progress, Ring, Segmented, Select, Toggle } from "@/components/planora/tpl/ui";
 import { cx } from "@/components/planora/tpl/format";
 import { hueFrom } from "@/components/planora/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -55,9 +55,10 @@ import {
 import { useWorkspaceBranding } from "@/features/settings/context/workspace-branding";
 import { writeStoredNotificationPreferences } from "@/features/settings/lib/notification-preferences";
 import { getUserLocalizationSnapshot } from "@/lib/user-localization";
-import { syncLegacyThemeStorage } from "@/lib/workspace-theme";
+import { setDeviceFollowsSystemTheme, syncLegacyThemeStorage } from "@/lib/workspace-theme";
 import useIsMobile from "@/hooks/useIsMobile";
 import { isDemoPath } from "@/features/demo/DemoContext";
+import { ACCENTS, readAppearancePrefs, updateAppearancePrefs, type AppearancePrefs } from "@/lib/appearance-prefs";
 import api from "@/lib/axios";
 import { setAuthSession } from "@/features/auth";
 import { parseAuthSessionResponse } from "@/features/auth/lib/auth-session-response";
@@ -70,7 +71,7 @@ import { useStripeBilling } from "@/features/billing/useStripeBilling";
 import { getBillingAccessContext } from "@/features/billing/services/stripe-billing-service";
 import "./settings-planora.css";
 
-type SettingsTab = "general" | "company" | "billing" | "email" | "security" | "notifications" | "team";
+type SettingsTab = "general" | "appearance" | "company" | "billing" | "email" | "security" | "notifications" | "team";
 
 /** Template stagger index for `.rv` children. */
 const iv = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -110,6 +111,7 @@ interface ExternalTabItem {
 
 const settingsTabs: SettingsTabItem[] = [
   { id: "general", label: "General", description: "Workspace preferences", icon: "gear" },
+  { id: "appearance", label: "Appearance", description: "Theme, colour and motion", icon: "palette" },
   { id: "company", label: "Company Profile", description: "Branding and contact info", icon: "building" },
   { id: "billing", label: "Billing & Plans", description: "Plan limits and usage", icon: "receipt" },
   { id: "email", label: "Email Settings", description: "Personal mailbox, sync, and templates", icon: "mail" },
@@ -129,6 +131,7 @@ const integrationsTab: ExternalTabItem = {
 const routeMap: Record<string, SettingsTab> = {
   "/settings": "email",
   "/settings/general": "general",
+  "/settings/appearance": "appearance",
   "/settings/company": "company",
   "/settings/billing": "billing",
   "/settings/email": "email",
@@ -139,6 +142,7 @@ const routeMap: Record<string, SettingsTab> = {
 
 const reverseRouteMap: Record<SettingsTab, string> = {
   general: "/settings/general",
+  appearance: "/settings/appearance",
   company: "/settings/company",
   billing: "/settings/billing",
   email: "/settings/email",
@@ -176,6 +180,7 @@ const SETTINGS_LOAD_TIMEOUT_MS = 12_000;
 /** Roofing art shown in the section nav for each settings section. */
 const promoArt: Record<SettingsTab, string> = {
   general: "crewLadder",
+  appearance: "house",
   company: "house",
   billing: "estimateSheet",
   email: "inspection",
@@ -315,10 +320,12 @@ export default function SettingsPage() {
   const demoMode = isDemoPath(location.pathname);
   const settingsPath = demoMode ? location.pathname.replace(/^\/demo/, "") : location.pathname;
   const { toast } = useToast();
-  const { setTheme } = useTheme();
+  const { setTheme, resolvedTheme, theme: activeTheme } = useTheme();
   const { updateBranding } = useWorkspaceBranding();
   const userLocalization = useMemo(() => getUserLocalizationSnapshot(), []);
   const [activeTab, setActiveTab] = useState<SettingsTab>(routeMap[settingsPath] || "general");
+  const [appearance, setAppearance] = useState<AppearancePrefs>(() => readAppearancePrefs());
+  const [appearancePreview, setAppearancePreview] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [savingSection, setSavingSection] = useState<string | null>(null);
@@ -378,6 +385,7 @@ export default function SettingsPage() {
   const activeTabItem = settingsTabs.find((tab) => tab.id === activeTab);
   const settingsPromo = {
     general: { title: "Customize your workspace", description: "Tailor every detail to fit your team's workflow and achieve more together." },
+    appearance: { title: "Make it yours", description: "Pick the Zodo colour and motion that suit this device." },
     company: { title: "Build a trusted brand", description: "Keep every customer touchpoint aligned with your roofing company." },
     billing: { title: "Plan for your growth", description: "Review usage, billing, and workspace capacity in one place." },
     email: { title: "Power every email action", description: "Connect your mailbox, sync messages, and manage reusable templates." },
@@ -391,6 +399,7 @@ export default function SettingsPage() {
       label: "Workspace",
       items: [
         settingsTabs.find((tab) => tab.id === "general"),
+        settingsTabs.find((tab) => tab.id === "appearance"),
         settingsTabs.find((tab) => tab.id === "company"),
         settingsTabs.find((tab) => tab.id === "billing"),
       ].filter(Boolean) as SettingsTabItem[],
@@ -1559,6 +1568,125 @@ export default function SettingsPage() {
       <AccessDeniedCard label="security settings" />
     );
 
+  /* ---------------- Appearance (this device only) ---------------- */
+  const setAppearancePref = (patch: Partial<AppearancePrefs>) => setAppearance(updateAppearancePrefs(patch));
+  const appearanceRows: Array<{ key: "reduced" | "live" | "compact"; icon: string; title: string; body: string }> = [
+    { key: "reduced", icon: "pause", title: "Reduce motion", body: "Turn off entrance animations, count-ups and chart draw-ins." },
+    { key: "live", icon: "bolt", title: "Live data", body: "Keep notifications and menu badges refreshing in the background while you work." },
+    { key: "compact", icon: "rows", title: "Compact density", body: "Tighter spacing so more fits on screen." },
+  ];
+  const themeChoices: Array<{ value: "light" | "dark" | "system"; label: string; icon: string }> = [
+    { value: "light", label: "Light", icon: "sun" },
+    { value: "dark", label: "Dark", icon: "moon" },
+    { value: "system", label: "System", icon: "monitor" },
+  ];
+  const currentTheme = activeTheme === "system" ? "system" : resolvedTheme === "dark" ? "dark" : "light";
+  // Same as the header's Light/Dark switch: a per-device choice. System follows
+  // the operating system; the workspace default stays under General.
+  const chooseTheme = (value: "light" | "dark" | "system") => {
+    if (value === "system") {
+      setDeviceFollowsSystemTheme(true);
+      setTheme("system");
+      toast({ title: "Following your system theme", description: "This device now matches your operating system." });
+      return;
+    }
+    setDeviceFollowsSystemTheme(false);
+    setTheme(value);
+    syncLegacyThemeStorage(value);
+  };
+  const renderAppearance = () => (
+    <>
+      <Card className="st-card" d={120}>
+        <CardHead title="Theme" sub="Light and Dark apply on this device, like the header switch; System follows your device" />
+        <div className="st-themes">
+          {themeChoices.map((choice, index) => (
+            <button
+              key={choice.value}
+              type="button"
+              className={cx("st-theme", currentTheme === choice.value && "on")}
+              style={iv(index)}
+              aria-pressed={currentTheme === choice.value}
+              onClick={() => chooseTheme(choice.value)}
+            >
+              <span className={cx("tp", choice.value)} aria-hidden="true">
+                <i className="tp-band" />
+                <span className="tp-body">
+                  <i className="tp-line w60" />
+                  <span className="tp-cards"><i /><i /><i /></span>
+                  <i className="tp-chart" />
+                </span>
+              </span>
+              <span className="st-theme-label">
+                <Icon name={choice.icon} size={16} /> {choice.label}
+                <span className="st-tick"><Icon name="check" size={12} stroke={3} /></span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="st-card" d={200}>
+        <CardHead title="Accent colour" sub="Used for buttons, charts, the side band and highlights on this device" />
+        <div className="st-accents rv" style={{ "--i": 1 } as CSSProperties}>
+          {ACCENTS.map((accent) => (
+            <button
+              key={accent.id}
+              type="button"
+              className={cx("st-swatch", appearance.accent === accent.id && "on")}
+              style={{ "--sw": accent.hex } as CSSProperties}
+              aria-pressed={appearance.accent === accent.id}
+              onClick={() => setAppearancePref({ accent: accent.id })}
+            >
+              <span>
+                <Icon name="check" size={16} stroke={3} />
+              </span>
+              {accent.label}
+            </button>
+          ))}
+        </div>
+        <div className="st-preview rv" style={{ "--i": 2 } as CSSProperties}>
+          <span className="eyebrow">Live preview</span>
+          <div className="st-preview-row">
+            <button type="button" className="btn accent sm">
+              <Icon name="plus" size={14} stroke={2.6} /> New job
+            </button>
+            <Chip tone="accent" dot>
+              Inspection booked
+            </Chip>
+            <Toggle on={appearancePreview} onChange={setAppearancePreview} size="sm" label="Preview toggle" />
+            <span className="st-preview-prog">
+              <Progress value={64} />
+            </span>
+            <Ring value={0.72} size={42} stroke={5}>
+              <small className="st-ring-txt">72%</small>
+            </Ring>
+          </div>
+        </div>
+      </Card>
+
+      <Card className="st-card" d={280}>
+        <CardHead title="Motion & data" sub="Fine-tune how lively Zodo feels on this device" />
+        {appearanceRows.map((row, index) => (
+          <SettingRow key={row.key} icon={row.icon} i={index + 1} title={row.title} body={row.body}>
+            <Toggle
+              on={Boolean(appearance[row.key])}
+              label={row.title}
+              onChange={(next: boolean) => {
+                setAppearancePref({ [row.key]: next });
+                toast({ title: `${row.title} ${next ? "on" : "off"}` });
+              }}
+            />
+          </SettingRow>
+        ))}
+        <SettingRow icon="replay" i={4} title="Intro animation" body="Watch the dashboard assemble itself again.">
+          <button type="button" className="btn soft" onClick={() => navigate(`${demoMode ? "/demo" : ""}/dashboard`)}>
+            <Icon name="play" size={14} /> Replay intro
+          </button>
+        </SettingRow>
+      </Card>
+    </>
+  );
+
   /* ---------------- Notifications ---------------- */
   const renderNotifications = () =>
     notifications ? (
@@ -1687,6 +1815,7 @@ export default function SettingsPage() {
 
   const panels: Record<SettingsTab, () => ReactNode> = {
     general: renderGeneral,
+    appearance: renderAppearance,
     company: renderCompany,
     billing: renderBilling,
     email: renderEmail,

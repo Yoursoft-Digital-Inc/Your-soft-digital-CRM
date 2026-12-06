@@ -104,7 +104,7 @@ export function ChatSidebar({
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={onNewChat}
-                  className="p-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-all "
+                  className="p-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-all "
                 >
                   <Plus size={18} />
                 </motion.button>
@@ -167,7 +167,7 @@ export function ChatSidebar({
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize",
                 filterType === filter
-                  ? "bg-primary text-white "
+                  ? "bg-primary text-primary-foreground "
                   : "bg-white/5 text-ink-2 hover:bg-gray-200"
               )}
             >
@@ -275,7 +275,7 @@ export function ChatSidebar({
                               <div className="flex items-center gap-2 flex-shrink-0">
                                 {conversation.isMuted && <BellOff size={14} className="text-muted-foreground" />}
                                 {conversation.unreadCount > 0 && (
-                                  <span className="min-w-[20px] h-5 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center px-1.5">
+                                  <span className="min-w-[20px] h-5 bg-primary text-primary-foreground text-xs font-bold rounded-full flex items-center justify-center px-1.5">
                                     {conversation.unreadCount}
                                   </span>
                                 )}

@@ -49,7 +49,7 @@
 }
 .pl-tpl .pick-person.on {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
@@ -116,7 +116,7 @@
   padding: 0 10px;
   border-radius: 99px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 11px;
   font-weight: 700;
   display: grid;
@@ -188,7 +188,7 @@
 }
 .pl-tpl .slot.on {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   transform: scale(1.03);
 }
 
@@ -280,7 +280,7 @@
   transform: scaleX(1);
 }
 .pl-tpl .step.cur {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .step:hover {
   color: var(--ink);
@@ -333,7 +333,7 @@
   font-weight: 600;
 }
 .pl-tpl button.dr-person:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .copy-line {
   display: inline-flex;
@@ -347,7 +347,7 @@
   color: var(--muted);
 }
 .pl-tpl .copy-line:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .dr-actions {
   display: flex;
@@ -415,7 +415,7 @@
   display: grid;
   place-items: center;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .mf-ic.green {
   background: var(--green-bg);

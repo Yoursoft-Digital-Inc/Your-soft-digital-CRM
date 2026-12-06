@@ -604,7 +604,7 @@ const BookingCard = ({
             {formatTime(booking.startTime)}
           </span>
           {today && (
-            <span className="px-1.5 py-0.5 rounded bg-primary text-white text-[10px] font-semibold">
+            <span className="px-1.5 py-0.5 rounded bg-primary text-primary-foreground text-[10px] font-semibold">
               TODAY
             </span>
           )}
@@ -1051,7 +1051,7 @@ const CreateBookingWizard = ({
                         className={cn(
                           "p-3 rounded-md text-sm font-medium transition-all",
                           time === slot.time
-                            ? "bg-primary text-white "
+                            ? "bg-primary text-primary-foreground "
                             : slot.available
                               ? "bg-white/5 text-slate-200 hover:bg-slate-200"
                               : "bg-soft text-ink-2 cursor-not-allowed"
@@ -2160,7 +2160,7 @@ const BookingsPage = () => {
                                 className={cn(
                                   "h-9 w-9 rounded-md text-sm font-medium transition-all",
                                   currentPage === pageNum
-                                    ? "bg-primary text-white "
+                                    ? "bg-primary text-primary-foreground "
                                     : "text-ink-2 hover:bg-white/10"
                                 )}
                               >
@@ -2252,7 +2252,7 @@ const BookingsPage = () => {
                                 className={cn(
                                   "h-9 w-9 rounded-md text-sm font-medium transition-all",
                                   currentPage === pageNum
-                                    ? "bg-primary text-white "
+                                    ? "bg-primary text-primary-foreground "
                                     : "text-ink-2 hover:bg-white/10"
                                 )}
                               >

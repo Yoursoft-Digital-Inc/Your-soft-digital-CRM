@@ -51,7 +51,7 @@
   padding: 8px 10px;
   border-radius: 12px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12.5px;
   font-weight: 600;
 }
@@ -61,7 +61,7 @@
 .pl-tpl .pchat-mode button {
   font-size: 12px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pchat-filter {
   margin: 0 6px 10px;
@@ -72,7 +72,7 @@
   display: inline-block;
   margin-left: 5px;
   vertical-align: -1px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pchat-flag.muted {
   color: var(--faint);
@@ -133,7 +133,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pchat-group-ic.sm {
   width: 44px;
@@ -189,7 +189,7 @@
   place-items: center;
   border-radius: 20px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* floating status row under the thread header: search / starred filter, client property */
@@ -232,7 +232,7 @@
 .pl-tpl .pchat-filterbar button {
   flex-shrink: 0;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pchat-context img {
   width: 26px;
@@ -289,12 +289,12 @@
   height: 44px;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pchat-thread .chat-reference-header .w-11.h-11 > span {
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .pl-tpl .pchat-thread .chat-reference-header h2 {
@@ -331,7 +331,7 @@
 }
 .pl-tpl .pchat-thread .chat-reference-header button[class~="bg-primary"] {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pchat-thread .chat-reference-header button svg {
   color: currentColor;
@@ -385,7 +385,7 @@
 }
 .pl-tpl .pchat-thread .chat-reference-message .w-8.h-8 > span {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .pl-tpl.pchat .pchat-thread .chat-reference-message > div:last-child > div:last-child {
@@ -413,7 +413,7 @@
 .pl-tpl.pchat .pchat-thread .chat-reference-message[data-own="true"] > div:last-child > div:last-child,
 .pl-tpl.pchat .pchat-thread .chat-reference-message[data-own="true"] > div:last-child > div:last-child :is(p, span, svg),
 .pl-tpl.pchat .pchat-thread .chat-reference-message[data-own="true"] > div:last-child > div:last-child .chat-message-status {
-  color: #fff !important;
+  color: var(--on-accent) !important;
 }
 .pl-tpl .pchat-thread .chat-reference-message .chat-message-text {
   line-height: 1.45;
@@ -452,7 +452,7 @@
 }
 .pl-tpl .pchat-thread .chat-reference-message .group > div:first-child button:hover {
   transform: translateY(-2px);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pchat-thread .chat-reference-message .group > div:first-child svg {
   color: currentColor;
@@ -539,12 +539,12 @@
 }
 .pl-tpl .pchat-thread .chat-reference-input button[aria-label="Send message"] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--shadow-accent);
 }
 .pl-tpl .pchat-thread .chat-reference-input button[aria-label="Send message"]:hover:not(:disabled) {
   background: var(--accent-deep);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .pchat-thread .chat-reference-input button[aria-label="Record voice message"] {
   background: var(--card);
@@ -647,7 +647,7 @@
 .pl-tpl .pchat-more button {
   font-size: 12px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pchat-none {
   margin: 4px 2px;

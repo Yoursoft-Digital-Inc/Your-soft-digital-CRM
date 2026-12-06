@@ -993,7 +993,7 @@ export default function StaticLandingPage({ fileName, children }: StaticLandingP
           <p className="mt-2 text-sm leading-6 text-ink-2">{loadError.message}</p>
           <button
             type="button"
-            className="mt-6 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5528DC]"
+            className="mt-6 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[#5528DC]"
             onClick={() => window.location.reload()}
           >
             Try again

@@ -172,7 +172,7 @@
 .pl-tpl .cl-suggest > span svg {
   flex: none;
   margin-top: 2px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cl-suggest-actions {
   display: flex;
@@ -296,7 +296,7 @@
   width: 36px;
   height: 36px;
   border-radius: 11px;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 .pl-tpl .cl-link-input {
@@ -307,7 +307,7 @@
   padding-left: 40px;
 }
 .pl-tpl .cl-addr-ic {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cl-swatches {
   display: flex;
@@ -359,7 +359,7 @@
 }
 .pl-tpl .cl-rte-bar button:hover {
   background: var(--card);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cl-rte-ol {
   font-size: 12px;
@@ -389,7 +389,7 @@
   padding-left: 20px;
 }
 .pl-tpl .cl-rte-area a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 .pl-tpl .cl-rte-area img {
@@ -584,7 +584,7 @@
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 .pl-tpl .cl-sched-empty strong {
@@ -646,7 +646,7 @@
 }
 .pl-tpl .cl-job span svg {
   flex: none;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cl-color {
   display: inline-block;

@@ -187,7 +187,7 @@ export function ProjectsChart() {
   ];
 
   const chartColors = {
-    projects: '#6637F4',
+    projects: '#01ACE2',
     completed: '#01C44A',
     pending: '#FF7B36',
   };

@@ -223,7 +223,7 @@ const TeamMemberSelector = ({
                 {getInitials(member.name)}
               </div>
               {isSelected && (
-                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] text-primary-foreground">
                   <i className="fa-solid fa-check" aria-hidden="true" />
                 </span>
               )}
@@ -235,7 +235,7 @@ const TeamMemberSelector = ({
             <span
               className={cn(
                 "flex h-4 w-4 flex-none items-center justify-center rounded border-2 text-[8px] transition-colors",
-                isSelected ? "border-primary bg-primary text-white" : "border-border bg-card"
+                isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"
               )}
             >
               {isSelected ? <i className="fa-solid fa-check" aria-hidden="true" /> : null}

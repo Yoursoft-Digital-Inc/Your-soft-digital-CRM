@@ -2811,7 +2811,7 @@ const CreateInvoicePage = () => {
                     <Button
                       type="submit"
                       disabled={isSaving || isLoadingLinkedInvoice}
-                      className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-md"
+                      className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-md"
                     >
                       {isSaving ? (
                         <Loader2 size={16} className="animate-spin mr-2" />

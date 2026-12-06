@@ -79,7 +79,7 @@
 }
 .pl-tpl .st-tab.on .st-tab-ic {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   transform: scale(1.04);
   box-shadow: var(--shadow-accent);
 }
@@ -93,7 +93,7 @@
   font-weight: 650;
 }
 .pl-tpl .st-tab.on .st-tab-txt strong {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .st-tab-txt small {
   display: block;
@@ -119,7 +119,7 @@
   padding: 14px;
   border-radius: 16px;
   background: var(--soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .st-help strong {
   display: block;
@@ -171,7 +171,7 @@
   place-items: center;
   flex-shrink: 0;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .st-row-ic.red {
   background: var(--red-bg);
@@ -260,7 +260,7 @@
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(20, 24, 54, 0.3);
+  box-shadow: 0 2px 8px rgba(16, 26, 33, 0.3);
 }
 .pl-tpl .st-range::-moz-range-thumb {
   width: 20px;
@@ -268,7 +268,7 @@
   border: 0;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(20, 24, 54, 0.3);
+  box-shadow: 0 2px 8px rgba(16, 26, 33, 0.3);
 }
 .pl-tpl .st-fields {
   gap: 16px;
@@ -324,7 +324,7 @@
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   transform: scale(0);
   transition: transform 0.4s var(--spring);
 }
@@ -334,23 +334,23 @@
 
 /* mini theme previews — fixed colours so each shows its own theme */
 .pl-tpl .tp {
-  --tp-bg: #f2f2fa;
+  --tp-bg: #eff4f8;
   --tp-card: #ffffff;
-  --tp-line: #dcdcec;
+  --tp-line: #dbe2e7;
   display: flex;
   height: 104px;
   border-radius: 14px;
   overflow: hidden;
   background: var(--tp-bg);
-  box-shadow: inset 0 0 0 1px rgba(23, 25, 58, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(16, 26, 33, 0.06);
 }
 .pl-tpl .tp.dark {
-  --tp-bg: #0e1026;
-  --tp-card: #1b1e40;
-  --tp-line: #2f3360;
+  --tp-bg: #0b151c;
+  --tp-card: #18232b;
+  --tp-line: #2a363e;
 }
 .pl-tpl .tp.system {
-  background: linear-gradient(120deg, #f2f2fa 50%, #0e1026 50%);
+  background: linear-gradient(120deg, #eff4f8 50%, #0b151c 50%);
 }
 .pl-tpl .tp-band {
   width: 18px;
@@ -395,7 +395,7 @@
 }
 .pl-tpl .tp.system .tp-cards i,
 .pl-tpl .tp.system .tp-chart {
-  background-color: rgba(127, 127, 160, 0.28);
+  background-color: rgba(120, 135, 145, 0.28);
 }
 
 .pl-tpl .st-accents {
@@ -427,7 +427,7 @@
   display: grid;
   place-items: center;
   background: var(--sw);
-  color: #fff;
+  color: rgba(16, 26, 33, 0.85);
   box-shadow: 0 6px 14px -6px var(--sw);
 }
 .pl-tpl .st-swatch span svg {
@@ -487,7 +487,7 @@
   gap: 8px;
   margin-bottom: 6px;
   font-size: 13px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .st-group .st-row {
   border-top-color: var(--line-2);
@@ -508,7 +508,7 @@
   font-size: 10.5px;
   font-weight: 700;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .st-role {
   height: 34px;
@@ -606,7 +606,7 @@
 }
 .pl-tpl .st-plan.pro {
   color: #fff;
-  background: linear-gradient(160deg, var(--accent-2) -10%, var(--accent) 45%, var(--accent-deep));
+  background: linear-gradient(160deg, var(--accent) -10%, var(--accent-deep) 42%, var(--accent-ink));
   box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--accent) 80%, transparent);
 }
 .pl-tpl .st-plan-glow {
@@ -630,7 +630,7 @@
   min-height: 38px;
 }
 .pl-tpl .st-plan .eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .st-plan.pro .eyebrow {
   color: rgba(255, 255, 255, 0.8);
@@ -709,8 +709,8 @@
   color: #fff;
   background:
     radial-gradient(120% 100% at 100% 0%, rgba(255, 255, 255, 0.2), transparent 50%),
-    linear-gradient(135deg, #20244d, #141836 60%, #2b2f6a);
-  box-shadow: 0 20px 40px -20px rgba(20, 24, 54, 0.7);
+    linear-gradient(135deg, #1f2a32, #101a21 60%, #26323a);
+  box-shadow: 0 20px 40px -20px rgba(16, 26, 33, 0.7);
   overflow: hidden;
   transition: transform 0.5s var(--spring);
 }

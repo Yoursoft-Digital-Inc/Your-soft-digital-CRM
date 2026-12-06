@@ -242,7 +242,7 @@ const PipelineProgress = ({ currentStatus }: { currentStatus: string }) => {
                     const cfg = STATUS_CONFIG[stage];
                     return (
                         <div key={stage} className="flex items-center flex-1">
-                            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${active ? "bg-primary text-white shadow-sm" : "bg-gray-100 text-gray-400"
+                            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${active ? "bg-primary text-primary-foreground shadow-sm" : "bg-gray-100 text-gray-400"
                                 }`}>
                                 {i + 1}
                             </div>
@@ -1129,7 +1129,7 @@ const LeadDetailPage = () => {
                         </div>
                         <div className="bg-soft p-3 rounded-lg mb-3 border border-border">
                             <Textarea placeholder="Type your note here..." className="resize-none min-h-[60px] bg-card text-sm" value={newNote} onChange={(e) => setNewNote(e.target.value)} />
-                            <div className="flex justify-end mt-2"><Button size="sm" className="bg-primary text-white hover:bg-teal text-xs" onClick={handleAddNote} disabled={!newNote.trim() || isSavingNote}>{isSavingNote && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Save Note</Button></div>
+                            <div className="flex justify-end mt-2"><Button size="sm" className="bg-primary text-primary-foreground hover:bg-teal text-xs" onClick={handleAddNote} disabled={!newNote.trim() || isSavingNote}>{isSavingNote && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Save Note</Button></div>
                         </div>
                         {notes.length === 0 ? <p className="text-center text-xs text-muted-foreground py-4">No notes yet</p> :
                             <div className="space-y-2 max-h-[200px] overflow-y-auto">{notes.map(note => (
@@ -1354,7 +1354,7 @@ const InspectionFormDialog = ({ open, onClose, onSave, inspection }: InspectionF
                             variant={activeTab === tab.id ? 'default' : 'outline'}
                             size="sm"
                             onClick={() => setActiveTab(tab.id)}
-                            className={activeTab === tab.id ? 'bg-primary text-white' : ''}
+                            className={activeTab === tab.id ? 'bg-primary text-primary-foreground' : ''}
                         >
                             {tab.label}
                         </Button>
@@ -1478,7 +1478,7 @@ const InspectionFormDialog = ({ open, onClose, onSave, inspection }: InspectionF
                     <Button
                         onClick={handleSubmit}
                         disabled={saving}
-                        className="bg-primary hover:bg-primary/80 text-white gap-2"
+                        className="bg-primary hover:bg-primary/80 text-primary-foreground gap-2"
                     >
                         {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                         {inspection ? 'Update' : 'Create'} Inspection
@@ -1596,7 +1596,7 @@ const InsuranceClaimFormDialog = ({ open, onClose, onSave, claim }: InsuranceCla
 
                 <DialogFooter className="mt-4 gap-2">
                     <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-                    <Button onClick={handleSubmit} disabled={saving} className="bg-primary hover:bg-primary/80 text-white gap-2">
+                    <Button onClick={handleSubmit} disabled={saving} className="bg-primary hover:bg-primary/80 text-primary-foreground gap-2">
                         {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                         {claim ? 'Update' : 'Create'} Claim
                     </Button>

@@ -162,7 +162,7 @@
   display: inline-grid;
   place-items: center;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   animation: tpl-popIn 0.6s var(--spring) both;
   animation-delay: calc(var(--base, 0ms) + 520ms * var(--stagger, 1));
   font-size: 14px;
@@ -290,7 +290,7 @@
   display: grid;
   place-items: center;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   opacity: 0;
   transform: scale(0.6) rotate(-45deg);
   transition:
@@ -343,7 +343,7 @@
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--shadow-accent);
   transition: transform 0.45s var(--spring);
 }
@@ -363,7 +363,7 @@
 .pl-tpl .board.add:hover .board-add-txt {
   opacity: 1;
   transform: none;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .boards-nav {
   position: absolute;
@@ -521,7 +521,7 @@
 }
 .pl-tpl .nt-tray button:hover {
   background: var(--card);
-  color: var(--accent);
+  color: var(--accent-text);
   transform: scale(1.08);
 }
 .pl-tpl .nt-tray button:first-child:hover {
@@ -533,7 +533,7 @@
   border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(23, 25, 58, 0.03), 0 12px 28px -20px rgba(60, 58, 140, 0.4);
+  box-shadow: 0 1px 2px rgba(16, 26, 33, 0.03), 0 12px 28px -20px rgba(0, 74, 100, 0.4);
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
@@ -547,7 +547,7 @@
 }
 .pl-tpl .nt.open .nt-card {
   transform: translateX(-58px);
-  box-shadow: 0 2px 4px rgba(23, 25, 58, 0.04), 0 26px 46px -20px rgba(50, 46, 140, 0.42);
+  box-shadow: 0 2px 4px rgba(16, 26, 33, 0.04), 0 26px 46px -20px rgba(50, 46, 140, 0.42);
 }
 .pl-tpl .nt-top {
   display: flex;
@@ -638,7 +638,7 @@
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   transition:
     opacity 0.2s,
     transform 0.25s var(--spring);
@@ -657,7 +657,7 @@
   padding: 8px 10px;
   border-radius: 10px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 11.5px;
   font-weight: 600;
   animation: tpl-rise 0.4s var(--ease) both;
@@ -697,7 +697,7 @@
   border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--line);
-  box-shadow: 0 10px 24px -18px rgba(60, 58, 140, 0.4);
+  box-shadow: 0 10px 24px -18px rgba(0, 74, 100, 0.4);
 }
 .pl-tpl .deck-shadow.two {
   bottom: 0;
@@ -712,7 +712,7 @@
   border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(23, 25, 58, 0.03), 0 14px 30px -20px rgba(60, 58, 140, 0.42);
+  box-shadow: 0 1px 2px rgba(16, 26, 33, 0.03), 0 14px 30px -20px rgba(0, 74, 100, 0.42);
 }
 .pl-tpl .as.in-r {
   animation: tpl-asInR 0.55s var(--spring) both;
@@ -745,7 +745,7 @@
   color: var(--ink);
 }
 .pl-tpl .as-tags .hl {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .as-mid {
   display: flex;
@@ -853,7 +853,7 @@
   color: var(--ink-2);
 }
 .pl-tpl .as-sum-top b {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .as-sum .stack {
   margin-top: 12px;
@@ -865,13 +865,13 @@
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   transition: transform 0.4s var(--spring);
 }
 .pl-tpl .dashed-add:hover {
   outline-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .dashed-add:hover span {
   transform: rotate(90deg);
@@ -893,7 +893,7 @@
 }
 .pl-tpl .cal-arrow:hover {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .cal-arrow:active {
   transform: scale(0.88);
@@ -941,11 +941,11 @@
   background: var(--soft);
 }
 .pl-tpl .wd.today strong {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .wd.on strong {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
   transform: scale(1.05);
 }
@@ -1046,7 +1046,7 @@
   display: grid;
   place-items: center;
   background: var(--card);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .ag-empty p {
   flex: 1;
@@ -1065,7 +1065,7 @@
   margin-top: 4px;
   font-size: 12.5px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .ag-more:hover {
   text-decoration: underline;
@@ -1195,7 +1195,7 @@
 .pl-tpl .tk:first-child,
 .pl-tpl .tk:hover {
   border-color: var(--line);
-  box-shadow: 0 1px 2px rgba(23, 25, 58, 0.03), 0 16px 32px -22px rgba(60, 58, 140, 0.45);
+  box-shadow: 0 1px 2px rgba(16, 26, 33, 0.03), 0 16px 32px -22px rgba(0, 74, 100, 0.45);
 }
 .pl-tpl .tk:hover {
   transform: translateY(-2px);
@@ -1344,7 +1344,7 @@
 
 /* ---------------- go premium ---------------- */
 .pl-tpl .premium {
-  --il-ink: #141836;
+  --il-ink: #101a21;
   --il-paper: #ffffff;
   display: flex;
   flex-direction: column;
@@ -1353,7 +1353,7 @@
   padding: 22px 20px 26px;
   overflow: hidden;
   color: #fff;
-  background: linear-gradient(165deg, var(--accent-2) -10%, var(--accent) 45%, var(--accent-deep));
+  background: linear-gradient(165deg, var(--accent) -10%, var(--accent-deep) 42%, var(--accent-ink));
   box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--accent) 80%, transparent);
 }
 .pl-tpl .pm-glow {
@@ -1382,7 +1382,7 @@
 }
 .pl-tpl .premium .btn {
   margin-top: auto;
-  background: #141836;
+  background: #101a21;
   color: #fff;
 }
 .pl-tpl .premium.is-pro .pm-art {
@@ -1513,7 +1513,7 @@
   letter-spacing: -0.4px;
 }
 .pl-tpl .wl-sum .up {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .wl-sum .down {
   color: var(--red);

@@ -53,10 +53,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: #6c5ce7;
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
   border-radius: 10px;
-  box-shadow: 0 7px 16px rgba(108,92,231,.24);
+  box-shadow: 0 7px 16px rgba(1, 172, 226, .24);
 }
 
 .zodo-reference-sidebar .zodo-sidebar-apps:hover {
@@ -144,7 +144,7 @@
 
 .zodo-reference-sidebar-light nav a:hover,
 .zodo-reference-sidebar-light nav button:hover {
-  color: #6c5ce7 !important;
+  color: hsl(var(--primary)) !important;
   background: #f6f5ff !important;
 }
 
@@ -258,7 +258,7 @@ html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:la
 
 /* =============================================
    ZODO CRM — Planora theme (sprint 1)
-   Plus Jakarta Sans · #6637F4 primary · soft lavender surfaces
+   Plus Jakarta Sans · hsl(var(--primary)) primary · soft lavender surfaces
    Opt out per browser: ?ui=legacy  (sets html[data-ui="legacy"])
    ============================================= */
 
@@ -270,60 +270,61 @@ html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:la
     --font-ref: var(--font-sans);
 
     /* === Surface hierarchy === */
-    --page: 235 33% 93%;            /* #e7e8f3 outer page */
-    --background: 240 45% 98%;      /* #f7f7fc app shell */
-    --foreground: 237 43% 16%;      /* #17193a ink */
-    --ink-2: 235 23% 29%;           /* #3a3d5c */
-    --faint: 236 23% 81%;           /* #c3c4d9 */
-    --solid: 233 46% 15%;           /* #141836 dark solid buttons */
+    --page: 207 22% 90%; /* neutral-200 */
+    --background: 200 60% 98%; /* neutral-50 */
+    --foreground: 205 35% 10%; /* neutral-900 */
+    --ink-2: 205 13% 25%; /* neutral-700 */
+    --faint: 204 18% 83%; /* neutral-300 */
+    --solid: 205 35% 10%; /* neutral-900 */
 
-    --card: 0 0% 100%;
-    --card-foreground: 237 43% 16%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 237 43% 16%;
+    --card: 0 0% 100%;  /* #ffffff */
+    --card-foreground: 205 35% 10%; /* neutral-900 */
+    --popover: 0 0% 100%; /* #ffffff */
+    --popover-foreground: 205 35% 10%; /* neutral-900 */
 
-    --soft: 240 41% 97%;            /* #f3f3fa */
-    --soft-2: 240 38% 94%;          /* #ebebf6 */
+    --soft: 207 39% 95%; /* neutral-100 */
+    --soft-2: 204 28% 93%; /* #e8eef2 */
 
-    /* === Brand primary (D1: keep #6637F4) === */
-    --primary: 255 90% 59%;
-    --primary-foreground: 0 0% 100%;
-    --primary-soft: 255 90% 96%;    /* tinted fills */
+    /* === Brand primary: Zodo blue (styles/brand.css; dark ink on the bright fill) === */
+    --primary: 194 99% 45%; /* blue-500 */
+    --primary-foreground: 196 97% 15%; /* blue-950 */
+    --primary-soft: 201 91% 96%; /* blue-50 */
+    --primary-ink: 195 89% 33%; /* blue-700: the primary hue as readable text */
 
-    --secondary: 240 41% 97%;
-    --secondary-foreground: 237 43% 16%;
-    --muted: 240 41% 97%;
-    --muted-foreground: 235 14% 49%; /* #6b6e8f (D8: AA on white) */
+    --secondary: 207 39% 95%; /* neutral-100 */
+    --secondary-foreground: 205 35% 10%; /* neutral-900 */
+    --muted: 207 39% 95%; /* neutral-100 */
+    --muted-foreground: 205 7% 45%; /* neutral-500 */
 
-    --accent: 255 90% 96%;
-    --accent-foreground: 237 43% 16%;
+    --accent: 201 91% 96%; /* blue-50 */
+    --accent-foreground: 205 35% 10%; /* neutral-900 */
 
     /* === Status === */
-    --success: 158 45% 50%;         /* #45b88f */
-    --success-soft: 156 50% 92%;    /* #e1f4ec */
-    --success-ink: 158 49% 36%;     /* #2f8a68 */
-    --success-foreground: 0 0% 100%;
-    --warning: 38 87% 56%;          /* #f0a92e */
-    --warning-soft: 38 89% 93%;     /* #fdf1dc */
-    --warning-ink: 32 80% 32%;      /* #94591a */
-    --warning-foreground: 237 43% 16%;
-    --destructive: 351 76% 62%;     /* #e8546a */
-    --destructive-soft: 350 86% 95%;/* #fde6ea */
-    --destructive-ink: 351 60% 44%; /* #b32d43 */
-    --destructive-foreground: 0 0% 100%;
-    --info: 217 89% 62%;            /* #4a8af4 */
-    --info-soft: 220 90% 95%;       /* #e5eefe */
-    --info-ink: 217 70% 42%;        /* #205bb6 */
-    --pink: 330 76% 62%;
-    --pink-soft: 330 86% 95%;
-    --teal: 177 80% 35%;
-    --teal-soft: 175 55% 92%;
+    --success: 95 71% 36%; /* green-600 */
+    --success-soft: 100 52% 94%; /* green-50 */
+    --success-ink: 100 79% 23%; /* green-800 */
+    --success-foreground: 107 66% 14%; /* green-950 */
+    --warning: 43 94% 44%; /* yellow-600 */
+    --warning-soft: 40 84% 95%; /* yellow-50 */
+    --warning-ink: 39 97% 29%; /* yellow-800 */
+    --warning-foreground: 205 35% 10%; /* neutral-900 */
+    --destructive: 358 63% 50%; /* red-600 */
+    --destructive-soft: 7 100% 96%; /* red-50 */
+    --destructive-ink: 358 67% 41%; /* red-700 */
+    --destructive-foreground: 0 0% 100%; /* #ffffff */
+    --info: 195 94% 39%; /* blue-600 */
+    --info-soft: 201 91% 96%; /* blue-50 */
+    --info-ink: 195 89% 33%; /* blue-700 */
+    --pink: 30 99% 49%; /* orange-500 */
+    --pink-soft: 23 100% 96%; /* orange-50 */
+    --teal: 166 58% 44%; /* #2fb091 */
+    --teal-soft: 160 46% 95%; /* #ecf8f4 */
 
     /* === Lines === */
-    --border: 240 31% 94%;          /* #ececf5 */
-    --line-2: 240 29% 91%;          /* #e2e2ef */
-    --input: 240 29% 91%;
-    --ring: 255 90% 59%;
+    --border: 210 26% 93%; /* #e7ecf1 */
+    --line-2: 207 22% 90%; /* neutral-200 */
+    --input: 207 22% 90%; /* neutral-200 */
+    --ring: 194 99% 45%; /* blue-500 */
 
     /* === Radii === */
     --radius: 0.875rem;             /* 14px → rounded-lg; md 12px; sm 10px */
@@ -335,9 +336,9 @@ html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:la
     --r-control: 13px;
 
     /* === Elevation === */
-    --shadow-card: 0 1px 2px rgba(23, 25, 58, 0.025), 0 14px 34px -22px rgba(64, 60, 150, 0.22);
-    --shadow-lift: 0 2px 4px rgba(23, 25, 58, 0.03), 0 22px 44px -18px rgba(64, 60, 150, 0.3);
-    --shadow-pop: 0 30px 70px -24px rgba(23, 25, 58, 0.34), 0 6px 18px -8px rgba(23, 25, 58, 0.1);
+    --shadow-card: 0 1px 2px rgba(16, 26, 33, 0.03), 0 14px 34px -22px rgba(0, 74, 100, 0.24);
+    --shadow-lift: 0 2px 4px rgba(16, 26, 33, 0.035), 0 22px 44px -18px rgba(0, 74, 100, 0.32);
+    --shadow-pop: 0 30px 70px -24px rgba(16, 26, 33, 0.34), 0 6px 18px -8px rgba(16, 26, 33, 0.1);
     --shadow-accent: 0 12px 26px -12px hsl(var(--primary) / 0.7);
 
     /* === Motion === */
@@ -349,112 +350,115 @@ html:not([data-ui="legacy"]) .zodo-reference-sidebar .zodo-sidebar-demo-cta a:la
     --dur-slow: 420ms;
 
     /* === ZODO brand (logo 4 colours) === */
-    --brand-green: 125 44% 49%;
-    --brand-cyan: 199 76% 52%;
-    --brand-yellow: 46 90% 53%;
-    --brand-orange: 20 88% 54%;
+    --brand-green: 95 59% 45%; /* green-500 */
+    --brand-cyan: 194 99% 45%; /* blue-500 */
+    --brand-yellow: 45 98% 50%; /* yellow-500 */
+    --brand-orange: 30 99% 49%; /* orange-500 */
 
     /* === Sidebar === */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 235 14% 49%;
-    --sidebar-primary: 255 90% 59%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 255 90% 96%;
-    --sidebar-accent-foreground: 237 43% 16%;
-    --sidebar-border: 240 31% 94%;
-    --sidebar-ring: 255 90% 59%;
+    --sidebar-background: 0 0% 100%; /* #ffffff */
+    --sidebar-foreground: 205 7% 45%; /* neutral-500 */
+    --sidebar-primary: 194 99% 45%; /* blue-500 */
+    --sidebar-primary-foreground: 196 97% 15%; /* blue-950 */
+    --sidebar-accent: 201 91% 96%; /* blue-50 */
+    --sidebar-accent-foreground: 205 35% 10%; /* neutral-900 */
+    --sidebar-border: 210 26% 93%; /* #e7ecf1 */
+    --sidebar-ring: 194 99% 45%; /* blue-500 */
 
     /* === Chart === */
-    --chart-1: 255 90% 59%;
-    --chart-2: 158 45% 50%;
-    --chart-3: 38 87% 56%;
-    --chart-4: 217 89% 62%;
-    --chart-5: 351 76% 62%;
+    --chart-1: 194 99% 45%; /* blue-500 */
+    --chart-2: 30 99% 49%; /* orange-500 */
+    --chart-3: 95 59% 45%; /* green-500 */
+    --chart-4: 45 98% 50%; /* yellow-500 */
+    --chart-5: 195 97% 25%; /* blue-800 */
 
     --mobile-browser-bottom-offset: 0px;
   }
 
   .dark {
-    --page: 236 57% 6%;             /* #07081a */
-    --background: 234 46% 10%;      /* #0e1026 */
-    --foreground: 233 100% 97%;     /* #eef0ff */
-    --ink-2: 234 30% 80%;
-    --faint: 234 20% 38%;
-    --solid: 233 100% 97%;
+    --page: 206 62% 5%; /* neutral-950 */
+    --background: 206 44% 7%; /* #0a131a */
+    --foreground: 200 60% 98%; /* neutral-50 */
+    --ink-2: 204 18% 83%; /* neutral-300 */
+    --faint: 205 12% 27%; /* #3d474e */
+    --solid: 200 60% 98%; /* neutral-50 */
 
-    --card: 234 42% 15%;            /* #161936 */
-    --card-foreground: 233 100% 97%;
-    --popover: 234 42% 15%;
-    --popover-foreground: 233 100% 97%;
+    --card: 205 35% 10%; /* neutral-900 */
+    --card-foreground: 200 60% 98%; /* neutral-50 */
+    --popover: 205 35% 10%; /* neutral-900 */
+    --popover-foreground: 200 60% 98%; /* neutral-50 */
 
-    --soft: 235 41% 19%;            /* #1d2045 */
-    --soft-2: 235 37% 23%;
+    --soft: 206 26% 12%; /* #172027 */
+    --soft-2: 206 20% 16%; /* neutral-800 */
 
-    --primary: 255 90% 66%;         /* stays purple (was cyan) */
-    --primary-foreground: 0 0% 100%;
-    --primary-soft: 255 50% 24%;
+    --primary: 198 89% 62%; /* blue-400 */
+    --primary-foreground: 196 97% 15%; /* blue-950 */
+    --primary-soft: 197 68% 16%; /* #0d3444 */
+    --primary-ink: 199 100% 74%; /* blue-300 */
 
-    --secondary: 235 41% 19%;
-    --secondary-foreground: 233 100% 97%;
-    --muted: 235 41% 19%;
-    --muted-foreground: 235 26% 63%; /* #8a8db6 */
+    --secondary: 206 26% 12%; /* #172027 */
+    --secondary-foreground: 200 60% 98%; /* neutral-50 */
+    --muted: 206 26% 12%; /* #172027 */
+    --muted-foreground: 206 9% 64%; /* neutral-400 */
 
-    --accent: 255 50% 24%;
-    --accent-foreground: 233 100% 97%;
+    --accent: 197 68% 16%; /* #0d3444 */
+    --accent-foreground: 200 60% 98%; /* neutral-50 */
 
-    --success: 158 50% 55%;
-    --success-soft: 158 40% 18%;
-    --success-ink: 158 55% 70%;
-    --success-foreground: 234 46% 10%;
-    --warning: 38 90% 60%;
-    --warning-soft: 38 50% 18%;
-    --warning-ink: 38 90% 72%;
-    --warning-foreground: 234 46% 10%;
-    --destructive: 351 80% 66%;
-    --destructive-soft: 351 45% 20%;
-    --destructive-ink: 351 90% 78%;
-    --destructive-foreground: 0 0% 100%;
-    --info: 217 90% 66%;
-    --info-soft: 217 45% 20%;
-    --info-ink: 217 90% 78%;
-    --pink-soft: 330 40% 20%;
-    --teal-soft: 175 40% 16%;
+    --success: 97 52% 56%; /* green-400 */
+    --success-soft: 134 26% 16%; /* #1e3323 */
+    --success-ink: 98 57% 68%; /* green-300 */
+    --success-foreground: 206 62% 5%; /* neutral-950 */
+    --warning: 41 99% 69%; /* yellow-400 */
+    --warning-soft: 60 26% 15%; /* #31311d */
+    --warning-ink: 41 98% 79%; /* yellow-300 */
+    --warning-foreground: 206 62% 5%; /* neutral-950 */
+    --destructive: 3 97% 70%; /* red-400 */
+    --destructive-soft: 340 21% 16%; /* #332127 */
+    --destructive-ink: 5 96% 80%; /* red-300 */
+    --destructive-foreground: 359 64% 20%; /* red-950 */
+    --info: 198 89% 62%; /* blue-400 */
+    --info-soft: 198 64% 15%; /* #0e3140 */
+    --info-ink: 199 100% 74%; /* blue-300 */
+    --pink-soft: 34 31% 16%; /* #352a1c */
+    --teal-soft: 185 32% 16%; /* #1c3436 */
 
-    --border: 234 37% 21%;          /* #22264a */
-    --line-2: 234 33% 26%;
-    --input: 234 33% 26%;
-    --ring: 255 90% 66%;
+    --border: 206 25% 13%; /* #182128 */
+    --line-2: 206 20% 16%; /* neutral-800 */
+    --input: 206 20% 16%; /* neutral-800 */
+    --ring: 198 89% 62%; /* blue-400 */
 
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -22px rgba(0, 0, 0, 0.6);
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 22px 44px -18px rgba(0, 0, 0, 0.7);
     --shadow-pop: 0 30px 70px -24px rgba(0, 0, 0, 0.8), 0 6px 18px -8px rgba(0, 0, 0, 0.4);
 
-    --brand-green: 125 50% 55%;
-    --brand-cyan: 199 80% 58%;
-    --brand-yellow: 46 92% 60%;
-    --brand-orange: 20 90% 60%;
+    --brand-green: 97 52% 56%; /* green-400 */
+    --brand-cyan: 198 89% 62%; /* blue-400 */
+    --brand-yellow: 41 99% 69%; /* yellow-400 */
+    --brand-orange: 24 99% 67%; /* orange-400 */
 
-    --sidebar-background: 234 46% 10%;
-    --sidebar-foreground: 235 26% 75%;
-    --sidebar-primary: 255 90% 66%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 235 41% 19%;
-    --sidebar-accent-foreground: 233 100% 97%;
-    --sidebar-border: 234 37% 21%;
-    --sidebar-ring: 255 90% 66%;
+    --sidebar-background: 206 44% 7%; /* #0a131a */
+    --sidebar-foreground: 204 18% 83%; /* neutral-300 */
+    --sidebar-primary: 198 89% 62%; /* blue-400 */
+    --sidebar-primary-foreground: 196 97% 15%; /* blue-950 */
+    --sidebar-accent: 206 26% 12%; /* #172027 */
+    --sidebar-accent-foreground: 200 60% 98%; /* neutral-50 */
+    --sidebar-border: 206 25% 13%; /* #182128 */
+    --sidebar-ring: 198 89% 62%; /* blue-400 */
 
-    --chart-1: 255 90% 66%;
-    --chart-2: 158 50% 55%;
-    --chart-3: 38 90% 60%;
-    --chart-4: 217 90% 66%;
-    --chart-5: 351 80% 66%;
+    --chart-1: 198 89% 62%; /* blue-400 */
+    --chart-2: 24 99% 67%; /* orange-400 */
+    --chart-3: 97 52% 56%; /* green-400 */
+    --chart-4: 41 99% 69%; /* yellow-400 */
+    --chart-5: 200 97% 85%; /* blue-200 */
   }
 
-  /* === Accent presets (html[data-accent]) — primary swaps, everything else follows === */
-  html[data-accent="blue"] { --primary: 220 90% 60%; --ring: 220 90% 60%; --primary-soft: 220 90% 95%; --accent: 220 90% 95%; --chart-1: 220 90% 60%; --sidebar-primary: 220 90% 60%; }
-  html[data-accent="teal"] { --primary: 177 80% 35%; --ring: 177 80% 35%; --primary-soft: 175 55% 92%; --accent: 175 55% 92%; --chart-1: 177 80% 35%; --sidebar-primary: 177 80% 35%; }
-  html[data-accent="rose"] { --primary: 338 75% 59%; --ring: 338 75% 59%; --primary-soft: 338 80% 95%; --accent: 338 80% 95%; --chart-1: 338 75% 59%; --sidebar-primary: 338 75% 59%; }
-  html[data-accent="orange"] { --primary: 19 86% 58%; --ring: 19 86% 58%; --primary-soft: 19 90% 94%; --accent: 19 90% 94%; --chart-1: 19 86% 58%; --sidebar-primary: 19 86% 58%; }
+  /* === Accent presets (html[data-accent]) — the other logo colours; Zodo blue is the default === */
+  html[data-accent="green"] { --primary-ink: 100 79% 23%; --primary: 95 59% 45%; --primary-foreground: 107 66% 14%; --ring: 95 59% 45%; --primary-soft: 100 52% 94%; --accent: 100 52% 94%; --chart-1: 95 59% 45%; --sidebar-primary: 95 59% 45%; --sidebar-primary-foreground: 107 66% 14%; --sidebar-ring: 95 59% 45%; }
+  html.dark[data-accent="green"] { --primary-ink: 98 57% 68%; --primary: 97 52% 56%; --ring: 97 52% 56%; --primary-soft: 131 26% 17%; --accent: 131 26% 17%; --chart-1: 97 52% 56%; --sidebar-primary: 97 52% 56%; --sidebar-ring: 97 52% 56%; }
+  html[data-accent="orange"] { --primary-ink: 27 87% 37%; --primary: 30 99% 49%; --primary-foreground: 25 100% 16%; --ring: 30 99% 49%; --primary-soft: 23 100% 96%; --accent: 23 100% 96%; --chart-1: 30 99% 49%; --sidebar-primary: 30 99% 49%; --sidebar-primary-foreground: 25 100% 16%; --sidebar-ring: 30 99% 49%; }
+  html.dark[data-accent="orange"] { --primary-ink: 22 98% 78%; --primary: 24 99% 67%; --ring: 24 99% 67%; --primary-soft: 31 36% 17%; --accent: 31 36% 17%; --chart-1: 24 99% 67%; --sidebar-primary: 24 99% 67%; --sidebar-ring: 24 99% 67%; }
+  html[data-accent="yellow"] { --primary-ink: 39 97% 29%; --primary: 45 98% 50%; --primary-foreground: 35 100% 16%; --ring: 45 98% 50%; --primary-soft: 40 84% 95%; --accent: 40 84% 95%; --chart-1: 45 98% 50%; --sidebar-primary: 45 98% 50%; --sidebar-primary-foreground: 35 100% 16%; --sidebar-ring: 45 98% 50%; }
+  html.dark[data-accent="yellow"] { --primary-ink: 41 98% 79%; --primary: 41 99% 69%; --ring: 41 99% 69%; --primary-soft: 54 37% 17%; --accent: 54 37% 17%; --chart-1: 41 99% 69%; --sidebar-primary: 41 99% 69%; --sidebar-ring: 41 99% 69%; }
 
   /* === Legacy theme (D9 flag): previous token values, kept for one release === */
   html[data-ui="legacy"] {
@@ -655,8 +659,8 @@ html.dark[data-ui="legacy"] body {
    AI ACCENT SYSTEM
    ============================================= */
 .ai-highlight {
-  border-left: 2px solid #6637F4;
-  background: rgba(102, 55, 244, 0.03);
+  border-left: 2px solid hsl(var(--primary));
+  background: rgba(1, 172, 226, 0.03);
 }
 
 .ai-tag {
@@ -669,9 +673,9 @@ html.dark[data-ui="legacy"] body {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: rgba(102, 55, 244, 0.06);
-  color: #6637F4;
-  border: 1px solid rgba(102, 55, 244, 0.1);
+  background: rgba(1, 172, 226, 0.06);
+  color: hsl(var(--primary-ink));
+  border: 1px solid rgba(1, 172, 226, 0.1);
 }
 
 /* =============================================
@@ -839,14 +843,14 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.04),
       0 8px 20px rgba(0, 0, 0, 0.05),
-      0 0 0 0 rgba(102, 55, 244, 0);
+      0 0 0 0 rgba(1, 172, 226, 0);
   }
 
   50% {
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.04),
       0 8px 20px rgba(0, 0, 0, 0.05),
-      0 0 0 1px rgba(102, 55, 244, 0.03);
+      0 0 0 1px rgba(1, 172, 226, 0.03);
   }
 }
 
@@ -945,9 +949,9 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
 }
 
 .ai-badge-cyan {
-  background: rgba(102, 55, 244, 0.08);
-  color: #6637F4;
-  border: 1px solid rgba(102, 55, 244, 0.12);
+  background: rgba(1, 172, 226, 0.08);
+  color: hsl(var(--primary-ink));
+  border: 1px solid rgba(1, 172, 226, 0.12);
 }
 
 .ai-badge-amber {
@@ -1012,7 +1016,7 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #6637F4;
+  background: hsl(var(--primary));
   animation: ai-live-dot 2s ease-in-out infinite;
 }
 
@@ -1055,12 +1059,12 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
 .ai-sparkline-bar {
   width: 3px;
   border-radius: 1px;
-  background: rgba(102, 55, 244, 0.3);
+  background: rgba(1, 172, 226, 0.3);
   transition: height 600ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ai-sparkline-bar:last-child {
-  background: #6637F4;
+  background: hsl(var(--primary));
 }
 
 /* =============================================
@@ -1072,7 +1076,7 @@ html.dark .zodo-reference-sidebar.zodo-reference-sidebar-dark {
   }
 
   50% {
-    color: #6637F4;
+    color: hsl(var(--primary-ink));
   }
 
   100% {
@@ -1278,14 +1282,14 @@ html.dark .crm-title-accent {
 
 .crm-toolbar-button-primary {
   border: 1px solid rgba(8, 145, 178, 0.16);
-  background: #6c5ce7;
-  color: #FFFFFF;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
   box-shadow: 0 8px 20px rgba(8, 145, 178, 0.16);
 }
 
 .crm-toolbar-button-primary:hover {
-  background: #5b4bd5;
-  color: #FFFFFF;
+  background: hsl(var(--primary) / 0.88);
+  color: hsl(var(--primary-foreground));
 }
 
 .crm-toolbar-button-secondary {
@@ -1298,7 +1302,7 @@ html.dark .crm-title-accent {
 .crm-toolbar-button-secondary:hover {
   border-color: rgba(8, 145, 178, 0.22);
   background: #F8FAFC;
-  color: #6c5ce7;
+  color: hsl(var(--primary));
 }
 
 .crm-toolbar-icon-button {
@@ -1332,7 +1336,7 @@ html.dark .crm-title-accent {
 
 .crm-toolbar-segment-button[data-active="true"] {
   background: #FFFFFF;
-  color: #6c5ce7;
+  color: hsl(var(--primary));
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
@@ -1353,11 +1357,11 @@ html.dark .crm-title-accent {
 
 .crm-toolbar-breadcrumb a:hover,
 .crm-toolbar-breadcrumb button:hover {
-  color: #6c5ce7;
+  color: hsl(var(--primary));
 }
 
 .crm-toolbar-breadcrumb-current {
-  color: #6c5ce7;
+  color: hsl(var(--primary));
   font-weight: 600;
 }
 
@@ -1372,7 +1376,7 @@ html.dark .crm-title-accent {
   padding: 0 0.8rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #5b4bd5;
+  color: hsl(var(--primary-ink));
 }
 
 .crm-toolbar-avatar {

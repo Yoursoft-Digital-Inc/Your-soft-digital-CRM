@@ -2025,7 +2025,7 @@ const ClientContactListPage = () => {
                 </div>
               </div>
               <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] px-5 pb-6 pt-4">
-                <Button onClick={() => setIsFilterDrawerOpen(false)} className="h-11 rounded-xl bg-primary text-white hover:bg-primary/90">
+                <Button onClick={() => setIsFilterDrawerOpen(false)} className="h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90">
                   Apply Filters
                 </Button>
                 <Button

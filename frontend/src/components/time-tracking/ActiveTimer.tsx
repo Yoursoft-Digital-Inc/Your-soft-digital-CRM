@@ -215,9 +215,9 @@ export function ActiveTimer({
                 "w-12 h-12 rounded-md flex items-center justify-center transition-all",
                 timerState.isRunning
                   ? timerState.isPaused
-                    ? "bg-primary text-white "
+                    ? "bg-primary text-primary-foreground "
                     : "bg-yellow-500 text-foreground card-shadow shadow-yellow-500/30"
-                  : "bg-primary text-white "
+                  : "bg-primary text-primary-foreground "
               )}
             >
               {timerState.isRunning ? (

@@ -199,7 +199,7 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
                       <span
                         className={cn(
                           "inline-flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-semibold",
-                          isActive && "border-primary bg-primary text-white",
+                          isActive && "border-primary bg-primary text-primary-foreground",
                           isCompleted && "border-emerald-600 bg-emerald-600 text-white",
                           !isActive && !isCompleted && "border-slate-300 text-slate-500",
                         )}
@@ -238,13 +238,13 @@ export function ProjectWizard({ editId, templateId }: { editId?: string; templat
               Back
             </Button>
             {!isLastStep ? (
-              <Button type="button" className="bg-primary text-white hover:bg-primary" onClick={() => void goNextStep()}>
+              <Button type="button" className="bg-primary text-primary-foreground hover:bg-primary" onClick={() => void goNextStep()}>
                 Next
               </Button>
             ) : (
               <Button
                 type="button"
-                className="bg-primary text-white hover:bg-primary"
+                className="bg-primary text-primary-foreground hover:bg-primary"
                 onClick={() => void handleCreateProject()}
                 disabled={isSubmitting}
               >

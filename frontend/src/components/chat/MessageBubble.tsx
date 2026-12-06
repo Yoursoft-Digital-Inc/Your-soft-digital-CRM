@@ -213,7 +213,7 @@ export function MessageBubble({
           className={cn(
             "rounded-md px-4 py-2.5 shadow-sm",
             isOwn
-              ? "bg-primary text-white rounded-br-md"
+              ? "bg-primary text-primary-foreground rounded-br-md"
               : "bg-card text-foreground rounded-bl-md border border-[rgba(15,23,42,0.06)]"
           )}
         >

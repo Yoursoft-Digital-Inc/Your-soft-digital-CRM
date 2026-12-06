@@ -154,7 +154,7 @@
   width: 40px;
   height: 40px;
   border-radius: 13px;
-  color: var(--kc, var(--accent));
+  color: var(--kc, var(--accent-text));
   background: color-mix(in srgb, var(--kc, var(--accent)) 13%, var(--card));
 }
 .pl-tpl .rsp-ticket-main {
@@ -225,7 +225,7 @@
   border-radius: 50%;
   font-size: 9.5px;
   font-weight: 750;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 .pl-tpl .rsp-ini.lg {
@@ -529,7 +529,7 @@
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  color: var(--kc, var(--accent));
+  color: var(--kc, var(--accent-text));
   background: color-mix(in srgb, var(--kc, var(--accent)) 14%, var(--card));
 }
 .pl-tpl .rsp-article-ic.sm {
@@ -552,7 +552,7 @@
 }
 .pl-tpl .rsp-article:hover .rsp-article-go {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .rsp-article h3 {
   font-size: 15.5px;
@@ -641,7 +641,7 @@
   height: 32px;
   border-radius: 10px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .rsp-faq-text {
   flex: 1;
@@ -664,7 +664,7 @@
 }
 .pl-tpl .rsp-faq-item.open .rsp-faq-chev {
   transform: rotate(180deg);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .rsp-faq-a {
   padding: 0 16px 14px 58px;
@@ -690,7 +690,7 @@
   height: 46px;
   border-radius: 15px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl .rsp-contact-text {
   flex: 1;
@@ -705,7 +705,7 @@
   color: var(--muted);
 }
 .pl-tpl .rsp-contact-text a {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 .pl-tpl .rsp-contact-acts {
@@ -738,7 +738,7 @@
   font-weight: 700;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl.rsp-dlg-in .rsp-dlg-text {
   font-size: 14px;
@@ -860,7 +860,7 @@
 }
 .pl-tpl.rsp-dlg-in .rsp-link {
   font-size: 13px;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
@@ -893,7 +893,7 @@
   height: 32px;
   border-radius: 10px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl.rsp-dlg-in .rsp-file-text {
   flex: 1;
@@ -958,7 +958,7 @@
 }
 .pl-tpl.rsp-dlg-in .rsp-msg.staff .rsp-ini {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pl-tpl.rsp-dlg-in .rsp-msg-from {
   display: flex;
@@ -1013,7 +1013,7 @@
   height: 28px;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl.rsp-dlg-in .rsp-act.internal_note .rsp-act-dot {
   background: var(--amber-bg);

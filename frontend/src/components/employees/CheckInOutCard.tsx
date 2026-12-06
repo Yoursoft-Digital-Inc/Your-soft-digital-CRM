@@ -348,7 +348,7 @@ export const CheckInOutCard: React.FC<CheckInOutCardProps> = ({
             <Button
               onClick={() => onCheckIn(isRemote)}
               disabled={!canCheckIn}
-              className="h-12 w-full rounded-md bg-primary text-base text-white hover:bg-primary/92"
+              className="h-12 w-full rounded-md bg-primary text-base text-primary-foreground hover:bg-primary/92"
             >
               <LogIn className="mr-2 h-5 w-5" />
               {isLoading ? 'Saving Attendance...' : `Check In ${isRemote ? 'Remotely' : 'From Office'}`}

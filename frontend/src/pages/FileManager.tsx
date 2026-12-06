@@ -1031,7 +1031,7 @@ const FilePreviewDialog = ({
         <div className="flex flex-col items-center justify-center py-16 gap-4">
           <AlertCircle size={48} className="text-red-400" />
           <p className="text-ink-2">{previewError}</p>
-          <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-white rounded-md">
+          <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md">
             <Download size={16} className="mr-2" /> Download Instead
           </Button>
         </div>
@@ -1088,7 +1088,7 @@ const FilePreviewDialog = ({
             <FileText size={64} className="text-muted-foreground" />
             <p className="text-ink-2 text-center">Office file preview is not available in the browser.</p>
             <p className="text-muted-foreground text-sm">Click download to view this file.</p>
-            <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-white rounded-md">
+            <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md">
               <Download size={16} className="mr-2" /> Download File
             </Button>
           </div>
@@ -1104,7 +1104,7 @@ const FilePreviewDialog = ({
           <div className="flex flex-col items-center justify-center py-16 gap-4">
             <FileText size={64} className="text-muted-foreground" />
             <p className="text-ink-2">Preview not available for this file type</p>
-            <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-white rounded-md">
+            <Button onClick={onDownload} className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md">
               <Download size={16} className="mr-2" /> Download File
             </Button>
           </div>

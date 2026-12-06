@@ -103,7 +103,7 @@ function ExperienceModal() {
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h3 className="text-base font-semibold text-foreground">{experience.title}</h3>
                 {experience.recommended && (
-                  <span className="rounded-full bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">Recommended</span>
+                  <span className="rounded-full bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">Recommended</span>
                 )}
               </div>
               <div className="mb-4 flex flex-wrap gap-1.5">

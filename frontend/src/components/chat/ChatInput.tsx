@@ -314,7 +314,7 @@ export function ChatInput({ onSendMessage, replyingTo, onCancelReply, disabled }
             onClick={messageInput.trim() ? handleSend : handleVoiceInput}
             disabled={disabled || sending}
             className={messageInput.trim()
-              ? "p-3 bg-primary text-white rounded-md hover:bg-primary/90 transition-all disabled:opacity-50"
+              ? "p-3 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-all disabled:opacity-50"
               : "p-3 bg-white/5 text-ink-2 rounded-md hover:bg-gray-200 transition-all disabled:opacity-50"}
           >
             {messageInput.trim()

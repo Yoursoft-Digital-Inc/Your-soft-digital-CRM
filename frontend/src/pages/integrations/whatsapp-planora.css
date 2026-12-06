@@ -110,7 +110,7 @@
   height: 36px;
   border-radius: 11px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .pl-tpl .wax-rail .card {
@@ -136,7 +136,7 @@
   margin-bottom: 4px;
   border-radius: 12px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .wax-rail-ic.green {
   background: var(--green-bg);

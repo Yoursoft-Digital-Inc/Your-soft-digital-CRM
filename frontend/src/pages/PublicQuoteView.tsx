@@ -829,7 +829,7 @@ export default function PublicQuoteView() {
                   <div className="flex flex-col gap-3">
                     <Button
                       type="button"
-                      className="rounded-md bg-primary hover:bg-primary/90 text-white"
+                      className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground"
                       disabled={responding || !quote.canSign}
                       onClick={() => handleRespond("sign")}
                     >

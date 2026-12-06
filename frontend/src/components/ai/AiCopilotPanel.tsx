@@ -351,7 +351,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                         className={cn(
                                             "w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5",
                                             msg.role === "user"
-                                                ? "bg-primary text-white"
+                                                ? "bg-primary text-primary-foreground"
                                                 : msg.isError
                                                     ? "bg-red-50"
                                                     : "bg-primary/8"
@@ -375,7 +375,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                             className={cn(
                                                 "inline-block text-left rounded-lg px-3 py-2.5",
                                                 msg.role === "user"
-                                                    ? "bg-primary text-white"
+                                                    ? "bg-primary text-primary-foreground"
                                                     : msg.isError
                                                         ? "bg-red-50 border border-red-100"
                                                         : "bg-soft border border-[rgba(15,23,42,0.06)]"
@@ -533,7 +533,7 @@ export function AiCopilotPanel({ isOpen, onClose }: AiCopilotPanelProps) {
                                 <button
                                     type="submit"
                                     disabled={!input.trim() || isTyping}
-                                    className="h-9 w-9 rounded-md bg-primary text-white flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                    className="h-9 w-9 rounded-md bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                     <Send size={14} />
                                 </button>

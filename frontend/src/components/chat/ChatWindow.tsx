@@ -92,7 +92,7 @@ export function ChatWindow({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={onNewChat}
-            className="mt-6 px-6 py-3 bg-primary text-white rounded-md font-medium hover:bg-primary/90 transition-all "
+            className="mt-6 px-6 py-3 bg-primary text-primary-foreground rounded-md font-medium hover:bg-primary/90 transition-all "
           >
             <Plus size={18} className="inline mr-2" />
             Start New Chat

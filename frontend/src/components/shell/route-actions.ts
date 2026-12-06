@@ -81,6 +81,8 @@ export const routeCopy = (pathname: string) => {
     showPriority: false,
   };
   if (path.startsWith("/profile")) return { placeholder: "Search or type a command...", action: "", intent: "save" as const, hideAction: true, showPriority: false };
+  // Appearance changes apply at once on this device; there is nothing to save.
+  if (path.startsWith("/settings/appearance")) return { placeholder: "Search anything...", action: "", intent: "save" as const, hideAction: true, showPriority: false };
   if (path.startsWith("/settings")) return { placeholder: "Search anything...", action: "Save Changes", intent: "save" as const, showPriority: false };
   if (path.includes("integrations")) return { placeholder: "Search integrations, apps...", action: "Connect App", intent: "create" as const };
   if (path.startsWith("/filemanager")) return {

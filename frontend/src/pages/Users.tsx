@@ -1306,7 +1306,7 @@ const UserProfileDialog = ({
                 </div>
                 <p className="text-muted-foreground">{user.position || "Team Member"}</p>
               </div>
-              <Button onClick={onEdit} className="rounded-md bg-primary text-white hover:bg-primary/90">
+              <Button onClick={onEdit} className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90">
                 <Pencil size={16} className="mr-2" />
                 Edit Profile
               </Button>
@@ -1685,7 +1685,7 @@ const RolesSection = ({
           <h2 className="text-lg font-semibold text-foreground">Roles & Permissions</h2>
           <p className="text-sm text-muted-foreground">Manage real tenant roles and permission sets</p>
         </div>
-        <Button onClick={onCreate} className="rounded-md bg-primary text-white hover:bg-primary/90 sm:w-auto">
+        <Button onClick={onCreate} className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto">
           <Plus size={16} className="mr-2" />
           Create Role
         </Button>
@@ -1822,7 +1822,7 @@ const DepartmentsSection = ({
           <h2 className="text-lg font-semibold text-foreground">Departments</h2>
           <p className="text-sm text-muted-foreground">Tenant department data shared with employee management</p>
         </div>
-        <Button onClick={onCreate} className="rounded-md bg-primary text-white hover:bg-primary/90">
+        <Button onClick={onCreate} className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90">
           <Plus size={16} className="mr-2" />
           Add Department
         </Button>

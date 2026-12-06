@@ -98,7 +98,7 @@
   place-items: center;
   flex-shrink: 0;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pl-tpl .pfp-tile strong,
 .pl-tpl .pfp-address strong {

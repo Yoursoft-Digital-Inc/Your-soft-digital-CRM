@@ -562,7 +562,7 @@ const Badge = ({
   size?: "xs" | "sm";
 }) => {
   const colorClasses = {
-    teal: "bg-primary text-white",
+    teal: "bg-primary text-primary-foreground",
     gold: "bg-[#FBBF23] text-foreground",
     red: "bg-red-500 text-white",
     blue: "bg-blue-500 text-white",
@@ -1358,7 +1358,7 @@ export function Sidebar({
                 <Link
                   to="/settings/billing"
                   aria-label={`Upgrade to ${upgradeTarget}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary text-white shadow-[0_6px_16px_rgba(102,55,244,0.35)] transition-transform duration-200 hover:scale-105"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary text-white shadow-[0_6px_16px_rgba(1,172,226,0.35)] transition-transform duration-200 hover:scale-105"
                 >
                   <Crown size={18} aria-hidden="true" />
                 </Link>
@@ -1375,7 +1375,7 @@ export function Sidebar({
               animate={{ opacity: 1, y: 0 }}
               className="mx-3 mb-4 flex-shrink-0"
             >
-              <div className="group relative overflow-hidden rounded-[20px] border border-primary/20 bg-gradient-to-br from-[#F4F1FF] via-white to-[#EFE8FF] p-4 shadow-[0_10px_28px_rgba(102,55,244,0.10)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(102,55,244,0.18)] dark:border-white/10 dark:bg-gradient-to-br dark:from-[#1C1631] dark:via-[#151226] dark:to-[#1C1631] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
+              <div className="group relative overflow-hidden rounded-[20px] border border-primary/20 bg-gradient-to-br from-[#F4F1FF] via-white to-[#EFE8FF] p-4 shadow-[0_10px_28px_rgba(1,172,226,0.10)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(1,172,226,0.18)] dark:border-white/10 dark:bg-gradient-to-br dark:from-[#1C1631] dark:via-[#151226] dark:to-[#1C1631] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
                 <button
                   onClick={() => setUpgradeDismissed(true)}
                   aria-label="Dismiss upgrade offer"
@@ -1396,7 +1396,7 @@ export function Sidebar({
                     </p>
                     <Link
                       to="/settings/billing"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-primary px-3.5 py-2 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(102,55,244,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_10px_22px_rgba(102,55,244,0.5)] active:scale-[0.98]"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-primary px-3.5 py-2 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(1,172,226,0.35)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_10px_22px_rgba(1,172,226,0.5)] active:scale-[0.98]"
                     >
                       Upgrade Now
                       <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -1406,7 +1406,7 @@ export function Sidebar({
                     <defs>
                       <linearGradient id="upBody" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0" stopColor="#8B74FF" />
-                        <stop offset="0.5" stopColor="#6637F4" />
+                        <stop offset="0.5" stopColor="#01ACE2" />
                         <stop offset="1" stopColor="#4C1FD0" />
                       </linearGradient>
                       <linearGradient id="upGloss" x1="0" y1="0" x2="1" y2="0">
@@ -1454,7 +1454,7 @@ export function Sidebar({
           <div className="zodo-sidebar-demo-cta flex-shrink-0 space-y-2 px-4 pb-3" data-testid="demo-sidebar-cta">
             <Link
               to="/signup"
-              className="flex min-h-9 items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-[11px] font-semibold text-white hover:bg-primary"
+              className="flex min-h-9 items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-[11px] font-semibold text-primary-foreground hover:bg-primary"
             >
               <Sparkles size={14} aria-hidden />
               Start Free Trial
@@ -1492,7 +1492,7 @@ export function Sidebar({
                         className="h-9 w-9 rounded-md object-cover"
                       />
                     ) : (
-                      <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-white font-bold text-sm">
+                      <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
                         {getInitials()}
                       </div>
                     )}
@@ -1583,7 +1583,7 @@ export function Sidebar({
                       className="h-9 w-9 rounded-md object-cover"
                     />
                   ) : (
-                    <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-white font-bold text-sm">
+                    <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
                       {getInitials()}
                     </div>
                   )}

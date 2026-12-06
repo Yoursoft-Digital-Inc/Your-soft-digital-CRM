@@ -530,7 +530,7 @@ export function CardHead({ title, sub, children, i = 0 }: any) {
 
 /* ---------------- Page header with a word-by-word title ---------------- */
 export function PageHead({ title, sub, eyebrow, children }: any) {
-  const words = title.split(' ')
+  const words = String(title ?? '').split(' ')
   return (
     <header className="page-head">
       <div>

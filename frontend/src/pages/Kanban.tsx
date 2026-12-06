@@ -1,14 +1,11 @@
 import { demoActionCompleted } from "@/features/guidance/events";
 import { CoachMark } from "@/features/guidance/CoachMark";
 import { toast } from "@/hooks/use-toast";
-// src/pages/KanbanPage.tsx
+// src/pages/Kanban.tsx — Kanban Board on the Planora "Deals" board (lanes + deal cards).
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import { isAxiosError } from "axios";
-import { motion, AnimatePresence, Reorder } from "framer-motion";
-// import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { NotificationBell } from "@/components/NotificationBell";
-import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,34 +49,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Bell,
-  Search,
   Plus,
   MoreHorizontal,
-  Calendar,
-  Clock,
-  Tag,
-  User,
   Trash2,
   Edit3,
-  ArrowRight,
   CheckCircle2,
   Circle,
   Timer,
   AlertCircle,
-  Sparkles,
-  Filter,
-  SlidersHorizontal,
-  LayoutGrid,
-  List,
-  GripVertical,
-  ChevronDown,
-  X,
   Loader2,
-  FolderKanban,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import "./kanban-reference.css";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useCanPerformAction } from "@/hooks/usePermissionAccess";
 import { getKanbanTasks, createTask, updateTask, updateTaskStatus, deleteTask } from "@/features/tasks";
@@ -87,6 +67,14 @@ import { MobileCreateFab } from "@/features/clients/components/responsive-helper
 import { useLocation } from "react-router-dom";
 import { isDemoPath } from "@/features/demo/DemoContext";
 import { showDemoBlockedToast } from "@/features/demo/demo-safety";
+// Planora template kit
+import TplIcon from "@/components/planora/tpl/Icon";
+import Illustration from "@/components/planora/tpl/Illustrations";
+import { Avatar as TAvatar, Card, Chip, PageHead, Ring, SearchInput, Select as TSelect } from "@/components/planora/tpl/ui";
+import { hueOf } from "@/components/planora/tpl/format";
+import { formatKanbanAssignee } from "./kanban-assignee";
+
+import "./kanban-planora.css";
 
 // ============================================
 // TYPES
@@ -109,56 +97,43 @@ interface KanbanColumn {
   title: string;
   tasks: KanbanTask[];
   color: "teal" | "gold" | "purple" | "green";
-  icon: React.ElementType;
+  /** template icon name (components/planora/tpl/Icon.tsx) */
+  icon: string;
+  /** roofing production stage shown under the lane name */
+  caption: string;
 }
 
 // ============================================
-// THEME COLORS
+// THEME (template tokens — work in light and dark)
 // ============================================
 
-const columnColors = {
-  teal: {
-    bg: "bg-violet-500/10",
-    border: "border-violet-500/20",
-    text: "text-violet-600",
-    dot: "bg-violet-500",
-    header: "from-violet-500/20/5",
-  },
-  gold: {
-    bg: "bg-warning/10",
-    border: "border-warning/20",
-    text: "text-warning-ink",
-    dot: "bg-warning",
-    header: "from-[#FBBF24]/20/5",
-  },
-  purple: {
-    bg: "bg-indigo-500/10",
-    border: "border-indigo-500/20",
-    text: "text-indigo-600",
-    dot: "bg-indigo-500",
-    header: "from-indigo-500/20 to-indigo-500/5",
-  },
-  green: {
-    bg: "bg-emerald-500/10",
-    border: "border-emerald-500/20",
-    text: "text-emerald-500",
-    dot: "bg-emerald-500",
-    header: "from-emerald-500/20 to-emerald-500/5",
-  },
+const LANE_COLOR: Record<KanbanColumn["color"], string> = {
+  teal: "var(--blue)",
+  gold: "var(--amber)",
+  purple: "var(--accent)",
+  green: "var(--green)",
 };
 
 const priorityColors = {
-  low: { bg: "bg-slate-100", text: "text-slate-600", label: "Low" },
-  medium: { bg: "bg-violet-100", text: "text-violet-700", label: "Medium" },
-  high: { bg: "bg-indigo-100", text: "text-indigo-700", label: "High" },
-  urgent: { bg: "bg-red-100", text: "text-red-600", label: "Urgent" },
+  low: { tone: "muted", label: "Low" },
+  medium: { tone: "blue", label: "Medium" },
+  high: { tone: "amber", label: "High" },
+  urgent: { tone: "red", label: "Urgent" },
 };
 
+const PRIORITY_OPTIONS = [
+  { value: "all", label: "All Priorities" },
+  { value: "urgent", label: "Urgent" },
+  { value: "high", label: "High" },
+  { value: "medium", label: "Medium" },
+  { value: "low", label: "Low" },
+];
+
 const defaultColumns: KanbanColumn[] = [
-  { id: "todo", title: "To Do", tasks: [], color: "teal", icon: Circle },
-  { id: "in-progress", title: "In Progress", tasks: [], color: "gold", icon: Timer },
-  { id: "review", title: "Review", tasks: [], color: "purple", icon: AlertCircle },
-  { id: "done", title: "Done", tasks: [], color: "green", icon: CheckCircle2 },
+  { id: "todo", title: "To Do", tasks: [], color: "teal", icon: "list", caption: "Scheduled — waiting on crew" },
+  { id: "in-progress", title: "In Progress", tasks: [], color: "gold", icon: "clock", caption: "Crew on the roof" },
+  { id: "review", title: "Review", tasks: [], color: "purple", icon: "eye", caption: "Quality walkthrough" },
+  { id: "done", title: "Done", tasks: [], color: "green", icon: "checkCircle", caption: "Signed off by homeowner" },
 ];
 
 const demoColumns: KanbanColumn[] = defaultColumns.map((column) => ({
@@ -208,21 +183,33 @@ const taskErrorMessage = (error: unknown, fallback: string) => {
   return typeof message === "string" && message.trim() ? message : fallback;
 };
 
+const dueInfo = (dueDate: string | undefined, isDone: boolean) => {
+  const due = dueDate ? new Date(dueDate) : null;
+  if (!due || Number.isNaN(+due)) return null;
+  const days = Math.round((+new Date(due.toDateString()) - +new Date(new Date().toDateString())) / 86400000);
+  return {
+    label: due.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    tone: isDone ? "" : days < 0 ? "late" : days <= 2 ? "soon" : "",
+  };
+};
+
 // ============================================
-// TASK CARD COMPONENT
+// TASK CARD COMPONENT — template `.dcard`
 // ============================================
 
 const TaskCard = React.forwardRef<HTMLDivElement, {
   task: KanbanTask;
+  index?: number;
   onEdit: () => void;
   onDelete: () => void;
   onMove: (newStatus: string) => void;
-  columnColor: keyof typeof columnColors;
+  columnColor: KanbanColumn["color"];
   canUpdate: boolean;
   canDelete: boolean;
   isSaving?: boolean;
 }>(function TaskCard({
   task,
+  index = 0,
   onEdit,
   onDelete,
   onMove,
@@ -232,6 +219,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
   isSaving = false,
 }, ref) {
   const [isDragging, setIsDragging] = useState(false);
+  const { isMobile } = useIsMobile();
 
   const handleDragStart = (e: React.DragEvent) => {
     if (!canUpdate || isSaving) {
@@ -249,186 +237,135 @@ const TaskCard = React.forwardRef<HTMLDivElement, {
     setIsDragging(false);
   };
 
+  const isDone = task.status === "done";
+  const due = dueInfo(task.dueDate, isDone);
+  const priority = task.priority ? priorityColors[task.priority] : null;
+
   return (
     <motion.div
       ref={ref}
       layout
       initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: isDragging ? 0.5 : 1, y: 0 }}
+      animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.9 }}
-      whileHover={{ y: -2 }}
     >
-      <div
+      <article
         data-testid={`demo-kanban-card-${task.id}`}
         draggable={canUpdate && !isSaving}
         aria-busy={isSaving}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        className={cn(
-          "group bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-4",
-          canUpdate && !isSaving && "cursor-grab active:cursor-grabbing select-none",
-          "hover:border-violet-500/30 hover:shadow-lg transition-all",
-          isDragging && "shadow-lg rotate-2"
-        )}
+        className={cn("dcard pl-kb-card", isDragging && "is-drag", (!canUpdate || isSaving) && "is-static")}
+        style={{ "--i": index, "--sc": LANE_COLOR[columnColor] } as React.CSSProperties}
       >
-      {/* Drag Handle */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          {canUpdate && <GripVertical
-            size={14}
-            className="text-ink-2 opacity-0 group-hover:opacity-100 transition-opacity"
-          />}
-          {task.priority && (
-            <span
-              className={cn(
-                "px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase",
-                priorityColors[task.priority].bg,
-                priorityColors[task.priority].text
-              )}
-            >
-              {priorityColors[task.priority].label}
+        <div className="dcard-top">
+          <span className="dcard-title">
+            <strong data-testid={`kanban-task-title-${task.id}`}>{task.title}</strong>
+            {task.description ? <small>{task.description}</small> : null}
+          </span>
+
+          {(canUpdate || canDelete) && <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                disabled={isSaving}
+                aria-label={`Actions for ${task.title}`}
+                className={cn("pl-kb-dots", isMobile ? "h-11 w-11" : "h-7 w-7")}
+              >
+                {isSaving ? <Loader2 size={15} className="animate-spin" /> : <MoreHorizontal size={16} />}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-md">
+              {canUpdate && <>
+              <DropdownMenuItem onClick={onEdit} className="rounded-md">
+                <Edit3 size={14} className="mr-2" />
+                Edit Task
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => onMove("todo")}
+                className="rounded-md"
+                disabled={task.status === "todo"}
+              >
+                <Circle size={14} className="mr-2 text-info" />
+                Move to To Do
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onMove("in-progress")}
+                className="rounded-md"
+                disabled={task.status === "in-progress"}
+              >
+                <Timer size={14} className="mr-2 text-warning-ink" />
+                Move to In Progress
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onMove("review")}
+                className="rounded-md"
+                disabled={task.status === "review"}
+              >
+                <AlertCircle size={14} className="mr-2 text-primary" />
+                Move to Review
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onMove("done")}
+                className="rounded-md"
+                disabled={task.status === "done"}
+              >
+                <CheckCircle2 size={14} className="mr-2 text-success" />
+                Move to Done
+              </DropdownMenuItem>
+              </>}
+              {canUpdate && canDelete && <DropdownMenuSeparator />}
+              {canDelete && <DropdownMenuItem
+                onClick={onDelete}
+                className="rounded-md text-destructive focus:text-destructive focus:bg-destructive/10"
+              >
+                <Trash2 size={14} className="mr-2" />
+                Delete Task
+              </DropdownMenuItem>}
+            </DropdownMenuContent>
+          </DropdownMenu>}
+        </div>
+
+        {priority || task.tags.length > 0 ? (
+          <div className="pl-kb-chips">
+            {priority ? <Chip tone={priority.tone} dot className="sm">{priority.label}</Chip> : null}
+            {task.tags.slice(0, 3).map((tag) => (
+              <Chip key={tag} tone="muted" className="sm">#{tag}</Chip>
+            ))}
+            {task.tags.length > 3 ? <Chip tone="muted" className="sm">+{task.tags.length - 3}</Chip> : null}
+          </div>
+        ) : null}
+
+        <div className="dcard-foot">
+          <span className={cn("dcard-close", due?.tone)}>
+            <TplIcon name={isDone ? "checkCircle" : "calendar"} size={13} />
+            {due ? due.label : "No due date"}
+          </span>
+          {task.assignee ? (
+            <span className="pl-kb-owner" data-tip={task.assignee}>
+              <TAvatar name={task.assignee} hue={hueOf(task.assignee)} size={26} />
+              <em>{task.assignee}</em>
+            </span>
+          ) : (
+            <span className="pl-kb-owner is-empty">
+              <TplIcon name="user" size={13} />
+              <em>Unassigned</em>
             </span>
           )}
         </div>
-
-        {(canUpdate || canDelete) && <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button type="button" disabled={isSaving} aria-label={`Actions for ${task.title}`} className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
-              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={14} className="text-ink-2" />}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-md">
-            {canUpdate && <>
-            <DropdownMenuItem onClick={onEdit} className="rounded-md">
-              <Edit3 size={14} className="mr-2" />
-              Edit Task
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => onMove("todo")}
-              className="rounded-md"
-              disabled={task.status === "todo"}
-            >
-              <Circle size={14} className="mr-2 text-violet-600" />
-              Move to To Do
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onMove("in-progress")}
-              className="rounded-md"
-              disabled={task.status === "in-progress"}
-            >
-              <Timer size={14} className="mr-2 text-warning-ink" />
-              Move to In Progress
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onMove("review")}
-              className="rounded-md"
-              disabled={task.status === "review"}
-            >
-              <AlertCircle size={14} className="mr-2 text-purple-500" />
-              Move to Review
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onMove("done")}
-              className="rounded-md"
-              disabled={task.status === "done"}
-            >
-              <CheckCircle2 size={14} className="mr-2 text-emerald-500" />
-              Move to Done
-            </DropdownMenuItem>
-            </>}
-            {canUpdate && canDelete && <DropdownMenuSeparator />}
-            {canDelete && <DropdownMenuItem
-              onClick={onDelete}
-              className="rounded-md text-red-600 focus:text-red-600 focus:bg-red-50"
-            >
-              <Trash2 size={14} className="mr-2" />
-              Delete Task
-            </DropdownMenuItem>}
-          </DropdownMenuContent>
-        </DropdownMenu>}
-      </div>
-
-      {/* Task Title */}
-      <h4 data-testid={`kanban-task-title-${task.id}`} className="font-semibold text-foreground mb-2 line-clamp-2">
-        {task.title}
-      </h4>
-
-      {/* Description */}
-      {task.description && (
-        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-          {task.description}
-        </p>
-      )}
-
-      {/* Tags */}
-      {task.tags && task.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-3">
-          {task.tags.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className={cn(
-                "px-2 py-0.5 rounded-full text-[10px] font-medium",
-                columnColors[columnColor].bg,
-                columnColors[columnColor].text
-              )}
-            >
-              #{tag}
-            </span>
-          ))}
-          {task.tags.length > 3 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/5 text-muted-foreground">
-              +{task.tags.length - 3}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Footer */}
-      <div className="flex items-center justify-between pt-3 border-t border-[rgba(15,23,42,0.06)]">
-        {/* Assignee */}
-        {task.assignee ? (
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-soft flex items-center justify-center text-foreground text-[10px] font-bold">
-              {task.assignee
-                .split(" ")
-                .map((n) => n[0])
-                .join("")
-                .toUpperCase()}
-            </div>
-            <span className="text-xs text-muted-foreground">{task.assignee}</span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-1 text-xs text-ink-2">
-            <User size={12} />
-            <span>Unassigned</span>
-          </div>
-        )}
-
-        {/* Due Date */}
-        {task.dueDate && (
-          <div className="flex items-center gap-1 text-xs text-ink-2">
-            <Calendar size={12} />
-            <span>
-              {new Date(task.dueDate).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-              })}
-            </span>
-          </div>
-        )}
-      </div>
-      </div>
+      </article>
     </motion.div>
   );
 });
 
 // ============================================
-// KANBAN COLUMN COMPONENT
+// KANBAN COLUMN COMPONENT — template `.lane`
 // ============================================
 
 const KanbanColumnComponent = ({
   column,
+  index = 0,
   onAddTask,
   onEditTask,
   onDeleteTask,
@@ -440,6 +377,7 @@ const KanbanColumnComponent = ({
   savingTaskIds,
 }: {
   column: KanbanColumn;
+  index?: number;
   onAddTask: () => void;
   onEditTask: (task: KanbanTask) => void;
   onDeleteTask: (taskId: string) => void;
@@ -453,8 +391,6 @@ const KanbanColumnComponent = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const autoScrollRef = useRef<number | null>(null);
-  const colors = columnColors[column.color];
-  const Icon = column.icon;
 
   const stopAutoScroll = useCallback(() => {
     if (autoScrollRef.current !== null) {
@@ -535,75 +471,42 @@ const KanbanColumnComponent = ({
     }
   };
 
+  const count = column.tasks.length;
+
   return (
-    <motion.div
+    <Card
       data-testid={`demo-kanban-column-${column.id}`}
       role="region"
       aria-label={`${column.title} tasks`}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={cn(
-        "flex flex-col bg-soft/50 rounded-md border-2 border-dashed transition-all h-full",
-        isDragOver
-          ? `${colors.border} ${colors.bg} scale-[1.01] shadow-lg`
-          : "border-transparent"
-      )}
+      className={cn("lane pl-kb-lane", isDragOver && "over", canUpdate && "armed")}
+      d={260 + index * 70}
+      style={{ "--sc": LANE_COLOR[column.color] }}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      {/* Column Header — sticky so it stays visible while scrolling */}
-      <div
-        className={cn(
-          "p-4 rounded-t-2xl sticky top-0 z-10 bg-soft backdrop-blur-sm",
-          colors.header
-        )}
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div
-              className={cn(
-                "w-10 h-10 rounded-md flex items-center justify-center",
-                colors.bg
-              )}
-            >
-              <Icon size={18} className={colors.text} />
-            </div>
-            <div>
-              <h3 className="font-semibold text-foreground">{column.title}</h3>
-              <p className="text-xs text-ink-2">
-                {column.tasks.length} {column.tasks.length === 1 ? "task" : "tasks"}
-              </p>
-            </div>
-          </div>
+      <header className="lane-head rv" style={{ "--i": 0 } as React.CSSProperties}>
+        <span className="lane-name">
+          <i />
+          <span className="pl-kb-lane-title">{column.title}</span>
+          <em>{count}</em>
+        </span>
+        <b>{count} {count === 1 ? "task" : "tasks"}</b>
+      </header>
+      <p className="pl-kb-caption rv" style={{ "--i": 1 } as React.CSSProperties}>{column.caption}</p>
 
-          {canCreate && <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={onAddTask}
-            aria-label={`Add task to ${column.title}`}
-            className={cn(
-              "p-2 rounded-md transition-colors",
-              colors.bg,
-              "hover:opacity-80"
-            )}
-          >
-            <Plus size={16} className={colors.text} />
-          </motion.button>}
-        </div>
-      </div>
-
-      {/* Tasks Container — scrollable within fixed column height */}
+      {/* Cards — the lane body scrolls; dragging near its edges auto-scrolls */}
       <div
         ref={scrollContainerRef}
         data-testid={`kanban-dropzone-${column.id}`}
-        className="min-h-0 flex-1 p-3 space-y-3 overflow-y-auto custom-scrollbar"
+        className="lane-body pl-kb-body"
       >
         <AnimatePresence mode="popLayout">
-          {column.tasks.map((task) => (
+          {column.tasks.map((task, i) => (
             <TaskCard
               key={task.id}
               task={task}
+              index={i}
               columnColor={column.color}
               onEdit={() => onEditTask(task)}
               onDelete={() => onDeleteTask(task.id)}
@@ -615,57 +518,51 @@ const KanbanColumnComponent = ({
           ))}
         </AnimatePresence>
 
-        {/* Drop zone hint when dragging */}
-        {isDragOver && column.tasks.length > 0 && (
-          <div className={cn(
-            "border-2 border-dashed rounded-lg p-4 text-center text-sm font-medium transition-all",
-            colors.border, colors.text
-          )}>
-            Drop here to move to {column.title}
-          </div>
-        )}
+        {isDragOver && count > 0 ? <div className="lane-drop">Drop here to move to {column.title}</div> : null}
 
-        {/* Empty State */}
-        {column.tasks.length === 0 && !isDragOver && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-12 text-center"
-          >
-            <div
-              className={cn(
-                "w-16 h-16 rounded-md flex items-center justify-center mb-4",
-                colors.bg
-              )}
-            >
-              <Icon size={24} className={cn(colors.text, "opacity-50")} />
-            </div>
-            <p className="text-ink-2 text-sm mb-3">No tasks yet</p>
-            {canCreate && <button
-              onClick={onAddTask}
-              className={cn(
-                "text-sm font-medium flex items-center gap-1 transition-colors",
-                colors.text,
-                "hover:opacity-80"
-              )}
-            >
-              <Plus size={14} />
-              Add a task
-            </button>}
-          </motion.div>
-        )}
-
-        {/* Empty drop zone */}
-        {column.tasks.length === 0 && isDragOver && (
-          <div className={cn(
-            "border-2 border-dashed rounded-lg p-8 text-center text-sm font-medium",
-            colors.border, colors.text
-          )}>
-            Drop here to add to {column.title}
+        {count === 0 ? (
+          <div className="lane-empty pl-kb-lane-empty">
+            {isDragOver ? (
+              <>
+                <TplIcon name="arrowDown" size={18} />
+                Drop here to add to {column.title}
+              </>
+            ) : (
+              <>
+                <Illustration name="crewLadder" />
+                <span>No work cards in this stage</span>
+              </>
+            )}
           </div>
-        )}
+        ) : null}
       </div>
-    </motion.div>
+
+      {canCreate ? (
+        <button type="button" className="lane-add" onClick={onAddTask} aria-label={`Add task to ${column.title}`}>
+          <TplIcon name="plus" size={15} stroke={2.4} /> New card
+        </button>
+      ) : null}
+    </Card>
+  );
+};
+
+// ============================================
+// PAGE FRAME — `.pl-tpl` scope + the template's `<main>` entrance staging
+// (same markup as Leads/tpl-kit TplPage, kept local so the page has no extra `@/` imports)
+// ============================================
+
+const KanbanFrame = ({ children, testId }: { children: React.ReactNode; testId?: string }) => {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(true), 1700);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="pl-tpl" data-testid={testId}>
+      <div className={cn("main quick", settled && "settled")} style={{ "--base": "0ms", "--stagger": 0.32, paddingBottom: 34 } as React.CSSProperties}>
+        <div className="deals-page pl-kb-page">{children}</div>
+      </div>
+    </div>
   );
 };
 
@@ -776,7 +673,7 @@ const TaskDialog = ({
           {/* Title */}
           <div className="space-y-2">
             <Label className="text-sm font-medium text-ink-2">
-              Task Title <span className="text-red-500">*</span>
+              Task Title <span className="text-destructive">*</span>
             </Label>
             <Input
               value={formData.title}
@@ -785,7 +682,7 @@ const TaskDialog = ({
               }
               placeholder="Enter task title..."
               required
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-11 rounded-md border-border focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -800,7 +697,7 @@ const TaskDialog = ({
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder="Add a description..."
-              className="min-h-[100px] rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+              className="min-h-[100px] rounded-md border-border focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
             />
           </div>
 
@@ -814,13 +711,13 @@ const TaskDialog = ({
                   setFormData({ ...formData, status: val })
                 }
               >
-                <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)]">
+                <SelectTrigger className="h-11 rounded-md border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-md">
                   <SelectItem value="todo" className="rounded-md">
                     <div className="flex items-center gap-2">
-                      <Circle size={12} className="text-violet-600" />
+                      <Circle size={12} className="text-primary" />
                       To Do
                     </div>
                   </SelectItem>
@@ -832,13 +729,13 @@ const TaskDialog = ({
                   </SelectItem>
                   <SelectItem value="review" className="rounded-md">
                     <div className="flex items-center gap-2">
-                      <AlertCircle size={12} className="text-purple-500" />
+                      <AlertCircle size={12} className="text-primary" />
                       Review
                     </div>
                   </SelectItem>
                   <SelectItem value="done" className="rounded-md">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 size={12} className="text-emerald-500" />
+                      <CheckCircle2 size={12} className="text-success" />
                       Done
                     </div>
                   </SelectItem>
@@ -857,7 +754,7 @@ const TaskDialog = ({
                   })
                 }
               >
-                <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)]">
+                <SelectTrigger className="h-11 rounded-md border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-md">
@@ -865,13 +762,13 @@ const TaskDialog = ({
                     <span className="text-ink-2">Low</span>
                   </SelectItem>
                   <SelectItem value="medium" className="rounded-md">
-                    <span className="text-violet-600">Medium</span>
+                    <span className="text-primary">Medium</span>
                   </SelectItem>
                   <SelectItem value="high" className="rounded-md">
-                    <span className="text-orange-600">High</span>
+                    <span className="text-warning-ink">High</span>
                   </SelectItem>
                   <SelectItem value="urgent" className="rounded-md">
-                    <span className="text-red-600">Urgent</span>
+                    <span className="text-destructive">Urgent</span>
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -889,7 +786,7 @@ const TaskDialog = ({
                   setFormData({ ...formData, assignee: e.target.value })
                 }
                 placeholder={demoMode ? "Enter name..." : "Unassigned"}
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="h-11 rounded-md border-border focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
@@ -901,7 +798,7 @@ const TaskDialog = ({
                 onChange={(e) =>
                   setFormData({ ...formData, dueDate: e.target.value })
                 }
-                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="h-11 rounded-md border-border focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
@@ -917,13 +814,13 @@ const TaskDialog = ({
                 setFormData({ ...formData, tags: e.target.value })
               }
               placeholder="design, frontend, urgent..."
-              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-11 rounded-md border-border focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
           {/* Actions */}
           </fieldset>
-          {saveError && <p role="alert" className="text-sm text-red-600">{saveError}</p>}
+          {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
           <div className="zf-footer">
             <Button
               type="button"
@@ -963,7 +860,6 @@ const TaskDialog = ({
 // ============================================
 
 const KanbanPage: React.FC = () => {
-  const profile = useWorkspaceProfile();
   const { isMobile } = useIsMobile();
   const location = useLocation();
   const demoMode = isDemoPath(location.pathname);
@@ -1019,9 +915,7 @@ const KanbanPage: React.FC = () => {
           status: columnId,
           priority: (task.priority || "MEDIUM").toLowerCase(),
           tags: task.tags || [],
-          assignee: task.assignedTo
-            ? `${task.assignedTo.user?.firstName || ""} ${task.assignedTo.user?.lastName || ""}`.trim()
-            : "",
+          assignee: formatKanbanAssignee(task.assignedTo),
           dueDate: task.dueDate,
           createdAt: task.createdAt,
         }));
@@ -1279,259 +1173,150 @@ const KanbanPage: React.FC = () => {
     }));
   };
 
+
   const totalTasks = columns.reduce((acc, col) => acc + col.tasks.length, 0);
 
   // Loading State
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <main
-          className={cn(
-            "flex-1 transition-all duration-300 flex items-center justify-center"
-          )}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center"
-          >
-            <div className="w-16 h-16 rounded-md bg-violet-500/10 flex items-center justify-center mx-auto mb-4">
-              <Loader2 className="w-8 h-8 text-violet-600 animate-spin" />
-            </div>
-            <p className="text-muted-foreground font-medium">Loading Kanban Board...</p>
-          </motion.div>
-        </main>
-      </div>
+      <KanbanFrame>
+        <PageHead eyebrow="Production" title="Kanban Board" sub="Move work cards through each production stage." />
+        <Card className="pl-kb-state" d={120} aria-busy="true">
+          <Loader2 size={22} className="animate-spin" />
+          <span>Loading Kanban Board...</span>
+        </Card>
+      </KanbanFrame>
     );
   }
 
   if (loadError) return (
-    <main className="flex flex-1 flex-col items-start gap-4 p-6" role="alert">
-      <h1 className="text-xl font-semibold">Kanban Board</h1>
-      <p>{loadError}</p>
-      <Button onClick={() => void loadKanban()}>Retry</Button>
-    </main>
+    <KanbanFrame>
+      <Card className="pl-kb-state pl-kb-error" d={80} role="alert">
+        <Illustration name="crewLadder" />
+        <div>
+          <h1>Kanban Board</h1>
+          <p>{loadError}</p>
+          <button type="button" className="btn accent" onClick={() => void loadKanban()}>
+            <TplIcon name="refresh" size={16} /> Retry
+          </button>
+        </div>
+      </Card>
+    </KanbanFrame>
   );
 
+  const filteredColumns = getFilteredColumns();
+  const shownTasks = filteredColumns.reduce((acc, col) => acc + col.tasks.length, 0);
+  const filtersActive = Boolean(searchQuery) || filterPriority !== "all";
+  const doneCount = columns.find((column) => column.id === "done")?.tasks.length ?? 0;
+  const priorityLabel = PRIORITY_OPTIONS.find((option) => option.value === filterPriority)?.label;
+
   return (
-    <div className="kanban-reference-board flex min-h-screen flex-col bg-background" data-testid="demo-kanban">
-
-      <main
-        className={cn(
-          "flex flex-1 flex-col transition-all duration-300"
-        )}
+    <KanbanFrame testId="demo-kanban">
+      <PageHead
+        eyebrow="Production"
+        title="Kanban Board"
+        sub="Move work cards through each production stage — from crew scheduling to homeowner sign-off."
       >
-        {/* ============================================ */}
-        {/* HEADER */}
-        {/* ============================================ */}
-        <header className="crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]/50">
-          <div className="crm-toolbar-row px-6">
-            {/* Left Section - Search */}
-            <div className="crm-toolbar-actions gap-4">
-              <div className="crm-toolbar-search">
-                <Search className="crm-toolbar-search-icon" />
-                <input
-                  type="text"
-                  placeholder="Search tasks..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className={cn(
-                    "crm-toolbar-search-input pr-4",
-                    isMobile ? "w-[180px]" : "w-64"
-                  )}
-                />
+        <CoachMark label="About moving work cards">Drag a card, or use its action menu to choose a stage. The move is complete only after it has been saved.</CoachMark>
+      </PageHead>
+
+      {/* KPI strip — template Deals `.dk-row` */}
+      <div className="dk-row pl-kb-kpis">
+        {[{ id: "total", title: "Total Tasks", icon: "layers", color: "var(--accent)", count: totalTasks }, ...columns.map((column) => ({
+          id: column.id, title: column.title, icon: column.icon, color: LANE_COLOR[column.color], count: column.tasks.length,
+        }))].map((item, index) => {
+          const share = totalTasks ? item.count / totalTasks : 0;
+          return (
+            <Card key={item.id} className="dk" d={80 + index * 60} style={{ "--kc": item.color }}>
+              <div className="dk-main">
+                <span className="dk-label">
+                  <span className="dk-ic"><TplIcon name={item.icon} size={16} /></span>
+                  {item.title}
+                </span>
+                <strong className="dk-val">{item.count}</strong>
+                <span className="dk-note">
+                  {item.id === "total" ? `${doneCount} signed off · ${totalTasks - doneCount} open` : `${Math.round(share * 100)}% of the board`}
+                </span>
               </div>
-
-              {/* Priority Filter */}
-              {isMobile ? (
-                <Button variant="outline" className="crm-toolbar-button crm-toolbar-button-secondary" onClick={() => setFiltersOpen(true)}>
-                  <Filter size={16} />
-                </Button>
-              ) : (
-                <Select value={filterPriority} onValueChange={setFilterPriority}>
-                  <SelectTrigger className="w-40 h-11 rounded-xl border-[rgba(15,23,42,0.08)] bg-card text-foreground shadow-sm">
-                    <div className="flex items-center gap-2">
-                      <Filter size={14} className="text-ink-2" />
-                      <SelectValue placeholder="All Priorities" />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="rounded-md">
-                    <SelectItem value="all" className="rounded-md">
-                      All Priorities
-                    </SelectItem>
-                    <SelectItem value="urgent" className="rounded-md">
-                      Urgent
-                    </SelectItem>
-                    <SelectItem value="high" className="rounded-md">
-                      High
-                    </SelectItem>
-                    <SelectItem value="medium" className="rounded-md">
-                      Medium
-                    </SelectItem>
-                    <SelectItem value="low" className="rounded-md">
-                      Low
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-
-            {/* Right Section */}
-            <div className="crm-toolbar-actions">
-              <CoachMark label="About moving work cards">Drag a card, or use its action menu to choose a stage. The move is complete only after it has been saved.</CoachMark>
-
-              <NotificationBell
-                buttonClassName="border-0 bg-white/5 p-2.5 text-ink-2 hover:bg-slate-200"
-                iconSize={18}
-              />
-
-              {/* User Avatar */}
-              <div className="flex items-center gap-3 pl-3 ml-3 border-l border-[rgba(15,23,42,0.06)]">
-                <div className="text-right hidden sm:block">
-                  <p className="max-w-40 truncate text-sm font-semibold text-foreground" title={profile.name}>
-                    {profile.name}
-                  </p>
-                  <p className="max-w-40 truncate text-xs text-ink-2" title={profile.role}>{profile.role}</p>
-                </div>
-                <div className="h-11 w-11 rounded-md bg-violet-600 flex items-center justify-center text-white font-bold card-shadow">
-                  {profile.initials}
-                </div>
+              <div className="dk-graph">
+                <Ring value={item.id === "total" ? (totalTasks ? doneCount / totalTasks : 0) : share} size={52} stroke={6} color={item.color} delay={200 + index * 60}>
+                  <span className="dk-ring">{Math.round((item.id === "total" ? (totalTasks ? doneCount / totalTasks : 0) : share) * 100)}%</span>
+                </Ring>
               </div>
-            </div>
-          </div>
-        </header>
+            </Card>
+          );
+        })}
+      </div>
 
-        {/* ============================================ */}
-        {/* MAIN CONTENT */}
-        {/* ============================================ */}
-        <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6">
-          {/* Page Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="kanban-reference-hero relative overflow-hidden rounded-3xl bg-soft p-8"
-          >
-            {/* Background Decorations */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl" />
-
-            <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-              <div>
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="kanban-reference-eyebrow flex items-center gap-2 mb-3"
-                >
-                  <Sparkles size={20} className="text-violet-600" />
-                  <span className="text-violet-600 text-sm font-medium">
-                    Project Management
-                  </span>
-                </motion.div>
-                <div className="kanban-reference-title-row">
-                  <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">
-                    <span className="text-violet-600">Kanban</span> Board
-                  </h1>
-                </div>
-                <p className="text-ink-2 text-lg max-w-xl">Visualize, manage and move tasks effortlessly across your workflow.</p>
-              </div>
-
-            </div>
-          </motion.div>
-
-          <div className="kb-stat-grid kanban-reference-stats grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-            {[{ id: "total", title: "Total Tasks", tasks: columns.flatMap((column) => column.tasks), color: "purple", icon: Sparkles }, ...columns].map((item, index) => {
-              const Icon = item.icon;
-              const count = item.tasks.length;
-              return <motion.div key={item.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="rounded-md border border-[rgba(15,23,42,0.06)] bg-card p-4">
-                <div className="flex items-center justify-between gap-3"><div><p className="text-xs text-muted-foreground">{item.title}</p><strong className="mt-1 block text-2xl text-foreground">{count}</strong><span className="text-[10px] text-muted-foreground">{item.id === "total" ? "Across all columns" : `${totalTasks ? Math.round(count / totalTasks * 100) : 0}% of total`}</span></div><div className={cn("grid h-10 w-10 place-items-center rounded-full", columnColors[item.color as keyof typeof columnColors]?.bg || "bg-primary-soft")}><Icon size={17} className={columnColors[item.color as keyof typeof columnColors]?.text || "text-primary"}/></div></div>
-              </motion.div>;
-            })}
-          </div>
-
-          {/* Kanban Columns — viewport-height constrained so all columns are equal */}
+      {/* Toolbar — search + priority filter */}
+      <Card className="pl-kb-toolbar" d={200}>
+        <div className="toolbar">
+          <SearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Search tasks..." />
+          <span className="grow" />
           {isMobile ? (
-            <div className="flex gap-4 overflow-x-auto pb-4">
-              {getFilteredColumns().map((column, index) => (
-                <motion.div
-                  key={column.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * index }}
-                  className="min-w-[300px] max-w-[300px] flex-shrink-0"
-                >
-                  <KanbanColumnComponent
-                    column={column}
-                    onAddTask={() => openAddDialog(column.id)}
-                    onEditTask={openEditDialog}
-                    onDeleteTask={requestDeleteTask}
-                    onMoveTask={handleMoveTask}
-                    onDrop={handleMoveTask}
-                    canCreate={canCreate}
-                    canUpdate={canUpdate}
-                    canDelete={canDelete}
-                    savingTaskIds={savingTaskIds}
-                  />
-                </motion.div>
-              ))}
-            </div>
+            <button type="button" className="btn outline" onClick={() => setFiltersOpen(true)} aria-label="Filter board">
+              <TplIcon name="filter" size={16} />
+              {filterPriority !== "all" ? <Chip tone="accent" className="sm">1</Chip> : null}
+            </button>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" style={{ height: 'calc(100vh - 320px)', minHeight: '400px' }}>
-              {getFilteredColumns().map((column, index) => (
-                <motion.div
-                  key={column.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * index }}
-                  className="h-full"
-                >
-                  <KanbanColumnComponent
-                    column={column}
-                    onAddTask={() => openAddDialog(column.id)}
-                    onEditTask={openEditDialog}
-                    onDeleteTask={requestDeleteTask}
-                    onMoveTask={handleMoveTask}
-                    onDrop={handleMoveTask}
-                    canCreate={canCreate}
-                    canUpdate={canUpdate}
-                    canDelete={canDelete}
-                    savingTaskIds={savingTaskIds}
-                  />
-                </motion.div>
-              ))}
-            </div>
+            <TSelect
+              value={filterPriority}
+              onChange={setFilterPriority}
+              icon="filter"
+              label="Priority"
+              align="end"
+              options={PRIORITY_OPTIONS}
+            />
           )}
+          <span className="deals-count">
+            <b>{shownTasks}</b> of {totalTasks} {totalTasks === 1 ? "card" : "cards"} · <b>{doneCount}</b> done
+          </span>
         </div>
-
-      </main>
-
-      <footer className="shrink-0 border-t border-[rgba(15,23,42,0.06)] bg-card px-6 py-4">
-        <div className="flex flex-col items-center justify-between gap-4 text-sm text-ink-2 sm:flex-row">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-center sm:justify-start sm:text-left">
-            <span>© {new Date().getFullYear()}</span>
-            <span className="font-semibold text-foreground">Yoursoft</span>
-            <span className="font-semibold text-violet-600">Digital</span>
-            <span>• All rights reserved</span>
+        {filterPriority !== "all" ? (
+          <div className="pl-kb-filters">
+            <button type="button" className="filter-chip" onClick={() => setFilterPriority("all")} aria-label="Clear priority filter">
+              Priority: {priorityLabel}
+              <TplIcon name="close" size={12} stroke={2.4} />
+            </button>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:justify-end">
-            <a href="/privacy-policy" className="transition-colors hover:text-violet-600">
-              Privacy
-            </a>
-            <a href="https://www.zodo.ca/terms-of-service" className="transition-colors hover:text-violet-600">
-              Terms
-            </a>
-            <a href="https://www.zodo.ca/contact" className="transition-colors hover:text-violet-600">
-              Support
-            </a>
+        ) : null}
+      </Card>
+
+      {totalTasks > 0 && shownTasks === 0 && filtersActive ? (
+        <Card className="pl-kb-empty" d={240}>
+          <Illustration name="crewLadder" />
+          <div>
+            <strong>No work cards match these filters</strong>
+            <p>Try another search or priority — every card is still on the board.</p>
           </div>
-        </div>
-      </footer>
+        </Card>
+      ) : null}
+
+      {/* Board — template Deals `.lanes` */}
+      <div className="lanes pl-kb-lanes">
+        {filteredColumns.map((column, index) => (
+          <KanbanColumnComponent
+            key={column.id}
+            column={column}
+            index={index}
+            onAddTask={() => openAddDialog(column.id)}
+            onEditTask={openEditDialog}
+            onDeleteTask={requestDeleteTask}
+            onMoveTask={handleMoveTask}
+            onDrop={handleMoveTask}
+            canCreate={canCreate}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+            savingTaskIds={savingTaskIds}
+          />
+        ))}
+      </div>
 
       {isMobile && canCreate && (
         <MobileCreateFab
           onClick={() => openAddDialog()}
           ariaLabel="Add Task"
-          className="bg-violet-600 shadow-[0_16px_36px_rgba(108,92,231,0.35)] hover:bg-violet-700"
+          className="bg-primary shadow-lg hover:bg-primary/90"
         >
           <Plus size={22} />
         </MobileCreateFab>
@@ -1563,14 +1348,14 @@ const KanbanPage: React.FC = () => {
               Delete "{taskToDelete?.title}"? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {(deleteError || !canDelete) && <p role="alert" className="text-sm text-red-600">
+          {(deleteError || !canDelete) && <p role="alert" className="text-sm text-destructive">
             {deleteError || "You no longer have permission to delete tasks."}
           </p>}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               disabled={isDeleting || !canDelete || demoMode}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={(event) => {
                 event.preventDefault();
                 void handleDeleteTask();
@@ -1590,17 +1375,15 @@ const KanbanPage: React.FC = () => {
             <DrawerDescription>Show only tasks for a selected priority.</DrawerDescription>
           </DrawerHeader>
           <div className="space-y-4 px-4 pb-4">
-            <Label className="text-xs font-medium text-ink-2">Priority</Label>
+            <Label className="text-xs font-medium text-muted-foreground">Priority</Label>
             <Select value={filterPriority} onValueChange={setFilterPriority}>
               <SelectTrigger className="rounded-md">
                 <SelectValue placeholder="All Priorities" />
               </SelectTrigger>
               <SelectContent className="rounded-md">
-                <SelectItem value="all" className="rounded-md">All Priorities</SelectItem>
-                <SelectItem value="urgent" className="rounded-md">Urgent</SelectItem>
-                <SelectItem value="high" className="rounded-md">High</SelectItem>
-                <SelectItem value="medium" className="rounded-md">Medium</SelectItem>
-                <SelectItem value="low" className="rounded-md">Low</SelectItem>
+                {PRIORITY_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value} className="rounded-md">{option.label}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -1608,30 +1391,13 @@ const KanbanPage: React.FC = () => {
             <Button variant="outline" className="rounded-md" onClick={() => setFilterPriority("all")}>
               Clear Filter
             </Button>
-            <Button className="rounded-md bg-violet-600 hover:bg-violet-700" onClick={() => setFiltersOpen(false)}>
+            <Button className="rounded-md" onClick={() => setFiltersOpen(false)}>
               Apply Filter
             </Button>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
-
-      {/* Custom Scrollbar Styles */}
-      <style>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(23, 195, 178, 0.3);
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(23, 195, 178, 0.5);
-        }
-      `}</style>
-    </div>
+    </KanbanFrame>
   );
 };
 

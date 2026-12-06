@@ -1,5 +1,11 @@
+// New / edit roofing job (/projects/add, /projects/:id/edit) inside the
+// Planora template frame: the template page head over the guided job wizard.
+// The wizard keeps its own steps, validation, drafts and submit flow; inside
+// `.fw-legacy` its cards and tables take the template card look.
 import { useLocation, useParams } from "react-router-dom";
 import { ProjectWizard } from "@/components/projects/ProjectWizard";
+import { TplPage } from "@/pages/field/TplPage";
+import "./projects-planora.css";
 
 const ProjectCreateWizardPage = () => {
   const { id: editId } = useParams<{ id: string }>();
@@ -8,21 +14,21 @@ const ProjectCreateWizardPage = () => {
   const templateId = new URLSearchParams(location.search).get("templateId") || undefined;
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-5 md:px-6 md:py-6">
-        <div className="rounded-md border border-[rgba(15,23,42,0.08)] bg-gradient-to-r from-primary/15 via-white to-primary/15 px-4 py-4">
-          <h1 className="text-xl font-semibold text-foreground">
-            {isEditMode ? "Edit Roofing Project" : "New Roofing Project"}
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            {isEditMode
-              ? "Update the project details, crew assignment, cost forecast, and schedule."
-              : "Capture project scope, crew assignment, cost forecast, and schedule in one guided workflow."}
-          </p>
-        </div>
+    <TplPage
+      page="/projects"
+      eyebrow="Jobs"
+      title={isEditMode ? "Edit Roofing Project" : "New Roofing Project"}
+      sub={
+        isEditMode
+          ? "Update the project details, crew assignment, cost forecast, and schedule."
+          : "Capture project scope, crew assignment, cost forecast, and schedule in one guided workflow."
+      }
+      className="jobs-form-page"
+    >
+      <div className="fw-legacy jobs-form">
         <ProjectWizard editId={editId} templateId={templateId} />
       </div>
-    </div>
+    </TplPage>
   );
 };
 

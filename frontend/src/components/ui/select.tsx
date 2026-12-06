@@ -121,14 +121,14 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      PL_MENU_ITEM, "pr-[calc(34px*var(--pl-z))] data-[state=checked]:font-semibold data-[state=checked]:text-pl-accent",
+      PL_MENU_ITEM, "pr-[calc(34px*var(--pl-z))] data-[state=checked]:font-semibold data-[state=checked]:text-pl-accent-text",
       className,
     )}
     {...props}
   >
-    <span className="absolute right-[calc(12px*var(--pl-z))] flex items-center justify-center text-pl-accent">
+    <span className="absolute right-[calc(12px*var(--pl-z))] flex items-center justify-center text-pl-accent-text">
       <SelectPrimitive.ItemIndicator>
-        <Check className="!text-pl-accent" />
+        <Check className="!text-pl-accent-text" />
       </SelectPrimitive.ItemIndicator>
     </span>
 

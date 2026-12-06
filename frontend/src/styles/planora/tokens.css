@@ -42,18 +42,19 @@
   --pl-accent-soft: color-mix(in srgb, var(--pl-accent) 11%, var(--pl-card));
   --pl-accent-line: color-mix(in srgb, var(--pl-accent) 30%, transparent);
 
-  /* status */
-  --pl-green: var(--green-600);
+  /* status — one step darker than the template's, so chip and delta text
+     on the light tints still reads (AA) */
+  --pl-green: var(--green-700);
   --pl-green-bg: var(--green-50);
-  --pl-red: var(--red-500);
+  --pl-red: var(--red-600);
   --pl-red-bg: var(--red-50);
-  --pl-amber: var(--yellow-600);
+  --pl-amber: var(--yellow-700);
   --pl-amber-bg: var(--yellow-50);
-  --pl-blue: var(--blue-600);
+  --pl-blue: var(--blue-700);
   --pl-blue-bg: var(--blue-50);
   --pl-pink: var(--orange-500);
   --pl-pink-bg: var(--orange-50);
-  --pl-teal: color-mix(in srgb, var(--blue-500) 55%, var(--green-500));
+  --pl-teal: color-mix(in srgb, var(--blue-700) 55%, var(--green-700));
   --pl-teal-bg: color-mix(in srgb, var(--blue-50) 50%, var(--green-50));
 
   /* chart series (template --c1..--c6) — the four logo colours first */

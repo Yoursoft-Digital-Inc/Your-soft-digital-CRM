@@ -27,8 +27,14 @@ const mocks = {
     [method, (...args) => globalThis.employeeHeaderTest.request(method, ...args)]));`,
   '@/hooks/useIsMobile': 'export const useIsMobile = () => ({ isMobile: globalThis.employeeHeaderTest.mobile });',
   '@/features/demo/DemoContext': 'export const isDemoPath = path => /^\\/demo(?:\\/|$)/.test(path);',
-  '@/components/WorkspaceThemeToggle': 'export const WorkspaceThemeToggle = () => null;',
   '@/components/NotificationBell': 'export const NotificationBell = () => null;',
+  // WorkspaceTopBar (the Planora shell top bar) dependencies that need a browser or app providers.
+  'next-themes': `export const useTheme = () => ({ theme: 'light', resolvedTheme: 'light', setTheme() {} });`,
+  '@/lib/workspace-theme': 'export const setDeviceFollowsSystemTheme = () => {}; export const syncLegacyThemeStorage = () => {};',
+  '@/lib/route-prefetch': 'export const prefetchProps = () => ({});',
+  './DemoNotificationBell': 'export const DemoNotificationBell = () => null;',
+  './WorkspaceNavigation': 'export const useWorkspaceNavigation = () => ({ activeGroup: undefined, activeItem: undefined, hrefFor: path => path });',
+  './navigation': `export const fromDemoPath = path => path === '/demo' || path === '/demo/' ? '/dashboard' : path.startsWith('/demo/') ? path.slice(5) : path;`,
   '@/services/api/config': 'export const API_ORIGIN = "https://example.test";',
   '@/components/employees': components([
     'EmployeeStats', 'EmployeeCard', 'EmployeeTable', 'EmployeeFilters', 'AddEmployeeDialog',
@@ -71,7 +77,8 @@ async function compile(entry) {
   new Function('require', 'module', 'exports', result.outputFiles[0].text)(require, module, module.exports);
   return module.exports;
 }
-const { WorkspaceCommandBar } = await compile('src/components/WorkspaceCommandBar.tsx');
+const { WorkspaceTopBar } = await compile('src/components/shell/WorkspaceTopBar.tsx');
+const { routeCopy } = await compile('src/components/shell/route-actions.ts');
 const Departments = (await compile('src/pages/employees/Departments.tsx')).default;
 const LeaveRequests = (await compile('src/pages/employees/LeaveRequests.tsx')).default;
 const Attendance = (await compile('src/pages/employees/Attendance.tsx')).default;
@@ -124,7 +131,7 @@ const dialog = name => renderer.root.findByType(`mock-${name}`);
 async function render(Page) {
   await act(async () => {
     renderer = TestRenderer.create(React.createElement(React.Fragment, null,
-      React.createElement(WorkspaceCommandBar, {
+      React.createElement(WorkspaceTopBar, {
         onCreate: () => employeeHeaderTest.genericCreates++,
         onSave() {}, onExport() {}, onOpenSearch() {},
       }), Page ? React.createElement(Page) : null));
@@ -267,5 +274,15 @@ for (const role of ['admin', 'employee']) {
     employeeHeaderTest.calls.length = 0;
     window.dispatchEvent(new Event('zodo:attendance-refresh'));
     assert.equal(employeeHeaderTest.calls.length, 0);
+  });
+}
+for (const [path, label, event] of [...creationRoutes, ['/employees/attendance', 'Refresh', 'zodo:attendance-refresh']]) {
+  test(`${path} route actions give the top bar ${label} wired to ${event}`, () => {
+    for (const route of [path, `/demo${path}`]) {
+      const copy = routeCopy(route);
+      assert.equal(copy.action, label);
+      assert.equal(copy.primaryEvent, event);
+      assert.equal(copy.showPriority, false);
+    }
   });
 }

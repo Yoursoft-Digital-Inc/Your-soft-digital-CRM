@@ -6,7 +6,7 @@
 // API key and activity views say plainly that they are unavailable.
 // The template markup (`.page-head`, `.chip`, `.logo`, `.empty`) is written
 // out here with lucide icons so the page stays a leaf module.
-import React, { useEffect, useMemo, useState, type CSSProperties } from "react";
+import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CheckCircle2, ChevronDown, Clock3, Home, Info, KeyRound, LayoutGrid, Link2, Lock, Plug, RefreshCw, Search, type LucideIcon } from "lucide-react";
 import { cn as cx } from "@/lib/utils";
@@ -127,6 +127,27 @@ export default function IntegrationsPage() {
       window.removeEventListener("zodo:auth-access-updated", loadConfiguration);
     };
   }, [demo, refresh]);
+
+  // Top-bar "Connect App": show the full catalog and bring the app grid into
+  // view with the search focused, so the user can pick a provider to connect.
+  const catalogRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [focusCatalog, setFocusCatalog] = useState(0);
+  useEffect(() => {
+    const showCatalog = () => {
+      setActiveTab("marketplace");
+      setActiveCategory("All");
+      setSearchQuery("");
+      setFocusCatalog((value) => value + 1);
+    };
+    window.addEventListener("zodo:integrations-connect", showCatalog);
+    return () => window.removeEventListener("zodo:integrations-connect", showCatalog);
+  }, []);
+  useEffect(() => {
+    if (!focusCatalog) return;
+    catalogRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    searchRef.current?.focus?.({ preventScroll: true });
+  }, [focusCatalog]);
 
   const catalog = useMemo(() => getIntegrationCatalog(email), [email]);
   const configured = useMemo(() => catalog.filter((item) => item.status === "configured"), [catalog]);
@@ -255,7 +276,7 @@ export default function IntegrationsPage() {
             </section>
           ) : (
             <>
-              <div className="toolbar ig-toolbar igx-toolbar">
+              <div ref={catalogRef} className="toolbar ig-toolbar igx-toolbar">
                 <label className="igx-select">
                   <span className="sr-only">Integration category</span>
                   <select aria-label="Integration category" value={activeCategory} onChange={(event) => setActiveCategory(event.target.value as IntegrationCategory)}>
@@ -268,7 +289,7 @@ export default function IntegrationsPage() {
                 <span className="grow" />
                 <label className="search-input">
                   <Search size={17} />
-                  <input type="search" aria-label="Search integrations" placeholder="Search integrations…" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
+                  <input ref={searchRef} type="search" aria-label="Search integrations" placeholder="Search integrations…" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
                 </label>
               </div>
 

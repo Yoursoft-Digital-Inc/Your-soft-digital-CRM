@@ -19,7 +19,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast:
             "group toast group-[.toaster]:rounded-[18px] group-[.toaster]:border-0 group-[.toaster]:bg-pl-solid group-[.toaster]:font-sans group-[.toaster]:text-pl-on-solid group-[.toaster]:shadow-pl-pop",
           description: "group-[.toast]:text-pl-on-solid group-[.toast]:opacity-70",
-          actionButton: "group-[.toast]:bg-pl-accent group-[.toast]:text-white",
+          actionButton: "group-[.toast]:bg-pl-accent group-[.toast]:text-pl-on-accent",
           cancelButton: "group-[.toast]:bg-white/10 group-[.toast]:text-pl-on-solid",
         },
       }}

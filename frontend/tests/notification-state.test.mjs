@@ -22,6 +22,14 @@ const mocks = {
   '@/features/demo/DemoContext': 'export const isDemoPath = path => /^\\/demo(?:\\/|$)/.test(path);',
   '@/components/NotificationBell': 'export const NotificationBell = () => null;',
   '@/components/WorkspaceThemeToggle': 'export const WorkspaceThemeToggle = () => null;',
+  // WorkspaceTopBar (the Planora shell top bar) dependencies that need a browser or app providers.
+  'next-themes': `export const useTheme = () => ({ theme: 'light', resolvedTheme: 'light', setTheme() {} });`,
+  '@/components/ui/dropdown-menu': `import React from 'react'; const Pass = ({children}) => React.createElement(React.Fragment, null, children); export const DropdownMenu = Pass, DropdownMenuTrigger = Pass, DropdownMenuContent = Pass, DropdownMenuItem = props => React.createElement('button', props);`,
+  '@/lib/workspace-theme': 'export const setDeviceFollowsSystemTheme = () => {}; export const syncLegacyThemeStorage = () => {};',
+  '@/lib/route-prefetch': 'export const prefetchProps = () => ({});',
+  './DemoNotificationBell': 'export const DemoNotificationBell = () => null;',
+  './WorkspaceNavigation': 'export const useWorkspaceNavigation = () => ({ activeGroup: undefined, activeItem: undefined, hrefFor: path => path });',
+  './navigation': `export const fromDemoPath = path => path === '/demo' || path === '/demo/' ? '/dashboard' : path.startsWith('/demo/') ? path.slice(5) : path;`,
 };
 
 async function compile(entry) {
@@ -44,7 +52,7 @@ async function compile(entry) {
 }
 
 const { default: Page, normalise } = await compile('src/pages/Notifications.tsx');
-const { WorkspaceCommandBar } = await compile('src/components/WorkspaceCommandBar.tsx');
+const { WorkspaceTopBar } = await compile('src/components/shell/WorkspaceTopBar.tsx');
 const api = await compile('src/features/notifications/services/notifications-service.ts');
 const originals = Object.fromEntries(['window', 'localStorage', 'fetch', 'notificationStateTest'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
 let mounted;
@@ -296,10 +304,12 @@ for (const records of [[], [item('wrong', { starred: true })], [item('one')], [i
 }
 
 for (const path of ['/notifications', '/demo/notifications']) {
-  test(`${path} header has notification-specific Refresh/Preferences and page responds`, async () => {
+  test(`${path} top bar has notification-specific Refresh/Preferences and page responds`, async () => {
     state.path = path; window.location.pathname = path;
-    await mount(WorkspaceCommandBar);
-    assert.match(content(), /Notifications/); assert.doesNotMatch(content(), /New Ticket|Live Sync|Support/);
+    await mount(WorkspaceTopBar);
+    const actions = mounted.root.findAll(node => node.type === 'button' && /\bpl-btn\b/.test(node.props.className ?? '')).map(node => text(node).trim());
+    assert.deepEqual(actions, ['Preferences', 'Refresh']);
+    assert.doesNotMatch(content(), /New Ticket|Live Sync|Support/);
     const events = []; for (const name of ['refresh', 'preferences']) window.addEventListener(`zodo:notifications-${name}`, () => events.push(name));
     await click('Refresh'); await click('Preferences'); assert.deepEqual(events, ['refresh', 'preferences']);
     await act(async () => mounted.unmount()); await mount();
@@ -309,7 +319,7 @@ for (const path of ['/notifications', '/demo/notifications']) {
   });
 }
 
-test('command-bar global search retains the existing guidance anchor', async () => {
-  state.path = '/projects'; await mount(WorkspaceCommandBar);
+test('top-bar global search retains the existing guidance anchor', async () => {
+  state.path = '/projects'; await mount(WorkspaceTopBar);
   assert.ok(mounted.root.findByProps({ 'data-guidance': 'global-search' }));
 });

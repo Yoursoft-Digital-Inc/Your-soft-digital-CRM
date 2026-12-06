@@ -5,7 +5,7 @@ export function BillingPlanSelectionNotice({ billing }: { billing: BillingSettin
   const mismatch = billing.hasPlanMismatch && billing.onboardingPlan;
   const staleRenewal = billing.renewalScheduleStatus === "stale";
   if (!mismatch && !staleRenewal) return null;
-  return <div role="status" className="flex gap-3 border-y border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+  return <div role="status" className="flex gap-3 border-y border-warning/40 bg-warning-soft px-4 py-3 text-sm text-warning-ink">
     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
     <div className="min-w-0 space-y-1">
       {mismatch ? <>

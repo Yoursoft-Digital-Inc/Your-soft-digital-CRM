@@ -10,11 +10,11 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-pl-accent text-white",
+        default: "bg-pl-accent text-pl-on-accent",
         secondary: "bg-pl-soft text-pl-ink-2",
         destructive: "bg-pl-red-bg text-pl-red",
         outline: "bg-pl-card text-pl-ink-2 shadow-[inset_0_0_0_1.5px_var(--pl-line-2)]",
-        brand: "bg-pl-accent-soft text-pl-accent",
+        brand: "bg-pl-accent-soft text-pl-accent-text",
         success: "bg-pl-green-bg text-pl-green",
         warning: "bg-pl-amber-bg text-[color-mix(in_srgb,var(--pl-amber)_80%,var(--pl-ink))]",
         info: "bg-pl-blue-bg text-pl-blue",
@@ -22,7 +22,7 @@ const badgeVariants = cva(
         teal: "bg-pl-teal-bg text-pl-teal",
         muted: "bg-pl-soft text-pl-muted",
         // Roofing variants (used by roofing pages).
-        soft: "bg-pl-accent-soft text-pl-accent",
+        soft: "bg-pl-accent-soft text-pl-accent-text",
         danger: "bg-pl-red-bg text-pl-red",
         neutral: "bg-pl-soft-2 text-pl-ink-2",
       },

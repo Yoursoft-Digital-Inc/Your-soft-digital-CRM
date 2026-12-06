@@ -1049,7 +1049,7 @@
   gap: 10px;
 }
 
-/* shared TicketAttachments (shadcn Button + slate utilities) inside the template scope */
+/* shared TicketAttachments (shadcn Button + theme utilities) inside the template scope */
 .pl-tpl.rsp-dlg-in .rsp-attach {
   min-width: 0;
 }
@@ -1087,7 +1087,7 @@
   background: var(--soft);
   color: var(--ink-2);
 }
-.pl-tpl.rsp-dlg-in .rsp-attach .text-slate-500 {
+.pl-tpl.rsp-dlg-in .rsp-attach .text-muted-foreground {
   color: var(--muted);
 }
 .pl-tpl.rsp-dlg-in .rsp-attach [role="alert"] {

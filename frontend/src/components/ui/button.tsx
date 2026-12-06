@@ -12,15 +12,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-pl-accent text-white shadow-accent hover:bg-pl-accent-deep",
+        default: "bg-pl-accent text-pl-on-accent shadow-accent hover:bg-pl-accent-2",
         solid: "bg-pl-solid text-pl-on-solid shadow-[0_10px_22px_-12px_rgba(20,24,54,0.6)] hover:shadow-[0_14px_26px_-12px_rgba(20,24,54,0.7)]",
         // Roofing variant: tinted accent button.
-        soft: "bg-pl-accent-soft text-pl-accent hover:brightness-95",
+        soft: "bg-pl-accent-soft text-pl-accent-text hover:brightness-95",
         destructive: "bg-pl-red text-white hover:brightness-95",
-        outline: "bg-pl-card text-pl-ink-2 shadow-[inset_0_0_0_1.5px_var(--pl-line-2)] hover:text-pl-accent hover:shadow-[inset_0_0_0_1.5px_var(--pl-accent-line)]",
+        outline: "bg-pl-card text-pl-ink-2 shadow-[inset_0_0_0_1.5px_var(--pl-line-2)] hover:text-pl-accent-text hover:shadow-[inset_0_0_0_1.5px_var(--pl-accent-line)]",
         secondary: "bg-pl-soft-2 text-pl-ink hover:bg-pl-soft-3",
         ghost: "bg-transparent text-pl-ink-2 hover:bg-pl-soft hover:text-pl-ink",
-        link: "h-auto px-0 text-pl-accent underline-offset-4 hover:translate-y-0 hover:underline",
+        link: "h-auto px-0 text-pl-accent-text underline-offset-4 hover:translate-y-0 hover:underline",
         hero: "rounded-full bg-primary text-primary-foreground shadow-[0_16px_34px_-18px_hsl(var(--primary)/0.55)] hover:bg-primary/92",
         accent: "rounded-full bg-accent text-accent-foreground shadow-[0_16px_34px_-18px_hsl(var(--accent)/0.55)] hover:bg-accent/92",
         heroOutline: "rounded-full border border-border/70 bg-card/80 text-foreground shadow-sm hover:border-accent/35 hover:bg-card",

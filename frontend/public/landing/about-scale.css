@@ -1,0 +1,459 @@
+/* About page scale overrides
+   Keeps the ZODO-UI 12 About layout, but prevents oversized desktop scaling
+   from shared landing-page rules. Loaded after zodo-ui-12.css. */
+
+.static-landing-page {
+  --about-max: 1120px;
+}
+
+.static-landing-page .navbar {
+  max-width: 1280px !important;
+  min-height: 52px !important;
+  padding: 11px 48px !important;
+}
+
+.static-landing-page .nav-logo img {
+  width: 150px !important;
+  height: 30px !important;
+}
+
+.static-landing-page .nav-links {
+  gap: 28px !important;
+}
+
+.static-landing-page .nav-links a,
+.static-landing-page .nav-signin {
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+}
+
+.static-landing-page .btn-getdemo {
+  padding: 8px 18px !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+}
+
+.static-landing-page .about-container {
+  max-width: var(--about-max) !important;
+}
+
+.static-landing-page .about-section {
+  padding: 42px 0 !important;
+}
+
+.static-landing-page .about-hero {
+  padding: 48px 0 28px !important;
+}
+
+.static-landing-page .hero-grid {
+  grid-template-columns: minmax(0, 460px) minmax(0, 620px) !important;
+  gap: 44px !important;
+}
+
+.static-landing-page .abb-hero-title {
+  font-size: clamp(30px, 2.1vw, 40px) !important;
+  line-height: 1.22 !important;
+  margin-bottom: 14px !important;
+}
+
+.static-landing-page .abb-hero-desc,
+.static-landing-page .about-desc {
+  font-size: 14.5px !important;
+  line-height: 1.58 !important;
+}
+
+.static-landing-page .about-badge,
+.static-landing-page .pp-hero-label,
+.static-landing-page .pp-trusted-label {
+  font-size: 11px !important;
+  margin-bottom: 12px !important;
+}
+
+.static-landing-page .about-title {
+  font-size: clamp(24px, 1.9vw, 30px) !important;
+  line-height: 1.22 !important;
+  margin-bottom: 16px !important;
+}
+
+.static-landing-page .btn-primary,
+.static-landing-page .btn-secondary {
+  padding: 11px 22px !important;
+  font-size: 13.5px !important;
+}
+
+.static-landing-page .dashboard-mockup-wrapper {
+  max-width: 620px !important;
+  border-radius: 18px !important;
+}
+
+.static-landing-page .about-partners {
+  padding: 12px 0 16px !important;
+}
+
+.static-landing-page .partners-grid {
+  max-width: 960px !important;
+  margin: 0 auto !important;
+  gap: 24px !important;
+}
+
+.static-landing-page .partner-logo {
+  font-size: 11px !important;
+  gap: 8px !important;
+}
+
+.static-landing-page .partner-logo svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+.static-landing-page .journey-grid {
+  gap: 52px !important;
+}
+
+.static-landing-page .stats-banner {
+  margin-top: 38px !important;
+  padding: 24px !important;
+  gap: 14px !important;
+  border-radius: 16px !important;
+}
+
+.static-landing-page .stat-item {
+  min-height: 96px !important;
+  padding: 14px !important;
+  gap: 12px !important;
+  border-radius: 14px !important;
+}
+
+.static-landing-page .stat-icon {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+}
+
+.static-landing-page .stat-number {
+  font-size: 24px !important;
+}
+
+.static-landing-page .stat-label {
+  font-size: 12px !important;
+}
+
+.static-landing-page .values-header,
+.static-landing-page .team-header {
+  margin-bottom: 24px !important;
+}
+
+.static-landing-page .values-subtitle {
+  font-size: 14px !important;
+}
+
+.static-landing-page .values-grid {
+  gap: 14px !important;
+}
+
+.static-landing-page .value-card {
+  padding: 20px 16px !important;
+  border-radius: 14px !important;
+}
+
+.static-landing-page .value-icon-box {
+  width: 30px !important;
+  height: 30px !important;
+  margin-bottom: 14px !important;
+}
+
+.static-landing-page .value-title {
+  font-size: 14px !important;
+}
+
+.static-landing-page .value-desc {
+  font-size: 12px !important;
+}
+
+.static-landing-page .product-showcase-card {
+  padding: 38px !important;
+  gap: 42px !important;
+  border-radius: 18px !important;
+}
+
+.static-landing-page .product-preview-box {
+  padding: 30px 24px !important;
+}
+
+.static-landing-page .product-info .about-title {
+  font-size: clamp(24px, 2vw, 30px) !important;
+}
+
+.static-landing-page .product-checklist {
+  gap: 12px 18px !important;
+  margin-bottom: 26px !important;
+}
+
+.static-landing-page .checklist-item {
+  font-size: 12.5px !important;
+}
+
+.static-landing-page .product-grid-icon {
+  width: 38px !important;
+  height: 38px !important;
+}
+
+.static-landing-page .team-grid {
+  gap: 14px !important;
+  margin-bottom: 22px !important;
+}
+
+.static-landing-page .team-card {
+  border-radius: 14px !important;
+}
+
+.static-landing-page .team-info {
+  padding: 12px 10px !important;
+}
+
+.static-landing-page .team-name {
+  font-size: 13px !important;
+}
+
+.static-landing-page .team-role {
+  font-size: 11px !important;
+}
+
+.static-landing-page .pp-cta {
+  padding: 44px 24px !important;
+}
+
+.static-landing-page .pp-cta-inner {
+  max-width: 920px !important;
+  padding: 28px 34px !important;
+  border-radius: 18px !important;
+}
+
+.static-landing-page .pp-cta-icon {
+  width: 58px !important;
+  height: 58px !important;
+  padding: 10px !important;
+}
+
+.static-landing-page .pp-cta-icon img {
+  width: 38px !important;
+  height: 38px !important;
+}
+
+.static-landing-page .pp-cta-content {
+  margin: 0 24px !important;
+}
+
+.static-landing-page .pp-cta-title {
+  font-size: 21px !important;
+  line-height: 1.25 !important;
+}
+
+.static-landing-page .pp-cta-desc {
+  font-size: 14px !important;
+}
+
+.static-landing-page .pp-cta-btn {
+  padding: 11px 22px !important;
+  font-size: 14px !important;
+}
+
+.static-landing-page .section-footer {
+  border: 1px solid #c9c8c8c4 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  max-width: none !important;
+  min-height: 659px !important;
+  padding: 60px 48px 30px !important;
+  margin-left: 15px !important;
+  margin-right: 15px !important;
+  border-radius: 30px 30px 0 0 !important;
+  background-color: #f6f6f6 !important;
+  background-image:
+    radial-gradient(circle at center, rgba(17, 24, 39, 0.075) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(76, 76, 76, 0) 20%, rgba(255, 255, 255, 0.82) 100%) !important;
+  background-size: 8px 8px, 100% 100% !important;
+}
+
+.static-landing-page .footer-top {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  max-width: 1271px !important;
+  margin: 0 160px 40px !important;
+  gap: 60px !important;
+}
+
+.static-landing-page .footer-brand {
+  max-width: 300px !important;
+}
+
+.static-landing-page .footer-logo {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 20px !important;
+}
+
+.static-landing-page .footer-heading {
+  width: 550px !important;
+  font-size: 53px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  color: #111827 !important;
+}
+
+.static-landing-page img.zodo-nav-icon {
+  width: 42px !important;
+  height: auto !important;
+}
+
+.static-landing-page .logo-text {
+  font-size: 28px !important;
+}
+
+.static-landing-page .footer-nav {
+  display: flex !important;
+  gap: 60px !important;
+}
+
+.static-landing-page .footer-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+.static-landing-page .footer-col a {
+  font-size: 19px !important;
+  font-weight: 500 !important;
+  color: #000 !important;
+  position: relative !important;
+  top: 77px !important;
+}
+
+.static-landing-page .footer-icons-section {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  grid-template-rows: repeat(2, auto) !important;
+  max-width: 1300px !important;
+  gap: 105px 40px !important;
+  margin: 100px auto !important;
+  padding: 0 40px !important;
+}
+
+.static-landing-page .footer-icons-section img {
+  width: 110px !important;
+  height: 110px !important;
+}
+
+.static-landing-page img.message-icon {
+  position: relative !important;
+  top: 100px !important;
+}
+
+.static-landing-page img.schedule-icon {
+  position: relative !important;
+  right: 90px !important;
+}
+
+.static-landing-page img.flag-icon {
+  position: relative !important;
+  right: 62px !important;
+  top: 44px !important;
+}
+
+.static-landing-page img.calender-icon {
+  position: relative !important;
+  right: 60px !important;
+}
+
+.static-landing-page img.bulb-icon {
+  position: relative !important;
+  right: 50px !important;
+  top: 40px !important;
+}
+
+.static-landing-page img.bluetick-icon {
+  position: relative !important;
+  left: 130px !important;
+  top: 10px !important;
+}
+
+.static-landing-page img.blackclock-icon {
+  position: relative !important;
+  bottom: 36px !important;
+  left: 63px !important;
+}
+
+.static-landing-page img.glasshour-icon {
+  position: relative !important;
+  left: 70px !important;
+}
+
+.static-landing-page img.realclock-icon {
+  position: relative !important;
+  left: 58px !important;
+  bottom: 39px !important;
+}
+
+.static-landing-page img.doublearrowblue-icon {
+  position: relative !important;
+  top: 16px !important;
+}
+
+.static-landing-page .footer-bottom {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  max-width: 1000px !important;
+  margin: -40px auto 0 !important;
+  border-top: 3px solid #bdbdbd !important;
+  padding-top: 20px !important;
+}
+
+.static-landing-page .footer-bottom span,
+.static-landing-page .footer-legal a {
+  font-size: 16px !important;
+  color: #9CA3AF !important;
+}
+
+.static-landing-page .footer-legal {
+  display: flex !important;
+  gap: 24px !important;
+}
+
+@media (max-width: 1024px) {
+  .static-landing-page .hero-grid,
+  .static-landing-page .journey-grid,
+  .static-landing-page .product-showcase-card {
+    grid-template-columns: 1fr !important;
+  }
+
+  .static-landing-page .about-section {
+    padding: 34px 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .static-landing-page .navbar {
+    padding: 12px 20px !important;
+  }
+
+  .static-landing-page .about-section {
+    padding: 28px 0 !important;
+  }
+
+  .static-landing-page .abb-hero-title {
+    font-size: 28px !important;
+  }
+
+  .static-landing-page .pp-cta-inner {
+    flex-direction: column !important;
+    text-align: center !important;
+    padding: 28px 22px !important;
+  }
+
+  .static-landing-page .pp-cta-content {
+    margin: 0 !important;
+  }
+}

@@ -1,0 +1,54 @@
+@media (min-width: 768px) {
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-control-panel .file-manager-navigation-card {
+    margin-top: 0;
+    padding: 12px 14px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 72%);
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card nav {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card nav button,
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card nav button:first-child {
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card nav button[data-active="true"] {
+    background: rgba(139, 92, 246, 0.15);
+    color: hsl(var(--primary));
+    font-weight: 600;
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-storage {
+    margin: 10px 3px 12px;
+    color: hsl(var(--info-ink));
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-storage > div {
+    margin-bottom: 7px;
+    background: rgba(139, 92, 246, 0.12);
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-storage > div > div {
+    background: linear-gradient(90deg, #5a65f3, #8c52f6);
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card > div:last-child {
+    margin-top: 10px;
+    padding: 12px 2px 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/filemanager"] .file-manager-navigation-card > div:last-child button {
+    background: transparent;
+  }
+}

@@ -1,0 +1,11 @@
+@media (min-width: 1240px) {
+  .zodo-crm-reference-workspace[data-crm-route="/invoice/create"] .create-invoice-reference-top p {
+    white-space: nowrap;
+  }
+
+  .zodo-crm-reference-workspace[data-crm-route="/invoice/create"] .create-invoice-reference-graphic {
+    width: 305px;
+    height: 105px;
+    transform: translateX(8px);
+  }
+}

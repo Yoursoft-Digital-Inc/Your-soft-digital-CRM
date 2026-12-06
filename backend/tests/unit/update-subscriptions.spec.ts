@@ -1,0 +1,18 @@
+jest.mock('../../src/config/database', () => ({prisma:{updateSubscriber:{findUnique:jest.fn(),upsert:jest.fn(),updateMany:jest.fn()}}}));
+jest.mock('../../src/common/services/tenant-mailer.service', () => ({tenantMailerService:{sendSignupEmail:jest.fn()}}));
+import router from '../../src/modules/public/update-subscriptions.routes';
+import {prisma} from '../../src/config/database';
+import {tenantMailerService} from '../../src/common/services/tenant-mailer.service';
+const db = prisma.updateSubscriber as unknown as Record<string,jest.Mock>;
+const mail = tenantMailerService.sendSignupEmail as jest.Mock;
+const response = () => ({status:jest.fn().mockReturnThis(),json:jest.fn().mockReturnThis()});
+const invoke = (path:string, body:unknown, res:ReturnType<typeof response>) => router.stack.find(layer=>layer.route?.path===path)!.route!.stack.at(-1)!.handle({body} as any,res as any,jest.fn());
+beforeEach(()=>{jest.clearAllMocks();db.findUnique.mockResolvedValue(null);db.updateMany.mockResolvedValue({count:1});mail.mockResolvedValue({sent:true});});
+it.each([{email:'bad',consent:true},{email:'test@example.test',consent:false},{email:'test@example.test',consent:true,website:'spam'}])('validates subscription without sending mail: %p',async body=>{const res=response();await invoke('/',body,res);expect(res.status).toHaveBeenCalledWith(400);expect(mail).not.toHaveBeenCalled();});
+it('sends a confirmation and stores only hashed tokens',async()=>{const res=response();await invoke('/',{email:'TEST@example.test',consent:true},res);expect(res.status).toHaveBeenCalledWith(202);const payload=db.upsert.mock.calls[0][0];expect(payload.create.email).toBe('test@example.test');expect(payload.create.confirmHash).toMatch(/^[a-f0-9]{64}$/);expect(mail.mock.calls[0][0].text).toContain('#confirm-updates=');expect(mail.mock.calls[0][0].text).not.toContain(payload.create.confirmHash);});
+it('does not spam an already confirmed subscriber',async()=>{db.findUnique.mockResolvedValue({confirmedAt:new Date(),unsubscribedAt:null});await invoke('/',{email:'test@example.test',consent:true},response());expect(mail).not.toHaveBeenCalled();});
+it('throttles repeated confirmation requests',async()=>{db.findUnique.mockResolvedValue({confirmedAt:null,lastMailSentAt:new Date()});await invoke('/',{email:'test@example.test',consent:true},response());expect(mail).not.toHaveBeenCalled();});
+it('reports mail delivery failure without claiming success',async()=>{mail.mockResolvedValue({sent:false});const res=response();await invoke('/',{email:'test@example.test',consent:true},res);expect(res.status).toHaveBeenCalledWith(503);});
+it('requires an unexpired confirmation and consumes the token',async()=>{const res=response();await invoke('/confirm',{token:'a'.repeat(64)},res);expect(db.updateMany).toHaveBeenCalledWith(expect.objectContaining({where:expect.objectContaining({confirmExpiresAt:{gt:expect.any(Date)}}),data:expect.objectContaining({confirmHash:null,unsubscribedAt:null})}));expect(res.status).toHaveBeenCalledWith(200);});
+it('reports expired confirmation tokens',async()=>{db.updateMany.mockResolvedValue({count:0});const res=response();await invoke('/confirm',{token:'a'.repeat(64)},res);expect(res.status).toHaveBeenCalledWith(400);});
+it('unsubscribes and invalidates outstanding confirmation',async()=>{await invoke('/unsubscribe',{token:'b'.repeat(64)},response());expect(db.updateMany).toHaveBeenCalledWith(expect.objectContaining({data:expect.objectContaining({unsubscribedAt:expect.any(Date),confirmHash:null})}));});

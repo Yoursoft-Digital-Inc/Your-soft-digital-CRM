@@ -1,0 +1,10 @@
+/* Keep policy typography and gutters consistent with the corporate site. */
+.zodo-legal h1, .zodo-legal .privacy-hero h1, .terms-page .terms-hero h1 { font-size: 52px; letter-spacing: 0; }
+@media (max-width: 768px) {
+  .zodo-legal h1, .zodo-legal .privacy-hero h1, .terms-page .terms-hero h1 { font-size: 40px; }
+  .zodo-legal .privacy-container { padding-inline: 24px; }
+}
+@media (max-width: 600px) {
+  .zodo-legal:not(.privacy-page), .zodo-legal .privacy-container { padding-inline: 16px; }
+  .zodo-legal h1, .zodo-legal .privacy-hero h1, .terms-page .terms-hero h1 { font-size: 32px; }
+}

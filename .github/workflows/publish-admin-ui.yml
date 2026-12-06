@@ -1,0 +1,85 @@
+name: Publish admin UI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zodo-admin-ui-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Yoursoft-Digital-Inc/Your-soft-digital-CRM'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: admin-panel/package-lock.json
+      - name: Build reviewed admin source
+        run: |
+          set -euo pipefail
+          cd admin-panel
+          npm ci
+          npm run build
+          test -f dist/index.html
+      - name: Publish admin assets with rollback
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends sshpass
+          ssh_options=(-o StrictHostKeyChecking=yes -o HostKeyAlias=zodo-admin-vps -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile="$GITHUB_WORKSPACE/deployment/publish-privacy-known-hosts" -o ConnectTimeout=20)
+          target="$VPS_USER@$VPS_HOST"
+          stage=$(sshpass -e ssh "${ssh_options[@]}" "$target" 'umask 077; mktemp -d /tmp/zodo-admin-ui.XXXXXXXX')
+          [[ "$stage" =~ ^/tmp/zodo-admin-ui\.[a-zA-Z0-9]+$ ]]
+          trap 'sshpass -e ssh "${ssh_options[@]}" "$target" "rm -rf -- '$stage'" || true' EXIT
+          tar -C admin-panel/dist -czf "$RUNNER_TEMP/admin-ui.tgz" .
+          sha256sum "$RUNNER_TEMP/admin-ui.tgz" | cut -d ' ' -f 1 > "$RUNNER_TEMP/admin-ui.sha256"
+          sshpass -e scp "${ssh_options[@]}" "$RUNNER_TEMP/admin-ui.tgz" "$RUNNER_TEMP/admin-ui.sha256" "$target:$stage/"
+          sshpass -e ssh "${ssh_options[@]}" "$target" "cat > '$stage/deploy.sh'" <<'REMOTE'
+          set -euo pipefail
+          exec 9>/tmp/zodo-admin-ui.lock
+          flock -w 900 9
+          STAGE=$(dirname "$0")
+          cd "$STAGE"
+          test "$(sha256sum admin-ui.tgz | cut -d ' ' -f 1)" = "$(cat admin-ui.sha256)"
+          config=$(grep -lE 'server_name[^;]*admin\.zodo\.ca' /etc/nginx/sites-enabled/* | head -1)
+          test -n "$config"
+          config=$(readlink -f "$config")
+          root=$(awk '$1 == "root" {gsub(";", "", $2); print $2; exit}' "$config")
+          case "$root" in /var/www/*) ;; *) echo 'Invalid admin document root' >&2; exit 1;; esac
+          test "$root" != /var/www/zodo-crm/frontend/dist
+          test -f "$root/index.html"
+          curl --fail --silent --show-error https://admin.zodo.ca/ | cmp -s "$root/index.html" - || { echo 'Admin host does not serve the discovered root' >&2; exit 1; }
+          echo "Publishing admin UI to $root"
+          next=$(mktemp -d /tmp/zodo-admin-next.XXXXXXXX)
+          backup=$(mktemp -d /tmp/zodo-admin-backup.XXXXXXXX)
+          cleanup() { rm -rf -- "$next" "$backup"; }
+          trap cleanup EXIT
+          tar -xzf admin-ui.tgz -C "$next"
+          cp -a "$root/." "$backup/"
+          if ! rsync -a --delete "$next/" "$root/"; then
+            rsync -a --delete "$backup/" "$root/"
+            exit 1
+          fi
+          if ! curl --fail --silent --show-error https://admin.zodo.ca/ | cmp -s "$root/index.html" -; then
+            rsync -a --delete "$backup/" "$root/"
+            echo 'Admin smoke test failed; restored previous assets' >&2
+            exit 1
+          fi
+          echo 'Admin UI published successfully'
+          REMOTE
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" "sudo -S -p '' bash '$stage/deploy.sh'"

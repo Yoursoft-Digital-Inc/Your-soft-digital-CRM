@@ -1,0 +1,2827 @@
+// src/pages/ClientList.tsx
+import { forwardRef, useEffect, useState, useMemo, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+// import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
+import { AiInsightBadge, getClientInsights } from "@/components/ai/AiInsightBadge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { NotificationBell } from "@/components/NotificationBell";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
+import { FormAside } from "@/components/forms/FormShell";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/components/ui/use-toast";
+import {
+  Bell,
+  Plus,
+  FileDown,
+  Loader2,
+  Eye,
+  Pencil,
+  Trash2,
+  Search,
+  User,
+  Calendar,
+  Tag,
+  MoreHorizontal,
+  Filter,
+  SlidersHorizontal,
+  LayoutGrid,
+  List,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Download,
+  Upload,
+  Mail,
+  Phone,
+  Building2,
+  MapPin,
+  DollarSign,
+  Users,
+  UserCheck,
+  UserX,
+  Clock,
+  ArrowUpRight,
+  Sparkles,
+  RefreshCw,
+  X,
+  CheckCircle2,
+  AlertCircle,
+  TrendingUp,
+  FileSpreadsheet,
+  FileText,
+  Columns,
+  ArrowUpDown,
+  ExternalLink,
+  Copy,
+  Star,
+  StarOff,
+  MoreVertical,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import "./client-directory.css";
+import { getCanadianPhoneError, getEmailAddressError, getPersonNameError } from "@contracts/contact";
+import { getClients, createClient, deleteClient } from "@/services/clientService";
+import { getLeadSources } from "@/features/leads/services/lead-sources-service";
+import { getPayments, type PaymentRecord } from "@/features/payments/services/payment-service";
+import { getRevenueReport } from "@/features/analytics/services/analytics-service";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { useCanPerformAction } from "@/hooks/usePermissionAccess";
+import {
+  ListCardSkeleton,
+  PullToRefreshIndicator,
+  SwipeActionCard,
+  usePullToRefresh,
+} from "@/features/clients/components/responsive-helpers";
+
+// ============================================
+// TYPES
+// ============================================
+
+interface Client {
+  id: string | number;
+  clientName: string;
+  companyName?: string;
+  clientType: string;
+  primaryContactName: string;
+  primaryEmail: string;
+  phone: string;
+  city: string;
+  state?: string;
+  status: string;
+  assignedOwner?: string;
+  outstandingBalance?: number;
+  totalRevenue?: number;
+  lastInteractionDate?: string;
+  createdAt?: string;
+  tags?: string;
+  leadSource?: string;
+  clientCategory?: string;
+  profileImage?: string;
+  isFavorite?: boolean;
+}
+
+interface ClientLeadSource {
+  id: string | number;
+  name: string;
+  totalLeads: number;
+  convertedLeads: number;
+}
+
+interface ColumnConfig {
+  key: string;
+  label: string;
+  visible: boolean;
+  sortable: boolean;
+}
+
+interface FilterState {
+  status: string;
+  owner: string;
+  category: string;
+  dateRange: string;
+}
+
+// ============================================
+// CONSTANTS
+// ============================================
+
+const defaultColumns: ColumnConfig[] = [
+  { key: "clientName", label: "Client", visible: true, sortable: true },
+  { key: "assignedOwner", label: "Owner", visible: true, sortable: true },
+  { key: "status", label: "Status", visible: true, sortable: true },
+  { key: "clientCategory", label: "Category", visible: true, sortable: true },
+  { key: "outstandingBalance", label: "Balance", visible: true, sortable: true },
+  { key: "totalRevenue", label: "Revenue", visible: true, sortable: true },
+  { key: "lastInteractionDate", label: "Last Contact", visible: true, sortable: true },
+  { key: "tags", label: "Tags", visible: true, sortable: false },
+  { key: "primaryContactName", label: "Contact", visible: false, sortable: true },
+  { key: "phone", label: "Phone", visible: true, sortable: false },
+];
+
+const statusOptions = [
+  { value: "all", label: "All Status" },
+  { value: "Active", label: "Active" },
+  { value: "Inactive", label: "Inactive" },
+  { value: "Pending", label: "Pending" },
+];
+
+const dateRangeOptions = [
+  { value: "all", label: "All Time" },
+  { value: "today", label: "Today" },
+  { value: "week", label: "This Week" },
+  { value: "month", label: "This Month" },
+  { value: "quarter", label: "This Quarter" },
+  { value: "year", label: "This Year" },
+];
+
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
+
+const formatCurrency = (amount?: number) => {
+  return new Intl.NumberFormat("en-CA", {
+    style: "currency",
+    currency: "CAD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount || 0);
+};
+
+const formatDate = (dateString?: string) => {
+  if (!dateString) return "-";
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-CA", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
+const getRelativeTime = (dateString?: string) => {
+  if (!dateString) return "Never";
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInDays = Math.floor(
+    (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)
+  );
+
+  if (diffInDays === 0) return "Today";
+  if (diffInDays === 1) return "Yesterday";
+  if (diffInDays < 7) return `${diffInDays} days ago`;
+  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
+  if (diffInDays < 365) return `${Math.floor(diffInDays / 30)} months ago`;
+  return `${Math.floor(diffInDays / 365)} years ago`;
+};
+
+const getInitials = (name: string) => {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+};
+
+const toClientTypeLabel = (clientType?: string) => {
+  if (!clientType) return "Business";
+
+  const normalized = clientType.toUpperCase();
+  if (normalized === "BUSINESS") return "Business";
+  if (normalized === "INDIVIDUAL") return "Individual";
+
+  return clientType;
+};
+
+const toClientStatusLabel = (status?: string) => {
+  if (!status) return "Active";
+
+  const normalized = status.toUpperCase();
+  if (normalized === "ACTIVE") return "Active";
+  if (normalized === "INACTIVE") return "Inactive";
+  if (normalized === "PENDING") return "Pending";
+
+  return status;
+};
+
+const normalizeClientTags = (tags: unknown) => {
+  if (Array.isArray(tags)) {
+    return tags.join(", ");
+  }
+
+  return typeof tags === "string" ? tags : "";
+};
+
+const getDisplayCategory = (client: Client) => client.clientCategory
+  || client.tags?.split(",").map((tag) => tag.trim()).find((tag) => /^(residential|commercial)$/i.test(tag))
+  || client.clientType;
+
+const formatAssignedOwner = (assignedOwner: unknown): string => {
+  if (!assignedOwner) return "";
+  if (typeof assignedOwner === "string") return assignedOwner;
+
+  const owner = assignedOwner as {
+    firstName?: string;
+    lastName?: string;
+    user?: { firstName?: string; lastName?: string };
+  };
+
+  const firstName = owner.firstName || owner.user?.firstName || "";
+  const lastName = owner.lastName || owner.user?.lastName || "";
+  return `${firstName} ${lastName}`.trim();
+};
+
+const mapClientFromApi = (client: any): Client => ({
+  id: client.id,
+  clientName: client.clientName || "Unnamed Client",
+  companyName: client.companyName || "",
+  clientType: toClientTypeLabel(client.clientType),
+  primaryContactName: client.contactName || client.primaryContactName || "-",
+  primaryEmail: client.primaryEmail || "",
+  phone: client.primaryPhone || client.phone || "",
+  city: client.city || "",
+  state: client.province || client.state || "",
+  status: toClientStatusLabel(client.status),
+  assignedOwner: formatAssignedOwner(client.assignedOwner),
+  outstandingBalance: Number(client.outstandingBalance || 0),
+  totalRevenue: Number(client.totalRevenue || 0),
+  lastInteractionDate: client.lastInteractionDate || client.updatedAt || client.createdAt,
+  createdAt: client.createdAt,
+  tags: normalizeClientTags(client.tags),
+  leadSource: client.leadSource || "",
+  clientCategory: client.clientCategory || "",
+  profileImage: client.clientLogo || client.profileImage || "",
+});
+
+// ============================================
+// STAT CARD COMPONENT
+// ============================================
+
+const parseClientCsv = (content: string): string[][] => {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < content.length; index += 1) {
+    const character = content[index];
+    if (character === '"') {
+      if (quoted && content[index + 1] === '"') { field += '"'; index += 1; }
+      else quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(field); field = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && content[index + 1] === "\n") index += 1;
+      row.push(field);
+      if (row.some((value) => value.trim())) rows.push(row);
+      row = []; field = "";
+    } else field += character;
+  }
+  if (quoted) throw new Error("CSV has an unclosed quoted field.");
+  row.push(field);
+  if (row.some((value) => value.trim())) rows.push(row);
+  return rows;
+};
+
+const StatCard = ({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  artwork,
+  color,
+  growth,
+  growthTitle,
+  delay = 0,
+}: {
+  title: string;
+  value: string | number;
+  subtitle: string;
+  icon: React.ElementType;
+  artwork?: string;
+  color: "teal" | "gold" | "navy" | "purple" | "green" | "red";
+  growth?: number | null;
+  growthTitle?: string;
+  delay?: number;
+}) => {
+  const colorClasses = {
+    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
+    navy: { bg: "bg-soft", light: "bg-soft/10", text: "text-foreground" },
+    purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
+    green: { bg: "bg-emerald-500", light: "bg-emerald-500/10", text: "text-emerald-500" },
+    red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
+  };
+
+  const colors = colorClasses[color];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay }}
+      whileHover={{ y: -4 }}
+      className="client-directory-stat relative min-w-[220px] flex-1 bg-card rounded-2xl p-5 border border-border hover:border-primary/20 hover:shadow-lg transition-all overflow-hidden group md:min-w-0"
+    >
+      <div className="relative flex items-center gap-3">
+        <div className={cn("grid h-10 w-10 flex-none place-items-center rounded-xl", colors.light)}>
+          {artwork ? <img src={artwork} alt="" className="h-10 w-10 object-contain" /> : <Icon size={18} className={colors.text} />}
+        </div>
+        <p className="text-sm font-semibold text-ink-2">{title}</p>
+      </div>
+      <div className="mt-4 flex items-center justify-between gap-1">
+        <p className="min-w-0 truncate text-2xl font-bold text-foreground">{value}</p>
+        {growth != null ? <span className={cn("shrink-0 text-[11px] font-semibold", growth < 0 ? "text-destructive-ink" : "text-success-ink")} title={growthTitle || "Change from the previous period"}>{growth < 0 ? "↓" : "↑"} {Math.abs(growth)}%</span> : null}
+      </div>
+      <p className="mt-1 text-xs text-ink-2">{subtitle}</p>
+      <svg className="mt-3 h-9 w-full" viewBox="0 0 220 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7" fill="none" stroke="currentColor" strokeWidth="1.6" className={colors.text} opacity=".75" />
+        <path d="M0 25 C32 10, 55 26, 83 17 S130 5, 154 17 S194 25, 220 7 L220 32 L0 32 Z" fill="currentColor" className={colors.text} opacity=".06" />
+      </svg>
+    </motion.div>
+  );
+};
+
+const ClientAnalyticsSummary = ({ clients, leadSources, payments }: { clients: Client[]; leadSources: ClientLeadSource[]; payments: PaymentRecord[] }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const demoPrefix = location.pathname.startsWith("/demo/") ? "/demo" : "";
+  const active = clients.filter((client) => client.status === "Active").length;
+  const inactive = clients.filter((client) => client.status === "Inactive").length;
+  const pending = clients.filter((client) => client.status === "Pending").length;
+  const prospect = clients.filter((client) => client.status === "Prospect").length;
+  const closed = clients.filter((client) => client.status === "Closed").length;
+  const recent = [...clients].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 3);
+  const totalRevenue = clients.reduce((sum, client) => sum + (client.totalRevenue || 0), 0);
+  const sourceNames = ["Cold Call", "Email Campaign", "Google Ads", "Referral"];
+  const sourceArtwork = ["coldcall.svg", "email-campaign.svg", "google-ads.svg", "referral-svg.svg"];
+  const sourceColors = ["#6c5ce7", "#ea5455", "#0ea5e9", "#28c76f"];
+  const latestPaymentDate = payments.reduce((latest, payment) => Math.max(latest, new Date(payment.paymentDate).getTime() || 0), 0);
+  const now = demoPrefix && latestPaymentDate ? new Date(latestPaymentDate) : new Date();
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const weeklyRevenue = Array.from({ length: 7 }, (_, day) => {
+    const date = new Date(weekStart);
+    date.setDate(date.getDate() + day);
+    return payments.reduce((sum, payment) => {
+      const paidAt = new Date(payment.paymentDate);
+      const status = (payment as PaymentRecord & { status?: string }).status;
+      return paidAt.toDateString() === date.toDateString() && status !== "PENDING" ? sum + Number(payment.amount || 0) : sum;
+    }, 0);
+  });
+  const maxWeeklyRevenue = Math.max(1, ...weeklyRevenue);
+  const paidThisWeek = weeklyRevenue.reduce((sum, value) => sum + value, 0);
+  const activeDegrees = clients.length ? Math.round((active / clients.length) * 360) : 0;
+
+  return (
+    <div className="cd-analytics-summary grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+      <section className="cd-analytics-card rounded-2xl border border-border bg-card p-5">
+        <h2 className="mb-5 text-sm font-bold text-foreground">Clients by Status</h2>
+        <div className="flex flex-wrap items-center gap-6">
+          <div className="grid h-32 w-32 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(#6c5ce7 0deg ${activeDegrees}deg, #f1a348 ${activeDegrees}deg 360deg)` }}>
+            <div className="grid h-[88px] w-[88px] place-items-center rounded-full bg-card text-center"><div><strong className="block text-2xl text-foreground">{clients.length}</strong><span className="block whitespace-nowrap text-[9px] text-muted-foreground">Total Clients</span></div></div>
+          </div>
+          <div className="min-w-0 flex-1 space-y-2 text-xs text-ink-2">
+            <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-primary"/><span className="flex-1">Active</span><strong className="text-foreground">{active} ({clients.length ? Math.round(active / clients.length * 100) : 0}%)</strong></div>
+            <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#f1a348]"/><span className="flex-1">Inactive</span><strong className="text-foreground">{inactive} ({clients.length ? Math.round(inactive / clients.length * 100) : 0}%)</strong></div>
+            <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#28c76f]"/><span className="flex-1">Prospect</span><strong className="text-foreground">{prospect} ({clients.length ? Math.round(prospect / clients.length * 100) : 0}%)</strong></div>
+            <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#ea5455]"/><span className="flex-1">Closed</span><strong className="text-foreground">{closed} ({clients.length ? Math.round(closed / clients.length * 100) : 0}%)</strong></div>
+            {pending ? <div className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#0ea5e9]"/><span className="flex-1">Pending</span><strong className="text-foreground">{pending} ({clients.length ? Math.round(pending / clients.length * 100) : 0}%)</strong></div> : null}
+          </div>
+        </div>
+      </section>
+      <section className="cd-analytics-card rounded-2xl border border-border bg-card p-5">
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-bold text-foreground">Top Lead Sources</h2><button type="button" onClick={() => navigate(`${demoPrefix}/leads/sources`)} className="rounded-lg bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary">View All</button></div>
+        <div className="space-y-3">
+          {sourceNames.map((name, index) => {
+            const source = leadSources.find((item) => item.name.toLowerCase() === name.toLowerCase());
+            const conversion = source?.totalLeads ? Math.round((source.convertedLeads / source.totalLeads) * 100) : 0;
+            return <div key={name} className="flex items-center gap-3 pb-2">
+              <img src={`/assets/zodo-reference/client-directory/${sourceArtwork[index]}`} alt="" className="h-10 w-10" />
+              <div className="min-w-0 flex-1"><div className="flex justify-between gap-2 text-xs"><strong className="truncate font-semibold text-foreground">{name}</strong><span className="whitespace-nowrap text-[11px] text-muted-foreground">{conversion}% Conversion</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full" style={{ width: `${Math.max(6, conversion)}%`, background: sourceColors[index] }} /></div></div>
+            </div>
+          })}
+        </div>
+      </section>
+      <section className="cd-analytics-card rounded-2xl border border-border bg-card p-5">
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-bold text-foreground">Recent Activity</h2><button type="button" onClick={() => document.getElementById("client-directory-results")?.scrollIntoView({ behavior: "smooth" })} className="rounded-lg bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary">View All</button></div>
+        <div className="space-y-4">
+          {recent.length ? recent.map((client, index) => {
+            const overdue = client.lastInteractionDate && Date.now() - new Date(client.lastInteractionDate).getTime() > 30 * 24 * 60 * 60 * 1000;
+            return <button type="button" key={client.id} onClick={() => navigate(`${demoPrefix}/client-list/${client.id}`)} className="flex w-full items-center gap-2 text-left"><span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full text-xs font-bold text-white", ["bg-[#f59e42]", "bg-[#7651e8]", "bg-[#1eb873]"][index])}>{getInitials(client.clientName)}</span><span className="min-w-0 flex-1"><strong className="block truncate text-[13px] text-foreground">{client.clientName}</strong><span className="text-[11px] text-muted-foreground">Added {getRelativeTime(client.createdAt).toLowerCase()}</span></span><span className={cn("rounded-full px-2 py-1 text-[10px] font-bold", overdue ? "bg-destructive-soft text-destructive-ink" : "bg-success-soft text-success-ink")}>{overdue ? "OVERDUE" : client.status.toUpperCase()}</span></button>;
+          }) : <p className="text-sm text-muted-foreground">No client activity yet.</p>}
+        </div>
+      </section>
+      <section className="cd-analytics-card rounded-2xl border border-border bg-card p-5">
+        <div className="mb-4 flex items-center justify-between gap-2"><h2 className="text-sm font-bold text-foreground">Revenue Overview</h2><span className="rounded-lg border border-border bg-soft px-2.5 py-1.5 text-xs text-foreground">{demoPrefix ? "Sample Week" : "This Week"}</span></div>
+        <p className="text-xs text-muted-foreground">Total Revenue</p><strong className="mt-1 block text-2xl text-foreground">{formatCurrency(totalRevenue)}</strong>
+        <p className="mt-1 text-[11px] text-success-ink">{formatCurrency(paidThisWeek)} paid this week</p>
+        <div className="mt-4 flex h-36 gap-2" role="img" aria-label={`Revenue by weekday, ${formatCurrency(paidThisWeek)} paid this week`}>
+          <div className="flex w-8 flex-none flex-col justify-between text-right text-[10px] text-muted-foreground">{[1, .75, .5, .25, 0].map((fraction) => <span key={fraction}>{formatCurrency(maxWeeklyRevenue * fraction)}</span>)}</div>
+          <div className="grid min-w-0 flex-1 grid-cols-7 items-end gap-2 border-b border-border bg-[repeating-linear-gradient(to_top,transparent_0px,transparent_34px,#ebebf3_35px)] px-1">
+            {weeklyRevenue.map((value, index) => <div key={index} className={cn("mx-auto w-3 max-w-full rounded-t-md", value === maxWeeklyRevenue && value > 0 ? "bg-primary" : "bg-soft")} style={{ height: `${value ? Math.max(4, value / maxWeeklyRevenue * 100) : 2}%` }} title={`${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index]}: ${formatCurrency(value)}`} />)}
+          </div>
+        </div>
+        <div className="ml-10 mt-2 grid grid-cols-7 gap-2 text-center text-[10px] text-muted-foreground">{["M", "T", "W", "T", "F", "S", "S"].map((label, index) => <span key={index}>{label}</span>)}</div>
+      </section>
+    </div>
+  );
+};
+
+// ============================================
+// CLIENT ROW COMPONENT
+// ============================================
+
+const ClientRow = ({
+  client,
+  isSelected,
+  onSelect,
+  onView,
+  onEdit,
+  onDelete,
+  onToggleFavorite,
+  columns,
+  canUpdate,
+  canDelete,
+  onEditUnavailable,
+}: {
+  client: Client;
+  isSelected: boolean;
+  onSelect: (checked: boolean) => void;
+  onView: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onToggleFavorite: () => void;
+  columns: ColumnConfig[];
+  canUpdate: boolean;
+  canDelete: boolean;
+  onEditUnavailable: () => void;
+}) => {
+  const isOverdue = client.lastInteractionDate
+    ? new Date().getTime() - new Date(client.lastInteractionDate).getTime() > 30 * 24 * 60 * 60 * 1000
+    : false;
+
+  return (
+    <motion.tr
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className={cn(
+        "group hover:bg-soft/80 transition-colors cursor-pointer border-b border-[rgba(15,23,42,0.06)] last:border-0",
+        isSelected && "bg-primary/5"
+      )}
+      onClick={onView}
+    >
+      {/* Checkbox */}
+      <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          checked={isSelected}
+          onCheckedChange={onSelect}
+          className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+        />
+      </td>
+
+      {/* Favorite */}
+      <td className="py-4 px-2" onClick={(e) => e.stopPropagation()}>
+        <button
+          onClick={onToggleFavorite}
+          aria-label={client.isFavorite ? `Remove ${client.clientName} from favorites` : `Add ${client.clientName} to favorites`}
+          className="p-1 rounded-md hover:bg-white/10 transition-colors"
+        >
+          {client.isFavorite ? (
+            <Star size={16} className="text-warning-ink fill-[#FBBF24]" />
+          ) : (
+            <Star size={16} className="text-muted-foreground group-hover:text-[#d49b2b]" />
+          )}
+        </button>
+      </td>
+
+      {/* Client Name & Info */}
+      {columns.find((c) => c.key === "clientName")?.visible && (
+        <td className="py-4 px-4">
+          <div className="flex items-center gap-3">
+            {/* Avatar */}
+            <div className="relative">
+              {client.profileImage ? (
+                <img
+                  src={client.profileImage}
+                  alt={client.clientName}
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+              ) : (
+                <div className={cn("w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm", ["bg-[#f59e42]", "bg-[#7651e8]", "bg-[#1eb873]"][client.clientName.length % 3])}>
+                  {getInitials(client.clientName)}
+                </div>
+              )}
+              {/* Status Dot */}
+              <div
+                className={cn(
+                  "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white",
+                  client.status === "Active" ? "bg-emerald-500" :
+                    client.status === "Pending" ? "bg-warning" : "bg-slate-400"
+                )}
+              />
+            </div>
+            <div>
+              <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                {client.clientName}
+              </div>
+              <div className="flex items-center gap-2 text-xs text-ink-2">
+                {client.companyName && client.clientType === "Business" && (
+                  <>
+                    <Building2 size={12} className="text-primary" />
+                    <span className="font-medium text-foreground">{client.companyName}</span>
+                    <span>•</span>
+                  </>
+                )}
+                <span>{client.clientType}</span>
+                {client.clientCategory && (
+                  <>
+                    <span>•</span>
+                    <span className={cn(
+                      "px-1.5 py-0.5 rounded-full font-medium",
+                      client.clientCategory === "VIP" ? "bg-warning/10 text-warning-ink" :
+                        client.clientCategory === "New" ? "bg-primary/10 text-primary" :
+                          "bg-white/5 text-muted-foreground"
+                    )}>
+                      {client.clientCategory}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </td>
+      )}
+
+      {/* Owner */}
+      {columns.find((c) => c.key === "assignedOwner")?.visible && (
+        <td className="py-4 px-4">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-md bg-white/5 flex items-center justify-center">
+              <User size={12} className="text-muted-foreground" />
+            </div>
+            <span className="text-sm text-ink-2">
+              {client.assignedOwner || "Unassigned"}
+            </span>
+          </div>
+        </td>
+      )}
+
+      {columns.find((c) => c.key === "status")?.visible && (
+        <td className="py-4 px-4">
+          <span className={cn("inline-flex items-center gap-2 text-sm font-semibold", client.status === "Active" ? "text-success-ink" : "text-[#bd6c14]")}>
+            <span className={cn("h-2 w-2 rounded-full", client.status === "Active" ? "bg-[#009e47]" : "bg-[#bd6c14]")} />
+            {client.status}
+          </span>
+        </td>
+      )}
+
+      {columns.find((c) => c.key === "clientCategory")?.visible && (
+        <td className="py-4 px-4">
+          <span className="inline-flex items-center gap-2 text-sm text-ink-2">
+            <img src={`/assets/zodo-reference/client-directory/${client.clientType === "Individual" ? "blue-house.svg" : "orange-building.svg"}`} alt="" className="h-8 w-8" />
+            {getDisplayCategory(client)}
+          </span>
+        </td>
+      )}
+
+      {/* Balance */}
+      {columns.find((c) => c.key === "outstandingBalance")?.visible && (
+        <td className="py-4 px-4">
+          <span className={cn(
+            "font-semibold",
+            (client.outstandingBalance || 0) > 0 ? "text-red-600" : "text-emerald-600"
+          )}>
+            {formatCurrency(client.outstandingBalance)}
+          </span>
+          <small className="block whitespace-nowrap text-[11px] text-muted-foreground">Due {formatCurrency(client.outstandingBalance)}</small>
+        </td>
+      )}
+
+      {/* Revenue */}
+      {columns.find((c) => c.key === "totalRevenue")?.visible && (
+        <td className="py-4 px-4">
+          <span className="font-medium text-foreground">
+            {formatCurrency(client.totalRevenue)}
+          </span>
+        </td>
+      )}
+
+      {/* Last Interaction */}
+      {columns.find((c) => c.key === "lastInteractionDate")?.visible && (
+        <td className="py-4 px-4">
+          <div className={cn(
+            "flex items-center gap-2 text-sm",
+            isOverdue ? "text-red-600" : "text-ink-2"
+          )}>
+            <Clock size={14} className={isOverdue ? "text-red-400" : "text-ink-2"} />
+            <span>{getRelativeTime(client.lastInteractionDate)}</span>
+            {isOverdue && (
+              <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[10px] font-semibold">
+                OVERDUE
+              </span>
+            )}
+          </div>
+        </td>
+      )}
+
+      {/* Tags */}
+      {columns.find((c) => c.key === "tags")?.visible && (
+        <td className="py-4 px-4">
+          <div className="flex flex-wrap gap-1">
+            {client.tags ? (
+              client.tags.split(",").slice(0, 2).map((tag, i) => (
+                <span
+                  key={i}
+                  className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary"
+                >
+                  {tag.trim()}
+                </span>
+              ))
+            ) : (
+              <span className="text-ink-2 text-xs">-</span>
+            )}
+            {client.tags && client.tags.split(",").length > 2 && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/5 text-muted-foreground">
+                +{client.tags.split(",").length - 2}
+              </span>
+            )}
+          </div>
+        </td>
+      )}
+
+      {/* Contact */}
+      {columns.find((c) => c.key === "primaryContactName")?.visible && (
+        <td className="py-4 px-4">
+          <div className="text-sm text-ink-2">
+            {client.primaryContactName || "-"}
+          </div>
+          <div className="text-xs text-ink-2">{client.primaryEmail}</div>
+        </td>
+      )}
+
+      {/* Phone */}
+      {columns.find((c) => c.key === "phone")?.visible && (
+        <td className="py-4 px-4">
+          <span className="block whitespace-nowrap text-sm text-ink-2">{client.phone || "-"}</span>
+          <span className="block max-w-56 truncate text-xs text-muted-foreground" title={client.primaryEmail}>{client.primaryEmail}</span>
+        </td>
+      )}
+
+      {/* Actions */}
+      <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-end gap-1">
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={onView}
+            className="p-2 rounded-md hover:bg-primary/10 text-primary transition-colors"
+            title="View"
+          >
+            <Eye size={16} />
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={canUpdate ? onEdit : onEditUnavailable}
+            className="p-2 rounded-md hover:bg-warning/10 text-warning-ink transition-colors"
+            title={canUpdate ? "Edit" : "Edit unavailable in demo"}
+            aria-label={`Edit ${client.clientName}`}
+          >
+            <Pencil size={16} />
+          </motion.button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="p-2 rounded-md hover:bg-white/10 text-ink-2 transition-colors">
+                <span className="sr-only">More actions for {client.clientName}</span>
+                <MoreVertical size={16} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-md">
+              <DropdownMenuItem className="rounded-md">
+                <Mail size={14} className="mr-2" />
+                Send Email
+              </DropdownMenuItem>
+              <DropdownMenuItem className="rounded-md">
+                <Phone size={14} className="mr-2" />
+                Call Client
+              </DropdownMenuItem>
+              {canDelete ? (
+                <>
+                  <DropdownMenuItem className="rounded-md">
+                    <Copy size={14} className="mr-2" />
+                    Duplicate
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="rounded-md text-red-600 focus:text-red-600 focus:bg-red-50"
+                    onClick={onDelete}
+                  >
+                    <Trash2 size={14} className="mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </td>
+    </motion.tr>
+  );
+};
+
+// ============================================
+// CLIENT CARD COMPONENT (Grid View)
+// ============================================
+
+const ClientCard = ({
+  client,
+  isSelected,
+  onSelect,
+  onView,
+  onEdit,
+  onDelete,
+  onToggleFavorite,
+  canUpdate,
+  canDelete,
+}: {
+  client: Client;
+  isSelected: boolean;
+  onSelect: (checked: boolean) => void;
+  onView: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onToggleFavorite: () => void;
+  canUpdate: boolean;
+  canDelete: boolean;
+}) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      whileHover={{ y: -4 }}
+      className={cn(
+        "bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-5 cursor-pointer group",
+        "hover:border-primary/30 hover:shadow-lg  transition-all",
+        isSelected && "border-primary bg-primary/5"
+      )}
+      onClick={onView}
+    >
+      {/* Header */}
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={onSelect}
+            onClick={(e) => e.stopPropagation()}
+            className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+          />
+          <div className="relative">
+            {client.profileImage ? (
+              <img
+                src={client.profileImage}
+                alt={client.clientName}
+                className="w-12 h-12 rounded-md object-cover"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-md bg-soft/70 flex items-center justify-center text-foreground font-semibold">
+                {getInitials(client.clientName)}
+              </div>
+            )}
+            <div
+              className={cn(
+                "absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white",
+                client.status === "Active" ? "bg-emerald-500" :
+                  client.status === "Pending" ? "bg-warning" : "bg-slate-400"
+              )}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+          <button
+            onClick={onToggleFavorite}
+            className="p-1.5 rounded-md hover:bg-white/10 transition-colors"
+          >
+            {client.isFavorite ? (
+              <Star size={16} className="text-warning-ink fill-[#FBBF24]" />
+            ) : (
+              <StarOff size={16} className="text-ink-2" />
+            )}
+          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="p-1.5 rounded-md hover:bg-white/10 text-ink-2">
+                <MoreHorizontal size={16} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-md">
+              <DropdownMenuItem className="rounded-md" onClick={onView}>
+                <Eye size={14} className="mr-2" />
+                View Details
+              </DropdownMenuItem>
+              {canUpdate ? (
+                <DropdownMenuItem className="rounded-md" onClick={onEdit}>
+                  <Pencil size={14} className="mr-2" />
+                  Edit
+                </DropdownMenuItem>
+              ) : null}
+              {canDelete ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="rounded-md text-red-600 focus:text-red-600"
+                    onClick={onDelete}
+                  >
+                    <Trash2 size={14} className="mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      {/* Client Info */}
+      <div className="mb-4">
+        <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors mb-1">
+          {client.clientName}
+        </h3>
+        <div className="flex items-center gap-2 text-xs text-ink-2">
+          {client.companyName && client.clientType === "Business" && (
+            <>
+              <Building2 size={12} className="text-primary" />
+              <span className="font-medium text-foreground">{client.companyName}</span>
+              <span>•</span>
+            </>
+          )}
+          <span>{client.clientType}</span>
+          {client.clientCategory && (
+            <>
+              <span>•</span>
+              <span className={cn(
+                "px-1.5 py-0.5 rounded-full font-medium",
+                client.clientCategory === "VIP" ? "bg-warning/10 text-warning-ink" :
+                  client.clientCategory === "New" ? "bg-primary/10 text-primary" :
+                    "bg-white/5 text-muted-foreground"
+              )}>
+                {client.clientCategory}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Contact Info */}
+      <div className="space-y-2 mb-4">
+        <div className="flex items-center gap-2 text-sm text-ink-2">
+          <Mail size={14} className="text-ink-2" />
+          <span className="truncate">{client.primaryEmail}</span>
+        </div>
+        <div className="flex items-center gap-2 text-sm text-ink-2">
+          <Phone size={14} className="text-ink-2" />
+          <span>{client.phone || "-"}</span>
+        </div>
+        {client.city && (
+          <div className="flex items-center gap-2 text-sm text-ink-2">
+            <MapPin size={14} className="text-ink-2" />
+            <span>{client.city}{client.state ? `, ${client.state}` : ""}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Tags */}
+      {client.tags && (
+        <div className="flex flex-wrap gap-1 mb-4">
+          {client.tags.split(",").slice(0, 3).map((tag, i) => (
+            <span
+              key={i}
+              className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary"
+            >
+              {tag.trim()}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* AI Insight Badges */}
+      {(() => {
+        const insights = getClientInsights(client);
+        return insights.length > 0 ? (
+          <div className="flex flex-wrap gap-1 mb-4">
+            {insights.map((type) => (
+              <AiInsightBadge key={type} type={type} />
+            ))}
+          </div>
+        ) : null;
+      })()}
+
+      {/* Footer Stats */}
+      <div className="flex items-center justify-between pt-4 border-t border-[rgba(15,23,42,0.06)]">
+        <div>
+          <p className="text-xs text-ink-2">Revenue</p>
+          <p className="font-semibold text-foreground">
+            {formatCurrency(client.totalRevenue)}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-xs text-ink-2">Balance</p>
+          <p className={cn(
+            "font-semibold",
+            (client.outstandingBalance || 0) > 0 ? "text-red-600" : "text-emerald-600"
+          )}>
+            {formatCurrency(client.outstandingBalance)}
+          </p>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const MobileClientCard = forwardRef<HTMLDivElement, {
+  client: Client;
+  isSelected: boolean;
+  onSelect: (checked: boolean) => void;
+  onView: () => void;
+  onDelete: () => void;
+  canDelete: boolean;
+}>(({
+  client,
+  isSelected,
+  onSelect,
+  onView,
+  onDelete,
+  canDelete,
+}, ref) => {
+  const statusTone =
+    client.status === "Active"
+      ? "bg-emerald-100 text-emerald-700"
+      : client.status === "Pending"
+        ? "bg-amber-100 text-amber-700"
+        : "bg-slate-100 text-slate-600";
+
+  const content = (
+      <div
+        className={cn(
+          "rounded-2xl border border-[rgba(15,23,42,0.06)] bg-card p-4",
+          isSelected && "border-primary bg-primary/5"
+        )}
+        onClick={onView}
+      >
+        <div className="flex items-start gap-3">
+          <div className="relative">
+            {client.profileImage ? (
+              <img
+                src={client.profileImage}
+                alt={client.clientName}
+                className="h-12 w-12 rounded-2xl object-cover"
+              />
+            ) : (
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-soft font-semibold text-foreground">
+                {getInitials(client.clientName)}
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold text-foreground">{client.clientName}</p>
+                <p className="truncate text-sm text-ink-2">{client.companyName || client.clientType}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {isSelected ? (
+                  <div className="rounded-full bg-primary px-2 py-1 text-[10px] font-semibold text-white">
+                    Selected
+                  </div>
+                ) : null}
+                <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", statusTone)}>
+                  {client.status}
+                </span>
+              </div>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-soft px-3 py-2">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Revenue</p>
+                <p className="mt-1 text-sm font-semibold text-foreground">{formatCurrency(client.totalRevenue)}</p>
+              </div>
+              <div className="rounded-xl bg-soft px-3 py-2">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Outstanding</p>
+                <p className={cn("mt-1 text-sm font-semibold", (client.outstandingBalance || 0) > 0 ? "text-red-600" : "text-emerald-600")}>
+                  {formatCurrency(client.outstandingBalance)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  );
+
+  return (
+    <div ref={ref}>
+      {canDelete ? (
+        <SwipeActionCard
+          onView={onView}
+          onDelete={onDelete}
+          onLongPress={() => onSelect(!isSelected)}
+          className="shadow-sm"
+        >
+          {content}
+        </SwipeActionCard>
+      ) : content}
+    </div>
+  );
+});
+MobileClientCard.displayName = "MobileClientCard";
+
+// ============================================
+// MAIN COMPONENT
+// ============================================
+
+const ClientListPage = () => {
+  const profile = useWorkspaceProfile();
+  const location = useLocation();
+  const isDemo = location.pathname.startsWith("/demo/");
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { isMobile, isTablet } = useIsMobile();
+  const canCreateClients = useCanPerformAction("clients", "create");
+  const canUpdateClients = useCanPerformAction("clients", "update");
+  const canDeleteClients = useCanPerformAction("clients", "delete");
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const showPermissionDenied = (description: string) => {
+    toast({
+      title: "Permission denied",
+      description,
+      variant: "destructive",
+    });
+  };
+
+  // State
+  const [clients, setClients] = useState<Client[]>([]);
+  const [leadSources, setLeadSources] = useState<ClientLeadSource[]>([]);
+  const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [revenueGrowth, setRevenueGrowth] = useState<number | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isImporting, setIsImporting] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [viewMode, setViewMode] = useState<"table" | "grid">("table");
+  const [selectedClients, setSelectedClients] = useState<Array<Client["id"]>>(
+    []
+  );
+  const [columns, setColumns] = useState<ColumnConfig[]>(defaultColumns);
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
+
+  // Filters
+  const [filters, setFilters] = useState<FilterState>({
+    status: "all",
+    owner: "all",
+    category: "all",
+    dateRange: "all",
+  });
+  const [showFilters, setShowFilters] = useState(false);
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+  const [isHeroCollapsed, setIsHeroCollapsed] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isOffline, setIsOffline] = useState(
+    typeof window !== "undefined" ? !window.navigator.onLine : false
+  );
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Dialogs
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+
+  // Quick View
+  const [quickViewClient, setQuickViewClient] = useState<Client | null>(null);
+
+  // ============================================
+  // EFFECTS
+  // ============================================
+
+  useEffect(() => {
+    fetchClients();
+    void fetchReferenceMetrics();
+  }, []);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isMobile && showFilters) {
+      setShowFilters(false);
+    }
+  }, [isMobile, showFilters]);
+
+  // ============================================
+  // API CALLS
+  // ============================================
+
+  const fetchClients = async () => {
+    setIsLoading(true);
+    try {
+      const clientsData = await getClients() as any[];
+
+      const enrichedData = clientsData.map((client: any) => {
+        const mappedClient = mapClientFromApi(client);
+        return {
+          ...mappedClient,
+          totalRevenue: mappedClient.totalRevenue || 0,
+          isFavorite: false,
+        };
+      });
+      setClients(enrichedData);
+      setLoadError(null);
+    } catch (error: any) {
+      console.error("Network error:", error);
+      setLoadError(error.response?.data?.message || "Could not connect to server");
+      toast({
+        title: "Error",
+        description: error.response?.data?.message || "Could not connect to server",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const fetchReferenceMetrics = async () => {
+    const [sourceResult, paymentResult, revenueResult] = await Promise.allSettled([
+      getLeadSources(),
+      getPayments({ page: 1, limit: 100 }),
+      getRevenueReport(),
+    ]);
+    if (sourceResult.status === "fulfilled") {
+      setLeadSources(sourceResult.value.map((item) => ({
+        id: item.id,
+        name: String(item.name || ""),
+        totalLeads: Number(item.totalLeads || 0),
+        convertedLeads: Number(item.convertedLeads || 0),
+      })));
+    }
+    if (paymentResult.status === "fulfilled") setPayments(paymentResult.value.data);
+    if (revenueResult.status === "fulfilled") {
+      const growth = Number((revenueResult.value as Record<string, unknown>).growth);
+      setRevenueGrowth(Number.isFinite(growth) ? growth : null);
+    }
+  };
+
+  const handleDeleteClient = async () => {
+    if (!canDeleteClients) {
+      showPermissionDenied("You no longer have permission to delete clients.");
+      return;
+    }
+
+    if (!clientToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      await deleteClient(clientToDelete.id);
+      setClients((prev) => prev.filter((c) => c.id !== clientToDelete.id));
+      toast({
+        title: "Deleted",
+        description: `${clientToDelete.clientName} has been deleted.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.response?.data?.message || "Failed to delete client",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDeleting(false);
+      setDeleteDialogOpen(false);
+      setClientToDelete(null);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (!canDeleteClients) {
+      showPermissionDenied("You no longer have permission to delete clients.");
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      await Promise.all(
+        selectedClients.map((id) => deleteClient(id))
+      );
+
+      setClients((prev) => prev.filter((c) => !selectedClients.includes(c.id)));
+      setSelectedClients([]);
+      toast({
+        title: "Deleted",
+        description: `${selectedClients.length} clients have been deleted.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.response?.data?.message || "Failed to delete some clients",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDeleting(false);
+      setBulkDeleteDialogOpen(false);
+    }
+  };
+
+  // ============================================
+  // FILTERING & SORTING
+  // ============================================
+
+  const filteredClients = useMemo(() => {
+    let result = [...clients];
+
+    // Search
+    if (searchTerm) {
+      const term = searchTerm.trim().toLowerCase();
+      result = result.filter(
+        (c) =>
+          c.clientName.toLowerCase().includes(term) ||
+          c.primaryEmail.toLowerCase().includes(term) ||
+          c.assignedOwner?.toLowerCase().includes(term) ||
+          c.tags?.toLowerCase().includes(term)
+      );
+    }
+
+    // Status Filter
+    if (filters.status !== "all") {
+      result = result.filter((c) => c.status === filters.status);
+    }
+
+    // Category Filter
+    if (filters.category !== "all") {
+      result = result.filter((c) => getDisplayCategory(c) === filters.category);
+    }
+
+    if (filters.owner !== "all") {
+      result = result.filter((c) => c.assignedOwner === filters.owner);
+    }
+
+    // Sorting
+    if (sortConfig) {
+      result.sort((a, b) => {
+        const aVal = a[sortConfig.key as keyof Client] || "";
+        const bVal = b[sortConfig.key as keyof Client] || "";
+
+        if (typeof aVal === "number" && typeof bVal === "number") {
+          return sortConfig.direction === "asc" ? aVal - bVal : bVal - aVal;
+        }
+
+        return sortConfig.direction === "asc"
+          ? String(aVal).localeCompare(String(bVal))
+          : String(bVal).localeCompare(String(aVal));
+      });
+    }
+
+    return result;
+  }, [clients, searchTerm, filters, sortConfig]);
+
+  // Pagination
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filters, pageSize]);
+
+  const totalPages = Math.ceil(filteredClients.length / pageSize);
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, Math.max(1, totalPages)));
+  }, [totalPages]);
+  const paginatedClients = filteredClients.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  const responsiveColumns = useMemo(() => {
+    if (!isTablet) return columns;
+    const allowed = new Set([
+      "clientName",
+      "assignedOwner",
+      "totalRevenue",
+      "outstandingBalance",
+      "status",
+    ]);
+    return columns.map((column) => ({
+      ...column,
+      visible: column.visible && allowed.has(column.key),
+    }));
+  }, [columns, isTablet]);
+
+  // Stats
+  const stats = useMemo(() => {
+    const active = clients.filter((c) => c.status === "Active").length;
+    const totalRevenue = clients.reduce((sum, c) => sum + (c.totalRevenue || 0), 0);
+    const totalOutstanding = clients.reduce((sum, c) => sum + (c.outstandingBalance || 0), 0);
+    const newThisMonth = clients.filter((c) => {
+      if (!c.createdAt) return false;
+      const created = new Date(c.createdAt);
+      const now = new Date();
+      return created.getMonth() === now.getMonth() && created.getFullYear() === now.getFullYear();
+    }).length;
+
+    return { total: clients.length, active, totalRevenue, totalOutstanding, newThisMonth };
+  }, [clients]);
+
+  const conversionRate = useMemo(() => {
+    const leads = leadSources.reduce((sum, source) => sum + source.totalLeads, 0);
+    const converted = leadSources.reduce((sum, source) => sum + source.convertedLeads, 0);
+    return leads > 0 ? Math.round(converted / leads * 100) : 0;
+  }, [leadSources]);
+  const clientGrowth = useMemo(() => {
+    const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const before = clients.filter((client) => client.createdAt && new Date(client.createdAt) < startOfMonth).length;
+    return before > 0 ? Math.round(((clients.length - before) / before) * 100) : null;
+  }, [clients]);
+
+  // Unique owners for filter
+  const uniqueOwners = useMemo(() => {
+    const owners = new Set(clients.map((c) => c.assignedOwner).filter(Boolean));
+    return Array.from(owners);
+  }, [clients]);
+  const categoryOptions = useMemo(() => [
+    { value: "all", label: "All Categories" },
+    ...Array.from(new Set(clients.map(getDisplayCategory).filter(Boolean))).sort().map((category) => ({ value: category, label: category })),
+  ], [clients]);
+
+  const { handlers, pullDistance, isRefreshing } = usePullToRefresh({
+    enabled: isMobile,
+    onRefresh: fetchClients,
+  });
+
+  // ============================================
+  // HANDLERS
+  // ============================================
+
+  const handleSort = (key: string) => {
+    setSortConfig((prev) => {
+      if (prev?.key === key) {
+        return prev.direction === "asc"
+          ? { key, direction: "desc" }
+          : null;
+      }
+      return { key, direction: "asc" };
+    });
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedClients(paginatedClients.map((c) => c.id));
+    } else {
+      setSelectedClients([]);
+    }
+  };
+
+  const handleSelectClient = (id: Client["id"], checked: boolean) => {
+    if (checked) {
+      setSelectedClients((prev) => [...prev, id]);
+    } else {
+      setSelectedClients((prev) => prev.filter((i) => i !== id));
+    }
+  };
+
+  const handleToggleFavorite = (id: Client["id"]) => {
+    setClients((prev) =>
+      prev.map((c) =>
+        c.id === id ? { ...c, isFavorite: !c.isFavorite } : c
+      )
+    );
+  };
+
+  const handleExport = () => {
+    const columns: Array<{ label: string; key: keyof Client }> = [
+      { label: "Client", key: "clientName" },
+      { label: "Type", key: "clientType" },
+      { label: "Company", key: "companyName" },
+      { label: "Contact", key: "primaryContactName" },
+      { label: "Email", key: "primaryEmail" },
+      { label: "Phone", key: "phone" },
+      { label: "City", key: "city" },
+      { label: "Status", key: "status" },
+      { label: "Owner", key: "assignedOwner" },
+      { label: "Category", key: "clientCategory" },
+      { label: "Tags", key: "tags" },
+      { label: "Outstanding Balance", key: "outstandingBalance" },
+      { label: "Total Revenue", key: "totalRevenue" },
+    ];
+    const csvCell = (value: unknown) => {
+      const text = String(value ?? "");
+      const safeText = typeof value === "string" && (/^\s*[=+\-@]/.test(text) || /^[\t\r]/.test(text)) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    };
+    const csv = [
+      columns.map(({ label }) => csvCell(label)).join(","),
+      ...filteredClients.map((client) => columns.map(({ key }) => csvCell(client[key])).join(",")),
+    ].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "clients.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast({
+      title: "Exported",
+      description: `${filteredClients.length} clients exported to CSV.`,
+    });
+  };
+
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!canCreateClients) {
+      showPermissionDenied("You do not have permission to create clients.");
+      return;
+    }
+    let imported = 0;
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Choose a CSV smaller than 1 MB.");
+      const [header, ...rows] = parseClientCsv(await file.text());
+      if (!header || !rows.length || rows.length > 100) throw new Error("CSV must contain 1 to 100 client rows.");
+      const columns = header.map((value) => value.trim().toLowerCase());
+      const field = (row: string[], label: string) => (row[columns.indexOf(label)] || "").trim();
+      if (!columns.includes("client") || !columns.includes("email") || !columns.includes("phone")) {
+        throw new Error("CSV needs Client, Email, and Phone columns. You can use an exported client CSV as a template.");
+      }
+      const existingEmails = new Set(clients.map((client) => client.primaryEmail?.toLowerCase()).filter(Boolean));
+      const candidates = rows.map((row, index) => {
+        const name = field(row, "client");
+        const email = field(row, "email").toLowerCase();
+        const phone = field(row, "phone");
+        const type = field(row, "type").toUpperCase();
+        const contact = field(row, "contact") === "-" ? "" : field(row, "contact");
+        const status = field(row, "status").toUpperCase();
+        if (!name) throw new Error(`Row ${index + 2}: Client name is required.`);
+        const validationError = getEmailAddressError(email, "Email", { required: true })
+          || getCanadianPhoneError(phone, "Phone", { required: true })
+          || getPersonNameError(contact, "Contact name");
+        if (validationError) throw new Error(`Row ${index + 2}: ${validationError}`);
+        if (type && !["BUSINESS", "INDIVIDUAL"].includes(type)) throw new Error(`Row ${index + 2}: Type must be Business or Individual.`);
+        if (type === "INDIVIDUAL") {
+          const nameError = getPersonNameError(name, "Client name", { required: true });
+          if (nameError) throw new Error(`Row ${index + 2}: ${nameError}`);
+        }
+        if (status && !["ACTIVE", "INACTIVE"].includes(status)) throw new Error(`Row ${index + 2}: Status must be Active or Inactive.`);
+        return { name, email, phone, type: type || "BUSINESS", company: field(row, "company"), contact, city: field(row, "city"), status: status || "ACTIVE" };
+      });
+      setIsImporting(true);
+      let skipped = 0;
+      for (const candidate of candidates) {
+        if (existingEmails.has(candidate.email)) { skipped += 1; continue; }
+        await createClient({
+          clientName: candidate.name,
+          clientType: candidate.type,
+          companyName: candidate.company || null,
+          primaryEmail: candidate.email,
+          primaryPhone: candidate.phone,
+          status: candidate.status,
+          contactName: candidate.contact || null,
+          city: candidate.city || null,
+          country: "Canada",
+          currency: "CAD",
+        });
+        existingEmails.add(candidate.email);
+        imported += 1;
+      }
+      await fetchClients();
+      toast({ title: "Import complete", description: `${imported} clients imported${skipped ? `, ${skipped} duplicates skipped` : ""}.` });
+    } catch (error) {
+      if (imported) await fetchClients();
+      toast({ title: "Import failed", description: `${error instanceof Error ? error.message : "Could not import clients."}${imported ? ` ${imported} rows were imported before the error.` : ""}`, variant: "destructive" });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      status: "all",
+      owner: "all",
+      category: "all",
+      dateRange: "all",
+    });
+    setSearchTerm("");
+  };
+
+  const activeFiltersCount = Object.values(filters).filter((v) => v !== "all").length;
+
+  // ============================================
+  // RENDER
+  // ============================================
+
+  return (
+    <div
+      className="client-directory-page min-h-screen bg-background"
+      onTouchStart={handlers.onTouchStart}
+      onTouchMove={handlers.onTouchMove}
+      onTouchEnd={handlers.onTouchEnd}
+    >
+
+      <main
+        className={cn(
+          "flex-1 transition-all duration-300"
+        )}
+      >
+        <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
+        <input ref={importInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => void handleImport(event)} />
+        {/* ============================================ */}
+        {/* HEADER */}
+        {/* ============================================ */}
+        <header className="crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]/50">
+          <div className="crm-toolbar-row px-6">
+            {/* Left - Breadcrumb */}
+            <div className="crm-toolbar-breadcrumb">
+              <button
+                onClick={() => navigate("/dashboard")}
+                className="text-ink-2 hover:text-primary transition-colors"
+              >
+                Dashboard
+              </button>
+              <ChevronRight size={14} className="text-ink-2" />
+              <span className="crm-toolbar-breadcrumb-current">Clients</span>
+            </div>
+
+            {/* Right - Actions */}
+            <div className="crm-toolbar-actions">
+              {canCreateClients ? (
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => navigate("/client-list/add")}
+                  className="crm-toolbar-button crm-toolbar-button-primary md:hidden"
+                >
+                  <Plus size={16} />
+                  <span>Add Client</span>
+                </motion.button>
+              ) : null}
+
+              <NotificationBell
+                buttonClassName="border-0 bg-white/5 p-2.5 text-ink-2 hover:bg-slate-200"
+                iconSize={18}
+              />
+
+              {/* User */}
+              <div className="flex items-center gap-3 pl-3 ml-3 border-l border-[rgba(15,23,42,0.06)]">
+                <div className="text-right hidden sm:block">
+                  <p className="max-w-40 truncate text-sm font-semibold text-foreground" title={profile.name}>
+                    {profile.name}
+                  </p>
+                  <p className="max-w-40 truncate text-xs text-ink-2" title={profile.role}>{profile.role}</p>
+                </div>
+                <div className="h-11 w-11 rounded-md bg-primary flex items-center justify-center text-foreground font-bold card-shadow">
+                  {profile.initials}
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* ============================================ */}
+        {/* MAIN CONTENT */}
+        {/* ============================================ */}
+        <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+          {/* Page Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="client-directory-heading"
+          >
+
+            <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <h1 className="mb-2 text-3xl font-bold text-foreground lg:text-[28px]">
+                  Client <span className="text-primary">Directory</span>
+                  </h1>
+                  <img src="/assets/zodo-reference/client-directory/purpleuser.svg" alt="" className="mb-2 hidden h-10 w-10 object-contain sm:block" />
+                  {isMobile ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsHeroCollapsed((value) => !value)}
+                      className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-foreground"
+                    >
+                      {isHeroCollapsed ? "Expand" : "Collapse"}
+                    </button>
+                  ) : null}
+                </div>
+                <p className={cn("max-w-xl text-ink-2", isMobile ? "text-sm" : "text-base", isHeroCollapsed && isMobile && "hidden")}>
+                  Manage your client relationships. You have{" "}
+                  <span className="text-primary font-semibold">
+                    {stats.total} clients
+                  </span>{" "}
+                  in your database.
+                </p>
+              </div>
+
+              {/* Quick Actions */}
+              <div className={cn("flex gap-3", isHeroCollapsed && isMobile && "hidden")}>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 font-semibold text-foreground hover:border-primary"
+                    >
+                      <Download size={16} />
+                      Export
+                      <ChevronDown size={14} />
+                    </motion.button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="rounded-md">
+                    <DropdownMenuItem onClick={handleExport} className="rounded-md">
+                      <FileText size={14} className="mr-2" />
+                      Export as CSV
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  type="button"
+                  disabled={isImporting || !canCreateClients}
+                  onClick={() => importInputRef.current?.click()}
+                  className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 font-semibold text-foreground hover:border-primary disabled:opacity-50"
+                >
+                  {isImporting ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                  {isImporting ? "Importing..." : "Import"}
+                </motion.button>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Stats Cards */}
+          <div className={cn("client-directory-stats gap-4", isMobile ? "flex overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none]" : "grid grid-cols-2 xl:grid-cols-3")}>
+            <StatCard
+              title="Total Clients"
+              value={stats.total}
+              growth={isDemo ? 12 : clientGrowth}
+              growthTitle={isDemo ? "Reference sample trend" : undefined}
+              subtitle="All registered clients"
+              icon={Users}
+              artwork="/assets/zodo-reference/client-directory/purpleuser.svg"
+              color="teal"
+              delay={0}
+            />
+            <StatCard
+              title="Active Clients"
+              value={stats.active}
+              growth={isDemo ? 8 : clientGrowth}
+              growthTitle={isDemo ? "Reference sample trend" : undefined}
+              subtitle={`${stats.total ? Math.round((stats.active / stats.total) * 100) : 0}% of total`}
+              icon={UserCheck}
+              artwork="/assets/zodo-reference/client-directory/active-client.svg"
+              color="green"
+              delay={0.1}
+            />
+            <StatCard
+              title="Total Revenue"
+              value={formatCurrency(stats.totalRevenue)}
+              growth={isDemo ? 15 : revenueGrowth}
+              growthTitle={isDemo ? "Reference sample trend" : undefined}
+              subtitle="Lifetime earnings"
+              icon={DollarSign}
+              artwork="/assets/zodo-reference/client-directory/total-revenue.svg"
+              color="gold"
+              delay={0.2}
+            />
+            <StatCard
+              title="Outstanding"
+              value={formatCurrency(stats.totalOutstanding)}
+              growth={isDemo ? -5 : null}
+              growthTitle={isDemo ? "Reference sample trend" : undefined}
+              subtitle="Pending payments"
+              icon={AlertCircle}
+              artwork="/assets/zodo-reference/client-directory/outstanding.svg"
+              color="red"
+              delay={0.3}
+            />
+            <StatCard
+              title="Revenue Generated"
+              value={formatCurrency(stats.totalRevenue)}
+              subtitle="Total attributed"
+              icon={TrendingUp}
+              artwork="/assets/zodo-reference/client-directory/revenue-generated-zodo.svg"
+              color="gold"
+              delay={0.4}
+            />
+            <StatCard
+              title="Conversion Rate"
+              value={`${conversionRate}%`}
+              subtitle="Avg rate"
+              icon={ArrowUpRight}
+              artwork="/assets/zodo-reference/client-directory/conversion-rate.svg"
+              color="teal"
+              delay={0.5}
+            />
+          </div>
+
+          <ClientAnalyticsSummary clients={clients} leadSources={leadSources} payments={payments} />
+
+          {/* Toolbar */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="bg-card rounded-2xl border border-border p-4 shadow-sm"
+          >
+            {isMobile ? (
+              <div className="space-y-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-2" />
+                  <Input
+                    placeholder="Search clients..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="h-11 rounded-xl border-[rgba(15,23,42,0.06)] pl-10 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsFilterDrawerOpen(true)}
+                    className="h-10 flex-1 rounded-xl border-[rgba(15,23,42,0.06)]"
+                  >
+                    <Filter size={14} className="mr-2" />
+                    Filters
+                    {activeFiltersCount > 0 ? (
+                      <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        {activeFiltersCount}
+                      </span>
+                    ) : null}
+                  </Button>
+                  <div className="flex items-center rounded-xl bg-soft p-1">
+                    <button
+                      onClick={() => setViewMode("table")}
+                      aria-label="List view"
+                      className={cn(
+                        "rounded-lg p-2 transition-colors",
+                        viewMode === "table" ? "bg-card text-primary shadow-sm" : "text-ink-2"
+                      )}
+                    >
+                      <List size={16} />
+                    </button>
+                    <button
+                      onClick={() => setViewMode("grid")}
+                      aria-label="Grid view"
+                      className={cn(
+                        "rounded-lg p-2 transition-colors",
+                        viewMode === "grid" ? "bg-card text-primary shadow-sm" : "text-ink-2"
+                      )}
+                    >
+                      <LayoutGrid size={16} />
+                    </button>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Refresh clients"
+                    onClick={fetchClients}
+                    disabled={isLoading}
+                    className="h-10 w-10 rounded-xl border-[rgba(15,23,42,0.06)]"
+                  >
+                    <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} />
+                  </Button>
+                </div>
+                {selectedClients.length > 0 ? (
+                  <div className="flex items-center justify-between rounded-2xl bg-primary/10 px-3 py-2">
+                    <span className="text-sm font-medium text-primary">{selectedClients.length} selected</span>
+                    <div className="flex items-center gap-2">
+                      {canDeleteClients ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setBulkDeleteDialogOpen(true)}
+                          className="h-8 text-red-600 hover:bg-red-100"
+                        >
+                          <Trash2 size={14} className="mr-1" />
+                          Delete
+                        </Button>
+                      ) : null}
+                      <Button size="sm" variant="ghost" onClick={() => setSelectedClients([])} className="h-8">
+                        <X size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-2" />
+                    <Input
+                      placeholder="Search clients..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="w-64 h-10 pl-10 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+                  <Select
+                    value={filters.status}
+                    onValueChange={(val) => setFilters({ ...filters, status: val })}
+                  >
+                    <SelectTrigger className="w-36 h-10 rounded-md border-[rgba(15,23,42,0.06)]">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-md">
+                      {statusOptions.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value} className="rounded-md">
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select
+                    value={filters.category}
+                    onValueChange={(val) => setFilters({ ...filters, category: val })}
+                  >
+                    <SelectTrigger className="w-36 h-10 rounded-md border-[rgba(15,23,42,0.06)]">
+                      <SelectValue placeholder="Category" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-md">
+                      {categoryOptions.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value} className="rounded-md">
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowFilters(!showFilters)}
+                    className={cn(
+                      "h-10 rounded-md border-[rgba(15,23,42,0.06)]",
+                      showFilters && "border-primary bg-primary/5"
+                    )}
+                  >
+                    <SlidersHorizontal size={14} className="mr-2" />
+                    Filters
+                    {activeFiltersCount > 0 && (
+                      <span className="ml-2 px-1.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold">
+                        {activeFiltersCount}
+                      </span>
+                    )}
+                  </Button>
+                  {(activeFiltersCount > 0 || searchTerm) && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearFilters}
+                      className="h-10 text-muted-foreground hover:text-red-600"
+                    >
+                      <X size={14} className="mr-1" />
+                      Clear
+                    </Button>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <AnimatePresence>
+                    {selectedClients.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-md"
+                      >
+                        <span className="text-sm font-medium text-primary">
+                          {selectedClients.length} selected
+                        </span>
+                        {canDeleteClients ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setBulkDeleteDialogOpen(true)}
+                            className="h-7 text-red-600 hover:bg-red-100"
+                          >
+                            <Trash2 size={14} className="mr-1" />
+                            Delete
+                          </Button>
+                        ) : null}
+                        <Button size="sm" variant="ghost" onClick={() => setSelectedClients([])} className="h-7">
+                          <X size={14} />
+                        </Button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm" className="h-10 rounded-md border-[rgba(15,23,42,0.06)]">
+                        <Columns size={14} className="mr-2" />
+                        Columns
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-48 rounded-md">
+                      <DropdownMenuLabel>Toggle Columns</DropdownMenuLabel>
+                      {columns.map((col) => (
+                        <DropdownMenuCheckboxItem
+                          key={col.key}
+                          checked={col.visible}
+                          onCheckedChange={(checked) => {
+                            setColumns((prev) =>
+                              prev.map((c) => (c.key === col.key ? { ...c, visible: checked } : c))
+                            );
+                          }}
+                          className="rounded-md"
+                        >
+                          {col.label}
+                        </DropdownMenuCheckboxItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <div className="flex items-center bg-white/5 rounded-md p-1">
+                    <button
+                      onClick={() => setViewMode("table")}
+                      aria-label="List view"
+                      className={cn(
+                        "p-2 rounded-md transition-colors",
+                        viewMode === "table" ? "bg-card text-primary shadow-sm" : "text-ink-2 hover:text-ink-2"
+                      )}
+                    >
+                      <List size={16} />
+                    </button>
+                    <button
+                      onClick={() => setViewMode("grid")}
+                      aria-label="Grid view"
+                      className={cn(
+                        "p-2 rounded-md transition-colors",
+                        viewMode === "grid" ? "bg-card text-primary shadow-sm" : "text-ink-2 hover:text-ink-2"
+                      )}
+                    >
+                      <LayoutGrid size={16} />
+                    </button>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Refresh clients"
+                    onClick={fetchClients}
+                    disabled={isLoading}
+                    className="h-10 w-10 rounded-md border-[rgba(15,23,42,0.06)]"
+                  >
+                    <RefreshCw size={16} className={isLoading ? "animate-spin" : ""} />
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Active Filter Chips */}
+            <AnimatePresence>
+              {(activeFiltersCount > 0 || searchTerm) && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="flex flex-wrap gap-2 pt-4 mt-4 border-t border-[rgba(15,23,42,0.06)]"
+                >
+                  {searchTerm && (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                      Search: "{searchTerm}"
+                      <button onClick={() => setSearchTerm("")}>
+                        <X size={12} />
+                      </button>
+                    </span>
+                  )}
+                  {filters.status !== "all" && (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                      Status: {filters.status}
+                      <button onClick={() => setFilters({ ...filters, status: "all" })}>
+                        <X size={12} />
+                      </button>
+                    </span>
+                  )}
+                  {filters.category !== "all" && (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                      Category: {filters.category}
+                      <button onClick={() => setFilters({ ...filters, category: "all" })}>
+                        <X size={12} />
+                      </button>
+                    </span>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+
+          {isOffline && clients.length > 0 ? (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+              You&apos;re offline. Showing the latest loaded client data.
+            </div>
+          ) : null}
+
+          {/* Content */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            id="client-directory-results"
+            className="client-directory-results bg-transparent overflow-hidden"
+          >
+            {isLoading ? (
+              <div className="p-4 md:p-6">
+                <ListCardSkeleton rows={isMobile ? 4 : 3} />
+              </div>
+            ) : loadError ? (
+              <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50">
+                  <AlertCircle className="h-8 w-8 text-red-500" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Couldn&apos;t load clients</h3>
+                <p className="mt-2 max-w-md text-sm text-muted-foreground">{loadError}</p>
+                <Button onClick={fetchClients} className="mt-5 rounded-xl bg-primary text-white hover:bg-primary/90">
+                  Retry
+                </Button>
+              </div>
+            ) : isOffline && clients.length === 0 ? (
+              <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50">
+                  <RefreshCw className="h-8 w-8 text-amber-500" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">You&apos;re offline</h3>
+                <p className="mt-2 max-w-md text-sm text-muted-foreground">
+                  Reconnect to the internet to load your latest client records.
+                </p>
+              </div>
+            ) : filteredClients.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20">
+                <div className="w-20 h-20 rounded-md bg-white/5 flex items-center justify-center mb-4">
+                  <Users size={32} className="text-ink-2" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground mb-2">
+                  No clients found
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  {searchTerm || activeFiltersCount > 0
+                    ? "Try adjusting your filters"
+                    : "Get started by adding your first client"}
+                </p>
+                <Button
+                  onClick={() =>
+                    searchTerm || activeFiltersCount > 0
+                      ? clearFilters()
+                      : canCreateClients
+                        ? navigate("/client-list/add")
+                        : showPermissionDenied("You no longer have permission to create clients.")
+                  }
+                  className="bg-primary hover:bg-primary/90 text-white rounded-md"
+                >
+                  {searchTerm || activeFiltersCount > 0 ? (
+                    <>
+                      <X size={16} className="mr-2" />
+                      Clear Filters
+                    </>
+                  ) : (
+                    <>
+                      <Plus size={16} className="mr-2" />
+                      Add Client
+                    </>
+                  )}
+                </Button>
+              </div>
+            ) : isMobile ? (
+              <div className="space-y-3 p-3">
+                <AnimatePresence mode="sync">
+                  {paginatedClients.map((client) => (
+                    <MobileClientCard
+                      key={client.id}
+                      client={client}
+                      isSelected={selectedClients.includes(client.id)}
+                      onSelect={(checked) => handleSelectClient(client.id, checked)}
+                      onView={() => navigate(`/client-list/${client.id}`)}
+                      onDelete={() => {
+                        setClientToDelete(client);
+                        setDeleteDialogOpen(true);
+                      }}
+                      canDelete={canDeleteClients}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
+            ) : viewMode === "table" ? (
+              /* Table View */
+              <div className="responsive-table">
+                <table className="w-full">
+                  <thead>
+                    <tr className="bg-soft/80 border-b border-[rgba(15,23,42,0.06)]">
+                      {/* Checkbox Header */}
+                      <th className="py-4 px-4 text-left">
+                        <Checkbox
+                          checked={
+                            paginatedClients.length > 0 &&
+                            selectedClients.length === paginatedClients.length
+                          }
+                          onCheckedChange={handleSelectAll}
+                          className="border-slate-300 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        />
+                      </th>
+
+                      {/* Favorite Header */}
+                      <th className="py-4 px-2 text-left">
+                        <Star size={14} className="text-ink-2" />
+                      </th>
+
+                      {/* Dynamic Column Headers */}
+                      {responsiveColumns.filter((c) => c.visible).map((col) => (
+                        <th
+                          key={col.key}
+                          className="py-4 px-4 text-left"
+                        >
+                          {col.sortable ? (
+                            <button
+                              onClick={() => handleSort(col.key)}
+                              className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider hover:text-primary transition-colors group"
+                            >
+                              {col.label}
+                              <ArrowUpDown
+                                size={12}
+                                className={cn(
+                                  "transition-colors",
+                                  sortConfig?.key === col.key
+                                    ? "text-primary"
+                                    : "text-ink-2 group-hover:text-ink-2"
+                                )}
+                              />
+                            </button>
+                          ) : (
+                            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                              {col.label}
+                            </span>
+                          )}
+                        </th>
+                      ))}
+
+                      {/* Actions Header */}
+                      <th className="py-4 px-4 text-right">
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          Actions
+                        </span>
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <AnimatePresence mode="sync">
+                      {paginatedClients.map((client) => (
+                        <ClientRow
+                          key={client.id}
+                          client={client}
+                          isSelected={selectedClients.includes(client.id)}
+                          onSelect={(checked) => handleSelectClient(client.id, checked)}
+                          onView={() => navigate(`/client-list/${client.id}`)}
+                          onEdit={() => navigate(`/client-list/${client.id}/edit`)}
+                          onDelete={() => {
+                            setClientToDelete(client);
+                            setDeleteDialogOpen(true);
+                          }}
+                          onToggleFavorite={() => handleToggleFavorite(client.id)}
+                          columns={responsiveColumns}
+                          canUpdate={canUpdateClients}
+                          canDelete={canDeleteClients}
+                          onEditUnavailable={() => showPermissionDenied("Sign in with client edit access to change this record.")}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              /* Grid View */
+              <div className="p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  <AnimatePresence mode="sync">
+                    {paginatedClients.map((client, index) => (
+                      <ClientCard
+                        key={client.id}
+                        client={client}
+                        isSelected={selectedClients.includes(client.id)}
+                        onSelect={(checked) => handleSelectClient(client.id, checked)}
+                        onView={() => navigate(`/client-list/${client.id}`)}
+                        onEdit={() => navigate(`/client-list/${client.id}/edit`)}
+                        onDelete={() => {
+                          setClientToDelete(client);
+                          setDeleteDialogOpen(true);
+                        }}
+                        onToggleFavorite={() => handleToggleFavorite(client.id)}
+                        canUpdate={canUpdateClients}
+                        canDelete={canDeleteClients}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </div>
+            )}
+
+            {/* Pagination */}
+            {filteredClients.length > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-[rgba(15,23,42,0.06)] bg-soft/50">
+                {/* Results Info */}
+                <div className="flex items-center gap-4">
+                  <p className="text-sm text-muted-foreground">
+                    Showing{" "}
+                    <span className="font-semibold text-foreground">
+                      {(currentPage - 1) * pageSize + 1}
+                    </span>{" "}
+                    to{" "}
+                    <span className="font-semibold text-foreground">
+                      {Math.min(currentPage * pageSize, filteredClients.length)}
+                    </span>{" "}
+                    of{" "}
+                    <span className="font-semibold text-foreground">
+                      {filteredClients.length}
+                    </span>{" "}
+                    results
+                  </p>
+
+                  {/* Page Size Selector */}
+                  {!isMobile ? (
+                    <Select
+                      value={String(pageSize)}
+                      onValueChange={(val) => {
+                        setPageSize(Number(val));
+                        setCurrentPage(1);
+                      }}
+                    >
+                      <SelectTrigger className="w-20 h-8 rounded-md border-[rgba(15,23,42,0.06)] text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-md">
+                        {[10, 25, 50, 100].map((size) => (
+                          <SelectItem key={size} value={String(size)} className="rounded-md">
+                            {size}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : null}
+                </div>
+
+                {/* Pagination Controls */}
+                <div className="flex items-center gap-1">
+                  {/* First Page */}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
+                    className="h-8 w-8 rounded-md border-[rgba(15,23,42,0.06)]"
+                  >
+                    <ChevronsLeft size={14} />
+                  </Button>
+
+                  {/* Previous Page */}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="h-8 w-8 rounded-md border-[rgba(15,23,42,0.06)]"
+                  >
+                    <ChevronLeft size={14} />
+                  </Button>
+
+                  {/* Page Numbers */}
+                  <div className="flex items-center gap-1 mx-2">
+                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      let pageNum;
+                      if (totalPages <= 5) {
+                        pageNum = i + 1;
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1;
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i;
+                      } else {
+                        pageNum = currentPage - 2 + i;
+                      }
+
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() => setCurrentPage(pageNum)}
+                          className={cn(
+                            "h-8 w-8 rounded-md text-sm font-medium transition-colors",
+                            currentPage === pageNum
+                              ? "bg-primary text-white"
+                              : "text-ink-2 hover:bg-white/10"
+                          )}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Next Page */}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="h-8 w-8 rounded-md border-[rgba(15,23,42,0.06)]"
+                  >
+                    <ChevronRight size={14} />
+                  </Button>
+
+                  {/* Last Page */}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setCurrentPage(totalPages)}
+                    disabled={currentPage === totalPages}
+                    className="h-8 w-8 rounded-md border-[rgba(15,23,42,0.06)]"
+                  >
+                    <ChevronsRight size={14} />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </div>
+
+        {/* Footer */}
+        <footer className="px-6 py-4 border-t border-[rgba(15,23,42,0.06)] bg-card">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-2">
+            <div className="flex items-center gap-2">
+              <span>© {new Date().getFullYear()}</span>
+              <span className="font-semibold text-foreground">Yoursoft</span>
+              <span className="text-primary font-semibold">Digital</span>
+              <span>• All rights reserved</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <a href="/privacy-policy" className="hover:text-primary transition-colors">
+                Privacy
+              </a>
+              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-primary transition-colors">
+                Terms
+              </a>
+              <a href="https://www.zodo.ca/contact" className="hover:text-primary transition-colors">
+                Support
+              </a>
+            </div>
+          </div>
+        </footer>
+
+        {isMobile ? (
+          <>
+            {canCreateClients ? (
+              <button
+                type="button"
+                onClick={() => navigate("/client-list/add")}
+                className="mobile-create-fab fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-xl transition-transform active:scale-95"
+                aria-label="Add Client"
+              >
+                <Plus size={22} />
+              </button>
+            ) : null}
+
+            <Drawer open={isFilterDrawerOpen} onOpenChange={setIsFilterDrawerOpen}>
+              <DrawerContent className="max-h-[85vh] rounded-t-[24px] border-none bg-card px-0">
+                <DrawerHeader className="px-5 pb-2 text-left">
+                  <DrawerTitle className="text-foreground">Filter Clients</DrawerTitle>
+                  <DrawerDescription>
+                    Refine the client list without leaving the page.
+                  </DrawerDescription>
+                </DrawerHeader>
+                <div className="space-y-4 overflow-y-auto px-5 pb-6">
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium text-ink-2">Status</Label>
+                    <Select
+                      value={filters.status}
+                      onValueChange={(val) => setFilters({ ...filters, status: val })}
+                    >
+                      <SelectTrigger className="h-11 rounded-xl border-[rgba(15,23,42,0.06)]">
+                        <SelectValue placeholder="Status" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-md">
+                        {statusOptions.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value} className="rounded-md">
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium text-ink-2">Category</Label>
+                    <Select
+                      value={filters.category}
+                      onValueChange={(val) => setFilters({ ...filters, category: val })}
+                    >
+                      <SelectTrigger className="h-11 rounded-xl border-[rgba(15,23,42,0.06)]">
+                        <SelectValue placeholder="Category" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-md">
+                        {categoryOptions.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value} className="rounded-md">
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium text-ink-2">Owner</Label>
+                    <Select
+                      value={filters.owner}
+                      onValueChange={(val) => setFilters({ ...filters, owner: val })}
+                    >
+                      <SelectTrigger className="h-11 rounded-xl border-[rgba(15,23,42,0.06)]">
+                        <SelectValue placeholder="Owner" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-md">
+                        <SelectItem value="all">All Owners</SelectItem>
+                        {uniqueOwners.map((owner) => (
+                          <SelectItem key={owner} value={owner || "all"}>
+                            {owner}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DrawerFooter className="border-t border-[rgba(15,23,42,0.06)] px-5 pb-6 pt-4">
+                  <Button
+                    onClick={() => setIsFilterDrawerOpen(false)}
+                    className="h-11 rounded-xl bg-primary text-white hover:bg-primary/90"
+                  >
+                    Apply Filters
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      clearFilters();
+                      setIsFilterDrawerOpen(false);
+                    }}
+                    className="h-11 rounded-xl"
+                  >
+                    Clear Filters
+                  </Button>
+                </DrawerFooter>
+              </DrawerContent>
+            </Drawer>
+          </>
+        ) : null}
+      </main>
+
+      {/* ============================================ */}
+      {/* DELETE CONFIRMATION DIALOG */}
+      {/* ============================================ */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent className="rounded-md">
+          <AlertDialogHeader>
+            <div className="w-12 h-12 rounded-md bg-red-100 flex items-center justify-center mb-4">
+              <Trash2 className="w-6 h-6 text-red-600" />
+            </div>
+            <AlertDialogTitle className="text-xl font-bold text-foreground">
+              Delete Client
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-foreground">
+                {clientToDelete?.clientName}
+              </span>
+              ? This action cannot be undone and will permanently remove all
+              associated data including invoices, projects, and contacts.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-3">
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="rounded-md border-[rgba(15,23,42,0.06)]"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteClient}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700 text-foreground rounded-md"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete Client
+                </>
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* ============================================ */}
+      {/* BULK DELETE DIALOG */}
+      {/* ============================================ */}
+      <AlertDialog open={bulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen}>
+        <AlertDialogContent className="rounded-md">
+          <AlertDialogHeader>
+            <div className="w-12 h-12 rounded-md bg-red-100 flex items-center justify-center mb-4">
+              <Trash2 className="w-6 h-6 text-red-600" />
+            </div>
+            <AlertDialogTitle className="text-xl font-bold text-foreground">
+              Delete {selectedClients.length} Clients
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-foreground">
+                {selectedClients.length} clients
+              </span>
+              ? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-3">
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="rounded-md border-[rgba(15,23,42,0.06)]"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleBulkDelete}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700 text-foreground rounded-md"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete All
+                </>
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* ============================================ */}
+      {/* QUICK VIEW DIALOG */}
+      {/* ============================================ */}
+      <Dialog
+        open={!!quickViewClient}
+        onOpenChange={() => setQuickViewClient(null)}
+      >
+        <DialogContent className="zf-dialog sm:max-w-[880px] p-0 overflow-hidden">
+          {quickViewClient && (
+            <div className="zf-split">
+              <div className="zf-split-main">
+                <div className="zf-header">
+                  {quickViewClient.profileImage ? (
+                    <img
+                      src={quickViewClient.profileImage}
+                      alt={quickViewClient.clientName}
+                      className="zf-header-avatar"
+                    />
+                  ) : (
+                    <div className="zf-header-icon">
+                      <Users size={20} />
+                    </div>
+                  )}
+                  <div className="zf-header-text">
+                    <div className="zf-header-title">{quickViewClient.clientName}</div>
+                    <div className="zf-header-desc">{quickViewClient.clientType}</div>
+                  </div>
+                  <div className="zf-header-badges">
+                    <span
+                      className={cn(
+                        "zf-badge",
+                        quickViewClient.status === "Active" ? "tone-green" : ""
+                      )}
+                    >
+                      <span className="zf-dot" style={{ backgroundColor: "currentColor" }} />
+                      {quickViewClient.status}
+                    </span>
+                    {quickViewClient.clientCategory && (
+                      <span className="zf-badge tone-amber">{quickViewClient.clientCategory}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="zf-body">
+                  {/* Financial Stats */}
+                  <div className="zf-stat-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+                    <div className="zf-stat-tile tone-green">
+                      <strong>{formatCurrency(quickViewClient.totalRevenue)}</strong>
+                      <span>Total Revenue</span>
+                    </div>
+                    <div
+                      className={cn(
+                        "zf-stat-tile",
+                        (quickViewClient.outstandingBalance || 0) > 0 ? "tone-red" : "tone-green"
+                      )}
+                    >
+                      <strong>{formatCurrency(quickViewClient.outstandingBalance)}</strong>
+                      <span>Outstanding Balance</span>
+                    </div>
+                  </div>
+
+                  {/* Primary Contact */}
+                  <div className="zf-detail-row">
+                    <span className="zf-detail-chip tone-cyan">
+                      <User size={18} />
+                    </span>
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">Primary Contact</p>
+                      <p className="zf-detail-sub">{quickViewClient.primaryContactName || "-"}</p>
+                    </div>
+                  </div>
+
+                  {/* Email */}
+                  <div className="zf-detail-row">
+                    <span className="zf-detail-chip tone-blue">
+                      <Mail size={18} />
+                    </span>
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">Email</p>
+                      <p className="zf-detail-sub">{quickViewClient.primaryEmail}</p>
+                    </div>
+                  </div>
+
+                  {/* Phone */}
+                  <div className="zf-detail-row">
+                    <span className="zf-detail-chip tone-green">
+                      <Phone size={18} />
+                    </span>
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">Phone</p>
+                      <p className="zf-detail-sub">{quickViewClient.phone || "-"}</p>
+                    </div>
+                  </div>
+
+                  {/* Location */}
+                  <div className="zf-detail-row">
+                    <span className="zf-detail-chip tone-amber">
+                      <MapPin size={18} />
+                    </span>
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">Location</p>
+                      <p className="zf-detail-sub">
+                        {quickViewClient.city}
+                        {quickViewClient.state && `, ${quickViewClient.state}`}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Tags */}
+                  {quickViewClient.tags && (
+                    <div className="zf-detail-row">
+                      <span className="zf-detail-chip">
+                        <Tag size={18} />
+                      </span>
+                      <div className="zf-detail-main">
+                        <p className="zf-detail-title">Tags</p>
+                        <div className="flex flex-wrap gap-1.5 mt-1.5">
+                          {quickViewClient.tags.split(",").map((tag, i) => (
+                            <span key={i} className="zf-badge">
+                              {tag.trim()}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="zf-footer">
+                  <button
+                    type="button"
+                    className="zf-btn zf-btn-primary"
+                    onClick={() => {
+                      setQuickViewClient(null);
+                      navigate(`/client-list/${quickViewClient.id}`);
+                    }}
+                  >
+                    <Eye size={15} />
+                    View Full Profile
+                  </button>
+                  <button
+                    type="button"
+                    className="zf-btn zf-btn-secondary"
+                    onClick={() => {
+                      setQuickViewClient(null);
+                      navigate(`/client-list/${quickViewClient.id}/edit`);
+                    }}
+                  >
+                    <Pencil size={15} />
+                    Edit Client
+                  </button>
+                </div>
+              </div>
+              <FormAside
+                variant="client"
+                title="Client at a glance"
+                caption="Contact, revenue and balance in one place"
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Custom Scrollbar Styles */}
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(23, 195, 178, 0.3);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(23, 195, 178, 0.5);
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default ClientListPage;

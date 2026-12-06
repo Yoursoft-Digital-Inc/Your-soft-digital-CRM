@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - ZODO</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="contact-us.css">
+  <link rel="stylesheet" href="contact-dialog.css">
+</head>
+<body class="contact-page">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <div class="navbar-container">
+    <nav class="navbar">
+      <div class="nav-logo">
+        <a href="index.html" style="display:block;">
+          <img src="zodofavicon512by512.svg" alt="Zodo Logo" width="150" height="30"
+            style="display:block; object-fit:contain;">
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="#solutions">Solution</a>
+        <a href="#features">Features</a>
+        <a href="#automation">Automation</a>
+        <a href="blog.html">Blog</a>
+        <div class="nav-item nav-item--industries">
+          <a href="#" class="nav-link nav-link--dropdown" aria-haspopup="true" aria-expanded="false">
+            Industries
+            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="sign-in.html" class="nav-signin">Sign in</a>
+        <button class="btn-getdemo">Get demo</button>
+
+        <div class="hamburger">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+      </div>
+    </nav>
+
+  <div class="industries-mega-menu" id="industriesMegaMenu" aria-hidden="true">
+    <div class="industries-mega-inner">
+      <div class="industries-mega-intro">
+        <h3>Find the right AI CRM for your trade</h3>
+        <p>Trade-specific AI roofing tools to help you quote faster and win more jobs.</p>
+        <a href="#" class="industries-view-all">
+          View all industries
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="industries-mega-list">
+        <button type="button" class="industry-list-item" data-industry="sales">
+          <span class="industry-icon industry-icon--sales">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M3 14V8M7 14V5M11 14V9M15 14V3" stroke="#2563EB" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Sales CRM</span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item active" data-industry="roofing">
+          <span class="industry-icon industry-icon--roofing">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2 8L9 2L16 8V15H2V8Z" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M7 15V10H11V15" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Roofing CRM</span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item is-coming-soon" data-industry="realestate">
+          <span class="industry-icon industry-icon--realestate">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <rect x="3" y="5" width="12" height="11" rx="1" stroke="#16A34A" stroke-width="1.5" />
+              <path d="M6 5V3H12V5" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M6 9H12M6 12H9" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Real Estate CRM <span class="industry-status-badge">Coming soon</span></span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item" data-industry="recruiter">
+          <span class="industry-icon industry-icon--recruiter">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="7" cy="6" r="3" stroke="#7C3AED" stroke-width="1.5" />
+              <path d="M2 16c0-3 2.5-5 5-5s5 2 5 5" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M13 8V12M11 10H15" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Recruiter CRM</span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item is-coming-soon" data-industry="clinic">
+          <span class="industry-icon industry-icon--clinic">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="12" height="12" rx="2" stroke="#0D9488" stroke-width="1.5" />
+              <path d="M9 6V12M6 9H12" stroke="#0D9488" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Clinic CRM <span class="industry-status-badge">Coming soon</span></span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item is-coming-soon" data-industry="automotive">
+          <span class="industry-icon industry-icon--automotive">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2 11H16L14 6H4L2 11Z" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round" />
+              <circle cx="5" cy="12" r="1.5" fill="#2563EB" />
+              <circle cx="13" cy="12" r="1.5" fill="#2563EB" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Automotive CRM <span class="industry-status-badge">Coming soon</span></span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="industries-mega-preview">
+        <div class="industry-preview-panel" data-panel="sales">
+          <div class="industry-preview-content">
+            <h4>Sales CRM</h4>
+            <p>Manage leads, deals and close more business with a CRM built for sales teams.</p>
+            <ul class="industry-preview-features">
+              <li>Lead &amp; pipeline management</li>
+              <li>Deal tracking &amp; forecasting</li>
+              <li>Email &amp; call integration</li>
+              <li>Reporting &amp; analytics</li>
+            </ul>
+            <a href="#" class="industry-preview-btn">Explore Sales CRM
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=420&h=320&fit=crop&q=80"
+              alt="Sales team collaboration" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Deals Closed</span>
+              <span class="preview-card-value">24 This Month</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 12%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel active" data-panel="roofing">
+          <div class="industry-preview-content">
+            <span class="industry-preview-badge">Popular</span>
+            <h4>Roofing CRM</h4>
+            <p>From AI lead intake to job closeout, everything a roofing business needs.</p>
+            <ul class="industry-preview-features">
+              <li>AI lead &amp; estimate tools</li>
+              <li>Job tracking &amp; scheduling</li>
+              <li>Crew &amp; material management</li>
+              <li>Invoicing &amp; payments</li>
+            </ul>
+            <a href="#" class="industry-preview-btn">Explore Roofing AI
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=420&h=320&fit=crop&q=80"
+              alt="Modern house for roofing CRM" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Active Jobs</span>
+              <span class="preview-card-value">12 This Week</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 18%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel" data-panel="realestate">
+          <div class="industry-preview-content">
+            <span class="industry-preview-badge industry-preview-badge--soon">Coming soon</span>
+            <h4>Real Estate CRM</h4>
+            <p>Manage properties, clients and close deals efficiently with purpose-built tools.</p>
+            <ul class="industry-preview-features">
+              <li>Property &amp; listing management</li>
+              <li>Client relationship tracking</li>
+              <li>Showing &amp; appointment scheduling</li>
+              <li>Commission &amp; contract tracking</li>
+            </ul>
+            <a href="#" class="industry-preview-btn industry-preview-btn--soon" aria-disabled="true">Coming soon
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=420&h=320&fit=crop&q=80"
+              alt="Real estate property" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Listings Active</span>
+              <span class="preview-card-value">38 Properties</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 9%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel" data-panel="recruiter">
+          <div class="industry-preview-content">
+            <h4>Recruiter CRM</h4>
+            <p>Streamline candidate sourcing, placement and client relationships in one place.</p>
+            <ul class="industry-preview-features">
+              <li>Candidate pipeline management</li>
+              <li>Job order tracking</li>
+              <li>Interview scheduling</li>
+              <li>Placement &amp; commission tracking</li>
+            </ul>
+            <a href="#" class="industry-preview-btn">Explore Recruiter CRM
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=420&h=320&fit=crop&q=80"
+              alt="Recruitment team" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Placements</span>
+              <span class="preview-card-value">16 This Month</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 22%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel" data-panel="clinic">
+          <div class="industry-preview-content">
+            <span class="industry-preview-badge industry-preview-badge--soon">Coming soon</span>
+            <h4>Clinic CRM</h4>
+            <p>Manage patients, appointments and improve care delivery with smart automation.</p>
+            <ul class="industry-preview-features">
+              <li>Patient record management</li>
+              <li>Appointment scheduling</li>
+              <li>Treatment plan tracking</li>
+              <li>Billing &amp; insurance integration</li>
+            </ul>
+            <a href="#" class="industry-preview-btn industry-preview-btn--soon" aria-disabled="true">Coming soon
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=420&h=320&fit=crop&q=80"
+              alt="Healthcare clinic" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Appointments</span>
+              <span class="preview-card-value">47 Today</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 6%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel" data-panel="automotive">
+          <div class="industry-preview-content">
+            <span class="industry-preview-badge industry-preview-badge--soon">Coming soon</span>
+            <h4>Automotive CRM</h4>
+            <p>Drive sales and service with smart automation built for automotive businesses.</p>
+            <ul class="industry-preview-features">
+              <li>Lead &amp; inventory management</li>
+              <li>Service appointment scheduling</li>
+              <li>Customer follow-up automation</li>
+              <li>Sales &amp; service reporting</li>
+            </ul>
+            <a href="#" class="industry-preview-btn industry-preview-btn--soon" aria-disabled="true">Coming soon
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=420&h=320&fit=crop&q=80"
+              alt="Automotive dealership" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Vehicles Sold</span>
+              <span class="preview-card-value">8 This Week</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 15%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true">
+    <div class="mobile-nav-inner">
+      <!-- Header -->
+      <div class="mobile-nav-header">
+        <div class="mobile-nav-logo-wrap">
+          <img src="zodofavicon512by512.svg" alt="Zodo Logo" class="mobile-nav-logo-img">
+        </div>
+        <div class="mobile-nav-header-actions">
+          <a href="#" class="mobile-nav-signin-btn">Sign in</a>
+          <button class="mobile-nav-getdemo-btn">Get demo</button>
+          <button class="mobile-nav-close-btn" type="button" aria-label="Close menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Title Area -->
+      <div class="mobile-nav-title-area">
+        <h1 class="mobile-nav-title" id="mobileNavTitle">All Industries</h1>
+        <p class="mobile-nav-subtitle">Explore how ZODO CRM helps businesses across industries grow, manage and succeed.</p>
+      </div>
+
+      <!-- Search Input -->
+      <div class="mobile-nav-search-container">
+        <span class="mobile-nav-search-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </span>
+        <input type="text" placeholder="Search industry..." class="mobile-nav-search-input" id="mobileNavSearch">
+      </div>
+
+      <!-- Main Layout Grid -->
+      <div class="mobile-nav-content-grid">
+        <!-- Sidebar Tabs -->
+        <div class="mobile-nav-sidebar">
+          <button type="button" class="mobile-nav-tab-item active" data-tab="all">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>All Industries</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="sales">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Sales CRM</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="roofing">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Roofing CRM</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item is-coming-soon" data-tab="realestate">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+            <span>Real Estate CRM <small class="mobile-coming-soon">Coming soon</small></span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="recruiter">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
+            <span>Recruiter CRM</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item is-coming-soon" data-tab="clinic">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+            <span>Clinic CRM <small class="mobile-coming-soon">Coming soon</small></span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item is-coming-soon" data-tab="automotive">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            <span>Automotive CRM <small class="mobile-coming-soon">Coming soon</small></span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="interior">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            <span>Interior Design CRM</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="education">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12.5V16a6 6 0 0 0 12 0v-3.5"></path></svg>
+            <span>Education CRM</span>
+          </button>
+
+          <a href="#" class="mobile-nav-sidebar-viewall">
+            <span>View all solutions</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+
+        <!-- Cards Area -->
+        <div class="mobile-nav-cards-area">
+          <!-- Sales Card -->
+          <div class="mobile-nav-card-item" data-card="sales">
+            <div class="card-top">
+              <div class="card-icon-box sales-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Sales CRM</h3>
+              <p>Manage leads, deals and close more business.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Roofing Card -->
+          <div class="mobile-nav-card-item" data-card="roofing">
+            <div class="card-top">
+              <div class="card-icon-box roofing-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Roofing CRM</h3>
+              <p>All-in-one CRM for roofing businesses.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Real Estate Card -->
+          <div class="mobile-nav-card-item is-coming-soon" data-card="realestate">
+            <div class="card-top">
+              <div class="card-icon-box realestate-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Real Estate CRM <span class="mobile-coming-soon">Coming soon</span></h3>
+              <p>Manage properties, clients and close deals efficiently.</p>
+              <a href="#" class="explore-link">Coming soon</a>
+            </div>
+          </div>
+
+          <!-- Recruiter Card -->
+          <div class="mobile-nav-card-item" data-card="recruiter">
+            <div class="card-top">
+              <div class="card-icon-box recruiter-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Recruiter CRM</h3>
+              <p>Find, engage and hire top talent faster.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Clinic Card -->
+          <div class="mobile-nav-card-item is-coming-soon" data-card="clinic">
+            <div class="card-top">
+              <div class="card-icon-box clinic-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Clinic CRM <span class="mobile-coming-soon">Coming soon</span></h3>
+              <p>Manage patients, appointments and improve care.</p>
+              <a href="#" class="explore-link">Coming soon</a>
+            </div>
+          </div>
+
+          <!-- Automotive Card -->
+          <div class="mobile-nav-card-item is-coming-soon" data-card="automotive">
+            <div class="card-top">
+              <div class="card-icon-box automotive-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Automotive CRM <span class="mobile-coming-soon">Coming soon</span></h3>
+              <p>Drive sales and service with smart automation.</p>
+              <a href="#" class="explore-link">Coming soon</a>
+            </div>
+          </div>
+
+          <!-- Interior Design Card -->
+          <div class="mobile-nav-card-item" data-card="interior">
+            <div class="card-top">
+              <div class="card-icon-box interior-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Interior Design CRM</h3>
+              <p>Manage projects, clients and design workflows.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Education Card -->
+          <div class="mobile-nav-card-item" data-card="education">
+            <div class="card-top">
+              <div class="card-icon-box education-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12.5V16a6 6 0 0 0 12 0v-3.5"></path></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Education CRM</h3>
+              <p>Manage students, courses and communication.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Banner -->
+      <div class="mobile-nav-footer-banner">
+        <div class="footer-banner-left">
+          <div class="footer-banner-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </div>
+          <div class="footer-banner-text">
+            <strong>Looking for something else?</strong>
+            <span>View all solutions we offer</span>
+          </div>
+        </div>
+        <div class="footer-banner-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="contact-main">
+    
+    <!-- Hero & Form Section -->
+    <section class="cp-hero">
+      <div class="cp-hero-bg-pattern"></div>
+      <div class="cp-container">
+        <div class="cp-hero-inner">
+          
+          <!-- Left: Contact Info -->
+          <div class="cp-hero-text">
+            <span class="cp-label">CONTACT US</span>
+            <h1 class="cp-title">Let's build<br>something great<br>together.</h1>
+            <p class="cp-desc">Have a question, need a demo, or want to explore how our products can help your business grow? We're here to help!</p>
+            
+            <ul class="cp-benefits">
+              <li>
+                <div class="cp-check-icon"><i data-lucide="check"></i></div>
+                <span>Quick response from our team</span>
+              </li>
+              <li>
+                <div class="cp-check-icon"><i data-lucide="check"></i></div>
+                <span>Personalized solution for your business</span>
+              </li>
+              <li>
+                <div class="cp-check-icon"><i data-lucide="check"></i></div>
+                <span>No obligation, just a conversation</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right: Contact Form -->
+          <div class="cp-hero-form">
+            <div class="cp-form-card">
+              <h2 class="cp-form-title">Send us a message</h2>
+              <form class="cp-form" action="#" method="POST">
+                
+                <div class="cp-form-row">
+                  <div class="cp-form-group">
+                    <label>First Name <span class="cp-required">*</span></label>
+                    <input type="text" placeholder="John" required>
+                  </div>
+                  <div class="cp-form-group">
+                    <label>Last Name <span class="cp-required">*</span></label>
+                    <input type="text" placeholder="Doe" required>
+                  </div>
+                </div>
+
+                <div class="cp-form-row">
+                  <div class="cp-form-group">
+                    <label>Work Email <span class="cp-required">*</span></label>
+                    <input type="email" placeholder="john@company.com" required>
+                  </div>
+                  <div class="cp-form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" placeholder="(416) 123-4567">
+                  </div>
+                </div>
+
+                <div class="cp-form-group">
+                  <label>Company Name</label>
+                  <input type="text" placeholder="Your Company">
+                </div>
+
+                <div class="cp-form-group">
+                  <label for="contact-topic">What can we help you with? <span class="cp-required">*</span></label>
+                  <div class="cp-select-wrapper">
+                    <select id="contact-topic" required>
+                      <option value="" disabled selected>Select an option</option>
+                      <option value="sales">Sales Inquiry</option>
+                      <option value="support">Customer Support</option>
+                      <option value="partnership">Partnership</option>
+                      <option value="other">Other</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="cp-select-icon"></i>
+                  </div>
+                </div>
+
+                <div class="cp-form-group">
+                  <label>Message <span class="cp-required">*</span></label>
+                  <textarea rows="4" placeholder="Tell us more about your question or what you're looking for..." required></textarea>
+                  <div class="cp-char-count">0/500</div>
+                </div>
+
+                <div class="cp-form-footer">
+                  <label class="cp-checkbox-label">
+                    <input type="checkbox" required>
+                    <span class="cp-checkbox-custom"></span>
+                    <span class="cp-checkbox-text">I agree to the <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.</span>
+                  </label>
+                  <button type="submit" class="cp-btn-primary">Send Message <i data-lucide="send"></i></button>
+                </div>
+
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Other Ways To Reach Us -->
+    <section class="cp-methods">
+      <div class="cp-container">
+        <h2 class="cp-section-title">Other ways to reach us</h2>
+        
+        <div class="cp-methods-grid">
+          <!-- Live Chat -->
+          <div class="cp-method-card">
+            <div class="cp-method-icon green">
+              <i data-lucide="message-circle"></i>
+            </div>
+            <h3 class="cp-method-title">Live Chat</h3>
+            <p class="cp-method-desc">Message our team and read replies right here. Availability is shown when you open the chat.</p>
+            <button type="button" class="cp-method-link" data-contact-dialog>Chat with us <i data-lucide="arrow-right"></i></button>
+          </div>
+
+          <!-- Email Us -->
+          <div class="cp-method-card">
+            <div class="cp-method-icon blue">
+              <i data-lucide="mail"></i>
+            </div>
+            <h3 class="cp-method-title">Email Us</h3>
+            <p class="cp-method-desc">We typically respond within a few hours.</p>
+            <a href="mailto:contact@zodo.ca" class="cp-method-link">contact@zodo.ca</a>
+          </div>
+
+          <!-- Call Us -->
+          <div class="cp-method-card">
+            <div class="cp-method-icon green">
+              <i data-lucide="phone"></i>
+            </div>
+            <h3 class="cp-method-title">Call Us</h3>
+            <p class="cp-method-desc">Mon - Fri, 9:00 AM - 6:00 PM EST</p>
+            <a href="https://www.zodo.ca/book-demo/" class="cp-method-link">Request a call</a>
+          </div>
+
+          <!-- Schedule a Demo -->
+          <div class="cp-method-card">
+            <div class="cp-method-icon blue">
+              <i data-lucide="calendar"></i>
+            </div>
+            <h3 class="cp-method-title">Schedule a Demo</h3>
+            <p class="cp-method-desc">See how our solutions can work for you.</p>
+            <a href="#" class="cp-method-link">Book a Demo <i data-lucide="arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map, Office, FAQ, CTA Section -->
+    <section class="cp-bottom">
+      <div class="cp-container">
+        <div class="cp-bottom-grid">
+          
+          <!-- Map Section -->
+          <div class="cp-map-section">
+            <div class="cp-map-wrapper">
+              <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=1200&h=700" alt="" class="cp-map-img">
+              <div class="cp-map-overlay"></div>
+              <div class="cp-map-card">
+                <h4 class="cp-map-card-title">YourSoft Digital Inc.</h4>
+                <p class="cp-map-card-address">Surrey, BC, Canada</p>
+                <a href="https://www.google.com/maps/search/?api=1&amp;query=Surrey%2C%20BC%2C%20Canada" class="cp-map-card-link">View Surrey on the map <i data-lucide="arrow-right"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Office Details -->
+          <div class="cp-office-section">
+            <div class="cp-office-card">
+              <h3 class="cp-office-title">Our Office</h3>
+              
+              <ul class="cp-office-list">
+                <li>
+                  <i data-lucide="map-pin"></i>
+                  <div>
+                    <strong>YourSoft Digital Inc.</strong>
+                    <p>Surrey, BC, Canada</p>
+                  </div>
+                </li>
+                <li>
+                  <i data-lucide="mail"></i>
+                  <a href="mailto:contact@zodo.ca">contact@zodo.ca</a>
+                </li>
+                <li>
+                  <i data-lucide="phone"></i>
+                  <a href="https://www.zodo.ca/book-demo/">Request a call</a>
+                </li>
+              </ul>
+
+              <div class="cp-social-links">
+                <a href="#" class="cp-social-icon"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" class="cp-social-icon"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" class="cp-social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="cp-social-icon"><i class="fa-brands fa-youtube"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Section -->
+          <div class="cp-faq-section">
+            <h3 class="cp-faq-title">Frequently Asked Questions</h3>
+            <div class="cp-faq-accordion" id="cpFaqAccordion">
+              
+              <div class="cp-faq-item">
+                <button class="cp-faq-trigger" aria-expanded="false">
+                  How quickly will I hear back?
+                  <i data-lucide="chevron-down" class="cp-faq-icon"></i>
+                </button>
+                <div class="cp-faq-content">
+                  <p>We typically respond to all inquiries within 2-4 hours during regular business hours (Mon-Fri, 9AM-6PM EST).</p>
+                </div>
+              </div>
+
+              <div class="cp-faq-item">
+                <button class="cp-faq-trigger" aria-expanded="false">
+                  Can I get a demo of your product?
+                  <i data-lucide="chevron-down" class="cp-faq-icon"></i>
+                </button>
+                <div class="cp-faq-content">
+                  <p>Absolutely! You can use the "Schedule a Demo" button above to book a personalized walkthrough with our sales team.</p>
+                </div>
+              </div>
+
+              <div class="cp-faq-item">
+                <button class="cp-faq-trigger" aria-expanded="false">
+                  Do you offer onboarding and support?
+                  <i data-lucide="chevron-down" class="cp-faq-icon"></i>
+                </button>
+                <div class="cp-faq-content">
+                  <p>Yes, all our plans include dedicated onboarding assistance and access to our priority customer support team.</p>
+                </div>
+              </div>
+
+            </div>
+            <a href="#" class="cp-view-all">View all FAQs <i data-lucide="arrow-right"></i></a>
+          </div>
+
+          <!-- CTA Section -->
+          <div class="cp-cta-section">
+            <div class="cp-cta-card">
+              <div class="cp-cta-icon-wrapper">
+                <i data-lucide="send"></i>
+              </div>
+              <div class="cp-cta-content">
+                <h3 class="cp-cta-title">Ready to transform your business?</h3>
+                <p class="cp-cta-desc">Book a personalized demo and see how we can help you achieve more.</p>
+                <a href="#" class="cp-btn-primary">Book a Demo <i data-lucide="arrow-right"></i></a>
+              </div>
+              <div class="cp-cta-pattern"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <section class="section-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="zodofavicon512by512gg.svg" alt="Zodo Icon" class="zodo-nav-icon">
+          <span class="logo-text">Zodo</span>
+        </div>
+        <h3 class="footer-heading">Win more jobs and run smarter roofing ops</h3>
+      </div>
+      <div class="footer-nav">
+        <div class="footer-col">
+          <a href="https://www.zodo.ca/about">→ About Us</a>
+          <a href="https://www.zodo.ca/contact">→ Contact</a>
+          <a href="https://www.zodo.ca/whats-new">→ What's New</a>
+          <a href="https://www.zodo.ca/blog">→ Blog</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://www.zodo.ca/product">→ Product</a>
+          <a href="https://www.zodo.ca/#solutions">→ Solutions</a>
+          <a href="https://www.zodo.ca/#automation">→ Automation</a>
+          <a href="https://www.zodo.ca/pricing">→ Price</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Icons -->
+    <div class="footer-icons-section">
+      <img src="footer/message.svg" alt="Chat" class="message-icon">
+      <img src="footer/20.svg" alt="schedule" class="schedule-icon">
+      <img src="footer/flag.svg" alt="flagblue" class="flag-icon">
+      <img src="footer/calender.svg" alt="calender" class="calender-icon">
+      <img src="footer/bulb.svg" alt="idea" class="bulb-icon">
+      <img src="footer/bluetick.svg" alt="tick" class="bluetick-icon">
+      <img src="footer/blackclock.svg" alt="clock" class="blackclock-icon">
+      <img src="footer/glasshour.svg" alt="timer" class="glasshour-icon">
+      <img src="footer/realclock.svg" alt="whiteclock" class="realclock-icon">
+      <img src="footer/doublearrowblue.svg" alt="bluearrow" class="doublearrowblue-icon">
+
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026. All rights reserved.</span>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </section>
+<script>
+    (function () {
+      const navbarContainer = document.querySelector('.navbar-container');
+      const navItem = document.querySelector('.nav-item--industries');
+      const industryItems = document.querySelectorAll('.industry-list-item');
+      const previewPanels = document.querySelectorAll('.industry-preview-panel');
+      const industriesLink = document.querySelector('.nav-link--dropdown');
+      const megaMenu = document.getElementById('industriesMegaMenu');
+      const isDesktop = () => window.matchMedia('(min-width: 769px)').matches;
+
+      let overTrigger = false;
+      let overMenu = false;
+      let closeTimer;
+
+      function setActiveIndustry(industryId) {
+        industryItems.forEach((item) => {
+          item.classList.toggle('active', item.dataset.industry === industryId);
+        });
+        previewPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.dataset.panel === industryId);
+        });
+      }
+
+      function setMenuOpen(isOpen) {
+        if (!navbarContainer || !megaMenu || !industriesLink) return;
+        navbarContainer.classList.toggle('industries-open', isOpen);
+        megaMenu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        industriesLink.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+
+      function syncMenuState() {
+        if (!isDesktop()) {
+          setMenuOpen(false);
+          return;
+        }
+        setMenuOpen(overTrigger || overMenu);
+      }
+
+      function openMenu() {
+        if (!isDesktop()) return;
+        clearTimeout(closeTimer);
+        syncMenuState();
+      }
+
+      function scheduleClose() {
+        if (!isDesktop()) return;
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(syncMenuState, 220);
+      }
+
+      industryItems.forEach((item) => {
+        item.addEventListener('mouseenter', () => {
+          if (isDesktop()) {
+            overMenu = true;
+            clearTimeout(closeTimer);
+            setActiveIndustry(item.dataset.industry);
+            syncMenuState();
+          }
+        });
+      });
+
+      if (industriesLink) {
+        industriesLink.addEventListener('click', (e) => e.preventDefault());
+      }
+
+      if (navItem && megaMenu && navbarContainer) {
+        navItem.addEventListener('mouseenter', () => {
+          overTrigger = true;
+          openMenu();
+        });
+
+        megaMenu.addEventListener('mouseenter', () => {
+          overMenu = true;
+          openMenu();
+        });
+
+        navItem.addEventListener('mouseleave', () => {
+          overTrigger = false;
+          scheduleClose();
+        });
+
+        megaMenu.addEventListener('mouseleave', () => {
+          overMenu = false;
+          scheduleClose();
+        });
+
+        navbarContainer.addEventListener('mouseleave', () => {
+          overTrigger = false;
+          overMenu = false;
+          clearTimeout(closeTimer);
+          setMenuOpen(false);
+        });
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const mobileNavOverlay = document.getElementById('mobileNavOverlay');
+      const hamburger = document.querySelector('.hamburger');
+      const closeBtn = document.querySelector('.mobile-nav-close-btn');
+      const tabItems = document.querySelectorAll('.mobile-nav-tab-item');
+      const cardItems = document.querySelectorAll('.mobile-nav-card-item');
+      const searchInput = document.getElementById('mobileNavSearch');
+      const navTitle = document.getElementById('mobileNavTitle');
+
+      function openMobileNav() {
+        if (!mobileNavOverlay) return;
+        mobileNavOverlay.classList.add('active');
+        mobileNavOverlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden'; // prevent background body scroll
+      }
+
+      function closeMobileNav() {
+        if (!mobileNavOverlay) return;
+        mobileNavOverlay.classList.remove('active');
+        mobileNavOverlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = ''; // restore scroll
+      }
+
+      // Close if click outside overlay content (on the blur area)
+      if (mobileNavOverlay) {
+        mobileNavOverlay.addEventListener('click', (e) => {
+          if (e.target === mobileNavOverlay) {
+            closeMobileNav();
+          }
+        });
+      }
+
+      if (hamburger) {
+        hamburger.addEventListener('click', openMobileNav);
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeMobileNav);
+      }
+
+      // Tab filtering logic
+      function applyFilter(selectedTab, searchQuery = '') {
+        const query = searchQuery.toLowerCase().trim();
+
+        // 1. Filter Cards
+        cardItems.forEach(card => {
+          const cardType = card.dataset.card;
+          const cardTitle = card.querySelector('h3').textContent.toLowerCase();
+          const cardDesc = card.querySelector('p').textContent.toLowerCase();
+          
+          const matchesTab = (selectedTab === 'all' || cardType === selectedTab);
+          const matchesSearch = (query === '' || cardTitle.includes(query) || cardDesc.includes(query));
+
+          if (matchesTab && matchesSearch) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        // 2. Filter / Update Sidebar Tabs (Only hide tabs if searching)
+        tabItems.forEach(tab => {
+          const tabType = tab.dataset.tab;
+          const tabLabel = tab.querySelector('span').textContent.toLowerCase();
+
+          // Highlight the selected tab if it matches selectedTab
+          tab.classList.toggle('active', tabType === selectedTab);
+
+          if (query !== '' && tabType !== 'all') {
+            // Hide tabs that don't match search query
+            const matchesSearch = tabLabel.includes(query);
+            if (matchesSearch) {
+              tab.style.display = 'flex';
+            } else {
+              tab.style.display = 'none';
+            }
+          } else {
+            // Reset to display all tabs
+            tab.style.display = 'flex';
+          }
+        });
+
+        // 3. Update Title Header
+        if (selectedTab === 'all') {
+          navTitle.textContent = 'All Industries';
+        } else {
+          // Find matching tab label
+          const activeTab = Array.from(tabItems).find(tab => tab.dataset.tab === selectedTab);
+          if (activeTab) {
+            navTitle.textContent = activeTab.querySelector('span').textContent;
+          }
+        }
+      }
+
+      // Sidebar Tab Clicks
+      tabItems.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const selectedTab = tab.dataset.tab;
+          const searchQuery = searchInput ? searchInput.value : '';
+          applyFilter(selectedTab, searchQuery);
+        });
+      });
+
+      // Search input input events
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          // Get the current active tab type
+          const activeTab = Array.from(tabItems).find(tab => tab.classList.contains('active'));
+          const selectedTab = activeTab ? activeTab.dataset.tab : 'all';
+          applyFilter(selectedTab, e.target.value);
+        });
+      }
+
+      // FAQ accordion functionality
+      document.querySelectorAll('.cp-faq-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => {
+          const item = trigger.closest('.cp-faq-item');
+          const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+          
+          // Toggle current item
+          item.classList.toggle('active', !isExpanded);
+          trigger.setAttribute('aria-expanded', !isExpanded ? 'true' : 'false');
+        });
+      });
+    })();
+  </script>
+<script src="contact-dialog.js"></script>
+</body>
+</html>

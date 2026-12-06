@@ -1,0 +1,91 @@
+import { Request, Response, NextFunction } from 'express';
+import { invoicesService } from './invoices.service';
+import { sendSuccess, sendCreated, sendNoContent } from '../../common/utils/responseFormatter';
+import { sanitizeBody } from '../../common/utils/sanitize-body';
+import { BadRequestError } from '../../common/errors/HttpErrors';
+import { invoiceCheckoutIdempotencyKeySchema } from './invoices.validators';
+
+export class InvoicesController {
+    async create(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const invoice = await invoicesService.create(req.context.tenantId, sanitizeBody(req.body));
+            sendCreated(res, invoice, 'Invoice created');
+        } catch (e) { next(e); }
+    }
+
+    async getMany(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const result = await invoicesService.getMany(req.context.tenantId, req.query as any, req.dataAccess);
+            sendSuccess(res, result.data, undefined, 200, result.meta);
+        } catch (e) { next(e); }
+    }
+
+    async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const invoice = await invoicesService.getById(req.params.id, req.context.tenantId);
+            sendSuccess(res, invoice);
+        } catch (e) { next(e); }
+    }
+
+    async downloadPdf(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const { buffer, fileName } = await invoicesService.generatePdf(req.params.id, req.context.tenantId);
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+            res.send(buffer);
+        } catch (e) { next(e); }
+    }
+
+    async update(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const invoice = await invoicesService.update(req.params.id, req.context.tenantId, sanitizeBody(req.body));
+            sendSuccess(res, invoice, 'Invoice updated');
+        } catch (e) { next(e); }
+    }
+
+    async send(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const includePaymentLink = req.body?.includePaymentLink === true;
+            const parsedKey = invoiceCheckoutIdempotencyKeySchema.safeParse(req.headers?.['idempotency-key']);
+            if (includePaymentLink && !parsedKey.success) {
+                throw new BadRequestError('A valid Idempotency-Key header is required when including a payment link');
+            }
+            const invoice = await invoicesService.sendInvoice(
+                req.params.id,
+                req.context.tenantId,
+                sanitizeBody(req.body)?.recipientEmail,
+                req.user?.userId,
+                { includePaymentLink, idempotencyKey: parsedKey.success ? parsedKey.data : undefined, dataAccess: req.dataAccess },
+            );
+            sendSuccess(res, invoice, 'Invoice sent');
+        } catch (e) { next(e); }
+    }
+
+    async markAsPaid(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const invoice = await invoicesService.markAsPaid(req.params.id, req.context.tenantId, req.user?.userId);
+            sendSuccess(res, invoice, 'Invoice marked as paid');
+        } catch (e) { next(e); }
+    }
+
+    async recordPayment(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const invoice = await invoicesService.recordPayment(
+                req.params.id,
+                req.context.tenantId,
+                sanitizeBody(req.body),
+                req.user?.userId,
+            );
+            sendSuccess(res, invoice, 'Invoice payment recorded');
+        } catch (e) { next(e); }
+    }
+
+    async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            await invoicesService.delete(req.params.id, req.context.tenantId);
+            sendNoContent(res);
+        } catch (e) { next(e); }
+    }
+}
+
+export const invoicesController = new InvoicesController();

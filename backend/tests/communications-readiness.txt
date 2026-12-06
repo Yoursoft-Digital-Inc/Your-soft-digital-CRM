@@ -1,0 +1,72 @@
+Communications release verification
+
+Safe local verification (from backend, no coverage):
+  env -i PATH="$PATH" node tests/run-communications-isolated.cjs
+The runner removes inherited configuration, replaces .env reads with empty
+content, and blocks external connections, DB ports and child processes. Only
+test-owned ephemeral loopback SMTP ports are allowed. No real recipients.
+
+Scheduled email semantics:
+- Up to 25 due drafts are read per scheduler tick. Each candidate uses a single
+  atomic updateMany scoped to ID, tenant, owner, original scheduledFor and
+  updatedAt, DRAFT/DRAFTS and not deleted. No transaction spans SMTP.
+- The claim consumes scheduledFor, sets FAILED and records a unique Message-ID
+  before SMTP. Only the winning worker attempts delivery. Completion matches
+  the same owner, tenant and attempt token. It never restores a removed draft.
+- FAILED here includes in-flight and uncertain attempts because the existing
+  Email model has no SENDING/UNKNOWN states. Claimed drafts are never reclaimed
+  automatically. Crashes before SMTP can therefore leave an unsent draft.
+- An operator must check provider records using messageId before manually
+  composing any replacement. Never bulk-reset FAILED drafts to scheduled DRAFT.
+- All SMTP envelope recipients (To, Cc, Bcc) must be accepted for sent=true.
+  Partial acceptance returns sent=false/outcome=partial; absent confirmation or
+  ambiguous errors return outcome=unknown. Neither proves inbox delivery.
+  Immediate mail returns HTTP 409 for partial/unknown outcomes, not false success.
+- This is at-most-one scheduled attempt, not exactly-once inbox delivery. Other
+  automation retry loops are outside this change and must honor these outcomes.
+- Stop old scheduler workers before starting the patched build: an old worker
+  that already read a draft does not participate in this claim protocol.
+- Remaining owner handoff: invoice-reminder.service.ts records its dedup marker
+  only after sent=true. An ambiguous result leaves no marker and may be retried
+  by a later reminder run. Its separate claim/outcome policy is not changed here.
+
+OTP deployment constraint:
+Signup OTP challenges, verification state and limits are process-local Maps.
+Use ONE backend process/replica for these auth endpoints. Sticky routing alone
+does not preserve records across restarts or provide shared rate limits. A
+restart invalidates outstanding OTP challenges; request a new one. Multiworker
+auth deployment is not supported without an explicitly designed shared store.
+No Redis or other infrastructure has been introduced in this change.
+
+Optional invoice payment email:
+- Existing four-argument sendInvoice and includePaymentLink=false remain manual
+  sends: no Stripe checkout call or payment-link claim in the message.
+- includePaymentLink=true requires an Idempotency-Key header. The service passes
+  only server tenant/user/access context, invoice ID and retry key to the Connect
+  checkout service. No caller URL, amount, currency or account ID is accepted.
+- Only an OPEN checkout with a provider session ID, unexpired expiry and HTTPS
+  checkout.stripe.com URL may appear in the HTML/text message. The href is escaped.
+  Missing gateway, checkout errors and invalid results stop before SMTP; there is
+  no silent downgrade to a manual invoice when a link was explicitly requested.
+- Partial/unknown SMTP acceptance returns 409, never marks the invoice SENT and
+  never emits invoice.sent. Check provider records before a manual retry. The
+  checkout retry key deduplicates checkout creation, not arbitrary repeat emails.
+- A payment link or SMTP acceptance is not payment confirmation. Only the owning
+  verified Stripe settlement flow may record a payment; this mail path does not.
+
+Live SMTP verification is parent/operator-owned only:
+  node scripts/verify-global-mail.cjs
+  node scripts/send-launch-test-email.cjs --help
+  node scripts/send-launch-test-email.cjs --send-test --to it@yoursoftdigital.ca
+The final command sends ONE explicitly labelled test; do not run it during QA.
+Inject SMTP_HOST, SMTP_USER, SMTP_PASS; SMTP_PORT defaults to 587. SMTP_FROM
+defaults to SMTP_USER and must be a valid sender address. Use the approved
+server secret-loading mechanism, never credentials in command arguments or logs.
+The launch script neither loads .env nor reads the database, and never retries.
+smtp_accepted means server acceptance only, not delivered to the recipient inbox.
+An unknown result requires provider/inbox review before any repeat send.
+
+Do not rotate SETTINGS_ENCRYPTION_KEY blindly: existing encrypted settings may
+depend on the current fallback key. Separately rotate previously exposed support
+SMTP credentials through the deployment owner; no credential rotation or live
+email/SMS sending was performed by these tests.

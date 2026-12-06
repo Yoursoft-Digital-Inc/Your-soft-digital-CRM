@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZODO — Simple, transparent pricing for every roofing business</title>
+  <meta name="description" content="Choose the plan that fits your business today. Upgrade, downgrade, or cancel anytime." />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pricing.css" />
+  <link rel="icon" href="zodofavicon512by512gg.svg" />
+</head>
+
+<body class="pricing-body">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <div class="navbar-container">
+    <nav class="navbar">
+      <div class="nav-logo">
+        <a href="index.html" style="display:block;">
+          <img src="zodofavicon512by512.svg" alt="Zodo Logo" width="150" height="30"
+            style="display:block; object-fit:contain;">
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="#solutions">Solution</a>
+        <a href="#features">Features</a>
+        <a href="#automation">Automation</a>
+        <a href="blog.html">Blog</a>
+        <div class="nav-item nav-item--industries">
+          <a href="#" class="nav-link nav-link--dropdown" aria-haspopup="true" aria-expanded="false">
+            Industries
+            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="sign-in.html" class="nav-signin">Sign in</a>
+        <button class="btn-getdemo">Get demo</button>
+
+        <div class="hamburger">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+      </div>
+    </nav>
+
+  <div class="industries-mega-menu" id="industriesMegaMenu" aria-hidden="true">
+    <div class="industries-mega-inner">
+      <div class="industries-mega-intro">
+        <h3>Find the right AI CRM for your trade</h3>
+        <p>Trade-specific AI roofing tools to help you quote faster and win more jobs.</p>
+        <a href="#" class="industries-view-all">
+          View all industries
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="industries-mega-list">
+        <button type="button" class="industry-list-item" data-industry="sales">
+          <span class="industry-icon industry-icon--sales">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M3 14V8M7 14V5M11 14V9M15 14V3" stroke="#2563EB" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Sales CRM</span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item active" data-industry="roofing">
+          <span class="industry-icon industry-icon--roofing">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2 8L9 2L16 8V15H2V8Z" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M7 15V10H11V15" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Roofing CRM</span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item is-coming-soon" data-industry="realestate">
+          <span class="industry-icon industry-icon--realestate">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <rect x="3" y="5" width="12" height="11" rx="1" stroke="#16A34A" stroke-width="1.5" />
+              <path d="M6 5V3H12V5" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M6 9H12M6 12H9" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Real Estate CRM <span class="industry-status-badge">Coming soon</span></span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item" data-industry="recruiter">
+          <span class="industry-icon industry-icon--recruiter">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="7" cy="6" r="3" stroke="#7C3AED" stroke-width="1.5" />
+              <path d="M2 16c0-3 2.5-5 5-5s5 2 5 5" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M13 8V12M11 10H15" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Recruiter CRM</span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item is-coming-soon" data-industry="clinic">
+          <span class="industry-icon industry-icon--clinic">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="12" height="12" rx="2" stroke="#0D9488" stroke-width="1.5" />
+              <path d="M9 6V12M6 9H12" stroke="#0D9488" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Clinic CRM <span class="industry-status-badge">Coming soon</span></span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="industry-list-item is-coming-soon" data-industry="automotive">
+          <span class="industry-icon industry-icon--automotive">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2 11H16L14 6H4L2 11Z" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round" />
+              <circle cx="5" cy="12" r="1.5" fill="#2563EB" />
+              <circle cx="13" cy="12" r="1.5" fill="#2563EB" />
+            </svg>
+          </span>
+          <span class="industry-list-label">Automotive CRM <span class="industry-status-badge">Coming soon</span></span>
+          <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="industries-mega-preview">
+        <div class="industry-preview-panel" data-panel="sales">
+          <div class="industry-preview-content">
+            <h4>Sales CRM</h4>
+            <p>Manage leads, deals and close more business with a CRM built for sales teams.</p>
+            <ul class="industry-preview-features">
+              <li>Lead &amp; pipeline management</li>
+              <li>Deal tracking &amp; forecasting</li>
+              <li>Email &amp; call integration</li>
+              <li>Reporting &amp; analytics</li>
+            </ul>
+            <a href="#" class="industry-preview-btn">Explore Sales CRM
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=420&h=320&fit=crop&q=80"
+              alt="Sales team collaboration" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Deals Closed</span>
+              <span class="preview-card-value">24 This Month</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 12%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel active" data-panel="roofing">
+          <div class="industry-preview-content">
+            <span class="industry-preview-badge">Popular</span>
+            <h4>Roofing CRM</h4>
+            <p>From AI lead intake to job closeout, everything a roofing business needs.</p>
+            <ul class="industry-preview-features">
+              <li>AI lead &amp; estimate tools</li>
+              <li>Job tracking &amp; scheduling</li>
+              <li>Crew &amp; material management</li>
+              <li>Invoicing &amp; payments</li>
+            </ul>
+            <a href="#" class="industry-preview-btn">Explore Roofing AI
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=420&h=320&fit=crop&q=80"
+              alt="Modern house for roofing CRM" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Active Jobs</span>
+              <span class="preview-card-value">12 This Week</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 18%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel" data-panel="realestate">
+          <div class="industry-preview-content">
+            <span class="industry-preview-badge industry-preview-badge--soon">Coming soon</span>
+            <h4>Real Estate CRM</h4>
+            <p>Manage properties, clients and close deals efficiently with purpose-built tools.</p>
+            <ul class="industry-preview-features">
+              <li>Property &amp; listing management</li>
+              <li>Client relationship tracking</li>
+              <li>Showing &amp; appointment scheduling</li>
+              <li>Commission &amp; contract tracking</li>
+            </ul>
+            <a href="#" class="industry-preview-btn industry-preview-btn--soon" aria-disabled="true">Coming soon
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=420&h=320&fit=crop&q=80"
+              alt="Real estate property" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Listings Active</span>
+              <span class="preview-card-value">38 Properties</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 9%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel" data-panel="recruiter">
+          <div class="industry-preview-content">
+            <h4>Recruiter CRM</h4>
+            <p>Streamline candidate sourcing, placement and client relationships in one place.</p>
+            <ul class="industry-preview-features">
+              <li>Candidate pipeline management</li>
+              <li>Job order tracking</li>
+              <li>Interview scheduling</li>
+              <li>Placement &amp; commission tracking</li>
+            </ul>
+            <a href="#" class="industry-preview-btn">Explore Recruiter CRM
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=420&h=320&fit=crop&q=80"
+              alt="Recruitment team" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Placements</span>
+              <span class="preview-card-value">16 This Month</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 22%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel" data-panel="clinic">
+          <div class="industry-preview-content">
+            <span class="industry-preview-badge industry-preview-badge--soon">Coming soon</span>
+            <h4>Clinic CRM</h4>
+            <p>Manage patients, appointments and improve care delivery with smart automation.</p>
+            <ul class="industry-preview-features">
+              <li>Patient record management</li>
+              <li>Appointment scheduling</li>
+              <li>Treatment plan tracking</li>
+              <li>Billing &amp; insurance integration</li>
+            </ul>
+            <a href="#" class="industry-preview-btn industry-preview-btn--soon" aria-disabled="true">Coming soon
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=420&h=320&fit=crop&q=80"
+              alt="Healthcare clinic" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Appointments</span>
+              <span class="preview-card-value">47 Today</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 6%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="industry-preview-panel" data-panel="automotive">
+          <div class="industry-preview-content">
+            <span class="industry-preview-badge industry-preview-badge--soon">Coming soon</span>
+            <h4>Automotive CRM</h4>
+            <p>Drive sales and service with smart automation built for automotive businesses.</p>
+            <ul class="industry-preview-features">
+              <li>Lead &amp; inventory management</li>
+              <li>Service appointment scheduling</li>
+              <li>Customer follow-up automation</li>
+              <li>Sales &amp; service reporting</li>
+            </ul>
+            <a href="#" class="industry-preview-btn industry-preview-btn--soon" aria-disabled="true">Coming soon
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div class="industry-preview-visual">
+            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=420&h=320&fit=crop&q=80"
+              alt="Automotive dealership" />
+            <div class="industry-preview-card">
+              <span class="preview-card-label">Vehicles Sold</span>
+              <span class="preview-card-value">8 This Week</span>
+              <span class="preview-card-badge preview-card-badge--up">↑ 15%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true">
+    <div class="mobile-nav-inner">
+      <!-- Header -->
+      <div class="mobile-nav-header">
+        <div class="mobile-nav-logo-wrap">
+          <img src="zodofavicon512by512.svg" alt="Zodo Logo" class="mobile-nav-logo-img">
+        </div>
+        <div class="mobile-nav-header-actions">
+          <a href="#" class="mobile-nav-signin-btn">Sign in</a>
+          <button class="mobile-nav-getdemo-btn">Get demo</button>
+          <button class="mobile-nav-close-btn" type="button" aria-label="Close menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Title Area -->
+      <div class="mobile-nav-title-area">
+        <h1 class="mobile-nav-title" id="mobileNavTitle">All Industries</h1>
+        <p class="mobile-nav-subtitle">Explore how ZODO CRM helps businesses across industries grow, manage and succeed.</p>
+      </div>
+
+      <!-- Search Input -->
+      <div class="mobile-nav-search-container">
+        <span class="mobile-nav-search-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </span>
+        <input type="text" placeholder="Search industry..." class="mobile-nav-search-input" id="mobileNavSearch">
+      </div>
+
+      <!-- Main Layout Grid -->
+      <div class="mobile-nav-content-grid">
+        <!-- Sidebar Tabs -->
+        <div class="mobile-nav-sidebar">
+          <button type="button" class="mobile-nav-tab-item active" data-tab="all">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>All Industries</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="sales">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Sales CRM</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="roofing">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Roofing CRM</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item is-coming-soon" data-tab="realestate">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+            <span>Real Estate CRM <small class="mobile-coming-soon">Coming soon</small></span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="recruiter">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
+            <span>Recruiter CRM</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item is-coming-soon" data-tab="clinic">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+            <span>Clinic CRM <small class="mobile-coming-soon">Coming soon</small></span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item is-coming-soon" data-tab="automotive">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            <span>Automotive CRM <small class="mobile-coming-soon">Coming soon</small></span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="interior">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            <span>Interior Design CRM</span>
+          </button>
+          <button type="button" class="mobile-nav-tab-item" data-tab="education">
+            <svg class="tab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12.5V16a6 6 0 0 0 12 0v-3.5"></path></svg>
+            <span>Education CRM</span>
+          </button>
+
+          <a href="#" class="mobile-nav-sidebar-viewall">
+            <span>View all solutions</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+
+        <!-- Cards Area -->
+        <div class="mobile-nav-cards-area">
+          <!-- Sales Card -->
+          <div class="mobile-nav-card-item" data-card="sales">
+            <div class="card-top">
+              <div class="card-icon-box sales-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Sales CRM</h3>
+              <p>Manage leads, deals and close more business.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Roofing Card -->
+          <div class="mobile-nav-card-item" data-card="roofing">
+            <div class="card-top">
+              <div class="card-icon-box roofing-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Roofing CRM</h3>
+              <p>All-in-one CRM for roofing businesses.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Real Estate Card -->
+          <div class="mobile-nav-card-item is-coming-soon" data-card="realestate">
+            <div class="card-top">
+              <div class="card-icon-box realestate-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Real Estate CRM <span class="mobile-coming-soon">Coming soon</span></h3>
+              <p>Manage properties, clients and close deals efficiently.</p>
+              <a href="#" class="explore-link">Coming soon</a>
+            </div>
+          </div>
+
+          <!-- Recruiter Card -->
+          <div class="mobile-nav-card-item" data-card="recruiter">
+            <div class="card-top">
+              <div class="card-icon-box recruiter-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Recruiter CRM</h3>
+              <p>Find, engage and hire top talent faster.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Clinic Card -->
+          <div class="mobile-nav-card-item is-coming-soon" data-card="clinic">
+            <div class="card-top">
+              <div class="card-icon-box clinic-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Clinic CRM <span class="mobile-coming-soon">Coming soon</span></h3>
+              <p>Manage patients, appointments and improve care.</p>
+              <a href="#" class="explore-link">Coming soon</a>
+            </div>
+          </div>
+
+          <!-- Automotive Card -->
+          <div class="mobile-nav-card-item is-coming-soon" data-card="automotive">
+            <div class="card-top">
+              <div class="card-icon-box automotive-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Automotive CRM <span class="mobile-coming-soon">Coming soon</span></h3>
+              <p>Drive sales and service with smart automation.</p>
+              <a href="#" class="explore-link">Coming soon</a>
+            </div>
+          </div>
+
+          <!-- Interior Design Card -->
+          <div class="mobile-nav-card-item" data-card="interior">
+            <div class="card-top">
+              <div class="card-icon-box interior-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Interior Design CRM</h3>
+              <p>Manage projects, clients and design workflows.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Education Card -->
+          <div class="mobile-nav-card-item" data-card="education">
+            <div class="card-top">
+              <div class="card-icon-box education-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12.5V16a6 6 0 0 0 12 0v-3.5"></path></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>Education CRM</h3>
+              <p>Manage students, courses and communication.</p>
+              <a href="#" class="explore-link">Explore &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Banner -->
+      <div class="mobile-nav-footer-banner">
+        <div class="footer-banner-left">
+          <div class="footer-banner-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </div>
+          <div class="footer-banner-text">
+            <strong>Looking for something else?</strong>
+            <span>View all solutions we offer</span>
+          </div>
+        </div>
+        <div class="footer-banner-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="pricing-main-wrapper">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="pricing-hero-sec">
+      <div class="pricing-hero-container">
+        <!-- Hero Left -->
+        <div class="pricing-hero-left">
+          <span class="pricing-badge">PRICING</span>
+          <h1 class="pricing-hero-title">
+            Simple, transparent pricing for <span class="pricing-title-blue">every roofing business</span>
+          </h1>
+          <p class="pricing-hero-desc">
+            Choose the plan that fits your business today. Upgrade, downgrade, or cancel anytime.
+          </p>
+        </div>
+        <!-- Hero Right -->
+        <div class="pricing-hero-right">
+          <div class="pricing-hero-bg-blur"></div>
+          <div class="pricing-dashboard-card">
+            <!-- Simulated Dashboard UI -->
+            <img src="zodoroofingdashboard.webp" alt="Zodo Roofing Dashboard" class="pricing-dashboard-img" />
+            <!-- Floating Blue Home Badge -->
+            <div class="pricing-floating-home-badge">
+              <i class="fa-solid fa-house"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BILLING TOGGLE ==================== -->
+    <section class="pricing-toggle-sec">
+      <div class="pricing-toggle-wrap">
+        <div class="pricing-discount-label">
+          <span>Save about 10%</span>
+          <svg class="pricing-curved-arrow" width="36" height="24" viewBox="0 0 36 24" fill="none">
+            <path d="M2 2C6.5 12 18.5 20.5 30 16M30 16L24.5 13M30 16L29.5 22" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="pricing-segmented-control">
+          <button type="button" class="pricing-toggle-btn pricing-toggle-active" id="pricingToggleMonthly">Monthly</button>
+          <button type="button" class="pricing-toggle-btn" id="pricingToggleYearly">Yearly</button>
+        </div>
+        <span class="pricing-toggle-outside-text">(Billed monthly)</span>
+      </div>
+    </section>    <!-- ==================== PRICING CARDS ==================== -->
+    <section class="pricing-cards-sec">
+      <div class="pricing-cards-grid">
+        <!-- Starter Card -->
+        <div class="pricing-card">
+          <div class="pricing-card-header">
+            <h3 class="pricing-plan-title">Starter</h3>
+            <p class="pricing-plan-desc">Perfect for small roofing businesses</p>
+            <div class="pricing-price-container">
+              <div class="pricing-original-row" id="original-row-starter">
+                <span class="pricing-real-price-label">REAL PRICE</span>
+                <div class="pricing-original-price-wrap">
+                  <span class="pricing-original-price-strike">$1,788</span>
+                  <span class="pricing-discount-badge">10% OFF</span>
+                </div>
+              </div>
+              <div class="pricing-price-wrap">
+                <span class="pricing-currency">$</span>
+                <span class="pricing-amount" data-monthly="149" data-yearly="1609">149</span>
+                <span class="pricing-period">/month</span>
+              </div>
+            </div>
+            <p class="pricing-billing-term">Billed monthly</p>
+            <a href="#" class="pricing-btn pricing-btn-outline">Get started</a>
+          </div>
+          <div class="pricing-card-features">
+            <p class="pricing-feature-group-title">Up to 10 users</p>
+            <ul class="pricing-feature-list">
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Up to 1,000 contacts</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> 5 GB storage</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Lead pipeline</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Email inbox</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Basic analytics</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Team collaboration</li>
+            </ul>
+          </div>
+          <div class="pricing-card-footer">
+            <a href="#" class="pricing-footer-link">Try free for 14 days</a>
+          </div>
+        </div>
+
+        <!-- Professional Card (Highlighted) -->
+        <div class="pricing-card pricing-card-highlighted">
+          <span class="pricing-popular-badge">Most popular</span>
+          <div class="pricing-card-header">
+            <h3 class="pricing-plan-title">Professional</h3>
+            <p class="pricing-plan-desc">Ideal for growing roofing companies</p>
+            <div class="pricing-price-container">
+              <div class="pricing-original-row" id="original-row-growth">
+                <span class="pricing-real-price-label">REAL PRICE</span>
+                <div class="pricing-original-price-wrap">
+                  <span class="pricing-original-price-strike">$2,988</span>
+                  <span class="pricing-discount-badge">10% OFF</span>
+                </div>
+              </div>
+              <div class="pricing-price-wrap">
+                <span class="pricing-currency">$</span>
+                <span class="pricing-amount" data-monthly="249" data-yearly="2689">249</span>
+                <span class="pricing-period">/month</span>
+              </div>
+            </div>
+            <p class="pricing-billing-term">Billed monthly</p>
+            <a href="#" class="pricing-btn pricing-btn-solid">Get started</a>
+          </div>
+          <div class="pricing-card-features">
+            <p class="pricing-feature-group-title">Up to 50 users</p>
+            <ul class="pricing-feature-list">
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Up to 25,000 contacts</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> 50 GB storage</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Advanced automation</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Email sync</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Custom dashboards</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Priority support</li>
+            </ul>
+          </div>
+          <div class="pricing-card-footer">
+            <a href="#" class="pricing-footer-link">Try free for 14 days</a>
+          </div>
+        </div>
+
+        <!-- Enterprise Card -->
+        <div class="pricing-card">
+          <div class="pricing-card-header">
+            <h3 class="pricing-plan-title">Enterprise</h3>
+            <p class="pricing-plan-desc">For established roofing businesses</p>
+            <div class="pricing-price-container">
+              <div class="pricing-original-row" id="original-row-pro">
+                <span class="pricing-real-price-label">REAL PRICE</span>
+                <div class="pricing-original-price-wrap">
+                  <span class="pricing-original-price-strike">$4,788</span>
+                  <span class="pricing-discount-badge">10% OFF</span>
+                </div>
+              </div>
+              <div class="pricing-price-wrap">
+                <span class="pricing-currency">$</span>
+                <span class="pricing-amount" data-monthly="399" data-yearly="4309">399</span>
+                <span class="pricing-period">/month</span>
+              </div>
+            </div>
+            <p class="pricing-billing-term">Billed monthly</p>
+            <a href="#" class="pricing-btn pricing-btn-outline">Get started</a>
+          </div>
+          <div class="pricing-card-features">
+            <p class="pricing-feature-group-title">Unlimited users</p>
+            <ul class="pricing-feature-list">
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Unlimited contacts</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Unlimited storage</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Advanced security</li>
+              <li><i class="fa-solid fa-circle-check pricing-check-icon"></i> Dedicated support</li>
+            </ul>
+          </div>
+          <div class="pricing-card-footer">
+            <a href="#" class="pricing-footer-link">Try free for 14 days</a>
+          </div>
+        </div>
+
+        <!-- Enterprise Card -->
+
+      </div>
+    </section>
+    <!-- ==================== BENEFITS SECTION ==================== -->
+    <section class="pricing-benefits-sec">
+      <div class="pricing-benefits-grid">
+        <div class="pricing-benefit-card">
+          <div class="pricing-benefit-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h4>14-day free trial</h4>
+          <p>No credit card required</p>
+        </div>
+        <div class="pricing-benefit-card">
+          <div class="pricing-benefit-icon">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </div>
+          <h4>Cancel anytime</h4>
+          <p>No long-term contracts</p>
+        </div>
+        <div class="pricing-benefit-card">
+          <div class="pricing-benefit-icon">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <h4>Secure & reliable</h4>
+          <p>99.9% uptime guarantee</p>
+        </div>
+        <div class="pricing-benefit-card">
+          <div class="pricing-benefit-icon">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <h4>Expert support</h4>
+          <p>We're here to help</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COMPARE PLANS SECTION ==================== -->
+    <section class="pricing-compare-sec">
+      <div class="pricing-compare-container">
+        <div class="pricing-table-responsive-wrapper">
+          <table class="pricing-compare-table">
+            <thead>
+              <tr>
+                <th>Compare plans</th>
+                <th>
+                  <span class="pricing-th-plan">Starter</span>
+                  <span class="pricing-th-price" id="th-price-starter">$149<span class="pricing-th-period">/month</span></span>
+                </th>
+                <th>
+                  <div class="pricing-th-popular-badge">Most popular</div>
+                  <span class="pricing-th-plan">Professional</span>
+                  <span class="pricing-th-price" id="th-price-growth">$249<span class="pricing-th-period">/month</span></span>
+                </th>
+                <th>
+                  <span class="pricing-th-plan">Enterprise</span>
+                  <span class="pricing-th-price" id="th-price-pro">$399<span class="pricing-th-period">/month</span></span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Users</td>
+                <td>Up to 10</td>
+                <td>Up to 50</td>
+                <td>Unlimited</td>
+              </tr>
+              <tr>
+                <td>Contacts</td>
+                <td>Up to 1,000</td>
+                <td>Up to 25,000</td>
+                <td>Unlimited</td>
+              </tr>
+              <tr>
+                <td>Storage</td>
+                <td>5 GB</td>
+                <td>50 GB</td>
+                <td>Unlimited</td>
+              </tr>
+              <tr>
+                <td>Lead pipeline</td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+              </tr>
+              <tr>
+                <td>Advanced automation</td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+              </tr>
+              <tr>
+                <td>Custom dashboards</td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+              </tr>
+              <tr>
+                <td>Advanced security</td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+              </tr>
+              <tr>
+                <td>Dedicated support</td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-dash" role="img" aria-label="Not included">&mdash;</span></td>
+                <td><span class="pricing-table-check" role="img" aria-label="Included">&#10003;</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ SECTION ==================== -->
+    <section class="pricing-faq-sec">
+      <div class="pricing-faq-container">
+        <div class="pricing-faq-grid">
+          <!-- Left side: title -->
+          <div class="pricing-faq-sidebar">
+            <h2 class="pricing-faq-title">Frequently asked questions</h2>
+          </div>
+          <!-- Right side: accordions -->
+          <div class="pricing-faq-accordion-list">
+            <!-- FAQ 1 -->
+            <div class="pricing-faq-item pricing-faq-active">
+              <button class="pricing-faq-question">
+                <span>Can I change my plan later?</span>
+                <i class="fa-solid fa-minus pricing-faq-icon"></i>
+              </button>
+              <div class="pricing-faq-answer">
+                <p>Yes! You can upgrade, downgrade, or cancel your plan at any time. Changes will be reflected in your next billing cycle.</p>
+              </div>
+            </div>
+            <!-- FAQ 2 -->
+            <div class="pricing-faq-item">
+              <button class="pricing-faq-question">
+                <span>Is there a setup fee?</span>
+                <i class="fa-solid fa-plus pricing-faq-icon"></i>
+              </button>
+              <div class="pricing-faq-answer">
+                <p>No, there are no hidden setup fees or contracts.</p>
+              </div>
+            </div>
+            <!-- FAQ 3 -->
+            <div class="pricing-faq-item">
+              <button class="pricing-faq-question">
+                <span>Do you offer discounts for annual billing?</span>
+                <i class="fa-solid fa-plus pricing-faq-icon"></i>
+              </button>
+              <div class="pricing-faq-answer">
+                <p>Yes, we offer a 20% discount if you choose our annual billing cycle.</p>
+              </div>
+            </div>
+            <!-- FAQ 4 -->
+            <div class="pricing-faq-item">
+              <button class="pricing-faq-question">
+                <span>What payment methods do you accept?</span>
+                <i class="fa-solid fa-plus pricing-faq-icon"></i>
+              </button>
+              <div class="pricing-faq-answer">
+                <p>We accept all major credit cards, ACH transfers, and modern digital wallets.</p>
+              </div>
+            </div>
+            <!-- FAQ 5 -->
+            <div class="pricing-faq-item">
+              <button class="pricing-faq-question">
+                <span>Is my data secure?</span>
+                <i class="fa-solid fa-plus pricing-faq-icon"></i>
+              </button>
+              <div class="pricing-faq-answer">
+                <p>Absolutely. We use industry-standard encryption and security protocols to ensure your data is always safe.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CTA BANNER ==================== -->
+    <section class="pricing-cta-sec">
+      <div class="pricing-cta-banner">
+        <div class="pricing-cta-left">
+          <!-- Calendar/Clock Icon -->
+          <div class="pricing-cta-icon-wrap">
+            <img src="footer/calender.svg" alt="Calendar" class="pricing-cta-calendar-svg" width="56" height="56" />
+          </div>
+          <div class="pricing-cta-text">
+            <h3>Still not sure which plan is right for you?</h3>
+            <p>Book a demo with our team and we'll help you find the perfect fit for your business.</p>
+          </div>
+        </div>
+        <div class="pricing-cta-right">
+          <a href="book-demo.html" class="pricing-btn-cta-white">
+            Book a demo <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <section class="section-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="zodofavicon512by512gg.svg" alt="Zodo Icon" class="zodo-nav-icon">
+          <span class="logo-text">Zodo</span>
+        </div>
+        <h3 class="footer-heading">Stay organized and boost your productivity</h3>
+      </div>
+      <div class="footer-nav">
+        <div class="footer-col">
+          <a href="https://www.zodo.ca/about">→ About Us</a>
+          <a href="https://www.zodo.ca/contact">→ Contact</a>
+          <a href="https://www.zodo.ca/whats-new">→ What's New</a>
+          <a href="#">→ Careers</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://www.zodo.ca/product">→ Product</a>
+          <a href="https://www.zodo.ca/#solutions">→ Solutions</a>
+          <a href="#">→ Integrations</a>
+          <a href="https://www.zodo.ca/pricing">→ Price</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Icons -->
+    <div class="footer-icons-section">
+      <img src="footer/message.svg" alt="Chat" class="message-icon">
+      <img src="footer/20.svg" alt="schedule" class="schedule-icon">
+      <img src="footer/flag.svg" alt="flagblue" class="flag-icon">
+      <img src="footer/calender.svg" alt="calender" class="calender-icon">
+      <img src="footer/bulb.svg" alt="idea" class="bulb-icon">
+      <img src="footer/bluetick.svg" alt="tick" class="bluetick-icon">
+      <img src="footer/blackclock.svg" alt="clock" class="blackclock-icon">
+      <img src="footer/glasshour.svg" alt="timer" class="glasshour-icon">
+      <img src="footer/realclock.svg" alt="whiteclock" class="realclock-icon">
+      <img src="footer/doublearrowblue.svg" alt="bluearrow" class="doublearrowblue-icon">
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026. All rights reserved.</span>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="pricing.js"></script></body>
+
+</html>

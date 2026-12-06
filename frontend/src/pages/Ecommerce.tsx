@@ -1,0 +1,2589 @@
+// src/pages/Ecommerce.tsx
+
+import React, { useState, useMemo, useEffect, useCallback } from "react";
+// import { Sidebar } from "@/components/Sidebar"; // Removed: global sidebar in App.tsx
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { FormAside } from "@/components/forms/FormShell";
+import { NotificationBell } from "@/components/NotificationBell";
+import { useWorkspaceProfile } from "@/components/useWorkspaceProfile";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/components/ui/use-toast";
+import { cn } from "@/lib/utils";
+import {
+  Bell,
+  Search,
+  Plus,
+  Filter,
+  Download,
+  Upload,
+  MoreVertical,
+  MoreHorizontal,
+  LayoutGrid,
+  List,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  Pencil,
+  Trash2,
+  Copy,
+  ExternalLink,
+  X,
+  Check,
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  Clock,
+  Calendar,
+  Star,
+  StarOff,
+  Heart,
+  ShoppingCart,
+  ShoppingBag,
+  Package,
+  PackageCheck,
+  PackageX,
+  Truck,
+  CreditCard,
+  DollarSign,
+  TrendingUp,
+  TrendingDown,
+  BarChart3,
+  PieChart,
+  Activity,
+  Users,
+  UserPlus,
+  Receipt,
+  Tag,
+  Tags,
+  Percent,
+  Gift,
+  Box,
+  Boxes,
+  ArchiveX,
+  RefreshCw,
+  Settings,
+  ArrowUpRight,
+  ArrowDownRight,
+  Sparkles,
+  Zap,
+  Image as ImageIcon,
+  FileText,
+  Layers,
+  Grid3X3,
+  BarChart2,
+  CircleDollarSign,
+  Wallet,
+  BadgePercent,
+  Store,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  getProducts as fetchProductsApi,
+  getOrders as fetchOrdersApi,
+  createProduct as createProductApi,
+  updateOrder as updateOrderApi,
+} from "@/features/ecommerce";
+
+// ============================================
+// TYPES
+// ============================================
+
+interface Product {
+  id: string;
+  name: string;
+  description: string;
+  sku: string;
+  category: string;
+  price: number;
+  comparePrice?: number;
+  cost: number;
+  stock: number;
+  lowStockThreshold: number;
+  status: "active" | "draft" | "archived";
+  images: string[];
+  variants?: ProductVariant[];
+  tags: string[];
+  sales: number;
+  revenue: number;
+  rating: number;
+  reviews: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ProductVariant {
+  id: string;
+  name: string;
+  sku: string;
+  price: number;
+  stock: number;
+  attributes: { [key: string]: string };
+}
+
+interface Order {
+  id: string;
+  orderNumber: string;
+  customer: {
+    id: string;
+    name: string;
+    email: string;
+    avatar?: string;
+  };
+  items: OrderItem[];
+  subtotal: number;
+  tax: number;
+  shipping: number;
+  discount: number;
+  total: number;
+  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+  paymentStatus: "pending" | "paid" | "failed" | "refunded";
+  paymentMethod: string;
+  shippingAddress: Address;
+  billingAddress: Address;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface OrderItem {
+  id: string;
+  productId: string;
+  productName: string;
+  productImage: string;
+  variant?: string;
+  quantity: number;
+  price: number;
+  total: number;
+}
+
+interface Address {
+  name: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  phone?: string;
+}
+
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  image?: string;
+  productCount: number;
+  parentId?: string;
+}
+
+interface Coupon {
+  id: string;
+  code: string;
+  type: "percentage" | "fixed" | "free_shipping";
+  value: number;
+  minPurchase?: number;
+  maxUses?: number;
+  usedCount: number;
+  startDate: string;
+  endDate: string;
+  status: "active" | "expired" | "disabled";
+}
+
+interface DashboardStats {
+  totalRevenue: number;
+  revenueChange: number;
+  totalOrders: number;
+  ordersChange: number;
+  averageOrderValue: number;
+  aovChange: number;
+  conversionRate: number;
+  conversionChange: number;
+  totalProducts: number;
+  lowStockProducts: number;
+  totalCustomers: number;
+  newCustomers: number;
+}
+
+// ============================================
+// DUMMY DATA
+// ============================================
+
+const dashboardStats: DashboardStats = {
+  totalRevenue: 125840.50,
+  revenueChange: 12.5,
+  totalOrders: 1248,
+  ordersChange: 8.3,
+  averageOrderValue: 100.83,
+  aovChange: 4.2,
+  conversionRate: 3.24,
+  conversionChange: -0.8,
+  totalProducts: 156,
+  lowStockProducts: 12,
+  totalCustomers: 3420,
+  newCustomers: 248,
+};
+
+const products: Product[] = [
+  {
+    id: "prod_001",
+    name: "Premium Wireless Headphones",
+    description: "High-quality wireless headphones with noise cancellation",
+    sku: "WH-PRO-001",
+    category: "Electronics",
+    price: 299.99,
+    comparePrice: 349.99,
+    cost: 150.00,
+    stock: 45,
+    lowStockThreshold: 10,
+    status: "active",
+    images: ["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200"],
+    tags: ["bestseller", "featured"],
+    sales: 234,
+    revenue: 70197.66,
+    rating: 4.8,
+    reviews: 156,
+    createdAt: "2024-01-15",
+    updatedAt: "2024-01-20",
+  },
+  {
+    id: "prod_002",
+    name: "Smart Watch Pro",
+    description: "Advanced smartwatch with health monitoring",
+    sku: "SW-PRO-001",
+    category: "Electronics",
+    price: 449.99,
+    comparePrice: 499.99,
+    cost: 220.00,
+    stock: 8,
+    lowStockThreshold: 15,
+    status: "active",
+    images: ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200"],
+    tags: ["new", "featured"],
+    sales: 89,
+    revenue: 40049.11,
+    rating: 4.9,
+    reviews: 67,
+    createdAt: "2024-01-10",
+    updatedAt: "2024-01-18",
+  },
+  {
+    id: "prod_003",
+    name: "Leather Messenger Bag",
+    description: "Genuine leather messenger bag for professionals",
+    sku: "BAG-LTH-001",
+    category: "Accessories",
+    price: 189.99,
+    cost: 75.00,
+    stock: 32,
+    lowStockThreshold: 10,
+    status: "active",
+    images: ["https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=200"],
+    tags: ["bestseller"],
+    sales: 156,
+    revenue: 29638.44,
+    rating: 4.6,
+    reviews: 89,
+    createdAt: "2024-01-05",
+    updatedAt: "2024-01-15",
+  },
+  {
+    id: "prod_004",
+    name: "Ergonomic Office Chair",
+    description: "Premium ergonomic chair for home office",
+    sku: "CHR-ERG-001",
+    category: "Furniture",
+    price: 599.99,
+    comparePrice: 699.99,
+    cost: 300.00,
+    stock: 3,
+    lowStockThreshold: 5,
+    status: "active",
+    images: ["https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=200"],
+    tags: ["sale"],
+    sales: 45,
+    revenue: 26999.55,
+    rating: 4.7,
+    reviews: 34,
+    createdAt: "2023-12-20",
+    updatedAt: "2024-01-10",
+  },
+  {
+    id: "prod_005",
+    name: "Minimalist Desk Lamp",
+    description: "Modern LED desk lamp with adjustable brightness",
+    sku: "LMP-DSK-001",
+    category: "Home & Office",
+    price: 79.99,
+    cost: 30.00,
+    stock: 67,
+    lowStockThreshold: 20,
+    status: "active",
+    images: ["https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=200"],
+    tags: [],
+    sales: 312,
+    revenue: 24956.88,
+    rating: 4.5,
+    reviews: 198,
+    createdAt: "2023-11-15",
+    updatedAt: "2024-01-05",
+  },
+  {
+    id: "prod_006",
+    name: "Wireless Keyboard & Mouse Set",
+    description: "Slim wireless keyboard and mouse combo",
+    sku: "KB-WL-001",
+    category: "Electronics",
+    price: 89.99,
+    comparePrice: 109.99,
+    cost: 40.00,
+    stock: 0,
+    lowStockThreshold: 15,
+    status: "active",
+    images: ["https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=200"],
+    tags: ["sale"],
+    sales: 189,
+    revenue: 17008.11,
+    rating: 4.4,
+    reviews: 123,
+    createdAt: "2023-10-20",
+    updatedAt: "2024-01-02",
+  },
+];
+
+const orders: Order[] = [
+  {
+    id: "ord_001",
+    orderNumber: "ORD-2024-001248",
+    customer: {
+      id: "cust_001",
+      name: "John Smith",
+      email: "john.smith@email.com",
+      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100",
+    },
+    items: [
+      {
+        id: "item_001",
+        productId: "prod_001",
+        productName: "Premium Wireless Headphones",
+        productImage: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100",
+        quantity: 1,
+        price: 299.99,
+        total: 299.99,
+      },
+      {
+        id: "item_002",
+        productId: "prod_005",
+        productName: "Minimalist Desk Lamp",
+        productImage: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=100",
+        quantity: 2,
+        price: 79.99,
+        total: 159.98,
+      },
+    ],
+    subtotal: 459.97,
+    tax: 41.40,
+    shipping: 0,
+    discount: 45.99,
+    total: 455.38,
+    status: "processing",
+    paymentStatus: "paid",
+    paymentMethod: "Credit Card",
+    shippingAddress: {
+      name: "John Smith",
+      line1: "123 Main Street",
+      line2: "Apt 4B",
+      city: "New York",
+      state: "NY",
+      postalCode: "10001",
+      country: "USA",
+      phone: "+1 (555) 123-4567",
+    },
+    billingAddress: {
+      name: "John Smith",
+      line1: "123 Main Street",
+      line2: "Apt 4B",
+      city: "New York",
+      state: "NY",
+      postalCode: "10001",
+      country: "USA",
+    },
+    createdAt: "2024-01-20T10:30:00Z",
+    updatedAt: "2024-01-20T14:45:00Z",
+  },
+  {
+    id: "ord_002",
+    orderNumber: "ORD-2024-001247",
+    customer: {
+      id: "cust_002",
+      name: "Sarah Johnson",
+      email: "sarah.j@email.com",
+      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100",
+    },
+    items: [
+      {
+        id: "item_003",
+        productId: "prod_002",
+        productName: "Smart Watch Pro",
+        productImage: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100",
+        quantity: 1,
+        price: 449.99,
+        total: 449.99,
+      },
+    ],
+    subtotal: 449.99,
+    tax: 40.50,
+    shipping: 9.99,
+    discount: 0,
+    total: 500.48,
+    status: "shipped",
+    paymentStatus: "paid",
+    paymentMethod: "PayPal",
+    shippingAddress: {
+      name: "Sarah Johnson",
+      line1: "456 Oak Avenue",
+      city: "Los Angeles",
+      state: "CA",
+      postalCode: "90001",
+      country: "USA",
+    },
+    billingAddress: {
+      name: "Sarah Johnson",
+      line1: "456 Oak Avenue",
+      city: "Los Angeles",
+      state: "CA",
+      postalCode: "90001",
+      country: "USA",
+    },
+    createdAt: "2024-01-19T15:20:00Z",
+    updatedAt: "2024-01-20T09:00:00Z",
+  },
+  {
+    id: "ord_003",
+    orderNumber: "ORD-2024-001246",
+    customer: {
+      id: "cust_003",
+      name: "Michael Brown",
+      email: "m.brown@email.com",
+    },
+    items: [
+      {
+        id: "item_004",
+        productId: "prod_003",
+        productName: "Leather Messenger Bag",
+        productImage: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100",
+        quantity: 1,
+        price: 189.99,
+        total: 189.99,
+      },
+    ],
+    subtotal: 189.99,
+    tax: 17.10,
+    shipping: 12.99,
+    discount: 19.00,
+    total: 201.08,
+    status: "delivered",
+    paymentStatus: "paid",
+    paymentMethod: "Credit Card",
+    shippingAddress: {
+      name: "Michael Brown",
+      line1: "789 Pine Street",
+      city: "Chicago",
+      state: "IL",
+      postalCode: "60601",
+      country: "USA",
+    },
+    billingAddress: {
+      name: "Michael Brown",
+      line1: "789 Pine Street",
+      city: "Chicago",
+      state: "IL",
+      postalCode: "60601",
+      country: "USA",
+    },
+    createdAt: "2024-01-18T11:45:00Z",
+    updatedAt: "2024-01-20T16:30:00Z",
+  },
+  {
+    id: "ord_004",
+    orderNumber: "ORD-2024-001245",
+    customer: {
+      id: "cust_004",
+      name: "Emily Davis",
+      email: "emily.d@email.com",
+      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100",
+    },
+    items: [
+      {
+        id: "item_005",
+        productId: "prod_004",
+        productName: "Ergonomic Office Chair",
+        productImage: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=100",
+        quantity: 1,
+        price: 599.99,
+        total: 599.99,
+      },
+    ],
+    subtotal: 599.99,
+    tax: 54.00,
+    shipping: 0,
+    discount: 100.00,
+    total: 553.99,
+    status: "pending",
+    paymentStatus: "pending",
+    paymentMethod: "Bank Transfer",
+    shippingAddress: {
+      name: "Emily Davis",
+      line1: "321 Elm Road",
+      city: "Houston",
+      state: "TX",
+      postalCode: "77001",
+      country: "USA",
+    },
+    billingAddress: {
+      name: "Emily Davis",
+      line1: "321 Elm Road",
+      city: "Houston",
+      state: "TX",
+      postalCode: "77001",
+      country: "USA",
+    },
+    createdAt: "2024-01-20T08:15:00Z",
+    updatedAt: "2024-01-20T08:15:00Z",
+  },
+  {
+    id: "ord_005",
+    orderNumber: "ORD-2024-001244",
+    customer: {
+      id: "cust_005",
+      name: "David Wilson",
+      email: "d.wilson@email.com",
+    },
+    items: [
+      {
+        id: "item_006",
+        productId: "prod_006",
+        productName: "Wireless Keyboard & Mouse Set",
+        productImage: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=100",
+        quantity: 3,
+        price: 89.99,
+        total: 269.97,
+      },
+    ],
+    subtotal: 269.97,
+    tax: 24.30,
+    shipping: 9.99,
+    discount: 0,
+    total: 304.26,
+    status: "cancelled",
+    paymentStatus: "refunded",
+    paymentMethod: "Credit Card",
+    shippingAddress: {
+      name: "David Wilson",
+      line1: "654 Maple Drive",
+      city: "Seattle",
+      state: "WA",
+      postalCode: "98101",
+      country: "USA",
+    },
+    billingAddress: {
+      name: "David Wilson",
+      line1: "654 Maple Drive",
+      city: "Seattle",
+      state: "WA",
+      postalCode: "98101",
+      country: "USA",
+    },
+    notes: "Customer requested cancellation due to change in requirements",
+    createdAt: "2024-01-17T14:00:00Z",
+    updatedAt: "2024-01-18T10:30:00Z",
+  },
+];
+
+const categories: Category[] = [
+  { id: "cat_001", name: "Electronics", slug: "electronics", productCount: 45, image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=200" },
+  { id: "cat_002", name: "Accessories", slug: "accessories", productCount: 32, image: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=200" },
+  { id: "cat_003", name: "Furniture", slug: "furniture", productCount: 28, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200" },
+  { id: "cat_004", name: "Home & Office", slug: "home-office", productCount: 51, image: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=200" },
+];
+
+const coupons: Coupon[] = [
+  { id: "coup_001", code: "WELCOME20", type: "percentage", value: 20, minPurchase: 50, maxUses: 1000, usedCount: 456, startDate: "2024-01-01", endDate: "2024-03-31", status: "active" },
+  { id: "coup_002", code: "SAVE50", type: "fixed", value: 50, minPurchase: 200, maxUses: 500, usedCount: 123, startDate: "2024-01-15", endDate: "2024-02-15", status: "active" },
+  { id: "coup_003", code: "FREESHIP", type: "free_shipping", value: 0, minPurchase: 100, maxUses: undefined, usedCount: 789, startDate: "2024-01-01", endDate: "2024-12-31", status: "active" },
+];
+
+const revenueData = [
+  { month: "Jan", revenue: 45000, orders: 312 },
+  { month: "Feb", revenue: 52000, orders: 356 },
+  { month: "Mar", revenue: 48000, orders: 334 },
+  { month: "Apr", revenue: 61000, orders: 412 },
+  { month: "May", revenue: 55000, orders: 378 },
+  { month: "Jun", revenue: 67000, orders: 445 },
+  { month: "Jul", revenue: 72000, orders: 489 },
+];
+
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
+
+const formatCurrency = (amount: number): string => {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(amount);
+};
+
+const formatNumber = (num: number): string => {
+  if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
+  if (num >= 1000) return (num / 1000).toFixed(1) + "K";
+  return num.toString();
+};
+
+const getStatusColor = (status: string) => {
+  switch (status) {
+    case "active":
+    case "delivered":
+    case "paid":
+      return { bg: "bg-green-50", text: "text-green-600", dot: "bg-green-500" };
+    case "processing":
+    case "shipped":
+      return { bg: "bg-blue-50", text: "text-primary", dot: "bg-primary" };
+    case "pending":
+      return { bg: "bg-yellow-50", text: "text-yellow-600", dot: "bg-yellow-500" };
+    case "cancelled":
+    case "failed":
+    case "archived":
+      return { bg: "bg-red-50", text: "text-red-600", dot: "bg-red-500" };
+    case "refunded":
+      return { bg: "bg-purple-50", text: "text-purple-600", dot: "bg-purple-500" };
+    case "draft":
+      return { bg: "bg-soft", text: "text-ink-2", dot: "bg-soft0" };
+    case "expired":
+    case "disabled":
+      return { bg: "bg-white/5", text: "text-muted-foreground", dot: "bg-slate-400" };
+    default:
+      return { bg: "bg-soft", text: "text-ink-2", dot: "bg-soft0" };
+  }
+};
+
+const getInitials = (name: string) => {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+};
+
+const getRelativeTime = (dateString: string): string => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+  if (diffInSeconds < 60) return "Just now";
+  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
+  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
+  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
+  return date.toLocaleDateString();
+};
+
+// ============================================
+// STAT CARD COMPONENT
+// ============================================
+
+const StatCard = ({
+  title,
+  value,
+  change,
+  changeLabel,
+  icon: Icon,
+  color,
+  prefix = "",
+  delay = 0,
+}: {
+  title: string;
+  value: string | number;
+  change?: number;
+  changeLabel?: string;
+  icon: LucideIcon;
+  color: "teal" | "gold" | "navy" | "purple" | "green" | "blue" | "red";
+  prefix?: string;
+  delay?: number;
+}) => {
+  const colorClasses = {
+    teal: { bg: "bg-primary", light: "bg-primary/10", text: "text-primary" },
+    gold: { bg: "bg-warning", light: "bg-warning/10", text: "text-warning-ink" },
+    navy: { bg: "bg-soft", light: "bg-soft/10", text: "text-foreground" },
+    purple: { bg: "bg-purple-500", light: "bg-purple-500/10", text: "text-purple-500" },
+    green: { bg: "bg-green-500", light: "bg-green-500/10", text: "text-green-500" },
+    blue: { bg: "bg-primary", light: "bg-primary/10", text: "text-blue-500" },
+    red: { bg: "bg-red-500", light: "bg-red-500/10", text: "text-red-500" },
+  };
+
+  const colors = colorClasses[color];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay }}
+      whileHover={{ y: -4 }}
+      className="relative bg-card rounded-md p-5 border border-[rgba(15,23,42,0.06)] hover:border-primary/30 hover:shadow-lg  transition-all overflow-hidden group"
+    >
+      <div className={cn("absolute -right-4 -top-4 w-20 h-20 rounded-full opacity-10 group-hover:opacity-20 transition-all", colors.bg)} />
+
+      <div className="relative flex items-start justify-between">
+        <div>
+          <p className="text-sm text-muted-foreground mb-1">{title}</p>
+          <p className="text-xl sm:text-2xl font-bold text-foreground">
+            {prefix}{typeof value === 'number' ? formatNumber(value) : value}
+          </p>
+          {change !== undefined && (
+            <div className="flex items-center gap-1 mt-2">
+              {change >= 0 ? (
+                <ArrowUpRight size={14} className="text-green-500" />
+              ) : (
+                <ArrowDownRight size={14} className="text-red-500" />
+              )}
+              <span className={cn("text-xs font-semibold", change >= 0 ? "text-green-600" : "text-red-600")}>
+                {Math.abs(change)}%
+              </span>
+              {changeLabel && <span className="text-xs text-ink-2">{changeLabel}</span>}
+            </div>
+          )}
+        </div>
+        <div className={cn("w-12 h-12 rounded-md flex items-center justify-center", colors.light)}>
+          <Icon size={22} className={colors.text} />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// ============================================
+// PRODUCT CARD COMPONENT
+// ============================================
+
+const ProductCard = ({
+  product,
+  onView,
+  onEdit,
+  onDelete,
+  delay = 0,
+}: {
+  product: Product;
+  onView: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  delay?: number;
+}) => {
+  const statusColors = getStatusColor(product.status);
+  const isLowStock = product.stock <= product.lowStockThreshold;
+  const isOutOfStock = product.stock === 0;
+  const discount = product.comparePrice
+    ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
+    : 0;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay }}
+      whileHover={{ y: -4 }}
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-primary/30 hover:shadow-lg  transition-all group"
+    >
+      {/* Image */}
+      <div className="relative h-48 bg-white/5">
+        {product.images[0] ? (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <Package size={48} className="text-ink-2" />
+          </div>
+        )}
+
+        {/* Badges */}
+        <div className="absolute top-3 left-3 flex flex-col gap-2">
+          {discount > 0 && (
+            <span className="px-2 py-1 rounded-md bg-red-500 text-foreground text-xs font-bold">
+              -{discount}%
+            </span>
+          )}
+          {product.tags.includes("bestseller") && (
+            <span className="px-2 py-1 rounded-md bg-warning text-foreground text-xs font-bold">
+              Bestseller
+            </span>
+          )}
+          {product.tags.includes("new") && (
+            <span className="px-2 py-1 rounded-md bg-primary text-white text-xs font-bold">
+              New
+            </span>
+          )}
+        </div>
+
+        {/* Stock Warning */}
+        {isOutOfStock && (
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <span className="px-4 py-2 bg-red-500 text-foreground font-bold rounded-md">
+              Out of Stock
+            </span>
+          </div>
+        )}
+
+        {/* Quick Actions */}
+        <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 rounded-md bg-white/90 backdrop-blur-sm hover:bg-card"
+              >
+                <MoreHorizontal size={16} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-md">
+              <DropdownMenuItem onClick={onView} className="rounded-md">
+                <Eye size={14} className="mr-2" /> View Details
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={onEdit} className="rounded-md">
+                <Pencil size={14} className="mr-2" /> Edit Product
+              </DropdownMenuItem>
+              <DropdownMenuItem className="rounded-md">
+                <Copy size={14} className="mr-2" /> Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onDelete} className="rounded-md text-red-600 focus:text-red-600">
+                <Trash2 size={14} className="mr-2" /> Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <p className="text-xs text-ink-2 mb-1">{product.category}</p>
+            <h3 className="font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+              {product.name}
+            </h3>
+          </div>
+          <span className={cn("px-2 py-0.5 rounded-md text-xs font-medium", statusColors.bg, statusColors.text)}>
+            {product.status}
+          </span>
+        </div>
+
+        {/* SKU */}
+        <p className="text-xs text-ink-2 mb-3">SKU: {product.sku}</p>
+
+        {/* Price */}
+        <div className="flex items-baseline gap-2 mb-3">
+          <span className="text-lg font-bold text-foreground">{formatCurrency(product.price)}</span>
+          {product.comparePrice && (
+            <span className="text-sm text-ink-2 line-through">{formatCurrency(product.comparePrice)}</span>
+          )}
+        </div>
+
+        {/* Stats Row */}
+        <div className="flex items-center justify-between pt-3 border-t border-[rgba(15,23,42,0.06)]">
+          <div className="flex items-center gap-1">
+            <Star size={14} className="text-warning-ink fill-[#FBBF24]" />
+            <span className="text-sm font-medium text-foreground">{product.rating}</span>
+            <span className="text-xs text-ink-2">({product.reviews})</span>
+          </div>
+          <div className={cn(
+            "flex items-center gap-1 text-xs font-medium",
+            isOutOfStock ? "text-red-500" : isLowStock ? "text-yellow-600" : "text-muted-foreground"
+          )}>
+            <Box size={14} />
+            {isOutOfStock ? "Out of stock" : `${product.stock} in stock`}
+          </div>
+        </div>
+
+        {/* Low Stock Warning */}
+        {isLowStock && !isOutOfStock && (
+          <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-md bg-yellow-50 text-yellow-700">
+            <AlertTriangle size={14} />
+            <span className="text-xs font-medium">Low stock alert</span>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
+// ============================================
+// ORDER ROW COMPONENT
+// ============================================
+
+const OrderRow = ({
+  order,
+  onView,
+  onUpdateStatus,
+}: {
+  order: Order;
+  onView: () => void;
+  onUpdateStatus: (status: Order["status"]) => void;
+}) => {
+  const statusColors = getStatusColor(order.status);
+  const paymentColors = getStatusColor(order.paymentStatus);
+
+  return (
+    <TableRow className="group hover:bg-soft">
+      <TableCell>
+        <div className="flex items-center gap-3">
+          <Checkbox className="data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
+          <div>
+            <p className="font-semibold text-foreground">{order.orderNumber}</p>
+            <p className="text-xs text-ink-2">{getRelativeTime(order.createdAt)}</p>
+          </div>
+        </div>
+      </TableCell>
+      <TableCell>
+        <div className="flex items-center gap-3">
+          {order.customer.avatar ? (
+            <img
+              src={order.customer.avatar}
+              alt={order.customer.name}
+              className="w-8 h-8 rounded-md object-cover"
+            />
+          ) : (
+            <div className="w-8 h-8 rounded-md bg-soft flex items-center justify-center text-foreground text-xs font-bold">
+              {getInitials(order.customer.name)}
+            </div>
+          )}
+          <div>
+            <p className="font-medium text-foreground">{order.customer.name}</p>
+            <p className="text-xs text-ink-2">{order.customer.email}</p>
+          </div>
+        </div>
+      </TableCell>
+      <TableCell>
+        <div className="flex items-center gap-2">
+          <div className="flex -space-x-2">
+            {order.items.slice(0, 3).map((item, i) => (
+              <img
+                key={item.id}
+                src={item.productImage}
+                alt={item.productName}
+                className="w-8 h-8 rounded-md border-2 border-white object-cover"
+              />
+            ))}
+          </div>
+          <span className="text-sm text-muted-foreground">
+            {order.items.length} item{order.items.length > 1 ? "s" : ""}
+          </span>
+        </div>
+      </TableCell>
+      <TableCell>
+        <span className="font-semibold text-foreground">{formatCurrency(order.total)}</span>
+      </TableCell>
+      <TableCell>
+        <span className={cn(
+          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium",
+          statusColors.bg, statusColors.text
+        )}>
+          <span className={cn("w-1.5 h-1.5 rounded-full", statusColors.dot)} />
+          {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+        </span>
+      </TableCell>
+      <TableCell>
+        <span className={cn(
+          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium",
+          paymentColors.bg, paymentColors.text
+        )}>
+          {order.paymentStatus === "paid" && <CheckCircle2 size={12} />}
+          {order.paymentStatus === "pending" && <Clock size={12} />}
+          {order.paymentStatus === "failed" && <AlertCircle size={12} />}
+          {order.paymentStatus.charAt(0).toUpperCase() + order.paymentStatus.slice(1)}
+        </span>
+      </TableCell>
+      <TableCell>
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md" onClick={onView}>
+            <Eye size={16} className="text-ink-2" />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
+                <MoreVertical size={16} className="text-ink-2" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-md">
+              <DropdownMenuItem onClick={onView} className="rounded-md">
+                <Eye size={14} className="mr-2" /> View Details
+              </DropdownMenuItem>
+              <DropdownMenuItem className="rounded-md">
+                <FileText size={14} className="mr-2" /> Print Invoice
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onUpdateStatus("processing")} className="rounded-md">
+                <RefreshCw size={14} className="mr-2" /> Mark Processing
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onUpdateStatus("shipped")} className="rounded-md">
+                <Truck size={14} className="mr-2" /> Mark Shipped
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onUpdateStatus("delivered")} className="rounded-md">
+                <PackageCheck size={14} className="mr-2" /> Mark Delivered
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onUpdateStatus("cancelled")} className="rounded-md text-red-600 focus:text-red-600">
+                <PackageX size={14} className="mr-2" /> Cancel Order
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+};
+
+// ============================================
+// TOP PRODUCTS TABLE
+// ============================================
+
+const TopProductsTable = ({ products }: { products: Product[] }) => {
+  const topProducts = [...products].sort((a, b) => b.revenue - a.revenue).slice(0, 5);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3 }}
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+    >
+      <div className="p-5 border-b border-[rgba(15,23,42,0.06)]">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-semibold text-foreground">Top Selling Products</h3>
+            <p className="text-sm text-muted-foreground">Best performers this month</p>
+          </div>
+          <Button variant="ghost" size="sm" className="rounded-md text-primary">
+            View All <ChevronRight size={14} className="ml-1" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="divide-y divide-[rgba(15,23,42,0.06)]">
+        {topProducts.map((product, index) => (
+          <div key={product.id} className="flex items-center gap-4 p-4 hover:bg-soft transition-colors">
+            <span className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-xs font-bold text-muted-foreground">
+              {index + 1}
+            </span>
+            <img
+              src={product.images[0]}
+              alt={product.name}
+              className="w-12 h-12 rounded-md object-cover"
+            />
+            <div className="flex-1 min-w-0">
+              <p className="font-medium text-foreground truncate">{product.name}</p>
+              <p className="text-sm text-muted-foreground">{product.sales} sales</p>
+            </div>
+            <div className="text-right">
+              <p className="font-semibold text-foreground">{formatCurrency(product.revenue)}</p>
+              <p className="text-xs text-ink-2">Revenue</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+// ============================================
+// RECENT ORDERS TABLE
+// ============================================
+
+const RecentOrdersTable = ({ orders }: { orders: Order[] }) => {
+  const recentOrders = [...orders].slice(0, 5);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.4 }}
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+    >
+      <div className="p-5 border-b border-[rgba(15,23,42,0.06)]">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-semibold text-foreground">Recent Orders</h3>
+            <p className="text-sm text-muted-foreground">Latest transactions</p>
+          </div>
+          <Button variant="ghost" size="sm" className="rounded-md text-primary">
+            View All <ChevronRight size={14} className="ml-1" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="divide-y divide-[rgba(15,23,42,0.06)]">
+        {recentOrders.map((order) => {
+          const statusColors = getStatusColor(order.status);
+          return (
+            <div key={order.id} className="flex items-center gap-4 p-4 hover:bg-soft transition-colors">
+              <div className="flex items-center gap-3 flex-1">
+                {order.customer.avatar ? (
+                  <img
+                    src={order.customer.avatar}
+                    alt={order.customer.name}
+                    className="w-10 h-10 rounded-md object-cover"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-md bg-soft flex items-center justify-center text-foreground text-sm font-bold">
+                    {getInitials(order.customer.name)}
+                  </div>
+                )}
+                <div>
+                  <p className="font-medium text-foreground">{order.customer.name}</p>
+                  <p className="text-sm text-muted-foreground">{order.orderNumber}</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="font-semibold text-foreground">{formatCurrency(order.total)}</p>
+                <span className={cn(
+                  "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium",
+                  statusColors.bg, statusColors.text
+                )}>
+                  <span className={cn("w-1 h-1 rounded-full", statusColors.dot)} />
+                  {order.status}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+};
+
+// ============================================
+// LOW STOCK ALERT COMPONENT
+// ============================================
+
+const LowStockAlert = ({ products }: { products: Product[] }) => {
+  const lowStockProducts = products.filter(p => p.stock <= p.lowStockThreshold && p.stock > 0);
+  const outOfStockProducts = products.filter(p => p.stock === 0);
+
+  if (lowStockProducts.length === 0 && outOfStockProducts.length === 0) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.5 }}
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden"
+    >
+      <div className="p-5 border-b border-[rgba(15,23,42,0.06)] bg-red-50">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-md bg-red-100 flex items-center justify-center">
+            <AlertTriangle size={20} className="text-red-500" />
+          </div>
+          <div>
+            <h3 className="font-semibold text-foreground">Inventory Alerts</h3>
+            <p className="text-sm text-muted-foreground">
+              {outOfStockProducts.length} out of stock, {lowStockProducts.length} low stock
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="divide-y divide-[rgba(15,23,42,0.06)] max-h-[300px] overflow-y-auto">
+        {outOfStockProducts.map((product) => (
+          <div key={product.id} className="flex items-center gap-4 p-4 bg-red-50/50">
+            <img
+              src={product.images[0]}
+              alt={product.name}
+              className="w-10 h-10 rounded-md object-cover"
+            />
+            <div className="flex-1 min-w-0">
+              <p className="font-medium text-foreground truncate">{product.name}</p>
+              <p className="text-xs text-red-500 font-semibold">Out of Stock</p>
+            </div>
+            <Button size="sm" variant="outline" className="rounded-md text-red-500 border-red-200 hover:bg-red-50">
+              Restock
+            </Button>
+          </div>
+        ))}
+        {lowStockProducts.map((product) => (
+          <div key={product.id} className="flex items-center gap-4 p-4">
+            <img
+              src={product.images[0]}
+              alt={product.name}
+              className="w-10 h-10 rounded-md object-cover"
+            />
+            <div className="flex-1 min-w-0">
+              <p className="font-medium text-foreground truncate">{product.name}</p>
+              <p className="text-xs text-yellow-600 font-semibold">{product.stock} left in stock</p>
+            </div>
+            <Button size="sm" variant="outline" className="rounded-md">
+              Restock
+            </Button>
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+// ============================================
+// REVENUE CHART COMPONENT
+// ============================================
+
+const RevenueChart = () => {
+  const maxRevenue = Math.max(...revenueData.map(d => d.revenue));
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 }}
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] p-5"
+    >
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h3 className="font-semibold text-foreground">Revenue Overview</h3>
+          <p className="text-sm text-muted-foreground">Monthly revenue performance</p>
+        </div>
+        <Select defaultValue="7months">
+          <SelectTrigger className="w-40 h-9 rounded-md border-[rgba(15,23,42,0.06)]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="rounded-md">
+            <SelectItem value="7days">Last 7 Days</SelectItem>
+            <SelectItem value="30days">Last 30 Days</SelectItem>
+            <SelectItem value="7months">Last 7 Months</SelectItem>
+            <SelectItem value="1year">This Year</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Simple Bar Chart */}
+      <div className="flex items-end justify-between gap-3 h-48">
+        {revenueData.map((data, index) => (
+          <div key={data.month} className="flex-1 flex flex-col items-center gap-2">
+            <motion.div
+              initial={{ height: 0 }}
+              animate={{ height: `${(data.revenue / maxRevenue) * 100}%` }}
+              transition={{ delay: 0.1 * index, duration: 0.5 }}
+              className="w-full bg-primary rounded-t-lg relative group cursor-pointer"
+            >
+              <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-soft text-foreground px-2 py-1 rounded-md text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                {formatCurrency(data.revenue)}
+              </div>
+            </motion.div>
+            <span className="text-xs text-muted-foreground">{data.month}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Summary */}
+      <div className="flex items-center justify-between mt-6 pt-4 border-t border-[rgba(15,23,42,0.06)]">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-primary" />
+            <span className="text-sm text-ink-2">Revenue</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-warning" />
+            <span className="text-sm text-ink-2">Orders</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-1 text-green-600 text-sm font-semibold">
+          <TrendingUp size={14} />
+          +12.5% vs last period
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// ============================================
+// CATEGORY CARD COMPONENT
+// ============================================
+
+const CategoryCard = ({
+  category,
+  delay = 0,
+}: {
+  category: Category;
+  delay?: number;
+}) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay }}
+      whileHover={{ y: -4 }}
+      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-primary/30 hover:shadow-lg  transition-all cursor-pointer group"
+    >
+      <div className="relative h-32">
+        {category.image ? (
+          <img
+            src={category.image}
+            alt={category.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <div className="w-full h-full bg-soft flex items-center justify-center">
+            <Grid3X3 size={32} className="text-ink-2" />
+          </div>
+        )}
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute bottom-3 left-3 right-3">
+          <h3 className="font-semibold text-foreground">{category.name}</h3>
+          <p className="text-xs text-foreground/80">{category.productCount} products</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// ============================================
+// ADD PRODUCT DIALOG
+// ============================================
+
+const AddProductDialog = ({
+  isOpen,
+  onClose,
+  onSubmit,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (product: Partial<Product>) => void;
+}) => {
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    sku: "",
+    category: "",
+    price: "",
+    comparePrice: "",
+    cost: "",
+    stock: "",
+    status: "draft" as Product["status"],
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit({
+      ...formData,
+      price: parseFloat(formData.price) || 0,
+      comparePrice: parseFloat(formData.comparePrice) || undefined,
+      cost: parseFloat(formData.cost) || 0,
+      stock: parseInt(formData.stock) || 0,
+    });
+    onClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="zf-dialog zf-scope zf-md p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+        <div className="zf-header">
+          <div className="zf-header-icon"><Package size={20} /></div>
+          <DialogHeader className="zf-header-text">
+            <DialogTitle className="zf-header-title">Add New Product</DialogTitle>
+            <DialogDescription className="zf-header-desc">
+              Add a new product to your inventory
+            </DialogDescription>
+          </DialogHeader>
+        </div>
+
+        <form onSubmit={handleSubmit} className="zf-body space-y-5">
+          {/* Product Images */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-ink-2">Product Images</Label>
+            <div className="border-2 border-dashed border-[rgba(15,23,42,0.06)] rounded-md p-8 text-center hover:border-primary transition-colors cursor-pointer">
+              <div className="w-12 h-12 mx-auto mb-3 rounded-md bg-white/5 flex items-center justify-center">
+                <ImageIcon size={24} className="text-ink-2" />
+              </div>
+              <p className="text-sm text-ink-2 mb-1">Click to upload or drag and drop</p>
+              <p className="text-xs text-ink-2">PNG, JPG up to 10MB</p>
+            </div>
+          </div>
+
+          {/* Product Name */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-ink-2">
+              Product Name <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="Enter product name"
+              required
+              className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+
+          {/* Description */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-ink-2">Description</Label>
+            <Textarea
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              placeholder="Enter product description"
+              rows={3}
+              className="rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+            />
+          </div>
+
+          {/* SKU & Category */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-ink-2">SKU</Label>
+              <Input
+                value={formData.sku}
+                onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                placeholder="e.g., PROD-001"
+                className="h-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-ink-2">Category</Label>
+              <Select
+                value={formData.category}
+                onValueChange={(val) => setFormData({ ...formData, category: val })}
+              >
+                <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)]">
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent className="rounded-md">
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.slug} className="rounded-md">
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Pricing */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium text-ink-2">Pricing</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">
+                  Price <span className="text-red-500">*</span>
+                </Label>
+                <div className="relative">
+                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    placeholder="0.00"
+                    required
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">Compare Price</Label>
+                <div className="relative">
+                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={formData.comparePrice}
+                    onChange={(e) => setFormData({ ...formData, comparePrice: e.target.value })}
+                    placeholder="0.00"
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">Cost</Label>
+                <div className="relative">
+                  <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={formData.cost}
+                    onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
+                    placeholder="0.00"
+                    className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Inventory */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-ink-2">Stock Quantity</Label>
+              <div className="relative">
+                <Box size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
+                <Input
+                  type="number"
+                  value={formData.stock}
+                  onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                  placeholder="0"
+                  className="h-11 pl-9 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-ink-2">Status</Label>
+              <Select
+                value={formData.status}
+                onValueChange={(val) => setFormData({ ...formData, status: val as Product["status"] })}
+              >
+                <SelectTrigger className="h-11 rounded-md border-[rgba(15,23,42,0.06)]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-md">
+                  <SelectItem value="draft" className="rounded-md">Draft</SelectItem>
+                  <SelectItem value="active" className="rounded-md">Active</SelectItem>
+                  <SelectItem value="archived" className="rounded-md">Archived</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="zf-footer">
+            <Button type="button" data-zf-secondary onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              data-zf-primary
+            >
+              <Plus size={16} className="mr-2" />
+              Add Product
+            </Button>
+          </div>
+        </form>
+          </div>
+          <FormAside variant="invoice" title="Sell more, faster" caption="List products with pricing, stock, and images in one place." />
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ============================================
+// ORDER DETAILS DIALOG
+// ============================================
+
+const OrderDetailsDialog = ({
+  isOpen,
+  onClose,
+  order,
+  onUpdateStatus,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  order: Order | null;
+  onUpdateStatus: (status: Order["status"]) => void;
+}) => {
+  if (!order) return null;
+
+  const statusTone =
+    order.status === "delivered"
+      ? "tone-green"
+      : order.status === "cancelled"
+        ? "tone-red"
+        : order.status === "shipped"
+          ? "tone-cyan"
+          : order.status === "processing"
+            ? "tone-blue"
+            : "tone-amber";
+  const paymentTone =
+    order.paymentStatus === "paid"
+      ? "tone-green"
+      : order.paymentStatus === "refunded"
+        ? "tone-red"
+        : "tone-amber";
+
+  const statusSteps = [
+    { key: "pending", label: "Pending", icon: Clock },
+    { key: "processing", label: "Processing", icon: RefreshCw },
+    { key: "shipped", label: "Shipped", icon: Truck },
+    { key: "delivered", label: "Delivered", icon: PackageCheck },
+  ];
+
+  const currentStepIndex = statusSteps.findIndex((s) => s.key === order.status);
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="zf-dialog sm:max-w-[920px] p-0 overflow-hidden">
+        <div className="zf-split">
+          <div className="zf-split-main">
+            <div className="zf-header">
+              <div className="zf-header-icon">
+                <ShoppingBag size={20} />
+              </div>
+              <DialogHeader className="zf-header-text">
+                <DialogTitle className="zf-header-title">Order {order.orderNumber}</DialogTitle>
+                <DialogDescription className="zf-header-desc">
+                  Placed on {new Date(order.createdAt).toLocaleDateString("en-US", {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="zf-header-badges">
+                <span className={cn("zf-badge capitalize", statusTone)}>
+                  <span className="zf-dot" style={{ backgroundColor: "currentColor" }} />
+                  {order.status}
+                </span>
+              </div>
+            </div>
+
+            <div className="zf-body">
+              {/* Order Status Timeline */}
+              {order.status !== "cancelled" && order.status !== "refunded" && (
+                <div className="zf-detail-rec">
+                  <h4 className="font-semibold text-foreground mb-4">Order Progress</h4>
+                  <div className="flex items-center justify-between">
+                    {statusSteps.map((step, index) => {
+                      const StepIcon = step.icon;
+                      const isCompleted = index <= currentStepIndex;
+
+                      return (
+                        <React.Fragment key={step.key}>
+                          <div className="flex flex-col items-center">
+                            <div className={cn(
+                              "w-12 h-12 rounded-md flex items-center justify-center mb-2 transition-all",
+                              isCompleted
+                                ? "bg-primary text-white"
+                                : "bg-slate-200 text-ink-2"
+                            )}>
+                              <StepIcon size={20} />
+                            </div>
+                            <span className={cn(
+                              "text-xs font-medium",
+                              isCompleted ? "text-primary" : "text-ink-2"
+                            )}>
+                              {step.label}
+                            </span>
+                          </div>
+                          {index < statusSteps.length - 1 && (
+                            <div className={cn(
+                              "flex-1 h-1 rounded-full mx-2",
+                              index < currentStepIndex ? "bg-primary" : "bg-slate-200"
+                            )} />
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Customer Information */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-cyan">
+                  <Users size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Customer</p>
+                  <div className="zf-detail-person mt-1">
+                    {order.customer.avatar ? (
+                      <img
+                        src={order.customer.avatar}
+                        alt={order.customer.name}
+                        className="zf-header-avatar"
+                        style={{ width: 32, height: 32 }}
+                      />
+                    ) : (
+                      <span className="zf-detail-chip" style={{ width: 32, height: 32, borderRadius: 999, fontSize: 11 }}>
+                        {getInitials(order.customer.name)}
+                      </span>
+                    )}
+                    <div className="zf-detail-main">
+                      <p className="zf-detail-title">{order.customer.name}</p>
+                      <p className="zf-detail-sub">{order.customer.email}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Shipping Address */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-green">
+                  <Truck size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Shipping Address</p>
+                  <p className="zf-detail-sub font-medium">{order.shippingAddress.name}</p>
+                  <p className="zf-detail-sub">{order.shippingAddress.line1}</p>
+                  {order.shippingAddress.line2 && (
+                    <p className="zf-detail-sub">{order.shippingAddress.line2}</p>
+                  )}
+                  <p className="zf-detail-sub">
+                    {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.postalCode}
+                  </p>
+                  <p className="zf-detail-sub">{order.shippingAddress.country}</p>
+                  {order.shippingAddress.phone && (
+                    <p className="zf-detail-sub">{order.shippingAddress.phone}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Payment Information */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-blue">
+                  <CreditCard size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Payment</p>
+                  <p className="zf-detail-sub">{order.paymentMethod}</p>
+                  <span className={cn("zf-badge capitalize mt-1.5", paymentTone)}>
+                    {order.paymentStatus === "paid" && <CheckCircle2 size={11} />}
+                    {order.paymentStatus}
+                  </span>
+                </div>
+              </div>
+
+              {/* Order Notes */}
+              {order.notes && (
+                <div className="zf-detail-note">
+                  <p className="zf-detail-title">Order Notes</p>
+                  <p className="zf-detail-sub">{order.notes}</p>
+                </div>
+              )}
+
+              {/* Order Items */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip">
+                  <Package size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Order Items ({order.items.length})</p>
+                  <div className="zf-table-wrap mt-2">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="bg-soft">
+                          <TableHead>Product</TableHead>
+                          <TableHead className="text-center">Quantity</TableHead>
+                          <TableHead className="text-right">Price</TableHead>
+                          <TableHead className="text-right">Total</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {order.items.map((item) => (
+                          <TableRow key={item.id}>
+                            <TableCell>
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src={item.productImage}
+                                  alt={item.productName}
+                                  className="w-12 h-12 rounded-md object-cover"
+                                />
+                                <div>
+                                  <p className="font-medium text-foreground">{item.productName}</p>
+                                  {item.variant && (
+                                    <p className="text-xs text-muted-foreground">{item.variant}</p>
+                                  )}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-center">{item.quantity}</TableCell>
+                            <TableCell className="text-right">{formatCurrency(item.price)}</TableCell>
+                            <TableCell className="text-right font-medium">{formatCurrency(item.total)}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+              </div>
+
+              {/* Order Summary */}
+              <div className="zf-detail-row">
+                <span className="zf-detail-chip tone-green">
+                  <CircleDollarSign size={18} />
+                </span>
+                <div className="zf-detail-main">
+                  <p className="zf-detail-title">Order Summary</p>
+                  <div className="space-y-1.5 mt-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="zf-detail-sub">Subtotal</span>
+                      <span className="zf-detail-title">{formatCurrency(order.subtotal)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="zf-detail-sub">Tax</span>
+                      <span className="zf-detail-title">{formatCurrency(order.tax)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="zf-detail-sub">Shipping</span>
+                      <span className="zf-detail-title">
+                        {order.shipping === 0 ? "Free" : formatCurrency(order.shipping)}
+                      </span>
+                    </div>
+                    {order.discount > 0 && (
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="zf-detail-sub" style={{ color: "#28c76f" }}>Discount</span>
+                        <span className="zf-detail-title" style={{ color: "#28c76f" }}>-{formatCurrency(order.discount)}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between pt-2 border-t border-[rgba(15,23,42,0.06)]">
+                      <span className="zf-detail-title">Total</span>
+                      <span className="zf-amount">{formatCurrency(order.total)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="zf-footer">
+              <div className="zf-footer-info">Order {order.orderNumber}</div>
+              <button type="button" className="zf-btn zf-btn-secondary">
+                <FileText size={15} />
+                Print Invoice
+              </button>
+              {order.status === "pending" && (
+                <button
+                  type="button"
+                  className="zf-btn zf-btn-primary"
+                  onClick={() => onUpdateStatus("processing")}
+                >
+                  <RefreshCw size={15} />
+                  Start Processing
+                </button>
+              )}
+              {order.status === "processing" && (
+                <button
+                  type="button"
+                  className="zf-btn zf-btn-primary"
+                  onClick={() => onUpdateStatus("shipped")}
+                >
+                  <Truck size={15} />
+                  Mark as Shipped
+                </button>
+              )}
+              {order.status === "shipped" && (
+                <button
+                  type="button"
+                  className="zf-btn zf-btn-success"
+                  onClick={() => onUpdateStatus("delivered")}
+                >
+                  <PackageCheck size={15} />
+                  Mark as Delivered
+                </button>
+              )}
+            </div>
+          </div>
+          <FormAside
+            variant="invoice"
+            title="Order at a glance"
+            caption="Items, payment and delivery in one place"
+          />
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ============================================
+// MAIN ECOMMERCE PAGE COMPONENT
+// ============================================
+
+const EcommercePage = () => {
+  const profile = useWorkspaceProfile();
+  const { toast } = useToast();
+
+  // State
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [productList, setProductList] = useState<Product[]>([]);
+  const [orderList, setOrderList] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch from API
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        const [prodData, ordData] = await Promise.allSettled([
+          fetchProductsApi(),
+          fetchOrdersApi(),
+        ]);
+        if (!cancelled) {
+          if (prodData.status === 'fulfilled' && Array.isArray(prodData.value) && prodData.value.length) {
+            setProductList(prodData.value.map((p: any) => ({
+              id: p.id,
+              name: p.name || '',
+              description: p.description || '',
+              sku: p.sku || '',
+              category: p.category?.name || p.categoryId || 'Uncategorized',
+              price: p.price ?? 0,
+              comparePrice: p.compareAtPrice,
+              cost: (p as any).cost ?? 0,
+              stock: p.stock ?? 0,
+              lowStockThreshold: (p as any).lowStockThreshold ?? 10,
+              status: p.status || 'active',
+              images: p.images || [],
+              tags: (p as any).tags || [],
+              sales: (p as any).sales ?? 0,
+              revenue: (p as any).revenue ?? 0,
+              rating: (p as any).rating ?? 0,
+              reviews: (p as any).reviews ?? 0,
+              createdAt: p.createdAt || new Date().toISOString(),
+              updatedAt: p.updatedAt || new Date().toISOString(),
+            })));
+          } else {
+            setProductList(products);
+          }
+          if (ordData.status === 'fulfilled' && Array.isArray(ordData.value) && ordData.value.length) {
+            setOrderList(ordData.value.map((o: any) => ({
+              id: o.id,
+              orderNumber: o.orderNumber || o.id,
+              customer: { id: o.customerId || o.id, name: o.customerName || 'Unknown', email: o.customerEmail || '' },
+              items: (o.items || []).map((it: any) => ({ ...it, total: it.total || it.price * it.quantity })),
+              subtotal: o.subtotal ?? o.total ?? 0,
+              tax: o.tax ?? 0,
+              shipping: o.shipping ?? 0,
+              discount: o.discount ?? 0,
+              total: o.total ?? 0,
+              status: o.status || 'pending',
+              paymentStatus: o.paymentStatus || 'pending',
+              paymentMethod: o.paymentMethod || 'Unknown',
+              shippingAddress: o.shippingAddress || { name: '', line1: '', city: '', state: '', postalCode: '', country: '' },
+              billingAddress: o.billingAddress || { name: '', line1: '', city: '', state: '', postalCode: '', country: '' },
+              notes: o.notes,
+              createdAt: o.createdAt || new Date().toISOString(),
+              updatedAt: o.updatedAt || new Date().toISOString(),
+            })));
+          } else {
+            setOrderList(orders);
+          }
+        }
+      } catch {
+        if (!cancelled) { setProductList(products); setOrderList(orders); }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Dialogs
+  const [showAddProduct, setShowAddProduct] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [showOrderDetails, setShowOrderDetails] = useState(false);
+
+  // Filtered products
+  const filteredProducts = useMemo(() => {
+    if (!searchTerm) return productList;
+    return productList.filter(
+      (p) =>
+        p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.sku.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [productList, searchTerm]);
+
+  // Handlers
+  const handleAddProduct = async (productData: Partial<Product>) => {
+    const newProduct: Product = {
+      id: `prod_${Date.now()}`,
+      name: productData.name || "",
+      description: productData.description || "",
+      sku: productData.sku || `SKU-${Date.now()}`,
+      category: productData.category || "Uncategorized",
+      price: productData.price || 0,
+      comparePrice: productData.comparePrice,
+      cost: productData.cost || 0,
+      stock: productData.stock || 0,
+      lowStockThreshold: 10,
+      status: productData.status || "draft",
+      images: [],
+      tags: [],
+      sales: 0,
+      revenue: 0,
+      rating: 0,
+      reviews: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    setProductList((prev) => [newProduct, ...prev]);
+
+    try {
+      const created = await createProductApi({
+        name: newProduct.name,
+        description: newProduct.description,
+        price: newProduct.price,
+        sku: newProduct.sku,
+        stock: newProduct.stock,
+        status: newProduct.status,
+      });
+      setProductList((prev) =>
+        prev.map((p) => (p.id === newProduct.id ? { ...p, id: created.id } : p))
+      );
+    } catch { /* optimistic */ }
+
+    toast({
+      title: "Product Added",
+      description: `"${newProduct.name}" has been added successfully.`,
+    });
+  };
+
+  const handleUpdateOrderStatus = async (orderId: string, status: Order["status"]) => {
+    setOrderList((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? { ...o, status, updatedAt: new Date().toISOString() }
+          : o
+      )
+    );
+
+    if (selectedOrder?.id === orderId) {
+      setSelectedOrder((prev) =>
+        prev ? { ...prev, status, updatedAt: new Date().toISOString() } : null
+      );
+    }
+
+    try { await updateOrderApi(orderId, { status }); } catch { /* optimistic */ }
+
+    toast({
+      title: "Order Updated",
+      description: `Order status changed to ${status}.`,
+    });
+  };
+
+  const handleViewOrder = (order: Order) => {
+    setSelectedOrder(order);
+    setShowOrderDetails(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+
+      <main
+        className={cn(
+          "flex-1 transition-all duration-300"
+        )}
+      >
+        {/* Header */}
+        <header className="crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-[rgba(15,23,42,0.06)]">
+          <div className="px-6 py-4">
+            <div className="flex items-center justify-between">
+              {/* Title & Breadcrumb */}
+              <div>
+                <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                  <span>Dashboard</span>
+                  <ChevronRight size={14} />
+                  <span className="text-primary font-medium">Ecommerce</span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">Ecommerce</h1>
+              </div>
+
+              {/* Header Actions */}
+              <div className="flex items-center gap-3">
+                <Button
+                  onClick={() => setShowAddProduct(true)}
+                  className="bg-primary hover:bg-primary/90 text-white rounded-md"
+                >
+                  <Plus size={18} className="mr-2" />
+                  Add Product
+                </Button>
+
+                <NotificationBell
+                  buttonClassName="border-0 bg-white/5 p-2.5 hover:bg-slate-200"
+                  iconClassName="text-ink-2"
+                  iconSize={20}
+                />
+
+                <div className="flex items-center gap-3 pl-3 border-l border-[rgba(15,23,42,0.06)]">
+                  <div className="h-10 w-10 rounded-md bg-soft flex items-center justify-center text-foreground font-bold ">
+                    {profile.initials}
+                  </div>
+                  <div className="hidden sm:block">
+                    <p className="max-w-40 truncate text-sm font-semibold text-foreground" title={profile.name}>{profile.name}</p>
+                    <p className="max-w-40 truncate text-xs text-muted-foreground" title={profile.role}>{profile.role}</p>
+                  </div>
+                  <ChevronDown size={16} className="text-ink-2" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="px-6">
+            <div className="flex items-center gap-1">
+              {[
+                { id: "dashboard", label: "Dashboard", icon: BarChart3 },
+                { id: "products", label: "Products", icon: Package },
+                { id: "orders", label: "Orders", icon: ShoppingCart },
+                { id: "categories", label: "Categories", icon: Grid3X3 },
+                { id: "coupons", label: "Coupons", icon: BadgePercent },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all",
+                    activeTab === tab.id
+                      ? "text-primary border-primary"
+                      : "text-muted-foreground border-transparent hover:text-slate-200"
+                  )}
+                >
+                  <tab.icon size={16} />
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </header>
+
+        {/* Content */}
+        <div className="p-6">
+          {/* Dashboard Tab */}
+          {activeTab === "dashboard" && (
+            <div className="space-y-6">
+              {/* Stats Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatCard
+                  title="Total Revenue"
+                  value={formatCurrency(dashboardStats.totalRevenue)}
+                  change={dashboardStats.revenueChange}
+                  changeLabel="vs last month"
+                  icon={CircleDollarSign}
+                  color="teal"
+                  delay={0}
+                />
+                <StatCard
+                  title="Total Orders"
+                  value={dashboardStats.totalOrders}
+                  change={dashboardStats.ordersChange}
+                  changeLabel="vs last month"
+                  icon={ShoppingBag}
+                  color="gold"
+                  delay={0.1}
+                />
+                <StatCard
+                  title="Average Order Value"
+                  value={formatCurrency(dashboardStats.averageOrderValue)}
+                  change={dashboardStats.aovChange}
+                  changeLabel="vs last month"
+                  icon={Receipt}
+                  color="blue"
+                  delay={0.2}
+                />
+                <StatCard
+                  title="Conversion Rate"
+                  value={`${dashboardStats.conversionRate}%`}
+                  change={dashboardStats.conversionChange}
+                  changeLabel="vs last month"
+                  icon={TrendingUp}
+                  color="purple"
+                  delay={0.3}
+                />
+              </div>
+
+              {/* Revenue Chart */}
+              <RevenueChart />
+
+              {/* Two Column Layout */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <TopProductsTable products={productList} />
+                <RecentOrdersTable orders={orderList} />
+              </div>
+
+              {/* Low Stock Alert */}
+              <LowStockAlert products={productList} />
+            </div>
+          )}
+
+          {/* Products Tab */}
+          {activeTab === "products" && (
+            <div className="space-y-6">
+              {/* Toolbar */}
+              <div className="flex items-center justify-between gap-4 bg-card p-4 rounded-md border border-[rgba(15,23,42,0.06)]">
+                <div className="relative flex-1 max-w-md">
+                  <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-2" />
+                  <Input
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search products..."
+                    className="h-11 pl-11 rounded-md border-[rgba(15,23,42,0.06)] focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Select defaultValue="all">
+                    <SelectTrigger className="w-40 h-10 rounded-md border-[rgba(15,23,42,0.06)]">
+                      <SelectValue placeholder="Category" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-md">
+                      <SelectItem value="all" className="rounded-md">All Categories</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.slug} className="rounded-md">
+                          {cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select defaultValue="all">
+                    <SelectTrigger className="w-32 h-10 rounded-md border-[rgba(15,23,42,0.06)]">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-md">
+                      <SelectItem value="all" className="rounded-md">All Status</SelectItem>
+                      <SelectItem value="active" className="rounded-md">Active</SelectItem>
+                      <SelectItem value="draft" className="rounded-md">Draft</SelectItem>
+                      <SelectItem value="archived" className="rounded-md">Archived</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <div className="flex items-center p-1 bg-white/5 rounded-md">
+                    <button
+                      onClick={() => setViewMode("grid")}
+                      className={cn(
+                        "p-2 rounded-md transition-all",
+                        viewMode === "grid"
+                          ? "bg-card text-primary shadow-sm"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      <LayoutGrid size={18} />
+                    </button>
+                    <button
+                      onClick={() => setViewMode("list")}
+                      className={cn(
+                        "p-2 rounded-md transition-all",
+                        viewMode === "list"
+                          ? "bg-card text-primary shadow-sm"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      <List size={18} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Products Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {filteredProducts.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onView={() => toast({ title: "View Product", description: product.name })}
+                    onEdit={() => toast({ title: "Edit Product", description: product.name })}
+                    onDelete={() => {
+                      setProductList((prev) => prev.filter((p) => p.id !== product.id));
+                      toast({ title: "Product Deleted", description: product.name });
+                    }}
+                    delay={index * 0.05}
+                  />
+                ))}
+              </div>
+
+              {filteredProducts.length === 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex flex-col items-center justify-center py-20 bg-card rounded-md border border-[rgba(15,23,42,0.06)]"
+                >
+                  <div className="w-20 h-20 rounded-md bg-white/5 flex items-center justify-center mb-4">
+                    <Package size={40} className="text-ink-2" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">No products found</h3>
+                  <p className="text-muted-foreground text-center mb-6">
+                    {searchTerm ? `No products match "${searchTerm}"` : "Add your first product to get started"}
+                  </p>
+                  <Button
+                    onClick={() => setShowAddProduct(true)}
+                    className="bg-primary hover:bg-primary/90 text-white rounded-md"
+                  >
+                    <Plus size={16} className="mr-2" />
+                    Add Product
+                  </Button>
+                </motion.div>
+              )}
+            </div>
+          )}
+
+          {/* Orders Tab */}
+          {activeTab === "orders" && (
+            <div className="space-y-6">
+              {/* Order Stats */}
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                {[
+                  { label: "All Orders", count: orderList.length, color: "bg-white/5 text-ink-2" },
+                  { label: "Pending", count: orderList.filter((o) => o.status === "pending").length, color: "bg-yellow-100 text-yellow-600" },
+                  { label: "Processing", count: orderList.filter((o) => o.status === "processing").length, color: "bg-blue-100 text-primary" },
+                  { label: "Shipped", count: orderList.filter((o) => o.status === "shipped").length, color: "bg-purple-100 text-purple-600" },
+                  { label: "Delivered", count: orderList.filter((o) => o.status === "delivered").length, color: "bg-green-100 text-green-600" },
+                ].map((stat) => (
+                  <motion.div
+                    key={stat.label}
+                    whileHover={{ y: -2 }}
+                    className={cn(
+                      "p-4 rounded-md text-center cursor-pointer transition-all hover:shadow-md",
+                      stat.color
+                    )}
+                  >
+                    <p className="text-xl sm:text-2xl font-bold">{stat.count}</p>
+                    <p className="text-sm font-medium">{stat.label}</p>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* Orders Table */}
+              <div className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden">
+                <div className="p-5 border-b border-[rgba(15,23,42,0.06)] flex items-center justify-between">
+                  <div>
+                    <h3 className="font-semibold text-foreground">All Orders</h3>
+                    <p className="text-sm text-muted-foreground">{orderList.length} total orders</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" className="rounded-md">
+                      <Filter size={16} className="mr-2" />
+                      Filter
+                    </Button>
+                    <Button variant="outline" className="rounded-md">
+                      <Download size={16} className="mr-2" />
+                      Export
+                    </Button>
+                  </div>
+                </div>
+
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-soft">
+                      <TableHead>Order</TableHead>
+                      <TableHead>Customer</TableHead>
+                      <TableHead>Items</TableHead>
+                      <TableHead>Total</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Payment</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {orderList.map((order) => (
+                      <OrderRow
+                        key={order.id}
+                        order={order}
+                        onView={() => handleViewOrder(order)}
+                        onUpdateStatus={(status) => handleUpdateOrderStatus(order.id, status)}
+                      />
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )}
+
+          {/* Categories Tab */}
+          {activeTab === "categories" && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-foreground">Product Categories</h2>
+                  <p className="text-sm text-muted-foreground">{categories.length} categories</p>
+                </div>
+                <Button className="bg-primary hover:bg-primary/90 text-white rounded-md">
+                  <Plus size={16} className="mr-2" />
+                  Add Category
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {categories.map((category, index) => (
+                  <CategoryCard key={category.id} category={category} delay={index * 0.1} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Coupons Tab */}
+          {activeTab === "coupons" && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-foreground">Discount Coupons</h2>
+                  <p className="text-sm text-muted-foreground">{coupons.length} active coupons</p>
+                </div>
+                <Button className="bg-primary hover:bg-primary/90 text-white rounded-md">
+                  <Plus size={16} className="mr-2" />
+                  Create Coupon
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {coupons.map((coupon, index) => {
+                  const statusColors = getStatusColor(coupon.status);
+                  const usagePercent = coupon.maxUses
+                    ? (coupon.usedCount / coupon.maxUses) * 100
+                    : 0;
+
+                  return (
+                    <motion.div
+                      key={coupon.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      whileHover={{ y: -4 }}
+                      className="bg-card rounded-md border border-[rgba(15,23,42,0.06)] overflow-hidden hover:border-primary/30 hover:shadow-lg  transition-all"
+                    >
+                      <div className="p-5">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-md bg-soft flex items-center justify-center">
+                              {coupon.type === "percentage" && <Percent size={24} className="text-primary" />}
+                              {coupon.type === "fixed" && <DollarSign size={24} className="text-primary" />}
+                              {coupon.type === "free_shipping" && <Truck size={24} className="text-primary" />}
+                            </div>
+                            <div>
+                              <h3 className="font-bold text-foreground font-mono">{coupon.code}</h3>
+                              <span className={cn(
+                                "inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium",
+                                statusColors.bg, statusColors.text
+                              )}>
+                                {coupon.status}
+                              </span>
+                            </div>
+                          </div>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md">
+                                <MoreVertical size={16} />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-40 rounded-md">
+                              <DropdownMenuItem className="rounded-md">
+                                <Pencil size={14} className="mr-2" /> Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem className="rounded-md">
+                                <Copy size={14} className="mr-2" /> Duplicate
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem className="rounded-md text-red-600">
+                                <Trash2 size={14} className="mr-2" /> Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Discount</span>
+                            <span className="font-bold text-foreground">
+                              {coupon.type === "percentage" && `${coupon.value}% OFF`}
+                              {coupon.type === "fixed" && `${formatCurrency(coupon.value)} OFF`}
+                              {coupon.type === "free_shipping" && "Free Shipping"}
+                            </span>
+                          </div>
+
+                          {coupon.minPurchase && (
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm text-muted-foreground">Min. Purchase</span>
+                              <span className="text-sm text-foreground">{formatCurrency(coupon.minPurchase)}</span>
+                            </div>
+                          )}
+
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Valid Until</span>
+                            <span className="text-sm text-foreground">
+                              {new Date(coupon.endDate).toLocaleDateString()}
+                            </span>
+                          </div>
+
+                          {coupon.maxUses && (
+                            <div className="pt-3 border-t border-[rgba(15,23,42,0.06)]">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-xs text-muted-foreground">Usage</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {coupon.usedCount} / {coupon.maxUses}
+                                </span>
+                              </div>
+                              <Progress value={usagePercent} className="h-1.5" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* Add Product Dialog */}
+      <AddProductDialog
+        isOpen={showAddProduct}
+        onClose={() => setShowAddProduct(false)}
+        onSubmit={handleAddProduct}
+      />
+
+      {/* Order Details Dialog */}
+      <OrderDetailsDialog
+        isOpen={showOrderDetails}
+        onClose={() => {
+          setShowOrderDetails(false);
+          setSelectedOrder(null);
+        }}
+        order={selectedOrder}
+        onUpdateStatus={(status) => {
+          if (selectedOrder) {
+            handleUpdateOrderStatus(selectedOrder.id, status);
+          }
+        }}
+      />
+    </div>
+  );
+};
+
+export default EcommercePage;

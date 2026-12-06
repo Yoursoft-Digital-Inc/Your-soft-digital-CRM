@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+frontend/dist/
+backend/dist/
+corporate-site/dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Uploads
+uploads/
+
+# Prisma
+backend/prisma/*.db
+backend/prisma/*.db-journal
+
+# Misc
+*.tgz
+.cache/
+.temp/
+__pycache__/
+*.py[cod]
+ai-roof-service/heat-model/
+
+# Local-only (added with git init, theme step A)
+.backup-pre-sprint1/
+**/test-results/
+**/playwright-report/
+**/__pycache__/
+*.pyc
+**/dist/
+.claude/settings.local.json

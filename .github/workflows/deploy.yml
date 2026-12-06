@@ -1,0 +1,321 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      scopedMailRelease:
+        description: Deploy mail tracking without changing dirty VPS source files
+        type: boolean
+        required: true
+        default: false
+      auditProductionTree:
+        description: Export a read-only report of VPS-only source changes without deploying
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: roofing-crm-release
+  cancel-in-progress: false
+
+jobs:
+  audit-production-tree:
+    if: github.event_name == 'workflow_dispatch' && inputs.auditProductionTree
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install sshpass
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends sshpass
+      - name: Export production-only source changes read-only
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          sshpass -e ssh \
+            -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=zodo-admin-vps \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/deployment/publish-privacy-known-hosts" \
+            -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" 'bash -se' \
+            > "$RUNNER_TEMP/roofing-production-tree-audit.tar.gz" <<'REMOTE_AUDIT'
+          set -euo pipefail
+          APP_DIR=/var/www/zodo-crm
+          AUDIT_DIR="$(mktemp -d /tmp/zodo-roofing-audit.XXXXXX)"
+          trap 'rm -rf -- "$AUDIT_DIR"' EXIT
+          cd "$APP_DIR"
+          git rev-parse HEAD > "$AUDIT_DIR/head.txt"
+          git status --short --untracked-files=all > "$AUDIT_DIR/status.txt"
+          git diff --binary HEAD -- . ':(exclude)**/.env*' ':(exclude)**/*.pem' ':(exclude)**/*.key' > "$AUDIT_DIR/tracked.patch"
+          git ls-files --others --exclude-standard -z > "$AUDIT_DIR/untracked-all.nul"
+          python3 - "$AUDIT_DIR/untracked-all.nul" "$AUDIT_DIR/untracked-source.nul" "$AUDIT_DIR/excluded.txt" <<'PY'
+          import sys
+          from pathlib import PurePosixPath
+
+          source_path, include_path, excluded_path = sys.argv[1:]
+          paths = [item.decode("utf-8", "surrogateescape") for item in open(source_path, "rb").read().split(b"\0") if item]
+          include, excluded = [], []
+          for name in paths:
+              path = PurePosixPath(name)
+              parts = set(path.parts)
+              sensitive = path.name.lower().startswith(".env") or path.suffix.lower() in {".pem", ".key", ".pt", ".bak"}
+              generated = bool(parts & {".group-rollback", "checkpoints", "node_modules", "dist", "dist.next"})
+              (excluded if sensitive or generated else include).append(name)
+          with open(include_path, "wb") as output:
+              output.write(b"\0".join(name.encode("utf-8", "surrogateescape") for name in include) + (b"\0" if include else b""))
+          with open(excluded_path, "w", encoding="utf-8") as output:
+              output.write("\n".join(excluded) + ("\n" if excluded else ""))
+          PY
+          tar --null --create --gzip --file "$AUDIT_DIR/untracked-source.tar.gz" --files-from "$AUDIT_DIR/untracked-source.nul"
+          tar --create --gzip --file - -C "$AUDIT_DIR" head.txt status.txt tracked.patch excluded.txt untracked-source.tar.gz
+          REMOTE_AUDIT
+          tar -tzf "$RUNNER_TEMP/roofing-production-tree-audit.tar.gz" >/dev/null
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: roofing-production-tree-audit
+          path: ${{ runner.temp }}/roofing-production-tree-audit.tar.gz
+          retention-days: 1
+
+  deploy:
+    if: github.event_name != 'workflow_dispatch' || inputs.auditProductionTree != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Transfer the reviewed commit to the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git bundle create "$RUNNER_TEMP/zodo-main.bundle" HEAD
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends sshpass
+          sshpass -e ssh \
+            -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=zodo-admin-vps \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/deployment/publish-privacy-known-hosts" \
+            -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" \
+            'flock -w 900 /tmp/zodo-roofing-deploy.lock bash -se' <<'REMOTE_CLEANUP'
+          set -euo pipefail
+          find /var/www/zodo-crm -mindepth 1 -maxdepth 1 -type d -name '.release-build.??????' -print -exec rm -rf -- {} +
+          find /tmp -maxdepth 1 -type f -name 'zodo-release-*.bundle' -user "$(id -un)" -print -delete
+          df -h /var/www/zodo-crm /tmp
+          REMOTE_CLEANUP
+          sshpass -e scp \
+            -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=zodo-admin-vps \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/deployment/publish-privacy-known-hosts" \
+            -o ConnectTimeout=20 \
+            "$RUNNER_TEMP/zodo-main.bundle" \
+            "$VPS_USER@$VPS_HOST:/tmp/zodo-release-$GITHUB_SHA.bundle"
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script_stop: false
+          command_timeout: 30m
+          script: |
+            set -eu
+            umask 077
+            echo "Preparing the reviewed release..."
+            cd /var/www/zodo-crm
+            exec 9>/tmp/zodo-roofing-deploy.lock
+            flock -w 900 9
+            echo "Reclaiming abandoned private release builds..."
+            find /var/www/zodo-crm -mindepth 1 -maxdepth 1 -type d -name '.release-build.??????' -print -exec rm -rf -- {} +
+            df -h /var/www/zodo-crm
+            RELEASE_SHA="${{ github.sha }}"
+            SCOPED_RELEASE="${{ inputs.scopedMailRelease }}"
+            BUNDLE_PATH="/tmp/zodo-release-$RELEASE_SHA.bundle"
+            echo "Fetching reviewed bundle..."
+            git fetch "$BUNDLE_PATH" HEAD:refs/remotes/origin/main
+            echo "Bundle fetched."
+            rm -f "$BUNDLE_PATH"
+            echo "Bundle removed; selecting release mode."
+            if [ "$SCOPED_RELEASE" = "true" ]; then
+              test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
+              git merge-base --is-ancestor HEAD "$RELEASE_SHA"
+              echo "Preserving tracked VPS source edits for this scoped mail release."
+            else
+              echo "Creating release preparation script."
+              PREPARE_SCRIPT="$(mktemp /tmp/zodo-release.XXXXXX)"
+              trap 'rm -f "$PREPARE_SCRIPT"' EXIT
+              echo "Reading preparation script from commit."
+              git show "$RELEASE_SHA:deployment/prepare-release.sh" > "$PREPARE_SCRIPT"
+              echo "Release preparation script loaded."
+              bash "$PREPARE_SCRIPT" /var/www/zodo-crm "$RELEASE_SHA"
+              echo "Release source prepared."
+            fi
+            
+            echo "Building in isolation without replacing the running API dependencies..."
+            BUILD_DIR="$(mktemp -d /var/www/zodo-crm/.release-build.XXXXXX)"
+            chmod 700 "$BUILD_DIR"
+            cleanup_release() {
+              rm -rf -- "$BUILD_DIR"
+              if [ -n "${PREPARE_SCRIPT:-}" ]; then rm -f -- "$PREPARE_SCRIPT"; fi
+            }
+            trap cleanup_release EXIT
+            git -C /var/www/zodo-crm archive "$RELEASE_SHA" | tar -x -C "$BUILD_DIR"
+            cp /var/www/zodo-crm/backend/.env "$BUILD_DIR/backend/.env"
+            for source_env in /var/www/zodo-crm/frontend/.env /var/www/zodo-crm/frontend/.env.local /var/www/zodo-crm/frontend/.env.production /var/www/zodo-crm/frontend/.env.production.local; do
+              if [ -f "$source_env" ]; then cp "$source_env" "$BUILD_DIR/frontend/"; fi
+            done
+            cd "$BUILD_DIR/backend"
+            echo "🔐 Syncing backend Twilio environment..."
+            touch .env
+            grep -v -E '^(TWILIO_ACCOUNT_SID|TWILIO_AUTH_TOKEN|TWILIO_PHONE_NUMBER|TWILIO_MESSAGING_SERVICE_SID|TWILIO_VERIFY_SERVICE_SID|TWILIO_VERIFY_CHANNEL|TWILIO_VERIFY_WHATSAPP_ENABLED|TWILIO_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_MESSAGING_SERVICE_SID|TWILIO_WHATSAPP_STATUS_CALLBACK_URL|TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID|TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID|DEMO_SMS_ENABLED|DEMO_SMS_REMINDERS_ENABLED|DEMO_WHATSAPP_ENABLED|DEMO_WHATSAPP_REMINDERS_ENABLED|DEMO_CRM_SYNC_ENABLED|DEMO_CRM_API_URL|DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64)=' .env > .env.tmp || true
+            mv .env.tmp .env
+            {
+              echo "TWILIO_ACCOUNT_SID=${{ secrets.TWILIO_ACCOUNT_SID }}"
+              echo "TWILIO_AUTH_TOKEN=${{ secrets.TWILIO_AUTH_TOKEN }}"
+              echo "TWILIO_PHONE_NUMBER=${{ secrets.TWILIO_PHONE_NUMBER }}"
+              echo "TWILIO_MESSAGING_SERVICE_SID=${{ secrets.TWILIO_MESSAGING_SERVICE_SID }}"
+              echo "TWILIO_VERIFY_SERVICE_SID=${{ secrets.TWILIO_VERIFY_SERVICE_SID }}"
+              echo "TWILIO_VERIFY_CHANNEL=sms"
+              echo "TWILIO_VERIFY_WHATSAPP_ENABLED=${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
+              echo "TWILIO_STATUS_CALLBACK_URL=https://api.zodo.ca/api/v1/public/twilio/messages/status"
+              echo "TWILIO_WHATSAPP_STATUS_CALLBACK_URL=https://api.zodo.ca/api/v1/public/twilio/whatsapp/status"
+              if [ -n "${{ secrets.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID }}" ]; then echo "TWILIO_WHATSAPP_MESSAGING_SERVICE_SID=${{ secrets.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID }}"; fi
+              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_CONFIRMATION_CONTENT_SID }}"; fi
+              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_24H_CONTENT_SID }}"; fi
+              if [ -n "${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID }}" ]; then echo "TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID=${{ secrets.TWILIO_WHATSAPP_DEMO_REMINDER_1H_CONTENT_SID }}"; fi
+              echo "DEMO_SMS_ENABLED=true"
+              echo "DEMO_SMS_REMINDERS_ENABLED=true"
+              echo "DEMO_WHATSAPP_ENABLED=${{ secrets.DEMO_WHATSAPP_ENABLED }}"
+              echo "DEMO_WHATSAPP_REMINDERS_ENABLED=true"
+              echo "DEMO_CRM_SYNC_ENABLED=true"
+              echo "DEMO_CRM_API_URL=https://salesapi.zodo.ca/api/v1/integrations/demo-leads"
+              echo "DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64=${{ secrets.DEMO_CRM_SIGNING_PRIVATE_KEY_BASE64 }}"
+            } >> .env
+            chmod 600 .env
+            umask 022
+            npm ci --include=dev
+            node ../deployment/audit-production-deps.mjs
+            if [ "$SCOPED_RELEASE" = "true" ]; then
+              npm test -- --runInBand tests/unit/email-open-tracking.spec.ts tests/unit/emails-public.routes.spec.ts tests/unit/email-open-recording.spec.ts
+            else
+              npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts tests/unit/admin-sales-routing.spec.ts
+            fi
+            
+            echo "🏗️ Building backend..."
+            npx prisma generate
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              npm test -- --runInBand tests/unit/website-chat.spec.ts tests/unit/update-subscriptions.spec.ts tests/unit/public-contact.spec.ts
+            fi
+            npx tsc --outDir dist.next
+            npx tsc-alias --outDir dist.next
+            node -e 'require("fs").writeFileSync("dist.next/release.json", JSON.stringify({sha:process.argv[1]}))' "$RELEASE_SHA"
+
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              echo "Auditing two-step policy activation without changing tenant settings..."
+              node scripts/audit-two-step-policies.cjs
+            fi
+
+            echo "Checking invitation email transport without sending mail..."
+            if ! node scripts/verify-global-mail.cjs --staged; then
+              echo "Invitation email transport requires attention; other CRM updates will continue."
+            fi
+            
+            echo "🎨 Installing frontend dependencies..."
+            cd "$BUILD_DIR/frontend"
+            npm ci --include=dev
+            node ../deployment/audit-production-deps.mjs
+            
+            echo "🏗️ Building frontend..."
+            export VITE_SIGNUP_WHATSAPP_ENABLED="${{ secrets.VITE_SIGNUP_WHATSAPP_ENABLED }}"
+            npx tsc --noEmit -p tsconfig.app.json --pretty false
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              node --test tests/*.test.mjs
+            fi
+            npx vite build --outDir dist.next
+            node scripts/generate-public-shells.mjs dist.next
+
+            cd "$BUILD_DIR"
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              echo "🏢 Building the standalone ZODO corporate site..."
+              export ZODO_WHATSAPP_ENABLED="${{ secrets.DEMO_WHATSAPP_ENABLED }}"
+              node corporate-site/build.mjs
+              node corporate-site/test-build.mjs
+              node corporate-site/test-blog.mjs
+              node --test corporate-site/test-audit-fixes.mjs
+              python3 -m unittest discover -s deployment -p 'test_harden_nginx_config.py'
+            fi
+
+            echo "Verifying a private database backup before schema changes..."
+            if [ "$SCOPED_RELEASE" = "true" ]; then
+              node --test deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
+            else
+              node --test deployment/prepare-release.test.mjs deployment/backup-database.test.mjs deployment/publish-frontend.test.mjs deployment/activation.test.mjs deployment/mail-readiness.test.mjs
+            fi
+            node deployment/backup-database.cjs "$RELEASE_SHA"
+            cd "$BUILD_DIR/backend"
+            npx prisma migrate deploy
+            npx prisma migrate status
+
+            echo "Activating matching API code and dependencies with rollback protection..."
+            bash "$BUILD_DIR/deployment/activate-backend.sh" "$BUILD_DIR/backend" /var/www/zodo-crm/backend https://api.zodo.ca/api/health "$RELEASE_SHA"
+            bash "$BUILD_DIR/deployment/publish-frontend.sh" "$BUILD_DIR/frontend/dist.next" /var/www/zodo-crm/frontend/dist
+
+            cd /var/www/zodo-crm
+
+            if [ "$SCOPED_RELEASE" != "true" ]; then
+              echo "🌐 Syncing the corporate ZODO site to the www virtual host..."
+            WWW_CONFIG=""
+            for candidate in /etc/nginx/sites-enabled/*; do
+              if [ -f "$candidate" ] && grep -IqE 'server_name[^;]*(www\.zodo\.ca|(^|[[:space:]])zodo\.ca)' "$candidate"; then
+                WWW_CONFIG="$candidate"
+                break
+              fi
+            done
+            if [ -z "$WWW_CONFIG" ]; then
+              echo "The zodo.ca Nginx virtual host was not found." >&2
+              exit 1
+            fi
+            WWW_ROOT=$(awk '/^[[:space:]]*root[[:space:]]+/ { gsub(";", "", $2); print $2; exit }' "$(readlink -f "$WWW_CONFIG")")
+            if [ -z "$WWW_ROOT" ] || [ "$WWW_ROOT" = "/var/www/zodo-crm/frontend/dist" ]; then
+              echo "The zodo.ca virtual host does not have an isolated document root." >&2
+              exit 1
+            fi
+            echo "Publishing corporate site to $WWW_ROOT"
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S mkdir -p "$WWW_ROOT"
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete "$BUILD_DIR/corporate-site/dist/" "$WWW_ROOT/"
+
+            echo "🛡️ Applying Nginx security headers and real SPA 404 handling..."
+            node --test /var/www/zodo-crm/deployment/install-nginx-hardening.test.mjs
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S bash /var/www/zodo-crm/deployment/install-nginx-hardening.sh /var/www/zodo-crm
+            for attempt in $(seq 1 10); do
+              if curl --fail --silent --show-error --head https://roofing.zodo.ca/ | grep -F 'https://salesapi.zodo.ca/api/v1/public/website-analytics/'; then
+                break
+              fi
+              if [ "$attempt" -eq 10 ]; then
+                echo "The live Roofing analytics security policy was not activated." >&2
+                exit 1
+              fi
+              sleep 1
+            done
+            fi
+            
+            echo "✅ Deployment complete!"

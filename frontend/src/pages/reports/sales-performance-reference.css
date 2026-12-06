@@ -1,0 +1,214 @@
+.reports-reference-page .reports-reference-local-header button[class~="bg-primary"],
+.reports-reference-page .reports-reference-charts button[class~="bg-primary"] {
+  background: hsl(var(--primary)) !important;
+  color: #fff !important;
+}
+
+.reports-reference-page .reports-reference-local-header button:hover,
+.reports-reference-page .reports-reference-charts button:hover {
+  border-color: hsl(var(--primary));
+}
+
+.reports-reference-stats-sales {
+  align-items: stretch;
+}
+
+.reports-reference-illustration {
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.reports-reference-illustration img {
+  width: min(100%, 270px);
+  height: 170px;
+  object-fit: contain;
+}
+
+.reports-reference-charts-sales {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px;
+}
+
+.reports-reference-charts-sales > div {
+  min-width: 0;
+  padding: 20px;
+}
+
+.reports-reference-pipeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.reports-reference-pipeline-body {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 4px;
+}
+
+.reports-reference-pipeline-chart {
+  position: relative;
+  flex: 1;
+  min-width: 160px;
+  max-width: 210px;
+}
+
+.reports-reference-pipeline-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.reports-reference-pipeline-center strong {
+  color: hsl(var(--foreground));
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.reports-reference-pipeline-center span {
+  color: hsl(var(--muted-foreground));
+  font-size: 10px;
+}
+
+.reports-reference-pipeline-legend {
+  flex: 1;
+  min-width: 90px;
+}
+
+.reports-reference-pipeline-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 11px;
+}
+
+.reports-reference-pipeline-legend i {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+
+.reports-reference-pipeline-legend strong {
+  margin-left: auto;
+  color: hsl(var(--foreground));
+}
+
+.reports-reference-pipeline-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 220px;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+
+.reports-reference-pipeline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  color: hsl(var(--primary));
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.reports-reference-pipeline-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1399px) {
+  .reports-reference-charts-sales {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .reports-reference-pipeline {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 899px) {
+  .reports-reference-charts-sales {
+    grid-template-columns: 1fr !important;
+  }
+  .reports-reference-pipeline {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 991px) {
+  .reports-reference-illustration {
+    min-height: 150px;
+  }
+}
+
+@media (max-width: 767px) {
+  .reports-reference-illustration {
+    display: none;
+  }
+}
+
+/* ── Dark mode ────────────────────────────────────────────────────── */
+html.dark .reports-reference-page { background: hsl(var(--background)); }
+html.dark .reports-reference-page > div { background: transparent; }
+html.dark .reports-reference-page > div > div:nth-child(2) {
+  border-color: hsl(var(--border));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+html.dark .reports-reference-page > div > div:nth-child(2) button {
+  background: hsl(var(--soft));
+  border-color: hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+html.dark .reports-reference-page > div > div:nth-child(2) button[class~="bg-primary"] {
+  background: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: #fff !important;
+}
+html.dark .reports-reference-stat {
+  border-color: hsl(var(--border));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+html.dark .reports-reference-stat > p:nth-of-type(1) { color: hsl(var(--foreground)); }
+html.dark .reports-reference-stat > p:nth-of-type(2) { color: hsl(var(--muted-foreground)); }
+html.dark .reports-reference-change { color: hsl(var(--success-ink)); }
+html.dark .reports-reference-stat.lavender .reports-reference-change { color: hsl(var(--destructive-ink)); }
+html.dark .reports-reference-charts > div {
+  border-color: hsl(var(--border));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+html.dark .reports-reference-illustration {
+  background: hsl(var(--card));
+  border: 1px solid rgba(148, 163, 184, .16);
+  border-radius: 16px;
+}
+html.dark .reports-reference-pipeline-center strong { color: hsl(var(--foreground)); }
+html.dark .reports-reference-pipeline-center span { color: hsl(var(--muted-foreground)); }
+html.dark .reports-reference-pipeline-legend > div { color: hsl(var(--muted-foreground)); }
+html.dark .reports-reference-pipeline-legend strong { color: hsl(var(--foreground)); }
+html.dark .reports-reference-pipeline-empty { color: hsl(var(--muted-foreground)); }
+
+/* Dark mode – recharts surfaces */
+html.dark .reports-reference-page .recharts-cartesian-axis-tick text { fill: hsl(var(--muted-foreground)); }
+html.dark .reports-reference-page .recharts-cartesian-grid line { stroke: rgba(255, 255, 255, .07); }
+html.dark .reports-reference-page .recharts-tooltip-cursor { fill: rgba(255, 255, 255, .07); }
+html.dark .reports-reference-page .recharts-pie-sector path { stroke: hsl(var(--foreground)); }
+html.dark .reports-reference-page .recharts-tooltip-wrapper > div {
+  background: hsl(var(--soft)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35) !important;
+}
+html.dark .reports-reference-page .recharts-tooltip-label,
+html.dark .reports-reference-page .recharts-tooltip-item {
+  color: hsl(var(--muted-foreground)) !important;
+}

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog - ZODO Resources & Insights</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="blog.css">
+</head>
+<body class="blog-index-page">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <div class="navbar-container">
+    <nav class="navbar">
+      <div class="nav-logo">
+        <a href="index.html" style="display:block;">
+          <img src="zodofavicon512by512.svg" alt="Zodo Logo" width="150" height="30"
+            style="display:block; object-fit:contain;">
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="product.html">Product</a>
+        <a href="whats-new.html">What's New</a>
+        <a href="contact-us.html">Contact Us</a>
+        <a href="about-us.html">About Us</a>
+        <a href="blog.html" class="active-nav">Blog</a>
+        <div class="nav-item nav-item--industries">
+          <a href="#" class="nav-link nav-link--dropdown" aria-haspopup="true" aria-expanded="false">
+            Industries
+            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="sign-in.html" class="nav-signin">Sign in</a>
+        <button class="btn-getdemo">Get demo</button>
+
+        <div class="hamburger">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mega Menu -->
+    <div class="industries-mega-menu" id="industriesMegaMenu" aria-hidden="true">
+      <div class="industries-mega-inner">
+        <div class="industries-mega-intro">
+          <h3>Find the right AI CRM for your trade</h3>
+          <p>Trade-specific AI roofing tools to help you quote faster and win more jobs.</p>
+          <a href="#" class="industries-view-all">
+            View all industries
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="industries-mega-list">
+          <button type="button" class="industry-list-item" data-industry="sales">
+            <span class="industry-icon industry-icon--sales">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3 14V8M7 14V5M11 14V9M15 14V3" stroke="#2563EB" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="industry-list-label">Sales CRM</span>
+            <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="industry-list-item active" data-industry="roofing">
+            <span class="industry-icon industry-icon--roofing">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M2 8L9 2L16 8V15H2V8Z" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M7 15V10H11V15" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="industry-list-label">Roofing CRM</span>
+            <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="industry-list-item is-coming-soon" data-industry="realestate">
+            <span class="industry-icon industry-icon--realestate">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="12" height="11" rx="1" stroke="#16A34A" stroke-width="1.5" />
+              </svg>
+            </span>
+            <span class="industry-list-label">Real Estate CRM <span class="industry-status-badge">Coming soon</span></span>
+            <svg class="industry-list-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="industries-mega-preview">
+          <!-- Sales CRM Preview -->
+          <div class="industry-preview-panel" data-panel="sales">
+            <h4 class="preview-title">Sales CRM Overview</h4>
+            <p class="preview-desc">Supercharge your pipeline with automated tracking, lead scores, and calendar scheduling tools.</p>
+          </div>
+          <!-- Roofing CRM Preview -->
+          <div class="industry-preview-panel active" data-panel="roofing">
+            <h4 class="preview-title">Roofing CRM Overview</h4>
+            <p class="preview-desc">Scale your contracting business with smart aerial measurements, custom proposal estimators, and dispatch boards.</p>
+          </div>
+          <!-- Real Estate CRM Preview -->
+          <div class="industry-preview-panel" data-panel="realestate">
+            <h4 class="preview-title">Real Estate CRM Overview</h4>
+            <p class="preview-desc">Convert property inquiries, run email updates, and coordinate listings with client portals.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="blog-page">
+    
+    <!-- Hero Section -->
+    <section class="blog-hero">
+      <div class="blog-hero-inner">
+        <span class="blog-hero-label">Resources & Insights</span>
+        <h1 class="blog-hero-title">ZODO Blog</h1>
+        <p class="blog-hero-desc">Practical guides for customer relationships, sales, roofing estimates, and growing teams.</p>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="blog-categories-section">
+      <div class="blog-categories-inner">
+        <button type="button" class="blog-cat-pill active">All</button>
+        <button type="button" class="blog-cat-pill">CRM</button>
+        <button type="button" class="blog-cat-pill">Sales</button>
+        <button type="button" class="blog-cat-pill">Automation</button>
+        <button type="button" class="blog-cat-pill">Best Practices</button>
+        <button type="button" class="blog-cat-pill">Roofing CRM</button>
+      </div>
+    </section>
+
+    <!-- Blog Grid Section -->
+    <section class="blog-grid-section">
+      <div class="blog-grid-inner">
+        <div class="blog-grid">
+          <a href="/blog/crm-for-small-business" class="blog-card" data-category="CRM">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/sales-blog-zodo.png" alt="Illustration of an organised sales workflow" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">CRM</span>
+              <h2 class="blog-card-title">A Practical CRM Guide for Small Business Owners</h2>
+              <p class="blog-card-desc">Build a useful CRM process around customer records, clear ownership, and the next action instead of adding more administration.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/sales-pipeline-stages" class="blog-card" data-category="Sales">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/sales-blog-zodo.png" alt="Sales pipeline planning illustration" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Sales</span>
+              <h2 class="blog-card-title">Sales Pipeline Stages That Reflect How Your Team Actually Sells</h2>
+              <p class="blog-card-desc">Define practical sales stages, clear exit criteria, and a review routine that reveals stalled opportunities without inflating your pipeline.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/lead-follow-up-process" class="blog-card" data-category="Sales">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/sales-blog-zodo.png" alt="Illustration of lead management and follow-up" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Sales</span>
+              <h2 class="blog-card-title">Build a Lead Follow-Up Process Your Team Can Maintain</h2>
+              <p class="blog-card-desc">Create a manageable lead follow-up routine with clear ownership, useful messages, next-action dates, and sensible stop conditions.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/crm-automation-workflows" class="blog-card" data-category="Automation">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/automation_blog-zodo.png" alt="Illustration of connected business automation tasks" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Automation</span>
+              <h2 class="blog-card-title">Five CRM Workflows Worth Automating First</h2>
+              <p class="blog-card-desc">Choose practical CRM automations for assignments, reminders, handoffs, missing information, and overdue work, with safeguards for each.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/customer-communication-playbook" class="blog-card" data-category="Best Practices">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/zodo-communication.svg" alt="Illustration of customer and team communication" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Best Practices</span>
+              <h2 class="blog-card-title">A Customer Communication Playbook for Service Teams</h2>
+              <p class="blog-card-desc">Plan clear customer updates from the first enquiry through project changes and completion, with examples your service team can adapt.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/roofing-estimate-workflow" class="blog-card" data-category="Roofing CRM">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/bigroofhouse.png" alt="House and roof illustration used in ZODO&#39;s roofing guides" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Roofing CRM</span>
+              <h2 class="blog-card-title">From Roofing Enquiry to Clear Estimate: A Repeatable Workflow</h2>
+              <p class="blog-card-desc">Organise roofing enquiries, assessment notes, estimate versions, and customer decisions with a repeatable administrative workflow.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/spreadsheet-to-crm-migration" class="blog-card" data-category="CRM">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/sales-blog-zodo.png" alt="Illustration of organised customer and sales information" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">CRM</span>
+              <h2 class="blog-card-title">Moving from Spreadsheets to a CRM Without Losing Context</h2>
+              <p class="blog-card-desc">Prepare a manageable CRM migration with an inventory, field mapping, a small pilot, and record-level checks before your team switches over.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/crm-data-quality" class="blog-card" data-category="Best Practices">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/automation_blog-zodo.png" alt="Illustration of organised information and business processes" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Best Practices</span>
+              <h2 class="blog-card-title">Keep CRM Data Useful Without Turning Cleanup into a Second Job</h2>
+              <p class="blog-card-desc">Improve CRM data quality with a small field standard, clear ownership, duplicate review, and a sustainable weekly maintenance routine.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/sales-to-project-handoff" class="blog-card" data-category="Best Practices">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/zodo-communication.svg" alt="Illustration of collaboration between business teams" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Best Practices</span>
+              <h2 class="blog-card-title">The Sales-to-Project Handoff: What Delivery Teams Need to Know</h2>
+              <p class="blog-card-desc">Create a reliable handoff from a won opportunity to project delivery with accepted scope, customer commitments, unresolved risks, and clear ownership.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/crm-reports-for-business-owners" class="blog-card" data-category="CRM">
+            <div class="blog-card-img-wrap"><img src="https://www.zodo.ca/assets/sales-blog-zodo.png" alt="Illustration of sales information and business reporting" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">CRM</span>
+              <h2 class="blog-card-title">CRM Reports That Help Business Owners Decide What to Do Next</h2>
+              <p class="blog-card-desc">Use pipeline, follow-up, conversion, and handoff reports to ask better operational questions without confusing activity with business results.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>3 min read</span></div>
+            </div>
+          </a>
+          <a href="/blog/roofing-crm" class="blog-card" data-category="Roofing CRM">
+            <div class="blog-card-img-wrap"><img src="roofinghousemeasurement.webp" alt="Roofing project measurement illustration" class="blog-card-img" loading="lazy"></div>
+            <div class="blog-card-content">
+              <span class="blog-card-badge">Roofing CRM</span>
+              <h2 class="blog-card-title">How Roofing Companies Close More Jobs with a Smart CRM</h2>
+              <p class="blog-card-desc">Explore how roofing teams organise leads, estimates, follow-ups, and projects.</p>
+              <div class="blog-card-divider"></div>
+              <div class="blog-card-footer"><span class="blog-card-author"><img src="zodofavicon512by512gg.svg" alt="" class="blog-card-author-img"> ZODO Team</span><span>6 min read</span></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <section class="section-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="zodofavicon512by512gg.svg" alt="Zodo Icon" class="zodo-nav-icon">
+          <span class="logo-text">Zodo</span>
+        </div>
+        <h3 class="footer-heading">Win more jobs and run smarter roofing ops</h3>
+      </div>
+      <div class="footer-nav">
+        <div class="footer-col">
+          <a href="https://www.zodo.ca/about">→ About Us</a>
+          <a href="https://www.zodo.ca/contact">→ Contact</a>
+          <a href="https://www.zodo.ca/whats-new">→ What's New</a>
+          <a href="https://www.zodo.ca/blog">→ Blog</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://www.zodo.ca/product">→ Product</a>
+          <a href="https://www.zodo.ca/#solutions">→ Solutions</a>
+          <a href="https://www.zodo.ca/#automation">→ Automation</a>
+          <a href="https://www.zodo.ca/pricing">→ Price</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Icons -->
+    <div class="footer-icons-section">
+      <img src="footer/message.svg" alt="Chat" class="message-icon">
+      <img src="footer/20.svg" alt="schedule" class="schedule-icon">
+      <img src="footer/flag.svg" alt="flagblue" class="flag-icon">
+      <img src="footer/calender.svg" alt="calender" class="calender-icon">
+      <img src="footer/bulb.svg" alt="idea" class="bulb-icon">
+      <img src="footer/bluetick.svg" alt="tick" class="bluetick-icon">
+      <img src="footer/blackclock.svg" alt="clock" class="blackclock-icon">
+      <img src="footer/glasshour.svg" alt="timer" class="glasshour-icon">
+      <img src="footer/realclock.svg" alt="whiteclock" class="realclock-icon">
+      <img src="footer/doublearrowblue.svg" alt="bluearrow" class="doublearrowblue-icon">
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026. All rights reserved.</span>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lucide Script -->
+  <script>
+    lucide.createIcons();
+  </script>
+
+  <!-- Main Navbar JS script -->
+  <script>
+    (function () {
+      const navbarContainer = document.querySelector('.navbar-container');
+      const navItem = document.querySelector('.nav-item--industries');
+      const industryItems = document.querySelectorAll('.industry-list-item');
+      const previewPanels = document.querySelectorAll('.industry-preview-panel');
+      const industriesLink = document.querySelector('.nav-link--dropdown');
+      const megaMenu = document.getElementById('industriesMegaMenu');
+      const isDesktop = () => window.matchMedia('(min-width: 769px)').matches;
+
+      let overTrigger = false;
+      let overMenu = false;
+      let closeTimer;
+
+      function setActiveIndustry(industryId) {
+        industryItems.forEach((item) => {
+          item.classList.toggle('active', item.dataset.industry === industryId);
+        });
+        previewPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.dataset.panel === industryId);
+        });
+      }
+
+      function setMenuOpen(isOpen) {
+        if (!navbarContainer || !megaMenu || !industriesLink) return;
+        navbarContainer.classList.toggle('industries-open', isOpen);
+        megaMenu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        industriesLink.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+
+      function syncMenuState() {
+        if (!isDesktop()) {
+          setMenuOpen(false);
+          return;
+        }
+        setMenuOpen(overTrigger || overMenu);
+      }
+
+      function openMenu() {
+        if (!isDesktop()) return;
+        clearTimeout(closeTimer);
+        syncMenuState();
+      }
+
+      function scheduleClose() {
+        if (!isDesktop()) return;
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(syncMenuState, 220);
+      }
+
+      industryItems.forEach((item) => {
+        item.addEventListener('mouseenter', () => {
+          if (isDesktop()) {
+            overMenu = true;
+            clearTimeout(closeTimer);
+            setActiveIndustry(item.dataset.industry);
+            syncMenuState();
+          }
+        });
+      });
+
+      if (industriesLink) {
+        industriesLink.addEventListener('click', (e) => e.preventDefault());
+      }
+
+      if (navItem && megaMenu && navbarContainer) {
+        navItem.addEventListener('mouseenter', () => {
+          overTrigger = true;
+          openMenu();
+        });
+
+        megaMenu.addEventListener('mouseenter', () => {
+          overMenu = true;
+          openMenu();
+        });
+
+        navItem.addEventListener('mouseleave', () => {
+          overTrigger = false;
+          scheduleClose();
+        });
+
+        megaMenu.addEventListener('mouseleave', () => {
+          overMenu = false;
+          scheduleClose();
+        });
+
+        navbarContainer.addEventListener('mouseleave', () => {
+          overTrigger = false;
+          overMenu = false;
+          clearTimeout(closeTimer);
+          setMenuOpen(false);
+        });
+      }
+    })();
+  </script>
+
+  <!-- Blog script -->
+  <script src="blog.js"></script>
+
+</body>
+</html>

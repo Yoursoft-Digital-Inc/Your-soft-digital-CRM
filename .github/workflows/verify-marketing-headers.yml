@@ -1,0 +1,23 @@
+name: Verify marketing security headers
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect active header configuration
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script_stop: true
+          script: |
+            set -eu
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S nginx -T 2>&1 | awk '/^# configuration file / { file=$4 } /server_name|include |Content-Security-Policy/ { print file, $0 }'
+            systemctl show nginx --property MainPID --property ExecStart --property ExecReload
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S tail -n 50 /var/log/nginx/error.log | grep -E 'emerg|alert|bind|signal|reconfigur' || true
+            curl --fail --silent --show-error --head https://roofing.zodo.ca/

@@ -1,0 +1,430 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bot,
+  CalendarDays,
+  CheckCircle2,
+  DollarSign,
+  Eye,
+  FileText,
+  Mail,
+  MessageSquare,
+  Plus,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
+import OriginalDashboard from "@/pages/Index";
+import CalendarPage from "@/pages/Calendar";
+import TasksPage from "@/pages/Tasks";
+import AllLeads from "@/pages/Leads/AllLeads";
+import PipelinePage from "@/pages/Leads/Pipeline";
+import LeadSourcesPage from "@/pages/LeadSources/LeadSources";
+import ClientListPage from "@/pages/ClientList";
+import ClientContactListPage from "@/pages/ClientContactList";
+import ClientGroupPage from "@/pages/ClientGroups";
+import ProjectsPage from "@/pages/Projects";
+import KanbanPage from "@/pages/Kanban";
+import FileManagerPage from "@/pages/FileManager";
+import InvoicePage from "@/pages/Invoice";
+import CreateInvoicePage from "@/components/invoices/CreateInvoice";
+import PaymentsPage from "@/pages/Payments";
+import QuotesPage from "@/pages/Quotes";
+import RoofEstimatorPage from "@/pages/RoofEstimator";
+import InspectionList from "@/pages/Inspections/InspectionList";
+import InspectionForm from "@/pages/Inspections/InspectionForm";
+import LetterBoxPage from "@/pages/LetterBoxPage";
+import ChatPage from "@/pages/Chat";
+import NotificationsPage from "@/pages/Notifications";
+import AttendancePage from "@/pages/employees/Attendance";
+import AllEmployeesPage from "@/pages/employees/AllEmployees";
+import DepartmentsPage from "@/pages/employees/Departments";
+import LeaveRequestsPage from "@/pages/employees/LeaveRequests";
+import UsersPage from "@/pages/Users";
+import RolesPage from "@/pages/roles/RolesPage";
+import ReportsPage from "@/pages/reports/ReportsPage";
+import AnalyticsPage from "@/pages/analytics/AnalyticsPage";
+import SalesPermissionsPage from "@/pages/sales-permissions/SalesPermissionsPage";
+import SettingsPage from "@/pages/settings/SettingsPage";
+import WorkspaceIntegrationsPage from "@/pages/integrations/IntegrationsPage";
+import StripeIntegrationPage from "@/pages/integrations/StripeIntegrationPage";
+import HelpCenterPage from "@/pages/HelpCenter";
+import SupportPage from "@/pages/Support";
+import ProfilePage from "@/pages/Profile";
+import { DemoProvider, useDemo } from "./DemoContext";
+import {
+  DEMO_BADGE,
+  demoEmployees,
+  demoExperiences,
+  demoEstimates,
+  demoInvoices,
+  demoPayments,
+  demoRoles,
+  type DemoStatus,
+} from "./demo-data";
+
+const money = (value: number) => `$${value.toLocaleString()}`;
+const trialPath = "/signup";
+const bookDemoPath = "/book-demo";
+const panelClass = "rounded-md border border-[rgba(15,23,42,0.06)] bg-card shadow-sm";
+
+function ExperienceModal() {
+  const demo = useDemo();
+
+  return (
+    <Dialog open={!demo.selectedExperience} onOpenChange={(open) => {
+      if (!open) demo.dismissExperienceSelector();
+    }}>
+      <DialogContent className="max-h-[88svh] overflow-y-auto sm:max-w-5xl" data-testid="demo-experience-modal">
+        <DialogHeader>
+          <DialogTitle className="pr-10 text-xl sm:text-2xl">Choose your demo experience</DialogTitle>
+          <DialogDescription>
+            Explore a ready-made workspace with sample leads, jobs, invoices, messages, and AI roofing tools. No signup required.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+          {demoExperiences.map((experience) => (
+            <button
+              key={experience.id}
+              type="button"
+              data-testid={`demo-experience-${experience.id}`}
+              onClick={() => demo.selectExperience(experience.id)}
+              className={cn(
+                "flex min-h-[260px] flex-col rounded-lg border bg-card p-4 text-left transition hover:-translate-y-0.5 hover:border-primary hover:shadow-lg",
+                experience.recommended && "border-primary ring-2 ring-primary/15"
+              )}
+            >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="text-base font-semibold text-foreground">{experience.title}</h3>
+                {experience.recommended && (
+                  <span className="rounded-full bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">Recommended</span>
+                )}
+              </div>
+              <div className="mb-4 flex flex-wrap gap-1.5">
+                {experience.includes.map((item) => (
+                  <span key={item} className="rounded-md bg-soft px-2 py-1 text-[11px] font-medium text-ink-2">{item}</span>
+                ))}
+              </div>
+              <p className="mt-auto text-xs leading-5 text-ink-2">{experience.flow}</p>
+            </button>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DemoModePill() {
+  return (
+    <div className="mb-1 text-center text-[11px] font-semibold text-primary md:fixed md:bottom-4 md:left-[260px] md:z-40 md:mb-0 md:rounded-full md:border md:border-primary/20 md:bg-white/95 md:px-3 md:py-1.5 md:text-xs md:shadow-sm md:backdrop-blur" data-testid="demo-mode-badge">
+      {DEMO_BADGE}
+    </div>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const containDemoNavigation = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = event.target as Element | null;
+    const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+    if (!anchor || anchor.target === "_blank") return;
+    const href = anchor.getAttribute("href") || "";
+    if (!href.startsWith("/") || href.startsWith("/demo") || ["/signup", "/contact", "/login"].includes(href)) return;
+    event.preventDefault();
+    navigate(href === "/dashboard" ? "/demo" : `/demo${href}`);
+  };
+
+  return (
+    <div className="min-h-screen bg-background pb-28 lg:pb-0" onClickCapture={containDemoNavigation}>
+      <main className="w-full">{children}</main>
+      <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--mobile-browser-bottom-offset,0px))] z-40 border-t border-[rgba(15,23,42,0.06)] bg-card px-3 py-2 shadow-lg md:bottom-4 md:left-auto md:right-6 md:w-auto md:rounded-md md:border" data-testid="demo-persistent-cta">
+        <DemoModePill />
+        <div className="flex items-center justify-center gap-2">
+          <Button asChild variant="outline" size="sm"><Link to={bookDemoPath}>Book Live Demo</Link></Button>
+          <Button asChild size="sm"><Link to={trialPath}>Start Free Trial</Link></Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Dashboard() {
+  return <OriginalDashboard />;
+}
+
+function DataTable({ title, icon: Icon, children, action }: { title: string; icon: typeof Users; children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="space-y-4">
+      <div className="relative overflow-hidden rounded-3xl bg-soft p-6 md:p-8">
+        <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-md bg-card text-primary shadow-sm"><Icon className="h-5 w-5" /></div>
+            <div>
+              <p className="text-sm font-medium text-warning-ink">Sample data only</p>
+              <h2 className="text-3xl font-bold text-foreground md:text-4xl">{title}</h2>
+              <p className="mt-1 text-sm text-ink-2">Local demo interactions do not call production APIs.</p>
+            </div>
+          </div>
+          {action}
+        </div>
+      </div>
+      <div className={`overflow-hidden ${panelClass}`}>
+        <div className="overflow-x-auto">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Leads() {
+  const demo = useDemo();
+  return (
+    <DataTable title="Leads" icon={Users} action={<Button onClick={demo.createLead} data-testid="demo-create-lead"><Plus className="mr-2 h-4 w-4" />Create fake lead</Button>}>
+      <table className="w-full min-w-[760px] text-left text-sm" data-testid="demo-leads-table">
+        <thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Lead</th><th>Request</th><th>Location</th><th>Priority</th><th>Value</th><th>Action</th></tr></thead>
+        <tbody>
+          {demo.leads.map((lead) => (
+            <tr key={lead.id} className="border-t border-border">
+              <td className="px-4 py-3 font-medium text-foreground">{lead.name}</td><td>{lead.request}</td><td>{lead.location}</td><td>{lead.priority}</td><td>{money(lead.value)}</td>
+              <td><Button variant="outline" size="sm" onClick={() => demo.convertLead(lead.id)} disabled={demo.convertedLeadIds.includes(lead.id)}>{demo.convertedLeadIds.includes(lead.id) ? "Converted" : "Convert locally"}</Button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </DataTable>
+  );
+}
+
+function Clients() {
+  const demo = useDemo();
+  return (
+    <DataTable title="Clients" icon={Users}>
+      <table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Client</th><th>Contact</th><th>Location</th><th>Open jobs</th><th>Balance</th></tr></thead><tbody>{demo.clients.map((client) => <tr key={client.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{client.name}</td><td>{client.contact}</td><td>{client.location}</td><td>{client.openJobs}</td><td>{money(client.balance)}</td></tr>)}</tbody></table>
+    </DataTable>
+  );
+}
+
+function Tasks() {
+  const demo = useDemo();
+  return (
+    <DataTable title="Tasks" icon={CheckCircle2} action={<Button onClick={demo.addTask} data-testid="demo-add-task"><Plus className="mr-2 h-4 w-4" />Add fake task</Button>}>
+      <table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Task</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>{demo.tasks.map((task) => <tr key={task.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{task.title}</td><td>{task.owner}</td><td>{task.due}</td><td>{task.status}</td></tr>)}</tbody></table>
+    </DataTable>
+  );
+}
+
+function Jobs() {
+  const demo = useDemo();
+  return (
+    <DataTable title="All Jobs" icon={FileText}>
+      <table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Job</th><th>Client</th><th>Stage</th><th>Crew</th><th>Due</th><th>Value</th></tr></thead><tbody>{demo.jobs.map((job) => <tr key={job.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{job.title}</td><td>{job.client}</td><td>{job.stage}</td><td>{job.crew}</td><td>{job.due}</td><td>{money(job.value)}</td></tr>)}</tbody></table>
+    </DataTable>
+  );
+}
+
+function Kanban() {
+  const demo = useDemo();
+  return (
+    <div className="space-y-4" data-testid="demo-kanban">
+      <div><h2 className="text-2xl font-semibold text-foreground">Kanban Board</h2><p className="text-sm text-muted-foreground">Move cards locally across the roofing lifecycle.</p></div>
+      <div className="overflow-x-auto pb-3">
+        <div className="grid min-w-[1200px] grid-cols-8 gap-3">
+          {demo.stages.map((stage) => (
+            <div key={stage} className="rounded-lg border border-border bg-card p-3">
+              <h3 className="mb-3 text-sm font-semibold text-foreground">{stage}</h3>
+              <div className="space-y-2">
+                {demo.jobs.filter((job) => job.stage === stage).map((job) => (
+                  <div key={job.id} className="rounded-lg border border-border bg-soft p-3" data-testid={`demo-kanban-card-${job.id}`}>
+                    <p className="text-sm font-semibold text-foreground">{job.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{job.client} · {money(job.value)}</p>
+                    <select className="mt-3 w-full rounded-md border border-line-2 bg-card p-2 text-xs" value={job.stage} onChange={(event) => demo.moveJob(job.id, event.target.value as DemoStatus)} data-testid={`demo-move-job-${job.id}`}>
+                      {demo.stages.map((nextStage) => <option key={nextStage} value={nextStage}>{nextStage}</option>)}
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Finance({ type }: { type: "estimates" | "invoices" | "payments" }) {
+  const demo = useDemo();
+  const data: Array<(typeof demoEstimates)[number] | (typeof demoPayments)[number]> =
+    type === "estimates" ? demoEstimates : type === "invoices" ? demoInvoices : demoPayments;
+  return (
+    <DataTable title={type === "estimates" ? "Estimates" : type === "invoices" ? "Invoices" : "Payments"} icon={DollarSign}>
+      <table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-soft text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Record</th><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>{data.map((item) => <tr key={item.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{item.id} · {item.title}</td><td>{"client" in item ? item.client : "Sample customer"}</td><td>{money(item.amount)}</td><td>{item.status}</td><td><Button variant="outline" size="sm" onClick={() => type === "payments" ? demo.guardAction("Payment blocked") : undefined} data-testid={type === "invoices" ? "demo-preview-invoice" : type === "estimates" ? "demo-preview-estimate" : "demo-block-payment"}><Eye className="mr-2 h-4 w-4" />{type === "payments" ? "Process" : "Preview"}</Button></td></tr>)}</tbody></table>
+    </DataTable>
+  );
+}
+
+function RoofEstimator() {
+  const demo = useDemo();
+  const [loading, setLoading] = useState(false);
+  const run = () => {
+    setLoading(true);
+    window.setTimeout(() => {
+      setLoading(false);
+      demo.generateRoofEstimate();
+    }, 900);
+  };
+  return (
+    <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]" data-testid="demo-roof-estimator">
+      <div className="rounded-lg border border-border bg-card p-5">
+        <div className="flex items-center gap-3"><Bot className="h-6 w-6 text-primary" /><h2 className="text-2xl font-semibold">AI Roof Estimator</h2></div>
+        <p className="mt-2 text-sm text-muted-foreground">Sample property: Johnson Residence. This demo simulates analysis and does not call a paid AI service.</p>
+        <Button className="mt-5" onClick={run} disabled={loading} data-testid="demo-generate-roof-estimate"><Sparkles className="mr-2 h-4 w-4" />{loading ? "Analyzing..." : "Generate fake roof estimate"}</Button>
+        {loading && <div className="mt-5 space-y-2 text-sm text-ink-2"><p>Preparing property data...</p><p>Analyzing roof...</p><p>Calculating area...</p><p>Generating estimate...</p></div>}
+      </div>
+      <div className="rounded-lg border border-border bg-card p-5">
+        <h3 className="font-semibold text-foreground">Sample/demo output</h3>
+        {demo.roofEstimateGenerated ? (
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {Object.entries(demo.roofResult).map(([key, value]) => <div key={key} className="rounded-lg bg-soft p-3"><p className="text-xs capitalize text-muted-foreground">{key.replace(/([A-Z])/g, " $1")}</p><p className="font-semibold text-foreground">{value}</p></div>)}
+          </div>
+        ) : <p className="mt-4 text-sm text-muted-foreground">Run the analysis to view the Johnson Residence sample estimate.</p>}
+      </div>
+    </div>
+  );
+}
+
+function CalendarAndMail({ type }: { type: "calendar" | "mail" | "chat" }) {
+  const demo = useDemo();
+  const isMail = type === "mail";
+  const isChat = type === "chat";
+  return (
+    <DataTable title={isChat ? "Chats" : isMail ? "Zodo Mail" : "Calendar"} icon={isChat ? MessageSquare : isMail ? Mail : CalendarDays}>
+      <div className="grid gap-3 p-4 md:grid-cols-3">
+        {(isMail || isChat ? demo.mail : demo.calendarEvents).map((item) => (
+          <button key={item.id} className="rounded-lg border border-border bg-soft p-4 text-left hover:border-primary" data-testid={isMail ? "demo-open-mail" : "demo-open-calendar"}>
+            <p className="font-semibold text-foreground">{"subject" in item ? item.subject : item.title}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{"preview" in item ? `${item.from}: ${item.preview}` : `${item.time} · ${item.location}`}</p>
+          </button>
+        ))}
+      </div>
+      <div className="border-t border-border p-4"><Button variant="outline" onClick={() => demo.guardAction(isMail ? "Email blocked" : "Message blocked")} data-testid={isMail ? "demo-block-email" : "demo-block-message"}>{isMail ? "Send email" : "Send message"}</Button></div>
+    </DataTable>
+  );
+}
+
+function Preview({ kind }: { kind: string }) {
+  const demo = useDemo();
+  const title = kind.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const isAdmin = ["employees", "users", "roles"].includes(kind);
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 className="text-2xl font-semibold text-foreground">{title}</h2><p className="text-sm text-muted-foreground">Sample preview state for the public demo workspace.</p></div>
+        {["integrations", "settings", "users", "roles", "filemanager", "insurance-claims"].includes(kind) && <Button variant="outline" onClick={() => demo.guardAction(`${title} action blocked`)} data-testid={`demo-block-${kind}`}><AlertTriangle className="mr-2 h-4 w-4" />Try protected action</Button>}
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        {(kind === "employees" || kind === "users" ? demoEmployees : kind === "roles" ? demoRoles : [
+          { id: "preview-1", name: title, role: "Sample overview", status: "Ready" },
+          { id: "preview-2", name: "Johnson Residence", role: "Connected sample record", status: "In review" },
+          { id: "preview-3", name: "Northview Plaza", role: "Supporting sample data", status: "Active" },
+        ]).map((item) => (
+          <div key={item.id} className="rounded-lg border border-border bg-card p-4">
+            <p className="font-semibold text-foreground">{item.name}</p><p className="mt-1 text-sm text-muted-foreground">{item.role}</p><p className="mt-3 text-xs font-semibold text-primary">{item.status}</p>
+          </div>
+        ))}
+      </div>
+      {isAdmin && <div className="rounded-lg border border-border bg-card p-4"><ShieldCheck className="mb-2 h-5 w-5 text-primary" /><p className="text-sm text-ink-2">Invites, role changes, and permission updates are blocked in demo mode.</p></div>}
+    </div>
+  );
+}
+
+function Complete() {
+  return (
+    <div className="mx-auto max-w-3xl rounded-lg border border-border bg-card p-8 text-center" data-testid="demo-complete">
+      <Sparkles className="mx-auto h-10 w-10 text-primary" />
+      <h2 className="mt-4 text-3xl font-semibold text-foreground">Ready to run this with your own customers?</h2>
+      <p className="mt-3 text-muted-foreground">Move from sample roofing data to your real leads, jobs, estimates, invoices, payments, and team workflows.</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <Button asChild><Link to={trialPath}>Start Free Trial</Link></Button>
+        <Button asChild variant="outline"><Link to={bookDemoPath}>Book Live Demo</Link></Button>
+        <Button asChild variant="outline"><Link to="/contact">Talk to Sales</Link></Button>
+      </div>
+    </div>
+  );
+}
+
+function RoutedDemoContent() {
+  const location = useLocation();
+  const path = location.pathname.replace(/^\/demo\/?/, "") || "dashboard";
+  const normalized = path.replace(/^workspace\//, "");
+
+  if (normalized === "dashboard") return <Dashboard />;
+  if (normalized.startsWith("calendar")) return <CalendarPage />;
+  if (normalized.startsWith("tasks")) return <TasksPage />;
+  if (normalized.startsWith("leads/pipeline")) return <PipelinePage />;
+  if (normalized.startsWith("leads/sources")) return <LeadSourcesPage />;
+  if (normalized.startsWith("leads")) return <AllLeads />;
+  if (normalized.startsWith("client-list")) return <ClientListPage />;
+  if (normalized === "contacts") return <ClientContactListPage />;
+  if (normalized.startsWith("clients/groups")) return <ClientGroupPage />;
+  if (normalized.startsWith("projects") || normalized.startsWith("jobs")) return <ProjectsPage />;
+  if (normalized.startsWith("kanban")) return <KanbanPage />;
+  if (normalized.startsWith("filemanager") || normalized.startsWith("documents")) return <FileManagerPage />;
+  if (normalized === "invoice/create") return <CreateInvoicePage />;
+  if (normalized.startsWith("invoice")) return <InvoicePage />;
+  if (normalized.startsWith("quotes")) return <QuotesPage />;
+  if (normalized.startsWith("payments")) return <PaymentsPage />;
+  if (normalized.startsWith("roof-estimator")) return <RoofEstimatorPage />;
+  if (normalized === "inspections/new") return <InspectionForm />;
+  if (normalized.startsWith("inspections")) return <InspectionList />;
+  if (normalized.startsWith("letterbox")) return <LetterBoxPage />;
+  if (normalized.startsWith("chats")) return <ChatPage />;
+  if (normalized.startsWith("notifications")) return <NotificationsPage />;
+  if (normalized === "employees/departments") return <DepartmentsPage />;
+  if (normalized === "employees/attendance") return <AttendancePage />;
+  if (normalized === "employees/leave-requests") return <LeaveRequestsPage />;
+  if (normalized === "employees" || normalized === "employees/all") return <AllEmployeesPage />;
+  if (normalized === "users") return <UsersPage />;
+  if (normalized === "roles") return <RolesPage />;
+  if (normalized === "reports" || normalized.startsWith("reports/")) return <ReportsPage />;
+  if (normalized === "analytics/sales-permissions") return <SalesPermissionsPage />;
+  if (normalized === "analytics") return <AnalyticsPage />;
+  if (normalized.startsWith("settings")) return <SettingsPage />;
+  if (normalized === "integrations/stripe") return <StripeIntegrationPage />;
+  if (normalized.startsWith("integrations") || normalized.startsWith("workspace/integrations")) return <WorkspaceIntegrationsPage />;
+  if (normalized.startsWith("help")) return <HelpCenterPage />;
+  if (normalized.startsWith("support")) return <SupportPage />;
+  if (normalized === "profile") return <ProfilePage />;
+  if (normalized === "complete") return <Complete />;
+  if (normalized.startsWith("insurance-claims")) return <Preview kind="insurance-claims" />;
+  return <Dashboard />;
+}
+
+function DemoWorkspaceInner() {
+  useEffect(() => {
+    document.title = "Zodo Roofing CRM Demo";
+  }, []);
+
+  return (
+    <Shell>
+      <div className="w-full">
+        <RoutedDemoContent />
+      </div>
+      <ExperienceModal />
+    </Shell>
+  );
+}
+
+export default function DemoWorkspace() {
+  return (
+    <DemoProvider>
+      <DemoWorkspaceInner />
+    </DemoProvider>
+  );
+}

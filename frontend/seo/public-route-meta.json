@@ -1,0 +1,194 @@
+{
+  "/": {
+    "title": "ZODO Roofing CRM | Leads, Jobs, Estimates and Payments",
+    "description": "Run your roofing business from one connected CRM for leads, inspections, estimates, jobs, invoices, payments, and team operations."
+  },
+  "/features": {
+    "title": "Roofing CRM Features | ZODO",
+    "description": "Explore ZODO tools for roofing sales, job operations, estimating, finance, communication, and reporting."
+  },
+  "/resources": {
+    "title": "Roofing Business Resources | ZODO",
+    "description": "Practical guides and resources for growing and operating a modern roofing company."
+  },
+  "/integrations": {
+    "title": "ZODO Integrations",
+    "description": "Connect ZODO Roofing CRM with the business tools your roofing team already uses."
+  },
+  "/product": {
+    "title": "ZODO Roofing CRM Product",
+    "description": "One roofing CRM for lead capture, project operations, estimates, invoices, payments, and business reporting."
+  },
+  "/product/ai-roof-estimator": {
+    "title": "AI Roof Estimator for Contractors | ZODO",
+    "description": "Create roofing estimates with ZODO's AI assisted estimator and move approved work into your job workflow."
+  },
+  "/product/job-management": {
+    "title": "Roofing Job Management Software | ZODO",
+    "description": "Track roofing jobs, tasks, schedules, and team updates in one connected workspace."
+  },
+  "/product/customer-crm": {
+    "title": "Roofing Customer CRM and Lead Tracking | ZODO",
+    "description": "Keep roofing leads, customer details, conversations, and follow ups organized in ZODO."
+  },
+  "/product/proposals": {
+    "title": "Roofing Proposals and Estimates | ZODO",
+    "description": "Prepare professional roofing proposals and estimates and keep them connected to customer records."
+  },
+  "/product/invoicing": {
+    "title": "Roofing Invoicing and Payments | ZODO",
+    "description": "Create invoices, follow payment status, and keep roofing job finances in one place."
+  },
+  "/product/mobile-app": {
+    "title": "Mobile Roofing CRM for Field Teams | ZODO",
+    "description": "Give roofing teams access to customer and job information while they work in the field."
+  },
+  "/product/reports": {
+    "title": "Roofing Business Reports and Analytics | ZODO",
+    "description": "See roofing sales, jobs, and business performance with connected ZODO reports."
+  },
+  "/solutions": {
+    "title": "Roofing CRM Solutions | ZODO",
+    "description": "ZODO solutions for residential roofers, commercial contractors, storm restoration teams, and multi-location businesses."
+  },
+  "/solutions/residential-roofers": {
+    "title": "CRM for Residential Roofers | ZODO",
+    "description": "Manage homeowner leads, inspections, proposals, and residential roofing jobs with ZODO."
+  },
+  "/solutions/commercial-roofing": {
+    "title": "CRM for Commercial Roofing Contractors | ZODO",
+    "description": "Coordinate commercial roofing opportunities, projects, and customer communication with ZODO."
+  },
+  "/solutions/storm-restoration": {
+    "title": "Storm Restoration CRM | ZODO",
+    "description": "Organize storm restoration leads, inspections, estimates, and job progress in ZODO."
+  },
+  "/solutions/multi-location": {
+    "title": "Multi Location Roofing CRM | ZODO",
+    "description": "Keep roofing teams and job activity visible across multiple locations in ZODO."
+  },
+  "/ai-estimator": {
+    "title": "AI Roof Estimator | ZODO",
+    "description": "Turn property measurements and roofing inputs into a clear, professional sample estimate workflow."
+  },
+  "/pricing": {
+    "title": "ZODO Roofing CRM Pricing",
+    "description": "Compare transparent ZODO plans for roofing teams of every size."
+  },
+  "/contact": {
+    "title": "Contact ZODO",
+    "description": "Contact the ZODO team for product questions, support, partnerships, or a tailored Roofing CRM demo."
+  },
+  "/book-demo": {
+    "title": "Book a ZODO Roofing CRM Demo",
+    "description": "Book a guided ZODO Roofing CRM walkthrough for your roofing business."
+  },
+  "/about": {
+    "title": "About ZODO",
+    "description": "Learn about the team building practical, connected software for growing service businesses."
+  },
+  "/whats-new": {
+    "title": "What's New at ZODO",
+    "description": "See the latest ZODO product updates, improvements, and releases."
+  },
+  "/blog": {
+    "title": "ZODO Roofing CRM Blog",
+    "description": "Roofing sales, estimating, operations, and growth insights from ZODO."
+  },
+  "/blog/roofing-crm": {
+    "title": "How Roofing CRM Helps Contractors Close More Deals | ZODO",
+    "description": "Learn how roofing contractors use CRM workflows to manage leads, estimates, jobs, and customer communication."
+  },
+  "/blog/faster-roofing-estimates": {
+    "title": "How to Create Roofing Estimates Faster | ZODO",
+    "description": "Practical ways to speed up roofing estimates while keeping proposals clear and accurate."
+  },
+  "/blog/faster-lead-response": {
+    "title": "How to Respond to Roofing Leads Faster | ZODO",
+    "description": "Tips for following up with roofing leads quickly and keeping every conversation organized."
+  },
+  "/blog/roofing-team-management": {
+    "title": "Roofing Team Management Guide | ZODO",
+    "description": "Coordinate roofing teams, schedules, job updates, and customer communication more clearly."
+  },
+  "/blog/crm-for-small-business": {
+    "title": "A Practical CRM Guide for Small Business Owners | ZODO",
+    "description": "Build a useful CRM process around customer records, clear ownership, and the next action instead of adding more administration."
+  },
+  "/blog/sales-pipeline-stages": {
+    "title": "Sales Pipeline Stages That Reflect How Your Team Actually Sells | ZODO",
+    "description": "Define practical sales stages, clear exit criteria, and a review routine that reveals stalled opportunities without inflating your pipeline."
+  },
+  "/blog/lead-follow-up-process": {
+    "title": "Build a Lead Follow-Up Process Your Team Can Maintain | ZODO",
+    "description": "Create a manageable lead follow-up routine with clear ownership, useful messages, next-action dates, and sensible stop conditions."
+  },
+  "/blog/crm-automation-workflows": {
+    "title": "Five CRM Workflows Worth Automating First | ZODO",
+    "description": "Choose practical CRM automations for assignments, reminders, handoffs, missing information, and overdue work, with safeguards for each."
+  },
+  "/blog/customer-communication-playbook": {
+    "title": "A Customer Communication Playbook for Service Teams | ZODO",
+    "description": "Plan clear customer updates from the first enquiry through project changes and completion, with examples your service team can adapt."
+  },
+  "/blog/roofing-estimate-workflow": {
+    "title": "From Roofing Enquiry to Clear Estimate: A Repeatable Workflow | ZODO",
+    "description": "Organise roofing enquiries, assessment notes, estimate versions, and customer decisions with a repeatable administrative workflow."
+  },
+  "/blog/spreadsheet-to-crm-migration": {
+    "title": "Moving from Spreadsheets to a CRM Without Losing Context | ZODO",
+    "description": "Prepare a manageable CRM migration with an inventory, field mapping, a small pilot, and record-level checks before your team switches over."
+  },
+  "/blog/crm-data-quality": {
+    "title": "Keep CRM Data Useful Without Turning Cleanup into a Second Job | ZODO",
+    "description": "Improve CRM data quality with a small field standard, clear ownership, duplicate review, and a sustainable weekly maintenance routine."
+  },
+  "/blog/sales-to-project-handoff": {
+    "title": "The Sales-to-Project Handoff: What Delivery Teams Need to Know | ZODO",
+    "description": "Create a reliable handoff from a won opportunity to project delivery with accepted scope, customer commitments, unresolved risks, and clear ownership."
+  },
+  "/blog/crm-reports-for-business-owners": {
+    "title": "CRM Reports That Help Business Owners Decide What to Do Next | ZODO",
+    "description": "Use pipeline, follow-up, conversion, and handoff reports to ask better operational questions without confusing activity with business results."
+  },
+  "/compare/jobnimbus": {
+    "title": "ZODO vs JobNimbus for Roofing Teams",
+    "description": "Compare ZODO and JobNimbus roofing workflows, estimating, and job management features."
+  },
+  "/compare/acculynx": {
+    "title": "ZODO vs AccuLynx for Roofing Teams",
+    "description": "Compare ZODO and AccuLynx roofing workflows, estimating, and job management features."
+  },
+  "/compare/roofr": {
+    "title": "ZODO vs Roofr for Roofing Teams",
+    "description": "Compare ZODO and Roofr roofing workflows, estimating, and job management features."
+  },
+  "/compare/jobprogress": {
+    "title": "ZODO vs JobProgress for Roofing Teams",
+    "description": "Compare ZODO and JobProgress roofing workflows, estimating, and job management features."
+  },
+  "/compare/leap": {
+    "title": "ZODO vs Leap for Roofing Teams",
+    "description": "Compare ZODO and Leap roofing workflows, estimating, and job management features."
+  },
+  "/privacy-policy": {
+    "title": "Privacy Policy | ZODO",
+    "description": "Read how ZODO collects, uses, secures, and manages personal information."
+  },
+  "/terms-of-service": {
+    "title": "Terms of Service | ZODO",
+    "description": "Read the terms that govern use of ZODO products and services."
+  },
+  "/security": {
+    "title": "Security at ZODO",
+    "description": "Learn how ZODO protects customer accounts, business data, and application access."
+  },
+  "/cookie-policy": {
+    "title": "Cookie Policy | ZODO",
+    "description": "Browser storage and privacy choices at Yoursoft Digital Inc."
+  },
+  "/accessibility": {
+    "title": "Accessibility | ZODO",
+    "description": "Accessibility support and feedback at Yoursoft Digital Inc."
+  }
+}

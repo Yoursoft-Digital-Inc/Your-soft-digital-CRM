@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" data-app-state="loading">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png?v=zodo-mark-20260921" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link id="zodo-font-stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="preload" as="style" />
+  <link rel="preload" href="/assets/zodo-logo.png" as="image" />
+  <title>ZODO — AI-Powered Roofing CRM | Create Estimates in Seconds</title>
+  <meta name="description" content="ZODO is the AI-powered roofing CRM that creates accurate estimates in seconds. Enter an address, get instant measurements and pricing. Close more jobs, save time." />
+  <meta name="author" content="ZODO" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://roofing.zodo.ca/" />
+
+  <meta property="og:title" content="ZODO — AI-Powered Roofing CRM" />
+  <meta property="og:description"
+    content="Create roofing estimates in seconds with AI. Enter any address and get instant, accurate estimates—no manual measurements." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://roofing.zodo.ca/" />
+  <meta property="og:image" content="https://roofing.zodo.ca/social/zodo-roofing-og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="514" />
+  <meta property="og:image:alt" content="ZODO Roofing CRM dashboard and roof estimating workspace" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ZODO — AI-Powered Roofing CRM" />
+  <meta name="twitter:description" content="Manage roofing leads, estimates, jobs, invoices, and payments in one connected CRM." />
+  <meta name="twitter:image" content="https://roofing.zodo.ca/social/zodo-roofing-og.jpg" />
+  <script>
+    (function () {
+      var path = window.location.pathname.replace(/\/+$/, "") || "/";
+      var publicPaths = ["/", "/login", "/signin", "/sign-in.html", "/signup", "/forgot-password", "/reset-password", "/auth/callback", "/onboarding", "/features", "/resources", "/integrations", "/product", "/product.html", "/solutions", "/ai-estimator", "/pricing", "/contact", "/contact-us", "/book-demo", "/about", "/about-us", "/about-us.html", "/whats-new", "/blog", "/privacy-policy", "/cookie-policy", "/accessibility", "/terms-of-service", "/security", "/compare"];
+      var isPublic = publicPaths.indexOf(path) !== -1 || /^\/(product|solutions|compare|blog|quote)\//.test(path) || /^\/estimate\/sign\//.test(path);
+      document.documentElement.dataset.appShell = isPublic ? "public" : "workspace";
+      // UI theme flag: "planora" (default) or "legacy". Opt out with ?ui=legacy or localStorage zodo-ui=legacy.
+      var ui = "planora";
+      try {
+        var uiParam = new URLSearchParams(window.location.search).get("ui");
+        if (uiParam === "legacy" || uiParam === "planora") window.localStorage.setItem("zodo-ui", uiParam);
+        if (window.localStorage.getItem("zodo-ui") === "legacy") ui = "legacy";
+      } catch (_error) {
+        // Storage can be unavailable in privacy-restricted browser contexts.
+      }
+      document.documentElement.dataset.ui = ui;
+      if (ui === "legacy") {
+        var fontLink = document.getElementById("zodo-font-stylesheet");
+        if (fontLink) fontLink.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap";
+      }
+      if (!isPublic) {
+        try {
+          if (window.localStorage.getItem("zodo-workspace-theme") === "dark") {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (_error) {
+          // Storage can be unavailable in privacy-restricted browser contexts.
+        }
+      }
+    }());
+  </script>
+  <style id="app-bootstrap-styles">
+    html[data-app-state="loading"] #root { visibility: hidden; opacity: 0; }
+    html[data-app-state="ready"] #root { visibility: visible; opacity: 1; transition: opacity 160ms ease-out; }
+
+    #app-bootstrap-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      overflow: hidden;
+      box-sizing: border-box;
+      background: #f7f7fc;
+      color: #17193a;
+      font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      opacity: 1;
+      transition: opacity 220ms ease-out, visibility 220ms ease-out;
+    }
+    html[data-app-state="ready"] #app-bootstrap-loader { visibility: hidden; pointer-events: none; opacity: 0; }
+    #app-bootstrap-loader, #app-bootstrap-loader * { box-sizing: border-box; }
+
+    .zodo-boot-shimmer {
+      display: block;
+      overflow: hidden;
+      border-radius: 6px;
+      background: linear-gradient(100deg, #e5e6ee 25%, #f6f6fa 42%, #e5e6ee 60%);
+      background-size: 220% 100%;
+      animation: zodo-boot-shimmer 1.25s ease-in-out infinite;
+    }
+    @keyframes zodo-boot-shimmer { to { background-position-x: -220%; } }
+
+    .zodo-boot-public { display: grid; grid-template-rows: 58px 1fr; min-height: 100%; background: #fff; }
+    .zodo-boot-public-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 3.4vw;
+      background: #fff;
+    }
+    .zodo-boot-logo { display: block; width: 112px; height: auto; }
+    .zodo-boot-public-nav { display: flex; align-items: center; gap: 30px; }
+    .zodo-boot-public-hero {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 575px;
+      margin: 0 15px 15px;
+      overflow: hidden;
+      border: 1px solid rgba(201, 200, 200, 0.77);
+      border-radius: 30px;
+      background-color: #f6f6f6;
+      background-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.14) 1.2px, transparent 1.2px), radial-gradient(circle at 50% 50%, rgba(76, 76, 76, 0) 20%, rgba(255, 255, 255, 0.8) 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .zodo-boot-public-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      width: min(720px, 64vw);
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .zodo-boot-mark {
+      display: grid;
+      width: 76px;
+      height: 76px;
+      place-items: center;
+      border: 1px solid #e6e6ec;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 14px 28px rgba(23, 23, 47, 0.1);
+    }
+    .zodo-boot-mark img { width: 58px; height: 58px; }
+    .zodo-boot-public-title { width: 100%; display: grid; justify-items: center; gap: 10px; }
+    .zodo-boot-public-actions { display: flex; justify-content: center; padding-top: 4px; }
+    .zodo-boot-ai-strip { width: min(440px, 76vw); height: 46px; margin-top: 2px; border: 1px solid #e2e3ea; border-radius: 12px; background: rgba(255,255,255,.84); }
+    .zodo-boot-float { position: absolute; z-index: 1; padding: 12px; border: 1px solid #e0e1e8; border-radius: 14px; background: rgba(255,255,255,.9); box-shadow: 0 12px 30px rgba(23,23,47,.09); }
+    .zodo-boot-float-one { top: 48px; left: 3%; width: 185px; height: 112px; }
+    .zodo-boot-float-two { right: 3%; top: 34px; width: 180px; height: 132px; }
+    .zodo-boot-float-three { bottom: 30px; left: 3%; width: 260px; height: 150px; }
+    .zodo-boot-float-four { right: 3%; bottom: 28px; width: 235px; height: 165px; }
+    .zodo-boot-float .zodo-boot-shimmer + .zodo-boot-shimmer { margin-top: 10px; }
+
+    .zodo-boot-workspace { display: none; min-height: 100%; grid-template-columns: 240px minmax(0, 1fr); background: #f7f7fb; }
+    .zodo-boot-sidebar { display: flex; min-height: 100vh; flex-direction: column; padding: 20px 16px; border-right: 1px solid #e4e4ee; background: #fff; }
+    .zodo-boot-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 20px; }
+    .zodo-boot-sidebar-brand img { width: 38px; height: 38px; }
+    .zodo-boot-sidebar-copy { display: grid; flex: 1; align-content: start; gap: 18px; padding-top: 16px; }
+    .zodo-boot-sidebar-section { display: grid; gap: 9px; }
+    .zodo-boot-sidebar-row { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; }
+    .zodo-boot-sidebar-row:first-of-type { border-radius: 8px; background: #f1efff; }
+    .zodo-boot-work-main { min-width: 0; }
+    .zodo-boot-commandbar { display: flex; height: 64px; align-items: center; justify-content: space-between; gap: 18px; padding: 0 28px; border-bottom: 1px solid #e4e4ee; background: #fff; }
+    .zodo-boot-command-left, .zodo-boot-command-right { display: flex; align-items: center; gap: 12px; }
+    .zodo-boot-dashboard { padding: 30px; }
+    .zodo-boot-page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+    .zodo-boot-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .zodo-boot-kpi { height: 126px; padding: 18px; border: 1px solid #e4e4ee; border-radius: 8px; background: #fff; }
+    .zodo-boot-kpi .zodo-boot-shimmer + .zodo-boot-shimmer { margin-top: 18px; }
+    .zodo-boot-panels { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: 18px; margin-top: 18px; }
+    .zodo-boot-panel { padding: 20px; border: 1px solid #e4e4ee; border-radius: 8px; background: #fff; }
+    .zodo-boot-table { display: grid; gap: 12px; margin-top: 24px; }
+
+    html.dark #app-bootstrap-loader, html.dark .zodo-boot-workspace { background: #141326; }
+    html.dark .zodo-boot-sidebar { border-color: #342b55; background: #21183f; }
+    html.dark .zodo-boot-commandbar, html.dark .zodo-boot-kpi, html.dark .zodo-boot-panel { border-color: #34324d; background: #1c1b2d; }
+    html.dark .zodo-boot-sidebar-row:first-of-type { background: rgba(139, 92, 246, .2); }
+    html.dark .zodo-boot-shimmer { background: linear-gradient(100deg, #302e48 25%, #3a3852 42%, #302e48 60%); background-size: 220% 100%; }
+
+    html[data-app-shell="workspace"] .zodo-boot-public { display: none; }
+    html[data-app-shell="workspace"] .zodo-boot-workspace { display: grid; }
+
+    @media (max-width: 980px) {
+      .zodo-boot-public-center { width: min(620px, 72vw); }
+      .zodo-boot-float { transform: scale(.78); }
+      .zodo-boot-float-one, .zodo-boot-float-three { transform-origin: left center; }
+      .zodo-boot-float-two, .zodo-boot-float-four { transform-origin: right center; }
+      .zodo-boot-workspace { grid-template-columns: 76px minmax(0, 1fr); }
+      .zodo-boot-sidebar-copy .zodo-boot-shimmer:not(:first-child), .zodo-boot-sidebar-brand .zodo-boot-shimmer { display: none; }
+      .zodo-boot-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .zodo-boot-kpi:last-child { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .zodo-boot-public { grid-template-rows: 58px 1fr; }
+      .zodo-boot-public-header { padding: 0 22px; }
+      .zodo-boot-logo { width: 90px; }
+      .zodo-boot-public-nav .zodo-boot-shimmer:not(:last-child) { display: none; }
+      .zodo-boot-public-hero { min-height: calc(100svh - 73px); border-radius: 20px; }
+      .zodo-boot-public-center { width: calc(100vw - 64px); gap: 15px; }
+      .zodo-boot-mark { width: 62px; height: 62px; border-radius: 14px; }
+      .zodo-boot-mark img { width: 48px; height: 48px; }
+      .zodo-boot-float { display: none; }
+      .zodo-boot-workspace { grid-template-columns: 1fr; grid-template-rows: 58px 1fr; }
+      .zodo-boot-sidebar { display: none; }
+      .zodo-boot-commandbar { height: 58px; padding: 0 16px; }
+      .zodo-boot-command-left .zodo-boot-shimmer:last-child, .zodo-boot-command-right .zodo-boot-shimmer:first-child { display: none; }
+      .zodo-boot-dashboard { padding: 20px 16px; }
+      .zodo-boot-page-head { align-items: flex-start; }
+      .zodo-boot-kpis { gap: 10px; }
+      .zodo-boot-kpi { height: 108px; padding: 14px; }
+      .zodo-boot-panels { grid-template-columns: 1fr; }
+      .zodo-boot-panels .zodo-boot-panel:last-child { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .zodo-boot-shimmer { animation: none; }
+      #root, #app-bootstrap-loader { transition: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="/legal/legal.css" />
+  <script defer src="/legal/privacy-controls.js"></script>
+</head>
+
+<body aria-busy="true">
+  <div id="app-bootstrap-loader" data-testid="app-bootstrap-loader" role="status" aria-label="Loading ZODO">
+    <div class="zodo-boot-public" data-testid="bootstrap-public-skeleton" aria-hidden="true">
+      <header class="zodo-boot-public-header">
+        <img class="zodo-boot-logo" src="/assets/zodo-logo.png" alt="" width="112" height="45" />
+        <div class="zodo-boot-public-nav">
+          <span class="zodo-boot-shimmer" style="width:58px;height:11px"></span>
+          <span class="zodo-boot-shimmer" style="width:64px;height:11px"></span>
+          <span class="zodo-boot-shimmer" style="width:72px;height:11px"></span>
+          <span class="zodo-boot-shimmer" style="width:94px;height:34px"></span>
+        </div>
+      </header>
+      <main class="zodo-boot-public-hero">
+        <div class="zodo-boot-float zodo-boot-float-one"><span class="zodo-boot-shimmer" style="width:52%;height:10px"></span><span class="zodo-boot-shimmer" style="width:100%;height:54px"></span></div>
+        <div class="zodo-boot-float zodo-boot-float-two"><span class="zodo-boot-shimmer" style="width:64%;height:10px"></span><span class="zodo-boot-shimmer" style="width:100%;height:78px"></span></div>
+        <div class="zodo-boot-float zodo-boot-float-three"><span class="zodo-boot-shimmer" style="width:44%;height:11px"></span><span class="zodo-boot-shimmer" style="width:100%;height:16px"></span><span class="zodo-boot-shimmer" style="width:82%;height:16px"></span><span class="zodo-boot-shimmer" style="width:68%;height:16px"></span></div>
+        <div class="zodo-boot-float zodo-boot-float-four"><span class="zodo-boot-shimmer" style="width:50%;height:11px"></span><span class="zodo-boot-shimmer" style="width:100%;height:20px"></span><span class="zodo-boot-shimmer" style="width:100%;height:20px"></span><span class="zodo-boot-shimmer" style="width:78%;height:20px"></span></div>
+        <div class="zodo-boot-public-center">
+          <span class="zodo-boot-mark"><img src="/landing/zodofavicon512by512gg.svg" alt="" width="58" height="58" /></span>
+          <div class="zodo-boot-public-title">
+            <span class="zodo-boot-shimmer" style="width:min(620px,100%);height:58px"></span>
+            <span class="zodo-boot-shimmer" style="width:min(460px,78%);height:54px"></span>
+          </div>
+          <span class="zodo-boot-shimmer" style="width:min(390px,76%);height:14px"></span>
+          <div class="zodo-boot-public-actions"><span class="zodo-boot-shimmer" style="width:120px;height:42px"></span></div>
+          <span class="zodo-boot-ai-strip"></span>
+        </div>
+      </main>
+    </div>
+
+    <div class="zodo-boot-workspace" data-testid="bootstrap-workspace-skeleton" aria-hidden="true">
+      <aside class="zodo-boot-sidebar">
+        <div class="zodo-boot-sidebar-brand"><img src="/assets/zodo-crm-mark.svg" alt="" /><span class="zodo-boot-shimmer" style="width:112px;height:30px"></span></div>
+        <div class="zodo-boot-sidebar-copy">
+          <div class="zodo-boot-sidebar-section"><span class="zodo-boot-shimmer" style="width:42px;height:8px"></span><div class="zodo-boot-sidebar-row"><span class="zodo-boot-shimmer" style="width:18px;height:18px"></span><span class="zodo-boot-shimmer" style="width:92px;height:11px"></span></div><div class="zodo-boot-sidebar-row"><span class="zodo-boot-shimmer" style="width:18px;height:18px"></span><span class="zodo-boot-shimmer" style="width:72px;height:11px"></span></div><div class="zodo-boot-sidebar-row"><span class="zodo-boot-shimmer" style="width:18px;height:18px"></span><span class="zodo-boot-shimmer" style="width:58px;height:11px"></span></div></div>
+          <div class="zodo-boot-sidebar-section"><span class="zodo-boot-shimmer" style="width:34px;height:8px"></span><div class="zodo-boot-sidebar-row"><span class="zodo-boot-shimmer" style="width:18px;height:18px"></span><span class="zodo-boot-shimmer" style="width:68px;height:11px"></span></div><div class="zodo-boot-sidebar-row"><span class="zodo-boot-shimmer" style="width:18px;height:18px"></span><span class="zodo-boot-shimmer" style="width:76px;height:11px"></span></div></div>
+          <div class="zodo-boot-sidebar-section"><span class="zodo-boot-shimmer" style="width:40px;height:8px"></span><div class="zodo-boot-sidebar-row"><span class="zodo-boot-shimmer" style="width:18px;height:18px"></span><span class="zodo-boot-shimmer" style="width:84px;height:11px"></span></div><div class="zodo-boot-sidebar-row"><span class="zodo-boot-shimmer" style="width:18px;height:18px"></span><span class="zodo-boot-shimmer" style="width:104px;height:11px"></span></div><div class="zodo-boot-sidebar-row"><span class="zodo-boot-shimmer" style="width:18px;height:18px"></span><span class="zodo-boot-shimmer" style="width:88px;height:11px"></span></div></div>
+        </div>
+      </aside>
+      <section class="zodo-boot-work-main">
+        <header class="zodo-boot-commandbar"><div class="zodo-boot-command-left"><span class="zodo-boot-shimmer" style="width:38px;height:38px"></span><span class="zodo-boot-shimmer" style="width:min(360px,32vw);height:38px"></span></div><div class="zodo-boot-command-right"><span class="zodo-boot-shimmer" style="width:132px;height:38px"></span><span class="zodo-boot-shimmer" style="width:42px;height:42px;border-radius:50%"></span></div></header>
+        <main class="zodo-boot-dashboard">
+          <div class="zodo-boot-page-head"><div><span class="zodo-boot-shimmer" style="width:120px;height:10px"></span><span class="zodo-boot-shimmer" style="width:250px;height:32px;margin-top:12px"></span></div><span class="zodo-boot-shimmer" style="width:130px;height:40px"></span></div>
+          <div class="zodo-boot-kpis">
+            <div class="zodo-boot-kpi"><span class="zodo-boot-shimmer" style="width:72px;height:10px"></span><span class="zodo-boot-shimmer" style="width:54px;height:30px"></span><span class="zodo-boot-shimmer" style="width:100%;height:8px"></span></div>
+            <div class="zodo-boot-kpi"><span class="zodo-boot-shimmer" style="width:82px;height:10px"></span><span class="zodo-boot-shimmer" style="width:64px;height:30px"></span><span class="zodo-boot-shimmer" style="width:100%;height:8px"></span></div>
+            <div class="zodo-boot-kpi"><span class="zodo-boot-shimmer" style="width:68px;height:10px"></span><span class="zodo-boot-shimmer" style="width:48px;height:30px"></span><span class="zodo-boot-shimmer" style="width:100%;height:8px"></span></div>
+            <div class="zodo-boot-kpi"><span class="zodo-boot-shimmer" style="width:88px;height:10px"></span><span class="zodo-boot-shimmer" style="width:60px;height:30px"></span><span class="zodo-boot-shimmer" style="width:100%;height:8px"></span></div>
+            <div class="zodo-boot-kpi"><span class="zodo-boot-shimmer" style="width:76px;height:10px"></span><span class="zodo-boot-shimmer" style="width:86px;height:30px"></span><span class="zodo-boot-shimmer" style="width:100%;height:8px"></span></div>
+          </div>
+          <div class="zodo-boot-panels">
+            <div class="zodo-boot-panel"><span class="zodo-boot-shimmer" style="width:142px;height:18px"></span><div class="zodo-boot-table"><span class="zodo-boot-shimmer" style="width:100%;height:42px"></span><span class="zodo-boot-shimmer" style="width:100%;height:58px"></span><span class="zodo-boot-shimmer" style="width:100%;height:58px"></span><span class="zodo-boot-shimmer" style="width:100%;height:58px"></span></div></div>
+            <div class="zodo-boot-panel"><span class="zodo-boot-shimmer" style="width:116px;height:18px"></span><div class="zodo-boot-table"><span class="zodo-boot-shimmer" style="width:100%;height:74px"></span><span class="zodo-boot-shimmer" style="width:100%;height:74px"></span><span class="zodo-boot-shimmer" style="width:100%;height:74px"></span></div></div>
+          </div>
+        </main>
+      </section>
+    </div>
+  </div>
+  <div id="root" aria-hidden="true"></div>
+  <noscript><style>#app-bootstrap-loader{display:none!important}#root{visibility:visible!important;opacity:1!important}</style><p>ZODO requires JavaScript to run.</p></noscript>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

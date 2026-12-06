@@ -45,7 +45,7 @@ const WebsiteConfig = ({ formData, setFormData }: SourceConfigProps) => {
             </div>
 
             {/* Webhook Info */}
-            <div className="p-4 bg-cyan-50 border border-cyan-100 rounded-xl space-y-3">
+            <div className="p-4 bg-info/10 border border-info rounded-xl space-y-3">
                 <div className="flex items-center gap-2">
                     <Webhook size={16} className="text-cyan-700" />
                     <h4 className="font-semibold text-sm text-cyan-800">Webhook Configuration</h4>

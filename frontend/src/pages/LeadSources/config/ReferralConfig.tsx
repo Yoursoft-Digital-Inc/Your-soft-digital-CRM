@@ -41,7 +41,7 @@ const ReferralConfig = ({ formData, setFormData }: SourceConfigProps) => {
                                 key={opt.value}
                                 className={cn(
                                     "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all",
-                                    checked ? "bg-green-50 border-green-200" : "border-[rgba(15,23,42,0.06)] hover:bg-soft"
+                                    checked ? "bg-success/10 border-success" : "border-border hover:bg-background"
                                 )}
                             >
                                 <Checkbox
@@ -90,8 +90,8 @@ const ReferralConfig = ({ formData, setFormData }: SourceConfigProps) => {
                                         className={cn(
                                             "flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer text-sm transition-all",
                                             cfg.reward_type === opt.value
-                                                ? "bg-amber-50 border-amber-200 text-amber-800"
-                                                : "border-[rgba(15,23,42,0.06)] hover:bg-soft"
+                                                ? "bg-warning/10 border-warning/30 text-warning"
+                                                : "border-border hover:bg-background"
                                         )}
                                     >
                                         <input

@@ -3,8 +3,15 @@ import App from "./App.tsx";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./index.css";
 import "./styles/zform-system.css";
+import "./styles/planora/tokens.css";
+import "./styles/planora/shell.css";
+import "./styles/planora/blocks.css";
+import "./styles/planora/tpl/index.css";
+import "./styles/planora/forms.css";
+import "./styles/planora/roofing-shell.css";
 import { initializeUserLocalization } from "@/lib/user-localization";
 import { installDemoFetchGuard } from "@/features/demo/demo-safety";
+import { applyAppearancePrefs } from "@/lib/appearance-prefs";
 
 const activateFontStylesheet = () => {
   const fontStylesheet = document.getElementById("zodo-font-stylesheet") as HTMLLinkElement | null;
@@ -19,6 +26,7 @@ const activateFontStylesheet = () => {
 activateFontStylesheet();
 installDemoFetchGuard();
 initializeUserLocalization();
+applyAppearancePrefs();
 
 const CURRENT_ENTRY_PATH = new URL(import.meta.url).pathname;
 const BUILD_CHECK_INTERVAL_MS = 60_000;

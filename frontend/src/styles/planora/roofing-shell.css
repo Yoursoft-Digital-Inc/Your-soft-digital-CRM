@@ -1,0 +1,21 @@
+/* Roofing CRM inside the Planora shell.
+   The shell's top bar carries search, the priority filter and each route's
+   primary action, so the page-level command bars the old layout hid (under
+   .main-content, ≥768px) are hidden here at every width. */
+.pl-content .zrd-page > .zrd-topbar,
+.pl-content .all-leads-reference .all-leads-command-bar,
+.pl-content .sales-pipeline-reference .pipeline-command-bar,
+.pl-content .all-leads-page-header [data-testid="demo-create-lead-toolbar"],
+.pl-content .zm-top-header .zm-header-right > :is(.fm-profile, .zm-top-compose-btn),
+.pl-content .zm-top-header .zm-header-right button[aria-label^="Notifications"] {
+  display: none;
+}
+
+/* Roofing's success toast variant (Planora only styles default and danger). */
+.pl-toast.success .pl-toast-ic { background: var(--pl-green); }
+
+/* The top bar carries each page's create action on phones too, so the old
+   floating "+" buttons (MobileCreateFab) would duplicate it. */
+.pl-content .mobile-create-fab {
+  display: none;
+}

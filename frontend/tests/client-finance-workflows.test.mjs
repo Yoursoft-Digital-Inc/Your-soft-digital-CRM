@@ -82,7 +82,12 @@ function mockedRequire(name) {
   // All services are intercepted, including mutation functions. No HTTP client is loaded.
   if (name.startsWith('@/features/') || name.startsWith('@/services/')) return moduleProxy((key) => (...args) => api(key, ...args));
   // Planora template kit (the dashboard's cards): presentational only, never rendered here.
-  if (name.startsWith('@/components/planora/')) return moduleProxy(component);
+  // Page headings: the finance and Planora page frames fall back to their own titles.
+  if (name === '@/config/crm-pages') return { resolveCrmPage: () => undefined, CRM_PAGE_META: [] };
+  // esbuild hands a default import over as the module itself, so the stub module is also a component.
+  if (name.startsWith('@/components/planora/')) return new Proxy(component('PlanoraDefault'), {
+    get: (target, key) => key === '__esModule' ? false : key in target ? target[key] : component(String(key)),
+  });
   if (name.startsWith('@/')) throw new Error(`Unmocked module: ${name}`);
   return require(name);
 }

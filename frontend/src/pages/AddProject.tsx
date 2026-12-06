@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { createProject, updateProject, getProjectById } from "@/features/projects";
 import { getClients } from "@/features/clients/services/clients-service";
 import { getEmployees } from "@/features/users/services/users-service";
+import { Icon as TplIcon, TplPage } from "@/pages/field/TplPage";
 
 // ============================================
 // TYPES
@@ -799,67 +800,37 @@ const AddProjectPage = () => {
   const ownerName = user ? `${user.firstName || ""} ${user.lastName || ""}`.trim() || "Workspace user" : "Workspace user";
 
   return (
-    <div className="content-area ap-page">
-      <form onSubmit={(e) => handleSubmit(e, false)}>
-        {/* ===== HERO ===== */}
-        <section className="ir-hero">
-          <div className="ir-hero-copy">
-            <div className="ir-hero-art" aria-hidden="true">
-              <img
-                src="/assets/zodo-reference/purple-roof-house.svg"
-                alt=""
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <h1 className="ir-title">
-                {isEditMode ? "Edit" : "Create"} <span>{isEditMode ? "Project" : "New Project"}</span>
-              </h1>
-              <p className="ir-subtitle">
-                {isEditMode
-                  ? "Update the scope, schedule, crew, and budget for this project."
-                  : "Fill in the details to start a new project."}
-              </p>
-            </div>
-          </div>
-          <div className="ir-hero-actions">
-            <button type="button" className="ir-btn-ghost" onClick={() => navigate("/projects")}>
-              <i className="fa-solid fa-arrow-left" aria-hidden="true" />
-              Back
-            </button>
-            <button
-              type="button"
-              className="ir-btn-ghost"
-              disabled={submitting && saveAsDraft}
-              onClick={(e) => handleSubmit(e, true)}
-            >
-              {submitting && saveAsDraft ? (
-                <>
-                  <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <i className="fa-regular fa-floppy-disk" aria-hidden="true" />
-                  Save Draft
-                </>
-              )}
-            </button>
-            <button type="submit" className="ir-btn-primary" disabled={submitting || editLoading}>
-              {submitting && !saveAsDraft ? (
-                <>
-                  <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <i className="fa-solid fa-check" aria-hidden="true" />
-                  {isEditMode ? "Update Project" : "Create Project"}
-                </>
-              )}
-            </button>
-          </div>
-        </section>
+    <TplPage
+      page="/projects"
+      eyebrow="Jobs"
+      title={isEditMode ? "Edit Project" : "Create New Project"}
+      sub={
+        isEditMode
+          ? "Update the scope, schedule, crew, and budget for this project."
+          : "Fill in the details to start a new project."
+      }
+      actions={
+        <>
+          <button type="button" className="btn outline" onClick={() => navigate("/projects")}>
+            <TplIcon name="arrowLeft" size={17} /> Back
+          </button>
+          <button
+            type="button"
+            className="btn outline"
+            disabled={submitting && saveAsDraft}
+            onClick={(e) => handleSubmit(e, true)}
+          >
+            <TplIcon name={submitting && saveAsDraft ? "refresh" : "download"} size={17} className={submitting && saveAsDraft ? "tpl-spin" : undefined} />
+            {submitting && saveAsDraft ? "Saving..." : "Save Draft"}
+          </button>
+          <button type="submit" form="add-project-form" className="btn accent" disabled={submitting || editLoading}>
+            <TplIcon name={submitting && !saveAsDraft ? "refresh" : "check"} size={17} className={submitting && !saveAsDraft ? "tpl-spin" : undefined} />
+            {submitting && !saveAsDraft ? "Saving..." : isEditMode ? "Update Project" : "Create Project"}
+          </button>
+        </>
+      }
+    >
+      <form id="add-project-form" className="fw-legacy content-area ap-page" onSubmit={(e) => handleSubmit(e, false)}>
 
         <div className="ir-workspace">
           {/* ===== MAIN COLUMN ===== */}
@@ -1215,7 +1186,7 @@ const AddProjectPage = () => {
           </aside>
         </div>
       </form>
-    </div>
+    </TplPage>
   );
 };
 

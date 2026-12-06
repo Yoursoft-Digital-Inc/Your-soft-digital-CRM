@@ -1,0 +1,253 @@
+/* Kanban Board (Kanban.tsx) on the Planora Deals board.
+   The board uses the template's own classes (.deals-page, .dk-row/.dk, .lanes,
+   .lane, .dcard — pages-deals.css; .toolbar, .search-input, .chip — ui.css).
+   These rules add only what the roofing board shows on top: five KPI tiles,
+   the production-stage caption under each lane, a scrolling lane body (for
+   drag auto-scroll), the card's chip row / owner line, and the empty states. */
+
+.pl-tpl .pl-kb-page {
+  min-width: 0;
+}
+
+/* ---- KPI strip: total + one tile per stage ---- */
+.pl-tpl .pl-kb-kpis {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.pl-tpl .pl-kb-kpis .dk-graph {
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+/* ---- toolbar card ---- */
+.pl-tpl .pl-kb-toolbar {
+  padding: 16px 18px;
+}
+.pl-tpl .pl-kb-toolbar .toolbar {
+  margin-bottom: 0;
+}
+.pl-tpl .pl-kb-toolbar .grow {
+  flex: 1;
+}
+.pl-tpl .pl-kb-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pl-tpl .pl-kb-filters .filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+/* ---- board ---- */
+.pl-tpl .pl-kb-lanes {
+  max-width: 100%;
+  grid-auto-columns: minmax(272px, 1fr);
+}
+.pl-tpl .pl-kb-lane {
+  min-width: 0;
+}
+.pl-tpl .pl-kb-lane-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .pl-kb-caption {
+  margin: -6px 0 0;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the lane body scrolls on its own so a drag near its edge can auto-scroll */
+.pl-tpl .pl-kb-body {
+  max-height: max(380px, calc(100vh - 420px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  margin: -4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--soft-3) transparent;
+}
+.pl-tpl .pl-kb-body::-webkit-scrollbar {
+  width: 4px;
+}
+.pl-tpl .pl-kb-body::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: var(--soft-3);
+}
+.pl-tpl .pl-kb-lane-empty {
+  padding: 18px 10px 20px;
+}
+.pl-tpl .pl-kb-lane-empty .il {
+  width: 96px;
+  height: auto;
+}
+
+/* ---- card ---- */
+.pl-tpl .pl-kb-card .dcard-title small {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.pl-tpl .pl-kb-card.is-static {
+  cursor: default;
+}
+.pl-tpl .pl-kb-card[aria-busy='true'] {
+  opacity: 0.65;
+  cursor: progress;
+}
+.pl-tpl .pl-kb-dots {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: -4px -4px 0 0;
+  border-radius: 10px;
+  color: var(--muted);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.pl-tpl .pl-kb-dots:hover,
+.pl-tpl .pl-kb-dots[data-state='open'] {
+  background: var(--soft);
+  color: var(--ink);
+}
+.pl-tpl .pl-kb-dots:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pl-tpl .pl-kb-dots:disabled {
+  cursor: progress;
+}
+.pl-tpl .pl-kb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.pl-tpl .pl-kb-card .dcard-foot {
+  gap: 8px;
+  min-width: 0;
+}
+.pl-tpl .pl-kb-card .dcard-close {
+  flex: none;
+}
+.pl-tpl .pl-kb-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.pl-tpl .pl-kb-owner .avatar {
+  flex: none;
+}
+.pl-tpl .pl-kb-owner em {
+  font-style: normal;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .pl-kb-owner.is-empty {
+  color: var(--muted);
+}
+
+/* ---- page states: loading, load error, filters hide every card ---- */
+.pl-tpl .pl-kb-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 24px;
+  color: var(--ink-2);
+  font-weight: 650;
+}
+.pl-tpl .pl-kb-error {
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.pl-tpl .pl-kb-error h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.pl-tpl .pl-kb-error p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.pl-tpl .pl-kb-error .il,
+.pl-tpl .pl-kb-empty .il {
+  width: 120px;
+  height: auto;
+  flex: none;
+}
+.pl-tpl .pl-kb-empty {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 24px;
+}
+.pl-tpl .pl-kb-empty strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 750;
+}
+.pl-tpl .pl-kb-empty p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---- responsive ---- */
+@media (max-width: 1280px) {
+  .pl-tpl .pl-kb-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1017px) {
+  .pl-tpl .pl-kb-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .pl-tpl .pl-kb-lanes {
+    grid-auto-columns: minmax(250px, 78vw);
+    margin-right: -4px;
+    padding-right: 4px;
+  }
+  .pl-tpl .pl-kb-body {
+    max-height: 60vh;
+  }
+}
+@media (max-width: 640px) {
+  .pl-tpl .pl-kb-lanes {
+    grid-auto-columns: minmax(262px, 84vw);
+  }
+  .pl-tpl .pl-kb-toolbar .toolbar .search-input {
+    width: auto;
+    flex: 1 1 180px;
+  }
+  .pl-tpl .pl-kb-empty {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+@media (max-width: 560px) {
+  .pl-tpl .pl-kb-kpis .dk-graph {
+    display: none;
+  }
+}

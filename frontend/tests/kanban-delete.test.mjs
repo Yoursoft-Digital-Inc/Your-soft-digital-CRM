@@ -56,7 +56,13 @@ async function compile(entry, exports = []) {
     absWorkingDir: frontend, entryPoints: [entry], bundle: true, write: false,
     format: 'cjs', platform: 'node', tsconfig: 'tsconfig.app.json',
     external: ['react', 'react/jsx-runtime', 'react-router-dom', 'framer-motion', 'axios', '@/*'],
+    loader: { '.css': 'empty' },
     plugins: [{ name: 'test-only-exports', setup(builder) {
+      // The Planora kit and form shell only import each other and @/lib/utils, so bundle them for real.
+      builder.onResolve({ filter: /^@\/components\/(planora|forms)\// }, async ({ path: spec, resolveDir }) => {
+        const result = await builder.resolve(spec.replace(/^@\//, './src/'), { resolveDir: frontend, kind: 'import-statement' });
+        return { path: result.path };
+      });
       builder.onLoad({ filter: /\/pages\/Kanban\.tsx$/ }, async ({ path }) => ({
         contents: await readFile(path, 'utf8') + `\nexport { ${exports.join(', ')} };`, loader: 'tsx',
       }));

@@ -669,14 +669,11 @@ test("critical modules remain contained at tablet and mobile widths", async ({ p
     await page.waitForTimeout(900);
 
     if (viewport.name === "mobile") {
-      const title = page.getByRole("heading", { name: "Tasks", exact: true });
+      // Planora shell: the phone top bar (search + module tabs) sits above the page head,
+      // and the page head scrolls with the page; it must open inside the first screen.
+      const title = page.getByRole("heading", { name: /^Tasks$/ });
       await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeGreaterThanOrEqual(56);
-      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeLessThanOrEqual(76);
-
-      await page.evaluate(() => window.scrollTo(0, 620));
-      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeGreaterThanOrEqual(56);
-      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeLessThanOrEqual(76);
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(async () => Math.round((await title.boundingBox())?.y || 0)).toBeLessThanOrEqual(viewport.height / 2);
     }
 
     await testInfo.attach(`tasks-${viewport.name}.png`, {

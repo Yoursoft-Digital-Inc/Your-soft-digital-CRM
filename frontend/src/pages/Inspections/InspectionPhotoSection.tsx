@@ -42,7 +42,7 @@ const InspectionPhotoSection = ({
     };
 
     return (
-        <div className="bg-card rounded-xl border border-gray-200 p-5 shadow-sm mb-6">
+        <div className="insp-photos bg-card rounded-xl border border-border p-5 shadow-sm mb-6">
             <input
                 ref={inputRef}
                 type="file"
@@ -54,8 +54,8 @@ const InspectionPhotoSection = ({
             />
             <div className="flex items-center justify-between gap-3 mb-4">
                 <div>
-                    <h3 className="font-semibold text-gray-900 flex items-center gap-2">📸 Roof Photos</h3>
-                    <p className="text-xs text-gray-400 font-medium uppercase tracking-wider mt-1">
+                    <h3 className="font-semibold text-foreground flex items-center gap-2">📸 Roof Photos</h3>
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mt-1">
                         Assessed roof, damage close-ups, gutters, flashing
                     </p>
                 </div>
@@ -63,7 +63,7 @@ const InspectionPhotoSection = ({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-lg gap-1.5 border-gray-200"
+                    className="rounded-lg gap-1.5 border-border"
                     onClick={triggerPicker}
                     disabled={disabled}
                 >
@@ -73,7 +73,7 @@ const InspectionPhotoSection = ({
             </div>
 
             {loading && items.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-lg border border-dashed border-gray-200 px-4 py-6 text-sm text-gray-500">
+                <div className="flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
                     <Loader2 size={16} className="animate-spin text-info-ink" />
                     Loading inspection photos...
                 </div>
@@ -82,7 +82,7 @@ const InspectionPhotoSection = ({
                     {items.map((item) => (
                         <div
                             key={item.id}
-                            className="group relative aspect-square bg-gray-50 rounded-lg border border-gray-200 overflow-hidden hover:border-info/30 transition-colors"
+                            className="group relative aspect-square bg-soft rounded-lg border border-border overflow-hidden hover:border-info/30 transition-colors"
                         >
                             <img
                                 src={item.previewUrl}
@@ -119,12 +119,12 @@ const InspectionPhotoSection = ({
                     ))}
                     <button
                         type="button"
-                        className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-info hover:bg-blue-50/30 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                        className="aspect-square rounded-lg border-2 border-dashed border-line-2 flex flex-col items-center justify-center cursor-pointer hover:border-info hover:bg-info-soft transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                         onClick={triggerPicker}
                         disabled={disabled}
                     >
-                        <Plus size={24} className="text-gray-400 mb-1" />
-                        <span className="text-xs text-gray-500">{items.length > 0 ? "Add Photo" : "Upload Photos"}</span>
+                        <Plus size={24} className="text-muted-foreground mb-1" />
+                        <span className="text-xs text-muted-foreground">{items.length > 0 ? "Add Photo" : "Upload Photos"}</span>
                     </button>
                 </div>
             )}

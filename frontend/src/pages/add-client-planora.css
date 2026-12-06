@@ -1,0 +1,120 @@
+/* ============================================================
+   Add / edit client (/client-list/add, /client-list/:id/edit).
+   Planora cards, each holding one FormSection; fields pick up the
+   template field styling from styles/planora/forms.css.
+   Tokens only, so light and dark both work.
+   ============================================================ */
+
+.pl-tpl .cad-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.pl-tpl .cad-col {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.pl-tpl .cad-col > * {
+  min-width: 0;
+}
+.pl-tpl .cad-card .pl-form-section-head {
+  margin-bottom: 18px;
+}
+.pl-tpl .cad-card .pl-form-section-head h3 {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.2px;
+  text-transform: none;
+  color: var(--ink) !important;
+}
+.pl-tpl .cad-card .pl-form-section-head p {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .cad-card h3:not(.pl-form-section-head h3) {
+  color: var(--ink);
+}
+
+/* property aside */
+.pl-tpl .cad-hero {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.pl-tpl .cad-hero-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 170px;
+  margin-bottom: 8px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 16%, var(--card)), var(--soft));
+}
+.pl-tpl .cad-hero-art img {
+  max-height: 150px;
+  max-width: 80%;
+  object-fit: contain;
+}
+.pl-tpl .cad-hero strong {
+  font-size: 15px;
+  font-weight: 750;
+}
+.pl-tpl .cad-hero span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* info / tips cards */
+.pl-tpl .cad-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.pl-tpl .cad-note h4 {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pl-tpl .cad-note p,
+.pl-tpl .cad-note ul {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pl-tpl .cad-note ul {
+  padding-left: 16px;
+  list-style: disc;
+  display: grid;
+  gap: 3px;
+}
+
+.pl-tpl .cad-loading {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 20px;
+  color: var(--muted);
+}
+.pl-tpl .cad-mobile-bar > * {
+  flex: 1;
+}
+
+@media (max-width: 1100px) {
+  .pl-tpl .cad-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .cad-hero {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .pl-tpl .cad-hide-sm {
+    display: none !important;
+  }
+  .pl-tpl .cad-page {
+    padding-bottom: 96px;
+  }
+}

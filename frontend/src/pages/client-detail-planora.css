@@ -1,0 +1,265 @@
+/* ============================================================
+   Client profile (/client-list/:id) — Planora template look.
+   Header card carries the property picture (roofing house art);
+   the rest is the template's .lp-detail / .lp-cards layout.
+   Tokens only, so light and dark both work.
+   ============================================================ */
+
+.pl-tpl .cdd-hero {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  gap: 26px;
+  align-items: stretch;
+}
+.pl-tpl .cdd-hero > * {
+  min-width: 0;
+}
+.pl-tpl .cdd-hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 16%, var(--card)), var(--soft));
+  overflow: hidden;
+}
+.pl-tpl .cdd-hero-art img {
+  width: 82%;
+  max-height: 190px;
+  object-fit: contain;
+}
+.pl-tpl .cdd-hero-status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.pl-tpl .cdd-hero-main {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+.pl-tpl .cdd-hero-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.pl-tpl .cdd-hero-who > div {
+  min-width: 0;
+}
+.pl-tpl .cdd-hero-who h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .cdd-hero-who p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pl-tpl .cdd-hero .lp-chips {
+  margin: 0;
+}
+.pl-tpl .cdd-hero-addr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.pl-tpl .cdd-hero-addr > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.pl-tpl .cdd-hero-addr strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .cdd-hero-addr small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pl-tpl .cdd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.pl-tpl .cdd-stats > div {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.pl-tpl .cdd-stats dt {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-tpl .cdd-stats dd {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.pl-tpl .cdd-stats dd.danger,
+.pl-tpl .cdd-kv b.danger,
+.pl-tpl .cdd-danger {
+  color: var(--red);
+}
+
+/* key / value rows */
+.pl-tpl .cdd-kv {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-tpl .cdd-kv li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13px;
+}
+.pl-tpl .cdd-kv li:last-child {
+  border-bottom: 0;
+}
+.pl-tpl .cdd-kv span {
+  color: var(--muted);
+}
+.pl-tpl .cdd-kv b {
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.pl-tpl .cdd-tags {
+  margin: 14px 0 0;
+}
+.pl-tpl .cdd-sublist {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.pl-tpl .cdd-add {
+  width: 100%;
+  margin-top: 10px;
+}
+.pl-tpl .cdd-row-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.pl-tpl .cdd-row-main strong {
+  font-size: 13.5px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-tpl .cdd-row-main small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.pl-tpl .cdd-job-art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--card)), var(--soft));
+}
+.pl-tpl .cdd-job-art img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.pl-tpl .cdd-done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.pl-tpl .cdd-break {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.pl-tpl .cdd-highlights {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.pl-tpl .cdd-timeline {
+  max-height: 300px;
+  overflow-y: auto;
+}
+.pl-tpl .cdd-note-acts {
+  margin: 0;
+}
+.pl-tpl .cdd-acts {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.pl-tpl .cdd-mobile-bar > * {
+  flex: 1;
+}
+
+@media (max-width: 1100px) {
+  .pl-tpl .cdd-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-tpl .cdd-hero-art {
+    min-height: 170px;
+  }
+}
+@media (max-width: 760px) {
+  .pl-tpl .cdd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-tpl .cdd-hide-sm {
+    display: none !important;
+  }
+  .pl-tpl .cdd-page {
+    padding-bottom: 96px;
+  }
+}
+
+/* template .lp-row stretches every span; keep icons, art, chips and actions at their own size */
+.pl-tpl .cdd-page .lp-row > :is(.lp-ic, .chip, .cdd-job-art, .lp-acts, .check, svg) {
+  flex: none;
+}
+.pl-tpl .cdd-page .lp-rows,
+.pl-tpl .cdd-page .lp-rows > li,
+.pl-tpl .cdd-page .lp-row {
+  min-width: 0;
+}
+.pl-tpl .cdd-page .lp-row > span:not(.lp-ic):not(.chip):not(.cdd-job-art):not(.lp-acts) {
+  min-width: 0;
+}
+.pl-tpl .cdd-page .lp-row strong,
+.pl-tpl .cdd-page .lp-row small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

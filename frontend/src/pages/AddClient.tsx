@@ -15,9 +15,13 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
-import { NotificationBell } from "@/components/NotificationBell";
 import FieldErrorMessage from "@/components/forms/FieldErrorMessage";
-import { FormIllustration } from "@/components/forms/FormIllustration";
+import { FormSection } from "@/components/ui/form-section";
+import TplIcon from "@/components/planora/tpl/Icon";
+import { Card, Chip, PageHead } from "@/components/planora/tpl/ui";
+import { TplPage } from "./Leads/tpl-kit";
+import { houseFor } from "./dashboard/Roofing";
+import "./add-client-planora.css";
 import {
   Bell,
   Loader2,
@@ -434,7 +438,7 @@ const validateClientForm = (data: FormData): FormErrors => {
 // STYLED COMPONENTS
 // ============================================
 
-// Card Component matching dashboard style
+// Planora template card holding one FormSection
 const StyledCard = ({
   children,
   className,
@@ -444,58 +448,10 @@ const StyledCard = ({
   className?: string;
   delay?: number;
 }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay }}
-    className={cn(
-      "bg-card rounded-xl border border-[#eef2fb] overflow-hidden hover:border-[#b9d0ff] hover:shadow-lg  transition-all",
-      className
-    )}
-  >
+  <Card className={cn("cad-card", className)} d={Math.round(delay * 600)}>
     {children}
-  </motion.div>
+  </Card>
 );
-
-// Card Header Component
-const StyledCardHeader = ({
-  icon: Icon,
-  title,
-  subtitle,
-  color = "teal",
-}: {
-  icon: React.ElementType;
-  title: string;
-  subtitle?: string;
-  color?: "teal" | "gold" | "navy" | "purple";
-}) => {
-  // Meeting-form vocabulary: every section header uses the zf icon chip
-  const colorClasses = {
-    teal: "bg-info-soft text-primary",
-    gold: "bg-info-soft text-primary",
-    navy: "bg-info-soft text-primary",
-    purple: "bg-info-soft text-primary",
-  };
-
-  return (
-    <div className="p-6 border-b border-[rgba(15,23,42,0.06)]">
-      <div className="flex items-center gap-3">
-        <div
-          className={cn(
-            "w-10 h-10 rounded-xl flex items-center justify-center",
-            colorClasses[color]
-          )}
-        >
-          <Icon size={18} />
-        </div>
-        <div>
-          <h3 className="font-semibold text-foreground">{title}</h3>
-          {subtitle && <p className="text-xs text-ink-2">{subtitle}</p>}
-        </div>
-      </div>
-    </div>
-  );
-};
 
 // Styled Input with theme
 const StyledInput = ({
@@ -776,210 +732,59 @@ const AddClientPage = () => {
     }
   };
 
+  const saveLabel = isEditMode ? "Update Client" : "Save Client";
+
   // Loading State
   if (isFetching) {
     return (
-      <div className="min-h-screen bg-background">
-        <main
-
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center"
-          >
-            <div className="w-16 h-16 rounded-md bg-primary/10 flex items-center justify-center mx-auto mb-4">
-              <Loader2 className="w-8 h-8 text-primary animate-spin" />
-            </div>
-            <p className="text-muted-foreground font-medium">Loading client data...</p>
-          </motion.div>
-        </main>
-      </div>
+      <TplPage root="lp-page cad-page" testId="add-client-page">
+        <Card className="cad-loading">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p>Loading client data...</p>
+        </Card>
+      </TplPage>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <TplPage root="lp-page cad-page" testId="add-client-page">
+      <div>
+        <button type="button" className="link-btn" onClick={() => navigate("/client-list")}>
+          <TplIcon name="arrowLeft" size={14} /> Clients
+        </button>
+      </div>
 
-      <main
-
+      <PageHead
+        eyebrow="Client Management"
+        title={isEditMode ? "Edit Client" : "Add New Client"}
+        sub={isEditMode
+          ? `Update ${formData.clientName || "this client"}'s record. Changes sync across estimates, invoices and roofing jobs.`
+          : "Register a homeowner or business client with their property and roof details."}
       >
-        {/* ============================================ */}
-        {/* HEADER */}
-        {/* ============================================ */}
-        <header className="crm-module-header sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[rgba(15,23,42,0.06)]/50">
-          <div className="flex h-20 items-center justify-between px-6">
-            {/* Left Section - Back & Breadcrumb */}
-            <div className="flex items-center gap-4">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => navigate("/client-list")}
-                className="p-2.5 rounded-md bg-white/5 text-ink-2 hover:bg-slate-200 transition-colors"
-              >
-                <ArrowLeft size={18} />
-              </motion.button>
+        {isEditMode ? (
+          <Chip tone={formData.status === "Active" ? "green" : formData.status === "Inactive" ? "red" : "amber"} dot>
+            {formData.status}
+          </Chip>
+        ) : null}
+        <button type="button" className="btn outline cad-hide-sm" onClick={() => navigate("/client-list")}>
+          <TplIcon name="close" size={16} /> Cancel
+        </button>
+        <button type="submit" form="client-form" className="btn accent cad-hide-sm" disabled={isLoading}>
+          {isLoading ? <Loader2 size={16} className="animate-spin" /> : <TplIcon name="check" size={16} stroke={2.4} />}
+          {saveLabel}
+        </button>
+      </PageHead>
 
-              {/* Breadcrumb */}
-              <div className="hidden sm:flex items-center gap-2 text-sm">
-                <button
-                  onClick={() => navigate("/dashboard")}
-                  className="text-ink-2 hover:text-primary transition-colors"
-                >
-                  Dashboard
-                </button>
-                <ChevronRight size={14} className="text-ink-2" />
-                <button
-                  onClick={() => navigate("/client-list")}
-                  className="text-ink-2 hover:text-primary transition-colors"
-                >
-                  Clients
-                </button>
-                <ChevronRight size={14} className="text-ink-2" />
-                <span className="font-semibold text-primary">
-                  {isEditMode ? "Edit Client" : "New Client"}
-                </span>
-              </div>
-            </div>
-
-            {/* Right Section - Actions */}
-            <div className="flex items-center gap-3">
-              <NotificationBell
-                buttonClassName="border-0 bg-white/5 p-2.5 text-ink-2 hover:bg-slate-200"
-                iconSize={18}
-              />
-
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => navigate("/client-list")}
-                className="zf-btn zf-btn-secondary hidden sm:flex"
-              >
-                <X size={16} />
-                <span>Cancel</span>
-              </motion.button>
-
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleSubmit}
-                disabled={isLoading}
-                className="zf-btn zf-btn-primary hidden sm:flex disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  <Save size={16} />
-                )}
-                <span>
-                  {isEditMode ? "Update" : "Save"} Client
-                </span>
-              </motion.button>
-            </div>
-          </div>
-        </header>
-
-        {/* ============================================ */}
-        {/* MAIN CONTENT */}
-        {/* ============================================ */}
-        <div className="p-4 md:p-6 space-y-4 md:space-y-6 max-w-7xl mx-auto">
-          {/* Page Header Banner */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl bg-info-soft p-8 ring-1 ring-[#dfe7ff]"
-          >
-            {/* Background Decorations */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-primary/10 rounded-full blur-3xl" />
-
-            <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-              <div>
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="flex items-center gap-3 mb-3"
-                >
-                  <span className="zf-header-icon">
-                    <Users size={20} />
-                  </span>
-                  <span className="text-primary text-sm font-semibold">
-                    Client Management
-                  </span>
-                </motion.div>
-                <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">
-                  {isEditMode ? (
-                    <>
-                      Edit{" "}
-                      <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
-                        {formData.clientName || "Client"}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      Add New <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">Client</span>
-                    </>
-                  )}
-                </h1>
-                <p className="text-ink-2 text-lg max-w-xl">
-                  {isEditMode
-                    ? "Update the client information below. All changes will be saved automatically."
-                    : "Register a new business or individual client to your CRM system."}
-                </p>
-              </div>
-
-              {/* Status Badge */}
-              {isEditMode && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="flex items-center gap-3 bg-white/70 backdrop-blur-sm border border-line-2 rounded-2xl p-4"
-                >
-                  <div
-                    className={cn(
-                      "w-12 h-12 rounded-md flex items-center justify-center",
-                      formData.status === "Active"
-                        ? "bg-green-500/20 text-green-400"
-                        : formData.status === "Inactive"
-                          ? "bg-red-500/20 text-red-400"
-                          : "bg-yellow-500/20 text-yellow-400"
-                    )}
-                  >
-                    {formData.status === "Active" ? (
-                      <CheckCircle2 size={24} />
-                    ) : (
-                      <AlertCircle size={24} />
-                    )}
-                  </div>
-                  <div>
-                    <p className="text-xs text-ink-2">Current Status</p>
-                    <p className="text-lg font-bold text-foreground">
-                      {formData.status}
-                    </p>
-                  </div>
-                </motion.div>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Form Content */}
-          <form onSubmit={handleSubmit} className="zf-scope space-y-6 pb-20 md:pb-0">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <form id="client-form" onSubmit={handleSubmit} className="cad-form">
+            <div className="cad-grid">
               {/* ============================================ */}
               {/* LEFT COLUMN */}
               {/* ============================================ */}
-              <div className="lg:col-span-2 space-y-6">
+              <div className="cad-col">
                 {/* Basic Information */}
                 <StyledCard delay={0.1}>
-                  <StyledCardHeader
-                    icon={Users}
-                    title="Basic Information"
-                    subtitle="Client's primary details"
-                    color="teal"
-                  />
-                  <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+                  <FormSection title="Basic Information" hint="Client's primary details" columns={1}>
+                  <div className="space-y-4 md:space-y-6">
                     {/* Photo Upload */}
                     <div className="flex items-center gap-6">
                       <div className="relative group">
@@ -1106,17 +911,13 @@ const AddClientPage = () => {
                       />
                     </div>
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Business & Tax Details */}
                 <StyledCard delay={0.2}>
-                  <StyledCardHeader
-                    icon={FileText}
-                    title="Business & Tax Details"
-                    subtitle="Canadian business registration"
-                    color="gold"
-                  />
-                  <div className="p-6">
+                  <FormSection title="Business & Tax Details" hint="Canadian business registration" columns={1}>
+                  <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <StyledInput
                         label="GST/HST Number"
@@ -1159,17 +960,13 @@ const AddClientPage = () => {
                       />
                     </div>
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Billing Address */}
                 <StyledCard delay={0.3}>
-                  <StyledCardHeader
-                    icon={MapPin}
-                    title="Billing Address"
-                    subtitle="Canadian address details"
-                    color="navy"
-                  />
-                  <div className="p-6">
+                  <FormSection title="Billing Address" hint="Canadian address details" columns={1}>
+                  <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div className="md:col-span-2 space-y-3">
                         <div className="space-y-2">
@@ -1258,17 +1055,13 @@ const AddClientPage = () => {
                       </div>
                     </div>
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Notes */}
                 <StyledCard delay={0.4}>
-                  <StyledCardHeader
-                    icon={FileText}
-                    title="Internal Notes"
-                    subtitle="Additional information"
-                    color="purple"
-                  />
-                  <div className="p-6">
+                  <FormSection title="Internal Notes" hint="Additional information" columns={1}>
+                  <div className="space-y-4">
                     <div className="space-y-2">
                       <Label className="zf-label-row">
                         Notes
@@ -1282,40 +1075,31 @@ const AddClientPage = () => {
                       />
                     </div>
                   </div>
+                </FormSection>
                 </StyledCard>
               </div>
 
               {/* ============================================ */}
               {/* RIGHT COLUMN */}
               {/* ============================================ */}
-              <div className="space-y-6">
-                {/* Illustration card — meeting-form style aside */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15 }}
-                  className="hidden lg:flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#eef2fb] bg-[radial-gradient(120%_90%_at_50%_0%,#eaf1ff_0%,#f5f8ff_55%,#ffffff_100%)] p-7 text-center"
-                >
-                  <FormIllustration variant="client" size={170} />
-                  <div className="zf-illus-caption">
-                    <strong>{isEditMode ? "Update Client Profile" : "Build a Client Profile"}</strong>
-                    <span>
-                      {isEditMode
-                        ? "Changes sync across quotes, invoices and projects."
-                        : "Contact, billing and roof details live in one place."}
-                    </span>
+              <div className="cad-col">
+                {/* Property card — roofing artwork aside */}
+                <Card className="cad-hero" d={90}>
+                  <div className="cad-hero-art">
+                    <img src={houseFor(isEditMode ? 1 : 0)} alt="" />
                   </div>
-                </motion.div>
+                  <strong>{isEditMode ? "Update Client Profile" : "Build a Client Profile"}</strong>
+                  <span>
+                    {isEditMode
+                      ? "Changes sync across quotes, invoices and projects."
+                      : "Contact, billing and roof details live in one place."}
+                  </span>
+                </Card>
 
                 {/* Primary Contact */}
                 <StyledCard delay={0.2}>
-                  <StyledCardHeader
-                    icon={User}
-                    title="Primary Contact"
-                    subtitle="Main point of contact"
-                    color="teal"
-                  />
-                  <div className="p-6 space-y-4">
+                  <FormSection title="Primary Contact" hint="Main point of contact" columns={1}>
+                  <div className="space-y-4">
                     <StyledInput
                       label="Contact Name"
                       id="primaryContactName"
@@ -1346,17 +1130,13 @@ const AddClientPage = () => {
                       onClearError={() => clearFormError("primaryContactPhone")}
                     />
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Financial Settings */}
                 <StyledCard delay={0.3}>
-                  <StyledCardHeader
-                    icon={CreditCard}
-                    title="Financial Settings"
-                    subtitle="Payment & credit terms"
-                    color="gold"
-                  />
-                  <div className="p-6 space-y-4">
+                  <FormSection title="Financial Settings" hint="Payment & credit terms" columns={1}>
+                  <div className="space-y-4">
                     <StyledInput
                       label="Credit Limit ($)"
                       id="creditLimit"
@@ -1399,17 +1179,13 @@ const AddClientPage = () => {
                       ]}
                     />
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Property & Service Details */}
                 <StyledCard delay={0.35}>
-                  <StyledCardHeader
-                    icon={Home}
-                    title="Property & Service Details"
-                    subtitle="Property type and service request"
-                    color="teal"
-                  />
-                  <div className="p-6 space-y-4">
+                  <FormSection title="Property & Service Details" hint="Property type and service request" columns={1}>
+                  <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <StyledSelect
                         label="Property Type"
@@ -1476,17 +1252,13 @@ const AddClientPage = () => {
                       />
                     </div>
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Roof & Insurance Details */}
                 <StyledCard delay={0.4}>
-                  <StyledCardHeader
-                    icon={Wrench}
-                    title="Roof & Insurance Details"
-                    subtitle="Roof info and insurance claim"
-                    color="navy"
-                  />
-                  <div className="p-6 space-y-4">
+                  <FormSection title="Roof & Insurance Details" hint="Roof info and insurance claim" columns={1}>
+                  <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <StyledSelect
                         label="Current Roof Material"
@@ -1538,17 +1310,13 @@ const AddClientPage = () => {
                       ]}
                     />
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Ownership & Secondary Contact */}
                 <StyledCard delay={0.45}>
-                  <StyledCardHeader
-                    icon={User}
-                    title="Ownership & Secondary Contact"
-                    subtitle="Homeowner details and co-owner"
-                    color="gold"
-                  />
-                  <div className="p-6 space-y-4">
+                  <FormSection title="Ownership & Secondary Contact" hint="Homeowner details and co-owner" columns={1}>
+                  <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <StyledSelect
                         label="Homeowner?"
@@ -1606,17 +1374,13 @@ const AddClientPage = () => {
                       />
                     </div>
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Categorization */}
                 <StyledCard delay={0.4}>
-                  <StyledCardHeader
-                    icon={Tag}
-                    title="Categorization"
-                    subtitle="Client classification"
-                    color="purple"
-                  />
-                  <div className="p-6 space-y-4">
+                  <FormSection title="Categorization" hint="Client classification" columns={1}>
+                  <div className="space-y-4">
                     <StyledSelect
                       label="Lead Source"
                       value={formData.leadSource}
@@ -1652,115 +1416,56 @@ const AddClientPage = () => {
                       icon={Tag}
                     />
                   </div>
+                </FormSection>
                 </StyledCard>
 
                 {/* Edit Mode Info Card */}
                 {isEditMode && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                    className="bg-info-soft border border-line-2 rounded-2xl p-5"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-card flex items-center justify-center flex-shrink-0">
-                        <CheckCircle2 size={18} className="text-primary" />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-foreground">
-                          Editing Mode
-                        </h4>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          You are editing an existing client record. Click
-                          "Update Client" to save your changes.
-                        </p>
-                      </div>
+                  <Card className="cad-note" d={500}>
+                    <span className="lp-ic">
+                      <TplIcon name="checkCircle" size={17} />
+                    </span>
+                    <div>
+                      <h4>Editing Mode</h4>
+                      <p>
+                        You are editing an existing client record. Click
+                        "Update Client" to save your changes.
+                      </p>
                     </div>
-                  </motion.div>
+                  </Card>
                 )}
 
                 {/* Quick Tips */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="bg-info-soft border border-line-2 rounded-2xl p-5"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-card flex items-center justify-center flex-shrink-0">
-                      <Sparkles size={18} className="text-primary" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-foreground">
-                        Quick Tips
-                      </h4>
-                      <ul className="text-sm text-muted-foreground mt-2 space-y-1">
-                        <li>• Fields marked with * are required</li>
-                        <li>• GST/HST format: 12345 6789 RT0001</li>
-                        <li>• Postal code format: A1A 1A1</li>
-                      </ul>
-                    </div>
+                <Card className="cad-note" d={560}>
+                  <span className="lp-ic">
+                    <TplIcon name="sparkle" size={17} />
+                  </span>
+                  <div>
+                    <h4>Quick Tips</h4>
+                    <ul>
+                      <li>Fields marked with * are required</li>
+                      <li>GST/HST format: 12345 6789 RT0001</li>
+                      <li>Postal code format: A1A 1A1</li>
+                    </ul>
                   </div>
-                </motion.div>
+                </Card>
               </div>
             </div>
 
-            {isMobile && <div className="h-4" />}
-
             {isMobile && (
-              <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(15,23,42,0.06)] bg-white/95 px-4 py-3 backdrop-blur">
-                <div className="mx-auto grid max-w-[640px] grid-cols-2 gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="zf-btn zf-btn-secondary h-11 rounded-md"
-                    onClick={() => navigate("/client-list")}
-                  >
-                    <X size={15} className="mr-2" />
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    className="zf-btn zf-btn-primary h-11 rounded-md"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <Loader2 size={15} className="mr-2 animate-spin" />
-                    ) : (
-                      <Save size={15} className="mr-2" />
-                    )}
-                    {isEditMode ? "Update" : "Save"}
-                  </Button>
-                </div>
+              <div className="bulkbar lp-mobile-bulk cad-mobile-bar">
+                <button type="button" className="btn outline" onClick={() => navigate("/client-list")}>
+                  <TplIcon name="close" size={15} /> Cancel
+                </button>
+                <button type="submit" className="btn accent" disabled={isLoading}>
+                  {isLoading ? <Loader2 size={15} className="animate-spin" /> : <TplIcon name="check" size={15} stroke={2.4} />}
+                  {isEditMode ? "Update" : "Save"}
+                </button>
               </div>
             )}
           </form>
-        </div>
 
-        {/* Footer */}
-        <footer className="mt-6 hidden border-t border-[rgba(15,23,42,0.06)] bg-card px-6 py-4 md:block">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-2 max-w-7xl mx-auto">
-            <div className="flex items-center gap-2">
-              <span>© {new Date().getFullYear()}</span>
-              <span className="font-semibold text-foreground">Yoursoft</span>
-              <span className="text-primary font-semibold">Digital</span>
-              <span>• All rights reserved</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <a href="/privacy-policy" className="hover:text-primary transition-colors">
-                Privacy
-              </a>
-              <a href="https://www.zodo.ca/terms-of-service" className="hover:text-primary transition-colors">
-                Terms
-              </a>
-              <a href="https://www.zodo.ca/contact" className="hover:text-primary transition-colors">
-                Support
-              </a>
-            </div>
-          </div>
-        </footer>
-      </main>
-    </div>
+    </TplPage>
   );
 };
 

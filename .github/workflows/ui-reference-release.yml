@@ -8,7 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && github.repository == 'Yoursoft-Digital-Inc/Your-soft-digital-CRM'
+    if: github.ref == 'refs/heads/codex/planora-roofing-release' && github.repository == 'Yoursoft-Digital-Inc/Your-soft-digital-CRM'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

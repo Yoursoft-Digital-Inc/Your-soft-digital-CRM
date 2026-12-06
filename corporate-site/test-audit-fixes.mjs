@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { stat } from "node:fs/promises";
+import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -71,12 +71,16 @@ test("What's New has one primary heading", async () => {
   assert.doesNotMatch(html, /wn-count|Search updates\.\.\.|class="wn-sort-dropdown"|Load More Updates/);
 });
 
-test("blog promotes only its published article with a consistent date", async () => {
+test("blog lists every published guide and no placeholder content", async () => {
   const index = await page("blog/index.html");
   const article = await page("blog/roofing-crm/index.html");
-  assert.ok(index.includes('href="/blog/roofing-crm/"'), "featured article needs a real link");
-  assert.ok(index.includes("Jul 14, 2025"), "index date must match published article");
-  assert.ok(article.includes("Jul 14, 2025"));
+  const guides = (await readdir(path.join(siteDir, "dist", "blog"), { withFileTypes: true }))
+    .filter(entry => entry.isDirectory()).map(entry => entry.name);
+  assert.ok(guides.length > 0, "expected published guides");
+  for (const slug of guides) {
+    assert.ok(index.includes(`href="/blog/${slug}"`), `blog index must link to /blog/${slug}`);
+  }
+  assert.ok(article.includes("Jul 14, 2025"), "article shows its published date");
   assert.match(article, /<a href="\/blog\/" class="blog-author-link">View all posts/);
   for (const html of [index, article]) {
     assert.ok(!html.includes('class="blog-cat-count"'), "unpublished category counts must be removed");
@@ -85,8 +89,9 @@ test("blog promotes only its published article with a consistent date", async ()
   }
   assert.ok(!index.includes('class="blog-card"'), "unpublished teaser cards must be removed");
   assert.ok(!index.includes('class="blog-pagination"'), "pagination must reflect real content");
-  assert.ok(!index.includes('class="blog-search-input"'), "single article index should not offer a nonfunctional search");
-  assert.match(index, /<a href="\/blog\/roofing-crm\/" class="blog-arrow-btn" aria-label="Read roofing CRM article">/);
+  if (index.includes('class="blog-search-input"')) {
+    assert.match(index, /<script[^>]*src="\/assets\/zodo-blog\/[^"]+\/blog\.js"/, "blog search needs its script");
+  }
 });
 
 test("homepage illustrations are compact and below-fold images are deferred", async () => {
@@ -109,8 +114,8 @@ test("primary and footer links have useful destinations in initial HTML", async 
   const home = await page("index.html");
   for (const [label, href] of [
     ["View all industries", "/#solutions"], ["Explore Sales CRM", "https://sales.zodo.ca"],
-    ["Explore Roofing CRM", "https://roofing.zodo.ca"], ["Privacy Policy", "/privacy-policy/"],
-    ["Terms of Service", "/terms-of-service/"],
+    ["Explore Roofing CRM", "https://roofing.zodo.ca"], ["Privacy Policy", "/privacy-policy"],
+    ["Terms of Service", "/terms-of-service"],
   ]) {
     assert.match(home, new RegExp(`<a[^>]*href="${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>[\\s\\S]*?${label}`));
   }

@@ -1,0 +1,60 @@
+name: Publish ticket attachment gateway
+on:
+  push:
+    branches: [codex/ticket-attachment-gateway]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # Shared with the normal Roofing deployment, in addition to the VPS flock.
+  group: roofing-crm-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'YoursoftDigitalCanada/Your-soft-digital-CRM' && github.ref == 'refs/heads/codex/ticket-attachment-gateway'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build and test the exact backend source in CI
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          npm ci --include=dev
+          npx prisma generate
+          npm run build
+          npm test -- --runInBand tests/unit/admin-sales-gateway.spec.ts
+      - name: Validate rollback and package only the reviewed module
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          node --check deployment/publish-ticket-attachment-gateway.cjs
+          node --test deployment/test-ticket-attachment-gateway.cjs
+          node deployment/publish-ticket-attachment-gateway.cjs package "$RUNNER_TEMP/ticket-gateway" "$SOURCE_COMMIT"
+          node --check "$RUNNER_TEMP/ticket-gateway/gateway.js"
+      - name: Install SSH transport
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends sshpass
+      - name: Publish the two gateway files with automatic rollback
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+          RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" && test -n "$VPS_USER" && test -n "$SSHPASS"
+          [[ "$RELEASE_ID" =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]]
+          ssh_options=(-o StrictHostKeyChecking=yes -o HostKeyAlias=zodo-admin-vps -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile="$GITHUB_WORKSPACE/.github/zodo-admin-known-hosts" -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3)
+          target="$VPS_USER@$VPS_HOST"
+          stage=$(sshpass -e ssh "${ssh_options[@]}" "$target" 'umask 077; mktemp -d /tmp/zodo-ticket-gateway.XXXXXXXX')
+          [[ "$stage" =~ ^/tmp/zodo-ticket-gateway\.[a-zA-Z0-9]+$ ]]
+          trap 'sshpass -e ssh "${ssh_options[@]}" "$target" "rm -rf -- '\''$stage'\''" || true' EXIT
+          sshpass -e scp "${ssh_options[@]}" "$RUNNER_TEMP/ticket-gateway/manifest.json" "$RUNNER_TEMP/ticket-gateway/gateway.ts" "$RUNNER_TEMP/ticket-gateway/gateway.js" "$RUNNER_TEMP/ticket-gateway/publish-ticket-attachment-gateway.cjs" "$target:$stage/"
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh "${ssh_options[@]}" "$target" "node_bin=\$(command -v node); test -n \"\$node_bin\"; sudo -S -p '' \"\$node_bin\" '$stage/publish-ticket-attachment-gateway.cjs' apply '$RELEASE_ID' '$stage'"

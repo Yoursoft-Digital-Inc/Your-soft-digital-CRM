@@ -301,7 +301,7 @@ jobs:
             fi
             echo "Publishing corporate site to $WWW_ROOT"
             echo "${{ secrets.VPS_PASSWORD }}" | sudo -S mkdir -p "$WWW_ROOT"
-            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete "$BUILD_DIR/corporate-site/dist/" "$WWW_ROOT/"
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --chmod=D755,F644 --delete "$BUILD_DIR/corporate-site/dist/" "$WWW_ROOT/"
 
             echo "🛡️ Applying Nginx security headers and real SPA 404 handling..."
             node --test /var/www/zodo-crm/deployment/install-nginx-hardening.test.mjs

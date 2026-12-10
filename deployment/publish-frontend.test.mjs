@@ -101,3 +101,8 @@ test('release reclaims abandoned staging before uploading the bundle', () => {
   assert.ok(workflow.slice(remoteCleanup, upload).includes('flock -w 900 /tmp/zodo-roofing-deploy.lock'));
   assert.ok(workflow.slice(remoteCleanup, upload).includes('.release-build.??????'));
 });
+
+test('corporate site is published readable by nginx', () => {
+  const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.includes('rsync -a --chmod=D755,F644 --delete "$BUILD_DIR/corporate-site/dist/" "$WWW_ROOT/"'));
+});

@@ -301,7 +301,9 @@ jobs:
             fi
             echo "Publishing corporate site to $WWW_ROOT"
             echo "${{ secrets.VPS_PASSWORD }}" | sudo -S mkdir -p "$WWW_ROOT"
-            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete "$BUILD_DIR/corporate-site/dist/" "$WWW_ROOT/"
+            # The release build runs under umask 077. Public static files need
+            # readable modes for the Nginx worker, including nested asset dirs.
+            echo "${{ secrets.VPS_PASSWORD }}" | sudo -S rsync -a --delete --chmod=D755,F644 "$BUILD_DIR/corporate-site/dist/" "$WWW_ROOT/"
 
             echo "🛡️ Applying Nginx security headers and real SPA 404 handling..."
             node --test /var/www/zodo-crm/deployment/install-nginx-hardening.test.mjs

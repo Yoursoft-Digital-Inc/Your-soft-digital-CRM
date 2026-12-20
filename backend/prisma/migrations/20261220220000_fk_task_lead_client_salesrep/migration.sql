@@ -3,6 +3,29 @@
 -- to another database, run the orphan queries in FK-AUDIT.md; a non-zero
 -- result makes ADD CONSTRAINT fail, so clean those rows first.
 
+-- Repair before the constraints: jobs created through the old Add Job form
+-- stored the sales rep's login (User) id instead of their Employee id. Point
+-- them at the employee for that user in the same company, then clear any id
+-- that still matches nothing, so ADD CONSTRAINT cannot fail on old rows.
+UPDATE "Project" p
+SET "salesRepId" = e."id"
+FROM "Employee" e
+WHERE e."userId" = p."salesRepId"
+  AND e."tenantId" = p."tenantId"
+  AND NOT EXISTS (SELECT 1 FROM "Employee" x WHERE x."id" = p."salesRepId");
+
+UPDATE "Project" p SET "salesRepId" = NULL
+WHERE p."salesRepId" IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM "Employee" e WHERE e."id" = p."salesRepId");
+
+UPDATE "Task" t SET "leadId" = NULL
+WHERE t."leadId" IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM "Lead" l WHERE l."id" = t."leadId");
+
+UPDATE "Lead" l SET "convertedToClientId" = NULL
+WHERE l."convertedToClientId" IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM "Client" c WHERE c."id" = l."convertedToClientId");
+
 -- CreateIndex
 CREATE INDEX "Lead_convertedToClientId_idx" ON "Lead"("convertedToClientId");
 
